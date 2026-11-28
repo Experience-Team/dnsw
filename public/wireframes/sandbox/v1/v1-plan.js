@@ -177,9 +177,9 @@
       '<div class="rb-detail" id="rb-detail"></div><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
     shell = root.querySelector('.rb'); view = root.querySelector('#rb-view'); track = root.querySelector('#rb-track'); rangeEl = root.querySelector('#rb-range'); zoomEl = root.querySelector('.rb-zoom');
     detailEl = root.querySelector('#rb-detail'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); countEl = root.querySelector('#rb-counts');
-    L.register(root.querySelector('#rb-s1'), root.querySelector('#rb-s2'), 'rb-');
+    L.register(root.querySelector('#rb-s1'), root.querySelector('#rb-s2'), 'rb-', true);
     view.addEventListener('scroll', edges, { passive: true });
-    if (window.ResizeObserver) new ResizeObserver(function () { if (!anim && !gest) { layout(tNow, null, true); } }).observe(view);
+    if (window.ResizeObserver) new ResizeObserver(function () { if (!anim && !gest) { layout(tNow, null, true); fitCard(); } }).observe(view);
     rangeEl.addEventListener('input', function () { gestMove(+rangeEl.value / 50); });
     rangeEl.addEventListener('change', function () { gestEnd(); });
     rangeEl.addEventListener('keydown', function (e) {
@@ -195,7 +195,7 @@
   }
   function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function ease(p) { return p * p * (3 - 2 * p); }
-  function tripSpan() { var R = M0 && M0.range; return R ? { a: R.a, z: R.z, n: R.z - R.a + 1 } : { a: 0, z: 0, n: 1 }; }
+  function tripSpan() { var R = M0 && M0.range; return R ? { a: R.a, z: R.z, n: R.z - R.a + 1 } : { a: 0, z: NDAYS - 1, n: NDAYS }; } // no days yet: the whole tournament
   function selDay() {
     if (sel !== null) return sel;
     var R = M0 && M0.range; if (!R) return 0;
@@ -295,7 +295,7 @@
     mo.innerHTML = '<span class="rb-mon" style="left:' + x[0] + 'px;width:' + (x[31] - x[0]) + 'px"><b>October</b></span><span class="rb-mon" style="left:' + x[31] + 'px;width:' + (x[44] - x[31]) + 'px"><b>November</b></span>';
     var band = track.querySelector('.rb-band');
     band.style.left = x[tr.a] + 'px'; band.style.width = (x[tr.z + 1] - x[tr.a]) + 'px';
-    band.querySelector('b').textContent = M0 && M0.range ? 'Your trip' : '';
+    band.querySelector('b').textContent = M0 && M0.range ? 'Your trip' : ''; band.style.display = M0 && M0.range ? '' : 'none';
     // Later rounds in NSW, named, on rows so no two names touch
     var ko = track.querySelector('.rb-ko'), rows = [], vw = view.clientWidth, h = '';
     laterStages().forEach(function (s) {
@@ -447,8 +447,9 @@
   }
   function render() {
     var M = model(); M0 = M;
-    root.hidden = !M.n;
-    if (!M.n) { root.innerHTML = ''; shell = null; return; }
+    var bld = building();
+    root.hidden = !M.n && !bld;
+    if (!M.n && !bld) { root.innerHTML = ''; shell = null; return; }
     var snap = snapshot();
     if (!shell || !root.contains(shell)) { build(); }
     STG = null;
@@ -461,7 +462,17 @@
     L.refresh();
     restore(snap);
     flashIds = [];
+    // While the questions are asked (desktop rail): the ribbon starts on the whole tournament and comes in to the trip as
+    // soon as the days are answered; once they are, it stays where the person puts it
+    var rk = M.range ? M.range.a + '-' + M.range.z : '';
+    if (bld && rk !== rangeKey) { var first = rangeKey === null; rangeKey = rk; sel = null; goLevel(M.range ? 1 : 0, null, first); }
+    else if (!bld) rangeKey = null;
   }
+  var rangeKey = null;
+  function building() { return !!(window.tpFlowC && window.tpFlowC.step()); }
+  // The questions' answers reach the sheet as they are given
+  phoneEl().addEventListener('tp:state', function () { if (building()) render(); });
+  function phoneEl() { return document.getElementById('tp-phone'); }
   function syncRange() {
     if (!rangeEl) return;
     var v = Math.round(tNow * 50); if (+rangeEl.value !== v) rangeEl.value = v;
@@ -483,7 +494,7 @@
   function setLevelState(l) { level = l; if (l === 2 && sel === null) sel = selDay(); }
   // Animates to a level (0, 1 or 2): cells grow, their words fade in as they widen. Reduced motion swaps in place.
   function goLevel(l, day, instant) {
-    if (!shell || !view.clientWidth) { level = l; return; }
+    if (!shell || !view.clientWidth) { level = l; tNow = l; return; }
     if (day !== undefined && day !== null) sel = day;
     setLevelState(l);
     var tEnd = l, from = tNow, s0 = view.scrollLeft, wsEnd = widthsFor(tEnd), sEnd = scrollFor(tEnd, wsEnd);

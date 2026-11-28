@@ -180,3 +180,15 @@
 .rb-card-m li span { font-weight: var(--fw-reg, 400); color: var(--c-ink-2); }
 .rb-card-none { font-weight: var(--fw-reg, 400); color: var(--c-ink-2); }
 .rb-card-c { margin: 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+
+/* ---- While the questions are asked (desktop rail, 28 Nov 2026): the plan building up, no share options ---- */
+.rb-slot { display: inline; padding: 0 2px; border-bottom: 2px dotted var(--c-line-ink); color: var(--c-ink-2); }
+.rb-fill { font-weight: var(--fw-semi); color: var(--c-ink); }
+@media (prefers-reduced-motion: no-preference) { .rb-fill { animation: rb-fill 1.2s ease-out; } }
+@keyframes rb-fill { 0% { background: color-mix(in srgb, var(--c-accent) 22%, transparent); } 100% { background: transparent; } }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-tl.is-building .tp-tl-panel { display: flex; height: auto; max-height: var(--tl-p); margin-top: 0; opacity: 1; border-top: var(--bw-1) solid var(--c-line-soft); padding-bottom: var(--space-5); }
+  .pv-device #tp-phone .tp-tl.is-building :is(.tp-tl-foot, .tp-tl-clear, .rb-card-wrap, .tp-tl-exp, .tp-tl-close, .tp-tl-strip, .tp-tl-end) { display: none; }
+  .pv-device #tp-phone .tp-tl.is-building :is(.rb-suggest, .rb-acts, .rb-page, .rb-ideas, .rb-fz) { display: none; }
+  .pv-device #tp-phone .tp-tl.is-building .tp-tl-bar { cursor: default; }
+}

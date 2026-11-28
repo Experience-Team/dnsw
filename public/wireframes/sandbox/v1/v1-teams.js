@@ -2066,11 +2066,16 @@
     // not open yet (the user's call, 23 Nov)
     var fcLock = !!(window.tpFlowC && window.tpFlowC.step()), lockMoved = fcLock !== tl.classList.contains('is-locked');
     tl.classList.toggle('is-locked', fcLock);
+    // 28 Nov 2026 (sandbox): on a wide screen the rail shows the plan building up while the questions are asked: the sentences
+    // fill in, the ribbon and the days follow, with no share options. On a phone the bar stays collapsed
+    var bld = fcLock && wide() && !phoneEl.classList.contains('is-home');
+    if (bld) on = true;
+    if (bld !== tl.classList.contains('is-building')) { tl.classList.toggle('is-building', bld); tlPanel.inert = bld ? false : !tlOpen; railFollow(); tlFit(); }
     if (skipEl) skipEl.hidden = !on || fcLock; // the skip link only points somewhere while the bar is up
-    if (on === tlOn) { if (lockMoved) tl.inert = !on || stackSolo || fcLock; return; }
+    if (on === tlOn) { if (lockMoved) tl.inert = !on || stackSolo || (fcLock && !bld); return; }
     tlOn = on;
     tl.classList.toggle('is-on', on);
-    tl.inert = !on || stackSolo || fcLock; // behind the team list opened from the page, it waits
+    tl.inert = !on || stackSolo || (fcLock && !bld); // behind the team list opened from the page, it waits
     notesOnly();
   }
   var barIntro = false, barRaf = 0;
