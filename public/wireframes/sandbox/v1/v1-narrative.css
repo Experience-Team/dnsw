@@ -194,7 +194,7 @@ button.v1-nc-t { text-decoration: underline; text-underline-offset: 3px; cursor:
 .v1-tm-swb i { flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1.5px solid var(--c-ink); border-radius: 2px; background: no-repeat center / 10px 10px; }
 .v1-tm-swb[aria-pressed="true"] { border-color: var(--c-ink); background: var(--v1-tint, rgba(0, 0, 0, .06)); }
 .v1-tm-swb[aria-pressed="true"] i { background-color: var(--c-ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.8 5.2l2.2 2.2 4.2-4.6' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-.v1-tm-swb:focus-visible, .v1-tm-cb:focus-visible, .v1-tm-btn:focus-visible, .v1-tm-cx:focus-visible, .v1-tm-back:focus-visible, .v1-tm:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.v1-tm-swb:focus-visible, .v1-tm-cb:focus-visible, .v1-tm-back:focus-visible, .v1-tm:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .v1-tm-pin:focus-visible { outline: none; }
 .v1-tm-pin:focus-visible b { outline: 2px solid var(--c-focus); outline-offset: 1px; }
 @media (hover: hover) { .v1-tm-swb:hover, .v1-tm-cb:hover { background-color: var(--c-surface-2, #f1f1f1); } }
@@ -227,7 +227,7 @@ button.v1-nc-t { text-decoration: underline; text-underline-offset: 3px; cursor:
 .v1-tm-pin i::after { content: ""; position: absolute; inset: -9px; } /* a 30px target round a 16px mark */
 .v1-tm-pin.is-stay i { border-radius: 3px; background: var(--c-ink); }
 .v1-tm-pin.is-fan i { border-radius: 3px; transform: rotate(45deg); }
-.v1-tm-pin.is-maybe i, .v1-tm-pin.is-extra i, .v1-tm-pin.is-ghost i { background: #fff; }
+.v1-tm-pin.is-maybe i, .v1-tm-pin.is-extra i { background: #fff; }
 .v1-tm-pin.is-idea i, .v1-tm-pin.is-spot i { left: -6px; top: -6px; width: 12px; height: 12px; background: #fff; border: 2px solid var(--c-ink); box-shadow: 0 0 0 1.5px #fff; }
 .v1-tm-pin.is-idea i::after, .v1-tm-pin.is-spot i::after { inset: -11px; }
 .v1-tm-pin.is-spot.is-fz i { border-radius: 2px; transform: rotate(45deg); }
@@ -248,31 +248,16 @@ button.v1-nc-t { text-decoration: underline; text-underline-offset: 3px; cursor:
 .v1-tm-ctl { position: absolute; top: 8px; right: 8px; z-index: 3; display: flex; flex-direction: column; }
 .v1-tm.is-full .v1-tm-ctl { top: 16px; right: 16px; }
 .v1-tm-cb { appearance: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); color: var(--c-ink); cursor: pointer; }
-.v1-tm-cb svg, .v1-tm-cx svg, .v1-tm-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.v1-tm-cb svg, .v1-tm-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .v1-tm-cb[data-tm-full] { margin-bottom: 8px; }
 .v1-tm-cb[data-tm-zoom="1"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .v1-tm-cb[data-tm-zoom="-1"] { margin-top: -1px; border-top-left-radius: 0; border-top-right-radius: 0; }
 .v1-tm-back { appearance: none; position: absolute; top: 8px; left: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; max-width: calc(100% - 68px); padding: 0 12px 0 8px; border: 1px solid var(--c-ink); border-radius: var(--radius-pill, 999px); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; }
 .v1-tm.is-full .v1-tm-back { top: 16px; left: 16px; }
-.v1-tm-back[hidden], .v1-tm-more[hidden], .v1-tm-card[hidden], .v1-tm-pin b[hidden] { display: none; }
+.v1-tm-back[hidden], .v1-tm-more[hidden], .v1-tm-pin b[hidden] { display: none; }
 .v1-tm-more { appearance: none; position: absolute; left: 8px; bottom: 8px; z-index: 2; margin: 0; min-height: 28px; padding: 0 10px; border: 1px solid var(--c-line); border-radius: var(--radius-pill, 999px); background: var(--c-surface); font: inherit; font-size: .75rem; font-weight: var(--fw-semi); color: var(--c-ink); cursor: pointer; }
 .v1-tm-more:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .v1-tm.is-full .v1-tm-more { left: 16px; bottom: 16px; }
-/* A pin's card: small, at the foot of the map, so the map and the pin stay in view */
-.v1-tm-card { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 4; box-sizing: border-box; max-height: calc(100% - 60px); overflow-y: auto; padding: var(--space-3); border: 1px solid var(--c-ink); border-radius: var(--radius-md, 8px); background: var(--c-surface); box-shadow: 0 6px 20px rgba(0, 0, 0, .14); cursor: default; user-select: text; -webkit-user-select: text; text-align: left; }
-.v1-tm-card:focus { outline: none; }
-.v1-tm.is-full .v1-tm-card { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-@media (min-width: 900px) { .pv-device #tp-phone .v1-tm-card { right: auto; width: 360px; } }
-.v1-tm-cx { appearance: none; position: absolute; top: 4px; right: 4px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--c-ink); cursor: pointer; }
-.v1-tm-ct { margin: 0; padding-right: 32px; font-size: var(--fs-base); font-weight: var(--fw-semi); line-height: 1.3; }
-.v1-tm-cm { margin: 2px 0 0; padding-right: 32px; font-size: .8125rem; line-height: 1.4; color: var(--c-ink-2); }
-.v1-tm-cm .v1-sample { padding: 0 5px; border-width: 1px; font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .08em; line-height: 1.7; vertical-align: .1em; }
-.v1-tm-cr { margin-top: var(--space-2); }
-.v1-tm-cr + .v1-tm-cr { padding-top: var(--space-2); border-top: 1px solid var(--c-line-soft); }
-.v1-tm-cd { margin: 0; font-size: .8125rem; line-height: 1.4; }
-.v1-tm-ca { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
-.v1-tm-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border: var(--bw-2, 2px) solid var(--c-line-strong, #111); border-radius: var(--radius-pill, 999px); background: none; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; }
-.v1-tm-btn.is-add { background: var(--c-btn, #111); border-color: var(--c-btn, #111); color: var(--c-on-dark, #fff); }
 @media (prefers-reduced-motion: reduce) { .v1-tm-pin i { transition: none; } .v1-tm-pin.is-lit i { animation: none; } }
 
 /* Match sheet links (27 Nov 2026): Show on map, Remove, Tickets on the official site, as one quiet row */

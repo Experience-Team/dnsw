@@ -102,7 +102,7 @@ The trip map under the opening sentences is now the only map of the trip (`v1/v1
 - **Removed from the page.** The full-screen "Your days, day by day" map no longer opens from anywhere on the plan page (its script, `v1/v1-map.js`, still loads because sheets use `tp.poiItem` from it), and the separate "Pubs and fan zones on the map" section is not inserted (`v1/v1-fanzones.js`); the fan zones list stays.
 - **Home's map** (Where the matches are, `concepts-home.js`, styles in `v1/v1-quiet.css`) uses the same drawn base map, colours, pins and name chips. It keeps its own behaviour: fixed framing, a pin opens its host city sheet, and the stadium card in view marks its pin. It does not pan or zoom.
 
-Catch-up still owed for this change: annotations in `index.html` that describe the old maps (`#v1-fm`, Explore freely), low fidelity and reduced motion checks, unused styles (`.v1-fm-*`, `.tp-map*`) and tests.
+Catch-up done 28 Nov 2026: see the wrap-up section at the end of this file.
 
 ## Drop goal from Version 2 (27 Nov 2026, sandbox only)
 
@@ -149,7 +149,7 @@ Drop goal (Version 2's game, now the sandbox's Play tab) photos, 28 Nov 2026: Ca
 
 - **Expanded**, the three switches (My plan, Ideas, Fan zones and pubs) sit inside the map at its top left; they wrap to two lines on a phone. Closed, they stay above the map.
 - **A pin opens the page's own sheet** for that thing, the same one its card or row opens (`opens` in `v1/v1-narrative.js`): an idea, product or made-up place opens its details; something added opens its plan entry; a ground opens its match (the host city when several matches are there); where they stay opens Where you're staying. A fan zone, fan village, pub or club opens a new place sheet in the same layout (`pmFanSpot` in `v1/v1-third-half.js`, sample details from `v1/v1-fanspots.js`).
-- The small card on the map is no longer opened, so "Go to this day" is gone from the map; its code (`cardFor`, `cardOpen`, `.v1-tm-card`) is still in the files and is owed a tidy.
+- The small card on the map is gone (its code and styles were removed at the wrap-up), so "Go to this day" is no longer on the map.
 
 ## Type sizes (28 Nov 2026, sandbox only)
 
@@ -158,4 +158,13 @@ Body copy is 16px at least and everything else 12px at least.
 - Every fixed size under 12px in the sandbox's styles (63 declarations, and five in the game's `font` shorthands) is now .75rem or 12px: the NSW mark on team cards, In NSW tags, day-tile weekdays, the timeline's letters and months, map pin and place names, the fan zone kind label, the game's table and tags.
 - `v1/sb-type.css` lifts sentence-length text that sat at the 13px caption size to 1rem: card details, practical details, section notes, hints and sheet notes.
 - Left below 16px on purpose, as labels rather than body copy: tags and chips, kickers above titles, calendar keys, match times inside buttons, the hero's event line (a script fits it to one line) and the game's hint pill (14px, so it stays on one line).
-- Low fidelity was not looked at after this change.
+- Low fidelity was looked at once at the wrap-up (phone and desktop); nothing was cut off or overlapping.
+
+## Wrap-up (28 Nov 2026)
+
+- Full behaviour suite: 199 passed, 1 skipped. It does not open the sandbox (on purpose, see Regression tests above), so it shows only that nothing outside the sandbox or in `archive/` moved.
+- Low fidelity with reduced motion, phone and desktop, across what changed: Home's team fan, map and stadium cards; the plan page's trip map (closed, expanded, switches, a pin's sheet); a place sheet.
+- Annotations updated: the trip map, Home's map and stadium cards, the desktop team fan, Show every NSW match and type sizes. The entries for the day-by-day map and the pubs map were removed.
+- Removed: the trip map's small card (script and styles), the pubs map (`v1/v1-fanzones.js` and `.v1-fm-*` styles).
+- Still in the files, on purpose: `v1/v1-map.js` (the old full-screen map; sheets use `tp.poiItem` from it, and nothing opens it), `assets/images/map/nsw-map.webp` (the old game and `v1-map.js` reference it) and the old game in `drop-goal/` with its photos.
+- Handover: `docs/handover-sandbox-trip-map-28-nov.md`.
