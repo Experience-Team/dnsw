@@ -883,6 +883,7 @@
       "Data: dummy copy. Articles are editorial pages, not products, so they are not in the product data contract."
     ] },
     { sel: "#tp-home-hand", title: "Home: pick your teams", points: [
+      "Desktop (28 Nov 2026): the heading and line are centred above, the 24 cards sit on one fanned row, each overlapping the one before like a hand of playing cards with its code, flag, NSW mark and name down its left edge, and the button is centred below. Phones and the first question keep rows of six.",
       "Home shows the same hand of team cards as the planner. It is the planner’s own picker, moved across while Home shows, so a pick on Home is the same pick in the planner and the plan bar counts it.",
       "Plan around your matches is always there. It opens the planner at the step it was on, and its label says so. With no team picked it carries on as every NSW match, so nobody has to pick before they can start.",
       "Desktop: the heading, intro and links sit on the left and the hand on the right, as in the planner.",
@@ -896,12 +897,12 @@
       "Design: Figma 388:6855."
     ] },
     { sel: "#tp-home-map", title: "Home: Where the matches are", points: [
-      "A simpler version of the planner’s map (Sydney to Port Stephens, no pan or zoom): pins for the three NSW stadiums, and four nearby regions shown as labels only.",
+      "A simpler version of the trip map (Sydney to Port Stephens, no pan or zoom), drawn in the same style: pins for the three NSW stadiums, and four nearby regions shown as labels only.",
       "A stadium pin, or its card under the map, opens that host city’s sheet.",
       "The host city sheet, in order: highlights of the area, the stadium’s matches, places near the stadium, Where to stay, and day trips from that city. Matches and places open inside the sheet with a back arrow. Day trips are listed only; the planner fits them around your matches.",
       "Empty state: with no highlights there is no heading. Where to stay says no accommodation is linked to a stadium yet.",
       "Phones: the stadium cards are a carousel, one at a time with the next peeking in, and the card in view highlights its pin. Tapping a pin also brings its card into view. Only the carousel moves sideways, never the page.",
-      "Desktop: the cards are a list.",
+      "Each stadium card carries a photo of its ground (prototype only): on top of the copy on a phone, to its left on desktop, where the cards are a list. The card\u2019s link reads Learn more.",
       "Data: highlights are a proposed field (product data contract §16, gap). Match counts come from the fixtures (Moore Park 5, Olympic Park 8, Newcastle 4). Getting there is a placeholder."
     ] },
     { sel: "#tp-soc", title: "Sydney on social", points: [
@@ -965,10 +966,15 @@
       "Where an existing idea fits it is named and opens its details; where none exists the suggestion is marked Sample.",
       "The day-by-day ideas stay below it, so the sentence leads without replacing the choices."
     ] },
-    { sel: "#v1-tm", at: "tl", title: "Why: The trip map frames only your own places", points: [
-      "The map shows where the person stays and each ground or fan zone they are going to, so their own trip fills it. The other city appears only when it is part of the plan (they stay there) or when they ask for it with Show route on map; tapping elsewhere returns the map to their own places.",
-      "It never zooms in past the point where the base picture is sharp on a phone screen, and never so far out that the base map\u2019s own names stop being readable. A trip inside one suburb keeps the closest zoom and is centred.",
-      "Every pin the person is going to has a label, none sits on another label or pin, and nothing is closer than 24px to the map\u2019s edge; the labels have a solid chip so the base map\u2019s names never show through them."
+    { sel: "#v1-tm", at: "tl", title: "Why: One simple, interactive trip map", points: [
+      "One map of the trip, the same closed or expanded: expanding only makes it bigger and adds a close cross. The full-screen day-by-day map, its legend and its numbered pins are gone, as they were a third copy of the plan.",
+      "It frames the person\u2019s own places (where they stay, each ground or fan zone they are going to, anything added) with nothing closer than 24px to an edge. The other city appears when it is part of the plan or asked for with Show route on map.",
+      "Every pin has its name beside it, with no numbers, legend or clusters. A pin whose name would touch another waits for a closer zoom, and Zoom in for more shows while any are waiting.",
+      "Three switches add or remove pins: My plan (on), Ideas, Fan zones and pubs. Closed, they sit above the map; expanded, inside it at the top left.",
+      "Drag to pan, pinch to zoom, plus and minus. A one-finger drag pans the map, so on a phone the page scrolls from outside it. A plain mouse wheel scrolls the page.",
+      "A pin opens the same sheet its card or row opens elsewhere, so a place looks the same wherever it is tapped. A ground opens its match; where they stay opens Where you\u2019re staying; a fan zone or pub opens a place sheet marked Sample.",
+      "Show on map goes up to the map, rings the pin and leaves a Back to [day] link on it.",
+      "The base map is drawn (coast, harbour, a few place names), so it is sharp at every zoom. The harbour is drawn by hand and approximate."
     ] },
     { sel: ".v1-ao", at: "tl", title: "Why: Other matches sit in their day", points: [
       "Another NSW match is shown on the day it is played, with Add, so the person sees it where they are looking at that day and not in a list at the foot of the page.",
@@ -1005,7 +1011,9 @@
       "The planner assumes the user is going to their team’s NSW matches inside their dates, as that is the most likely reason for the trip.",
       "Each assumed match has a quiet Remove, so the user can correct the assumption without being questioned about it.",
       "The NSW tag always shows on team cards, so the user can see which teams play here without learning a control.",
-      "“Show every NSW match” is for a user with no team. Nothing is assumed for them, as there is no team to infer matches from."
+      "“Show every NSW match” is for a user with no team. Nothing is assumed for them, as there is no team to infer matches from.",
+      "Once on, the link reads “Showing every NSW match. Undo”, as “Stop showing every NSW match” was hard to parse. Undo turns it off.",
+      "Type sizes (28 Nov 2026): body copy is 16px at least and nothing is below 12px. Tags, kickers, keys and the game\u2019s hint are labels and sit between 12 and 14px."
     ] },
     { sel: "#tp-find-open", title: "Find a team", points: [
       "Find sits in the row above the hand. Tapped, the search field slides out over Grid and Plays in NSW, so nothing below moves. Suggestions float over the hand.",
@@ -1119,16 +1127,10 @@
     { sel: "#v1-fz", at: "tl", title: "Why: Fan zones and where to watch", points: [
       "Every fan zone and fan village is listed whatever team the user follows, as fans go for the atmosphere regardless of who is playing.",
       "The button reads “Find the fan zones” with a pin, as “Watch in NSW” with a TV was read as watching on television.",
-      "Pubs and fan zones have their own map with suburb names, as region labels mean little to visitors.",
+      "Pubs and fan zones are a switch on the trip map (Fan zones and pubs), named by venue, as a second map on the page was one map too many. The list of fan zones stays here.",
       "Screenings are offered only for matches the user isn’t at, as offering a pub for a match they are attending contradicts the plan.",
       "On a match day the nearest fan zone appears as somewhere to go before and after, as testers expected match day to cover more than the fixture.",
       "Where a day offers ideas to add, up to two watch zones near where the user stays show a match between teams they are not following, as a free evening is a reason to watch rugby somewhere. The fan village is left out, as it is open for every match on every day."
-    ] },
-    { sel: "#v1-fm", title: "Pubs and fan zones map", points: [
-      "Added 26 Nov 2026. Pubs, clubs, fan zones and fan villages on their own map, apart from the planner's map, which no longer carries their pins. Pins are numbered and named by suburb or venue (Newtown, Circular Quay), never by a region such as North Shore.",
-      "Three views so no two pins sit on top of each other: Sydney centre, Parramatta to Wollongong, and Newcastle. Tap a pin or a row to see its card under the map; the page does not move.",
-      "Filled orange is a fan zone or fan village; an outlined pin is a pub or club. The same card, with transport, opening times and what is there, is also in the venue's sheet from Where to watch.",
-      "Sample data (v1/v1-fanspots.js): the venue names are the invented ones already in Where to watch, the suburbs and pin places are real, and everything else is made up. Real details are still needed."
     ] },
     { sel: "#v1-also", title: "Also on in NSW", points: [
       "Added 26 Nov 2026. Once days are set: the other NSW matches inside them, whoever is playing, each with Add (the same Add and Added as everywhere). The later rounds are listed by stage with teams to be decided, each with Add; nothing is assumed.",
@@ -1278,28 +1280,6 @@
       "Swipe the row or use Previous and Next: the map glides to the card’s place and highlights its pin. Tapping a pin brings up its card. Added pins carry a tick.",
       "Skip the map moves the page to the next section, and its label says so. It is hidden until a keyboard reaches it, then shows over the map’s top left corner; a finger or mouse scrolls past the map.",
       "Reduced motion: the map jumps instead of gliding."
-    ] },
-    { sel: "#tp-map", title: "Day-by-day map (Follow day by day)", points: [
-      "Opens only from the plan's Map view, full screen with a close cross (it was Follow day by day on the page until 26 Nov 2026). The days swipe left and right.",
-      "Days are stepped on purpose, never by scrolling: swipe the map, Previous and Next day on the card, a dot per day between them (Day n of N when the dots will not fit), the list of days, or the arrow keys.",
-      "The map leads and the card follows: the map glides to the new day (pulling back first for a long move), then the new card slides in from the side you asked for.",
-      "The card is a bottom sheet. Collapsed: the day, how to get there, a row such as 3 ideas for this day · Show, and the way to the next day. Show, dragging up or tapping a pin opens it to the ideas; Hide, dragging down or Escape closes it. The choice carries from day to day.",
-      "A match day leads with the match: the two teams’ colours, the date, the teams with flags, kick-off and venue, then one line on getting there, with Getting there and back for the full details.",
-      "Free days centre on where you are staying, match days on the stadium, with a loop out and back. Pins are numbered clockwise from north, and a small key names what is in view.",
-      "Ideas and their Add buttons are the same as in the list and the plan, so all three stay in step. With a base set, ideas are sorted by distance and say how far; otherwise in a rotating order so no business is favoured.",
-      "A plan of more than 12 days merges runs of empty free days into one step.",
-      "Explore freely lets people drag, pinch or zoom and shows every day’s stops with dates. Stops close together merge into one marker that zooms in when tapped.",
-      "The last day ends with a one-line summary, for example 6 days, 3 things added.",
-      "Reduced motion: the map and card change at once.",
-      "Data: coordinates are made up, apart from the three stadiums."
-    ] },
-    { sel: ".tp-mapfs-bar", title: "Day-by-day map: getting out", points: [
-      "Always one tap to leave: the close cross is top right, 16px in, as on every sheet and full-screen layer.",
-      "The cross, Escape, Back to the overview or See as a list closes it. The page behind never moved, and focus goes back to Follow day by day (See as a list goes to that day in the list instead).",
-      "While open, the page and plan bar wait behind it and keyboard focus stays inside.",
-      "A numbered pin brings its card into view. A pin without a card of its own opens its details over the map, and closing returns to the pin.",
-      "Not kept on reload: a new visit starts on the overview.",
-      "Reduced motion: it appears without the rise."
     ] },
 
     // Where to watch, Around your matches, ideas, trips and products

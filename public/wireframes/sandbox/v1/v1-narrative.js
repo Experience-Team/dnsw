@@ -30,13 +30,13 @@
     '<button type="button" class="v1-tm-back" hidden>' + I_DOWN + '<span></span></button>' +
     '<div class="v1-tm-ctl"><button type="button" class="v1-tm-cb" data-tm-full aria-label="Expand the map">' + I_EXP + '</button>' +
     '<button type="button" class="v1-tm-cb" data-tm-zoom="1" aria-label="Zoom in">' + I_PLUS + '</button><button type="button" class="v1-tm-cb" data-tm-zoom="-1" aria-label="Zoom out">' + I_MINUS + '</button></div>' +
-    '<button type="button" class="v1-tm-more" data-tm-zoom="1" hidden>Zoom in for more</button><div class="v1-tm-card" role="group" tabindex="-1" hidden></div></div></div>';
+    '<button type="button" class="v1-tm-more" data-tm-zoom="1" hidden>Zoom in for more</button></div></div>';
   pick.parentNode.insertBefore(sec, pick);
   pick.parentNode.insertBefore(third, pick); // the days follow the map
   var s1 = sec.querySelector('#v1-nar-s1'), s2 = sec.querySelector('#v1-nar-s2');
   var slot = sec.querySelector('#v1-tm-slot'), box = sec.querySelector('#v1-tm'), svg = box.querySelector('.v1-tm-base'), world = box.querySelector('.v1-tm-world'), routesEl = box.querySelector('.v1-tm-routes'),
     over = box.querySelector('.v1-tm-over'), namesEl = box.querySelector('.v1-tm-names'), pins = box.querySelector('.v1-tm-pins'), backEl = box.querySelector('.v1-tm-back'), fullBtn = box.querySelector('[data-tm-full]'),
-    moreEl = box.querySelector('.v1-tm-more'), cardEl = box.querySelector('.v1-tm-card'), swEl = sec.querySelector('.v1-tm-sw');
+    moreEl = box.querySelector('.v1-tm-more'), swEl = sec.querySelector('.v1-tm-sw');
 
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function isoLabel(iso) { return K.dayLabel(tp.isoDay(iso)); }
@@ -83,7 +83,7 @@
      it only makes it bigger and adds a close cross. Three switches above it add or remove pins: My plan (where they stay, each
      ground or fan zone they are going to, anything they have added), Ideas (what the days below offer) and Fan zones and pubs
      (v1-fanspots.js, sample). Every pin shown has its name beside it; a pin whose name has no clear place waits until they zoom in.
-     A pin opens a small card: the place, its day, Add or Remove, and Go to this day. */
+     A pin opens the page's own sheet for that place (see opens, below). */
   function px(ll) { return [(ll[1] - B.lon0) / (B.lon1 - B.lon0) * IW, (B.lat1 - ll[0]) / (B.lat1 - B.lat0) * IH]; }
   /* Zoom is map pixels per screen pixel (1 is about 3.7 km to the centimetre on a phone). S_MIN keeps a trip that takes in
      Newcastle readable, FIT_MAX stops two nearby places being over-zoomed when the map frames itself, S_MAX is as close as
@@ -91,7 +91,7 @@
   var S_MIN = .3, S_MAX = 32, FIT_MAX = 10, EDGE = 24, CTL = 44, NEAR_KM = 40;
   var X0 = px([0, 150.3])[0], X1 = px([0, 152.6])[0], Y0 = px([-32.45, 0])[1], Y1 = px([-34.75, 0])[1];
   var sw = { plan: true, ideas: false, fans: false }, cam = null, userMoved = false, full = false, busy = false;
-  var card = null, back = null, ownSig = '', lastW = 0, lastH = 0, L = null, P0 = [], pinEls = {}, side = {};
+  var back = null, ownSig = '', lastW = 0, lastH = 0, L = null, P0 = [], pinEls = {}, side = {};
   var SPOTS = window.v1FanSpots || [], KINDS = window.v1FanKinds || {};
 
   // The other city's ground, its stops and its dotted route: drawn when it is part of the plan (they stay near it) or has just been
@@ -114,7 +114,6 @@
     if (id.indexOf('stay:') === 0) return G.places[x.place] || null; // a sample place to stay sits at its suburb
     return null;
   }
-  function dayNum(label) { var d = tp.dayOf ? tp.dayOf(label) : null; return typeof d === 'number' && !isNaN(d) ? d : null; }
   // The day a fan zone or pub would go on: their first NSW match day near it, or else their first day
   function spotDay(sp) {
     var near = nswMatches().filter(function (m) { return G.venues[m.f.v] && K.kmBetween(G.venues[m.f.v], sp.ll) <= NEAR_KM; })[0], t = tp.state.trip || {};
@@ -179,8 +178,6 @@
       });
     });
     if (sw.fans) SPOTS.forEach(function (sp) { add({ kind: 'spot', key: 'it|' + sp.name, lit: sp.name, label: sp.name, ll: sp.ll, spot: sp }); });
-    // The pin whose card is open stays while the card does, so a Remove can be undone where it was pressed
-    if (card && card.p && !P.some(function (p) { return p.key === card.key; })) { var g = Object.assign({}, card.p, { ghost: 1 }); delete names[g.label]; add(g); }
     return P;
   }
 
@@ -207,7 +204,7 @@
     return [[g, -h / 2], [-g - w, -h / 2], [g, h / 2 - 2], [-g - w, h / 2 - 2], [g, -h / 2 - h + 2], [-g - w, -h / 2 - h + 2], [-w / 2, 12], [-w / 2, -12 - h]];
   }
   function layout(s, P) {
-    var it = P.map(function (p) { return { p: p, u: p.w[0] * s, v: p.w[1] * s, lab: null, hide: false, pri: (state.lit && p.lit === state.lit) || (card && card.key === p.key) ? (p.own ? ORDER[p.kind] : 7) : ORDER[p.kind] }; });
+    var it = P.map(function (p) { return { p: p, u: p.w[0] * s, v: p.w[1] * s, lab: null, hide: false, pri: state.lit && p.lit === state.lit ? (p.own ? ORDER[p.kind] : 7) : ORDER[p.kind] }; });
     var order = it.slice().sort(function (a, b) { return a.pri - b.pri; });
     var own = order.filter(function (o) { return o.p.own; }), opt = order.filter(function (o) { return !o.p.own; });
     var NUD = [[0, 20], [0, -20], [22, 0], [-22, 0], [16, 16], [-16, 16], [16, -16], [-16, -16], [0, 40], [0, -40]], done = [];
@@ -255,7 +252,7 @@
   }
 
   /* ---- Framing: their own places, as close as FIT_MAX allows, then out in steps until pins and names sit inside the margin ---- */
-  function fitSet(P) { return P.filter(function (p) { return p.own && !p.ghost; }); }
+  function fitSet(P) { return P.filter(function (p) { return p.own; }); }
   function fitCam(P, W, H) {
     var top = full ? swEl.offsetHeight + 16 : 0; // expanded, the switches sit across the top left
     var F = fitSet(P), aw = W - 2 * EDGE - CTL, ah = H - 2 * EDGE - top;
@@ -302,12 +299,12 @@
       if (o.hide || o.p.own || !o.lab || !pinEls[o.p.key]) return;
       var l = o.lab.r[0] + ox, t = o.lab.r[1] + oy, r = o.lab.r[2] + ox, bt = o.lab.r[3] + oy, x = o.u + ox, y = o.v + oy, pad = full ? 16 : 8;
       var inView = r > 0 && l < W && bt > 0 && t < H, cut = inView && (l < 4 || r > W - 4 || t < 4 || bt > H - 4 || (r > W - pad - 40 && t < pad + 124 && bt > pad));
-      pinEls[o.p.key].style.visibility = cut && !(card && card.key === o.p.key) ? 'hidden' : '';
+      pinEls[o.p.key].style.visibility = cut ? 'hidden' : '';
     });
   }
   function pinClass(o) {
-    var p = o.p, lit = state.lit && state.lit === p.lit, sel = card && card.key === p.key;
-    return 'v1-tm-pin is-' + p.kind + (p.spot ? ' is-' + (p.spot.kind === 'fan_zone' || p.spot.kind === 'fan_village' ? 'fz' : 'pub') : '') + (p.ghost ? ' is-ghost' : '') + (lit || sel ? ' is-lit' : '') + ((state.lit || card) && !lit && !sel ? ' is-dim' : '');
+    var p = o.p, lit = state.lit && state.lit === p.lit;
+    return 'v1-tm-pin is-' + p.kind + (p.spot ? ' is-' + (p.spot.kind === 'fan_zone' || p.spot.kind === 'fan_village' ? 'fz' : 'pub') : '') + (lit ? ' is-lit' : '') + (state.lit && !lit ? ' is-dim' : '');
   }
   function pinLabel(p) {
     var what = { stay: 'where you’re staying', stadium: 'stadium, on your plan', maybe: 'stadium, a later round is on', fan: 'fan zone, on your plan', extra: 'stadium', added: 'on your plan', idea: 'idea', stop: 'stop on the way' }[p.kind] || (p.spot ? (KINDS[p.spot.kind] || 'Fan zone').toLowerCase() : '');
@@ -353,7 +350,7 @@
       lines += '<path class="v1-tm-route' + (o.p.kind === 'maybe' ? ' is-maybe' : '') + (lit ? ' is-lit' : '') + '" d="M' + from.u.toFixed(1) + ' ' + from.v.toFixed(1) + ' Q' + mx.toFixed(1) + ' ' + my.toFixed(1) + ' ' + o.u.toFixed(1) + ' ' + o.v.toFixed(1) + '"/>';
     });
     routesEl.innerHTML = lines;
-    moreEl.hidden = !L.held || !!card;
+    moreEl.hidden = !L.held;
   }
   /* ---- Camera moves: every one glides (ease in and out), or jumps with reduced motion ---- */
   var anim = 0, gliding = false;
@@ -377,16 +374,16 @@
     var s = Math.max(minS(W, H), Math.min(S_MAX, cam.s * f)), wx = cam.x + (ax - W / 2) / cam.s, wy = cam.y + (ay - H / 2) / cam.s;
     return clampCam({ s: s, x: wx - (ax - W / 2) / s, y: wy - (ay - H / 2) / s }, W, H);
   }
-  // Bring a pin into the clear part of the map (inside the margin, left of the controls, above an open card) with the least movement
+  // Bring a pin into the clear part of the map (inside the margin, left of the controls, or under the Back link) with the least movement
   function reveal(key, ms) {
     var z = size(), W = z[0], H = z[1], p = P0.filter(function (q) { return q.key === key; })[0]; if (!p || !cam) return;
     var o = L && L.it.filter(function (q) { return q.p.key === key; })[0];
     var to = { x: cam.x, y: cam.y, s: cam.s };
     if (o && o.hide) to = zoomBy(Math.min(S_MAX / cam.s, 2.5)); // its name had no room: closer
-    // The pin with its name, as a box on the screen; moved only as far as it takes to clear the margin, the controls and an open card
+    // The pin with its name, as a box on the screen; moved only as far as it takes to clear the margin and the controls
     var sx = W / 2 + (p.w[0] - to.x) * to.s, sy = H / 2 + (p.w[1] - to.y) * to.s, lw = sizeOf('is-' + p.kind, p.label).w + 14;
     var bx = o && o.lab && !o.hide && to.s === cam.s ? [Math.min(-10, o.lab.dx), Math.min(-10, o.lab.dy), Math.max(10, o.lab.dx + lw - 14), Math.max(10, o.lab.dy + 18)] : [-10, -10, lw + 10, 10];
-    var l = EDGE, r = W - EDGE - CTL, t = EDGE + (back ? 28 : 0), b = H - EDGE - (card && !cardEl.hidden ? cardEl.offsetHeight + 4 : 0);
+    var l = EDGE, r = W - EDGE - CTL, t = EDGE + (back ? 28 : 0), b = H - EDGE;
     var nx = sx, ny = sy;
     if (sx + bx[2] > r) nx = r - bx[2]; if (nx + bx[0] < l) nx = l - bx[0];
     if (sy + bx[3] > b) ny = b - bx[3]; if (ny + bx[1] < t) ny = t - bx[1];
@@ -401,11 +398,10 @@
     var F = fitSet(P0), sig = F.map(function (p) { return p.kind + p.key; }).join(','), resized = W !== lastW || H !== lastH;
     lastW = W; lastH = H;
     if (!cam) { cam = fitCam(P0, W, H); ownSig = sig; }
-    else if (sig !== ownSig && !card) { ownSig = sig; userMoved = false; L = null; glide(fitCam(P0, W, H), 420); } // not while a card is open: a Remove there must not move the map from under it
+    else if (sig !== ownSig) { ownSig = sig; userMoved = false; L = null; glide(fitCam(P0, W, H), 420); }
     else if (resized) { if (userMoved) clampCam(cam, W, H); else cam = fitCam(P0, W, H); }
     svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     L = null; apply();
-    if (card) cardDraw();
   }
   // Tapping away from a route that was asked for brings the map back to their own places (a lit stadium or day keeps its own toggle)
   document.addEventListener('click', function (e) {
@@ -431,7 +427,6 @@
   tp.narShowOnMap = function (venue) {
     if (!on()) return false;
     if (window.tpView && window.tpView.get() !== 'plan') window.tpView.go('plan');
-    if (card) cardClose(false);
     backClear();
     requestAnimationFrame(function () { light(venue, true); scrollTo(swEl, 12); box.focus({ preventScroll: true }); });
     return true;
@@ -443,7 +438,6 @@
   swEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tm-sw]'); if (!b) return;
     var k = b.dataset.tmSw; sw[k] = !sw[k]; b.setAttribute('aria-pressed', String(sw[k]));
-    if (card && !sw[k]) cardClose(false);
     draw();
     var n = P0.filter(function (p) { return k === 'plan' ? p.own && p.kind !== 'stay' : p.kind === (k === 'ideas' ? 'idea' : 'spot'); });
     tp.say(b.textContent + (sw[k] ? ' shown on the map, ' + n.length + (n.length === 1 ? ' place.' : ' places.') : ' hidden on the map.'));
@@ -455,90 +449,6 @@
     var F = fitSet(P0).concat([Object.assign({}, near, { own: 1 })]), to = fitCam(F, W, H);
     glide(to, 420);
   });
-
-  /* ---- A pin's card: the place, its day, Add or Remove, Go to this day ---- */
-  function rangeText() { var t = tp.state.trip || {}; return t.from && t.to ? isoLabel(t.from) + ' to ' + isoLabel(t.to) : ''; }
-  function matchItem(m) { var f = m.f; return { id: 'm:' + m.key, kind: 'match', key: m.key, title: f.t ? K.matchName(f) : K.koName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p }; }
-  function cardFor(p) {
-    var c = { key: p.key, p: p, title: p.label, meta: '', rows: [] }, t = tp.state.trip || {};
-    if (p.kind === 'stay') { c.meta = 'Where you’re staying' + (rangeText() ? ' · ' + rangeText() : ''); c.rows.push({ d: t.from ? tp.isoDay(t.from) : null, go: 'Go to your first day', quiet: 1 }); }
-    else if (p.kind === 'stadium' || p.kind === 'maybe' || p.kind === 'extra') {
-      c.meta = 'Stadium' + (window.cnMapPoi && window.cnMapPoi.near[p.label] ? ' · ' + window.cnMapPoi.near[p.label] : '');
-      var ms = nswMatches().filter(function (m) { return m.f.v === p.label; }).concat(K.koOnDays().filter(function (m) { return m.f.v === p.label; })), seen = {};
-      if (p.kind === 'extra') ms = ms.concat((tp.narRoutes ? tp.narRoutes() : []).filter(function (r) { return r.venue === p.label && r.m; }).map(function (r) { return r.m; }));
-      ms.forEach(function (m) { if (seen[m.key]) return; seen[m.key] = 1; c.rows.push({ name: m.f.t ? K.matchName(m.f) : K.koName(m.f), d: m.day, match: m }); });
-      c.rows.sort(function (a, b) { return a.d - b.d; });
-    } else if (p.kind === 'fan') {
-      c.meta = (p.fan.kind === 'fan_village' ? 'Fan village' : 'Fan zone') + ' · ' + p.fan.suburb; c.sample = 1;
-      var aw = tp.userMatches().filter(function (m) { return m.f.a; })[0];
-      c.rows.push({ note: 'Where to watch ' + tp.list(watchTeams()) + ' while you’re here', d: aw ? aw.day : null });
-    } else if (p.kind === 'added') {
-      c.meta = p.items[0].kindLabel || ''; c.sample = /^(fz|stay|w):/.test(p.items[0].id);
-      p.items.forEach(function (x) { c.rows.push({ d: dayNum(x.day), item: Object.assign({}, x) }); });
-    } else if (p.kind === 'idea') { c.meta = p.type || p.idea.kindLabel || ''; c.rows.push({ d: p.d, item: p.idea }); }
-    else if (p.kind === 'spot') { var d = spotDay(p.spot); c.meta = (KINDS[p.spot.kind] || 'Fan zone') + ' · ' + p.spot.suburb; c.sample = 1; c.rows.push({ d: d, item: d === null ? null : spotItem(p.spot, d) }); }
-    return c;
-  }
-  function rowOn(r) {
-    if (r.match) return isAdded('m:' + r.match.key) || nswMatches().some(function (m) { return m.key === r.match.key; });
-    return r.item ? isAdded(r.item.id) : null;
-  }
-  function cardDraw() {
-    var c = card, keep = document.activeElement && cardEl.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null;
-    var h = '<button type="button" class="v1-tm-cx" data-tm-cardx aria-label="Close ' + esc(c.title) + '">' + I_X + '</button>' +
-      '<p class="v1-tm-ct">' + esc(c.title) + '</p>' + (c.meta ? '<p class="v1-tm-cm">' + esc(c.meta) + (c.sample ? ' <span class="v1-sample provenance-gap">Sample</span>' : '') + '</p>' : '');
-    c.rows.forEach(function (r, i) {
-      var on = rowOn(r), dl = r.d !== null && r.d !== undefined ? K.dayLabel(r.d) : '';
-      var line = r.quiet ? '' : r.note ? r.note : (r.name ? '<b>' + esc(r.name) + '</b> · ' : '') + (on === null ? esc(dl) : on ? 'On your plan, ' + esc(dl) : (r.name ? esc(dl) + ', not on your plan' : 'An idea for ' + esc(dl)));
-      h += '<div class="v1-tm-cr">' + (line ? '<p class="v1-tm-cd">' + line + '</p>' : '') + '<div class="v1-tm-ca">' +
-        (on === null ? '' : '<button type="button" class="v1-tm-btn' + (on ? '' : ' is-add') + '" data-tm-tog="' + i + '" data-k="t' + i + '">' + (on ? 'Remove' : 'Add') + '<span class="visually-hidden"> ' + esc(r.name || c.title) + (on ? ' from' : ' to') + ' your plan' + (dl ? ', ' + esc(dl) : '') + '</span></button>') +
-        (dl ? '<button type="button" class="v1-tm-btn is-go" data-tm-go="' + r.d + '" data-k="g' + i + '">' + (r.go || 'Go to this day') + (c.rows.length > 1 ? '<span class="visually-hidden">, ' + esc(dl) + '</span>' : '') + '</button>' : '') + '</div></div>';
-    });
-    cardEl.innerHTML = h; cardEl.setAttribute('aria-label', c.title);
-    if (keep) { var again = cardEl.querySelector('[data-k="' + keep + '"]'); if (again) again.focus({ preventScroll: true }); }
-  }
-  function cardOpen(key) {
-    var p = P0.filter(function (q) { return q.key === key; })[0]; if (!p || p.kind === 'stop') return;
-    card = cardFor(p); cardEl.hidden = false; cardDraw();
-    if (!reduce.matches && cardEl.animate) cardEl.animate([{ transform: 'translateY(12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.4, 0, .2, 1)' });
-    L = null; apply();
-    cardEl.focus({ preventScroll: true });
-    card.from = userMoved ? null : { x: cam.x, y: cam.y, s: cam.s };
-    reveal(key, 320);
-    tp.say(card.title + ', details opened.');
-  }
-  function cardClose(refocus) {
-    if (!card) return;
-    var k = card.key, from = card.from; card = null; cardEl.hidden = true; cardEl.innerHTML = '';
-    draw();
-    // The map had only moved to keep the pin clear of the card: it goes back (unless their places changed, which reframes it anyway)
-    if (from && !userMoved && !busy && !anim0()) glide(from, 320);
-    if (refocus) { var el = pinEls[k] || box; el.focus({ preventScroll: true }); }
-  }
-  cardEl.addEventListener('click', function (e) {
-    e.stopPropagation(); // the card redraws under the press, so nothing above it may read this as a tap on the map
-    var b = e.target.closest('button'); if (!b || !card) return;
-    if (b.hasAttribute('data-tm-cardx')) { cardClose(true); return; }
-    if (b.dataset.tmGo !== undefined) { goDay(+b.dataset.tmGo); return; }
-    if (b.dataset.tmTog !== undefined) {
-      var r = card.rows[+b.dataset.tmTog], on = rowOn(r), name = r.name || card.title, dl = K.dayLabel(r.d);
-      if (r.match) { if (on) tp.dropMatch(r.match.key); else tp.addItem(matchItem(r.match)); }
-      else if (on) tp.removeItem(r.item.id); else tp.addItem(Object.assign({}, r.item));
-      draw(); // the change shows here: the button turns, the pin fills or empties
-      tp.say(name + (on ? ' removed from your plan.' : ' added to your plan, ' + dl + '.'));
-    }
-  });
-  // Go to this day: the page moves to that day (the label says so), the map closing first if it was expanded
-  function goDay(d) {
-    var key = tp.narBlockKey ? tp.narBlockKey(d) : null, el = key && document.getElementById('v1-blk-' + key);
-    if (!el) { tp.say('That day is outside your days.'); return; }
-    var go = function () {
-      cardClose(false);
-      scrollTo(el, 12);
-      var h = el.querySelector('.v1-nar-dh'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-    };
-    if (full) setFull(false, go); else go();
-  }
 
   /* ---- Back to [day]: after Show on map has brought them up here ---- */
   function backSet(b) {
@@ -597,7 +507,7 @@
   function local(e) { var r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function later() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; apply(); }); }
   box.addEventListener('pointerdown', function (e) {
-    if (busy || e.target.closest('.v1-tm-ctl, .v1-tm-card, .v1-tm-back, .v1-tm-more, .v1-tm-sw')) return;
+    if (busy || e.target.closest('.v1-tm-ctl, .v1-tm-back, .v1-tm-more, .v1-tm-sw')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     ptrs[e.pointerId] = local(e); nPtr = Object.keys(ptrs).length;
     cancelAnimationFrame(anim);
@@ -639,24 +549,22 @@
     var zb = e.target.closest('[data-tm-zoom]');
     if (zb) { userMoved = true; glide(zoomBy(+zb.dataset.tmZoom > 0 ? 1.7 : 1 / 1.7), 240); return; }
     if (e.target.closest('[data-tm-full]')) { setFull(!full); return; }
-    if (e.target.closest('.v1-tm-card, .v1-tm-back, .v1-tm-sw')) return;
+    if (e.target.closest('.v1-tm-back, .v1-tm-sw')) return;
     var pb = e.target.closest('button.v1-tm-pin');
     if (pb) return; // a pin opens the page's own sheet for it (its data-open, or Where you're staying), handled by the page
-    // The map itself: an open card closes; with none open, the small map expands (the icon in its corner says so)
-    if (card) { cardClose(false); return; }
+    // The map itself: a ringed pin is let go; otherwise the small map expands (the icon in its corner says so)
     if (state.lit) { light(''); return; }
     if (!full) setFull(true);
   });
   // Pinch on a trackpad (and Ctrl with the wheel) zooms; a plain wheel scrolls the page, except on the expanded map, which has no page under it
   box.addEventListener('wheel', function (e) {
-    if (!(e.ctrlKey || full) || busy || e.target.closest('.v1-tm-card')) return;
+    if (!(e.ctrlKey || full) || busy) return;
     e.preventDefault(); cancelAnimationFrame(anim);
     cam = zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? .012 : .0025)), local(e)); userMoved = true; later();
   }, { passive: false });
   box.addEventListener('keydown', function (e) {
     if (busy) return;
-    if (e.key === 'Escape') { if (card) { e.stopPropagation(); cardClose(true); } else if (full) { e.stopPropagation(); setFull(false); } return; }
-    if (e.target.closest('.v1-tm-card')) return;
+    if (e.key === 'Escape') { if (full) { e.stopPropagation(); setFull(false); } return; }
     var z = size(), mv = { ArrowLeft: [-48, 0], ArrowRight: [48, 0], ArrowUp: [0, -48], ArrowDown: [0, 48] }[e.key];
     if (mv) { e.preventDefault(); userMoved = true; glide(clampCam({ s: cam.s, x: cam.x + mv[0] / cam.s, y: cam.y + mv[1] / cam.s }, z[0], z[1]), 160); }
     else if (e.key === '+' || e.key === '=') { userMoved = true; glide(zoomBy(1.7), 240); }
@@ -677,7 +585,7 @@
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.narDay !== undefined) { highlight(b.dataset.narDay); return; }
     // Show on map and Show route on map go up to the map (their labels say so) and leave a way back to the day on it
-    if (b.dataset.narRoute !== undefined || b.dataset.narOnmap !== undefined) { if (card) cardClose(false); backSet(b); light(b.dataset.narRoute !== undefined ? b.dataset.narRoute : b.dataset.narOnmap, true); scrollTo(swEl, 12); return; }
+    if (b.dataset.narRoute !== undefined || b.dataset.narOnmap !== undefined) { backSet(b); light(b.dataset.narRoute !== undefined ? b.dataset.narRoute : b.dataset.narOnmap, true); scrollTo(swEl, 12); return; }
     if (b.dataset.narGoto !== undefined) { var t = document.getElementById(b.dataset.narGoto); if (t) { scrollTo(t, 12); } return; }
     if (b.dataset.narTab !== undefined) { var p = b.dataset.narTab.split('|'); state.tab[p[0]] = p[1]; tp.render(true, '[data-nar-tab="' + CSS.escape(b.dataset.narTab) + '"]'); return; }
     if (b.dataset.narMore !== undefined) { state.more[b.dataset.narMore] = !state.more[b.dataset.narMore]; tp.render(true, '[data-nar-more="' + CSS.escape(b.dataset.narMore) + '"]'); return; }
