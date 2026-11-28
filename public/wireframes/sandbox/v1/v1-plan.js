@@ -93,7 +93,15 @@
     if (!t.length) t.push(day.inTrip ? 'Free' : '');
     return t.filter(Boolean);
   }
-  function markHtml(t) { return '<i class="rb-m rb-m--' + t.k + '"></i>'; }
+  // A knockout (teams still to be decided) is a quiet dashed mark with a tiny k, so it reads as not yet on: inactive
+  var KO_MARK = '<i class="rb-m rb-m--ko" title="Knockout round"><b>k</b></i>';
+  function markHtml(t) { return t.k === 'tbd' ? KO_MARK : '<i class="rb-m rb-m--' + t.k + '"></i>'; }
+  // Every knockout match in NSW, by day, wherever the trip is: the ribbon shows them all, yours or not
+  var KOD = {};
+  function koDays() {
+    KOD = {};
+    tp.allMatches().filter(function (m) { return !m.f.a && K.isKo(m.f); }).forEach(function (m) { (KOD[m.day] = KOD[m.day] || []).push(m); });
+  }
 
   /* How far from where they stay: a straight line from the place nearer to it (the prototype's coordinates), marked Sample */
   function distHtml(ll) {
@@ -164,6 +172,7 @@
   var shell, head, ribbon, view, track, rangeEl, zoomEl, detailEl, listEl, outEl, countEl, selTag, bandEl, koEl, monEl;
   var CAN = document.createElement('canvas').getContext('2d'), fontFam = '';
   var LEVELS = ['Whole tournament', 'Your trip', 'One day'];
+  var I_EXPAND = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9 7M2.5 13.5L7 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var I_PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var I_MINUS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function build() {
@@ -173,7 +182,8 @@
       '<div class="rb-view" id="rb-view"><div class="rb-track" id="rb-track" role="group" aria-label="Your days, 1 October to 13 November. Left and right arrows move between days."></div></div>' +
       '<div class="rb-zoomrow"><button type="button" class="rb-zb" data-rb-step="-1" aria-label="Zoom out">' + I_MINUS + '</button>' +
       '<div class="rb-zoom"><span class="rb-wedge" aria-hidden="true"></span><input type="range" class="rb-range" id="rb-range" min="0" max="100" step="1" value="50" aria-label="Zoom the ribbon" aria-valuetext="' + LEVELS[1] + '"></div>' +
-      '<button type="button" class="rb-zb" data-rb-step="1" aria-label="Zoom in">' + I_PLUS + '</button></div></section>' +
+      '<button type="button" class="rb-zb" data-rb-step="1" aria-label="Zoom in">' + I_PLUS + '</button>' +
+      '<button type="button" class="rb-expand" id="rb-expand" aria-label="Open the timeline full width" title="Open the timeline full width" aria-haspopup="dialog">' + I_EXPAND + '</button></div></section>' +
       '<div class="rb-detail" id="rb-detail"></div><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
     shell = root.querySelector('.rb'); view = root.querySelector('#rb-view'); track = root.querySelector('#rb-track'); rangeEl = root.querySelector('#rb-range'); zoomEl = root.querySelector('.rb-zoom');
     detailEl = root.querySelector('#rb-detail'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); countEl = root.querySelector('#rb-counts');
@@ -341,7 +351,9 @@
     var cls = 'rb-d' + (ins ? ' is-in' : ' is-out') + (th.length ? ' is-has' : ins ? ' is-free' : '') + (isSel ? ' is-sel' : '');
     var label = dayLabel(d) + (ins ? '' : ', outside your days') + (day && ins ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : ''); }).join('; ') : ins ? ': free' : '');
     var tab = sel !== null ? d === sel : R ? d === R.a : d === 0;
-    var marks = th.length ? th.slice(0, 4).map(markHtml).join('') + (th.length > 4 ? '<i class="rb-m rb-m--more"></i>' : '') : ins ? '<i class="rb-m rb-m--empty"></i>' : '<i class="rb-m rb-m--out"></i>';
+    var koHere = KOD[d] && !th.some(function (q) { return q.k === 'tbd'; });
+    var marks = th.length ? th.slice(0, 4).map(markHtml).join('') + (th.length > 4 ? '<i class="rb-m rb-m--more"></i>' : '') : ins ? '<i class="rb-m rb-m--empty"></i>' : koHere ? '' : '<i class="rb-m rb-m--out"></i>';
+    if (koHere) marks += KO_MARK;
     var names = th.map(function (q) {
       var f = q.f, fl = f ? flags(f) : '';
       return '<span class="rb-t rb-t--' + q.k + '">' + (fl || '') + '<span class="rb-t-n">' + esc(q.name) + '</span>' + (q.time ? '<span class="rb-t-m">' + esc(q.time) + '</span>' : '') + (f && !f.a ? '<span class="rb-t-w">' + esc(f.v + ', ' + f.p) + '</span>' : '') + '</span>';
@@ -450,9 +462,11 @@
     var bld = building();
     root.hidden = !M.n && !bld;
     if (!M.n && !bld) { root.innerHTML = ''; shell = null; return; }
+    koDays();
     var snap = snapshot();
     if (!shell || !root.contains(shell)) { build(); }
     STG = null;
+    koDays();
     var c = cellsHtml(M); track.innerHTML = c.html;
     track.querySelectorAll('.rb-d').forEach(function (b, i) { b._th = c.metas[i].th; b._tk = c.metas[i].tk; });
     var vw = view.clientWidth; if (vw && !anim && !gest) { layout(tNow, null, false); fitCard(); }
@@ -638,6 +652,7 @@
     if (!root.contains(b)) return;
     var ds = b.dataset, dayEl = b.closest('.rb-row');
     if (ds.open && ds.open.indexOf('go:') === 0 && tp.goOne) { var gm = tp.match(ds.open.slice(3)); if (gm) tp.goOne(gm); }
+    if (b.id === 'rb-expand') { openWide(b); return; }
     if (ds.rbStep) { step(+ds.rbStep); return; }
     if (ds.z !== undefined) {
       var zd = +ds.z;
@@ -645,7 +660,7 @@
       select(zd, true); return;
     }
     if (ds.rbRow) { var rd = +ds.rbRow; if (level === 2 && sel === rd) { select(rd, false); return; } select(rd, true); return; }
-    if (ds.zPage !== undefined) { pageDay(+ds.zPage); return; }
+    if (ds.zPage !== undefined) { closeWide(false); pageDay(+ds.zPage); return; } // the page is behind the full width timeline: it closes first
     if (ds.v1pIdeas) {
       var di = +ds.v1pIdeas; ideasOpen[di] = !ideasOpen[di]; render();
       var nb = root.querySelector('[data-v1p-ideas="' + di + '"]' + (inDetail(b) ? '' : '')); var again = (inDetail(b) ? detailEl : listEl).querySelector('[data-v1p-ideas="' + di + '"]') || nb; if (again) again.focus({ preventScroll: true });
@@ -697,6 +712,56 @@
     if (!cardEl || !root.contains(cardEl)) { cardEl = document.createElement('div'); cardEl.className = 'rb-card-wrap'; cardEl.id = 'rb-card-wrap'; root.appendChild(cardEl); }
     var show = !!(M0 && M0.n && M0.range); cardEl.hidden = !show; if (show) cardEl.innerHTML = cardHtml(M0);
   }
+  /* ---------- The timeline at full width (desktop, brought back 28 Nov 2026) ----------
+     A button at the right of the zoom control lends the whole panel (sentences, ribbon, days) to a modal across the window:
+     more days at once, with details. A cross top right, Escape, or a tap on the dark area closes it and focus goes back to the
+     button. A sheet opened from it (a spare day's ideas, the dates) stacks over it. */
+  var wideMq = matchMedia('(min-width: 1024px)'), wm = null, wmHome = null, wmNext = null, wmOpener = null;
+  function wideOk() { return wideMq.matches && document.documentElement.classList.contains('pv-device'); }
+  function buildWide() {
+    wm = document.createElement('div');
+    wm.className = 'rb-wide'; wm.id = 'rb-wide'; wm.hidden = true;
+    wm.innerHTML = '<div class="rb-wide-scrim" data-wide-close></div>' +
+      '<div class="rb-wide-box" role="dialog" aria-modal="true" aria-labelledby="rb-wide-h"><div class="rb-wide-head"><h3 id="rb-wide-h" tabindex="-1">Your plan</h3>' +
+      '<button type="button" class="cn-close rb-wide-x" data-wide-close aria-label="Close the full width timeline"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
+      '<div class="rb-wide-body"></div></div>';
+    phoneEl().appendChild(wm);
+    wm.addEventListener('click', function (e) { if (e.target.closest('[data-wide-close]')) closeWide(true); });
+  }
+  function openWide(opener) {
+    if (!wideOk() || !M0 || !M0.n || building()) return;
+    if (!wm) buildWide();
+    if (!wm.hidden) return;
+    wmOpener = opener || null; wmHome = root.parentNode; wmNext = root.nextSibling;
+    wm.querySelector('.rb-wide-body').appendChild(root);
+    wm.hidden = false;
+    var ph = phoneEl(), bd = ph.querySelector('.cn-body'), tl = document.getElementById('tp-tl');
+    wm._was = [[bd, bd && bd.inert], [tl, tl && tl.inert]]; wm._was.forEach(function (q) { if (q[0]) q[0].inert = true; });
+    if (!reduce.matches && wm.animate) { wm.querySelector('.rb-wide-box').animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, .8, .2, 1)' }); wm.querySelector('.rb-wide-scrim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }); }
+    refit();
+    wm.querySelector('#rb-wide-h').focus({ preventScroll: true });
+    tp.say('Your plan, full width timeline opened.');
+  }
+  function closeWide(focusBack) {
+    if (!wm || wm.hidden) return;
+    var back = wmOpener, was = wm._was || [];
+    wm.hidden = true;
+    was.forEach(function (q) { if (q[0]) q[0].inert = q[1]; });
+    if (wmHome) wmHome.insertBefore(root, wmNext && wmNext.parentNode === wmHome ? wmNext : null);
+    refit();
+    if (focusBack !== false && back && back.isConnected) back.focus({ preventScroll: true });
+    if (focusBack !== false) tp.say('Back to Your plan.');
+  }
+  // The width changed: the ribbon lays itself out again at the same level
+  function refit() { requestAnimationFrame(function () { if (!view || anim || gest) return; layout(tNow, scrollFor(tNow, widthsFor(tNow)), false); fitCard(); }); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !wm || wm.hidden) return;
+    if (phoneEl().querySelector('.cn-pp.tp-pm:not([hidden]), .tp-stack.is-open')) return; // a sheet over it goes back first
+    e.preventDefault(); e.stopImmediatePropagation(); // the plan rail behind it stays open
+    closeWide(true);
+  }, true);
+  wideMq.addEventListener('change', function () { if (!wideOk()) closeWide(false); });
+
   var _render = render;
   render = function () { _render(); drawCard(); };
 

@@ -192,3 +192,32 @@
   .pv-device #tp-phone .tp-tl.is-building :is(.rb-suggest, .rb-acts, .rb-page, .rb-ideas, .rb-fz, .tp-tl-prompt, .tp-tl-rugby, .tp-tl-addteam) { display: none !important; }
   .pv-device #tp-phone .tp-tl.is-building .tp-tl-bar { cursor: default; }
 }
+
+/* ---- Knockout rounds: a quiet dashed mark with a tiny k, so they read as not yet on (28 Nov 2026) ---- */
+.rb-m--ko { display: grid; place-items: center; color: var(--c-ink-3, #8a8a8a); opacity: .65; border: 1px dashed currentColor; background: transparent !important; box-shadow: none !important; border-radius: 50%; }
+.rb-m--ko b { display: none; font-size: .75rem; font-weight: var(--fw-semi); line-height: 1; font-style: normal; }
+.rb-d.is-wide .rb-m--ko { width: 18px; height: 18px; border-radius: 4px; }
+.rb-d.is-wide .rb-m--ko b { display: block; }
+.rb-kn > span { border-style: dashed; color: var(--c-ink-2); box-shadow: none; border: 1px dashed var(--c-line-strong); }
+.rb-kn > i { opacity: .5; }
+.rb-ko-p { color: var(--c-ink-2); }
+.rb-ko-p b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border: 1px dashed currentColor; border-radius: 4px; font-size: .75rem; line-height: 1; vertical-align: 1px; }
+
+/* ---- The timeline at full width (desktop only): a button at the right of the zoom control and a modal across the window ---- */
+.rb-expand { display: none; }
+.rb-wide[hidden] { display: none; }
+.rb-wide { position: absolute; inset: 0; z-index: 100; }
+.rb-wide-scrim { position: absolute; inset: 0; background: var(--c-scrim-soft, rgba(0, 0, 0, .4)); }
+.rb-wide-box { position: absolute; inset: 0; margin: auto; width: calc(100% - 64px); height: fit-content; max-height: calc(100% - 96px); overflow: auto; box-sizing: border-box; padding: var(--space-4) var(--space-4) var(--space-5); border: var(--bw-1) solid var(--c-line); border-radius: 16px; background: var(--c-surface); box-shadow: 0 24px 64px rgba(17, 17, 17, .24); }
+.rb-wide-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.rb-wide-head h3 { margin: 0; font-size: var(--fs-lg-2); font-weight: var(--fw-heavy); letter-spacing: -.01em; }
+.rb-wide-head h3:focus { outline: none; }
+.rb-wide-x { flex: none; }
+.rb-wide-body { margin-top: var(--space-3); }
+.rb-wide-body .rb-top, .rb-wide-body .rb-detail, .rb-wide-body .rb-list { max-width: 48rem; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .rb-expand { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--c-ink-2); cursor: pointer; }
+  .pv-device #tp-phone .rb-wide .rb-expand, .pv-device #tp-phone .tp-tl.is-building .rb-expand { display: none; }
+  .pv-device #tp-phone .rb-expand:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+}
+@media (min-width: 1024px) and (hover: hover) { .pv-device #tp-phone .rb-expand:hover { background: color-mix(in srgb, var(--c-ink) 8%, transparent); color: var(--c-ink); } }
