@@ -168,3 +168,11 @@ Body copy is 16px at least and everything else 12px at least.
 - Removed: the trip map's small card (script and styles), the pubs map (`v1/v1-fanzones.js` and `.v1-fm-*` styles).
 - Still in the files, on purpose: `v1/v1-map.js` (the old full-screen map; sheets use `tp.poiItem` from it, and nothing opens it), `assets/images/map/nsw-map.webp` (the old game and `v1-map.js` reference it) and the old game in `drop-goal/` with its photos.
 - Handover: `docs/handover-sandbox-trip-map-28-nov.md`.
+
+## Wrap-up, Drop goal session (28 Nov 2026)
+
+- Full behaviour suite: 199 passed, 1 skipped (it does not open the sandbox).
+- Low fidelity with reduced motion, phone and desktop, across the game, Copy link and the full width button. Fixed there: "Added" on the result card was invisible in low fidelity, and a caption that wrapped spilled out of its chip.
+- Annotations: the old game's entries are replaced by four for the new game; notes added for Copy link, the full width button and the Play tab.
+- Left on purpose: `drop-goal/`, the empty `#tp-kick` section and the old game's message code in `v1/v1-teams.js`.
+- Handover: `docs/handover-sandbox-drop-goal-28-nov.md`.
