@@ -826,7 +826,7 @@
 (function () {
   var NOTES = [
     { sel: '#tp-home', title: 'Home', points: [
-      'Brought in from Options A to C on 24 Nov: the hero, Read before you go, Plan your 3rd half (the team cards), Where the matches are, Play, At a glance, the FAQs, updates, Share and the footer. Reordered for Version 2: the map now follows the team cards, and the three At a glance cards sit just above the FAQs, as a carousel on phones (one card with the next peeking, and dots). Version 2 has its own copies of the scripts, so a change here never reaches Options A to C.',
+      'Order: the hero, Read before you go, Pick a team, the map and match list, Drop goal, Make more of match day, Go beyond the match, the FAQs, Share and the updates sign-up. The page leads with what helps someone decide, personalises as they commit to a team, and keeps the sign-up for last.',
       'Your plan (24 Nov): a simple saved list stands in for the planner. The day-by-day plan, Plan around your matches, and Add to my plan and I have a ticket on a match opened from a host city stay hidden. Picks are still kept.',
       'Design: Every NSW match is not a choice in Version 2 (January brief): the I\u2019m just here for the rugby link is gone from Home, and a saved one counts as no team.',
       'Wording: picking a team adds nothing to Your plan, so the cards say Tap a card to pick your team, then England picked: 3 matches, 2 in NSW.',
@@ -835,8 +835,38 @@
       'Desktop: the page is on 12 columns with 24px gutters (26 Nov 2026) and only the hero picture runs edge to edge. Sections are 48px apart, with 96px after the hero. The team cards are one overlapping row across the page, with the map and the stadium cards under them as one block: a hovered or focused card shows its name above it, and picking a team lights the stadiums where it plays group matches and greys the other pins (from the fixtures; knockouts are not drawn). Phones are as before.',
       'Prototype only: the hero picture is a stand-in, a fan-zone crowd 1,024px wide, until a wide, sharp rugby picture is supplied.'
     ] },
+    { sel: '#v2-p1-team', title: 'Pick a team', points: [
+      'The page works without a team, as a visitor with no team is still planning a trip. Everything below shows everything until one is picked, and the quiet line under the section says so.',
+      'One tap picks a team and nothing asks for a confirmation, because a pick costs nothing to change and the page answers straight away.',
+      'All 24 teams are in one grid, and the 15 that play in NSW are marked, so a fan sees at once whether their team is coming here.',
+      'Once picked, the section reads You\u2019re following [team] with Change beside it. Their NSW matches come first and their interstate matches after, each listed plainly, so the person sees what they came for without another screen.',
+      'A team with no NSW match says it plays interstate and to watch with other fans in NSW, lists its matches with their cities, and links the fan festivals FAQ. The page names no fan zone venues, as the official page says details are still to come.',
+      'The page personalises in place: picking or changing a team rewrites this section, the map and match list, Drop goal and the precincts where they stand, and the page does not scroll, so the person keeps their place. With reduced motion on, it switches without animation.',
+      'A returning visitor, and anyone arriving from a shared link with a team in it, land on the page already personalised, because asking again would put a picker between them and the page.',
+      'Design: the team is the picker\u2019s own, one team on this page, so Drop goal and Your plan read the same pick. Drop goal is the one part that needs a team.'
+    ] },
+    { sel: '#v2-p1-matches', title: 'The map and match list', points: [
+      'The map pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium.',
+      'The list answers when and where: date, teams, venue, city and kick-off in Sydney time. Later rounds read teams to be decided, because the teams are not drawn yet.',
+      'Filters: all, their team, Sydney, Newcastle and later rounds. A tap on a pin narrows the list to that stadium, and its chip takes it off again.',
+      'A quiet Tickets on the official site link on every match opens in a new tab, as tickets are only sold there.',
+      'Data: the matches, venues and kick-offs are the prototype\u2019s fixtures, sample until checked against the official schedule. Kick-offs are marked in pink with Annotations on.'
+    ] },
+    { sel: '#v2-p1-venues', title: 'Make more of match day', points: [
+      'The three venue precincts, Moore Park, Sydney Olympic Park and Newcastle, each with a line on what is nearby, because a match day is more than the match.',
+      'With a team picked, the precinct where they play comes first and says which of their matches are there. With no team the order is the stadiums\u2019 own.',
+      'Data: the lines are from the host highlights; the Moore Park link is a sample until its page is supplied.'
+    ] },
+    { sel: '#v2-p1-beyond', title: 'Go beyond the match', points: [
+      'Regions within reach of Sydney and Newcastle, each linking out to its own page, with a link to road trips in NSW, so a fan with days between matches has somewhere to go.',
+      'Data: the one-line descriptions are the prototype\u2019s own and sample until the content team confirms them. The links go to pages on visitnsw.com.'
+    ] },
+    { sel: '#tp-home-share', title: 'Share', points: [
+      'The card holds the team, their next NSW match and the last place Drop goal landed on, so what is sent says something specific rather than a bare link.',
+      'Share opens the phone\u2019s own share sheet. A shared link opens this page with that team already picked, so the person who receives it starts where the sender is.'
+    ] },
     { sel: '#v2-soc', title: 'Sydney on social', points: [
-      'Sydney on social (25 Nov 2026): a section above the FAQs, after At a glance, with stories and posts from our Sydney and a way to visit the accounts. It follows the practical content, so what helps someone decide comes first.',
+      'Sydney on social: a section after the updates sign-up, with stories and posts from our Sydney and a way to visit the accounts. It follows the practical content, so what helps someone decide comes first.',
       'Stories: a ring for each account that has some (Instagram and TikTok here). A colour ring is not seen yet, grey is seen. Tapping one opens the stories over the whole phone: tap right for the next, left for the one before, hold to pause, or use Pause. Each lasts 5 seconds and the next account plays after the last. Close is top right; Escape closes; focus goes back to the ring.',
       'Posts: a row of recent posts that scrolls sideways, the next one peeking. Tapping one opens it over the whole phone with its caption, date, View on Instagram or TikTok, and Visit the account.',
       'Swipe: in the viewer, swipe or drag sideways to go to the next or previous post, or story (over to the next account at the end). The picture follows the finger, and carries on to the next one if you pass a quarter of the width or flick; otherwise it springs back. Posts also have Previous and Next buttons, and the arrow keys work, with the position said (post 2 of 6). Closing from a later post scrolls the row to it. On a phone the rows run to the screen edge, past the page margins.',

@@ -112,7 +112,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   });
 
   test('a shared link with a team in it, and a returning visitor, land already personalised', async ({ page }) => {
-    await home(page, 'reset&team=France');
+    await home(page);                          // a first visit, then the link as it arrives (a link carries no reset)
+    await page.goto(url('team=France'));
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following France');
     await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(0);   // no picker in the way
     await expect(rows(page)).toHaveCount(1);
@@ -120,9 +121,11 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await page.goto(url());
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following France');
     // Names are matched without regard to case, and a name that is not a team is ignored
-    await home(page, 'reset&team=japan');
+    await home(page);
+    await page.goto(url('team=japan'));
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');
-    await home(page, 'reset&team=Atlantis');
+    await home(page);
+    await page.goto(url('team=Atlantis'));
     await expect(page.locator('#v2-p1-team-title')).toHaveText('Pick a team');
   });
 
@@ -181,6 +184,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await pick(page, 'Italy').click();
     expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Italy');
+    await expect.poll(() => page.evaluate(() => document.getAnimations().length), { timeout: 5000 }).toBe(0);   // the first change has settled
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => window.v2P1.setTeam('Japan'));
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');
@@ -241,8 +245,9 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   });
 
   test('nothing scrolls sideways at 390 wide, with no team and with a team', async ({ page }) => {
-    for (const q of ['reset', 'reset&team=France', 'reset&team=Argentina']) {
-      await home(page, q);
+    for (const q of ['', 'team=France', 'team=Argentina']) {
+      await home(page, 'reset');
+      if (q) await page.goto(url(q));
       const w = await page.evaluate(() => { const b = document.querySelector('.tp-body'); return { sw: b.scrollWidth, cw: b.clientWidth }; });
       expect(w.sw, q).toBeLessThanOrEqual(w.cw);
     }

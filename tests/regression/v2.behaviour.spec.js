@@ -160,8 +160,8 @@ test.describe('Version 2', () => {
   test('Drop goal: the kicker is the team picked on Home, kept as Version 2\'s own, and Reset clears it', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
-    await page.locator('.tp-card2[aria-label="Japan"]').click();
-    await expect(page.locator('.tp-card2[aria-label="Japan"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#v2-p1-pick [data-v2-team="Japan"]').click();   // Phase 1 (29 Nov 2026): one tap on Pick a team
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following Japan');
     expect(await page.evaluate(() => Object.keys(localStorage))).toContain('v2:tp-pick-v1');
     expect(await page.evaluate(() => Object.keys(localStorage))).not.toContain('tp-pick-v1');
     await page.locator('#tp-home-kick button.tp-home-cta').click();
@@ -419,17 +419,18 @@ test.describe('Version 2', () => {
   test('Home is brought in: its sections show, and the planner\'s parts stay out of reach', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
-    for (const id of ['tp-home-reads', 'tp-home-plan', 'tp-home-glance', 'tp-home-where', 'tp-home-kick', 'tp-home-faq', 'tp-home-news', 'tp-home-share']) await expect(page.locator('#' + id)).toBeVisible();
-    await expect(page.locator('#tp-fan2 .tp-card2')).toHaveCount(24);
+    for (const id of ['tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-venues', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance']) await expect(page.locator('#' + id)).toBeVisible();
+    await expect(page.locator('#tp-home-plan')).toBeHidden();   // the first planner sections are kept in the file, out of sight (Phase 1)
+    await expect(page.locator('#tp-fan2 .tp-card2')).toHaveCount(24);   // the picker's own hand is still built, and the page reads its state
     await expect(page.locator('#v2-play')).toBeHidden();
-    await page.locator('.tp-card2[aria-label="Wales"]').click();
-    await expect(page.locator('#tp-fan-caption')).toContainText(/Wales picked/);
+    await page.locator('#v2-p1-pick [data-v2-team="Wales"]').click();
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following Wales');
     // no planner yet: the plan bar and the button to the planner never show
     await page.waitForTimeout(1500);
     await expect(page.locator('#tp-tl')).toBeHidden();
     await expect(page.locator('#tp-home-go')).toBeHidden();
     // a host city opens its sheet; a match in it offers the teams, not the plan
-    await page.locator('#tp-home-cities li').first().locator('a, button').first().click();
+    await page.evaluate(() => window.v2Picker.openSheet('city:Newcastle Stadium'));   // the sheet is the picker's own; Phase 1's precinct cards link out instead
     await expect(page.locator('#tp-pm')).toBeVisible();
     await page.locator('#tp-pm button', { hasText: 'Ireland v Portugal' }).first().click();
     await expect(page.locator('#tp-pm button', { hasText: 'Add Ireland to my teams' })).toBeVisible();
@@ -448,7 +449,7 @@ test.describe('Version 2', () => {
     await btn.click(); await page.mouse.click(60, 600);
     await expect(menu).toBeHidden();
     await btn.click(); await menu.locator('[data-v2-go="plan"]').click();
-    await expect(page.locator('#tp-home-plan-title')).toBeInViewport();
+    await expect(page.locator('#v2-p1-team-title')).toBeInViewport();
     await btn.click(); await menu.locator('[data-v2-go="play"]').click();
     await expect(page.locator('#v2-play')).toBeVisible();
     await page.locator('#v2-play-close').click();
@@ -494,7 +495,7 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-play-close')).toBeVisible();
     await page.locator('#v2-play-close').click();
     await expect(page.locator('#v2-play')).toBeHidden();
-    await page.locator('.tp-card2[aria-label="Wales"]').click();
+    await page.evaluate(() => window.v2Picker.pickTeam('Wales'));   // the page picks one team; the picker and the game still take several
     await expect.poll(() => page.evaluate(() => { const r = JSON.parse(localStorage.getItem('tp-pick-v1')); return [r.picked.join(), r.added.filter((x) => x.kind === 'kick').length]; })).toEqual(['Japan,Wales', 1]);
     expect(f).toBeTruthy();
   });
@@ -611,8 +612,7 @@ test.describe('Version 2', () => {
   test('A team picked on Home: no team screen, the practice kick can be skipped, and ? replays it', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
-    await page.locator('.tp-card2[aria-label="Japan"]').click();
-    await page.locator('.tp-card2[aria-label="Wales"]').click();
+    await page.evaluate(() => { window.v2Picker.pickTeam('Japan'); window.v2Picker.pickTeam('Wales'); });   // two teams, through the picker (the page picks one)
     await playNow(page).click();
     await expect(page.locator('#v2-play')).toBeVisible();
     await expect(page.locator('#v2-ob')).toBeHidden();
@@ -885,10 +885,10 @@ test.describe('Version 2', () => {
     await page.reload();
   }
 
-  test('Home runs hero, reads, team cards, map, Play, At a glance, questions; on a phone At a glance is a carousel with a dot per card', async ({ page }) => {
+  test('Home runs hero, reads, Pick a team, map, Play, precincts, regions, questions, share, updates, then At a glance; on a phone At a glance is a carousel with a dot per card', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-reads', '#tp-home-plan', '#tp-home-where', '#tp-home-kick', '#tp-home-glance', '#tp-home-faq']
+    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-reads', '#v2-p1-team', '#v2-p1-matches', '#tp-home-kick', '#v2-p1-venues', '#v2-p1-beyond', '#tp-home-faq', '#tp-home-share', '#tp-home-news', '#tp-home-glance']
       .map((s) => Math.round(document.querySelector('#tp-home ' + s).getBoundingClientRect().top)));
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     expect(new Set(tops).size).toBe(tops.length);
@@ -913,7 +913,7 @@ test.describe('Version 2', () => {
   test('Menu: Reset prototype clears the picked team and Your plan', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    await page.locator('.tp-card2[aria-label="Japan"]').click();
+    await page.locator('#v2-p1-pick [data-v2-team="Japan"]').click();
     await page.locator('#tp-reads [data-v2-add]').first().click();
     await expect(planBtn(page)).toBeVisible();
     await expect.poll(() => page.evaluate(() => { const r = JSON.parse(localStorage.getItem('tp-pick-v1')); return [r.picked.join(), r.added.length]; })).toEqual(['Japan', 1]);
@@ -1337,20 +1337,20 @@ test.describe('Version 2', () => {
     await expect(sheet(page).locator('.v2-sv-kind')).toHaveText('Watch party');
   });
 
-  test('The team cards\' line reads Tap a card to pick your team before anyone has picked', async ({ page }) => {
+  test('Pick a team reads Tap your team before anyone has picked, with the quiet line, and nothing to clear', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    await expect(page.locator('#tp-fan-caption')).toHaveText(/^Tap a card to pick your team/);
-    await expect(page.locator('#tp-fan-caption')).not.toContainText('Clear all', { useInnerText: true });   // nothing to clear yet
+    await expect(page.locator('#v2-p1-team-intro')).toContainText('Tap your team');
+    await expect(page.locator('#v2-p1-quiet')).toHaveText('No team? Everything below works without one.');
+    await expect(page.locator('[data-v2-clear]')).toHaveCount(0);   // nothing to clear yet
   });
 
-  test('The team cards\' line says who was picked, and nothing about adding', async ({ page }) => {
+  test('Pick a team says who is followed, and nothing about adding', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    const cap = page.locator('#tp-fan-caption');
-    await page.locator('.tp-card2[aria-label="England"]').click();
-    await expect(cap).toHaveText(/^England picked:/);
-    await expect(cap).not.toContainText('added');   // a pick adds nothing to Your plan
+    await page.locator('#v2-p1-pick [data-v2-team="England"]').click();
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following England');
+    await expect(page.locator('#v2-p1-pick')).not.toContainText('added');   // a pick adds nothing to Your plan
     await expect(planBtn(page)).toBeHidden();
   });
 });
