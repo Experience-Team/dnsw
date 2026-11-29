@@ -200,3 +200,5 @@ Toasts (28 Nov 2026): the toast for something added to the plan (an idea, a plac
 Also on in NSW (28 Nov 2026): each match has its two flags in front of its name (a later round with no teams yet has none). `aoFlags` in `v1/v1-third-half.js`.
 
 The See day by day link under a stretch of free days is gone (28 Nov 2026): the stretch is one block. The per-day list it opened is still in `v1/v1-third-half.js` but nothing opens it.
+
+Free-day stretches (28 Nov 2026): an added idea or place in a stretch has Remove next to Change day ("Added to Wed 6 Oct   Change day · Remove"). It takes the item off at once and says so in a toast; focus goes to the next item's Remove. `data-sp-remove` in `v1/v1-third-half.js`.

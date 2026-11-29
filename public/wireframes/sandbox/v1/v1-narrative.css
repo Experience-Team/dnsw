@@ -181,7 +181,8 @@ button.v1-nc-t { text-decoration: underline; text-underline-offset: 3px; cursor:
 .v1-sp-adimg { flex: none; width: 48px; height: 36px; border-radius: 6px; }
 .v1-sp-adb { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: var(--fs-sm); }
 .v1-sp-adt { align-self: flex-start; font-weight: var(--fw-semi); font-size: var(--fs-base); }
-.v1-sp-adw { color: var(--c-ink-2); }
+.v1-sp-adw { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); color: var(--c-ink-2); }
+.v1-sp-acts { white-space: nowrap; }
 .v1-sp-chg { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
 .v1-sp-to { min-height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-pill, 999px); background: var(--v1-tint, #eee); color: var(--c-ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 .v1-sp-to[aria-pressed="true"] { background: var(--c-ink); color: var(--c-surface); }

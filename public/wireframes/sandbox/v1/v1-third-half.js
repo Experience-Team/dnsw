@@ -1024,7 +1024,8 @@
         chips += '</span>';
       }
       return '<li class="v1-sp-ad"><span class="ph-img v1-sp-adimg"' + imgKey(it.title) + ' aria-hidden="true"></span><span class="v1-sp-adb"><button type="button" class="tp-link v1-sp-adt" data-open="item:' + esc(it.id) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' +
-        '<span class="v1-sp-adw">' + when + (trip ? '' : ' \u00b7 <button type="button" class="tp-link" data-sp-change="' + esc(it.id) + '" aria-expanded="' + open + '">Change day</button>') + '</span>' + chips + '</span></li>';
+        '<span class="v1-sp-adw"><span>' + when + '</span><span class="v1-sp-acts">' + (trip ? '' : '<button type="button" class="tp-link" data-sp-change="' + esc(it.id) + '" aria-expanded="' + open + '">Change day</button> \u00b7 ') +
+        '<button type="button" class="tp-link" data-sp-remove="' + esc(it.id) + '">Remove<span class="visually-hidden">: ' + esc(it.title) + '</span></button></span></span>' + chips + '</span></li>';
     }).join('') + '</ul>';
   }
   // The other NSW matches in the stretch, compact: two, then Show all matches
@@ -1376,6 +1377,16 @@
     if (sp) { spAll[sp.dataset.spAll] = !spAll[sp.dataset.spAll]; render(true, '[data-sp-all="' + CSS.escape(sp.dataset.spAll) + '"]'); return; }
     sp = e.target.closest('[data-sp-days]');
     if (sp) { spDays[sp.dataset.spDays] = !spDays[sp.dataset.spDays]; render(true, '[data-sp-days="' + CSS.escape(sp.dataset.spDays) + '"]'); return; }
+    sp = e.target.closest('[data-sp-remove]');
+    if (sp) {
+      // Remove, inline next to Change day (28 Nov 2026): focus goes to the next item's Remove, else the block's first button
+      var rid = sp.dataset.spRemove, rit = addedItem(rid); if (!rit) return;
+      var rli = sp.closest('.v1-sp-ad'), rnx = rli && (rli.nextElementSibling || rli.previousElementSibling), rnb = rnx && rnx.querySelector('[data-sp-remove]'), rblk = sp.closest('.tp-blk');
+      var rsel = rnb ? '[data-sp-remove="' + CSS.escape(rnb.dataset.spRemove) + '"]' : rblk && rblk.id ? '#' + CSS.escape(rblk.id) + ' button' : null;
+      delete spChange[rid]; tp.removeItem(rid); tp.say(rit.title + ' removed from your plan. ' + state.added.length + ' added.');
+      render(true, rsel); planToast(rid, rit.title, false);
+      return;
+    }
     sp = e.target.closest('[data-sp-change]');
     if (sp) { var cid = sp.dataset.spChange; spChange[cid] = !spChange[cid]; render(true, '[data-sp-change="' + CSS.escape(cid) + '"]'); return; }
     sp = e.target.closest('[data-sp-to]');
