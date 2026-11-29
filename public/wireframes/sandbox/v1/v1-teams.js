@@ -2368,7 +2368,7 @@
     var firstSave = it.kind !== 'match' && !state.added.some(function (x) { return x.kind !== 'match'; }), barWas = tlOn;
     state.added.push(it); save(); changed(); syncBar();
     // The first save made while the plan bar is out of sight is confirmed where they are (check 11)
-    if (firstSave && !barWas && !tlOpen && !quiet) toast(it.title + (it.unplaced ? ' saved. It waits in your plan until you set your days.' : ' saved to your plan, ' + it.day + '.'), { label: 'Open your plan', fn: function () { tlSetOpen(true); } });
+    if (firstSave && !barWas && !tlOpen && !quiet) toast(it.title + (it.unplaced ? ' saved. It waits in your plan until you set your days.' : ' saved to your plan, ' + it.day + '.'), { label: 'Undo', fn: function () { if (state.added.indexOf(it) < 0) return; removeItem(it.id); say(it.title + ' removed from your plan.'); } });
     return true;
   }
   function removeItem(id) {

@@ -924,6 +924,11 @@
     return Object.keys(out).map(function (k) { return out[k]; });
   };
   // The other matches on one day, folded in from Also on in NSW: a free day carries its own, other blocks carry their day's
+  // The two flags in front of a match in Also on in NSW (28 Nov 2026), when both teams are known (a later round has none yet)
+  function aoFlags(f) {
+    var t = f.t ? f.t.split(' v ') : [], a = t.length === 2 && tp.flag(t[0]), b = a && tp.flag(t[1]);
+    return a && b ? '<span class="v1-ao-fl" aria-hidden="true">' + a + b + '</span>' : '';
+  }
   function alsoRows(d, skip) {
     var ms = otherOn(d).filter(function (m) { return !skip || skip.indexOf(m.key) < 0; }); if (!ms.length) return '';
     var noTeam = tp.rugby();
@@ -931,7 +936,7 @@
       var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v);
       ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
       var r = routeInfo(f);
-      return '<li class="v1-ao-i"><span class="v1-ao-b"><button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button>' +
+      return '<li class="v1-ao-i"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
         '<span class="v1-ao-w">' + esc(where) + (ko ? ' · teams to be decided' : '') + (f.k ? ' · ' + esc(f.k) : '') + '</span>' +
         (r ? '<span class="v1-ao-r">From ' + esc(r.from) + ': about ' + mins(r.mins) + ' by train, via ' + esc(joinList(r.stops)) + '. ' + SAMPLE_TAG + ' <button type="button" class="tp-link" data-nar-route="' + esc(f.v) + '">Show route on map</button></span>' : '') + '</span>' +
         addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
@@ -995,7 +1000,7 @@
       if (stretch.length > shown) out += '<button type="button" class="tp-link tp-blk-more v1-sp-more" data-sp-more="' + esc(b.key) + '" aria-expanded="' + (shown > 3) + '">More ideas</button>';
       else if (stretch.length > 3) out += '<button type="button" class="tp-link tp-blk-more v1-sp-more" data-sp-more="' + esc(b.key) + '" data-sp-less aria-expanded="true">Show fewer</button>';
     } else out += '<p class="tp-empty">No new ideas for these days yet. Free days can stay free.</p>';
-    return out + compactAlso(b) + '<p class="v1-sp-foot"><button type="button" class="tp-link v1-sp-dbd" data-sp-days="' + esc(b.key) + '" aria-expanded="false">See day by day</button></p>';
+    return out + compactAlso(b); // no See day by day link (28 Nov 2026): the stretch is one block
   }
   var spMore = {}, spAll = {}, spDays = {}, spChange = {};
   // The first free day in the stretch with nothing planned; else the first that is not full; null when every day is full
@@ -1019,7 +1024,8 @@
         chips += '</span>';
       }
       return '<li class="v1-sp-ad"><span class="ph-img v1-sp-adimg"' + imgKey(it.title) + ' aria-hidden="true"></span><span class="v1-sp-adb"><button type="button" class="tp-link v1-sp-adt" data-open="item:' + esc(it.id) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' +
-        '<span class="v1-sp-adw">' + when + (trip ? '' : ' \u00b7 <button type="button" class="tp-link" data-sp-change="' + esc(it.id) + '" aria-expanded="' + open + '">Change day</button>') + '</span>' + chips + '</span></li>';
+        '<span class="v1-sp-adw"><span>' + when + '</span><span class="v1-sp-acts">' + (trip ? '' : '<button type="button" class="tp-link" data-sp-change="' + esc(it.id) + '" aria-expanded="' + open + '">Change day</button> \u00b7 ') +
+        '<button type="button" class="tp-link" data-sp-remove="' + esc(it.id) + '">Remove<span class="visually-hidden">: ' + esc(it.title) + '</span></button></span></span>' + chips + '</span></li>';
     }).join('') + '</ul>';
   }
   // The other NSW matches in the stretch, compact: two, then Show all matches
@@ -1031,7 +1037,7 @@
     var rows = shown.map(function (m) {
       var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v), r = routeInfo(f);
       ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
-      return '<li class="v1-ao-i"><span class="v1-ao-b"><button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button>' +
+      return '<li class="v1-ao-i"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
         '<span class="v1-ao-w">' + esc(dayLabel(m.day)) + ' \u00b7 ' + esc(where) + (ko ? ' \u00b7 teams to be decided' : '') + (f.k ? ' \u00b7 ' + esc(f.k) : '') + (r ? ' \u00b7 <button type="button" class="tp-link" data-nar-route="' + esc(f.v) + '">Show route on map</button>' : '') + '</span></span>' +
         addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
     }).join('');
@@ -1371,6 +1377,16 @@
     if (sp) { spAll[sp.dataset.spAll] = !spAll[sp.dataset.spAll]; render(true, '[data-sp-all="' + CSS.escape(sp.dataset.spAll) + '"]'); return; }
     sp = e.target.closest('[data-sp-days]');
     if (sp) { spDays[sp.dataset.spDays] = !spDays[sp.dataset.spDays]; render(true, '[data-sp-days="' + CSS.escape(sp.dataset.spDays) + '"]'); return; }
+    sp = e.target.closest('[data-sp-remove]');
+    if (sp) {
+      // Remove, inline next to Change day (28 Nov 2026): focus goes to the next item's Remove, else the block's first button
+      var rid = sp.dataset.spRemove, rit = addedItem(rid); if (!rit) return;
+      var rli = sp.closest('.v1-sp-ad'), rnx = rli && (rli.nextElementSibling || rli.previousElementSibling), rnb = rnx && rnx.querySelector('[data-sp-remove]'), rblk = sp.closest('.tp-blk');
+      var rsel = rnb ? '[data-sp-remove="' + CSS.escape(rnb.dataset.spRemove) + '"]' : rblk && rblk.id ? '#' + CSS.escape(rblk.id) + ' button' : null;
+      delete spChange[rid]; tp.removeItem(rid); tp.say(rit.title + ' removed from your plan. ' + state.added.length + ' added.');
+      render(true, rsel); planToast(rid, rit.title, false);
+      return;
+    }
     sp = e.target.closest('[data-sp-change]');
     if (sp) { var cid = sp.dataset.spChange; spChange[cid] = !spChange[cid]; render(true, '[data-sp-change="' + CSS.escape(cid) + '"]'); return; }
     sp = e.target.closest('[data-sp-to]');
@@ -2752,7 +2768,8 @@
       said(!on ? title + ' removed from your plan.' : si0 && si0.unplaced ? title + ' saved to your plan' + (si0.fixed ? '. It goes on ' + si0.fixed + ' once you set your days.' : ', not placed yet.') : title + ' added to your plan' + (si0 && si0.day ? ' on ' + si0.day : '') + '.');
       return;
     }
-    var it = addedItem(id), act = pmOpen ? null : { label: 'Open your plan', fn: tp.openPlan };
+    // An add is undone from its own toast (28 Nov 2026), where it used to point at the plan
+    var it = addedItem(id), act = pmOpen ? null : { label: 'Undo', fn: function () { if (!addedItem(id)) return; tp.removeItem(id); tp.say(title + ' removed from your plan.'); } };
     if (!on) { tp.toast(title + ' removed from your plan.'); return; }
     if (!it) return;
     if (it.unplaced) tp.toast(title + ' saved. It goes ' + (it.fixed ? 'on ' + it.fixed + ' once you set your days.' : 'into a free day once ' + (stay() ? 'one fits it.' : 'you set your days.')), act);

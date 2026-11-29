@@ -192,3 +192,13 @@ No Sample wording in high fidelity (28 Nov 2026): the Sample tags, the made-up-d
 The opening sentence (28 Nov 2026): "It looks like" is gone from the plan page too (the rail already had it off), and the first and last day are one underlined control ("Wed 13 Oct and Fri 22 Oct") that opens Your days in one tap. `v1/v1-trip-lines.js`.
 
 The full width timeline button (28 Nov 2026, desktop) sits in the rail's header, to the left of the collapse chevron, not beside the zoom control (`#tp-tl-expand`).
+
+Desktop (28 Nov 2026): the Share row in Share and export options (the phone's own share sheet) is hidden; Copy link stays. Phones are unchanged.
+
+Toasts (28 Nov 2026): the toast for something added to the plan (an idea, a place or a match) says Undo, which takes it off again, where it used to say Open your plan (`planToast` in `v1/v1-third-half.js`, and the first-save toast in `v1/v1-teams.js`). On desktop the toast is centred on the screen at the foot, not at the content's left edge.
+
+Also on in NSW (28 Nov 2026): each match has its two flags in front of its name (a later round with no teams yet has none). `aoFlags` in `v1/v1-third-half.js`.
+
+The See day by day link under a stretch of free days is gone (28 Nov 2026): the stretch is one block. The per-day list it opened is still in `v1/v1-third-half.js` but nothing opens it.
+
+Free-day stretches (28 Nov 2026): an added idea or place in a stretch has Remove next to Change day ("Added to Wed 6 Oct   Change day · Remove"). It takes the item off at once and says so in a toast; focus goes to the next item's Remove. `data-sp-remove` in `v1/v1-third-half.js`.

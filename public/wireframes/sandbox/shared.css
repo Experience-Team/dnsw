@@ -5768,7 +5768,7 @@ span.tp-map-arrow { display: block; }
 @media (hover: hover) { .tp-toast-act:hover { text-decoration-thickness: 2px; } }
 .tp-toast .tp-toast-act:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (min-width: 1024px) {
-  .pv-device #tp-phone .tp-toast { left: var(--wide-pad); right: auto; margin: 0; max-width: min(520px, calc(100vw - 2 * var(--wide-pad))); }
+  .pv-device #tp-phone .tp-toast { left: 0; right: 0; margin: 0 auto; max-width: min(520px, calc(100vw - 2 * var(--wide-pad))); } /* centred on the screen, at the foot (28 Nov 2026; it was at the content's left edge) */
 }
 
 /* Day by day map: the swipe hint (concepts-map.js hintShow). A dark pill centred over the map, 12px above the day's
