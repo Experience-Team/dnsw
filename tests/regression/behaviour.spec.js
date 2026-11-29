@@ -38,22 +38,20 @@ for (const option of ['C']) {
       await expect(clearAll(page)).toBeHidden();
     });
 
-    // Home's I'm just here for the rugby picks every NSW match; the teams step has its own button (below)
-    const places = [['Home', 'Home', '#tp-home-rugby .tp-rugby-link']];
-    for (const [where, tab, sel] of places) {
-      test(`Every NSW match (${where}) and a team replace each other`, async ({ page }) => {
-        await goTab(page, tab);
-        await page.locator(sel).click();
-        await settle(page);
-        expect(await state(page)).toEqual(['Every NSW match']);
-        await expect(bar(page)).toContainText('Every NSW match');
-        await goPlan(page);
-        expect(await picked(page)).toEqual([]);
-        await pick(page, TWO);
-        expect(await state(page)).toEqual([TWO]);
-        await expect(bar(page)).not.toContainText('Every NSW match');
-      });
-    }
+    // No team picked: Next on the teams step answers it as every NSW match (28 Nov 2026: Home's I'm just here for the
+    // rugby line is hidden, and the teams step has no button of its own). Picking a team replaces it.
+    test('Every NSW match (no team, then Next) and a team replace each other', async ({ page }) => {
+      await page.locator('#tp-phone .tp-fc-next:visible').first().click();
+      await settle(page);
+      expect(await state(page)).toEqual(['Every NSW match']);
+      await expect(bar(page)).toContainText('Every NSW match');
+      await page.locator('.tp-fc-foot-back').click();
+      await settle(page);
+      expect(await picked(page)).toEqual([]);
+      await pick(page, TWO);
+      expect(await state(page)).toEqual([TWO]);
+      await expect(bar(page)).not.toContainText('Every NSW match');
+    });
 
     test('a reload keeps the picks', async ({ page }) => {
       await pick(page, ONE);
@@ -123,15 +121,15 @@ test.describe('Address flags', () => {
     expect(await state(page)).toEqual([ONE]);
   });
 
-  test('?flow=c: the Plan tab asks step by step, Next waits for a team, and Next moves on', async ({ page }) => {
+  test('?flow=c: the Plan tab asks step by step, a team is optional, and Next moves on', async ({ page }) => {
     await open(page, { option: 'C' });
     await goPlan(page);
     expect(await fcStep(page)).toBe('teams');
     await expect(page.locator('#tp-fc')).toContainText('Step 1 of 3');
     const next = page.locator('#tp-phone .tp-fc-next:visible');
-    // Step 1 is the one required answer: Next stays in place, unavailable, with a line saying why, until a team is picked
-    await expect(next).toHaveAttribute('aria-disabled', 'true');
-    await expect(page.locator('#tp-fc-why')).toBeVisible();
+    // A team is optional (28 Nov 2026): Next is available with none picked, and a line says every NSW match is shown
+    await expect(next).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator('#tp-fc-why')).toContainText('No team picked');
     await pick(page, ONE);
     await expect(next).not.toHaveAttribute('aria-disabled', 'true');
     await next.click();
@@ -142,10 +140,10 @@ test.describe('Address flags', () => {
     expect(await fcStep(page)).toBe('days');
   });
 
-  test('?flow=c: Show every NSW match answers step 1 and moves on', async ({ page }) => {
+  test('?flow=c: Next with no team answers step 1 as every NSW match and moves on', async ({ page }) => {
     await open(page, { option: 'C' });
     await goPlan(page);
-    await page.locator('#tp-phone [data-fc-all]').click();
+    await page.locator('#tp-phone .tp-fc-next:visible').first().click();
     await settle(page);
     expect(await state(page)).toEqual(['Every NSW match']);
     await expect(bar(page)).toContainText('Every NSW match');

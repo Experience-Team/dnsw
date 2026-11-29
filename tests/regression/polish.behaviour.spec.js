@@ -22,7 +22,8 @@ async function planned(page, width = 390) {
   await settle(page);
 }
 // Add on the first match under Also on in NSW: a change that lands out of view, so it gets a toast
-const addAlso = (page) => page.locator('#v1-also .tp-add').first();
+// (28 Nov 2026: Also on in NSW is hidden on the narrative plan page, so this is the first Add showing on the page)
+const addAlso = (page) => page.locator('#tp-phone .tp-add:visible').first();
 
 test.describe('25 Nov changes', () => {
   test('A toast is one sentence with at most one link, and goes after about 4 seconds', async ({ page }) => {
@@ -30,10 +31,10 @@ test.describe('25 Nov changes', () => {
     await addAlso(page).scrollIntoViewIfNeeded();
     await addAlso(page).click();
     await expect(toast(page)).toBeVisible();
-    await expect(toast(page).locator('.tp-toast-txt')).toHaveText(/^[\w ]+ v [\w ]+ added to your plan, [\w ]+\.$/);
+    await expect(toast(page).locator('.tp-toast-txt')).toHaveText(/^[^.]+ added to your plan, [\w ]+\.$/);
     expect(await toast(page).locator('.tp-toast-t, .tp-toast-d, .tp-toast-x').count()).toBe(0);   // no title, no second line, no cross
     expect(await toast(page).locator('button:visible').count()).toBeLessThanOrEqual(1);
-    expect((await toast(page).boundingBox()).height).toBeLessThanOrEqual(60);
+    expect((await toast(page).boundingBox()).height).toBeLessThanOrEqual(66);   // a place name plus Undo can wrap to two lines of text (29 Nov 2026)
     await page.mouse.move(5, 5);   // off the toast: hovering holds it
     await page.waitForTimeout(3000);
     await expect(toast(page)).toBeVisible();
@@ -45,7 +46,7 @@ test.describe('25 Nov changes', () => {
     await addAlso(page).scrollIntoViewIfNeeded();
     await addAlso(page).click();
     await expect(toast(page)).toBeVisible();
-    await page.locator('#tp-phone .tc-open:visible').first().click();
+    await page.locator('#tp-phone [data-open^="match:"]:visible').first().click();
     await expect(page.locator('#tp-phone [role="dialog"]:visible').first()).toBeVisible();
     await expect(toast(page)).toBeHidden({ timeout: 1500 });
   });
@@ -53,7 +54,7 @@ test.describe('25 Nov changes', () => {
   test('There are no tickets anywhere: no step, no I have tickets button, no ticket box in a match sheet', async ({ page }) => {
     await planned(page);
     expect(await page.locator('#tp-phone [data-ticket], #tp-phone .tc-tix, #tp-phone [data-pm-ticket], #tp-phone [data-fc-tix]').count()).toBe(0);
-    await page.locator('#tp-phone .tc-open:visible').first().click();
+    await page.locator('#tp-phone [data-open^="match:"]:visible').first().click();
     await settle(page);
     await expect(page.locator('#tp-pm')).not.toContainText('I have a ticket');
   });
@@ -91,14 +92,16 @@ test.describe('25 Nov changes', () => {
     });
   }
 
-  test('Focus rings are hidden for now: tabbing through Version 1 shows none (no-focus-ring.css, to be removed before production)', async ({ page }) => {
+  // Version 1 no longer loads no-focus-ring.css (the sandbox's version, 29 Nov 2026): keyboard focus shows a ring again
+  test('Focus rings show on Version 1: the temporary no-focus-ring.css is gone, and tabbing shows an outline', async ({ page }) => {
     await open(page, { option: 'C', extra: 'reset' });
-    expect(await page.locator('link[href*="no-focus-ring"]').count()).toBe(1);
+    expect(await page.locator('link[href*="no-focus-ring"]').count()).toBe(0);
+    let shown = 0;
     for (let i = 0; i < 15; i++) {
       await page.keyboard.press('Tab');
-      const ring = await page.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return null; const c = getComputedStyle(a); return c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0 ? a.className || a.tagName : null; });
-      expect(ring, 'a focused control shows an outline').toBeNull();
+      shown += await page.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return 0; const c = getComputedStyle(a); return c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0 ? 1 : 0; });
     }
+    expect(shown, 'focused controls with an outline').toBeGreaterThan(0);
   });
 
   test('Version 2: the page ends on the footer, whose text lines up with the content on a wide screen', async ({ page }) => {

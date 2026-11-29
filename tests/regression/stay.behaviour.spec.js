@@ -9,16 +9,22 @@ async function toStay(page, team) {
   await open(page, { option: 'C', extra: 'reset' });
   await goPlan(page);
   await pick(page, team);
-  for (let i = 0; i < 2; i++) { await next(page).click(); await settle(page); }
+  await next(page).click(); await settle(page);
+  // Days are required (27 Nov 2026) and start pre-filled from the team's NSW matches; a team with none starts empty
+  if ((await next(page).getAttribute('aria-disabled')) === 'true') {
+    await page.evaluate(() => window.tpPicker.setTrip({ from: '2027-10-01', to: '2027-10-10' }));
+    await settle(page);
+  }
+  await next(page).click(); await settle(page);
   expect(await fcStep(page)).toBe('stay');
 }
 
 test.describe('Where are you staying', () => {
   for (const [team, want] of [
-    ['Japan', ['Newcastle']],
-    ['Australia', ['Sydney CBD', 'Sydney Olympic Park']],
-    ['Ireland', ['Sydney CBD', 'Moore Park']],
-    ['Zimbabwe', ['Sydney CBD', 'Newcastle']],
+    ['Japan', ['Around Newcastle']],
+    ['Australia', ['Sydney CBD', 'Around Olympic Park']],
+    ['Ireland', ['Sydney CBD', 'Around Moore Park']],
+    ['Zimbabwe', ['Sydney CBD', 'Around Newcastle']],
   ]) {
     test(`${team}: the quick answers follow its matches`, async ({ page }) => {
       await toStay(page, team);

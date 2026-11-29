@@ -122,11 +122,20 @@ for (const V of VERSIONS) {
       await expect(post).toBeFocused();
     });
 
-    test('the Visit buttons on the page say they are placeholders and go nowhere', async ({ page }) => {
+    test('the Visit buttons on the page go where they say, and leave the page where it is', async ({ page }) => {
       await go(page);
       const url = page.url();
-      await page.locator(`${sec} ${sel('visit')} a`).first().click();
-      await expect(page.locator(`#${V.pf}-soc-say`)).toContainText('Placeholder link');
+      const link = page.locator(`${sec} ${sel('visit')} a`).first();
+      if (V.pf === 'tp') {
+        // Version 1 (27 Nov 2026): an account with an address opens it in a new tab
+        await expect(link).toHaveAttribute('href', /^https:\/\//);
+        await expect(link).toHaveAttribute('target', '_blank');
+        expect(await link.getAttribute('rel')).toContain('noopener');
+      } else {
+        // Version 2: still placeholders
+        await link.click();
+        await expect(page.locator(`#${V.pf}-soc-say`)).toContainText('Placeholder link');
+      }
       expect(page.url()).toBe(url);
     });
 
