@@ -11,7 +11,7 @@
      (?phone, ?theme, ?reset, ?view, ?team) and the #hash go on to the version shown. ?flow=a or ?flow=c is dropped:
      Version 1 is what was Option C. Both frames stay loaded once opened, so a tab keeps its place when you come back.
      Reviewer page (29 Nov 2026, Figma: Rugby World Cup, nodes 544:5117 and 544:7530): a dark left panel. This page owns its
-     top: the title and one row for each prototype (Future state is Version 1, Phase 1 is Version 2, Experimental is to be
+     top: the title and one row for each prototype (Phase 2 is Version 1, Phase 1 is Version 2, Experimental is to be
      confirmed and not yet a link), each with a line on what it has. The rest of the panel is each version's own: when a
      frame loads, this page restyles that panel (a style it adds to the frame, sh-panel-style), moves the version's
      description into its annotations (an About block at the top), and puts View archive beside the Annotations switch.
@@ -92,15 +92,15 @@
 <header class="sh-bar">
   <h1 class="sh-title">RWC Third Half Prototypes</h1>
   <nav class="sh-tabs" aria-label="Prototypes">
-    <a class="sh-tab" href="?version=1" data-version="1"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Future state</span><span class="sh-tab-d">Contains the full functionality of the trip planner</span></span></span></a>
     <a class="sh-tab" href="?version=2" data-version="2"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Phase 1</span><span class="sh-tab-d">Simplified version that we could release sooner</span></span></span></a>
+    <a class="sh-tab" href="?version=1" data-version="1"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Phase 2</span><span class="sh-tab-d">Contains the full functionality of the trip planner</span></span></span></a>
     <!-- Experimental: no prototype yet (the user will add one), so a row that is not a link. Point it at a page, with a data-version, when there is one -->
     <div class="sh-tab sh-tab--soon" aria-disabled="true"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Experimental</span><span class="sh-tab-d">TBC</span></span></span></div>
   </nav>
   <p class="sh-note" id="sh-note"></p>
 </header>
 <main class="sh-stage">
-  <iframe class="sh-frame" id="sh-f1" title="Future state: Pick your team, full functionality" data-src="prototype-pick-your-team-v1-frame.html"></iframe>
+  <iframe class="sh-frame" id="sh-f1" title="Phase 2: Pick your team, full functionality" data-src="prototype-pick-your-team-v1-frame.html"></iframe>
   <iframe class="sh-frame" id="sh-f2" title="Phase 1: Pick your team, reduced functionality" data-src="prototype-pick-your-team-v2-frame.html"></iframe>
 </main>
 <script>(function () {

@@ -10,13 +10,14 @@ const frame = (page, n) => page.frameLocator(`#sh-f${n}`);
 test.describe('Prototype viewer', () => {
   test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1280, height: 900 }); });
 
-  test('opens on Version 1 (Future state), with each prototype saying what it has', async ({ page }) => {
+  test('opens on Version 1 (Phase 2), with each prototype saying what it has', async ({ page }) => {
     await page.goto(VIEWER);
     await expect(page).toHaveURL(/prototype-pick-your-team\.html\?version=1$/);
     await expect(tab(page, 1)).toHaveAttribute('aria-current', 'page');
-    await expect(tab(page, 1)).toContainText('Future state');
+    await expect(tab(page, 1)).toContainText('Phase 2');
     await expect(tab(page, 1)).toContainText('Contains the full functionality of the trip planner');
     await expect(tab(page, 2)).toContainText('Phase 1');
+    expect(await page.locator('.sh-tab').evaluateAll((a) => a.map((e) => e.querySelector('.sh-tab-t').textContent))).toEqual(['Phase 1', 'Phase 2', 'Experimental']); // Phase 1 first (29 Nov 2026)
     await expect(tab(page, 2)).toContainText('Simplified version that we could release sooner');
     // Experimental has no prototype yet (29 Nov 2026): a row that says TBC and is not a link
     const exp = page.locator('.sh-tab--soon');
@@ -38,7 +39,7 @@ test.describe('Prototype viewer', () => {
       const f = frame(page, n);
       await expect(f.locator('#tp-phone')).toBeVisible();
       await expect(f.locator('.sh-about')).toBeHidden();                       // annotations off: no description beside the panel
-      await expect(page.locator('.sh-tab:visible')).toHaveCount(3);              // Future state, Phase 1, Experimental
+      await expect(page.locator('.sh-tab:visible')).toHaveCount(3);              // Phase 1, Phase 2, Experimental
       await f.locator('#cn-notes-toggle').click();
       await expect(f.locator('#cn-notes .sh-about')).toBeVisible();
       await expect(f.locator('#cn-notes .sh-about')).toContainText('Phone size only');
