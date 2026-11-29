@@ -27,19 +27,19 @@
   /* The two sentences' markup, or null before there are days (unless plain). p is the id prefix. plain: the questions are
      being asked, so the sentences build out as each is answered: what is not answered yet is a dotted gap, what is is
      filled in and is not a control (the answer is on the page beside it). */
-  function markup(p, plain) {
+  function markup(p, plain, short) {
     var t = tp.state.trip || {}, has = !!(t.from && t.to);
     if (!has && !plain) return null;
     var s1, s2;
     if (!has) {
       var teams = tp.state.picked.filter(function (n) { return tp.teams[n]; });
-      s1 = 'It looks like you\u2019re here between ' + slot('your first day') + ' and ' + slot('your last day') + ' to see ' + (teams.length ? '<span class="rb-fill">' + esc(teams.length === 1 ? teams[0] + '\u2019s matches' : tp.list(teams) + ' matches') + '</span>' : slot('your matches')) + '.';
+      s1 = (short ? 'You\u2019re here between ' : 'It looks like you\u2019re here between ') + slot('your first day') + ' and ' + slot('your last day') + ' to see ' + (teams.length ? '<span class="rb-fill">' + esc(teams.length === 1 ? teams[0] + '\u2019s matches' : tp.list(teams) + ' matches') + '</span>' : slot('your matches')) + '.';
     } else {
       // Only matches they are assumed to go to, or have added, go after "to see"; the later rounds on in their days have a clause of their own
       var g = going(), items = g.filter(function (x) { return !x.maybe; }).map(function (x) { return pinBtn(x.label, x.venue, x.mkey, plain); }), later = g.filter(function (x) { return x.maybe; }).map(function (x) { return pinBtn(x.label, x.venue, x.mkey, plain); });
       var tail = items.length ? ' to see ' + list(items) : (noNswTeams().length && !later.length ? ' to follow ' + esc(tp.list(noNswTeams())) : ''), plural = later.length > 1, more = '';
       if (later.length) { if (tail) more = ' ' + list(later) + (plural ? ' are' : ' is') + ' also on while you\u2019re here.'; else tail = ', while ' + list(later) + (plural ? ' are' : ' is') + ' on'; }
-      s1 = 'It looks like you\u2019re here between ' + ctl(plain, 'data-nar-days id="' + p + 'd1"', esc(isoLabel(t.from))) + ' and ' + ctl(plain, 'data-nar-days id="' + p + 'd2"', esc(isoLabel(t.to))) + tail + '.' + more;
+      s1 = (short ? 'You\u2019re here between ' : 'It looks like you\u2019re here between ') + ctl(plain, 'data-nar-days id="' + p + 'd1"', esc(isoLabel(t.from))) + ' and ' + ctl(plain, 'data-nar-days id="' + p + 'd2"', esc(isoLabel(t.to))) + tail + '.' + more;
     }
     if (t.base === 'outside') s2 = 'You\u2019re ' + ctl(plain, 'data-go-stay id="' + p + 'p1"', 'staying outside NSW') + '.';
     else if (t.base) s2 = 'You\u2019re staying in ' + ctl(plain, 'data-go-stay id="' + p + 'p1"', esc(t.base)) + (t.base2 ? ' and ' + ctl(plain, 'data-go-stay id="' + p + 'p2"', esc(t.base2)) : '') + '.';
@@ -47,7 +47,7 @@
     return { s1: s1, s2: s2 };
   }
   function paint(h) {
-    var m = markup(h.p, h.prog && !!(window.tpFlowC && window.tpFlowC.step())), a = h.a, b = h.b, focus = document.activeElement && (a.contains(document.activeElement) || b.contains(document.activeElement)) ? document.activeElement.id : '';
+    var m = markup(h.p, h.prog && !!(window.tpFlowC && window.tpFlowC.step()), h.prog), a = h.a, b = h.b, focus = document.activeElement && (a.contains(document.activeElement) || b.contains(document.activeElement)) ? document.activeElement.id : '';
     if (!m) { a.innerHTML = ''; b.innerHTML = ''; return; }
     if (a.innerHTML !== m.s1) a.innerHTML = m.s1;
     if (b.innerHTML !== m.s2) b.innerHTML = m.s2;
