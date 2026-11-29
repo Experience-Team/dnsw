@@ -113,6 +113,9 @@ button.v1-nc-t { text-decoration: underline; text-underline-offset: 3px; cursor:
 .v1-ao-i { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); }
 .v1-ao-i + .v1-ao-i { border-top: var(--bw-1) solid var(--c-line-soft); }
 .v1-ao-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.v1-ao-t { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.v1-ao-fl { flex: none; display: inline-flex; gap: 2px; }
+.v1-ao-fl .tp-fl { display: block; width: 22px; height: auto; }
 .v1-ao-n { align-self: flex-start; min-height: 28px; font-size: var(--fs-md); }
 .v1-ao-w { font-size: var(--fs-sm); color: var(--c-ink-2); }
 .v1-ao-r { margin-top: var(--space-1); font-size: var(--fs-sm); line-height: 1.45; }

@@ -924,6 +924,11 @@
     return Object.keys(out).map(function (k) { return out[k]; });
   };
   // The other matches on one day, folded in from Also on in NSW: a free day carries its own, other blocks carry their day's
+  // The two flags in front of a match in Also on in NSW (28 Nov 2026), when both teams are known (a later round has none yet)
+  function aoFlags(f) {
+    var t = f.t ? f.t.split(' v ') : [], a = t.length === 2 && tp.flag(t[0]), b = a && tp.flag(t[1]);
+    return a && b ? '<span class="v1-ao-fl" aria-hidden="true">' + a + b + '</span>' : '';
+  }
   function alsoRows(d, skip) {
     var ms = otherOn(d).filter(function (m) { return !skip || skip.indexOf(m.key) < 0; }); if (!ms.length) return '';
     var noTeam = tp.rugby();
@@ -931,7 +936,7 @@
       var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v);
       ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
       var r = routeInfo(f);
-      return '<li class="v1-ao-i"><span class="v1-ao-b"><button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button>' +
+      return '<li class="v1-ao-i"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
         '<span class="v1-ao-w">' + esc(where) + (ko ? ' · teams to be decided' : '') + (f.k ? ' · ' + esc(f.k) : '') + '</span>' +
         (r ? '<span class="v1-ao-r">From ' + esc(r.from) + ': about ' + mins(r.mins) + ' by train, via ' + esc(joinList(r.stops)) + '. ' + SAMPLE_TAG + ' <button type="button" class="tp-link" data-nar-route="' + esc(f.v) + '">Show route on map</button></span>' : '') + '</span>' +
         addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
@@ -1031,7 +1036,7 @@
     var rows = shown.map(function (m) {
       var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v), r = routeInfo(f);
       ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
-      return '<li class="v1-ao-i"><span class="v1-ao-b"><button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button>' +
+      return '<li class="v1-ao-i"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
         '<span class="v1-ao-w">' + esc(dayLabel(m.day)) + ' \u00b7 ' + esc(where) + (ko ? ' \u00b7 teams to be decided' : '') + (f.k ? ' \u00b7 ' + esc(f.k) : '') + (r ? ' \u00b7 <button type="button" class="tp-link" data-nar-route="' + esc(f.v) + '">Show route on map</button>' : '') + '</span></span>' +
         addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
     }).join('');
