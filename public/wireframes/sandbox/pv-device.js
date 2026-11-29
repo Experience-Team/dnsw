@@ -3,10 +3,9 @@
    phone screen, edge to edge, so a real phone uses its own keyboard and controls. Here it keeps the screen the height
    of what is visible above the keyboard: Android resizes the page itself (interactive-widget=resizes-content), iOS
    only shrinks the visual viewport, so its height is copied into --pv-vh and the page is held at the top.
-   In the desktop viewer, #pv-qr draws a QR code for this page with ?phone&theme=hifi when the page has the High
-   fidelity switch, so a scan opens the high fidelity version whichever theme the viewer shows (the wireframe on a
-   phone: ?phone&theme=wireframe); a page without the switch gives ?phone only. Copy link copies the same address. The High fidelity switch (#pv-theme-toggle) sets data-theme="hifi" on <html> (the <head> script
-   sets it first, from ?theme= or the last choice) and remembers it in this browser.
+   In the desktop viewer, #pv-qr draws a QR code for this page with ?phone. Copy link copies the same address. The theme is
+   always high fidelity (29 Nov 2026: low fidelity and its switch were removed): each page's <head> script sets
+   data-theme="hifi" on <html> first, and ?theme= is ignored.
    In the high fidelity theme, each placeholder with data-img shows assets/images/<name>.webp (or .jpg).
    QR encoding: vendor/qrcode.js (qrcode-generator, Kazuhiko Arase, MIT). */
 (function () {
@@ -153,17 +152,6 @@
     return;
   }
 
-  /* ---------- Theme switch ---------- */
-  var themeBtn = document.getElementById('pv-theme-toggle');
-  function setTheme(on, save) {
-    if (on) root.setAttribute('data-theme', 'hifi'); else root.removeAttribute('data-theme');
-    if (themeBtn) themeBtn.setAttribute('aria-checked', on ? 'true' : 'false');
-    if (save) { try { localStorage.setItem('pv-theme', on ? 'hifi' : 'wireframe'); } catch (e) {} }
-    paintAll();
-    drawQr();
-  }
-  if (themeBtn) themeBtn.addEventListener('click', function () { setTheme(!hifi(), true); });
-
   /* ---------- QR code and Copy link ---------- */
   var box = document.getElementById('pv-qr');
   var code, text, copy, status, shown, url = '';
@@ -178,7 +166,7 @@
     return u + (u.indexOf('?') > -1 ? '&' : '?');
   }
   function phoneUrl() {
-    return base() + 'phone' + (themeBtn ? '&theme=hifi' : '') + flowQ();
+    return base() + 'phone' + flowQ();
   }
   // Options B and C are the same page as Option A with ?flow=a or ?flow=c: every link out of the viewer keeps it, so
   // the phone and the desktop view open the option on show, not Option A
@@ -192,7 +180,7 @@
     // Open in desktop (beside the phone): the page on its own in the theme on show, so a wide window gets the desktop
     // layout as the reviewer sees it now
     var desk = document.getElementById('pv-desktop');
-    if (desk) desk.href = base() + 'phone' + (themeBtn ? '&theme=' + (hifi() ? 'hifi' : 'wireframe') : '') + flowQ();
+    if (desk) desk.href = base() + 'phone' + flowQ();
     if (local || typeof qrcode !== 'function') {
       code.hidden = true;
       document.getElementById('pv-qr-show').textContent = 'Why no QR code';
@@ -211,8 +199,7 @@
     code.dataset.url = url;
     // Name the fidelity only when the address carries it: without the switch (the low fidelity address) the code opens
     // the low fidelity phone, so the line makes no fidelity claim
-    text.textContent = 'Scan to open just the phone screen' + (themeBtn ? ', in the high fidelity version' : '') +
-      '. Your phone’s keyboard and controls work there.';
+    text.textContent = 'Scan to open just the phone screen. Your phone’s keyboard and controls work there.';
   }
   if (box) {
     code = document.getElementById('pv-qr-code'); text = document.getElementById('pv-qr-p');
@@ -249,5 +236,6 @@
       else fallback();
     });
   }
-  setTheme(hifi(), false);
+  paintAll();
+  drawQr();
 })();

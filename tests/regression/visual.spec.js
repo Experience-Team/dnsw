@@ -55,7 +55,7 @@ const STATES = {
 };
 
 for (const option of ['C']) {
-  for (const theme of ['hifi', 'wireframe']) {
+  for (const theme of ['hifi']) {   // low fidelity was removed on 29 Nov 2026
     for (const width of [390, 320]) {
       test.describe(`Version 1 · ${theme} · ${width}`, () => {
         for (const [state, def] of Object.entries(STATES)) {

@@ -19,16 +19,14 @@
     Storage.prototype[fn] = function (k) { var a = [].slice.call(arguments); if (own(String(k))) a[0] = P + k; return o.apply(this, a); };
   });
 })();</script>
-<!-- Theme and phone view, as on the other options: ?theme=hifi or ?theme=wireframe, else the last choice in this browser
-     (pv-theme), else high fidelity. ?phone, or a touch screen under 500px wide, shows only the phone screen. Set before
+<!-- Theme and phone view: always high fidelity (low fidelity was removed on 29 Nov 2026; ?theme= is ignored). ?phone, or a touch screen under 500px wide, shows only the phone screen. Set before
      the first paint; see pv-device.js. ?reset starts this version as a first visit. -->
 <script>(function () {
-  var d = document.documentElement, q = location.search, m = /[?&]theme=(hifi|wireframe)\b/.exec(q), t = m && m[1];
+  var d = document.documentElement, q = location.search;
   if (/[?&]phone\b/.test(q) || matchMedia('(pointer: coarse) and (max-width: 500px)').matches) d.classList.add('pv-device');
   d.classList.add('pv-tools');
   d.setAttribute('data-flow', 'v2');
-  try { if (t) localStorage.setItem('pv-theme', t); else t = localStorage.getItem('pv-theme'); } catch (e) {}
-  if (t !== 'wireframe') d.setAttribute('data-theme', 'hifi');
+  d.setAttribute('data-theme', 'hifi'); // high fidelity only (low fidelity is no longer kept, 29 Nov 2026); ?theme= is ignored
 })();</script>
 <title>Pick your team, version 2 · RWC prototypes</title>
 <link rel="stylesheet" href="shared.css" />
@@ -61,7 +59,6 @@
     <p class="pv-p">Phone size only. Places are real; their hours, prices, screenings and the fan zone and village sites are indicative. Pink marks data not yet confirmed.</p>
     <div class="pv-switches">
       <button type="button" class="cn-switch pv-switch" id="cn-notes-toggle" role="switch" aria-checked="false"><span class="cn-switch-track" aria-hidden="true"></span>Annotations</button>
-      <button type="button" class="cn-switch pv-switch" id="pv-theme-toggle" role="switch" aria-checked="false"><span class="cn-switch-track" aria-hidden="true"></span>High fidelity</button>
     </div>
     <div class="pv-switches pv-switches--test">
       <!-- No design tests at the moment: the group hides itself while it is empty -->

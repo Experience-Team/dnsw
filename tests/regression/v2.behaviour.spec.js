@@ -6,16 +6,23 @@ const V2 = '/wireframes/prototype-pick-your-team-v2-frame.html';
 const v2url = (theme, extra = '') => `${V2}?${['phone', theme && `theme=${theme}`, extra].filter(Boolean).join('&')}`;
 
 test.describe('Version 2', () => {
-  for (const theme of ['hifi', 'wireframe']) {
+  for (const theme of ['hifi']) {   // low fidelity was removed on 29 Nov 2026
     for (const width of [390, 320]) {
       test(`opens in phone view · ${theme} · ${width}`, async ({ page }) => {
         await page.setViewportSize({ width, height: SIZES[width] });
         await page.goto(v2url(theme));
         await expect(page.locator('#tp-phone')).toBeVisible();
-        expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe(theme === 'hifi' ? 'hifi' : null);
+        expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('hifi');
       });
     }
   }
+
+  test('?theme=wireframe is ignored: it opens in high fidelity, with no switch', async ({ page }) => {
+    await page.goto(v2url('wireframe'));
+    await expect(page.locator('#tp-phone')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('hifi');
+    await expect(page.locator('#pv-theme-toggle')).toHaveCount(0);
+  });
 
   test('its tabs show only Version 2 and the Iterations placeholder', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -60,7 +67,7 @@ test.describe('Version 2', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     // Something a page with no prefix saved under the same name (the old Option A did; Version 1 now files its keys under flow-c:)
     await page.goto('/wireframes/index.html');
-    await page.evaluate(() => { localStorage.setItem('tp-pick-v1', 'option-a'); });
+    await page.evaluate(() => { localStorage.setItem('tp-pick-v1', 'option-a'); localStorage.setItem('pv-viewer', 'kept'); });
     await page.goto(`${V2}?theme=hifi`);
     // Version 2 sees none of it, and writes under v2:
     expect(await page.evaluate(() => localStorage.getItem('tp-pick-v1'))).toBeNull();
@@ -73,7 +80,7 @@ test.describe('Version 2', () => {
     const after = await page.evaluate(() => Object.keys(localStorage).sort());
     expect(after).not.toContain('v2:tp-pick-v1');
     expect(after).toContain('tp-pick-v1');
-    expect(after).toContain('pv-theme');
+    expect(after).toContain('pv-viewer');
     expect(await page.evaluate(() => Object.keys(sessionStorage))).not.toContain('v2:scratch');
   });
 

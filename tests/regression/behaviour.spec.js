@@ -166,23 +166,17 @@ test.describe('Address flags', () => {
     await expect(phone(page)).toBeVisible();
   });
 
-  test('?theme sets the theme, the switch follows, and the choice is remembered', async ({ page }) => {
+  // Low fidelity and its switch were removed on 29 Nov 2026: ?theme is ignored, so an old low fidelity link opens in high fidelity
+  test('the page is always high fidelity: ?theme=wireframe is ignored and there is no switch', async ({ page }) => {
     const theme = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'));
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/wireframes/prototype-pick-your-team-v1-frame.html?theme=wireframe');
-    await settle(page);
-    expect(await theme()).toBeNull();
-    await expect(page.locator('#pv-theme-toggle')).toHaveAttribute('aria-checked', 'false');
-    await page.goto('/wireframes/prototype-pick-your-team-v1-frame.html');
-    await settle(page);
-    expect(await theme()).toBeNull();
-    await page.goto('/wireframes/prototype-pick-your-team-v1-frame.html?theme=hifi');
-    await settle(page);
-    expect(await theme()).toBe('hifi');
-    await expect(page.locator('#pv-theme-toggle')).toHaveAttribute('aria-checked', 'true');
-    await page.goto('/wireframes/prototype-pick-your-team-v1-frame.html');
-    await settle(page);
-    expect(await theme()).toBe('hifi');
+    for (const q of ['?theme=wireframe', '', '?theme=hifi']) {
+      await page.goto(`/wireframes/prototype-pick-your-team-v1-frame.html${q}`);
+      await settle(page);
+      expect(await theme()).toBe('hifi');
+      await expect(page.locator('#pv-theme-toggle')).toHaveCount(0);
+    }
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /pv-theme/.test(k)))).toEqual([]);
   });
 
   test('with no theme asked for or remembered, the page opens in high fidelity', async ({ page }) => {

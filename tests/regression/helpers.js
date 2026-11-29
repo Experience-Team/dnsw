@@ -5,7 +5,7 @@ import { test as base, expect } from '@playwright/test';
 export const PAGE = '/wireframes/prototype-pick-your-team-v1-frame.html'; // Version 1's own page, shown in the viewer (prototype-pick-your-team.html)
 // Version 1 (was Option C) is ?flow=c. Options A and B were archived on 25 Nov (commit c7f5ce3, docs/archive-options-a-b.md)
 export const OPTIONS = { C: 'flow=c' };
-export const THEMES = ['hifi', 'wireframe'];
+export const THEMES = ['hifi'];   // low fidelity was removed on 29 Nov 2026
 // Phone widths, each with a real phone's height (iPhone 12 to 15, and a first iPhone SE)
 export const SIZES = { 390: 844, 320: 568 };
 // The two teams the suite always picks: both play in NSW, in different cities

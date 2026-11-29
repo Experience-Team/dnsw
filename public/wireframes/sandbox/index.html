@@ -41,16 +41,15 @@
 })();</script>
 <!-- One address, with every side control (the High fidelity switch and the test switches included). The low fidelity
      address without them was removed on 23 Nov; ?tools is still accepted, so old links work, but changes nothing.
-     Theme: ?theme=hifi or ?theme=wireframe, else the last choice in this browser (pv-theme), else high fidelity;
-     data-theme="hifi" on <html> switches the phone to the high fidelity tokens in themes/hifi.css.
+     Theme: always high fidelity (low fidelity and its switch were removed on 29 Nov 2026; ?theme= is ignored, so old
+     links open in high fidelity). data-theme="hifi" on <html> sets the high fidelity tokens.
      Phone view: ?phone (the QR code in the panel), or a touch screen under 500px wide, shows only the phone screen, edge
      to edge, with the phone's own keyboard and controls. All set before the first paint; see pv-device.js -->
 <script>(function () {
-  var d = document.documentElement, q = location.search, m = /[?&]theme=(hifi|wireframe)\b/.exec(q), t = m && m[1];
+  var d = document.documentElement, q = location.search;
   if (/[?&]phone\b/.test(q) || matchMedia('(pointer: coarse) and (max-width: 500px)').matches) d.classList.add('pv-device');
   d.classList.add('pv-tools'); // every side control shows (the class is kept for the scripts and styles that read it)
-  try { if (t) localStorage.setItem('pv-theme', t); else t = localStorage.getItem('pv-theme'); } catch (e) {}
-  if (t !== 'wireframe') d.setAttribute('data-theme', 'hifi'); // high fidelity unless wireframe was asked for or chosen
+  d.setAttribute('data-theme', 'hifi'); // high fidelity only (low fidelity is no longer kept, 29 Nov 2026); ?theme= is ignored
   if (/[?&]slogan=b\b/.test(q)) d.setAttribute('data-slogan', 'b'); // the alternative slogan, for testing
   d.setAttribute('data-flow', 'sb'); // the sandbox's own flow value (a copy of Version 1: the questions up front, step by step)
 })();</script>
@@ -115,9 +114,6 @@
     <p class="pv-p">Phone size only. Places are real; their hours, prices, screenings and the fan zone and village sites are indicative. Pink marks data not yet confirmed.</p>
     <div class="pv-switches">
       <button type="button" class="cn-switch pv-switch" id="cn-notes-toggle" role="switch" aria-checked="false"><span class="cn-switch-track" aria-hidden="true"></span>Annotations</button>
-      <!-- The phone in the wireframe or the high fidelity theme (pv-device.js; remembered in this browser). High fidelity
-           follows the draft Third Half guidelines (Figma: Rugby World Cup, Styling page, node 261:13292), in themes/hifi.css -->
-      <button type="button" class="cn-switch pv-switch" id="pv-theme-toggle" role="switch" aria-checked="false"><span class="cn-switch-track" aria-hidden="true"></span>High fidelity</button>
     </div>
     <!-- The design tests in a group of their own, 24px below the view settings, so a reviewer can tell a way of viewing
          the prototype from a version of the design -->
