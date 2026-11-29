@@ -1000,7 +1000,7 @@
       if (stretch.length > shown) out += '<button type="button" class="tp-link tp-blk-more v1-sp-more" data-sp-more="' + esc(b.key) + '" aria-expanded="' + (shown > 3) + '">More ideas</button>';
       else if (stretch.length > 3) out += '<button type="button" class="tp-link tp-blk-more v1-sp-more" data-sp-more="' + esc(b.key) + '" data-sp-less aria-expanded="true">Show fewer</button>';
     } else out += '<p class="tp-empty">No new ideas for these days yet. Free days can stay free.</p>';
-    return out + compactAlso(b) + '<p class="v1-sp-foot"><button type="button" class="tp-link v1-sp-dbd" data-sp-days="' + esc(b.key) + '" aria-expanded="false">See day by day</button></p>';
+    return out + compactAlso(b); // no See day by day link (28 Nov 2026): the stretch is one block
   }
   var spMore = {}, spAll = {}, spDays = {}, spChange = {};
   // The first free day in the stretch with nothing planned; else the first that is not full; null when every day is full
