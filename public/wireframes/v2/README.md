@@ -106,6 +106,7 @@ hidden, and are not deleted until the user says so.
 | --- | --- |
 | `v2-phase1.js` | Draws and runs Pick a team (all 24 teams, the 15 that play in NSW marked, one tap, no confirm; Following with Change; a team with no NSW match), the map (fits the pins on show; labels flipped to stay inside) and match list (filters: all, their team, Sydney, Newcastle, later rounds; a quiet Tickets link per match), the venue precincts (a team's first), the regions, and the Share card. The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
 | `v2-phase1.css` | Its styles (`v2-p1-`, `v2-m`). |
+| `v2-basemap.js` | Version 2's own copy of Version 1's drawn base map (`v1/v1-basemap.js`: the coast, harbour, lakes and place names as outlines, in a 2000 x 1000 space with its own `bounds`). The Phase 1 map draws it as an SVG, glides to fit the pins on show, and shows only the names the zoom allows. |
 
 - No team: every section works and shows everything (all 17 NSW matches, every precinct, every region).
 - A saved pick, and a shared link with `?team=France`, land personalised. The Share button builds that link (the address bar is not rewritten).

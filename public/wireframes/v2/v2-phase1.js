@@ -137,11 +137,12 @@
 
   /* ---------- 4. The map and the match list ---------- */
   var mapEl = $('v2-p1-map'), filtersEl = $('v2-p1-filters'), listEl = $('v2-p1-list'), countEl = $('v2-p1-count'), matchesIntro = $('v2-p1-matches-intro');
-  var filter = 'all', venueFilter = null;
+  var filter = 'all', venueFilter = null, lastS = 1;
   var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
   var VENUES = ['Sydney Football Stadium', 'Stadium Australia', 'Newcastle Stadium'];
-  var IW = 2800, IH = 3602;
-  var mapImg = null, pinEls = {}, lastView = null;
+  var BM = window.v2BaseMap || { bounds: { lon0: 149.041, lon1: 154.495, lat0: -34.507, lat1: -32.196 }, land: '', lakes: '', names: [] };
+  var IW = 2000, IH = 1000;   // the base map's own space (v2/v2-basemap.js, Version 1's drawn map)
+  var mapImg = null, namesEl = null, pinEls = {}, lastView = null, nameTimer = 0;
   function chips() {
     var cur = current(), list = [['all', 'All (' + NSW.length + ')']];
     if (cur && nswOf(cur).length) list.push(['team', cur + ' (' + nswOf(cur).length + ')']);
@@ -183,8 +184,8 @@
      of the matches in the list; the labels sit on the side with room, and stay inside the map */
   function buildMap() {
     if (!mapEl || !GEO) return;
-    mapEl.innerHTML = '<div class="v2-p1-map-in"><img class="v2-p1-map-img" src="assets/images/map/nsw-relief.webp" width="' + IW + '" height="' + IH + '" alt="" draggable="false"></div><div class="v2-p1-pins"></div>';
-    mapImg = mapEl.querySelector('.v2-p1-map-img');
+    mapEl.innerHTML = '<div class="v2-p1-map-in"><svg class="v2-p1-map-img" viewBox="0 0 ' + IW + ' ' + IH + '" width="' + IW + '" height="' + IH + '" aria-hidden="true" focusable="false"><path class="v2-p1-land" d="' + BM.land + '"/><path class="v2-p1-lake" d="' + BM.lakes + '"/></svg></div><div class="v2-p1-names" aria-hidden="true"></div><div class="v2-p1-pins"></div>';
+    mapImg = mapEl.querySelector('.v2-p1-map-img'); namesEl = mapEl.querySelector('.v2-p1-names');
     var pins = mapEl.querySelector('.v2-p1-pins');
     VENUES.forEach(function (v) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'v2-p1-pin'; b.setAttribute('data-v2-venue', v);
@@ -198,7 +199,7 @@
     });
     if (window.ResizeObserver) new ResizeObserver(function () { if (mapEl.clientWidth) fitMap(false); }).observe(mapEl);
   }
-  function px(ll) { var B = GEO.bounds; return [(ll[1] - B.lon0) / (B.lon1 - B.lon0) * IW, (B.lat1 - ll[0]) / (B.lat1 - B.lat0) * IH]; }
+  function px(ll) { var B = BM.bounds; return [(ll[1] - B.lon0) / (B.lon1 - B.lon0) * IW, (B.lat1 - ll[0]) / (B.lat1 - B.lat0) * IH]; }
   function fitMap(animate) {
     if (!mapEl || !mapImg) return;
     var W = mapEl.clientWidth, H = mapEl.clientHeight; if (!W || !H) return;
@@ -210,7 +211,7 @@
     var minx = Math.min.apply(null, pts.map(function (p) { return p[0]; })), maxx = Math.max.apply(null, pts.map(function (p) { return p[0]; }));
     var miny = Math.min.apply(null, pts.map(function (p) { return p[1]; })), maxy = Math.max.apply(null, pts.map(function (p) { return p[1]; }));
     var A = W / H, bw = maxx - minx, bh = maxy - miny;
-    var vw = Math.max(860, bw * 1.75, bh * 1.35 * A);
+    var vw = Math.max(260, bw * 1.75, bh * 1.55 * A);
     vw = Math.min(vw, IW, IH * A);
     var vh = vw / A, cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
     var x0 = Math.max(0, Math.min(IW - vw, cx - vw / 2)), y0 = Math.max(0, Math.min(IH - vh, cy - vh / 2));
@@ -218,6 +219,8 @@
     var still = !animate || reduce.matches || !lastView;
     mapEl.classList.toggle('is-still', still);
     mapImg.style.transform = 'translate(' + (-x0 * s).toFixed(1) + 'px, ' + (-y0 * s).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+    mapImg.style.setProperty('--sw', (1.2 / s).toFixed(3));   // the coast stays a hairline at every zoom
+    lastS = s;
     VENUES.forEach(function (v) {
       var b = pinEls[v], p = px(GEO.venues[v]), n = counts[v] || 0;
       b.style.left = ((p[0] - x0) / vw * 100).toFixed(2) + '%'; b.style.top = ((p[1] - y0) / vh * 100).toFixed(2) + '%';
@@ -229,7 +232,8 @@
       if (n) b.removeAttribute('aria-hidden'); else b.setAttribute('aria-hidden', 'true');
     });
     placeLabels(on);
-    lastView = { x0: x0, y0: y0, vw: vw };
+    lastView = { x0: x0, y0: y0, vw: vw, vh: vh, s: s };
+    placeNames(still);
   }
   /* Labels: the west pin of a close pair puts its label left and the east pin right; a lone pin puts it where there is room. Then each
      label is measured against the map and flipped if it would leave it, so nothing is cut off or sits over another label */
@@ -245,6 +249,34 @@
       var l = p.b.querySelector('.v2-p1-pin-l').getBoundingClientRect();
       if (l.left < box.left + 2 || l.right > box.right - 2) { p.b.classList.remove('is-l', 'is-r'); p.b.classList.add(p.side === 'l' ? 'is-r' : 'is-l'); }
     });
+  }
+  /* The base map's own names, quiet and never tappable: only those the zoom allows, dropped wherever a pin, its label or another name already is.
+     Placed once the pins have settled (they glide), so what is measured is where things are */
+  function placeNames(still) {
+    if (!namesEl || !lastView) return;
+    clearTimeout(nameTimer);
+    namesEl.classList.add('is-out');
+    nameTimer = setTimeout(draw, still ? 0 : 860);
+    function draw() {
+      var v = lastView, s = v.s, W = mapEl.clientWidth, H = mapEl.clientHeight, box = mapEl.getBoundingClientRect(), placed = [];
+      [].slice.call(mapEl.querySelectorAll('.v2-p1-pin:not(.is-off)')).forEach(function (p) {
+        [p.querySelector('.v2-p1-pin-i'), p.querySelector('.v2-p1-pin-l')].forEach(function (el) { var r = el.getBoundingClientRect(); placed.push([r.left - 6, r.top - 4, r.right + 6, r.bottom + 4]); });
+      });
+      var said = {}; VENUES.forEach(function (v2) { said[SHORT[v2].toLowerCase()] = 1; });
+      var out = '';
+      BM.names.slice().sort(function (a, b) { return (a[5] === 'c' ? 0 : 1) - (b[5] === 'c' ? 0 : 1); }).forEach(function (n) {
+        if (s < n[3] || s >= n[4] || said[n[0].toLowerCase()]) return;
+        var left = (n[1] - v.x0) * s, top = (n[2] - v.y0) * s;
+        if (left < 8 || top < 8 || left > W - 8 || top > H - 8) return;
+        var el = document.createElement('span'); el.className = 'v2-p1-nm is-' + n[5]; el.textContent = n[0]; el.style.left = left + 'px'; el.style.top = top + 'px'; namesEl.appendChild(el);
+        var r = el.getBoundingClientRect(), q = [r.left - 3, r.top - 2, r.right + 3, r.bottom + 2];
+        var inside = r.left >= box.left + 4 && r.right <= box.right - 4 && r.top >= box.top + 2 && r.bottom <= box.bottom - 2;
+        var hit = placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; });
+        if (!inside || hit) el.remove(); else placed.push(q);
+      });
+      namesEl.classList.remove('is-out');
+    }
+    namesEl.textContent = '';
   }
   filtersEl.addEventListener('click', function (e) {
     var c = e.target.closest('[data-v2-filter]'); if (!c) return;
