@@ -291,28 +291,30 @@
      marks a link, which opens in a new tab and says so to screen readers. */
   var FAQ = [
     ['How can I buy Rugby World Cup 2027 tickets?', [
-      'Tickets for Men’s Rugby World Cup 2027 are on sale now and are subject to availability. Always purchase tickets through official [Rugby World Cup 2027](https://rwc2027.rugbyworldcup.com/) ticketing channels.']],
+      'Tickets are on sale now, subject to availability, and only through official [Rugby World Cup 2027](https://rwc2027.rugbyworldcup.com/) ticketing channels.']],
     ['Will there be fan festivals?', [
-      'Fan festivals are planned across the Rugby World Cup 2027 host cities, including Sydney and [Newcastle](https://www.visitnsw.com/destinations/north-coast/newcastle-area). More details about locations, dates and programming will be announced closer to the tournament on the official website.']],
+      'Fan festivals are planned across the host cities, including Sydney and [Newcastle](https://www.visitnsw.com/destinations/north-coast/newcastle-area). Locations, dates and programming will be announced closer to the tournament on the official website.']],
     ['What can I do before or after a match?', [
-      'Make match day part of a bigger NSW adventure. Explore Sydney’s iconic [harbour](https://www.sydney.com/destinations/sydney/sydney-city/sydney-harbour), [beaches](https://www.sydney.com/things-to-do/beaches-and-water-activities), [dining](https://www.sydney.com/things-to-do/food-and-drink) and [neighbourhoods](https://www.sydney.com/destinations), or discover Newcastle’s [best beaches](https://www.visitnsw.com/articles/different-ways-to-play-at-newcastles-best-beaches), coastal walks and [hikes](https://www.visitnsw.com/articles/best-hikes-and-walks-in-newcastle), and thriving [food and drink scene](https://www.visitnsw.com/articles/food-and-drink-experiences-in-newcastle). With matches spread across the tournament, there’s also plenty of time to squeeze in a [day trip](https://www.sydney.com/articles/best-day-trips-from-sydney) and explore further afield.']],
+      'Make match day part of a bigger NSW trip: Sydney’s [harbour](https://www.sydney.com/destinations/sydney/sydney-city/sydney-harbour), [beaches](https://www.sydney.com/things-to-do/beaches-and-water-activities), [dining](https://www.sydney.com/things-to-do/food-and-drink) and [neighbourhoods](https://www.sydney.com/destinations), or Newcastle’s [best beaches](https://www.visitnsw.com/articles/different-ways-to-play-at-newcastles-best-beaches), [hikes](https://www.visitnsw.com/articles/best-hikes-and-walks-in-newcastle) and [food and drink](https://www.visitnsw.com/articles/food-and-drink-experiences-in-newcastle). There is also time for a [day trip](https://www.sydney.com/articles/best-day-trips-from-sydney).']],
     ['How do I get to Rugby World Cup 2027 matches in NSW?', [
-      'Public transport is an easy way to get to Rugby World Cup matches in Sydney and Newcastle. Use the Transport for NSW [Trip Planner](https://transportnsw.info/trip-planner) to plan your journey to Sydney Football Stadium, Accor Stadium (Stadium Australia) and Newcastle Stadium, with detailed event transport information available closer to the tournament.',
-      'Planning to explore beyond the host cities? Hiring a car is a great option if you want to turn your journey between Sydney and Newcastle into a road trip, with the Central Coast, Hunter Valley and more to discover along the way. Find out more about [car hire and driving in NSW](https://www.sydney.com/travel-information/car-rentals-and-driving).']],
-    ['How do I get around NSW?', [
-      'Plane: Sydney Airport trains reach the city in about 15 minutes, and Newcastle Airport is about 30 minutes by road from the city. See [Visit NSW](https://www.visitnsw.com/) for getting here.',
-      'Public transport: one Opal card covers trains, light rail, buses and ferries. Tap on and tap off. Plan a trip with [Transport for NSW](https://transportnsw.info/).',
-      'Ferry: harbour ferries leave from Circular Quay for Manly, Parramatta and across the water. Times are on [Transport for NSW](https://transportnsw.info/).',
-      'Car hire: hire at the airport or in the city. On match days the train is easier, as parking near the grounds is limited. See [Visit NSW](https://www.visitnsw.com/) for road trips.',
-      'Ride share: available across Sydney and Newcastle. After a match, expect queues and street closures near the ground. See [Transport for NSW](https://transportnsw.info/) for the options.',
-      'Bike: cycleways link the harbour, Centennial Park and Olympic Park. Ask a visitor centre about hire, or see [sydney.com](https://www.sydney.com/).',
-      'Sample details: the times and tips here are made up for this prototype. The links go to the real sites.'
-    ]],
+      'Public transport is the easy way to get to matches in Sydney and Newcastle. Plan your journey to Sydney Football Stadium, Accor Stadium (Stadium Australia) and Newcastle Stadium with the Transport for NSW [Trip Planner](https://transportnsw.info/trip-planner); event transport details come closer to the tournament. Hiring a car? See [car hire and driving in NSW](https://www.sydney.com/travel-information/car-rentals-and-driving).']],
     ['Can I visit both Sydney and Newcastle during the tournament?', [
-      'Absolutely. Sydney and Newcastle are around 160km apart, making it easy to include both cities in your Rugby World Cup trip. Travel by train or make a road trip of it, stopping to explore the [Central Coast](https://www.visitnsw.com/destinations/central-coast) and [Hunter Valley](https://www.visitnsw.com/destinations/hunter/hunter-valley) along the way.']],
+      'Yes. They are around 160km apart, by train or on a road trip through the [Central Coast](https://www.visitnsw.com/destinations/central-coast) and [Hunter Valley](https://www.visitnsw.com/destinations/hunter/hunter-valley).']],
     ['What else can I see and do in NSW during Rugby World Cup 2027?', [
-      'There’s plenty to discover beyond the host cities. Add a coastal [road trip](https://www.visitnsw.com/things-to-do/drives-and-road-trips), visit the [wineries of the Hunter Valley](https://www.visitnsw.com/articles/sip-through-hunter-valleys-best-wineries-and-cellar-doors), escape to the [Blue Mountains](https://www.visitnsw.com/destinations/blue-mountains) or spend a few days exploring [regional NSW](https://www.visitnsw.com/destinations/country-nsw). Use our travel inspiration articles to [start planning your trip](https://www.visitnsw.com/articles).']]
+      'Plenty beyond the host cities: a coastal [road trip](https://www.visitnsw.com/things-to-do/drives-and-road-trips), the [wineries of the Hunter Valley](https://www.visitnsw.com/articles/sip-through-hunter-valleys-best-wineries-and-cellar-doors), the [Blue Mountains](https://www.visitnsw.com/destinations/blue-mountains) or [regional NSW](https://www.visitnsw.com/destinations/country-nsw). Our [travel inspiration articles](https://www.visitnsw.com/articles) help you start planning.']]
   ];
+  /* Kept out of the list (29 Nov 2026): the seventh question, How do I get around NSW?, is not one of the six on sydney.com/events/rugbyworldcup27 and its times and tips were made up.
+         ['How do I get around NSW?', [
+           'Plane: Sydney Airport trains reach the city in about 15 minutes, and Newcastle Airport is about 30 minutes by road from the city. See [Visit NSW](https://www.visitnsw.com/) for getting here.',
+           'Public transport: one Opal card covers trains, light rail, buses and ferries. Tap on and tap off. Plan a trip with [Transport for NSW](https://transportnsw.info/).',
+           'Ferry: harbour ferries leave from Circular Quay for Manly, Parramatta and across the water. Times are on [Transport for NSW](https://transportnsw.info/).',
+           'Car hire: hire at the airport or in the city. On match days the train is easier, as parking near the grounds is limited. See [Visit NSW](https://www.visitnsw.com/) for road trips.',
+           'Ride share: available across Sydney and Newcastle. After a match, expect queues and street closures near the ground. See [Transport for NSW](https://transportnsw.info/) for the options.',
+           'Bike: cycleways link the harbour, Centennial Park and Olympic Park. Ask a visitor centre about hire, or see [sydney.com](https://www.sydney.com/).',
+           'Sample details: the times and tips here are made up for this prototype. The links go to the real sites.'
+         ]],
+     
+  */
   // Plain text with [text](url) links: the text is escaped, each link opens in a new tab and says so
   function linked(t) {
     var out = '', re = /\[([^\]]+)\]\((https?:[^)\s]+)\)/g, last = 0, m;
@@ -357,8 +359,9 @@
   var shareBtn = document.getElementById('tp-home-share-btn'), shareSaid = document.getElementById('tp-home-share-said'), shareT = 0;
   var TICK = '<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
   shareBtn.addEventListener('click', function () {
-    var url = location.href.split('#')[0];
-    var data = { title: 'Rugby World Cup 2027 in NSW', text: 'Plan your 3rd half: our matches and our days in NSW.', url: url };
+    // Phase 2 (29 Nov 2026): the link carries the team followed, so it opens this page already personalised (v1/v1-phase.js)
+    var P1 = window.v1P, url = P1 ? P1.shareUrl() : location.href.split('#')[0];
+    var data = { title: 'Rugby World Cup 2027 in NSW', text: P1 ? P1.shareText() : 'Plan your 3rd half: our matches and our days in NSW.', url: url };
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share(data).catch(function () {}); return; }
     function copied() {
       shareBtn.innerHTML = TICK + 'Link copied'; shareSaid.textContent = 'Link copied. Paste it in a message to the people you\u2019re going with.';

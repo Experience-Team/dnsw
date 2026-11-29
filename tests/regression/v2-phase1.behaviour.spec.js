@@ -38,7 +38,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-quiet')).toHaveText('No team? Everything below works without one.');
     await expect(rows(page)).toHaveCount(17);
     await expect(page.locator('#v2-p1-venues-list > li')).toHaveCount(3);
-    await expect(page.locator('#v2-p1-regions > li')).toHaveCount(6);
+    await expect(page.locator('#v2-p1-regions > li')).toHaveCount(7);
     await expect(page.locator('#v2-p1-map .v2-p1-pin:not(.is-off)')).toHaveCount(3);
     await expect(page.locator('#v2-p1-filters [data-v2-filter]')).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
     // Each row: date, teams, venue and city, kick-off in Sydney time; the later rounds read teams to be decided
@@ -100,7 +100,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-pick .v2-p1-inter')).toHaveText('Argentina play interstate. Watch with other fans in NSW.');
     const list = page.locator('#v2-p1-pick .v2-p1-pms li');
     await expect(list).toHaveCount(3);
-    await expect(list.first()).toContainText('Adelaide');
+    await expect(list.first()).toContainText('Brisbane');
     await expect(page.locator('#v2-p1-pick [data-v2-p1-faq]')).toHaveText('See the fan festivals FAQ');
     // Nothing is blocked: the map and list show every NSW match, and say why
     await expect(rows(page)).toHaveCount(17);

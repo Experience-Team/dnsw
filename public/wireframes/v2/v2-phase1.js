@@ -326,19 +326,25 @@
 
   /* ---------- 7. Go beyond the match: regions ---------- */
   var REGIONS = [
-    { n: 'Blue Mountains', from: 'Sydney', url: 'https://www.visitnsw.com/destinations/blue-mountains', host: 'visitnsw.com', trip: 'trip-blue-mountains' },
-    { n: 'Hunter Valley', from: 'Newcastle', url: 'https://www.visitnsw.com/destinations/hunter/hunter-valley', host: 'visitnsw.com', trip: 'trip-hunter' },
-    { n: 'Central Coast', from: 'Sydney', url: 'https://www.visitnsw.com/destinations/central-coast', host: 'visitnsw.com', line: 'Beaches, bushland and waterways between Sydney and Newcastle.' },
-    { n: 'Port Stephens', from: 'Newcastle', url: 'https://www.visitnsw.com/destinations/north-coast/port-stephens-area/nelson-bay', host: 'visitnsw.com', trip: 'trip-port-stephens' },
-    { n: 'South Coast', from: 'Sydney', url: 'https://www.visitnsw.com/destinations/south-coast/kiama-area/kiama', host: 'visitnsw.com', trip: 'trip-south-coast' },
-    { n: 'Lake Macquarie', from: 'Newcastle', url: 'https://www.visitnsw.com/destinations/north-coast/lake-macquarie-area/warners-bay', host: 'visitnsw.com', trip: 'trip-lake-macquarie' }
+    { n: 'Blue Mountains', url: 'https://www.visitnsw.com/destinations/blue-mountains', host: 'visitnsw.com', dest: 'syd-katoomba' },
+    { n: 'Hunter Valley', url: 'https://www.visitnsw.com/destinations/hunter/hunter-valley', host: 'visitnsw.com', trip: 'trip-hunter' },
+    { n: 'Central Coast', url: 'https://www.visitnsw.com/destinations/central-coast', host: 'visitnsw.com', dest: 'syd-terrigal' },
+    { n: 'Port Stephens', url: 'https://www.visitnsw.com/destinations/north-coast/port-stephens-area/nelson-bay', host: 'visitnsw.com', dest: 'ncl-nelson-bay' },
+    { n: 'South Coast', url: 'https://www.visitnsw.com/destinations/south-coast/kiama-area/kiama', host: 'visitnsw.com', dest: 'syd-kiama' },
+    { n: 'Lake Macquarie', url: 'https://www.visitnsw.com/destinations/north-coast/lake-macquarie-area/warners-bay', host: 'visitnsw.com', dest: 'ncl-warners-bay' },
+    // From the FAQ answer on getting to matches (supplied copy): not a gap field
+    { n: 'Road trips in NSW', url: 'https://www.visitnsw.com/things-to-do/drives-and-road-trips', host: 'visitnsw.com', real: true, line: 'Turn the journey between Sydney and Newcastle into a road trip, with the Central Coast, Hunter Valley and more to discover along the way.' }
   ];
+  /* Each region's line is the first sentence of its destination page's answer (concepts-destinations.js, read 22 Nov: contract section 19, gap
+     fields, so marked in pink with Annotations on); the Hunter Valley has no page of its own in that data, so its line is the prototype's own */
+  function firstSentence(t) { var m = /^.*?[.!?](\s|$)/.exec(t || ''); return m ? m[0].trim() : (t || ''); }
   (function () {
     var el = $('v2-p1-regions'); if (!el) return;
     el.innerHTML = REGIONS.map(function (r) {
-      var t = TRIPS.filter(function (x) { return x.id === r.trip; })[0], line = r.line || (t ? t.summary : '');
-      return '<li class="v2-p1-region"><h3 class="v2-p1-region-t">' + esc(r.n) + '</h3><p class="v2-p1-region-l provenance-gap">' + esc(line) + '</p>' +
-        '<a class="tp-link tp-out" href="' + r.url + '" target="_blank" rel="noopener">' + esc(r.n) + ' on ' + r.host + '<span class="visually-hidden"> (opens in a new tab)</span></a></li>';
+      var d = DEST.filter(function (x) { return x.id === r.dest; })[0], t = TRIPS.filter(function (x) { return x.id === r.trip; })[0];
+      var line = r.line || (d ? firstSentence(d.summary) : t ? t.summary : '');
+      return '<li class="v2-p1-region"><h4 class="v2-p1-region-t">' + esc(r.n) + '</h4><p class="v2-p1-region-l' + (r.real ? '' : ' provenance-gap') + '">' + esc(line) + '</p>' +
+        '<a class="tp-link tp-out" href="' + r.url + '" target="_blank" rel="noopener">' + (r.real ? esc(r.n) : esc(r.n) + ' on ' + r.host) + '<span class="visually-hidden"> (opens in a new tab)</span></a></li>';
     }).join('');
   })();
 
