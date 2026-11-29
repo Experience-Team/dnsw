@@ -189,7 +189,7 @@
 @media (min-width: 1024px) {
   .pv-device #tp-phone .tp-tl.is-building .tp-tl-panel { display: flex; height: auto; max-height: var(--tl-p); margin-top: 0; opacity: 1; border-top: var(--bw-1) solid var(--c-line-soft); padding-bottom: var(--space-5); }
   .pv-device #tp-phone .tp-tl.is-building :is(.tp-tl-foot, .tp-tl-clear, .rb-card-wrap, .tp-tl-exp, .tp-tl-close, .tp-tl-strip, .tp-tl-end) { display: none; }
-  .pv-device #tp-phone .tp-tl.is-building :is(.rb-suggest, .rb-acts, .rb-page, .rb-ideas, .rb-fz, .tp-tl-prompt, .tp-tl-rugby, .tp-tl-addteam) { display: none !important; }
+  .pv-device #tp-phone .tp-tl.is-building :is(.rb-suggest, .rb-acts, .rb-page, .rb-ideas, .rb-fz, .tp-tl-prompt, .tp-tl-rugby, .tp-tl-addteam, .tp-tl-inter, .rb-counts) { display: none !important; }
   .pv-device #tp-phone .tp-tl.is-building .tp-tl-bar { cursor: default; }
 }
 
@@ -222,3 +222,22 @@
 }
 @media (min-width: 1024px) and (hover: hover) { .pv-device #tp-phone .rb-expand:hover { background: color-mix(in srgb, var(--c-ink) 8%, transparent); color: var(--c-ink); } }
 @media (min-width: 1024px) { .pv-device #tp-phone .tp-tl.is-building :is(.rb-detail, .rb-list) { display: none; } } /* the questions: only the sentences, counts and timeline; the rest is for the main plan */
+
+/* The pencil to change the teams, top right of the rail's bar, from the dates step on (28 Nov 2026) */
+.tp-tl-editteams { display: none; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:not([hidden]) { position: absolute; z-index: 4; top: 12px; right: 12px; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--c-ink); cursor: pointer; }
+  .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+}
+@media (min-width: 1024px) and (hover: hover) { .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:hover { background: color-mix(in srgb, var(--c-ink) 8%, transparent); } }
+
+/* The rail collapses (desktop, 28 Nov 2026): the bar's chevron points down while it is collapsed, the cross becomes a chevron up, and a second chevron up sits at the foot */
+.tp-tl-collapse, .tp-tl-chev { display: none; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone:not(.is-home) .tp-tl .tp-tl-exp svg { transform: rotate(180deg); }
+  .pv-device #tp-phone:not(.is-home) .tp-tl.is-open .tp-tl-exp svg { transform: none; }
+  .pv-device #tp-phone:not(.is-home) #tp-tl-close .cn-x { display: none; }
+  .pv-device #tp-phone:not(.is-home) #tp-tl-close .tp-tl-chev { display: block; }
+  .pv-device #tp-phone:not(.is-home) .tp-tl-foot { position: sticky; }
+  .pv-device #tp-phone:not(.is-home) .tp-tl-collapse { display: inline-grid; position: absolute; top: -20px; right: var(--space-4); z-index: 4; width: 36px; height: 36px; border: 0; background: var(--v1-tint, var(--c-fill-soft)); box-shadow: 0 0 0 4px var(--c-surface); }
+}

@@ -1725,7 +1725,7 @@
     // by the page's one counting rule (as the tab, the summary and the Your teams sheet); your days are a small note under
     // the strip; what you added is on the badge only; clashes show on the strip (and are named in the open plan)
     var teams = tlTeams(), none = !state.picked.length;
-    var label = none ? 'Your plan' : isPicked(RUGBY) ? 'Every NSW match' : 'Your teams: ' + list(teams);
+    var label = none ? 'Your plan' : isPicked(RUGBY) ? (window.tpFlowC && window.tpFlowC.step() && wide() && !phoneEl.classList.contains('is-home') ? 'Following all teams' : 'Every NSW match') : 'Your teams: ' + list(teams); // the questions (desktop rail): Following all teams (28 Nov 2026)
     var added = state.added.length;
     // Two or more teams: flags and codes, so the header fits and still shows what they chose (full names for screen readers)
     // The pill (Your plan (3)) shares this row: the line keeps clear of it
@@ -2071,6 +2071,8 @@
     var bld = fcLock && wide() && !phoneEl.classList.contains('is-home');
     if (bld) on = true;
     if (bld !== tl.classList.contains('is-building')) { tl.classList.toggle('is-building', bld); tlPanel.inert = bld ? false : !tlOpen; railFollow(); tlFit(); }
+    if (isPicked(RUGBY)) { var wl = bld ? 'Following all teams' : 'Every NSW match'; if (tlLabel.textContent !== wl) tlLabel.textContent = wl; } // the bar's words are drawn before the questions' step is known, so the step sets this too
+    var pen = document.getElementById('tp-tl-editteams'); if (pen) pen.hidden = !(bld && window.tpFlowC.step() !== 'teams'); // the pencil to change the teams: from the dates step on
     if (skipEl) skipEl.hidden = !on || fcLock; // the skip link only points somewhere while the bar is up
     if (on === tlOn) { if (lockMoved) tl.inert = !on || stackSolo || (fcLock && !bld); return; }
     tlOn = on;
@@ -2198,6 +2200,11 @@
   // The close cross on the plan's title row (26 Nov 2026): closes the plan, drill levels and all, and returns focus to the bar
   var tlCloseBtn = document.getElementById('tp-tl-close');
   if (tlCloseBtn) tlCloseBtn.addEventListener('click', function () { tlSetOpen(false, true); });
+  // Desktop (28 Nov 2026): the rail collapses, it does not close: the cross is a chevron up, named Collapse, and a second chevron sits at the foot
+  var tlCollapseBtn = document.getElementById('tp-tl-collapse');
+  if (tlCollapseBtn) tlCollapseBtn.addEventListener('click', function () { tlSetOpen(false, true); });
+  function closeWords() { if (tlCloseBtn) tlCloseBtn.setAttribute('aria-label', wide() && !phoneEl.classList.contains('is-home') ? 'Collapse your plan' : 'Close your plan'); }
+  closeWords(); wideMq.addEventListener('change', closeWords);
   tlScrim.addEventListener('click', function () { tlSetOpen(false); });
   // While the plan is open, Tab stays in it (the bar and the sheet), as in the other sheets: the page behind is
   // inert, but the skip link and the prototype's own panel sat outside it
@@ -2352,6 +2359,7 @@
   document.getElementById('tp-tl-pick').addEventListener('click', function (e) { tsOpen(e.currentTarget); });
   document.getElementById('tp-tl-addteam').addEventListener('click', function (e) { atOpen(e.currentTarget); });
   tsLinkBtn.addEventListener('click', function (e) { tsOpen(e.currentTarget); });
+  document.getElementById('tp-tl-editteams').addEventListener('click', function (e) { tsOpen(e.currentTarget); });
   /* ---------- Added items and the trip answer: used by the Where to watch, Suits your 3rd half and question sections
      (concepts-third-half.js) through window.tpPicker. Saved on this device with the picks. ---------- */
   function addItem(it, quiet) {
