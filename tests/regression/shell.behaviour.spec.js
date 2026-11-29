@@ -80,10 +80,10 @@ test.describe('Prototype viewer', () => {
   test('Open in desktop opens the viewer on the same tab, not the bare page', async ({ page }) => {
     await page.goto(`${VIEWER}?theme=hifi`);
     await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
-    await expect(frame(page, 1).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?version=1&phone&theme=hifi/);
+    await expect(frame(page, 1).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?version=1&phone&flow=c$/);
     await tab(page, 2).click();
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
-    await expect(frame(page, 2).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?version=2&phone&theme=hifi/);
+    await expect(frame(page, 2).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?version=2&phone$/);
   });
 
   test('on a phone the tabs, tags and line fit on 390 wide, with nothing scrolling sideways', async ({ page }) => {

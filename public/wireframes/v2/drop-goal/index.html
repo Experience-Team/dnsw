@@ -6,11 +6,11 @@
 <!-- Drop goal, Version 2: the kick screen (24 Nov 2026). Shown in the Version 2 phone (../../prototype-pick-your-team-v2.html)
      in a frame, and it works opened on its own. Style: docs/drop-goal-style.png (right). Mechanic: concept lab card 10,
      ported unchanged (game.js). ?team=<name> dresses the kicker and the ball in that team's colours (default kit
-     without); ?theme=wireframe or hifi when opened on its own (in the frame it follows the page). Nothing here is
+     without); always high fidelity (low fidelity was removed on 29 Nov 2026). Nothing here is
      shared with Options A to C's game (../../drop-goal/): kit.js and kicker.js are copies. Reads the shared match
      fixtures (../../concepts-fixtures.js) only. -->
 <script>(function () {
-  var d = document.documentElement, q = location.search, m = /[?&]theme=(hifi|wireframe)\b/.exec(q), t = m ? m[1] : 'hifi';
+  var d = document.documentElement, q = location.search, t = 'hifi';
   try { if (parent !== window && parent.document) t = parent.document.documentElement.getAttribute('data-theme') === 'hifi' ? 'hifi' : 'wireframe'; } catch (e) {}
   d.setAttribute('data-theme', t);
   // ?demo: Home's snippet, the game playing itself and taking no input. With a mouse the words say Click, not Tap
