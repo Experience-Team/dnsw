@@ -185,7 +185,7 @@ During the three questions (28 Nov 2026, desktop only): the plan rail opens in a
 
 Rail during the questions, tidied (28 Nov 2026, desktop): with Every NSW match picked the bar reads "Following all teams", with a pencil (Edit teams) from the dates step on; the interstate switch and its note, the empty "You're staying in" sentence (it appears once a place is picked) and the counts line (until the questions are finished) are hidden.
 
-The plan rail collapses (28 Nov 2026, desktop): the collapsed bar's chevron points down; open, the cross becomes a chevron up named Collapse your plan (the phone keeps its cross), with a second chevron up at the foot. A team with no match inside the days gets no "have no match inside your days" line on the plan page (the dates step still says so).
+The plan rail collapses (28 Nov 2026, desktop): the collapsed bar's chevron points down; open, the cross becomes a chevron up named Collapse your plan (the phone keeps its cross). A team with no match inside the days gets no "have no match inside your days" line on the plan page (the dates step still says so).
 
 No Sample wording in high fidelity (28 Nov 2026): the Sample tags, the made-up-data notes and lines and Drop goal's Sample headings are hidden (`v1/sb-sample.css`, `.dg-sample-word`); with Annotations on they show again, and low fidelity is unchanged. The stay cards' "(sample)" note is left off in high fidelity when the page loads. The Settings gear (top left) is 16px and 10 points darker (opacity .35 to .45).
 
