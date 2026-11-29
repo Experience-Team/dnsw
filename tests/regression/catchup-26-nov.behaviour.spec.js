@@ -160,7 +160,7 @@ test.describe('26 Nov: Version 1’s motion', () => {
     expect(await page.evaluate(() => { const b = document.querySelector('.tp-body'); return b.scrollWidth <= b.clientWidth; })).toBe(true);
   });
 
-  test('Back is the first button in the pinned bar from step 2, beside Skip and Next, and pushes the other way', async ({ page }) => {
+  test('Back is the first button in the pinned bar from step 2, beside Next, and pushes the other way', async ({ page }) => {
     await open(page, { option: 'C', extra: 'reset' });
     await goPlan(page);
     expect(await page.locator('.tp-fc-foot-back').count()).toBe(0);         // step 1 has no Back
@@ -168,7 +168,7 @@ test.describe('26 Nov: Version 1’s motion', () => {
     await page.locator('#tp-phone .tp-fc-next:visible').first().click();
     await settle(page);
     const bar = page.locator('.tp-fc-foot .tp-fc-nav > *');
-    expect(await bar.evaluateAll((els) => els.map((e) => e.dataset.fcGo || (e.dataset.fcSkip !== undefined && 'skip') || '?'))).toEqual(['-1', 'skip', '1']);
+    expect(await bar.evaluateAll((els) => els.map((e) => e.dataset.fcGo || (e.dataset.fcSkip !== undefined && 'skip') || '?'))).toEqual(['-1', '1']);   // days are required (27 Nov 2026): no Skip
     const back = page.locator('.tp-fc-foot-back');
     await expect(back).toHaveAccessibleName('Back to your teams');
     const bb = await back.boundingBox();
