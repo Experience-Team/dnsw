@@ -26,7 +26,7 @@
   fz.className = 'tp-sec v1-fz'; fz.id = 'v1-fz'; fz.setAttribute('aria-labelledby', 'v1-fz-h');
   var CITY = { sydney: 'Sydney', newcastle: 'Newcastle' };
   fz.innerHTML = '<h3 class="tp-sec-title" id="v1-fz-h" tabindex="-1">Fan zones and fan villages</h3>' +
-    '<p class="tp-sec-note">All of them, whichever team you follow. Sample details: the names, places, transport, opening times and what is there are made up for this prototype.</p>' +
+    '<p class="tp-sec-note">All of them, whichever team you follow. <span class="v1-sample-note">Sample details: the names, places, transport, opening times and what is there are made up for this prototype.</span></p>' +
     ['sydney', 'newcastle'].map(function (c) {
       var ms = SPOTS.filter(function (s) { return isFan(s) && s.city === c; });
       return ms.length ? '<h4 class="v1-fz-city">' + CITY[c] + '</h4><div class="v1-fz-list">' + ms.map(function (s) { return card(s); }).join('') + '</div>' : '';

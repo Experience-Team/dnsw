@@ -578,7 +578,7 @@
   function slug(t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function stayCard(sp, venue, f, onmap) {
     var id = 'stay:' + slug(sp[0]) + ':' + f.d;
-    K.registerItem(id, { id: id, kind: 'place', title: sp[0], kindLabel: 'Place to stay', place: sp[1], note: sp[2] + ' (sample)', day: f.d, matchName: K.matchName(f) });
+    K.registerItem(id, { id: id, kind: 'place', title: sp[0], kindLabel: 'Place to stay', place: sp[1], note: sp[2] + (document.documentElement.getAttribute('data-theme') === 'hifi' ? '' : ' (sample)'), day: f.d, matchName: K.matchName(f) });
     return { id: id, title: sp[0], img: sp[0], kind: 'Place to stay', why: sp[2], open: '', sample: true };
   }
   function cardData(tab, m, f) {

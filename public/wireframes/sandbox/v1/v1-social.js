@@ -148,7 +148,7 @@
   }
   function head(a, sub) {
     var p = LABEL[a.platform] || '';
-    return '<div class="tp-soc-head"><span class="tp-soc-av" aria-hidden="true">' + (ICON[a.platform] || '') + '</span><span class="tp-soc-hn"><b>' + esc(a.name) + '</b><small>' + esc(p) + (a.handle ? ' · ' + esc(a.handle) : '') + (sub ? ' · ' + esc(sub) : '') + '</small></span></div>';
+    return '<div class="tp-soc-head"><span class="tp-soc-av" aria-hidden="true">' + (ICON[a.platform] || '') + '</span><span class="tp-soc-hn"><b>' + esc(a.name) + '</b><small>' + esc(p) + (a.handle ? ' · ' + esc(a.handle) : '') + (sub ? '<span class="v1-sample-note"> · ' + esc(sub) + '</span>' : '') + '</small></span></div>';
   }
   function visitBtn(a, solid) { return '<a class="tp-soc-btn' + (solid ? ' tp-soc-btn--solid' : '') + '" ' + visitHref(a) + ' data-soc-visit="' + a.id + '">Visit ' + esc(LABEL[a.platform] || a.platform) + EXT + (a.url ? NEWTAB : '') + '</a>'; }
 
