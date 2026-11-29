@@ -478,11 +478,8 @@
           <h3 class="tp-plan-title" id="tp-plan-title">Your plan so far</h3>
           <div id="tp-plan-body"></div>
         </section>
-        <!-- Drop goal (21 Nov, Stage 1): the Third Half kick game, brought in unchanged from its own package
-             (drop-goal/index.html, which still runs on its own). The iframe is the isolation: the game's scripts never load
-             in this page, so its globals and ids cannot clash. It fills the screen under the capsule and scrolls inside
-             itself, so the page does not scroll on this tab and the game's result sheet rises where the person is.
-             Sized by the capsule script. Its own look until Stage 3; + to plan is not wired to the plan until Stage 2. -->
+        <!-- The old Play tab (the first Drop goal, in a frame). It never shows since 27 Nov 2026: Play opens Version 2's game over the whole
+             screen (#sb-play, v1/sb-play.js). The empty section stays because the tabs script still looks for it. -->
         <section class="tp-kick" id="tp-kick" aria-labelledby="tp-kick-title" hidden>
           <!-- Stage 3: the page's own section title and intro (Home's words), in place of the game's heading -->
           <div class="tp-kick-head">
@@ -835,6 +832,7 @@
     // The page frame: tabs, hero, photos, countdown
     { sel: "#tp-cap", title: "Tabs: Home, Plan your 3rd half, Play", points: [
       "Three tabs in a dark capsule under the header. The page opens on Home.",
+      "Play does not swap the page (27 Nov 2026): it opens Drop goal over the whole screen, and the tab showing stays picked.",
       "Each tab swaps the content in place. The header, the plan bar and the footer stay.",
       "The light pill glides to the tab picked and the labels slide to their new widths, so nothing jumps.",
       "Each tab keeps its own scroll position. The planner always comes back where it was left. Home and Play open at their top until they have been scrolled.",
@@ -1089,7 +1087,8 @@
       "The key sits between the match list and the calendar, so it is read before the markers it explains.",
       "Kick-off times are shown in Sydney time, as that is the time the user will be living on."
     ] },
-    { sel: "#v1z", title: "Your plan: a zoomable timeline (27 Nov 2026)", points: [
+    { sel: "#rb", title: "Your plan: a zoomable timeline (27 Nov 2026)", points: [
+      "Desktop: the full width button sits to the right of the zoom slider (28 Nov 2026; it was on the Your plan heading). It opens the timeline across the window.",
       "The open plan shows one timeline, not the day-by-day plan again: the page has every day in full. It is the bar’s strip grown, one mark a day across 1 Oct to 13 Nov, with a slider below to zoom.",
       "Your days are a tinted band, as the bar’s stay band. A day outside it is dimmed. An empty day inside it is a dotted ring, the page’s empty state, at every zoom.",
       "Marks follow the bar’s dots: an NSW match is a filled circle, an interstate match a ring, a later round with teams to be decided a thin ring, a match to watch in NSW a dashed ring, an idea or place a square. Two matches at the same time have a red ring.",
@@ -1111,7 +1110,7 @@
       "Adding always reads “Add”, then “Added”, so the user learns one pattern and can trust it.",
       "Every sheet has a close cross top right, as testers looked there first to dismiss a sheet.",
       "The action reads “Share and export options”, and Share opens the phone’s own share sheet, as that is what “share” was expected to do."
-    ] },    { sel: "#v1z", at: "tl", title: "Why: The open plan is an overview", points: [
+    ] },    { sel: "#rb", at: "tl", title: "Why: The open plan is an overview", points: [
       "The open plan is the trip at a glance, so the page is the only place that repeats every day in full.",
       "It is the bar’s strip grown, so the closed and open plan read as one thing.",
       "Days outside your dates are dimmed and empty days inside them are dotted, so a gap is never mistaken for a day that is not yours.",
@@ -1484,6 +1483,7 @@
     ] },
     { sel: "#tp-ss .tp-ss-list", title: "Share and export options", points: [
       "Share (26 Nov 2026) opens the phone’s own share sheet with the plan as text. Where the browser has none, the plan is copied instead. The export choices below are unchanged.",
+      "Copy link (27 Nov 2026): a link that opens this plan as it is now, in any browser. The plan travels in the link itself; nothing is stored on a server, so later changes need a new link. Opening one replaces any plan already in that browser.",
       "Everything in the plan, in date order: matches (interstate marked), days in NSW and what was added.",
       "A list, the same order on every device. One option opens at a time under its row, and the same row closes it.",
       "Email: the plan as a PDF attachment. Opens an email field, Send my plan, the legal line and the opt-in. What was typed is kept if it closes. Nothing is sent in the prototype.",
@@ -1495,39 +1495,39 @@
     ] },
 
     // Play
-    { sel: "#tp-kick-title", at: "r", title: "Play: the tab and its name", points: [
-      "The game is called Drop goal. Phones: the tab says Play and the heading Play Drop Goal. Desktop: the tab says Play Drop Goal and the heading Drop Goal. Home’s section heading says Play on phones.",
-      "Screen readers hear the section and game named Drop goal, and the tab and heading as shown, so a spoken name always contains the visible words.",
-      "The address stays ?view=kick.",
-      "The plan bar steps aside on this tab."
+    { sel: "#tp-home-kick", title: "Home: Play (Drop goal)", points: [
+      "The picture is the game playing itself once each time the section comes into view, with Tap 1 and Tap 2 marked; with a mouse, moving onto it plays it again. The line under it says the same in words.",
+      "Play now, the picture and the Play tab all open Drop goal over the whole screen, where the person is. The page behind does not move.",
+      "Or see all the places opens the game’s list of places without the pitch, so nobody has to play to see them. No team is needed.",
+      "Wording: the intro says Drop the ball and kick it through the posts. It used to say Line up your kick, which promised aiming.",
+      "Try it: ?view=kick opens the game once; it comes off the address, so a refresh shows Home.",
+      "Reduced motion: the picture stays still."
     ] },
-    { sel: "#tp-kick", title: "Play: how the game works", points: [
-      "Pick a start (Sydney or Newcastle) and a route, set angle and power, mind the wind and kick. Wherever the ball lands is a place in Sydney or NSW, shown on a result card.",
-      "Each visit opens on a random route from Sydney, with settings aimed at a random stop. Moving a control keeps the person’s own settings.",
-      "Never the same stop twice in a visit: a kick that would land on a stop already seen is nudged to the nearest unseen one, as a late gust or off the upright, and the card says which. Once all ten are seen, it says so and the route starts again.",
-      "Explore all stops lets people pan the pitch and open any stop’s card. Previous and next on the card move between stops (Taree, stop 4 of 10 for screen readers).",
-      "Your picked teams come first in the game’s team row, and the first is the kicker. A choice in the game never changes the planner’s picks. With no team, the kicker is Australia.",
-      "The game follows the page’s low or high fidelity theme. The pitch stays in colour in both.",
-      "Fairness: every stop is equally likely, each sized to catch about 1 in 10 kicks.",
-      "Built as its own package (drop-goal/index.html), shown in a frame, so none of its code loads in the page. Page and game talk through a small set of messages, listed in drop-goal/README.md.",
-      "Data: each stop shows the summary from its town page on sydney.com or visitnsw.com. Distances and images are placeholders (contract §18, gap). Annotations cannot reach inside the frame, so the game has no pink marks."
+    { sel: "#sb-play", title: "Drop goal: the game (from Version 2, 27 and 28 Nov 2026)", points: [
+      "Two taps: one drops the ball, the next kicks it as it bounces. A goal lands on a place in Sydney or NSW, shown between the posts and then on a result card. With a mouse it says Click wherever it says Tap.",
+      "A team is needed first, an agreed exception to asking for as little as possible, because what a goal lands on depends on the team. With none picked, Who are you kicking for? comes first; one tap picks the kicker.",
+      "Back, top left, leaves the game; Escape and the phone’s back button do the same. From the team screen opened by Change, Back returns to the pitch.",
+      "How to play (the ?) opens a short card with Try a practice kick inside it. It steps aside during the practice and while a result card is up.",
+      "A press that moves more than 10px is not a tap, so a drag along the meter does nothing. The kick itself is taken on the press, as it is timed.",
+      "After three misses in a row, Or see the places appears under the call to kick.",
+      "Data: places are sample destinations (contract §19) and watch parties are invented (contract §20); travel times are estimates. Annotations cannot reach inside the game’s frame, so it has no pink marks of its own.",
+      "Not built yet: Kick again as a button on the result card, and photos for three places."
     ] },
-    { sel: "#tp-kick", at: "tl", title: "Play: the result card", points: [
-      "The card shows the place name and Add to your plan first, then the picture, then Line up next kick at its foot.",
-      "Add to your plan puts the place in Saved, not placed yet, once per place. Pressing Added to your plan takes it off.",
-      "It is confirmed on the card, not with a toast: the card’s bottom line names the latest change, Forster added. See your plan. See your plan switches to the planner and opens the plan at Saved, not placed yet.",
-      "If the place is removed elsewhere (in the plan, Clear plan, Undo or Reset), the button updates, and an open card says Lithgow is no longer in your plan.",
-      "Closing: the cross (top right), Escape, a tap anywhere outside the card, or changing tab. While open the page header dims, but the tabs stay usable. A drag that starts in the game and ends outside it does not close it.",
-      "Phones: the card opens full height. Dragging down shrinks it to a short card so the landing shows on the pitch; dragging further or flicking closes it. A tap on the grabber switches between the two heights.",
-      "Remembered: saves survive a reload."
+    { sel: "#sb-play", at: "tl", title: "Drop goal: the practice kick, then the real game", points: [
+      "First time, and from How to play: one practice kick. A yellow PRACTICE panel (This kick doesn’t count. The ball waits for you. Skip practice) sits where the nation table goes.",
+      "The ball stops at the bounce and waits. Left waiting, the caption nudges (Still waiting. Tap to kick.); it never says Too late.",
+      "Its result is Got it, not Goal, and no place appears.",
+      "Then a Now for real card holds until a tap (not in its first half second) or six seconds. The nation table, Kicking for [team] and How to play come in only after it, so the swap itself says the kicks now count.",
+      "Reduced motion: the card and the table appear without moving."
     ] },
-    { sel: "#tp-kick", at: "tc", title: "Play: layout on phones", points: [
-      "The game fills the screen under the tabs and scrolls inside its own frame, so the page does not scroll on this tab.",
-      "Phones: the tab opens with the logo row scrolled away and the tabs docked at the top, and the intro is one line (Where it lands is your next idea.), so the game starts high up.",
-      "Kick is pinned to the foot of the screen on phones and narrow screens, so it is always in view. The pitch stays at the top while the controls scroll under it.",
-      "Short screens (under 620px tall): the title and intro step aside (screen readers still hear them) and the game starts just under the tabs.",
-      "Landscape: the pitch sits in a left column, the controls scroll beside it with Kick at their foot, and the result card rises on the right.",
-      "Desktop: the controls sit beside the pitch, with Kick above the fold."
+    { sel: "#sb-play", at: "tc", title: "Drop goal: the timing meter, the goal and Add", points: [
+      "The meter is a flat track that fills from the left, with the KICK block named on a tab above it. It is empty and dimmed at rest. It was a pill with the ball riding it, which people took for a slider.",
+      "A tick stays where the kick was taken, so early or late can be read against the block.",
+      "A ring on the pitch under the ball closes as it falls and fills yellow while a kick would score. The copy names one cue: as it bounces.",
+      "The call to act follows the taps: Tap to drop, Tap to kick, Kick now (yellow), then Kicked.",
+      "A goal holds for two seconds, or until a tap, while the pitch moves in on the posts and the caption names the place.",
+      "Add on the result card is the filled button; once added it steps back to an outline. It goes into the plan as Saved, not placed yet. [n] added · Your plan closes the game and shows the Plan tab.",
+      "From the second goal the line at rest counts the places found and added."
     ] }
   ];
   // Bold lead-ins for the kinds of point a reader scans for

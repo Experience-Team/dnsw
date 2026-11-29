@@ -8,7 +8,7 @@ Change anything in this folder; nothing here reaches the real prototypes, and no
 | Rule | How |
 | --- | --- |
 | Loads only its own files. | A full copy: `index.html` (Version 1's frame page), `shared.css`, `themes/`, `pv-device.js`, `concepts-*.js` and `third-half-list.js`, `v1/` (Version 1's own scripts and styles, including the forks that replace `concepts-teams.js`, `concepts-third-half.js`, `concepts-map.js`, `concepts-plan.js` and `concepts-flow-c.js`, which the page no longer loads), `drop-goal/`, `vendor/`, `flags/`, `data/`, and the images and fonts in `assets/`. Edit these copies, never the ones in `public/wireframes/`. |
-| Its own storage. | The first script in `index.html`'s head files every key under `sb:` (the theme and annotations switches included, so they don't follow the real prototypes). Drop goal's frame files its two keys under `sb:` too (`drop-goal/js/teams.js`, `visit.js`). Reset prototype and `?reset` clear only `sb:` keys. |
+| Its own storage. | The first script in `index.html`'s head files every key under `sb:` (the theme and annotations switches included, so they don't follow the real prototypes). Drop goal's frame files its keys under `sb:` too (`drop-goal-v2/result.js`; the old game's `drop-goal/js/teams.js`, `visit.js`). Reset prototype and `?reset` clear only `sb:` keys. |
 | Its own flow value. | `data-flow="sb"` on `<html>`. The copies of `shared.css` and `v1/*.js` (`v1-flow-c.js`, `v1-teams.js`, `v1-flow-foot.js`, `v1-flow-motion.js`) and the page's own scripts test for `sb`, not `c`. |
 | No links in or out. | The viewer tabs, Open Version 2 and Archived versions are removed from the copy; the phone Settings menu holds only Reset prototype. |
 
@@ -106,7 +106,7 @@ Catch-up done 28 Nov 2026: see the wrap-up section at the end of this file.
 
 ## Drop goal from Version 2 (27 Nov 2026, sandbox only)
 
-Play is Version 2's Drop goal: the two-tap game with the team screen, the practice kick, the result card, the places and Home's how-to-play picture, with Version 2's copy and motion. `drop-goal-v2/` is the sandbox's copy of `../v2/drop-goal/` (paths point inside the sandbox, state under `sb:`); `v1/sb-play.js` and `v1/sb-play.css` are Version 2's `v2-view.js` (the Play part), `v2-onboard.js` and their styles, renamed `sb-`. Differences from Version 2: the Play tab opens the game over the whole screen and no longer changes the page (`index.html`, the tabs script); Add goes into the planner's saved state through `tpPicker.addItem` (kind `kick`, Saved, not placed yet), not a simple saved list; "[n] added · Your plan" closes the game and shows the Plan tab; the team cards are lent from Home or the planner and put back (`v1/v1-flow-c.js` leaves them alone while lent). The old game (`drop-goal/`) is no longer loaded; its folder, the hidden `#tp-kick` section, its messages in `v1/v1-teams.js` and its three annotations are left for a tidy-up.
+Play is Version 2's Drop goal: the two-tap game with the team screen, the practice kick, the result card, the places and Home's how-to-play picture, with Version 2's copy and motion. `drop-goal-v2/` is the sandbox's copy of `../v2/drop-goal/` (paths point inside the sandbox, state under `sb:`); `v1/sb-play.js` and `v1/sb-play.css` are Version 2's `v2-view.js` (the Play part), `v2-onboard.js` and their styles, renamed `sb-`. Differences from Version 2: the Play tab opens the game over the whole screen and no longer changes the page (`index.html`, the tabs script); Add goes into the planner's saved state through `tpPicker.addItem` (kind `kick`, Saved, not placed yet), not a simple saved list; "[n] added · Your plan" closes the game and shows the Plan tab; the team cards are lent from Home or the planner and put back (`v1/v1-flow-c.js` leaves them alone while lent). The old game (`drop-goal/`) is no longer loaded. Its folder is kept on purpose (see Wrap-up, 28 Nov 2026); its annotations were replaced on 28 Nov. The empty `#tp-kick` section and the old game's message code in `v1/v1-teams.js` also remain, unused (the tabs script and the plan's Drop goal lines still share code with them).
 
 ## Links (27 Nov 2026, sandbox only)
 
@@ -174,3 +174,11 @@ Body copy is 16px at least and everything else 12px at least.
 Sentences as the heading (`v1/v1-trip-lines.js`, one component shared with the plan page's opening), a counts line, a ribbon of days at three levels (whole tournament, your trip, one day; pinch, minus and plus, or the quiet wedge), what the level adds (later rounds in NSW; or the day's details), one row a day, and a preview of the trip card above Share and export options. `v1/v1-plan.js` and `v1/v1-ribbon.css` replace the old timeline and `v1-zoom.css`. Distances, travel and fan zone details are marked Sample.
 
 During the three questions (28 Nov 2026, desktop only): the plan rail opens in a building state, with no share options. The two sentences fill in as each question is answered (a dotted gap for what is not answered yet), the ribbon starts on the whole tournament and comes in to the trip once the days are set, and the day list follows. On a phone the bar stays collapsed. `is-building` in `v1/v1-teams.js` (`tlUpdate`), `tpTripLines.markup(prefix, plain)`, styles at the foot of `v1/v1-ribbon.css`.
+
+## Wrap-up, Drop goal session (28 Nov 2026)
+
+- Full behaviour suite: 199 passed, 1 skipped (it does not open the sandbox).
+- Low fidelity with reduced motion, phone and desktop, across the game, Copy link and the full width button. Fixed there: "Added" on the result card was invisible in low fidelity, and a caption that wrapped spilled out of its chip.
+- Annotations: the old game's entries are replaced by four for the new game; notes added for Copy link, the full width button and the Play tab.
+- Left on purpose: `drop-goal/`, the empty `#tp-kick` section and the old game's message code in `v1/v1-teams.js`.
+- Handover: `docs/handover-sandbox-drop-goal-28-nov.md`.
