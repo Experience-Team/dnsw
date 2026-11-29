@@ -204,7 +204,6 @@
 .rb-ko-p b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border: 1px dashed currentColor; border-radius: 4px; font-size: .75rem; line-height: 1; vertical-align: 1px; }
 
 /* ---- The timeline at full width (desktop only): a button at the right of the zoom control and a modal across the window ---- */
-.rb-expand { display: none; }
 .rb-wide[hidden] { display: none; }
 .rb-wide { position: absolute; inset: 0; z-index: 100; }
 .rb-wide-scrim { position: absolute; inset: 0; background: var(--c-scrim-soft, rgba(0, 0, 0, .4)); }
@@ -215,12 +214,6 @@
 .rb-wide-x { flex: none; }
 .rb-wide-body { margin-top: var(--space-3); }
 .rb-wide-body .rb-top, .rb-wide-body .rb-detail, .rb-wide-body .rb-list { max-width: 48rem; }
-@media (min-width: 1024px) {
-  .pv-device #tp-phone .rb-expand { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--c-ink-2); cursor: pointer; }
-  .pv-device #tp-phone .rb-wide .rb-expand, .pv-device #tp-phone .tp-tl.is-building .rb-expand { display: none; }
-  .pv-device #tp-phone .rb-expand:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
-}
-@media (min-width: 1024px) and (hover: hover) { .pv-device #tp-phone .rb-expand:hover { background: color-mix(in srgb, var(--c-ink) 8%, transparent); color: var(--c-ink); } }
 @media (min-width: 1024px) { .pv-device #tp-phone .tp-tl.is-building :is(.rb-detail, .rb-list) { display: none; } } /* the questions: only the sentences, counts and timeline; the rest is for the main plan */
 
 /* The pencil to change the teams, top right of the rail's bar, from the dates step on (28 Nov 2026) */
@@ -231,13 +224,17 @@
 }
 @media (min-width: 1024px) and (hover: hover) { .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:hover { background: color-mix(in srgb, var(--c-ink) 8%, transparent); } }
 
-/* The rail collapses (desktop, 28 Nov 2026): the bar's chevron points down while it is collapsed, the cross becomes a chevron up, and a second chevron up sits at the foot */
-.tp-tl-collapse, .tp-tl-chev { display: none; }
+/* The rail collapses (desktop, 28 Nov 2026): the bar's chevron points down while it is collapsed, the cross becomes a chevron up */
+.tp-tl-chev { display: none; }
 @media (min-width: 1024px) {
   .pv-device #tp-phone:not(.is-home) .tp-tl .tp-tl-exp svg { transform: rotate(180deg); }
   .pv-device #tp-phone:not(.is-home) .tp-tl.is-open .tp-tl-exp svg { transform: none; }
   .pv-device #tp-phone:not(.is-home) #tp-tl-close .cn-x { display: none; }
   .pv-device #tp-phone:not(.is-home) #tp-tl-close .tp-tl-chev { display: block; }
-  .pv-device #tp-phone:not(.is-home) .tp-tl-foot { position: sticky; }
-  .pv-device #tp-phone:not(.is-home) .tp-tl-collapse { display: inline-grid; position: absolute; top: -20px; right: var(--space-4); z-index: 4; width: 36px; height: 36px; border: 0; background: var(--v1-tint, var(--c-fill-soft)); box-shadow: 0 0 0 4px var(--c-surface); }
+}
+
+/* The full width button sits in the rail's header, to the left of the collapse chevron (desktop, 28 Nov 2026) */
+.tp-tl-expand { display: none; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone:not(.is-home) #tp-tl.is-open:not(.is-building) > .tp-tl-expand { position: absolute; z-index: 3; top: var(--space-4); right: calc(var(--space-4) + 36px + var(--space-2)); display: inline-grid; margin: 0; }
 }
