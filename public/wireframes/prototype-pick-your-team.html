@@ -10,7 +10,7 @@
      Nothing of either version is shared or merged. ?version=1 (default) or ?version=2 picks the tab; every other flag
      (?phone, ?theme, ?reset, ?view, ?team) and the #hash go on to the version shown. ?flow=a or ?flow=c is dropped:
      Version 1 is what was Option C. Both frames stay loaded once opened, so a tab keeps its place when you come back.
-     Reviewer page (29 Nov 2026, Figma: Rugby World Cup, nodes 544:5117 and 544:7530): a dark left panel. This page owns its
+     Reviewer page (29 Nov 2026, Figma: Rugby World Cup, nodes 544:5117 and 544:7530): a left panel (dark in the design, warm paper with ink text since 30 Nov 2026 so it sits back from the phone). This page owns its
      top: the title and one row for each prototype (Phase 2 is Version 1, Phase 1 is Version 2, Experimental is to be
      confirmed and not yet a link), each with a line on what it has. The rest of the panel is each version's own: when a
      frame loads, this page restyles that panel (a style it adds to the frame, sh-panel-style), moves the version's
@@ -51,25 +51,25 @@
      (title and a row for each prototype); the version's own panel is restyled to match below it, and leaves room for this
      bar (--pv-shell-room, set in the frame), so it takes nothing from the phone's height. Figma 544:5117, 544:7530 */
   @media (min-width: 900px) {
-    body:not(.sh-device) .sh-bar { right: auto; width: 460px; background: #111; color: #faf7f0; border-bottom: 0; }
+    body:not(.sh-device) .sh-bar { right: auto; width: 460px; background: #f5f2eb; color: #1c1b19; border-bottom: 0; }
+    body:not(.sh-device) .sh-bar ::selection { background: rgba(28, 27, 25, .14); }
     body:not(.sh-device) .sh-frame { top: 0; height: 100%; }
-    body:not(.sh-device) .sh-title { display: block; margin: 0; padding: 32px 24px 24px; border-bottom: 1px solid rgba(250, 247, 240, .5); font: 700 28px/1.4 'IBM Plex Sans Condensed', system-ui, sans-serif; letter-spacing: -.46px; }
+    body:not(.sh-device) .sh-title { display: block; margin: 0; padding: 32px 24px 24px; border-bottom: 1px solid rgba(28, 27, 25, .12); font: 600 26px/1.4 'IBM Plex Sans Condensed', system-ui, sans-serif; letter-spacing: -.3px; }
     body:not(.sh-device) .sh-tabs { flex-direction: column; gap: 0; padding: 0; }
     /* Each row is a grid of one row that folds to nothing (1fr to 0fr, no measuring) when Annotations opens, while it fades, so the
        panel below it rises with it. Fast and decelerating on the way in (the arrival), quicker on the way out. Rows that are folded
        leave the tab order and the screen readers (visibility) once the fold ends */
-    body:not(.sh-device) .sh-tab, body:not(.sh-device) .sh-tab--soon { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; justify-content: normal; align-items: stretch; gap: 0; flex: none; max-width: none; min-height: 0; padding: 0; border: 0; border-bottom: 1px solid rgba(250, 247, 240, .5); border-radius: 0; background: transparent; color: #faf7f0; letter-spacing: -.46px; font-family: 'IBM Plex Sans', 'IBM Plex Sans Condensed', system-ui, sans-serif; visibility: visible; transition: grid-template-rows .42s cubic-bezier(.16, 1, .3, 1), opacity .3s cubic-bezier(.16, 1, .3, 1), border-bottom-width .42s cubic-bezier(.16, 1, .3, 1), background-color .22s cubic-bezier(.16, 1, .3, 1), color .22s cubic-bezier(.16, 1, .3, 1), border-color .22s cubic-bezier(.16, 1, .3, 1), visibility 0s; }
+    body:not(.sh-device) .sh-tab, body:not(.sh-device) .sh-tab--soon { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; justify-content: normal; align-items: stretch; gap: 0; flex: none; max-width: none; min-height: 0; padding: 0; border: 0; border-bottom: 0 solid rgba(28, 27, 25, .12); border-radius: 0; background: transparent; color: #1c1b19; letter-spacing: -.2px; font-family: 'IBM Plex Sans', 'IBM Plex Sans Condensed', system-ui, sans-serif; visibility: visible; transition: grid-template-rows .42s cubic-bezier(.16, 1, .3, 1), opacity .3s cubic-bezier(.16, 1, .3, 1), border-bottom-width .42s cubic-bezier(.16, 1, .3, 1), background-color .22s cubic-bezier(.16, 1, .3, 1), color .22s cubic-bezier(.16, 1, .3, 1), border-color .22s cubic-bezier(.16, 1, .3, 1), visibility 0s; }
     body:not(.sh-device) .sh-tab-clip { display: block; min-height: 0; overflow: hidden; }
     body:not(.sh-device) .sh-tab-pad { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 16px 24px; }
-    body:not(.sh-device) .sh-tab.is-active { background: #faf7f0; border-bottom-color: #faf7f0; color: #111; }
-    body:not(.sh-device) .sh-tab-t { font-size: 20px; font-weight: 700; line-height: 1.4; }
-    body:not(.sh-device) .sh-tab-d { display: block; font-size: 16px; font-weight: 400; line-height: 1.4; opacity: .7; transition: opacity .22s cubic-bezier(.16, 1, .3, 1); }
-    body:not(.sh-device) .sh-tab.is-active .sh-tab-d { opacity: 1; }
+    body:not(.sh-device) .sh-tab.is-active { background: rgba(28, 27, 25, .06); color: #1c1b19; }
+    body:not(.sh-device) .sh-tab-t { font-size: 18px; font-weight: 600; line-height: 1.4; }
+    body:not(.sh-device) .sh-tab-d { display: block; font-size: 15px; font-weight: 400; line-height: 1.4; opacity: .66; transition: opacity .22s cubic-bezier(.16, 1, .3, 1); }
+    body:not(.sh-device) .sh-tab.is-active .sh-tab-d { opacity: .8; }
     body:not(.sh-device) .sh-tab--soon { cursor: default; }
-    @media (hover: hover) { body:not(.sh-device) .sh-tab:not(.is-active):hover { background: rgba(250, 247, 240, .08); } }
-    body:not(.sh-device) .sh-tab:focus-visible { outline: 2px solid #faf7f0; outline-offset: -4px; }
-    body:not(.sh-device) .sh-tab.is-active:focus-visible { outline-color: #111; }
-    body:not(.sh-device) .sh-note { display: none; }
+    @media (hover: hover) { body:not(.sh-device) .sh-tab:not(.is-active):hover { background: rgba(28, 27, 25, .035); } }
+    body:not(.sh-device) .sh-tab:focus-visible { outline: 2px solid #1c1b19; outline-offset: -4px; }
+        body:not(.sh-device) .sh-note { display: none; }
     /* Annotations on: only the prototype being shown stays above them */
     body:not(.sh-device).sh-notes-on .sh-tab:not(.is-active), body:not(.sh-device).sh-notes-on .sh-tab--soon { grid-template-rows: 0fr; opacity: 0; border-bottom-width: 0; visibility: hidden; pointer-events: none; transition: grid-template-rows .32s cubic-bezier(.4, 0, .2, 1), opacity .16s cubic-bezier(.4, 0, .2, 1), border-bottom-width .32s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .32s; }
     /* First paint, and a version that opens with its annotations already on, show their state without moving into it */
@@ -107,7 +107,7 @@
   var NOTE = { 1: 'Contains the full functionality of the trip planner', 2: 'Simplified version that we could release sooner' };
   var tabs = [].slice.call(document.querySelectorAll('.sh-tab[data-version]')), note = document.getElementById('sh-note');
   var frames = { 1: document.getElementById('sh-f1'), 2: document.getElementById('sh-f2') };
-  var first = /(^|&)version=2(&|$)/.test(location.search.slice(1)) ? 2 : 1, hash = location.hash;
+  var first = /(^|&)version=1(&|$)/.test(location.search.slice(1)) ? 1 : 2, hash = location.hash; // Phase 1 (version 2) is the default (29 Nov 2026)
   // Every flag except the tab and the retired ?flow goes on to the version shown, with the #hash on the first one
   function rest() { return location.search.slice(1).split('&').filter(function (x) { return x && !/^(version|flow)=/.test(x); }); }
   function load(n) {
@@ -164,31 +164,31 @@
   // Each version's own panel, made to match this one (see the note at the top). Runs again whenever a frame loads
   // (Reset reloads it) and does nothing twice. A frame that cannot be reached just keeps its own panel
   var PANEL = [
-    '.pv-framed:not(.pv-device) .pv-side { background: #111; color: #faf7f0; border-right: 0; }',
+    '.pv-framed:not(.pv-device) .pv-side { background: #f5f2eb; color: #1c1b19; border-right: 1px solid rgba(28, 27, 25, .1); }',
     '.pv-framed:not(.pv-device) .pv-concept { flex: 1 1 0; min-height: 0; padding: 0; border: 0; display: flex; flex-direction: column; }',
     '.pv-framed:not(.pv-device) .pv-concept-head, .pv-framed:not(.pv-device) .pv-switches--test, .pv-framed:not(.pv-device) .pv-arc, .pv-framed:not(.pv-device) .v2-arc { display: none; }',
-    '.pv-framed:not(.pv-device) .pv-notes.cn-notes { order: 1; flex: 1 1 0; min-height: 0; height: auto; max-width: none; margin: 0; padding: 16px 24px; border: 0; border-radius: 0; background: #faf7f0; color: #111; }',
-    '.pv-framed:not(.pv-device) .pv-switches:not(.pv-switches--test) { order: 2; margin: 0; padding: 16px 24px; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(250, 247, 240, .5); }',
+    '.pv-framed:not(.pv-device) .pv-notes.cn-notes { order: 1; flex: 1 1 0; min-height: 0; height: auto; max-width: none; margin: 0; padding: 16px 24px; border: 0; border-top: 1px solid rgba(28, 27, 25, .12); border-radius: 0; background: #fff; color: #1c1b19; }',
+    '.pv-framed:not(.pv-device) .pv-switches:not(.pv-switches--test) { order: 2; margin: 0; padding: 16px 24px; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(28, 27, 25, .12); }',
     '.pv-framed:not(.pv-device) .pv-concept { justify-content: flex-end; }',
-    '.pv-framed:not(.pv-device) .pv-switches .cn-switch { color: #faf7f0; font: 590 16px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.32px; padding: 8px 0; gap: 8px; }',
-    '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track { box-sizing: border-box; background: #111; border: 1px solid #faf7f0; }',
-    '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track::after { top: 1px; left: 1px; background: #faf7f0; }',
-    '.pv-framed:not(.pv-device) .pv-switches .cn-switch[aria-checked="true"] .cn-switch-track { background: #1f1f1f; }',
-    '.pv-framed:not(.pv-device) .pv-switches .cn-switch[aria-checked="true"] .cn-switch-track::after { background: #fff; }',
-    '.pv-framed:not(.pv-device) .pv-switches .cn-switch:focus-visible, .pv-framed:not(.pv-device) .sh-archive:focus-visible { outline: 2px solid #faf7f0; outline-offset: 2px; }',
-    '.pv-framed:not(.pv-device) .sh-archive { color: #faf7f0; font: 590 16px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.32px; text-decoration: underline; text-underline-position: from-font; padding: 8px 0; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch { color: #1c1b19; font: 500 15px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.2px; padding: 8px 0; gap: 8px; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track { box-sizing: border-box; background: transparent; border: 1px solid rgba(28, 27, 25, .5); }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track::after { top: 1px; left: 1px; background: #1c1b19; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch[aria-checked="true"] .cn-switch-track { background: #1c1b19; border-color: #1c1b19; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch[aria-checked="true"] .cn-switch-track::after { background: #f5f2eb; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch:focus-visible, .pv-framed:not(.pv-device) .sh-archive:focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; }',
+    '.pv-framed:not(.pv-device) .sh-archive { color: #1c1b19; font: 500 15px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.2px; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgba(28, 27, 25, .45); text-underline-offset: 3px; text-underline-position: from-font; padding: 8px 0; }',
     '.pv-framed:not(.pv-device) .sh-about { margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(17, 17, 17, .15); }',
     '.pv-framed:not(.pv-device) .sh-about .pv-h2 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }',
     '.pv-framed:not(.pv-device) .sh-about .pv-p { margin-top: 8px; }',
-    '.pv-framed:not(.pv-device) .pv-qr { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 25px 24px 24px; border: 0; background: transparent; color: #faf7f0; }',
-    '.pv-framed:not(.pv-device) .pv-qr-title { font: 590 16px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.32px; white-space: nowrap; }',
+    '.pv-framed:not(.pv-device) .pv-qr { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 25px 24px 24px; border: 0; background: transparent; color: #1c1b19; }',
+    '.pv-framed:not(.pv-device) .pv-qr-title { font: 500 15px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.2px; white-space: nowrap; }',
     '.pv-framed:not(.pv-device) .pv-qr-acts { margin: 0; gap: 6px; }',
     '.pv-framed:not(.pv-device) .pv-qr-open { display: none; }',
     '.pv-framed:not(.pv-device) .pv-qr-show { display: inline-flex; }',
-    '.pv-framed:not(.pv-device) .pv-qr-btn { border: 0; background: #faf7f0; color: #111; font: 400 13px/19.5px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.078px; padding: 0 16px; }',
-    '.pv-framed:not(.pv-device) .pv-qr-copy.is-copied, .pv-framed:not(.pv-device) .pv-qr-show[aria-expanded="true"] { background: #fff; color: #111; }',
-    '@media (hover: hover) { .pv-framed:not(.pv-device) .pv-qr-copy:not(.is-copied):hover, .pv-framed:not(.pv-device) .pv-qr-show[aria-expanded="false"]:hover { background: #fff; } }',
-    '.pv-framed:not(.pv-device) .pv-qr-btn:focus-visible { outline: 2px solid #faf7f0; outline-offset: 2px; }',
+    '.pv-framed:not(.pv-device) .pv-qr-btn { box-sizing: border-box; border: 1px solid rgba(28, 27, 25, .28); background: transparent; color: #1c1b19; font: 400 13px/19.5px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.078px; padding: 0 16px; }',
+    '.pv-framed:not(.pv-device) .pv-qr-copy.is-copied, .pv-framed:not(.pv-device) .pv-qr-show[aria-expanded="true"] { background: rgba(28, 27, 25, .07); color: #1c1b19; }',
+    '@media (hover: hover) { .pv-framed:not(.pv-device) .pv-qr-copy:not(.is-copied):hover, .pv-framed:not(.pv-device) .pv-qr-show[aria-expanded="false"]:hover { background: rgba(28, 27, 25, .05); } }',
+    '.pv-framed:not(.pv-device) .pv-qr-btn:focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; }',
     '.pv-framed:not(.pv-device) .pv-qr-url { display: none; }',
     '.pv-framed:not(.pv-device) .pv-qr-pop { position: absolute; left: 24px; bottom: calc(100% + 8px); z-index: 5; display: flex; align-items: center; gap: 16px; width: 320px; padding: 16px; border-radius: 12px; background: #fff; color: #1a1a1a; box-shadow: var(--shadow-3); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity var(--dur-small) var(--ease-out), transform var(--dur-small) var(--ease-out), visibility 0s linear var(--dur-small); }',
     '.pv-framed:not(.pv-device) .pv-qr.is-open .pv-qr-pop { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }',
