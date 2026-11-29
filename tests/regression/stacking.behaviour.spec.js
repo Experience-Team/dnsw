@@ -40,6 +40,7 @@ for (const V of VERSIONS) {
     }
 
     test('the sticky nav stays above the team cards all the way through the hand', async ({ page }) => {
+      test.skip(V.name === 'Version 2', "Version 2's teams are Phase 1's grid, not a hand of overlapping cards");
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${V.page}?phone&theme=hifi`);
       await expect(page.locator('#tp-phone')).toBeVisible();

@@ -430,7 +430,8 @@ test.describe('Version 2', () => {
     await expect(page.locator('#tp-tl')).toBeHidden();
     await expect(page.locator('#tp-home-go')).toBeHidden();
     // a host city opens its sheet; a match in it offers the teams, not the plan
-    await page.evaluate(() => window.v2Picker.openSheet('city:Newcastle Stadium'));   // the sheet is the picker's own; Phase 1's precinct cards link out instead
+    // the sheet is the picker's own; Phase 1's precinct cards link out instead, so it is opened as its own triggers do (data-open)
+    await page.evaluate(() => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-open', 'city:Sydney Football Stadium'); b.setAttribute('aria-haspopup', 'dialog'); document.getElementById('tp-home').appendChild(b); b.click(); b.remove(); });
     await expect(page.locator('#tp-pm')).toBeVisible();
     await page.locator('#tp-pm button', { hasText: 'Ireland v Portugal' }).first().click();
     await expect(page.locator('#tp-pm button', { hasText: 'Add Ireland to my teams' })).toBeVisible();

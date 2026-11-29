@@ -33,20 +33,22 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     const hero = await rect(page, '.tp-home-video');
     expect(hero.x).toBeLessThanOrEqual(1);                                 // edge to edge, the only element that is
     expect(Math.abs(hero.r - (body.x + (await home(page).evaluate((e) => e.clientWidth))))).toBeLessThanOrEqual(1);
-    const reads = await rect(page, '#tp-home-reads'), plan = await rect(page, '#tp-home-plan'), glance = await rect(page, '#tp-home-glance');
+    const reads = await rect(page, '#tp-home-reads'), plan = await rect(page, '#v2-p1-team'), glance = await rect(page, '#tp-home-glance');
     expect(reads.x).toBeGreaterThan(40);                                   // everything else is on the column
     expect(Math.abs(plan.x - reads.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(glance.x - reads.x)).toBeLessThanOrEqual(1);
     const faq = await rect(page, '#tp-home-faq'), news = await rect(page, '#tp-home-news'), share = await rect(page, '#tp-home-share');
-    expect(faq.r).toBeLessThan(news.x);                                    // the FAQ in columns 1 to 7, the sign-ups beside it
-    expect(Math.abs(news.y - faq.y)).toBeLessThanOrEqual(1);
-    expect(Math.abs(share.x - news.x)).toBeLessThanOrEqual(1);
-    expect(share.y).toBeGreaterThan(news.b);
+    expect(faq.r).toBeLessThan(share.x);                                   // the FAQ in columns 1 to 7, Share and the sign-up beside it (Phase 1: Share, then the updates)
+    expect(Math.abs(share.y - faq.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(news.x - share.x)).toBeLessThanOrEqual(1);
+    expect(news.y).toBeGreaterThan(share.b);
     // 96px after the hero, 48px between the sections that follow
     const gap = (a, b) => page.evaluate(([a, b]) => document.querySelector(b).getBoundingClientRect().top - document.querySelector(a).getBoundingClientRect().bottom, [a, b]);
     expect(Math.round(await gap('.tp-home-hero', '#tp-home-reads'))).toBe(96);
-    expect(Math.round(await gap('#tp-home-reads', '#tp-home-plan'))).toBe(48);
-    expect(Math.round(await gap('#tp-home-kick', '#tp-home-glance'))).toBe(48);
+    expect(Math.round(await gap('#tp-home-reads', '#v2-p1-team'))).toBe(48);
+    expect(Math.round(await gap('#tp-home-kick', '#v2-p1-venues'))).toBe(48);
+    expect(Math.round(await gap('#v2-p1-venues', '#v2-p1-beyond'))).toBe(48);
+    expect(Math.round(await gap('#v2-p1-team', '#v2-p1-matches'))).toBe(48);
     expect(await page.evaluate(() => { const b = document.querySelector('.tp-body'); return b.scrollWidth <= b.clientWidth; })).toBe(true);
   });
 
@@ -56,29 +58,26 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     await expect(phone(page)).toBeVisible();
     const h1 = phone(page).getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
-    await expect(h1).toHaveText('Rugby World Cup 2027 in NSW');
-    for (const id of ['tp-home-reads-title', 'tp-home-plan-title', 'tp-home-where-title', 'tp-home-kick-title', 'tp-home-glance-title', 'v2-soc-title', 'tp-home-faq-title']) {
+    await expect(h1).toHaveText('Your guide to Rugby World Cup 2027 in NSW');
+    for (const id of ['tp-home-reads-title', 'v2-p1-team-title', 'v2-p1-matches-title', 'tp-home-kick-title', 'v2-p1-venues-title', 'v2-p1-beyond-title', 'tp-home-glance-title', 'v2-soc-title', 'tp-home-faq-title']) {
       expect(await page.locator('#' + id).evaluate((e) => e.tagName)).toBe('H2');
     }
   });
 
-  test('The hand is one overlapping row of 24 on a desktop and five to a row on a phone', async ({ page }) => {
+  test('Pick a team is a grid of all 24 teams: six to a row on a desktop and three on a phone', async ({ page }) => {
     await page.setViewportSize(WIDE);
     await page.goto(v2url());
     await expect(phone(page)).toBeVisible();
-    await toSection(page, 'tp-home-plan');
-    await page.waitForTimeout(1200);                                       // the cards deal in
-    const row = await page.locator('#tp-fan2 .tp-card2').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y }; }));
-    expect(row).toHaveLength(24);
-    expect(Math.max(...row.map((r) => r.y)) - Math.min(...row.map((r) => r.y))).toBeLessThan(110);   // one row, on a gentle arc
-    for (let i = 1; i < row.length; i++) expect(row[i].x).toBeGreaterThan(row[i - 1].x);              // in order, left to right
+    await toSection(page, 'v2-p1-team');
+    await page.waitForTimeout(600);
+    const rowsOf = () => page.locator('#v2-p1-pick .v2-p1-t').evaluateAll((els) => { const ys = els.map((e) => Math.round(e.getBoundingClientRect().top)); return { n: els.length, perRow: ys.filter((y) => y === ys[0]).length }; });
+    expect(await rowsOf()).toEqual({ n: 24, perRow: 6 });
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.reload();
     await expect(phone(page)).toBeVisible();
-    await toSection(page, 'tp-home-plan');
-    await page.waitForTimeout(1200);
-    const tops = await page.locator('#tp-fan2 .tp-card2').evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top / 60)))]);
-    expect(tops.length).toBeGreaterThanOrEqual(5);                          // rows, as before
+    await toSection(page, 'v2-p1-team');
+    await page.waitForTimeout(600);
+    expect(await rowsOf()).toEqual({ n: 24, perRow: 3 });
   });
 
   test('Picking a team lights the stadiums where it plays and greys the others; a team with no NSW match leaves the map alone', async ({ page }) => {
