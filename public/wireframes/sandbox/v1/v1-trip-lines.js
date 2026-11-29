@@ -43,7 +43,7 @@
     }
     if (t.base === 'outside') s2 = 'You\u2019re ' + ctl(plain, 'data-go-stay id="' + p + 'p1"', 'staying outside NSW') + '.';
     else if (t.base) s2 = 'You\u2019re staying in ' + ctl(plain, 'data-go-stay id="' + p + 'p1"', esc(t.base)) + (t.base2 ? ' and ' + ctl(plain, 'data-go-stay id="' + p + 'p2"', esc(t.base2)) : '') + '.';
-    else s2 = plain ? 'You\u2019re staying in ' + slot('where you\u2019re staying') + '.' : '<button type="button" class="v1-nar-b" data-go-stay id="' + p + 'p1">Add where you\u2019re staying</button>.';
+    else s2 = plain ? '' : '<button type="button" class="v1-nar-b" data-go-stay id="' + p + 'p1">Add where you\u2019re staying</button>.';
     return { s1: s1, s2: s2 };
   }
   function paint(h) {

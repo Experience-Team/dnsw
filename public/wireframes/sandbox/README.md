@@ -182,3 +182,5 @@ During the three questions (28 Nov 2026, desktop only): the plan rail opens in a
 - Annotations: the old game's entries are replaced by four for the new game; notes added for Copy link, the full width button and the Play tab.
 - Left on purpose: `drop-goal/`, the empty `#tp-kick` section and the old game's message code in `v1/v1-teams.js`.
 - Handover: `docs/handover-sandbox-drop-goal-28-nov.md`.
+
+Rail during the questions, tidied (28 Nov 2026, desktop): with Every NSW match picked the bar reads "Following all teams", with a pencil (Edit teams) from the dates step on; the interstate switch and its note, the empty "You're staying in" sentence (it appears once a place is picked) and the counts line (until the questions are finished) are hidden.
