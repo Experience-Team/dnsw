@@ -184,3 +184,5 @@ During the three questions (28 Nov 2026, desktop only): the plan rail opens in a
 - Handover: `docs/handover-sandbox-drop-goal-28-nov.md`.
 
 Rail during the questions, tidied (28 Nov 2026, desktop): with Every NSW match picked the bar reads "Following all teams", with a pencil (Edit teams) from the dates step on; the interstate switch and its note, the empty "You're staying in" sentence (it appears once a place is picked) and the counts line (until the questions are finished) are hidden.
+
+The plan rail collapses (28 Nov 2026, desktop): the collapsed bar's chevron points down; open, the cross becomes a chevron up named Collapse your plan (the phone keeps its cross), with a second chevron up at the foot. A team with no match inside the days gets no "have no match inside your days" line on the plan page (the dates step still says so).

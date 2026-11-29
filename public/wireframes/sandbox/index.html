@@ -508,7 +508,7 @@
         <!-- The questions, desktop (28 Nov 2026): a pencil to change the teams, shown from the dates step on -->
         <button type="button" class="tp-tl-editteams" id="tp-tl-editteams" aria-label="Edit teams" aria-haspopup="dialog" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 13.5l.7-3L10.8 3a1.4 1.4 0 0 1 2 0l.2.2a1.4 1.4 0 0 1 0 2l-7.6 7.6-2.9.7zM9.5 4.4l2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <!-- Close: a cross in the sheet's own top right corner, 16px from the top and the edge. It closes the whole plan, drill levels and all; the bar's toggle and the grabber stay. Outside the panel so the panel's clipping cannot cut it -->
-        <button type="button" class="cn-close tp-tl-close" id="tp-tl-close" aria-label="Close your plan"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button type="button" class="cn-close tp-tl-close" id="tp-tl-close" aria-label="Close your plan"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="tp-tl-chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 10l4.5-4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="tp-tl-panel" id="tp-tl-panel" inert>
           <div class="tp-tl-head">
             <h3 class="tp-tl-title" id="tp-tl-title" tabindex="-1">Your plan</h3>
@@ -548,7 +548,7 @@
           </div>
           <!-- Save & share: a prominent button pinned to the foot of the plan sheet (sticky as the sheet scrolls); opens the
                Save & share sheet stacked over this one (#tp-ss). Shown once there is a plan to keep. -->
-          <div class="tp-tl-foot" id="tp-tl-foot"><p class="tp-tl-device" id="tp-tl-device">Your plan is currently saved to this device only. Your teams are only used to show their matches.</p><button type="button" class="tp-tl-share" id="tp-tl-share" aria-haspopup="dialog" aria-controls="tp-ss" aria-describedby="tp-tl-device" hidden>Share and export options</button></div>
+          <div class="tp-tl-foot" id="tp-tl-foot"><button type="button" class="cn-close tp-tl-collapse" id="tp-tl-collapse" aria-label="Collapse your plan"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 10l4.5-4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="tp-tl-device" id="tp-tl-device">Your plan is currently saved to this device only. Your teams are only used to show their matches.</p><button type="button" class="tp-tl-share" id="tp-tl-share" aria-haspopup="dialog" aria-controls="tp-ss" aria-describedby="tp-tl-device" hidden>Share and export options</button></div>
         </div>
       </section>
       <!-- Save & share: a second sheet stacked over the open plan, with the save and share options from the

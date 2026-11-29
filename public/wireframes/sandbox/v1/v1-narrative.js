@@ -655,7 +655,7 @@
       if (away.length) { some.push(n); away.forEach(function (m) { by[m.key] = m; }); } else none.push(n);
     });
     var ms = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.day - b.day || (K.kickMins(a.f.k) || 0) - (K.kickMins(b.f.k) || 0); });
-    return (some.length && tp.noNswBlock ? tp.noNswBlock(some, ms) : '') + none.map(function (n) { return tp.noNswBlock ? tp.noNswBlock(n, []) : ''; }).join('');
+    return (some.length && tp.noNswBlock ? tp.noNswBlock(some, ms) : ''); // a team with no match inside the days gets no line here (28 Nov 2026); the dates step still says so
   };
 
   /* ---------- Rendering: on every change, and the class that swaps the old sections out ---------- */

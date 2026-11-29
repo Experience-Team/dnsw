@@ -2200,6 +2200,11 @@
   // The close cross on the plan's title row (26 Nov 2026): closes the plan, drill levels and all, and returns focus to the bar
   var tlCloseBtn = document.getElementById('tp-tl-close');
   if (tlCloseBtn) tlCloseBtn.addEventListener('click', function () { tlSetOpen(false, true); });
+  // Desktop (28 Nov 2026): the rail collapses, it does not close: the cross is a chevron up, named Collapse, and a second chevron sits at the foot
+  var tlCollapseBtn = document.getElementById('tp-tl-collapse');
+  if (tlCollapseBtn) tlCollapseBtn.addEventListener('click', function () { tlSetOpen(false, true); });
+  function closeWords() { if (tlCloseBtn) tlCloseBtn.setAttribute('aria-label', wide() && !phoneEl.classList.contains('is-home') ? 'Collapse your plan' : 'Close your plan'); }
+  closeWords(); wideMq.addEventListener('change', closeWords);
   tlScrim.addEventListener('click', function () { tlSetOpen(false); });
   // While the plan is open, Tab stays in it (the bar and the sheet), as in the other sheets: the page behind is
   // inert, but the skip link and the prototype's own panel sat outside it
