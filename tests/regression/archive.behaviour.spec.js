@@ -149,18 +149,20 @@ test.describe('Archive', () => {
     expect(await page.evaluate(() => localStorage['v2:tp-pick-v1'])).toBe(JSON.stringify({ picked: ['Japan'] })); // read by name: the browser's own key
   });
 
-  test('the viewer\'s left panel has one quiet Archived versions link, under View on your phone, in each version', async ({ page }) => {
+  test('the viewer\'s left panel has one View archive link, beside the Annotations switch, in each version', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     for (const n of [1, 2]) {
       await page.goto(`/wireframes/prototype-pick-your-team.html?version=${n}`);
       const f = page.frameLocator(`#sh-f${n}`);
       const link = f.locator('.pv-side a[href="archive/index.html"]');
       await expect(link).toHaveCount(1);
-      await expect(link).toHaveText('Archived versions');
+      await expect(link).toHaveText('View archive');
       await expect(link).toHaveAttribute('target', '_top');
-      // Below View on your phone, and not in the tabs
-      const [copy, a] = await Promise.all([f.locator('#pv-qr-copy').boundingBox(), link.boundingBox()]);
-      expect(a.y).toBeGreaterThan(copy.y + copy.height);
+      // On the Annotations switch's row (29 Nov 2026), above View on your phone, and not in the tabs
+      const [sw, copy, a] = await Promise.all([f.locator('#cn-notes-toggle').boundingBox(), f.locator('#pv-qr-copy').boundingBox(), link.boundingBox()]);
+      expect(Math.abs((a.y + a.height / 2) - (sw.y + sw.height / 2))).toBeLessThan(6);
+      expect(a.x).toBeGreaterThan(sw.x + sw.width);
+      expect(a.y + a.height).toBeLessThan(copy.y);
       await expect(page.locator('.sh-tabs a[href*="archive"]')).toHaveCount(0);
     }
     // It opens the archive over the whole viewer

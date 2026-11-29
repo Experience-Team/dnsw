@@ -10,23 +10,49 @@ const frame = (page, n) => page.frameLocator(`#sh-f${n}`);
 test.describe('Prototype viewer', () => {
   test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1280, height: 900 }); });
 
-  test('opens on Version 1, with both tabs saying what each has', async ({ page }) => {
+  test('opens on Version 1 (Future state), with each prototype saying what it has', async ({ page }) => {
     await page.goto(VIEWER);
     await expect(page).toHaveURL(/prototype-pick-your-team\.html\?version=1$/);
     await expect(tab(page, 1)).toHaveAttribute('aria-current', 'page');
-    await expect(tab(page, 1)).toContainText('Full functionality');
-    await expect(tab(page, 2)).toContainText('Reduced functionality');
+    await expect(tab(page, 1)).toContainText('Future state');
+    await expect(tab(page, 1)).toContainText('Contains the full functionality of the trip planner');
+    await expect(tab(page, 2)).toContainText('Phase 1');
+    await expect(tab(page, 2)).toContainText('Simplified version that we could release sooner');
+    // Experimental has no prototype yet (29 Nov 2026): a row that says TBC and is not a link
+    const exp = page.locator('.sh-tab--soon');
+    await expect(exp).toContainText('Experimental');
+    await expect(exp).toContainText('TBC');
+    await expect(exp).toHaveAttribute('aria-disabled', 'true');
+    expect(await exp.evaluate((e) => e.tagName)).toBe('DIV');
     await expect(tab(page, 2)).not.toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('#sh-note')).toHaveText(/Planner, tickets, days, map and your plan/);
+    await expect(page.locator('#sh-note')).toHaveText(/Contains the full functionality of the trip planner/);
     await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
     // Version 2 is not loaded until its tab is opened
     expect(await page.locator('#sh-f2').getAttribute('src')).toBeNull();
   });
 
+  // 29 Nov 2026 (Figma 544:5117, 544:7530): the description of each prototype moved into its annotations
+  test('the description is in the annotations: out of sight until Annotations is on, and only the shown prototype keeps its row', async ({ page }) => {
+    for (const n of [1, 2]) {
+      await page.goto(`${VIEWER}?version=${n}`);
+      const f = frame(page, n);
+      await expect(f.locator('#tp-phone')).toBeVisible();
+      await expect(f.locator('.sh-about')).toBeHidden();                       // annotations off: no description beside the panel
+      await expect(page.locator('.sh-tab:visible')).toHaveCount(3);              // Future state, Phase 1, Experimental
+      await f.locator('#cn-notes-toggle').click();
+      await expect(f.locator('#cn-notes .sh-about')).toBeVisible();
+      await expect(f.locator('#cn-notes .sh-about')).toContainText('Phone size only');
+      await expect(page.locator('.sh-tab:visible')).toHaveCount(1);
+      await expect(tab(page, n)).toBeVisible();
+      await f.locator('#cn-notes-toggle').click();
+      await expect(page.locator('.sh-tab:visible')).toHaveCount(3);
+    }
+  });
+
   test('?version=2 opens Version 2 and leaves Version 1 unloaded', async ({ page }) => {
     await page.goto(`${VIEWER}?version=2`);
     await expect(tab(page, 2)).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('#sh-note')).toHaveText(/Home, Drop goal and a saved list/);
+    await expect(page.locator('#sh-note')).toHaveText(/Simplified version that we could release sooner/);
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
     expect(await page.locator('#sh-f1').getAttribute('src')).toBeNull();
   });
@@ -64,7 +90,7 @@ test.describe('Prototype viewer', () => {
     await expect(page).toHaveURL(/\?version=1&theme=hifi$/);
     expect(await page.frame({ url: /v1-frame/ }).evaluate(() => window.__mark)).toBe('v1');
     expect(await page.frame({ url: /v2-frame/ }).evaluate(() => window.__mark)).toBe('v2');
-    await expect(page.locator('#sh-note')).toHaveText(/Planner, tickets/);
+    await expect(page.locator('#sh-note')).toHaveText(/Contains the full functionality/);
   });
 
   test('inside the viewer each version drops its own tabs and cross links', async ({ page }) => {
@@ -132,8 +158,9 @@ test.describe('Prototype viewer', () => {
     steps.forEach((s, i) => {
       const total = (i + 1) * 20;
       expect(s.y).toBe(total);
-      expect(s.barTop).toBe(-total);
-      expect(s.frameTop).toBe(h - total); // the frame follows the bar up
+      const up = Math.min(total, h);   // the bar is shorter than five steps now, so it is fully out before the last
+      expect(s.barTop).toBe(-up);
+      expect(s.frameTop).toBe(h - up); // the frame follows the bar up
     });
     // On to the end of the bar, and further: fully out, and out of reach
     await page.frame({ url: /frame\.html/ }).evaluate(async () => { const b = document.querySelector('.tp-body'); for (let i = 0; i < 12; i++) { b.scrollTop += 20; await new Promise((r) => requestAnimationFrame(r)); } });
