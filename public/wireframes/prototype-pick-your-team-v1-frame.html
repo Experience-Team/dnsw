@@ -214,26 +214,27 @@
              matches are (a cut-down map and the three NSW stadiums, each opening its host city sheet), Drop goal, FAQs,
              updates, share and the footer. Script: "Home" at the end of this file. -->
         <div class="tp-home" id="tp-home" hidden>
-          <section class="tp-home-hero" aria-labelledby="tp-home-h1">
+          <section class="tp-home-hero">
             <!-- Video placeholder: grey with a video icon in low fidelity, a still in high fidelity. No controls yet, so
                  nothing that looks playable does nothing -->
             <div class="ph-img tp-home-video" data-img="hero-stadium" role="img" aria-label="Video placeholder: the hero video is to come"><span class="tp-home-video-tag" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 7l4-2.5v7l-4-2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Video</span></div>
             <div class="tp-home-hero-copy">
               <p class="tp-event"><span class="tp-event-l">Men&rsquo;s Rugby World Cup</span><span class="visually-hidden">, </span><span class="tp-event-l"><span class="tp-nowrap"><span aria-hidden="true">1 Oct&ndash;13 Nov &rsquo;27</span><span class="visually-hidden">1 October to 13 November 2027</span></span><span class="tp-sep" aria-hidden="true"> &bull; </span><span class="visually-hidden">, </span><span class="tp-nowrap tp-count" role="timer" aria-live="off" data-start="2027-10-01T20:45:00+10:00" data-end="2027-11-13T23:59:59+11:00">Counting down</span></span></p>
-              <!-- The page's H1 and one line on what it is (27 Nov 2026). Placeholder copy -->
-              <div class="tp-home-lead">
-                <h1 class="tp-home-h1" id="tp-home-h1">Your guide to Rugby World Cup 2027 in NSW</h1>
-                <p class="tp-home-sub">When and where the matches are, how to get around, and what to do in the days between them, all planned around the teams you follow.</p>
-              </div>
             </div>
+          </section>
+
+          <!-- Welcome (30 Nov 2026): the page's one visible H1 and a paragraph that introduces the articles, under the hero.
+               Copy supplied by the user. The section heading below it is Some Post-Match Highlights -->
+          <section class="tp-home-sec tp-home-welcome" id="tp-home-welcome" aria-labelledby="tp-home-h1">
+            <h1 class="tp-home-h1" id="tp-home-h1">Welcome to The Third Half</h1>
+            <p class="tp-home-sub">In rugby, there&rsquo;s a name for what happens after the final whistle: The Third Half. It&rsquo;s when the score stops mattering and the good times start, and for Rugby World Cup 2027, NSW is where it&rsquo;s played. Beyond the stadiums in Sydney and Newcastle is a whole state of beaches, vineyards, mountains and country towns, ready to turn a match ticket into the trip of a lifetime. Two halves decide the game, but the third half is yours to explore.</p>
           </section>
 
           <!-- Articles (19 Nov; pages 22 Nov): a masonry grid of dummy stories, the first section under the hero (23 Nov; it was under the team picker), built by
                concepts-home.js from concepts-articles.js. A card opens its article here (#tp-article), in place of Home's
                sections, and the address gains ?a=<slug>. -->
           <section class="tp-home-sec" id="tp-home-reads" aria-labelledby="tp-home-reads-title">
-            <h3 class="tp-sec-title" id="tp-home-reads-title">Read before you go</h3>
-            <p class="tp-home-intro">Match-day tips and ideas for the days around your matches.</p>
+            <h2 class="tp-sec-title" id="tp-home-reads-title">Some Post-Match Highlights</h2>
             <ul class="tp-reads" id="tp-reads"></ul>
           </section>
 

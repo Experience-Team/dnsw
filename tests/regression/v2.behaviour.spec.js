@@ -885,10 +885,10 @@ test.describe('Version 2', () => {
     await page.reload();
   }
 
-  test('Home runs hero, reads, team cards, map, Play, At a glance, questions; on a phone At a glance is a carousel with a dot per card', async ({ page }) => {
+  test('Home runs hero, welcome, reads, team cards, map, Play, At a glance, questions; on a phone At a glance is a carousel with a dot per card', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-reads', '#tp-home-plan', '#tp-home-where', '#tp-home-kick', '#tp-home-glance', '#tp-home-faq']
+    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-welcome', '#tp-home-reads', '#tp-home-plan', '#tp-home-where', '#tp-home-kick', '#tp-home-glance', '#tp-home-faq']
       .map((s) => Math.round(document.querySelector('#tp-home ' + s).getBoundingClientRect().top)));
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     expect(new Set(tops).size).toBe(tops.length);

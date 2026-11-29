@@ -376,3 +376,12 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 .v2-arc a { color: #4d4d4d; text-decoration: underline; text-decoration-color: #b3b3b3; text-underline-offset: 3px; }
 @media (hover: hover) { .v2-arc a:hover { color: #1a1a1a; text-decoration-color: currentColor; } }
 @media (max-width: 960px) { .v2-arc { padding-inline: var(--space-4); } }
+
+/* Welcome (30 Nov 2026): the visible H1 and the paragraph that introduces the articles, under the hero. Copied from Version 1's
+   quiet styles so the two versions look alike without sharing a file. It is a Home section, so the hero's gap to it and the
+   section rhythm come from there; the articles that follow have no rule above them, as the paragraph introduces them */
+.tp-home-welcome { display: flex; flex-direction: column; gap: var(--space-3); }
+.tp-home-h1 { margin: 0; font-size: 1.75rem; font-weight: var(--fw-heavy); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.tp-home-sub { margin: 0; font-size: var(--fs-lg); line-height: 1.45; color: var(--c-ink-2); max-width: 40rem; }
+.tp-home-welcome + .tp-home-sec { border-top: 0; padding-top: 0; margin-top: var(--space-12, 48px); }
+@media (min-width: 1024px) { .pv-device #tp-phone .tp-home-h1 { font-size: var(--fs-hero); max-width: 24ch; } .pv-device #tp-phone .tp-home-sub { font-size: var(--fs-xl); line-height: 1.5; } }
