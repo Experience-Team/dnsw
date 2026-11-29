@@ -107,7 +107,7 @@
   var NOTE = { 1: 'Contains the full functionality of the trip planner', 2: 'Simplified version that we could release sooner' };
   var tabs = [].slice.call(document.querySelectorAll('.sh-tab[data-version]')), note = document.getElementById('sh-note');
   var frames = { 1: document.getElementById('sh-f1'), 2: document.getElementById('sh-f2') };
-  var first = /(^|&)version=2(&|$)/.test(location.search.slice(1)) ? 2 : 1, hash = location.hash;
+  var first = /(^|&)version=1(&|$)/.test(location.search.slice(1)) ? 1 : 2, hash = location.hash; // Phase 1 (version 2) is the default (29 Nov 2026)
   // Every flag except the tab and the retired ?flow goes on to the version shown, with the #hash on the first one
   function rest() { return location.search.slice(1).split('&').filter(function (x) { return x && !/^(version|flow)=/.test(x); }); }
   function load(n) {
