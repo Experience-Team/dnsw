@@ -38,23 +38,9 @@
     over = box.querySelector('.v1-tm-over'), namesEl = box.querySelector('.v1-tm-names'), pins = box.querySelector('.v1-tm-pins'), backEl = box.querySelector('.v1-tm-back'), fullBtn = box.querySelector('[data-tm-full]'),
     moreEl = box.querySelector('.v1-tm-more'), swEl = sec.querySelector('.v1-tm-sw');
 
-  function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
-  function isoLabel(iso) { return K.dayLabel(tp.isoDay(iso)); }
-  function nswMatches() { return tp.userMatches().filter(function (m) { return !m.f.a; }); }
-  // The underlined match opens its match sheet, as the dates and the stay open theirs (27 Nov 2026); Show on map is in that sheet
-  function pinBtn(label, key, mkey) { return mkey ? '<button type="button" class="v1-nar-b" data-open="match:' + esc(mkey) + '" aria-haspopup="dialog">' + esc(label) + '</button>' : '<button type="button" class="v1-nar-b" data-nar-pin="' + esc(key) + '">' + esc(label) + '</button>'; }
+  var TL = window.tpTripLines, list = TL.list, nswMatches = TL.nswMatches; // the two opening sentences are a shared component (v1-trip-lines.js)
 
-  /* Where they are going, for the sentence and the map: their NSW matches, and the later rounds inside their days (not assumed) */
-  function going() {
-    var out = [], seen = {};
-    nswMatches().forEach(function (m) { out.push({ label: K.matchName(m.f), venue: m.f.v, maybe: false, mkey: m.key }); seen[m.key] = true; });
-    K.koOnDays().forEach(function (m) { out.push({ label: K.koName(m.f), venue: m.f.v, maybe: true, mkey: m.key }); });
-    return out;
-  }
-  function noNswTeams() {
-    if (nswMatches().length) return [];
-    return tp.state.picked.filter(function (n) { return tp.teams[n]; });
-  }
+  var going = TL.going, noNswTeams = TL.noNswTeams; // where they are going, and the teams with no NSW match inside the days
   // Those of them that play interstate inside the days: the watch block, and its fan zone on the map
   function watchTeams() {
     return noNswTeams().filter(function (n) { return tp.userMatches().some(function (m) { return m.f.a && m.f.t && m.f.t.split(' v ').indexOf(n) > -1; }); });
@@ -65,18 +51,8 @@
     return K.nearestFan(ll);
   }
 
-  function sentences() {
-    var t = tp.state.trip || {};
-    if (!(t.from && t.to)) { s1.textContent = ''; s2.textContent = ''; return; }
-    // Only matches they are assumed to go to, or have added, go after "to see"; the later rounds on in their days have a clause of their own (28 Nov 2026)
-    var g = going(), items = g.filter(function (x) { return !x.maybe; }).map(function (x) { return pinBtn(x.label, x.venue, x.mkey); }), later = g.filter(function (x) { return x.maybe; }).map(function (x) { return pinBtn(x.label, x.venue, x.mkey); });
-    var tail = items.length ? ' to see ' + list(items) : (noNswTeams().length && !later.length ? ' to follow ' + esc(tp.list(noNswTeams())) : ''), plural = later.length > 1, more = '';
-    if (later.length) { if (tail) more = ' ' + list(later) + (plural ? ' are' : ' is') + ' also on while you’re here.'; else tail = ', while ' + list(later) + (plural ? ' are' : ' is') + ' on'; }
-    s1.innerHTML = 'It looks like you’re here between <button type="button" class="v1-nar-b" data-nar-days id="v1-nar-d1">' + esc(isoLabel(t.from)) + '</button> and <button type="button" class="v1-nar-b" data-nar-days id="v1-nar-d2">' + esc(isoLabel(t.to)) + '</button>' + tail + '.' + more;
-    if (t.base === 'outside') s2.innerHTML = 'You’re <button type="button" class="v1-nar-b" data-go-stay id="v1-nar-p1">staying outside NSW</button>.';
-    else if (t.base) s2.innerHTML = 'You’re staying in <button type="button" class="v1-nar-b" data-go-stay id="v1-nar-p1">' + esc(t.base) + '</button>' + (t.base2 ? ' and <button type="button" class="v1-nar-b" data-go-stay id="v1-nar-p2">' + esc(t.base2) + '</button>' : '') + '.';
-    else s2.innerHTML = '<button type="button" class="v1-nar-b" data-go-stay id="v1-nar-p1">Add where you’re staying</button>.';
-  }
+  TL.register(s1, s2, 'v1-nar-');
+  function sentences() { TL.refresh(); }
 
   /* ---------- The trip map (27 Nov 2026): one map, the same closed or expanded ----------
      A drawn base map (v1-basemap.js) under named pins. It pans (drag), zooms (pinch, plus and minus) where it sits, and expanding
@@ -578,7 +554,6 @@
   }
   sec.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-nar-days')) { tp.openDays(b); return; }
     if (b.dataset.narPin !== undefined) { highlight(b.dataset.narPin); return; }
   });
   third.addEventListener('click', function (e) {

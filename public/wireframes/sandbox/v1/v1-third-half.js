@@ -2686,7 +2686,8 @@
       tp.addItem(Object.assign({}, it));
       tp.say(it.title + ' added to your plan on ' + it.day + '. ' + state.added.length + ' saved.');
     } else {
-      tp.flyToBar(b);
+      var fday = null; try { fday = it.day && !it.unplaced ? tp.dayOf(it.day) : null; } catch (e) { fday = null; }
+      tp.flyToBar(b, fday);
       tp.addItem(Object.assign({}, it));
       var nuIt = addedItem(it.id);
       tp.say(it.title + (nuIt && nuIt.unplaced ? ' saved to your plan. It goes on ' + it.day + ' once you set your days. ' : ' added to your plan on ' + it.day + '. ') + state.added.length + ' saved.');

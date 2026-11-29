@@ -169,6 +169,12 @@ Body copy is 16px at least and everything else 12px at least.
 - Still in the files, on purpose: `v1/v1-map.js` (the old full-screen map; sheets use `tp.poiItem` from it, and nothing opens it), `assets/images/map/nsw-map.webp` (the old game and `v1-map.js` reference it) and the old game in `drop-goal/` with its photos.
 - Handover: `docs/handover-sandbox-trip-map-28-nov.md`.
 
+## The Your plan sheet, redesigned (28 Nov 2026, sandbox only)
+
+Sentences as the heading (`v1/v1-trip-lines.js`, one component shared with the plan page's opening), a counts line, a ribbon of days at three levels (whole tournament, your trip, one day; pinch, minus and plus, or the quiet wedge), what the level adds (later rounds in NSW; or the day's details), one row a day, and a preview of the trip card above Share and export options. `v1/v1-plan.js` and `v1/v1-ribbon.css` replace the old timeline and `v1-zoom.css`. Distances, travel and fan zone details are marked Sample.
+
+During the three questions (28 Nov 2026, desktop only): the plan rail opens in a building state, with no share options. The two sentences fill in as each question is answered (a dotted gap for what is not answered yet), the ribbon starts on the whole tournament and comes in to the trip once the days are set, and the day list follows. On a phone the bar stays collapsed. `is-building` in `v1/v1-teams.js` (`tlUpdate`), `tpTripLines.markup(prefix, plain)`, styles at the foot of `v1/v1-ribbon.css`.
+
 ## Wrap-up, Drop goal session (28 Nov 2026)
 
 - Full behaviour suite: 199 passed, 1 skipped (it does not open the sandbox).

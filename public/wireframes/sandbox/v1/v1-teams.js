@@ -2066,11 +2066,16 @@
     // not open yet (the user's call, 23 Nov)
     var fcLock = !!(window.tpFlowC && window.tpFlowC.step()), lockMoved = fcLock !== tl.classList.contains('is-locked');
     tl.classList.toggle('is-locked', fcLock);
+    // 28 Nov 2026 (sandbox): on a wide screen the rail shows the plan building up while the questions are asked: the sentences
+    // fill in, the ribbon and the days follow, with no share options. On a phone the bar stays collapsed
+    var bld = fcLock && wide() && !phoneEl.classList.contains('is-home');
+    if (bld) on = true;
+    if (bld !== tl.classList.contains('is-building')) { tl.classList.toggle('is-building', bld); tlPanel.inert = bld ? false : !tlOpen; railFollow(); tlFit(); }
     if (skipEl) skipEl.hidden = !on || fcLock; // the skip link only points somewhere while the bar is up
-    if (on === tlOn) { if (lockMoved) tl.inert = !on || stackSolo || fcLock; return; }
+    if (on === tlOn) { if (lockMoved) tl.inert = !on || stackSolo || (fcLock && !bld); return; }
     tlOn = on;
     tl.classList.toggle('is-on', on);
-    tl.inert = !on || stackSolo || fcLock; // behind the team list opened from the page, it waits
+    tl.inert = !on || stackSolo || (fcLock && !bld); // behind the team list opened from the page, it waits
     notesOnly();
   }
   var barIntro = false, barRaf = 0;
@@ -2375,9 +2380,20 @@
     state.trip = normTrip(t); save(); changed();
   }
   // The added item travels from the button that added it to the plan bar, then the badge pops
-  function flyToBar(fromEl) {
+  /* Where the dot lands (28 Nov 2026): on the day it was added to, in the timeline, not on the words Your plan. Open (the desktop
+     rail), the day's cell in the ribbon if it is in view; closed, the day's dot on the bar's own strip */
+  function flyTarget(day) {
+    if (day === null || day === undefined || day < 0 || day > 43) return null;
+    if (tlOpen) {
+      var c = document.querySelector('#rb-track .rb-d[data-z="' + day + '"] .rb-mks'), vw = document.getElementById('rb-view');
+      if (c && vw && c.offsetParent) { var r = c.getBoundingClientRect(), vr = vw.getBoundingClientRect(); if (r.left >= vr.left && r.right <= vr.right) return r; }
+      return null;
+    }
+    var dot = tlDotEls[day]; return dot && dot.offsetParent ? dot.getBoundingClientRect() : null;
+  }
+  function flyToBar(fromEl, day) {
     if (!tlOn || reduce.matches || !fromEl || !document.body.animate) return;
-    var a = fromEl.getBoundingClientRect(), b = tl.querySelector('.tp-tl-exp').getBoundingClientRect(), ph = phoneEl.getBoundingClientRect();
+    var a = fromEl.getBoundingClientRect(), b = flyTarget(day) || tl.querySelector('.tp-tl-exp').getBoundingClientRect(), ph = phoneEl.getBoundingClientRect();
     var g = document.createElement('span');
     g.className = 'tp-fly';
     g.style.left = (a.left + a.width / 2 - ph.left - 6) + 'px'; g.style.top = (a.top + a.height / 2 - ph.top - 6) + 'px';
