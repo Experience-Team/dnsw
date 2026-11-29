@@ -188,3 +188,5 @@ Rail during the questions, tidied (28 Nov 2026, desktop): with Every NSW match p
 The plan rail collapses (28 Nov 2026, desktop): the collapsed bar's chevron points down; open, the cross becomes a chevron up named Collapse your plan (the phone keeps its cross), with a second chevron up at the foot. A team with no match inside the days gets no "have no match inside your days" line on the plan page (the dates step still says so).
 
 No Sample wording in high fidelity (28 Nov 2026): the Sample tags, the made-up-data notes and lines and Drop goal's Sample headings are hidden (`v1/sb-sample.css`, `.dg-sample-word`); with Annotations on they show again, and low fidelity is unchanged. The stay cards' "(sample)" note is left off in high fidelity when the page loads. The Settings gear (top left) is 16px and 10 points darker (opacity .35 to .45).
+
+The opening sentence (28 Nov 2026): "It looks like" is gone from the plan page too (the rail already had it off), and the first and last day are one underlined control ("Wed 13 Oct and Fri 22 Oct") that opens Your days in one tap. `v1/v1-trip-lines.js`.
