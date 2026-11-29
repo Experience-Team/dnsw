@@ -6,7 +6,7 @@
    Each step borrows the planner's own controls, so an answer is the same answer as in Options A and B:
      1 Teams: the hand of cards with Find your team and Clear all (#tp-util, #tp-picker). Show every NSW match means
        no team: nothing is inferred, and the NSW matches inside the days are listed to add.
-     2 Your days: the range calendar (#tp-ask), starting from your first to last NSW match.
+     2 Your days: the range calendar (#tp-ask), starting from a day before your first NSW match to a day after your last.
      3 Where are you staying, or thinking of staying?: the quick answers and the NSW place search (#tp-ask), a place always
        required, with one more place optional (each with Remove).
    The plan bar stays in view the whole time and fills as answers come in, but does not open until the flow is
@@ -39,7 +39,8 @@
   // goes back to step 1; saves since carry v: 2 or more, so a card left with no team after the flow stays as it is
   if ((fc.v || 1) < 2 && fc.step !== 'teams' && !state.picked.length) fc.step = 'teams';
   // Where you're staying needs a place (27 Nov 2026): a finished flow saved with none (an old Still deciding, or nothing) goes back to step 3
-  if (fc.step === 'done' && !(state.trip && state.trip.base)) fc.step = 'stay';
+  if (fc.step === 'done' && !(state.trip && state.trip.from && state.trip.to)) fc.step = 'days'; // Your days is required too (27 Nov 2026)
+  else if (fc.step === 'done' && !(state.trip && state.trip.base)) fc.step = 'stay';
   fc.v = 3;
   var edit = ''; // was a step reopened from Your answers; no longer set since the answers became a card (24 Nov)
   function keep() { fc.v = 3; try { localStorage.setItem(KEY, JSON.stringify(fc)); } catch (e) {} }
@@ -47,6 +48,7 @@
   function step() { return edit || (fc.step === 'done' ? '' : fc.step); }
   window.tpFlowC = {
     step: step,
+    ticketsAnswered: function () { return ticketsAnswered(); }, // answered or skipped: nothing prompts for tickets again
     inCard: function () { return !step(); }, // finished: Your days and Where you're staying sit in the card
     inLevel: function () { return cardOpen; }, // the Your answers level is open in the plan: its Save bar says what changed
     // Home's Plan around your matches: the step showing, or, once the questions are done, the plan with the card
@@ -65,6 +67,7 @@
   function stayText() { var t = state.trip; return t && t.base ? tp.stayLine(t, true) : 'Not set'; }
   // Where you're staying is answered by a place (or Staying outside NSW); a second place is optional. No place is not an answer (27 Nov 2026)
   function hasBase() { var t = state.trip; return !!(t && t.base); }
+  function hasDays() { var t = state.trip; return !!(t && t.from && t.to); }
   /* ---------- The step's head and foot, around the borrowed controls ---------- */
   var head = document.createElement('section');
   head.className = 'tp-fc'; head.id = 'tp-fc';
@@ -111,14 +114,14 @@
   }
   function borrowed(id) {
     var el = document.getElementById(id);
-    // Lent elsewhere right now (Home, the Add team sheet): left where it is; it comes back to its marker or placeholder
-    return el && !el.closest('#tp-home, #tp-at') ? el : null;
+    // Lent elsewhere right now (Home, the Add team sheet, Drop goal's team screen): left where it is; it comes back to its marker or placeholder
+    return el && !el.closest('#tp-home, #tp-at, #sb-ob-teams') ? el : null;   // #sb-ob-teams: Drop goal's team screen (v1/sb-play.js, 27 Nov 2026)
   }
   function place() {
     var inCard = !step(), mark = pickMark(), tabs = document.getElementById('tp-tabs');
     // The card: in the open plan once finished (under its title row), at the top of the planner while a step shows
     var tlHead = tlPanel && tlPanel.querySelector('.tp-tl-head');
-    if (inCard && tlHead) { if (head.previousElementSibling !== tlHead) tlHead.parentNode.insertBefore(head, tlHead.nextSibling); }
+    if (inCard && tlHead) { if (head.parentNode !== tlHead) tlHead.appendChild(head); } // an Edit button at the far right of the Your plan heading (27 Nov 2026)
     else if (head.parentNode !== pick || pick.firstChild !== head) pick.insertBefore(head, pick.firstChild);
     var teamBits = [borrowed('tp-util'), mark, borrowed('tp-picker'), borrowed('tp-fc-rugby')];
     var ask = borrowed('tp-ask');
@@ -139,20 +142,25 @@
   // The page keeps room under the step for the floating foot
   function footRoom() { if (foot.offsetHeight) phone.style.setProperty('--fc-foot-h', foot.offsetHeight + 'px'); }
   if (window.ResizeObserver) new ResizeObserver(footRoom).observe(foot);
+  // The page's scrollbar, so the foot ends where the column ends on a wide screen (v1-flow-desk.css)
+  function sbw() { phone.style.setProperty('--sbw', (body.offsetWidth - body.clientWidth) + 'px'); }
+  sbw(); window.addEventListener('resize', sbw);
+  if (window.ResizeObserver) new ResizeObserver(sbw).observe(body);
 
   function stepNote(s) {
     if (s === 'teams') return 'Pick one or more teams to see their matches.';
     if (s === 'days') {
       var t = state.trip;
-      if (tp.rugby()) return 'Tap a first day and a last day, and the NSW matches inside them are listed for you to add. Or skip if you don’t know yet.';
-      if (t && t.from && fc.filled) return 'We’ve started with your first to last match in NSW. Tap a first and a last day to change it.';
-      return tp.own() ? 'Tap a first day and a last day, or skip if you don’t know yet.' : 'Set your days to see ideas for your time in NSW.';
+      if (tp.rugby()) return 'Tap a first day and a last day, and the NSW matches inside them are listed for you to add.';
+      if (t && t.from && fc.filled) return 'We’ve started with a day either side of your first and last match in NSW. Tap a first and a last day to change it.';
+      return tp.own() ? 'Tap a first day and a last day. The matches inside them are your plan.' : 'Tap a first day and a last day to see ideas for your time in NSW.';
     }
-    return 'Pick the closest place, or search. Thinking of somewhere? That counts. You can add a second place.';
+    return 'Pick the closest place, or search. You can add a second place.';
   }
   function stepTitle(s) {
-    return { teams: 'Which teams are you following?', days: 'When are you in NSW?', stay: 'Where are you staying, or thinking of staying?' }[s];
+    return { teams: 'Which teams are you following?', days: 'When will you be in NSW?', stay: 'Where are you staying, or thinking of staying?' }[s];
   }
+  var PENCIL = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10.5 2.8l2.7 2.7M2.5 13.5l.6-2.9 7.4-7.4 2.3 2.3-7.4 7.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var NEXTI = '<svg class="tp-fc-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CHEV = '<svg class="tp-fc-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // The condensed card: the teams on one line, then days and where you're staying, each only once answered
@@ -160,10 +168,8 @@
     var t = state.trip || {}, bits = [];
     bits.push(t.from && t.to ? tp.isoRange(t.from, t.to) : 'No days set');
     if (t.base) bits.push(tp.stayLine(t, true));
-    return '<h3 class="tp-fc-ah"><button type="button" class="tp-fc-cardbtn" id="tp-fc-h" data-fc-card="open">' +
-      '<span class="tp-fc-cardt">Your answers</span><span class="tp-fc-cardact">Change' + NEXTI + '</span></button></h3>' +
-      '<p class="tp-fc-sum1">' + esc(state.picked.length ? tp.list(state.picked.slice()) : 'No team picked') + '</p>' +
-      '<p class="tp-fc-sum2">' + esc(bits.filter(Boolean).join(' · ')) + '</p>';
+    var line = (state.picked.length ? tp.list(state.picked.slice()) : 'No team picked') + '. ' + bits.filter(Boolean).join(' · ');
+    return '<button type="button" class="tp-fc-edit" id="tp-fc-h" data-fc-card="open" aria-label="Edit your answers: ' + esc(line) + '">' + PENCIL + '<span>Edit</span></button>';
   }
   function headHtml(s) {
     if (!s) return answersHtml();
@@ -173,7 +179,7 @@
     return (edit ? '<p class="tp-fc-count">Change your answer</p>' : '<div class="tp-fc-top">' + back + '<p class="tp-fc-count" id="tp-fc-count">Step ' + (i + 1) + ' of ' + STEPS.length + '<span class="visually-hidden">: ' + NAME[s] + '</span></p></div>' +
       '<ol class="tp-fc-prog" aria-hidden="true">' + STEPS.map(function (x, j) { return '<li class="' + (j < i ? 'is-done' : j === i ? 'is-on' : '') + '"></li>'; }).join('') + '</ol>') +
       '<h3 class="tp-fc-h" id="tp-fc-h" tabindex="-1"' + (edit ? '' : ' aria-describedby="tp-fc-count"') + '>' + stepTitle(s) + '</h3>' +
-      '<p class="tp-fc-note">' + esc(edit ? stepNote(s).replace(/,? or skip[^.]*\./, '.').replace(/ Skip[^.]*\./, '') : stepNote(s)) + '</p>'; // no Skip while changing one answer
+      '<p class="tp-fc-note">' + esc(stepNote(s)) + '</p>';
   }
   function footHtml(s) {
     if (!s) return '';
@@ -184,12 +190,15 @@
     // stays in place and in the Tab order) with a line saying why, and the left button is Show every NSW match.
     // Step 3, where you're staying, is required too (26 Nov 2026): Next, See your plan, is unavailable until a place is
     // chosen, and there is no Skip
-    var need = s === 'teams' ? !state.picked.length : s === 'stay' ? !hasBase() : false;
-    var why = s === 'stay' ? 'Choose where you’re staying, or thinking of staying.' : 'Pick a team to carry on, or show every NSW match.';
-    var left = s === 'stay' ? '' : need ? '<button type="button" class="tp-home-cta tp-home-cta--line tp-fc-skipbtn tp-fc-allbtn" data-fc-all>Show every NSW match</button>'
+    // Your days is required too (27 Nov 2026): a day before the first NSW match to a day after the last is the starting answer, and where there is
+    // nothing to start from (Show every NSW match, a team with no NSW match) a first and a last day are tapped before
+    // Next turns on. No Skip on days or on the stay step.
+    var noTeam = s === 'teams' && !state.picked.length, need = s === 'days' ? !hasDays() : s === 'stay' ? !hasBase() : false;
+    var why = s === 'stay' ? 'Choose where you’re staying, or thinking of staying.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.';
+    var left = s === 'stay' || s === 'days' || noTeam ? ''
       : '<button type="button" class="tp-home-cta tp-home-cta--line tp-fc-skipbtn" data-fc-skip>Skip</button>';
-    return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : '') +
-      '<div class="tp-fc-nav' + (s === 'stay' ? ' tp-fc-nav--one' : '') + '">' + left +
+    return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? We’ll show every NSW match.</p>' : '') +
+      '<div class="tp-fc-nav' + (s === 'stay' || s === 'days' || noTeam ? ' tp-fc-nav--one' : '') + '">' + left +
       '<button type="button" class="tp-home-cta tp-fc-next" data-fc-go="1"' + (need ? ' aria-disabled="true" aria-describedby="tp-fc-why"' : '') + '>' + NEXT[s] + ARR + '</button></div>';
   }
 
@@ -237,10 +246,13 @@
       el.animate([{ transform: 'translateX(' + (dir > 0 ? 32 : -32) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.25, .1, .25, 1)' });
     });
   }
-  // Your days starts from their first to last NSW match, once, the first time the step opens with none set
+  // Your days starts from a day before their first NSW match to a day after their last, once, the first time the step opens with none set
   function prefillDays() {
     if (fc.filled || (state.trip && state.trip.from) || tp.rugby()) return; // no team: nothing is inferred
     var r = tp.inferTrip(); if (!r) return;
+    // One day either side of the first and last NSW match (27 Nov 2026), inside the days the calendar can pick (29 Sep to 15 Nov)
+    function shift(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+    r = { from: shift(r.from, -1) < '2027-09-29' ? '2027-09-29' : shift(r.from, -1), to: shift(r.to, 1) > '2027-11-15' ? '2027-11-15' : shift(r.to, 1) };
     var t = state.trip || {};
     fc.filled = true; fc.pre = r; keep();
     tp.setTrip({ from: r.from, to: r.to, base: t.base, base2: t.base2, party: t.party });
@@ -302,9 +314,11 @@
   }
   function go(to, dir) {
     if (to === 'done') closeLevel(false, true);
+    if (fc.step === 'tickets' && to !== 'tickets' && dir > 0) fc.tix = true; // Next or Skip on Tickets: it has been answered or left
     fc.step = to; keep(); show(dir, to !== 'done');
     // Finished: the card goes into the plan, so the page starts with Your matches
-    if (to === 'done') { var y = document.getElementById('tp-yours-title'), r = document.getElementById('tp-results'); toTopOf(y && !r.hidden ? y : pick); }
+    // Finished: See your plan lands at the top of the plan page, the opening sentences (27 Nov 2026)
+    if (to === 'done') { var nar = document.getElementById('v1-nar'), y = document.getElementById('tp-yours-title'), r = document.getElementById('tp-results'); toTopOf(nar && nar.offsetParent !== null ? nar : y && !r.hidden ? y : pick); }
     tp.say(to === 'done' ? 'Your plan, with your answers.' : '');
   }
 
@@ -313,9 +327,10 @@
     var b = e.target.closest('button'); if (!b || !(head.contains(b) || foot.contains(b) || level.contains(b))) return;
     var s = step(), i = STEPS.indexOf(s);
     // Next on step 1 with nothing picked: it says why (the line is also its description) and stays where it is
-    if (b.getAttribute('aria-disabled') === 'true') { tp.say(s === 'stay' ? 'Choose where you’re staying, or thinking of staying.' : 'Pick a team to carry on, or show every NSW match.'); return; }
+    if (b.getAttribute('aria-disabled') === 'true') { tp.say(s === 'stay' ? 'Choose where you’re staying, or thinking of staying.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.'); return; }
     if (b.dataset.fcAll !== undefined) { tp.addRugby(b); go('days', 1); return; }
-    if (b.dataset.fcGo) { var d = +b.dataset.fcGo, j = i + d; go(j >= STEPS.length ? 'done' : STEPS[Math.max(0, j)], d); return; }
+    if (b.dataset.fcGo) { var d = +b.dataset.fcGo, j = i + d; if (s === 'teams' && d > 0 && !state.picked.length) tp.addRugby(b); // no team picked: every NSW match is assumed (27 Nov 2026)
+      go(j >= STEPS.length ? 'done' : STEPS[Math.max(0, j)], d); return; }
     if (b.dataset.fcSkip !== undefined) {
       // Skipping Your days takes back the days started for them, if they were left as they were: a skip is not a yes
       var t = state.trip, pre = fc.pre;

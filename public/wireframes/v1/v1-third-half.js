@@ -104,16 +104,27 @@
     var a = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(b[0] * r) * Math.cos(ll[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
     return 12742 * Math.asin(Math.sqrt(a));
   }
+  // A distance and a time in one sentence read "[distance], about [time] by [mode]": the "about" belongs to the time (28 Nov 2026)
+  function dist(km) { return km < 1 ? 'under 1 km' : Math.round(km) + ' km'; }
+  function byMode(r) { return !r ? '' : r.mode === 'Walk' ? 'on foot' : r.mode === 'Train' ? 'by train' : 'by train and coach'; }
   function kmLine(km) { return km === null || km === undefined ? '' : (km < 1 ? 'under 1 km' : 'about ' + Math.round(km) + ' km') + ' from ' + basePlace(); }
   function ideaKm(i) { return kmFrom(window.cnGeo && window.cnGeo.ideas[i.id]); }
   function prodKm(p) { return kmFrom(window.cnGeo && window.cnGeo.products[p.id]); }
   function byKm(fn) { return function (x, y) { var a = fn(x), b = fn(y); return (a === null ? 1e9 : a) - (b === null ? 1e9 : b); }; }
   // A half day's places: in their city and open that day, nearest to where they are staying first
-  function halfList(b, wd) {
+  function halfListRaw(b, wd) {
     var list = PRODUCTS.filter(function (p) { return p.distance_to_venue && cityOf(p.distance_to_venue.venue_ref) === b.base && hoursOn(p, wd) && (p.type === 'food_and_drink' || p.type === 'attraction'); })
       .sort(function (x, y) { return partyRank(x) - partyRank(y) || x.distance_to_venue.km - y.distance_to_venue.km || x.title.localeCompare(y.title); });
     if (basePlace()) list.sort(byKm(prodKm));
     return list;
+  }
+  /* The last day offers places other than the arrival day's three (28 Nov 2026), so the two half days do not read as one template:
+     the places the arrival day shows go to the end of the last day's list, still there when little else is open that day */
+  function halfList(b, wd) {
+    var list = halfListRaw(b, wd), M = !b.first && basePlace() ? model() : null;
+    if (!M || !M.range || b.day === M.range.a) return list;
+    var seen = halfListRaw({ base: b.base }, weekdayOf(M.range.a)).slice(0, 3).map(function (p) { return p.id; });
+    return list.filter(function (p) { return seen.indexOf(p.id) < 0; }).concat(list.filter(function (p) { return seen.indexOf(p.id) > -1; }));
   }
   // The places a half day (arrival or last day) offers, the same wherever they show (Follow day by day, the map's
   // cards): nearest to where they are staying once that is known, otherwise a rotating order so no business is
@@ -123,7 +134,7 @@
     if (dayFilled(d)) return l.filter(function (p) { return added('p:' + p.id + ':' + dl); });
     return basePlace() ? l.slice(0, 3) : l.sort(function (x, y) { return hash(x.id + ':' + d) - hash(y.id + ':' + d); }).slice(0, 3);
   }
-  function halfNear(b) { var l = halfList(b, weekdayOf(b.day)), k = l.length ? prodKm(l[0]) : null; return k !== null && k <= NEAR_KM; }
+  function halfNear(b) { var l = halfListRaw(b, weekdayOf(b.day)), k = l.length ? prodKm(l[0]) : null; return k !== null && k <= NEAR_KM; }
   function halfWhere(b) { return basePlace() && !halfNear(b) ? 'in ' + CITY[b.base] : whereText(b.base); }
   function halfNote(b) { return basePlace() && !halfNear(b) ? 'Nothing listed close to ' + basePlace() + ' yet, so these are in ' + CITY[b.base] + '.' : 'Something ' + whereText(b.base) + ', nothing far.'; }
   /* Who is coming (optional): the order of ideas, never what is shown. Family: attractions and free things first;
@@ -160,6 +171,89 @@
   function spotsFor(m) {
     return SPOTS.filter(function (sp) { return Array.isArray(sp.shows) && sp.shows.indexOf(m.key) > -1; })
       .sort(function (a, b) { return (SPOT_ORDER[a.type] - SPOT_ORDER[b.type]) || a.name.localeCompare(b.name); });
+  }
+  /* Who gets screenings (27 Nov 2026): we assume the person is at their team's NSW matches inside their days, so no pubs or
+     clubs are offered for those. Screenings are for the team's matches inside their days that are played interstate, and for
+     a match they have removed (they are not going after all). watchMatches() is that list, in day order. */
+  function removedMatch(m) { return !!m.f.t && pickedHas(m.f) && tp.matchTaken(m.key); }
+  function watchMatches() {
+    var a = tp.userMatches().filter(function (m) { return m.f.a && m.f.t && inStay(m.day); });
+    var b = tp.allMatches().filter(function (m) { return removedMatch(m) && inStay(m.day); });
+    return a.concat(b.filter(function (m) { return a.indexOf(m) < 0; })).sort(function (x, y) { return x.day - y.day || (x.key < y.key ? -1 : 1); });
+  }
+  tp.watchMatches = watchMatches;
+  /* The nearest fan zone to a stadium, for a match the person is at (27 Nov 2026): somewhere to go before and after. The
+     fan zones and villages are sample data (v1-fanspots.js), so the line says Sample. Nearest by straight line. */
+  function fanSpots() { return (window.v1FanSpots || []).filter(function (x) { return x.kind === 'fan_zone' || x.kind === 'fan_village'; }); }
+  function nearestFan(ll) {
+    var g = fanSpots(); if (!g.length) return null; if (!ll) return g[0];
+    return g.slice().sort(function (x, y) { return kmBetween(x.ll, ll) - kmBetween(y.ll, ll); })[0];
+  }
+  var SAMPLE_TAG = '<span class="v1-sample provenance-gap">Sample</span>';
+  function fanNearHtml(f) {
+    var ll = window.cnGeo && window.cnGeo.venues[f.v], sp = nearestFan(ll); if (!sp || f.a) return '';
+    var km = ll ? kmBetween(sp.ll, ll) : null, wk = km !== null ? Math.max(3, Math.round(km * 13)) : null;
+    // "Before and after" only within a 20 minute walk of the ground; further, it is the nearest one and how far (28 Nov 2026)
+    if (wk !== null && wk <= 20) return '<p class="v1-fan-near"><span class="v1-fan-k">Before and after</span> ' + esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
+      ' \u00b7 ' + wk + ' min walk from ' + esc(f.v) + ' ' + SAMPLE_TAG + '</p>';
+    return '<p class="v1-fan-near"><span class="v1-fan-k">Nearest fan zone:</span> ' + esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
+      (km !== null ? ', ' + dist(km) + ' from ' + esc(f.v) : '') + ' ' + SAMPLE_TAG + '</p>';
+  }
+  tp.fanNear = fanNearHtml;
+  /* A day's heading on the plan page (27 Nov 2026): the date as a small tile, so the days can be scanned down the page, and
+     the kind of day beside it with the full date quiet underneath. A run of free days shows its first and last date. The words
+     are the page's own (heading()); anything not in the usual shapes keeps the plain text. */
+  function narDayHead(when, kind) {
+    var m = /^(\w{3}) (\d{1,2}) (\w{3}) · (.+)$/.exec(when), r = /^(\d+) free days? · (.+)$/.exec(when);
+    if (m) {
+      return '<span class="v1-dt' + (kind === 'match' || kind === 'ko' ? ' is-match' : '') + '" aria-hidden="true"><b>' + m[2] + '</b><i>' + m[1] + '</i></span>' +
+        '<span class="v1-dk"><span class="tp-blk-when">' + esc(m[4]) + '</span><small>' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</small></span><span class="visually-hidden">, ' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</span>';
+    }
+    if (r) {
+      // One free day: its date, like a match day's tile (a single date has no second number, so it used to be blank); a run: first and last day
+      var nums = /(\d+)\D+(\d+)/.exec(r[2]), one = /^(\w{3}) (\d{1,2}) \w{3}$/.exec(r[2]), tile = one ? '<b>' + one[2] + '</b><i>' + one[1] + '</i>' : '<b>' + (nums ? nums[1] + '–' + nums[2] : (/\d+/.exec(r[2]) || [''])[0]) + '</b>';
+      return '<span class="v1-dt is-run' + (one ? ' is-one' : '') + '" aria-hidden="true">' + tile + '</span>' +
+        '<span class="v1-dk"><span class="tp-blk-when">' + esc(r[1] + (r[1] === '1' ? ' free day' : ' free days')) + '</span><small>' + esc(r[2]) + '</small></span>';
+    }
+    return '<span class="tp-blk-when">' + esc(when) + '</span>';
+  }
+  /* Later rounds inside their days (27 Nov 2026): an NSW match with no teams yet is not assumed to be one they go to. The
+     day reads "[stage] is on, teams to be decided" with Add; once added it is one of their matches and a match day. */
+  function koItem(m) {
+    var f = m.f, id = 'm:' + m.key;
+    ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
+    return id;
+  }
+  function koAddHtml(m) { return addBtn(koItem(m), matchName(m.f) + ', ' + m.f.d); }
+  function koOnDays() {
+    var r = dRange(); if (!r) return [];
+    var mine = {}; tp.userMatches().forEach(function (m) { mine[m.key] = true; });
+    return tp.allMatches().filter(function (m) { return !m.f.a && isKo(m.f) && m.day >= r.a && m.day <= r.z && !mine[m.key]; });
+  }
+  tp.koOnDays = koOnDays; tp.koAddHtml = koAddHtml; tp.koName = function (f) { return koName(f); };
+  /* A team with no NSW match inside their days (27 Nov 2026), on its card in Your matches. Playing interstate inside the days:
+     a watch block with the nearest fan zone to where they stay (sample address), the way from their stay (approximate: the
+     nearer of their places, a straight-line guess) and each of those matches with Add. No match at all: one line. */
+  function fanRouteHtml(sp) {
+    var from = nearerPlace(sp.ll), g = window.cnGeo; if (!from || !g || !g.places[from]) return '';
+    var km = kmBetween(g.places[from], sp.ll), walk = km <= 1.5, mins = walk ? Math.max(3, Math.round(km * 13)) : Math.round(10 + km * 3);
+    return 'From ' + esc(from) + ': ' + dist(km) + ', about ' + mins + ' min ' + (walk ? 'on foot' : 'by train or bus') + ' (approximate)';
+  }
+  tp.noNswBlock = function (team, away) {
+    var names = [].concat(team), who = names.length > 1 ? tp.list(names) : names[0]; // one team, or several in one block (the plan page)
+    if (!away.length) return '<p class="v1-nonsw-none">' + esc(who) + ' have no match inside your days. See Also on in NSW below for matches on while you\u2019re here.</p>';
+    var g = window.cnGeo, first = basePlace(), sp = nearestFan((first && g && g.places[first]) || (g && g.places['Sydney CBD'])); if (!sp) return '';
+    var route = fanRouteHtml(sp);
+    return '<div class="v1-nonsw"><p class="v1-nonsw-h">' + esc(who) + ' play interstate while you\u2019re here. Watch with other fans at <b>' + esc(sp.name) + '</b>.</p>' +
+      '<p class="v1-fan-near">' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') + ' ' + SAMPLE_TAG + '</p>' + (route ? '<p class="v1-fan-near">' + route + ' ' + SAMPLE_TAG + '</p>' : '') +
+      '<ul class="v1-nonsw-l">' + away.map(function (m) {
+        var f = m.f; return '<li><span class="v1-nonsw-m">' + esc(matchName(f)) + '<span>' + esc(f.d + ', ' + (f.k || TBC_L) + ' \u00b7 ' + f.a) + '</span></span>' + koAddHtml(m) + '</li>';
+      }).join('') + '</ul></div>';
+  };
+  function koBody(b) {
+    var m = b.ms[0], f = m.f;
+    return '<p class="tp-blk-note">' + esc(koName(f)) + ' is on at ' + esc(f.v) + ', ' + esc(f.p) + ', ' + esc(f.k || TBC_L) + '. Teams to be decided, so we haven\u2019t assumed you\u2019re going.</p>' +
+      '<div class="v1-ko-add">' + koAddHtml(m) + '</div>';
   }
   // A screening (or the village) for one match: registered so Add and its page work, wherever it is listed
   function spotItem(sp, m) {
@@ -283,19 +377,15 @@
     VEN = {}; VUSED = {};
     // Every match of every picked team, interstate included, in their days once set; one with a ticket shows getting
     // there and back instead of screenings
-    var ms = tp.userMatches().filter(function (m) { return m.f.t && inStay(m.day); });
-    var s = stay(), h = '', first = teaser();
-    if (first) {
-      var d0 = teaserDay(), on = ms.filter(function (m) { return m.f.d === d0; });
-      ms = on.length ? on : ms.slice(0, 1);
-    }
+    var ms = watchMatches();
+    var s = stay(), h = '', first = false;
+    // Nothing to list (the person is at all their matches in NSW, or has no team): the section is not shown
+    var watchSec = document.getElementById('tp-watch'); if (watchSec) watchSec.hidden = !ms.length;
+    if (!ms.length) { watchList.innerHTML = ''; return; }
     var going = ms.filter(hasTicket), left = ms.length - going.length;
     if (watchNote) watchNote.textContent = first && ms.length ? 'A first look: screenings on ' + ms[0].f.d + ', the next NSW match day.'
       : going.length && !left ? 'You have tickets to all your matches. Screenings show here for any you\u2019re not at.'
-      : (going.length ? left + (left === 1 ? ' match' : ' matches') + ' to watch, ' : 'Every match of your teams, ') + 'interstate ones too, at fan zones, pubs and clubs in NSW. Venues are examples until real ones are supplied.';
-    if (!ms.length) {
-      h = '<p class="tp-empty">' + (s ? 'None of your matches falls in your days (' + esc(tp.isoRange(trip().from, trip().to)) + ').' : 'Pick your teams to see where to watch their matches.') + '</p>';
-    }
+      : 'Your matches played interstate' + (ms.some(removedMatch) ? ', and any you’re not going to after all, ' : ' ') + 'at fan zones, pubs and clubs in NSW. Venues are examples.';
     var evs = evenings(ms), cards = [];
     evs.forEach(function (ev) {
       var watch = ev.filter(function (m) { return !hasTicket(m); });
@@ -304,7 +394,7 @@
       cards.push('<li class="tp-wm tp-wc' + (two ? ' is-clash' : '') + '" data-key="' + esc(watch[0].key) + '">' +
         (two ? '<p class="tp-wc-clash">' + manyLine(watch) + '</p>' : '') +
         watch.map(matchLine).join('') +
-        '<p class="tp-wc-sub">Where to watch in NSW' + (two ? ', venues showing ' + (watch.length > 2 ? 'all of them' : 'both') + ' first' : '') + '</p>' +
+        (two ? '<p class="tp-wc-sub">Venues showing ' + (watch.length > 2 ? 'all of them' : 'both') + ' first</p>' : '') +
         venueRows(watch, k) + goingQ(watch) + '</li>');
     });
     // More than one match day: a carousel, one card at a time with the next peeking in, the same as the team cards
@@ -427,6 +517,7 @@
     var a = M.range.a, z = M.range.z, by = {}, out = [], st = null;
     M.ms.forEach(function (m) { if (m.day >= a && m.day <= z) (by[m.day] = by[m.day] || []).push(m); });
     function close() { if (st) { out.push(st); st = null; } }
+    var ko0 = {}; koOnDays().forEach(function (m) { (ko0[m.day] = ko0[m.day] || []).push(m); });
     for (var d = a; d <= z; d++) {
       var dm = by[d] || [], home = dm.filter(function (m) { return !m.f.a; }), away = dm.filter(function (m) { return m.f.a && hasTicket(m); });
       if (home.length) { close(); out.push({ kind: 'match', key: 'm' + d, day: d, ms: home }); continue; }
@@ -434,6 +525,8 @@
       // A free day with one of their matches on (interstate, no ticket): its own card, where to watch it in NSW
       var tv = dm.filter(function (m) { return m.f.a && m.f.t && !hasTicket(m) && M.ms.indexOf(m) > -1; });
       if (tv.length) { close(); out.push({ kind: 'watch', key: 'w' + d, day: d, ms: tv }); continue; }
+      // A later-round NSW match on the day (teams to be decided): not a free day, and not assumed (27 Nov 2026)
+      var ko = ko0[d]; if (ko) { close(); out.push({ kind: 'ko', key: 'k' + d, day: d, ms: ko }); continue; }
       if (a !== z && (d === a || d === z)) { close(); out.push({ kind: 'half', key: 'h' + d, day: d, first: d === a }); continue; }
       if (!st) st = { kind: 'free', key: 'f' + d, a: d, z: d };
       st.z = d;
@@ -464,47 +557,15 @@
       '<span class="tp-pc-why provenance-gap" data-why="' + esc(why) + '">' + esc(why) + '</span></span></button>' +
       addBtn(id, p.title + ' on ' + f.d) + '</article>';
   }
-  /* Not going to the match? (21 Nov, F-029): for whoever is not at the game, up to three places in the match's city
-     whose opening hours have them open after 5pm that day. Only places with hours in the data (the match-day places,
-     cnThirdHalf; the free-day ideas have none), and none the day's other groups already show. A government site
-     favours no business: the list starts at a different place for each match (the rotation Where to watch uses).
-     One list for the page's match day and the plan's day card, so both show the same places. */
-  var EVE_FROM = 17 * 60, EVE_I = {}, EVE_M = {};
-  function eveningFor(m) {
-    var f = m.f, wd = weekdayOf(m.day), city = cityOf(f.v), W = window.TP_WORDS || {};
-    if (f.a) return [];
-    var cand = PRODUCTS.filter(function (p) {
-      var dv = p.distance_to_venue, o = hoursOn(p, wd);
-      if (!dv || !o || cityOf(dv.venue_ref) !== city) return false;
-      if (dv.venue_ref === f.v) return false; // already in Before the match, After the final whistle or Near the stadium
-      return hm(o.closes) > EVE_FROM;
-    }).sort(function (x, y) { return x.id < y.id ? -1 : x.id > y.id ? 1 : 0; });
-    var n = cand.length, off = n ? fixIndex(m) % n : 0;
-    return cand.map(function (p, j) { return cand[(j + off) % n]; }).slice(0, 3).map(function (p) {
-      var o = hoursOn(p, wd), dv = p.distance_to_venue, id = 'p:' + p.id + ':' + f.d, tag = W.eveningTag || 'Evening';
-      var price = p.pricing ? (p.pricing.is_free ? 'free' : p.pricing.band) : '';
-      var why = ['Open on ' + f.d + ', ' + clock(o.opens) + ' to ' + clock(o.closes), price, (p.address && p.address.suburb) || ''].filter(Boolean).join(' \u00b7 ');
-      ITEMS[id] = { id: id, kind: 'product', title: p.title, kindLabel: tag, place: p.address && p.address.suburb, day: f.d, matchName: matchName(f), evening: true };
-      MODAL[id] = { type: 'product', p: p, f: f, o: o, why: why };
-      EVE_I[id] = ITEMS[id]; EVE_M[id] = MODAL[id];
-      return { p: p, id: id, why: why, f: f, tag: tag };
-    });
-  }
-  function eveningHtml(m, cls) {
-    var list = eveningFor(m); if (!list.length) return ''; // none open that evening: no label at all
-    var W = window.TP_WORDS || {};
-    return '<h5 class="tp-grp' + (cls ? ' ' + cls : '') + '">' + esc(W.notGoing || 'Not going to the match?') + '</h5><div class="tp-pcs tp-eve">' +
-      list.map(function (x) { return productCard(x.p, x.why, x.id, x.f, x.tag); }).join('') + '</div>';
-  }
-  // The plan's day card asks for the same list (concepts-plan.js), for the day's NSW match
-  tp.eveningHtml = function (m) { return eveningHtml(m, 'tp-dc-grp');
-  }
+  // The Not going to the match? group (up to three evening places on each match day) was removed on 26 Nov 2026, from Around
+  // your matches and the plan's day card. EVE_I and EVE_M stay, empty, for the lines that read them.
+  var EVE_I = {}, EVE_M = {};
   /* Getting there and back on a match day (PLACEHOLDER transport details, proposed contract field
      getting_there.event_day, gap). One line at the top of the day, from where they are staying (the venue's default
      start, such as Central, until they say), then a button to a sheet with the schematic route and all the details. */
   var TRAVEL = window.cnMatchTravel || null;
   var TRAIN_ICO = '<svg class="tp-ico tp-go-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3.5" y="1.5" width="9" height="10" rx="2.5"/><path d="M3.5 7.5h9M6 14.5l1-3M10 14.5l-1-3"/><circle cx="6" cy="9.5" r=".6"/><circle cx="10" cy="9.5" r=".6"/></svg>';
-  var LEG = { walk: 'Walk', train: 'Train', event: 'Event shuttle' };
+  var LEG = { walk: 'Walk', train: 'Train', event: 'Event shuttle', light: 'Light rail' };
   /* Staying in the stadium's own precinct (Around Olympic Park for Stadium Australia, Around Moore Park for the Sydney
      Football Stadium, 26 Nov 2026) is a walk to the gates, not a train: the placeholder route works out a train for any
      place that is not the default start, so for these two the route is the walk alone */
@@ -551,8 +612,8 @@
     var h = '<figure class="tp-go-map-f"><ol class="tp-go-map" aria-label="Route from ' + esc(r.from) + ' to ' + esc(r.venue) + '">';
     h += '<li class="tp-go-stop is-end"><span class="tp-go-dot" aria-hidden="true"></span><span class="tp-go-stop-n">' + esc(r.from) + '</span>' + (r.fromDefault ? '' : '<span class="tp-go-stop-s">Where you’re staying</span>') + '</li>';
     r.legs.forEach(function (l) {
-      h += '<li class="tp-go-leg is-' + l.mode + '"><span class="tp-go-seg" aria-hidden="true"></span><span class="tp-go-leg-t provenance-gap">' + esc(l.mode === 'train' && r.far ? 'Regional coach' : l.mode === 'train' && l.intercity ? 'Intercity train' : LEG[l.mode]) + '' + ', ' + (l.mins ? 'about ' + mins(l.mins) : TBC_L) + '</span></li>';
-      h += '<li class="tp-go-stop' + (l.gates ? ' is-end is-venue' : '') + '"><span class="tp-go-dot" aria-hidden="true"></span><span class="tp-go-stop-n' + (l.gates ? '' : ' provenance-gap') + '">' + esc(l.to) + '</span></li>';
+      h += '<li class="tp-go-leg is-' + l.mode + '"><span class="tp-go-seg" aria-hidden="true"></span><span class="tp-go-leg-t provenance-gap">' + esc(l.label ? l.label : l.mode === 'train' && r.far && l.intercity ? 'Regional coach' : l.mode === 'train' && l.intercity ? 'Intercity train' : LEG[l.mode]) + '' + ', ' + (l.mins ? 'about ' + mins(l.mins) : TBC_L) + '</span></li>';
+      h += '<li class="tp-go-stop' + (l.gates ? ' is-end is-venue' : '') + '"><span class="tp-go-dot" aria-hidden="true"></span><span class="tp-go-stop-n">' + esc(l.to) + '</span></li>';
     });
     return h + '</ol><figcaption class="tp-go-cap">Schematic, not to scale</figcaption></figure>';
   }
@@ -563,7 +624,7 @@
     h += '<p class="tp-pm-type">' + esc(f.d) + '</p>';
     h += '<h2 class="cn-pp-title" id="tp-pm-title">Getting there and back</h2>';
     h += '<p class="cn-pp-venue">' + esc(matchName(f)) + ', ' + esc(f.k || TBC_L) + ', ' + esc(f.v) + '</p>';
-    h += '<p class="tp-go-ph" role="note">Placeholder transport details. Real routes, times and services to come.</p>';
+    h += '<p class="tp-go-ph" role="note">The stops are real. The times and event-day services are sample details.</p>' + (r.venue === 'Stadium Australia' && r.legs.length > 1 ? '<p class="tp-go-p">On major event days, direct trains also run from Central to Olympic Park.</p>' : '');
     h += goMap(r);
     h += '<h3 class="cn-pp-h">Getting there</h3><dl class="pl-option-facts cn-pp-facts">' +
       '<div><dt>From</dt><dd>' + esc(r.from) + (r.fromDefault && !baseOf() ? ' · <button type="button" class="tp-link" data-go-stay>Add where you’re staying</button>' : '') + '</dd></div>' +
@@ -578,6 +639,8 @@
     // A long way back after an evening match: say so plainly, and that staying closer that night is an option
     if ((r.cross || r.far) && (ft === null || ft + 30 + (r.mins || 0) >= 23 * 60)) h += '<p class="tp-go-p">That\u2019s a late, long trip back. Think about staying in ' + esc(CITY[cityOf(f.v)]) + ' the night of the match.</p>';
     h += '<h3 class="cn-pp-h">Accessibility</h3><p class="tp-go-p provenance-gap">' + esc(e.accessibility) + '</p>';
+    // 27 Nov 2026 (sandbox): the Transport NSW trip planner, in a new tab (its front page: no link that fills in the trip is confirmed)
+    h += '<p class="tp-pm-links"><a class="tp-link" href="https://transportnsw.info/trip" target="_blank" rel="noopener">Plan this trip on Transport NSW<span class="visually-hidden"> (opens in a new tab)</span></a></p>';
     h += '<div class="tp-pm-acts"><span class="tp-pm-full" role="link" aria-disabled="true">Learn more on Practical info</span><span class="tp-pm-soon">Not linked yet</span></div></div>';
     return h;
   }
@@ -589,6 +652,7 @@
     var m = b.ms.filter(hasTicket)[0] || b.ms[0], f = m.f, wd = weekdayOf(m.day), k = kickMins(f.k), d = { m: m };
     var groups = { before: [], after: [], near: [] }, h = goBlock(m) + alsoLine(m.day);
     if (b.ms.length > 1) h += '<p class="tp-blk-note">Also in NSW that day: ' + b.ms.filter(function (x) { return x !== m; }).map(function (x) { return esc(matchName(x.f)) + ', ' + esc(x.f.k || TBC_L) + ', ' + esc(x.f.v); }).join('; ') + '.</p>';
+    h += fanNearHtml(f);
     PRODUCTS.filter(function (p) { return p.distance_to_venue && p.distance_to_venue.venue_ref === f.v; }).forEach(function (p) {
       var o = hoursOn(p, wd);
       if (!o) return; // closed that day: not a fit, so not shown
@@ -614,7 +678,6 @@
       h += '</div>';
     });
     if (!any) h += '<p class="tp-empty">Nothing listed near ' + esc(f.v) + ' is open on ' + esc(f.d) + ' yet.</p>';
-    h += eveningHtml(m);
     // A local makes a day of it: the attractions around that stadium, and on a weekend the other weekend day too
     if (M.local) {
       h += '<h5 class="tp-grp">Make a day of it</h5>';
@@ -746,8 +809,42 @@
     if (i.car) return 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from + ' (no public transport)';
     return i.how.mode + ' from ' + i.how.from + ' · ' + (i.how.mins ? mins(i.how.mins) + ' by public transport' : TBC_L);
   }
+  /* Watch zones among a day's ideas (27 Nov 2026): wherever a day offers ideas to add (free days, the arrival and last day, on the
+     page, in the plan and on the map), up to two places near where they stay that show a match played that day between teams
+     they are not following. Fan zones, pubs and clubs; never the fan village, as it is open for every match on every day. The
+     venues are the page's examples (cnWatchVenues), so the card says Sample. */
+  var WATCH_KM = 15;
+  function watchIdeas(d) {
+    var g = window.cnGeo, ps = placesOf().map(function (n) { return { n: n, ll: g && g.places[n] }; }).filter(function (p) { return p.ll; });
+    if (!ps.length || !g.watch) return [];
+    var ms = tp.allMatches().filter(function (m) { return m.day === d && m.f.t && !pickedHas(m.f); }).sort(function (a, b) { return (kickMins(a.f.k) || 0) - (kickMins(b.f.k) || 0); });
+    if (!ms.length) return [];
+    var out = [];
+    SPOTS.forEach(function (sp, j) {
+      var ll = g.watch[j]; if (sp.type === 'village' || !ll || !Array.isArray(sp.shows)) return;
+      var near = ps.slice().sort(function (a, b) { return kmBetween(a.ll, ll) - kmBetween(b.ll, ll); })[0], km = kmBetween(near.ll, ll); if (km > WATCH_KM) return;
+      var shown = ms.filter(function (m) { return sp.shows.indexOf(m.key) > -1; }); if (!shown.length) return;
+      out.push({ id: 'wz:' + j + ':' + d, watch: true, sp: sp, j: j, m: shown[0], more: shown.length - 1, km: km, near: near.n, title: sp.name, kind: 'watch' });
+    });
+    return out.sort(function (a, b) { return a.km - b.km || a.title.localeCompare(b.title); }).slice(0, 2);
+  }
+  // Two cards in from the first, so they sit among the ideas shown first
+  function withWatch(list, d) {
+    var w = watchIdeas(d); if (!w.length) return list;
+    var out = list.slice(); out.splice(Math.min(2, out.length), 0, w[0]); if (w[1]) out.splice(Math.min(4, out.length), 0, w[1]);
+    return out;
+  }
+  function watchCard(i, d) {
+    var wid = spotItem(i.sp, i.m), f = i.m.f, dl = dayLabel(d);
+    var why = 'Shows ' + matchName(f) + (f.k ? ', ' + f.k : '') + (f.a ? ' (played in ' + f.a + ')' : '') + (i.more > 0 ? ' and ' + i.more + ' more' : '') + ' · ' + (i.km < 1 ? 'under 1 km' : 'about ' + Math.round(i.km) + ' km') + ' from ' + i.near;
+    return '<article class="tp-pc tp-idea tp-idea--watch" data-id="' + esc(wid) + '"><button type="button" class="tp-pc-main" data-open="' + esc(wid) + '" aria-haspopup="dialog">' +
+      '<span class="ph-img tp-pc-img"' + imgKey(i.sp.name) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title">' + esc(i.sp.name) + '</span>' +
+      '<span class="tp-pc-type">Watch zone \u00b7 ' + esc(SPOT_TYPE[i.sp.type] || 'Venue') + ' ' + SAMPLE_TAG + '</span>' +
+      '<span class="tp-pc-why provenance-gap" data-why="' + esc(why) + '">' + esc(why) + '</span></span></button>' + addBtn(wid, i.sp.name + ' on ' + dl) + '</article>';
+  }
   // In the plan's ideas sheet (open) the card's main part is a button that shows the idea's details in the sheet
   function ideaCard(i, d, open) {
+    if (i.watch) return watchCard(i, d);
     var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), type = (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city];
     var km = ideaKm(i), why = 'Fits ' + dl + (km !== null ? ' · ' + kmLine(km) : '') + ' · ' + howLine(i);
     // In the ideas sheet the day is the heading, so the line leads with how to get there and how long, then distance:
@@ -781,13 +878,91 @@
       '<div class="tp-placeholder"><dt>Price</dt><dd><span class="provenance-gap">[Price to come]</span></dd></div>') + '</dl>';
     h += i.dest ? '<p class="cn-pp-text provenance-gap tp-idea-desc">' + esc(i.dest.summary) + '</p>'
       : '<p class="cn-pp-text provenance-gap tp-idea-desc tp-placeholder">[A short description of ' + esc(i.title) + ' to come: what it is and why it is worth the time.]</p>';
-    return h + pmActions(key, i.title + ' on ' + dl);
+    return h + pmActions(key, i.title + ' on ' + dl, { title: i.dest && i.dest.place || i.title, where: '', url: i.dest && i.dest.url, outside: i.city !== 'sydney' || i.kind === 'day' });
   }
-  function freeBody(b) {
-    var h = '', n = b.z - b.a + 1;
+  /* ---------- Stage 2 of the narrative plan page (27 Nov 2026): spare days, and other matches folded into their days ----------
+     Sample: the road trip, the stops on the way to Newcastle and the journey times are made up for this prototype. */
+  var STOPS_SYD_NCL = ['Gosford', 'Lake Macquarie'];
+  function stopLL(name) { var P = (window.cnGeo || {}).places || {}; return P[name] || null; }
+  function joinList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  /* You have [n] spare days. If you have time, how about [suggestion]? The suggestion follows the whole stay: one night, half-day
+     ideas; two, a day trip; three to five, a night or two away; more than five, a road trip. */
+  function spareLine(b, M) {
+    if (b.kind !== 'free' || !M.range) return '';
+    var n = b.z - b.a + 1, what = '';
+    if (b._lead) what = 'a night or two away, in <button type="button" class="v1-sp-b" data-open="t:' + esc(b._lead.id) + '@' + esc(b.key) + '" aria-haspopup="dialog">' + esc(b._lead.region) + '</button>?';
+    else {
+      // The first idea card shown under the sentence, on the first free day left in the stretch
+      var fi = FREEINFO.filter(function (x) { return x.dk && x.dk.indexOf(b.key + ':') === 0 && !x.filled && x.show.length; })[0], i = fi && fi.show[0];
+      if (!i || i.watch) return '';
+      ideaCard(i, fi.d); // registers its details, for the link
+      var link = '<button type="button" class="v1-sp-b" data-open="idea:i:' + esc(i.id) + '@' + fi.d + '" aria-haspopup="dialog">' + esc(i.title) + '</button>';
+      what = (i.kind === 'day' ? 'a day trip to ' : 'a half day at ') + link + '?';
+    }
+    return '<p class="v1-sp">You have ' + n + (n === 1 ? ' spare day' : ' spare days') + '. If you have time, how about ' + what + '</p>';
+  }
+  /* The other NSW matches inside the days (what Also on in NSW lists), by the day they fall on */
+  function otherOn(d) {
+    var t = trip() || {};
+    if (!tp.own() || !(t.from && t.to)) return [];
+    var a = tp.isoDay(t.from), z = tp.isoDay(t.to);
+    return tp.allMatches().filter(function (m) { return !m.f.a && m.day === d && d >= a && d <= z && (!pickedHas(m.f) || tp.matchTaken(m.key)); });
+  }
+  // A match in the other city from where they stay: the way there, by train, via two stops (sample)
+  function routeInfo(f) {
+    var bc = baseCity(), vc = cityOf(f.v), G = window.cnGeo || {}, from = basePlace();
+    if (!bc || bc === vc || !from || !G.places || !G.venues || !G.venues[f.v] || !G.places[from]) return null;
+    var stops = bc === 'sydney' ? STOPS_SYD_NCL.slice() : STOPS_SYD_NCL.slice().reverse();
+    stops = stops.filter(function (n) { return stopLL(n); });
+    var km = kmBetween(G.places[from], G.venues[f.v]);
+    return { from: from, venue: f.v, stops: stops, mins: Math.max(30, Math.round(km / 65 * 12) * 5) };
+  }
+  tp.narRoutes = function () {
+    var t = trip() || {}, out = {};
+    if (!tp.own() || !(t.from && t.to)) return [];
+    for (var d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) otherOn(d).forEach(function (m) { var r = routeInfo(m.f); if (r && !out[r.venue]) out[r.venue] = { venue: r.venue, m: m, stops: r.stops.map(function (n) { return { name: n, ll: stopLL(n) }; }) }; });
+    return Object.keys(out).map(function (k) { return out[k]; });
+  };
+  // The other matches on one day, folded in from Also on in NSW: a free day carries its own, other blocks carry their day's
+  // The two flags in front of a match in Also on in NSW (28 Nov 2026), when both teams are known (a later round has none yet)
+  function aoFlags(f) {
+    var t = f.t ? f.t.split(' v ') : [], a = t.length === 2 && tp.flag(t[0]), b = a && tp.flag(t[1]);
+    return a && b ? '<span class="v1-ao-fl" aria-hidden="true">' + a + b + '</span>' : '';
+  }
+  function alsoRows(d, skip) {
+    var ms = otherOn(d).filter(function (m) { return !skip || skip.indexOf(m.key) < 0; }); if (!ms.length) return '';
+    var noTeam = tp.rugby();
+    var rows = ms.map(function (m) {
+      var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v);
+      ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
+      var r = routeInfo(f);
+      return '<li class="v1-ao-i"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
+        '<span class="v1-ao-w">' + esc(where) + (ko ? ' · teams to be decided' : '') + (f.k ? ' · ' + esc(f.k) : '') + '</span>' +
+        (r ? '<span class="v1-ao-r">From ' + esc(r.from) + ': about ' + mins(r.mins) + ' by train, via ' + esc(joinList(r.stops)) + '. ' + SAMPLE_TAG + ' <button type="button" class="tp-link" data-nar-route="' + esc(f.v) + '">Show route on map</button></span>' : '') + '</span>' +
+        addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
+    }).join('');
+    return '<div class="v1-ao"><h6 class="v1-ao-h">' + (noTeam ? 'On while you’re here' : 'Also on in NSW') + '</h6><ul class="v1-ao-l">' + rows + '</ul></div>';
+  }
+  function narOn() { return phone.classList.contains('v1-nar-on'); }
+  // A block already shows its own matches; only the others on that day are added to it
+  function alsoDays(b) { return b.kind === 'free' || b.kind === 'away' || b.day === undefined ? '' : alsoRows(b.day, (b.ms || []).map(function (m) { return m.key; })); }
+  /* The spare-time sentence and its first card are one idea (28 Nov 2026). A night or two away leads with the curated trip, when
+     one fits the stretch; otherwise the first card is the first day trip (a stay of two nights or more) or half day idea, and the
+     sentence names that card. So the sentence never names a place that has no card, nor a kind of idea its first card is not. */
+  function spareWant(b, M) {
+    if (b.kind !== 'free' || !M || !M.range) return null;
+    var n = b.z - b.a + 1, nights = M.range.z - M.range.a;
+    var longs = nights >= 3 && n >= 2 && !(nights > 5 && n >= 3) ? TRIPS.filter(function (t) { return t.kind === 'long' && t.nights <= 2 && starts(t, b).length && (t.bases.indexOf(b.base) > -1 || (b.between && t.on_the_way)); }) : [];
+    if (longs.length) return { trip: longs[0] };
+    return { kind: nights >= 2 ? 'day' : 'half' };
+  }
+  function freeBody(b, M) {
+    var h = '', n = b.z - b.a + 1, want = narOn() ? spareWant(b, M) : null, led = false, leadH = '', stretch = [];
+    b._lead = null; b._added = '';
+    if (want && want.trip) { b._lead = want.trip; leadH = '<div class="tp-pcs v1-sp-lead">' + tripCard(want.trip, b) + '</div>'; led = true; }
     for (var d = b.a; d <= b.z; d++) {
       var dl = dayLabel(d), its = dayItems(d), dk = b.key + ':' + d;
-      h += '<div class="tp-fday"><h5 class="tp-grp">' + esc(dl) + '</h5>';
+      h += '<div class="tp-fday"><h5 class="tp-grp">' + esc(dl) + '</h5>' + (narOn() ? alsoRows(d) : '');
       if (dayFilled(d)) {
         FREEINFO.push({ d: d, label: dl, filled: true, count: 0, dk: dk, its: its, show: [], more: false, base: b.base });
         h += '<p class="tp-fday-done">Your day: ' + placeLinks(its, ' and ') + '. New ideas move on to your next free day.</p></div>';
@@ -795,24 +970,91 @@
       }
       if (its.length) h += '<p class="tp-fday-so">So far: ' + placeLinks(its) + '. Room for one more.</p>';
       // Shared out so every free day left gets three to five while there are enough (More ideas shows the rest)
-      var list = ideasFor(d, b.base), per = Math.max(3, Math.min(5, Math.floor(list.length / Math.max(1, FREE_LEFT)))), show = list.slice(0, moreBlk[dk] ? per + 4 : per);
+      var list = withWatch(ideasFor(d, b.base), d);
+      // The first day's first card is the kind the sentence offers (when there is one of that kind), unless a trip already leads
+      if (want && want.kind && !led) { led = true; var wi = list.filter(function (i) { return i.kind === want.kind; })[0]; if (wi) { list = list.filter(function (i) { return i !== wi; }); list.unshift(wi); } }
+      var per = Math.max(3, Math.min(5, Math.floor(list.length / Math.max(1, FREE_LEFT)))), show = list.slice(0, moreBlk[dk] ? per + 4 : per);
       FREE_LEFT--;
-      show.forEach(function (i) { SUGG[i.id] = true; });
+      show.forEach(function (i) { SUGG[i.id] = true; if (!i.watch) stretch.push(i); });
       FREEINFO.push({ d: d, label: dl, filled: false, count: show.length, dk: dk, its: its, show: show, more: list.length > per, base: b.base });
       if (!show.length) h += '<p class="tp-empty">No new ideas for this day yet: everything has been suggested on another day. Free days can stay free.</p>';
       else h += '<div class="tp-pcs">' + show.map(function (i) { return ideaCard(i, d); }).join('') + '</div>';
-      if (list.length > per) h += '<button type="button" class="tp-link tp-blk-more" data-more="' + esc(dk) + '" aria-expanded="' + !!moreBlk[dk] + '">' + (moreBlk[dk] ? 'Fewer ideas' : 'More ideas') + '</button>';
+      if (list.length > per) h += '<button type="button" class="tp-link tp-blk-more" data-more="' + esc(dk) + '" aria-expanded="' + !!moreBlk[dk] + '">' + (moreBlk[dk] ? 'Show fewer' : 'More ideas') + '</button>';
       h += '</div>';
     }
     // Three or more free days: the curated longer trips, as before
-    var longs = n >= 3 ? TRIPS.filter(function (t) { return t.kind === 'long' && starts(t, b).length && (t.bases.indexOf(b.base) > -1 || (b.between && t.on_the_way)); }) : [];
+    var longs = n >= 3 ? TRIPS.filter(function (t) { return t.kind === 'long' && t !== b._lead && starts(t, b).length && (t.bases.indexOf(b.base) > -1 || (b.between && t.on_the_way)); }) : [];
     if (longs.length) h += '<h5 class="tp-grp">Or make it a longer trip</h5><div class="tp-pcs">' + longs.slice(0, 2).map(function (t) { return tripCard(t, b); }).join('') + '</div>';
-    return h;
+    if (!narOn()) return h;
+    /* The narrative plan page (28 Nov 2026): a stretch of free days is one block, not a list a day. Under the spare-time sentence,
+       one list of up to three ideas for the whole stretch (More ideas shows three more, in the block), the other NSW matches
+       as compact rows, and a quiet See day by day for the per-day lists. Add puts an idea on the first day with nothing planned. */
+    b._added = addedHtml(b);
+    if (spDays[b.key]) return leadH + h + '<p class="v1-sp-foot"><button type="button" class="tp-link v1-sp-dbd" data-sp-days="' + esc(b.key) + '" aria-expanded="true">Hide day by day</button></p>';
+    var target = spTarget(b), shown = 3 + 3 * (spMore[b.key] || 0), out = leadH;
+    if (target === null) out += '<p class="tp-fday-done">Your free days are full. Remove something to see more ideas.</p>';
+    else if (stretch.length) {
+      var dl0 = dayLabel(target);
+      out += '<div class="tp-pcs v1-sp-list">' + stretch.slice(0, shown).map(function (i) { return ideaCard(i, target).split('Fits ' + dl0).join('Fits your free days'); }).join('') + '</div>';
+      // More ideas adds three at a time; once they are all showing the same button reads Show fewer and goes back to three (27 Nov 2026)
+      if (stretch.length > shown) out += '<button type="button" class="tp-link tp-blk-more v1-sp-more" data-sp-more="' + esc(b.key) + '" aria-expanded="' + (shown > 3) + '">More ideas</button>';
+      else if (stretch.length > 3) out += '<button type="button" class="tp-link tp-blk-more v1-sp-more" data-sp-more="' + esc(b.key) + '" data-sp-less aria-expanded="true">Show fewer</button>';
+    } else out += '<p class="tp-empty">No new ideas for these days yet. Free days can stay free.</p>';
+    return out + compactAlso(b); // no See day by day link (28 Nov 2026): the stretch is one block
+  }
+  var spMore = {}, spAll = {}, spDays = {}, spChange = {};
+  // The first free day in the stretch with nothing planned; else the first that is not full; null when every day is full
+  function spTarget(b) {
+    var d, firstOpen = null;
+    for (d = b.a; d <= b.z; d++) { if (dayFilled(d)) continue; if (!dayItems(d).length) return d; if (firstOpen === null) firstOpen = d; }
+    return firstOpen;
+  }
+  // What is on the plan in this stretch: each with the day it is on and a Change day that lists the other days of the stretch
+  function addedHtml(b) {
+    var seen = {}, out = [], d;
+    for (d = b.a; d <= b.z; d++) dayItems(d).forEach(function (it) { if (!seen[it.id]) { seen[it.id] = 1; out.push(it); } });
+    if (!out.length) return '';
+    return '<ul class="v1-sp-added">' + out.map(function (it) {
+      var trip = !!it.nights, open = !!spChange[it.id];
+      var when = trip ? 'Added: ' + esc(spanLabel(it.start, it.start + it.nights)) : 'Added to ' + esc(it.day);
+      var chips = '';
+      if (open) {
+        chips = '<span class="v1-sp-chg" role="group" aria-label="Move ' + esc(it.title) + ' to">';
+        for (d = b.a; d <= b.z; d++) chips += '<button type="button" class="v1-sp-to" data-sp-to="' + d + '" data-sp-id="' + esc(it.id) + '" aria-pressed="' + (dayLabel(d) === it.day) + '">' + esc(dayLabel(d)) + '</button>';
+        chips += '</span>';
+      }
+      return '<li class="v1-sp-ad"><span class="ph-img v1-sp-adimg"' + imgKey(it.title) + ' aria-hidden="true"></span><span class="v1-sp-adb"><button type="button" class="tp-link v1-sp-adt" data-open="item:' + esc(it.id) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' +
+        '<span class="v1-sp-adw"><span>' + when + '</span><span class="v1-sp-acts">' + (trip ? '' : '<button type="button" class="tp-link" data-sp-change="' + esc(it.id) + '" aria-expanded="' + open + '">Change day</button> \u00b7 ') +
+        '<button type="button" class="tp-link" data-sp-remove="' + esc(it.id) + '">Remove<span class="visually-hidden">: ' + esc(it.title) + '</span></button></span></span>' + chips + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  // The other NSW matches in the stretch, compact: two, then Show all matches
+  function compactAlso(b) {
+    var ms = [], d;
+    for (d = b.a; d <= b.z; d++) otherOn(d).forEach(function (m) { ms.push(m); });
+    if (!ms.length) return '';
+    var noTeam = tp.rugby(), all = !!spAll[b.key], shown = all ? ms : ms.slice(0, 2);
+    var rows = shown.map(function (m) {
+      var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v), r = routeInfo(f);
+      ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
+      return '<li class="v1-ao-i"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
+        '<span class="v1-ao-w">' + esc(dayLabel(m.day)) + ' \u00b7 ' + esc(where) + (ko ? ' \u00b7 teams to be decided' : '') + (f.k ? ' \u00b7 ' + esc(f.k) : '') + (r ? ' \u00b7 <button type="button" class="tp-link" data-nar-route="' + esc(f.v) + '">Show route on map</button>' : '') + '</span></span>' +
+        addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
+    }).join('');
+    return '<div class="v1-ao v1-ao--c"><h6 class="v1-ao-h">' + (noTeam ? 'On while you\u2019re here' : 'Also on in NSW') + '</h6><ul class="v1-ao-l">' + rows + '</ul>' +
+      (ms.length > 2 ? '<button type="button" class="tp-link v1-sp-all" data-sp-all="' + esc(b.key) + '" aria-expanded="' + all + '">' + (all ? 'Show fewer matches' : 'Show all matches (' + ms.length + ')') + '</button>' : '') + '</div>';
+  }
+  // Change day: an idea keeps its id and moves to another day of the stretch
+  function moveSp(id, d) {
+    var cur = addedItem(id); if (!cur) return;
+    spChange[id] = false;
+    if (cur.idea) { var nu = Object.assign({}, cur, { day: dayLabel(d) }); tp.removeItem(id); tp.addItem(nu); render(true, '[data-sp-change="' + CSS.escape(id) + '"]'); tp.say(cur.title + ' moved to ' + nu.day + '.'); }
+    else { var nid = moveItem(id, d); var f = thirdList.querySelector('[data-sp-change="' + CSS.escape(nid) + '"]'); if (f) f.focus({ preventScroll: true }); }
   }
   // A free day with one (or two) of their matches on: where to watch in NSW, the same fair venues as Where to watch
   function watchBody(b) {
     return alsoLine(b.day) + '<p class="tp-blk-note">' + (b.ms.length > 1 ? manyLine(b.ms) + ', so venues showing ' + (b.ms.length > 2 ? 'all of them' : 'both') + ' come first. ' : '') + 'Here\u2019s where to watch in NSW.</p>' +
-      b.ms.map(matchLine).join('') + venueRows(b.ms, evKey(b.ms));
+      '<div class="v1-wm-l">' + b.ms.map(matchLine).join('') + '</div>' + venueRows(b.ms, evKey(b.ms));
   }
   function halfBody(b) {
     var wd = weekdayOf(b.day), f = { d: dayLabel(b.day) };
@@ -829,13 +1071,15 @@
       MODAL[id] = { type: 'product', p: p, f: { d: f.d, v: CITY[b.base] }, o: o, why: why };
       h += productCard(p, why, id, f);
     });
+    if (!full) watchIdeas(b.day).forEach(function (i) { h += watchCard(i, b.day); });
     h += '</div>';
-    if (list.length > 3 && !full) h += '<button type="button" class="tp-link tp-blk-more" data-more="' + esc(b.key) + '" aria-expanded="' + !!moreBlk[b.key] + '">' + (moreBlk[b.key] ? 'Fewer places' : 'More places') + '</button>';
+    if (list.length > 3 && !full) h += '<button type="button" class="tp-link tp-blk-more" data-more="' + esc(b.key) + '" aria-expanded="' + !!moreBlk[b.key] + '">' + (moreBlk[b.key] ? 'Show fewer' : 'More places') + '</button>';
     return h;
   }
   function heading(b) {
     if (b.kind === 'match') { var m = b.ms.filter(hasTicket)[0] || b.ms[0], f = m.f; return { when: dayLabel(b.day) + ' · Match day', what: matchName(f) + ', ' + (f.k || TBC_L) + ', ' + f.v + (hasTicket(m) ? ' (your ticket)' : '') }; }
     if (b.kind === 'free') { var n = b.z - b.a + 1; return { when: n + (n === 1 ? ' free day' : ' free days') + ' · ' + spanLabel(b.a, b.z), what: b.between ? 'Between Newcastle and Sydney' : 'From ' + (basePlace() || CITY[b.base]) }; }
+    if (b.kind === 'ko') return { when: dayLabel(b.day) + ' · Later round', what: koName(b.ms[0].f) + ' is on · teams to be decided' };
     if (b.kind === 'watch') return { when: dayLabel(b.day) + ' \u00b7 Free day', what: (b.ms.length > 1 ? manyLine(b.ms) : kickLine(b.ms[0])) + '. Here\u2019s where to watch' };
     if (b.kind === 'half') return { when: dayLabel(b.day) + ' · ' + (b.first ? 'Arrival day' : 'Last day'), what: 'Half a day, ' + halfWhere(b) };
     return { when: dayLabel(b.day) + ' · Away', what: matchName(b.m.f) + ' in ' + b.m.f.a + ' (your ticket)' };
@@ -879,7 +1123,7 @@
       if (next) h += '<button type="button" class="tp-go-btn tp-tl-ideas-next" data-tlideas-go="' + next.d + '">Next free day: ' + esc(next.label) + ' · ' + next.count + (next.count === 1 ? ' idea' : ' ideas') + '</button>';
     } else {
       if (!fd.show.length) h += '<p class="tp-empty">No new ideas for this day yet: everything has been suggested on another day. Free days can stay free.</p>';
-      if (fd.more) h += '<button type="button" class="tp-link tp-blk-more" data-tlideas-more="' + esc(fd.dk) + '" aria-expanded="' + !!moreBlk[fd.dk] + '">' + (moreBlk[fd.dk] ? 'Fewer ideas' : 'More ideas') + '</button>';
+      if (fd.more) h += '<button type="button" class="tp-link tp-blk-more" data-tlideas-more="' + esc(fd.dk) + '" aria-expanded="' + !!moreBlk[fd.dk] + '">' + (moreBlk[fd.dk] ? 'Show fewer' : 'More ideas') + '</button>';
     }
     h += '<div class="tp-pm-acts tp-tl-ideas-full"><span class="tp-pm-full" role="link" aria-disabled="true">See all ideas for this day</span><span class="tp-pm-soon">Not linked yet</span></div>';
     tlIdeas.innerHTML = h;
@@ -980,7 +1224,7 @@
       r.title = matchName(f) + ', ' + (f.k ? f.k + ' kick-off' : 'kick-off to be confirmed') + ', ' + f.v;
       r.hero = { teams: f.t ? f.t.split(' v ') : [], k: f.k, v: f.v, ticket: hasTicket(m) };
       if (b.ms.length > 1) r.note = 'Also that day: ' + b.ms.filter(function (x) { return x !== m; }).map(function (x) { return matchName(x.f); }).join(', ');
-      r.lead = goOne(m);
+      r.lead = goOne(m) + fanNearHtml(m.f);
       r.pins = productPins(nearProducts(f.v, weekdayOf(d), d, 3), f, m);
       // The map frames where the day starts (where they are staying, else the city centre the route starts at) and the
       // stadium, with the way there and back between them
@@ -992,6 +1236,11 @@
       r.kicker = dl + ' \u00b7 Free day'; r.title = (b.ms.length > 1 ? manyLine(b.ms) : kickLine(b.ms[0])) + '. Where to watch';
       r.body = venueRows(b.ms, evKey(b.ms));
       r.pins = venuesFor(b.ms).map(function (c) { return { key: 'w:' + c.j + ':' + evKey(b.ms), open: 'w:' + c.j + ':' + evKey(b.ms), title: c.sp.name, kindLabel: SPOT_TYPE[c.sp.type] || 'Screening', ll: GEO && GEO.watch[c.j] }; }).filter(function (x) { return x.ll; });
+    } else if (st.kind === 'ko') {
+      var kf = b.ms[0].f;
+      r.anchor = stadiumLL(kf.v) || home || nearStadium(d, cityOf(kf.v)); r.place = kf.v;
+      r.kicker = dl + ' \u00b7 Later round'; r.title = koName(kf) + ' is on \u00b7 teams to be decided';
+      r.body = koBody(b);
     } else if (st.kind === 'half') {
       var wd = weekdayOf(d), c2 = b.base, fx = { d: dl, v: CITY[c2] };
       r.anchor = home || nearStadium(d, c2); r.place = home ? home.name : CITY[c2];
@@ -1037,6 +1286,8 @@
     return stepsOf(LASTBS);
   };
   tp.mapStep = mapStep;
+  // The block a day sits in (a match day, a free stretch, an arrival or last day): the trip map's Go to this day (27 Nov 2026)
+  tp.narBlockKey = function (d) { var b = LASTBS.filter(function (x) { return x.kind === 'free' ? d >= x.a && d <= x.z : x.day === d; })[0]; return b ? b.key : null; };
   // See as a list: the list opens at that day's block
   tp.listShowDay = function (d) {
     var b = LASTBS.filter(function (x) { return x.kind === 'free' ? d >= x.a && d <= x.z : x.day === d; })[0];
@@ -1057,7 +1308,7 @@
     LASTM = M; LASTBS = bs;
     // Free days' ideas in date order, open or not, so nothing is suggested twice on the page
     FREE_LEFT = 0; bs.forEach(function (b) { if (b.kind === 'free') for (var d = b.a; d <= b.z; d++) if (!dayFilled(d)) FREE_LEFT++; });
-    bs.forEach(function (b) { if (b.kind === 'free') b._html = freeBody(b); });
+    bs.forEach(function (b) { if (b.kind === 'free') b._html = freeBody(b, M); });
     /* E2 (22 Nov): the arrival and last day get Add ideas in the plan too, offering only the half-day ideas (we do not
        know arrival or departure times, so nothing longer and no time is guessed) */
     bs.forEach(function (b) {
@@ -1074,27 +1325,72 @@
     if (thirdNote) thirdNote.textContent = first ? 'A first look: around the next NSW match day. Each links out; nothing is booked here.'
       : M.range ? 'Your days in NSW, in order: match days and the free days between them. Each links out; nothing is booked here.'
       : M.own && !M.nsw.length && !M.local ? tp.list(state.picked.filter(function (n) { return tp.teams[n]; })) + ' plays interstate, so these are the NSW match days you could go to. Each links out; nothing is booked here.'
-      : 'Your match days in NSW. Each links out; nothing is booked here.';
+      : 'Each links out; nothing is booked here.';
     // Only the next block is open to start with; a different set of days starts again from the next one
     var sigNow = bs.map(function (b) { return b.key; }).join(',');
     if (sigNow !== blkSig || !openSet) { blkSig = sigNow; openSet = {}; var nx = bs.filter(function (b) { return b.kind !== 'away'; })[0]; if (nx) openSet[nx.key] = true; }
     if (!bs.length) {
-      thirdList.innerHTML = '<p class="tp-empty">' + (stay() ? 'No NSW match falls in your days here (' + esc(tp.isoRange(trip().from, trip().to)) + '). Change your days, or see Where to watch above.' : 'There are no NSW matches to plan around yet. See Where to watch above.') + '</p>';
+      thirdList.innerHTML = '<p class="tp-empty">' + (stay() ? 'No NSW match falls in your days here (' + esc(tp.isoRange(trip().from, trip().to)) + '). Change your days.' : 'There are no NSW matches to plan around yet. See Where to watch above.') + '</p>';
       return;
     }
     var h = '';
+    /* The narrative plan page (27 Nov 2026, sandbox): once the questions are answered the days read in order, every day open, a
+       match day as one block (tp.narMatchBody, v1-narrative.js). The other days keep their own bodies. */
+    if (tp.narMatchBody && fc() === '') {
+      tp.narBegin();
+      var noNswTeams = M.own && !M.nsw.length ? state.picked.filter(function (n) { return tp.teams[n]; }) : [], noNswDone = false;
+      bs.forEach(function (b) {
+        if (b.kind === 'away') return;
+        var hd = heading(b), venue = (b.kind === 'match' || b.kind === 'ko') ? b.ms[0].f.v : '', body;
+        if (b.kind === 'watch' && noNswTeams.length) hd = { when: dayLabel(b.day) + ' · Watch day' };
+        if (b.kind === 'match') body = tp.narMatchBody(b, M);
+        else if (b.kind === 'free') body = (b._added || '') + spareLine(b, M) + b._html;
+        else if (b.kind === 'watch') {
+          if (noNswTeams.length) { body = noNswDone ? '' : tp.narNoNsw(noNswTeams); noNswDone = true; } else body = watchBody(b);
+        } else if (b.kind === 'ko') body = koBody(b);
+        else body = halfBody(b);
+        if (!body) return;
+        body += alsoDays(b); // the other NSW matches that day, folded in from Also on in NSW (27 Nov 2026)
+        h += '<section class="tp-blk tp-blk--' + b.kind + ' v1-nar-blk" data-blk="' + b.key + '" id="v1-blk-' + b.key + '"><h4 class="v1-nar-dh">' +
+          (venue ? '<button type="button" class="v1-nar-day" data-nar-day="' + esc(venue) + '">' : '<span class="v1-nar-day">') +
+          narDayHead(hd.when, b.kind) + (venue ? '</button>' : '</span>') + '</h4><div class="tp-blk-body">' + body + '</div></section>';
+      });
+      if (noNswTeams.length && !noNswDone) { var nn = tp.narNoNsw(noNswTeams); h = '<section class="tp-blk tp-blk--watch v1-nar-blk">' + (nn.indexOf('class="v1-nonsw"') > -1 ? '<h4 class="v1-nar-dh"><span class="v1-nar-day"><span class="tp-blk-when">Watching from NSW</span></span></h4>' : '') + '<div class="tp-blk-body">' + nn + '</div></section>' + h; } // none of their matches is played in NSW inside the days: the watch block leads
+      thirdList.innerHTML = h;
+      return;
+    }
     bs.forEach(function (b) {
       var hd = heading(b), open = !!openSet[b.key], bid = 'tp-blk-' + b.key;
       if (b.kind === 'away') { h += '<div class="tp-blk tp-blk--away" data-blk="' + b.key + '" tabindex="-1"><p class="tp-blk-line"><span class="tp-blk-when">' + esc(hd.when) + '</span> <span class="tp-blk-what">' + esc(hd.what) + '</span></p></div>'; return; }
       h += '<section class="tp-blk tp-blk--' + b.kind + '" data-blk="' + b.key + '"><h4 class="tp-blk-h"><button type="button" class="tp-blk-head" data-blk-toggle="' + b.key + '" aria-expanded="' + open + '" aria-controls="' + bid + '">' +
         '<span class="tp-blk-when">' + esc(hd.when) + '</span><span class="tp-blk-what">' + esc(hd.what) + '</span><span class="tp-blk-chev" aria-hidden="true"></span></button></h4>' +
-        '<div class="tp-blk-body" id="' + bid + '"' + (open ? '' : ' hidden') + '>' + (open ? (b.kind === 'match' ? matchBody(b, M) : b.kind === 'free' ? b._html : b.kind === 'watch' ? watchBody(b) : halfBody(b)) : '') + '</div></section>';
+        '<div class="tp-blk-body" id="' + bid + '"' + (open ? '' : ' hidden') + '>' + (open ? (b.kind === 'match' ? matchBody(b, M) : b.kind === 'free' ? b._html : b.kind === 'watch' ? watchBody(b) : b.kind === 'ko' ? koBody(b) : halfBody(b)) : '') + '</div></section>';
     });
     thirdList.innerHTML = h;
   }
   thirdList.addEventListener('click', function (e) {
     var t = e.target.closest('[data-blk-toggle]');
     if (t) { var k = t.dataset.blkToggle; if (openSet[k]) delete openSet[k]; else openSet[k] = true; render(true, '[data-blk-toggle="' + k + '"]'); return; }
+    var sp = e.target.closest('[data-sp-more]');
+    if (sp) { spMore[sp.dataset.spMore] = sp.hasAttribute('data-sp-less') ? 0 : (spMore[sp.dataset.spMore] || 0) + 1; render(true, '[data-sp-more="' + CSS.escape(sp.dataset.spMore) + '"]'); return; }
+    sp = e.target.closest('[data-sp-all]');
+    if (sp) { spAll[sp.dataset.spAll] = !spAll[sp.dataset.spAll]; render(true, '[data-sp-all="' + CSS.escape(sp.dataset.spAll) + '"]'); return; }
+    sp = e.target.closest('[data-sp-days]');
+    if (sp) { spDays[sp.dataset.spDays] = !spDays[sp.dataset.spDays]; render(true, '[data-sp-days="' + CSS.escape(sp.dataset.spDays) + '"]'); return; }
+    sp = e.target.closest('[data-sp-remove]');
+    if (sp) {
+      // Remove, inline next to Change day (28 Nov 2026): focus goes to the next item's Remove, else the block's first button
+      var rid = sp.dataset.spRemove, rit = addedItem(rid); if (!rit) return;
+      var rli = sp.closest('.v1-sp-ad'), rnx = rli && (rli.nextElementSibling || rli.previousElementSibling), rnb = rnx && rnx.querySelector('[data-sp-remove]'), rblk = sp.closest('.tp-blk');
+      var rsel = rnb ? '[data-sp-remove="' + CSS.escape(rnb.dataset.spRemove) + '"]' : rblk && rblk.id ? '#' + CSS.escape(rblk.id) + ' button' : null;
+      delete spChange[rid]; tp.removeItem(rid); tp.say(rit.title + ' removed from your plan. ' + state.added.length + ' added.');
+      render(true, rsel); planToast(rid, rit.title, false);
+      return;
+    }
+    sp = e.target.closest('[data-sp-change]');
+    if (sp) { var cid = sp.dataset.spChange; spChange[cid] = !spChange[cid]; render(true, '[data-sp-change="' + CSS.escape(cid) + '"]'); return; }
+    sp = e.target.closest('[data-sp-to]');
+    if (sp) { moveSp(sp.dataset.spId, +sp.dataset.spTo); return; }
     var m = e.target.closest('[data-more]');
     if (m) { moreBlk[m.dataset.more] = !moreBlk[m.dataset.more]; render(true, '[data-more="' + m.dataset.more + '"]'); return; }
     var mv = e.target.closest('[data-move]');
@@ -1149,7 +1445,8 @@
   var pmRoot = '';
   function said(t) {
     pmSaid = t;
-    if (!pmOpen || !t || /^days/.test(pmRoot)) return;
+    // A place, product or idea page has one change, and its button says it (Added to your plan): no Save bar (26 Nov 2026)
+    if (!pmOpen || !t || /^days/.test(pmRoot) || /^(poi:|idea:|p:)/.test(pmRoot)) return;
     pmSave.querySelector('p').textContent = t;
     if (pmSave.hidden) {
       pmSave.hidden = false; pm.classList.add('has-save');
@@ -1164,10 +1461,29 @@
   phone.insertBefore(pmScrim, pm);
   pmScrim.addEventListener('click', function () { pmClearHistory(); closePm(); }); // the dark area closes the whole sheet, every level
   pmBody = pm.querySelector('#tp-pm-body'); pmKind = pm.querySelector('#tp-pm-kind');
-  function pmActions(id, label) {
+  /* Outbound links on a place sheet (27 Nov 2026, sandbox): one link to the place's page on sydney.com (visitnsw.com outside Sydney),
+     and Get directions from where they are staying. Both open in a new tab. The real page where one is known (an idea's own url from
+     concepts-destinations.js, and the listings in REAL_PAGE, found by search on 27 Nov 2026); otherwise a sample address (the
+     site's front page), marked Sample. Directions use Google Maps' public directions link (an assumption: no trip planner deep link
+     is confirmed), starting from their stay when they have one, or wherever the map app has them. */
+  var REAL_PAGE = {
+    'Bourke Street Bakery': 'https://www.sydney.com/destinations/sydney/inner-sydney/surry-hills/food-and-drink/bourke-street-bakery-surry-hills',
+    'White Rabbit Gallery': 'https://www.sydney.com/destinations/sydney/inner-sydney/chippendale/attractions/white-rabbit-gallery',
+    'Entertainment Quarter': 'https://www.sydney.com/destinations/sydney/sydney-east/moore-park/attractions/the-entertainment-quarter'
+  };
+  var NEWTAB = '<span class="visually-hidden"> (opens in a new tab)</span>';
+  function outLinks(o) {
+    if (!o || !o.title) return '';
+    var url = o.url || REAL_PAGE[o.title], site = url ? (/visitnsw\.com/.test(url) ? 'visitnsw.com' : 'sydney.com') : (o.outside ? 'visitnsw.com' : 'sydney.com');
+    var sample = !url; if (sample) url = 'https://www.' + site + '/';
+    var from = basePlace(), dir = 'https://www.google.com/maps/dir/?api=1' + (from ? '&origin=' + encodeURIComponent(from + ', NSW, Australia') : '') + '&destination=' + encodeURIComponent(o.title + (o.where ? ', ' + o.where : '') + ', NSW, Australia');
+    return '<p class="tp-pm-links tp-pm-out"><span class="tp-pm-lk"><a class="tp-link" href="' + esc(url) + '" target="_blank" rel="noopener">See more on ' + site + NEWTAB + '</a>' + (sample ? ' ' + SAMPLE_TAG : '') + '</span>' +
+      '<a class="tp-link" href="' + esc(dir) + '" target="_blank" rel="noopener">Get directions<span class="visually-hidden">' + (from ? ' from ' + esc(from) : '') + ' to ' + esc(o.title) + ' (opens in a new tab)</span></a></p>';
+  }
+  function pmActions(id, label, out) {
     var on = added(ITEMS[id] ? ITEMS[id].id : id);
     return '<div class="tp-pm-acts"><button type="button" class="tp-pill tp-pm-add" data-pm-add="' + esc(id) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden">, ' + esc(label) + '</span></button>' +
-      '<span class="tp-pm-full" role="link" aria-disabled="true">View full page</span><span class="tp-pm-soon">Not linked yet</span></div>';
+      '<span class="tp-pm-full" role="link" aria-disabled="true">View full page</span><span class="tp-pm-soon">Not linked yet</span></div>' + outLinks(out);
   }
   function pmProduct(id, x) {
     var p = x.p, f = x.f, h = '';
@@ -1181,19 +1497,38 @@
       '<div><dt>' + esc(f.d) + '</dt><dd><span class="provenance-gap">Open ' + clock(x.o.opens) + ' to ' + clock(x.o.closes) + '</span></dd></div>' +
       '<div><dt>Opening hours</dt><dd><span class="provenance-gap">' + esc(weekHours(p)) + '</span></dd></div>' +
       '<div><dt>Price</dt><dd><span class="provenance-gap">' + (p.pricing.is_free ? 'Free' : esc(p.pricing.band) + ' (price band)') + '</span></dd></div></dl>';
-    h += pmActions(id, p.title + ' on ' + f.d) + '</div>';
+    h += pmActions(id, p.title + ' on ' + f.d, { title: p.title, where: p.address && p.address.suburb, outside: cityOf(f.v) === 'newcastle' }) + '</div>';
+    return h;
+  }
+  /* A fan zone, fan village, pub or club opened from its pin on the trip map (28 Nov 2026): the same layout as an idea or a product
+     (picture, kind, name, where, practical details, Add, links). Every detail is sample data (v1-fanspots.js). */
+  function pmFanSpot(id, x) {
+    var s = x.s, h = '';
+    h += '<div class="plan-modal-img ph-img"' + imgKey(s.name) + ' role="img" aria-label="' + esc(IMG(s.name)) + '"></div><div class="plan-modal-body">';
+    h += '<p class="tp-pm-type provenance-gap">' + esc(x.kind) + ' ' + SAMPLE_TAG + '</p>';
+    h += '<h2 class="cn-pp-title provenance-gap" id="tp-pm-title">' + esc(s.name) + '</h2>';
+    h += '<p class="cn-pp-venue provenance-gap">' + esc(s.suburb) + (s.addr ? ' \u00b7 ' + esc(s.addr) : '') + '</p>';
+    h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
+      '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(s.transport) + '</span></dd></div>' +
+      '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(s.opens) + '</span></dd></div>' +
+      '<div><dt>What is there</dt><dd><span class="provenance-gap">' + esc(s.has.join(', ')) + '</span></dd></div></dl>';
+    var out = { title: s.name, where: s.suburb, outside: s.city === 'newcastle' };
+    h += (x.item && ITEMS[x.item] ? pmActions(x.item, s.name + ' on ' + ITEMS[x.item].day, out) : outLinks(out)) + '</div>';
     return h;
   }
   function pmSpot(id, x) {
     var sp = x.sp, f = x.m.f, h = '';
     // Summarised: what it is, where, what it shows for this match, and how many of your other matches it shows
-    var others = tp.userMatches().filter(function (m) { return m.key !== x.m.key && Array.isArray(sp.shows) && sp.shows.indexOf(m.key) > -1; }).length;
+    var otherMs = tp.userMatches().filter(function (m) { return m.key !== x.m.key && Array.isArray(sp.shows) && sp.shows.indexOf(m.key) > -1; }), others = otherMs.length;
+    // "Your matches" only when the match this sheet is about and every other one are matches of a team they follow (27 Nov 2026); otherwise just how many more it shows
+    var allMine = otherMs.concat([x.m]).every(function (m) { return m.f.t && m.f.t.split(' v ').some(function (n) { return tp.isPicked(n); }); });
+    var othersTxt = allMine ? others + ' more of your matches' : others + (others === 1 ? ' more match' : ' more matches');
     h += '<div class="plan-modal-img ph-img"' + imgKey(sp.name) + ' role="img" aria-label="' + esc(IMG(sp.name)) + '"></div><div class="plan-modal-body">';
     h += '<h2 class="cn-pp-title provenance-gap" id="tp-pm-title">' + esc(sp.name) + '</h2>';
     h += '<p class="cn-pp-venue provenance-gap">' + esc(spPlace(sp)) + '</p>';
     h += '<dl class="pl-option-facts cn-pp-facts tp-pm-summary">' +
       '<div><dt>Showing</dt><dd>' + esc(matchName(f)) + ', ' + esc(f.d) + ', ' + esc(f.k || TBC_L) + (f.a ? ' (played in ' + esc(f.a) + ')' : '') + '</dd></div>' +
-      (others ? '<div><dt>Also shows</dt><dd><span class="provenance-gap">' + others + ' more of your matches</span></dd></div>' : '') +
+      (others ? '<div><dt>Also shows</dt><dd><span class="provenance-gap">' + othersTxt + '</span></dd></div>' : '') +
       (sp.open_from && sp.open_to ? '<div><dt>Open</dt><dd><span class="provenance-gap">Daily, ' + esc(tp.isoRange(sp.open_from, sp.open_to)) + '</span></dd></div>' : '') +
       '</dl>';
     // Transport, opening times and what is there (sample, 26 Nov 2026)
@@ -1201,7 +1536,7 @@
     if (fsp) h += '<h3 class="cn-pp-h">About this place <span class="v1-sample provenance-gap">Sample</span></h3><dl class="pl-option-facts cn-pp-facts">' +
       '<div><dt>Getting there</dt><dd>' + esc(fsp.transport) + '</dd></div><div><dt>Open</dt><dd>' + esc(fsp.opens) + '</dd></div>' +
       '<div><dt>What is there</dt><dd>' + esc(fsp.has.join(', ')) + '</dd></div></dl>';
-    h += pmActions(id, sp.name + ' on ' + f.d) + '</div>';
+    h += pmActions(id, sp.name + ' on ' + f.d, { title: sp.name, where: spPlace(sp), outside: /newcastle|broadmeadow|wickham|belmont/i.test(spPlace(sp)) }) + '</div>';
     return h;
   }
   /* A match from All matches: the facts (date, Sydney kick-off, venue, city, in NSW or interstate), then what can be
@@ -1211,6 +1546,7 @@
      ticket means they are going. Nothing here adds a team without its own button. */
   var pmSaid = '';
   function matchId(key) { return 'm:' + key; }
+  var TICKETS_URL = 'https://www.rugbyworldcup.com/2027/en/tickets'; // the official Rugby World Cup 2027 site's Tickets & Packages page (opened and checked 27 Nov 2026)
   function pmMatch(key) {
     var m = tp.match(key); if (!m) return '';
     var f = m.f, teams = f.t ? f.t.split(' v ') : [], h = '';
@@ -1223,7 +1559,7 @@
     // An interstate match leads with where to watch it in NSW: the fan zone, the village and pubs screening it (gap data)
     // With a ticket they will be there, not in NSW (19 Nov): the sheet says so first, and the NSW venues wait behind
     // Watching in NSW instead?, opened in place
-    if (f.a) {
+    if (f.a || removedMatch(m)) {
       var sps = spotsFor(m), away = hasTicket(m);
       h += '<section class="tp-pm-watch" aria-labelledby="tp-pm-watch-h">' +
         (away ? '<h3 class="cn-pp-h" id="tp-pm-watch-h">You\u2019re in ' + esc(f.a) + ' for this one</h3><p class="tp-pm-note">Your ticket is marked, so it\u2019s a day away on your plan.</p>' +
@@ -1245,8 +1581,15 @@
     if (cw.length) h += '<p class="tp-pm-clash">' + esc(clashLine(cw)) + '</p>';
     // On the plan already, through a team or Here for the rugby: say so instead of offering to add it
     h += '<div class="tp-pm-acts tp-pm-acts--match">';
-    if (by.length && !tp.matchTaken(key)) h += '<p class="tp-pm-on">' + window.tpIcons.added + '<span>On your plan: ' + esc(tp.list(by)) + (by.length === 1 ? ' is one of your teams' : ' are your teams') + '</span></p>'; // Every NSW match puts none on the plan (26 Nov 2026)
+    var going = by.length && !tp.matchTaken(key);
+    if (going) h += '<p class="tp-pm-on">' + window.tpIcons.added + '<span>On your plan: ' + esc(tp.list(by)) + (by.length === 1 ? ' is one of your teams' : ' are your teams') + '</span></p>'; // Every NSW match puts none on the plan (26 Nov 2026)
     else h += '<button type="button" class="tp-pill tp-pm-add" data-pm-match="' + esc(key) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden"> for ' + esc(matchName(f)) + ', ' + esc(f.d) + '</span></button>';
+    // 27 Nov 2026 (sandbox): Show on map and Remove for a match they are going to; a quiet link to official tickets for one they are not
+    var links = '';
+    if (!f.a && tp.narOn && tp.narOn() && (going || on)) links += '<button type="button" class="tp-link" data-pm-onmap="' + esc(f.v) + '">Show on map</button>';
+    if (going && !f.a) links += '<button type="button" class="tp-link" data-pm-mdrop="' + esc(key) + '">Remove<span class="visually-hidden"> ' + esc(matchName(f)) + ' from your plan</span></button>';
+    if (!going && !on) links += '<a class="tp-link tp-pm-tix" href="' + TICKETS_URL + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a>';
+    if (links) h += '<p class="tp-pm-links">' + links + '</p>';
     h += '</div>';
     if (teams.length) {
       // The same toggle as Add to my plan: pressed reads Added, with a tick; pressing it again takes the team off
@@ -1375,10 +1718,17 @@
         out.push({ key: 'a' + m.day + '|' + f.t, day: m.day, kind: 'away', ms: [m], label: f.d + ' · ' + (f.t || f.s), sub: 'Played in ' + f.a + '. Watch it in NSW.', ll: null, items: ws });
       }
     });
+    // Later-round days inside their days: one card each, with the match to Add (27 Nov 2026)
+    koOnDays().forEach(function (m) {
+      var f = m.f, id = koItem(m), ll = GEOX.venues && GEOX.venues[f.v];
+      out.push({ key: 'k' + m.day, day: m.day, kind: 'ko', ms: [m], label: f.d + ' \u00b7 Later round', sub: koName(f) + ' is on. Teams to be decided.', ll: ll || null,
+        items: [{ key: id, open: 'match:' + m.key, title: koName(f), type: 'Later round', time: f.k ? f.k + ' Sydney time' : '', ll: ll || null }] });
+    });
     // With days set: the free days and their ideas, in day order among the matches
     FREEINFO.forEach(function (fd) {
       if (fd.filled || !fd.show || !fd.show.length) return;
       var its = fd.show.map(function (i) {
+        if (i.watch) { var wid = spotItem(i.sp, i.m), wll = GEOX.watch && GEOX.watch[i.j]; return wll ? { key: wid, open: wid, title: i.title, type: 'Watch zone \u00b7 ' + (SPOT_TYPE[i.sp.type] || 'Venue'), time: '', ll: wll, made: true } : null; }
         var key = 'i:' + i.id + '@' + fd.d, ll = GEOX.ideas && GEOX.ideas[i.id]; if (!ll || !ITEMS[key]) return null;
         return { key: key, open: 'idea:' + key, title: i.title, type: (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city], time: '', ll: ll, made: !!i.placeholder };
       }).filter(Boolean);
@@ -1417,12 +1767,12 @@
   function dayIdeas(d) {
     var fd = freeInfo(d); if (!fd || fd.filled) return [];
     var all = [], seen = {};
-    if (fd.half) all = partyFirst(IDEAS.filter(function (i) { return i.kind === 'half' && i.city === fd.base && !ideaAdded(i); }));
+    if (fd.half) all = withWatch(partyFirst(IDEAS.filter(function (i) { return i.kind === 'half' && i.city === fd.base && !ideaAdded(i); })), d);
     else { fd.show.forEach(function (i) { all.push(i); seen[i.id] = 1; }); ideasFor(d, fd.base).forEach(function (i) { if (!seen[i.id]) all.push(i); }); }
     return all;
   }
   function ideaPins(d) {
-    return dayIdeas(d).slice(0, 3).map(function (i) { var key = 'i:' + i.id + '@' + d; return { key: key, title: i.title, kindLabel: i.kind === 'half' ? 'Half-day idea' : 'Day trip', ll: GEO && GEO.ideas[i.id], trip: i.kind === 'day', html: ideaCard(i, d) }; }).filter(function (x) { return x.ll; });
+    return dayIdeas(d).slice(0, 3).map(function (i) { if (i.watch) return { key: spotItem(i.sp, i.m), title: i.title, kindLabel: 'Watch zone', ll: GEO && GEO.watch && GEO.watch[i.j], trip: false, html: watchCard(i, d) }; var key = 'i:' + i.id + '@' + d; return { key: key, title: i.title, kindLabel: i.kind === 'half' ? 'Half-day idea' : 'Day trip', ll: GEO && GEO.ideas[i.id], trip: i.kind === 'day', html: ideaCard(i, d) }; }).filter(function (x) { return x.ll; });
   }
   tp.ideasInline = function (d) {
     var fd = freeInfo(d); if (!fd || fd.filled) return null;
@@ -1478,7 +1828,7 @@
       '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(poiDays(p)) + '</span></dd></div>' +
       '<div><dt>On your plan</dt><dd>' + (!it ? 'Not yet' : it.unplaced ? 'Saved, not placed yet' + (stay() ? ': no free day fits it yet' : ': it goes into a free day once you set your days') : esc(it.day)) + '</dd></div></dl>';
     h += '<div class="tp-pm-acts"><button type="button" class="tp-pill tp-pm-add" data-pm-poi="' + esc(p.id) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden">, ' + esc(p.title) + '</span></button>' +
-      '<span class="tp-pm-full" role="link" aria-disabled="true">View full page</span><span class="tp-pm-soon">Not linked yet</span></div></div>';
+      '<span class="tp-pm-full" role="link" aria-disabled="true">View full page</span><span class="tp-pm-soon">Not linked yet</span></div>' + outLinks({ title: p.title, where: p.area, outside: p.near === 'Newcastle Stadium' }) + '</div>';
     return h;
   }
   tp.poiItem = function (p) { return { id: 'poi:' + p.id, kind: 'poi', poi: p.id, title: p.title, kindLabel: p.cat, place: p.area, day: '', unplaced: true }; };
@@ -1752,12 +2102,12 @@
     if (!swap) { pmRoot = id; saveOff(); }
     // Products, curated trips and watch spots open as sheets too (16 Nov), not full-screen pages: the page stays in view
     // above, and the cross, the scrim or Escape closes them
-    var isRoute = x.type === 'route', asSheet = isCity || isMatch || isRoute || isDays || isKo || isWt || isIdeas || x.type === 'product' || x.type === 'trip' || x.type === 'spot' || isPoi || isIdea || isItem;
+    var isRoute = x.type === 'route', asSheet = isCity || isMatch || isRoute || isDays || isKo || isWt || isIdeas || x.type === 'product' || x.type === 'trip' || x.type === 'spot' || x.type === 'fanspot' || isPoi || isIdea || isItem;
     pmOpenerEl = null;
-    pmBody.innerHTML = isCity ? pmCity(id.slice(5)) : isPoi ? pmPoi(poiP) : isIdea ? '<div class="plan-modal-body tp-pm-idea">' + ideaDetail(ideaI, +ideaK.slice(ideaAt + 1), true) + '</div>' : isIdeas ? '<div class="plan-modal-body tp-pm-ideas"></div>' : isKo ? pmKo(id.slice(3)) : isWt ? pmWt(id.slice(3)) : isDays ? pmDays() : isMatch ? pmMatch(id.slice(6)) : isItem ? pmItem(id.slice(5)) : x.type === 'product' ? pmProduct(id, x) : x.type === 'trip' ? pmTrip(id, x) : isRoute ? pmRoute(id, x) : pmSpot(id, x);
+    pmBody.innerHTML = isCity ? pmCity(id.slice(5)) : isPoi ? pmPoi(poiP) : isIdea ? '<div class="plan-modal-body tp-pm-idea">' + ideaDetail(ideaI, +ideaK.slice(ideaAt + 1), true) + '</div>' : isIdeas ? '<div class="plan-modal-body tp-pm-ideas"></div>' : isKo ? pmKo(id.slice(3)) : isWt ? pmWt(id.slice(3)) : isDays ? pmDays() : isMatch ? pmMatch(id.slice(6)) : isItem ? pmItem(id.slice(5)) : x.type === 'product' ? pmProduct(id, x) : x.type === 'trip' ? pmTrip(id, x) : isRoute ? pmRoute(id, x) : x.type === 'fanspot' ? pmFanSpot(id, x) : pmSpot(id, x);
     if (isIdeas) { if (!swap) tlIdeasAdded = []; pmBody.firstChild.appendChild(tlIdeas); tlIdeas.hidden = false; tlIdeasDay = +id.slice(6); renderTlIdeas(); }
     pmBody.scrollTop = 0;
-    pmKind.textContent = isCity ? 'Host city' : isPoi ? (poiP.near === 'village' ? 'Near the fan village' : 'Near the stadium') : isIdea ? 'Idea for a free day' : isIdeas ? 'Ideas for a free day' : isKo ? LR_C + ' in NSW' : isWt ? 'Where to watch in NSW' : isDays ? (dStay ? 'Your trip' : 'Your days') : isMatch ? 'Match' : isItem ? 'On your plan' : x.type === 'product' ? thirdName() : x.type === 'trip' ? (x.t.kind === 'day' ? 'Day trip' : 'Longer trip') : isRoute ? 'Match day' : (SPOT_TYPE[x.sp.type] || 'Where to watch');
+    pmKind.textContent = isCity ? 'Host city' : isPoi ? (poiP.near === 'village' ? 'Near the fan village' : 'Near the stadium') : isIdea ? 'Idea for a free day' : isIdeas ? 'Ideas for a free day' : isKo ? LR_C + ' in NSW' : isWt ? 'Where to watch in NSW' : isDays ? (dStay ? 'Your trip' : 'Your days') : isMatch ? 'Match' : isItem ? 'On your plan' : x.type === 'product' ? thirdName() : x.type === 'trip' ? (x.t.kind === 'day' ? 'Day trip' : 'Longer trip') : isRoute ? 'Match day' : x.type === 'fanspot' ? 'Where to watch' : (SPOT_TYPE[x.sp.type] || 'Where to watch');
     pmOpen = { id: id, opener: opener && opener.dataset.open };
     if (swap) return true; // a sheet over a sheet (pmPush, pmPop): the sheet is already open, only its content changes
     if (stacked) {
@@ -1783,11 +2133,11 @@
     pmScrim.hidden = !asSheet && !wideModal(); // a full page is a modal over the dimmed page on desktop too
     // Everything behind waits; remember what was already inert so closing puts it back as it was
     pmLayerBack(true);
-    pmBehind = [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.tp-ov-map.is-full')].filter(Boolean).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
+    pmBehind = [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.tp-ov-map.is-full'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')].filter(Boolean).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
     pm.hidden = false;
     pm.classList.remove('is-open', 'is-closing'); void pm.offsetWidth; pm.classList.add('is-open');
     pm.querySelector('[data-pm-close]').focus({ preventScroll: true });
-    tp.say(isCity ? HOSTS[id.slice(5)].title + ', details opened.' : isPoi || isIdea || isItem ? (isPoi ? poiP.title : isIdea ? ideaI.title : x.it.title) + ', details opened.' : isKo || isWt ? pmKind.textContent + ', opened.' : isDays ? (dStay ? 'Where you\u2019re staying, opened.' : 'Your days, opened. Pick your first day, then your last.') : (isMatch ? matchName(x.m.f) + ', ' + x.m.f.d : x.type === 'product' ? x.p.title : x.type === 'trip' ? x.t.title : isRoute ? 'Getting there and back, ' + matchName(x.m.f) : x.sp.name) + (asSheet ? ', details opened.' : ', page opened.'));
+    tp.say(isCity ? HOSTS[id.slice(5)].title + ', details opened.' : isPoi || isIdea || isItem ? (isPoi ? poiP.title : isIdea ? ideaI.title : x.it.title) + ', details opened.' : isKo || isWt ? pmKind.textContent + ', opened.' : isDays ? (dStay ? 'Where you\u2019re staying, opened.' : 'Your days, opened. Pick your first day, then your last.') : (isMatch ? matchName(x.m.f) + ', ' + x.m.f.d : x.type === 'product' ? x.p.title : x.type === 'trip' ? x.t.title : isRoute ? 'Getting there and back, ' + matchName(x.m.f) : (x.sp || x.s).name) + (asSheet ? ', details opened.' : ', page opened.'));
     notesRefresh();
   }
   // Desktop website (the page on its own, 1024px and wider): sheets are modals centred in the window
@@ -1846,7 +2196,7 @@
     return h;
   }
   function pmWt(name) {
-    var ms = tp.userMatches().filter(function (m) { return m.f.t && m.f.t.split(' v ').indexOf(name) > -1; });
+    var ms = watchMatches().filter(function (m) { return m.f.t.split(' v ').indexOf(name) > -1; });
     var h = '<div class="plan-modal-body tp-pm-wt"><h2 class="cn-pp-title" id="tp-pm-title">Find the fan zones for ' + esc(name) + '</h2>' +
       '<p class="tp-ko-note">' + ms.length + (ms.length === 1 ? ' match' : ' matches') + ', each at fan zones, pubs and clubs in NSW. Add the one you\u2019ll go to. Venues are examples until real ones are supplied.</p>';
     ms.forEach(function (m) { h += '<section class="tp-wt-m">' + matchLine(m) + venueRows([m], evKey([m])) + '</section>'; });
@@ -1909,7 +2259,7 @@
     tp.allMatches().forEach(function (m) { if (!m.f.a && isKo(m.f)) (o[m.day] = o[m.day] || []).push(m); });
     return o;
   }
-  // What they picked, so they need not go back to check: each match with its date (the step "When are you in NSW?")
+  // What they picked, so they need not go back to check: each match with its date (the step "When will you be in NSW?")
   function stepMatchesHtml() {
     if (!tp.own()) return '';
     if (tp.rugby()) return ''; // no team: nothing is inferred, and the matches inside the days are listed to add (Also on in NSW)
@@ -2010,6 +2360,35 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tipEl) { e.stopPropagation(); tipHide(); } }, true);
   body.addEventListener('scroll', function () { if (tipEl) tipHide(); holdCancel(); }, { passive: true });
 
+  /* The calendar is one tab stop (28 Nov 2026), not forty: Tab lands on the start day (else the first match day, else the first day)
+     and the arrow keys move between days (left and right a day, up and down a week, Home and End to the ends of the week, Page Up
+     and Page Down four weeks), as a date grid does. Enter or Space picks the day, as for any button. It covers the step's calendar
+     and the Your days sheet's, however often they are drawn again. */
+  function calDays(cal) { return [].slice.call(cal.querySelectorAll('.tp-cal-d[data-cday], .tp-cal-d[data-dday]')); }
+  function setStop(cal, on) { calDays(cal).forEach(function (b) { b.tabIndex = b === on ? 0 : -1; }); }
+  function rovAll() {
+    [].slice.call(phone.querySelectorAll('.tp-cal:not([data-rov])')).forEach(function (cal) {
+      var bs = calDays(cal); if (!bs.length) return;
+      cal.setAttribute('data-rov', '1');
+      var act = document.activeElement, on = act && cal.contains(act) && act.classList.contains('tp-cal-d') ? act
+        : bs.filter(function (b) { return b.classList.contains('is-start'); })[0] || bs.filter(function (b) { return b.classList.contains('is-match'); })[0] || bs[0];
+      setStop(cal, on);
+    });
+  }
+  if (window.MutationObserver) new MutationObserver(rovAll).observe(phone, { childList: true, subtree: true });
+  rovAll();
+  phone.addEventListener('focusin', function (e) { var b = e.target.closest && e.target.closest('.tp-cal-d'); if (b) setStop(b.closest('.tp-cal'), b); });
+  phone.addEventListener('keydown', function (e) {
+    var b = e.target.closest && e.target.closest('.tp-cal-d'); if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+    var attr = b.dataset.cday !== undefined ? 'cday' : 'dday', d = +b.dataset[attr], cal = b.closest('.tp-cal'), step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, PageUp: -28, PageDown: 28 }[e.key], to = null;
+    if (step !== undefined) to = d + step;
+    else if (e.key === 'Home' || e.key === 'End') { var wd = b.parentNode && [].slice.call(b.parentNode.children).indexOf(b) % 7; if (wd !== null) to = d + (e.key === 'Home' ? -wd : 6 - wd); }
+    if (to === null) return;
+    e.preventDefault();
+    // Past an end of the calendar, or onto a day that cannot be picked, the key stays on the nearest day that can
+    var days = calDays(cal), nb = cal.querySelector('.tp-cal-d[data-' + attr + '="' + to + '"]') || (to < d ? days[0] : days[days.length - 1]);
+    if (nb && nb !== b) { setStop(cal, nb); nb.focus({ preventScroll: false }); }
+  });
   /* The key to the calendar's marks (26 Nov 2026; it went with the strip and is back): two entries, each only when that mark
      is on the calendar. It sits between the Your matches list and the calendar (above the calendar where there is no list).
      Interstate matches are not marked, so they are not keyed. Screen readers hear each day's own label, so it is hidden from them. */
@@ -2050,7 +2429,6 @@
       h += '<h2 class="cn-pp-title" id="tp-pm-title">Where are you staying, or thinking of staying?</h2><p class="tp-days-note">Ideas then start near it, and match days show your own way there and back.</p>' +
         '<span id="tp-sq-base" class="visually-hidden">Where are you staying, or thinking of staying?</span>' +
         stayChoicesHtml({ pre: 's', q: sheetQ, labelId: 'tp-sq-base' }) +
-        '<h3 class="tp-days-q">Who’s coming?</h3><div class="tp-quick" role="group" aria-label="Who’s coming">' + PARTY_Q.map(function (x) { return chip('sparty', x[0], x[1], t.party === x[0]); }).join('') + '</div>' +
         '<div class="tp-days-acts"><button type="button" class="tp-pill" data-dclose>Done</button></div>';
       return h + '</div>';
     }
@@ -2058,13 +2436,13 @@
     if (n) Object.keys(ms).forEach(function (d) { if (+d >= dsel.a && +d <= dsel.z) inN += ms[d].length; });
     var sum = !dsel ? 'Tap your first day, then your last.' : dsel.z === null ? 'First day: ' + dayLabel(dsel.a) + '. Now tap your last day.'
       : tp.isoRange(isoOf(dsel.a), isoOf(dsel.z)) + ' · ' + n + (n === 1 ? ' day' : ' days') + (Object.keys(ms).length ? ', ' + matchCount(inN) : '');
-    h += '<h2 class="cn-pp-title" id="tp-pm-title">Your days in NSW (optional)</h2><p class="tp-days-note">' + esc(WHY) + '</p>' +
+    h += '<h2 class="cn-pp-title" id="tp-pm-title">Your days in NSW</h2><p class="tp-days-note">' + esc(WHY) + '</p>' +
       calKeyHtml(ms) + '<div class="tp-cal">' + calMonth(2027, 9, ms) + calMonth(2027, 10, ms) + '</div>' +
       // Fixed to the bottom of the sheet (16 Nov): the calendar runs below the fold, so what is picked and Use these
       // dates stay in view and it is clear the plan waits for that tap
       '<div class="tp-days-bar"><p class="tp-days-draft" hidden></p><p class="tp-days-sum" aria-live="polite">' + esc(sum) + '</p>' +
       '<div class="tp-days-acts"><button type="button" class="tp-pill tp-pill--dark" data-duse' + (n ? '' : ' disabled') + '>' + window.tpIcons.cal + 'Use these dates</button>' +
-      (has ? '<button type="button" class="tp-link" data-dclear>Remove my days</button>' : '') + '</div></div>';
+      '</div></div>'; // no Remove my days: Your days is required (27 Nov 2026)
     return h + '</div>';
   }
   tp.openDays = function (opener) { openDays(false, opener); };
@@ -2188,6 +2566,17 @@
       return;
     }
     // A match page's own actions
+    var om = e.target.closest('[data-pm-onmap]');
+    if (om) { var ven = om.dataset.pmOnmap; pmClearHistory(); closePm(); if (tp.closeTimeline) tp.closeTimeline(); tp.narShowOnMap(ven); return; }
+    var md = e.target.closest('[data-pm-mdrop]');
+    if (md) {
+      var dk = md.dataset.pmMdrop, df = tp.match(dk).f;
+      tp.dropMatch(dk);
+      said(matchName(df) + ' is off your plan.');
+      pmRefresh('[data-pm-match]'); // the sheet now offers Add, so it can be put back here
+      tp.say(pmSaid);
+      return;
+    }
     var mb = e.target.closest('[data-pm-match]');
     if (mb) {
       var key = mb.dataset.pmMatch, f = tp.match(key).f, id = matchId(key), on = !added(id);
@@ -2314,7 +2703,8 @@
       tp.addItem(Object.assign({}, it));
       tp.say(it.title + ' added to your plan on ' + it.day + '. ' + state.added.length + ' saved.');
     } else {
-      tp.flyToBar(b);
+      var fday = null; try { fday = it.day && !it.unplaced ? tp.dayOf(it.day) : null; } catch (e) { fday = null; }
+      tp.flyToBar(b, fday);
       tp.addItem(Object.assign({}, it));
       var nuIt = addedItem(it.id);
       tp.say(it.title + (nuIt && nuIt.unplaced ? ' saved to your plan. It goes on ' + it.day + ' once you set your days. ' : ' added to your plan on ' + it.day + '. ') + state.added.length + ' saved.');
@@ -2378,7 +2768,8 @@
       said(!on ? title + ' removed from your plan.' : si0 && si0.unplaced ? title + ' saved to your plan' + (si0.fixed ? '. It goes on ' + si0.fixed + ' once you set your days.' : ', not placed yet.') : title + ' added to your plan' + (si0 && si0.day ? ' on ' + si0.day : '') + '.');
       return;
     }
-    var it = addedItem(id), act = pmOpen ? null : { label: 'Open your plan', fn: tp.openPlan };
+    // An add is undone from its own toast (28 Nov 2026), where it used to point at the plan
+    var it = addedItem(id), act = pmOpen ? null : { label: 'Undo', fn: function () { if (!addedItem(id)) return; tp.removeItem(id); tp.say(title + ' removed from your plan.'); } };
     if (!on) { tp.toast(title + ' removed from your plan.'); return; }
     if (!it) return;
     if (it.unplaced) tp.toast(title + ' saved. It goes ' + (it.fixed ? 'on ' + it.fixed + ' once you set your days.' : 'into a free day once ' + (stay() ? 'one fits it.' : 'you set your days.')), act);
@@ -2431,7 +2822,7 @@
      distance, route and ideas logic knows (PLACES, cnGeo.places). Bondi and Outside NSW are no longer buttons: a saved
      answer still works and shows as the current place; Staying outside NSW is a quiet link under the search. */
   function stayOptions() {
-    var r = dRange(), ms = tp.rugby() ? tp.allMatches().filter(function (m) { return !r || (m.day >= r.a && m.day <= r.z); }) : tp.userMatches();
+    var r = dRange(), ms = tp.rugby() ? tp.allMatches().filter(function (m) { return !r || (m.day >= r.a && m.day <= r.z); }) : tp.userMatches().concat(koOnDays()); // a later round inside the days adds its stadium's precinct (27 Nov 2026)
     var at = { cbd: false, olympic: false, moore: false, newc: false };
     ms.forEach(function (m) {
       if (m.f.a) return;
@@ -2442,9 +2833,9 @@
     if (!at.cbd && !at.newc) { at.cbd = true; at.newc = true; }
     var o = [];
     if (at.cbd) o.push(['Sydney CBD', 'Sydney CBD']);
-    if (at.olympic) o.push(['Sydney Olympic Park', 'Sydney Olympic Park']);
-    if (at.moore) o.push(['Moore Park', 'Moore Park']);
-    if (at.newc) o.push(['Newcastle', 'Newcastle']);
+    if (at.olympic) o.push(['Sydney Olympic Park', 'Around Olympic Park']); // the button says where around; the place stored is the same (28 Nov 2026)
+    if (at.moore) o.push(['Moore Park', 'Around Moore Park']);
+    if (at.newc) o.push(['Newcastle', 'Around Newcastle']);
     return o;
   }
   var PARTY_Q = [['solo', 'Solo'], ['couple', 'Couple'], ['friends', 'Friends'], ['family', 'Family']];
@@ -2515,7 +2906,7 @@
     var t = trip() || {}, own = tp.own(), step = fc(), card = fcCard(), show = own || FLOW_B || step === 'days' || step === 'stay' || card;
     ask.hidden = !show;
     if (!show) { ask.innerHTML = ''; return; }
-    var has = !!(t.from && t.to), h = '<h3 class="tp-ask-title" id="tp-ask-title">Your days in NSW' + (has && !askEditing ? '' : ' (optional)') + '</h3>';
+    var has = !!(t.from && t.to), h = '<h3 class="tp-ask-title" id="tp-ask-title">Your days in NSW</h3>';
     var asel = askDraft && askDraft.from && !askDraft.to ? { a: tp.isoDay(askDraft.from), z: null } : has ? { a: tp.isoDay(t.from), z: tp.isoDay(t.to) } : null;
     if (has && !askEditing && step !== 'days' && !card) {
       h += '<p class="tp-ask-sum">' + window.tpIcons.cal + '<span class="tp-ask-sum-text">' + esc(tp.isoRange(t.from, t.to)) + '</span> · <button type="button" class="tp-link" data-act="change">Change</button></p>';
@@ -2523,12 +2914,13 @@
       // No quick picks and no Use these dates (16 Nov): every change applies as it is made, with Undo and Reset
       h += '<p class="tp-sec-note">' + esc(own ? WHY : WHY_NONE) + '</p>' +
         (step === 'days' ? stepMatchesHtml() : '') +
-        calKeyHtml(dMatches()) + '<div class="tp-cal v1-cal">' + calMonth(2027, 9, dMatches(), asel, 'cday') + calMonth(2027, 10, dMatches(), asel, 'cday') + '</div>' +
+        // The summary of the dates sits above the calendar (28 Nov 2026), so on a phone it is seen without scrolling past two months
         '<p class="tp-days-sum v1-cal-sum" aria-live="polite">' + esc(askSum(asel)) + '</p>' +
+        calKeyHtml(dMatches()) + '<div class="tp-cal v1-cal">' + calMonth(2027, 9, dMatches(), asel, 'cday') + calMonth(2027, 10, dMatches(), asel, 'cday') + '</div>' +
         (askError ? '<p class="tp-ask-err" role="alert">' + esc(askError) + '</p>' : '') +
         ((askUndo.length || has || (askDraft && (askDraft.from || askDraft.to))) ? '<div class="tp-ask-acts tp-ask-acts--links">' +
           (askUndo.length ? '<button type="button" class="tp-link tp-ico-link" data-act="undo">' + I_UNDO + 'Undo</button>' : '') +
-          (has || (askDraft && (askDraft.from || askDraft.to)) ? '<button type="button" class="tp-link tp-ico-link" data-act="clear">' + I_RESET + 'Reset</button>' : '') + '</div>' : '');
+          (step === 'days' && (has || (askDraft && (askDraft.from || askDraft.to))) ? '<button type="button" class="tp-link tp-ico-link" data-act="clear">' + I_RESET + 'Reset</button>' : '') + '</div>' : '');
     }
     // No line under Undo and Reset saying what changed (18 Nov): the toast and the section tint already say it, and
     // screen readers still hear it (askNews goes to tp.say)
@@ -2543,8 +2935,6 @@
           : card ? '<h4 class="tp-refine-q" id="tp-q-base">Where are you staying, or thinking of staying?</h4><p class="tp-sec-note tp-q-base-note">The plan starts from here.</p>'
           : '<h4 class="tp-refine-q" id="tp-q-base">Where are you staying, or thinking of staying?</h4>') +
         stayChoicesHtml({ pre: '', q: placeQ, labelId: 'tp-q-base' }) +
-        '<h4 class="tp-refine-q" id="tp-q-party">Who’s coming?</h4>' +
-        '<div class="tp-quick" role="group" aria-labelledby="tp-q-party">' + PARTY_Q.map(function (x) { return chip('party', x[0], x[1], t.party === x[0]); }).join('') + '</div>' +
         '</div>';
     }
     h += '</div>';
@@ -2755,7 +3145,8 @@
   // From the results' interstate note: down to the screenings of their matches
   var toWatch = document.getElementById('tp-to-watch');
   if (toWatch) toWatch.addEventListener('click', function () {
-    var w = document.getElementById('tp-watch'), top = w.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 16 - (window.tpCapRoom ? window.tpCapRoom() : 0);
+    var w = document.getElementById('tp-watch'); if (!w || w.hidden) return;
+    var top = w.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 16 - (window.tpCapRoom ? window.tpCapRoom() : 0);
     body.scrollTo({ top: Math.max(0, top), behavior: reduce.matches ? 'auto' : 'smooth' });
     document.getElementById('tp-watch-title').setAttribute('tabindex', '-1');
     document.getElementById('tp-watch-title').focus({ preventScroll: true });
@@ -2830,7 +3221,7 @@
     planBody.innerHTML = '<ul class="tp-plan-facts">' + facts.join('') + '</ul>' + waitH + (clash ? clash + '<p class="tp-plan-clash-how">Open your plan to move or remove it.</p>' : '') +
       '<div class="tp-plan-acts"><button type="button" class="tp-plan-btn tp-plan-btn--primary" data-plan="open">Open your plan</button>' +
       '<button type="button" class="tp-plan-btn" data-plan="copy">' + (copied ? 'Copied' : 'Copy plan') + '</button></div>' +
-      '<p class="tp-plan-note">Copies as plain text for your notes or a message. Nothing leaves this device unless you paste it.</p>';
+      '<p class="tp-plan-note">Copies as plain text. Nothing leaves this device unless you paste it.</p>';
   }
   if (planBody) planBody.addEventListener('click', function (e) {
     var b = e.target.closest('[data-plan]'); if (!b) return;
@@ -2906,6 +3297,18 @@
     fb.hidden = true;
     function fallback() { fb.hidden = false; fbText.value = text; fbText.focus(); fbText.select(); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { mark(tile); ssSay(msg); }, fallback); else fallback();
+  }
+  /* Copy link (27 Nov 2026, sandbox): this page's address with the plan as it is now packed into it (the two saved
+     records, the picks and the questions' progress), so the link opens the same plan anywhere. Read back by the first
+     script in index.html. The theme and phone view stay on the address; nothing else does */
+  function planLink() {
+    var rec = {};
+    try { rec.p = JSON.parse(localStorage.getItem('tp-pick-v1') || 'null'); rec.f = JSON.parse(localStorage.getItem('tp-fc-v1') || 'null'); } catch (e) {}
+    var code = btoa(unescape(encodeURIComponent(JSON.stringify(rec)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    var u = new URL(location.href), keep = new URLSearchParams();
+    ['phone', 'theme'].forEach(function (k) { if (u.searchParams.has(k)) keep.set(k, u.searchParams.get(k)); });
+    keep.set('plan', code);
+    return u.origin + u.pathname + '?' + keep.toString().replace(/=(?=&|$)/g, '');
   }
   function mapsUrl() {
     var stops = [];
@@ -3077,6 +3480,7 @@
         if (navigator.share) navigator.share({ title: 'My Rugby World Cup 2027 plan', text: planText() }).then(function () { mark(b); }, function () { /* closed without sharing: nothing to say */ });
         else copy(planText(), b, 'Sharing is not available here, so your plan is copied.');
         break;
+      case 'tp-ss-link': copy(planLink(), b, 'Link copied. It opens this plan as it is now.'); break;
       case 'tp-ss-csv': download(csv(), 'text/csv;charset=utf-8', 'csv'); mark(b); ssSay('Downloaded ' + fileName('csv')); break;
       case 'tp-ss-sheet': copy(tsv(), b, 'Copied for your spreadsheet. Paste into cells.'); break;
       case 'tp-ss-copy': case 'tp-ss-cal': case 'tp-ss-maps': peekOpen(b); break;
@@ -3132,10 +3536,10 @@
     }
     var rows = others.map(function (m) {
       var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v);
-      if (!ko && f.t) ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
-      var open = !ko && f.t ? '<button type="button" class="tp-link v1-also-open" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button>' : '<span class="v1-also-n">' + esc(matchName(f)) + '</span>';
+      ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
+      var open = '<button type="button" class="tp-link v1-also-open" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button>';
       return '<li><span class="v1-also-d">' + esc(dayLabel(m.day)) + '</span><span class="v1-also-b">' + open + '<span class="v1-also-w">' + esc(where) + (ko ? ' · teams to be decided' : '') + '</span></span>' +
-        (!ko && f.t ? addBtn(id, matchName(f) + ', ' + f.d) : '') + '</li>';
+        addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
     }).join('');
     alsoEl.hidden = false;
     alsoEl.innerHTML = '<h3 class="tp-sec-title" id="v1-also-title" tabindex="-1">' + (noTeam ? 'On while you’re here' : 'Also on in NSW') + '</h3>' +
@@ -3185,6 +3589,30 @@
     if (f && f !== document.activeElement) f.focus({ preventScroll: true });
     notesRefresh();
   }
+  /* The narrative plan page's kit (27 Nov 2026, v1-narrative.js): what a block needs from here, as functions so it always reads
+     the current ITEMS and MODAL (both are rebuilt on every render) */
+  tp.narKit = {
+    registerItem: function (id, it) { ITEMS[id] = it; },
+    item: function (id) { return ITEMS[id] || null; }, // the trip map's cards (27 Nov 2026)
+    registerModal: function (id, x) { MODAL[id] = x; }, // a fan zone or pub's sheet, opened from its pin (28 Nov 2026)
+    registerProduct: function (p, m, o) {
+      var f = m.f, id = 'p:' + p.id + ':' + f.d;
+      ITEMS[id] = { id: id, kind: 'product', title: p.title, kindLabel: PTYPE[p.type] || 'Product', place: p.address && p.address.suburb, day: f.d, matchName: matchName(f) };
+      MODAL[id] = { type: 'product', p: p, f: f, o: o, why: reason(p, o, { m: m }) };
+      return id;
+    },
+    registerPoi: function (q, f) {
+      var key = 'mp:' + q.id + ':' + f.d;
+      ITEMS[key] = { id: 'poi:' + q.id, kind: 'poi', poi: q.id, title: q.title, kindLabel: q.cat, place: q.area, day: f.d, matchName: matchName(f) };
+      return key;
+    },
+    dist: dist, byMode: byMode, addBtn: addBtn, goRoute: goRoute, kmBetween: kmBetween, nearerPlace: nearerPlace, nearestFan: nearestFan, fanSpots: fanSpots, placesOf: placesOf,
+    mins: mins, matchName: matchName, dayLabel: dayLabel, weekdayOf: weekdayOf, kickMins: kickMins, hoursOn: hoursOn, cityOf: cityOf,
+    products: function () { return PRODUCTS; }, ptype: PTYPE, travel: travel, imgKey: imgKey, tbc: TBC_L, sampleTag: SAMPLE_TAG,
+    isKo: isKo, koName: koName, koOnDays: koOnDays, hasTicket: hasTicket,
+    openStay: function (opener, add) { openDays(true, opener); if (add) { adding.s = true; daysRefresh('.tp-quick [data-sbase]'); } }
+  };
+  tp.render = function (force, sel) { render(!!force, sel); };
   phone.addEventListener('tp:state', function () { render(false); });
   tp.askRender = function () { render(true); }; // Option C: a step that borrows Your days or Where you're staying
   // Reset prototype (a reviewer tool): this section's own choices go back to a first visit too

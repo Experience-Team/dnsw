@@ -136,7 +136,7 @@
   var tlReady = false;
   // A ticket or a screening set from a sheet shows on its card's row as a chip: the deck redraws when either changes
   var lastDeckSig = '';
-  function deckSig() { var tr = state.trip || {}; return (tr.from || '') + (tr.to || '') + state.notGoing.join(',') + '|' + state.added.filter(function (x) { return x.kind === 'screening'; }).map(function (x) { return x.id; }).join(','); }
+  function deckSig() { var tr = state.trip || {}; return (tr.from || '') + (tr.to || '') + (tr.base || '') + (tr.base2 || '') + state.notGoing.join(',') + '|' + state.added.filter(function (x) { return x.kind === 'screening'; }).map(function (x) { return x.id; }).join(','); }
   function deckFollow() {
     if (!tabsOn || !deck.children.length) return;
     var ds = deckSig(); if (ds === lastDeckSig) return;
@@ -322,7 +322,7 @@
   if (fan2) {
     fan2.innerHTML = CARDS.map(function (c, i) {
       return '<button type="button" class="tp-card2" data-i="' + i + '" tabindex="-1" aria-pressed="false" aria-label="' +
-        esc(cardLabel(c)) + '"><span class="tp-card2-code">' + esc(c.code) + '</span>' +
+        esc(cardLabel(c)) + '" data-name="' + esc(c.name) + '"><span class="tp-card2-code">' + esc(c.code) + '</span>' +
         (FLAG[c.name] ? '<span class="tp-card2-flag" aria-hidden="true">' + FLAG[c.name] + '</span>' : '') +
         // The full name, under the flag, in the hand and the grid (21 Nov); screen readers hear it in the label
         '<span class="tp-card2-name" aria-hidden="true">' + esc(c.name) + '</span>' + (c.nsw > 0 ? NSW_MARK : '') + TICK + '</button>';
@@ -347,8 +347,9 @@
     return Math.ceil(m);
   }
   function handGeo(n) {
-    var W = fan2Wrap.clientWidth || 390, key = W + '|' + document.documentElement.className + '|' + n;
+    var one = oneRow(), W = fan2Wrap.clientWidth || 390, key = W + '|' + document.documentElement.className + '|' + n + '|' + one;
     if (HG && HG_KEY === key) return HG;
+    fan2Wrap.classList.toggle('is-onerow', one);
     var avail = W - 12, PAD = 6, OVER = 6, pick = null;
     wordW(14); // makes the probe
     // Six to a row (26 Nov 2026), so all 24 teams are four rows and none need a scroll down. The name takes the largest
@@ -357,6 +358,10 @@
     for (var fs = 13; fs >= 12 && !pick; fs--) if (wordW(fs) + 12 <= avail / 6) pick = { N: 6, sp: avail / 6, fs: fs };
     if (!pick) pick = { N: 6, sp: Math.max(avail / 6, wordW(12) + 12), fs: 12 };
     var w = pick.sp + OVER, R = 900, WF = Math.max(W, Math.ceil(pick.sp * pick.N + 12));
+    /* One row, on Home on desktop (28 Nov 2026, sandbox): all the cards on a single wide arc, each overlapping the one before like a
+       hand of playing cards, so its code and flag show at its left edge. The cards keep their full width; the spacing is whatever
+       spreads them across the section, and the arc turns 36 degrees end to end. */
+    if (one) { w = 124; pick = { N: n, sp: (avail - w - 40) / Math.max(1, n - 1), fs: 13 }; WF = W; R = pick.sp / (36 / Math.max(1, n - 1) * Math.PI / 180); }
     fan2.style.setProperty('--hand-fs', pick.fs + 'px');
     // Each name's height at the card's final width, measured off to the side (the cards may be gliding to a new width),
     // under where the code and flag end; the tallest in each row gives that row its height
@@ -370,11 +375,14 @@
     var strips = rows.map(function (end) { return end + 10 + 1; }), /* 10 more: a picked card sits 10px up, and must not cover the name above it */ h = Math.max.apply(null, strips) + 8, tops = [], t = 8; // six to a row: tighter rows, so the four of them fit one screen (26 Nov 2026)
     strips.forEach(function (st) { tops.push(t); t += st; });
     var rc = R + h / 2, step = pick.sp / rc * 180 / Math.PI;
+    if (one) { h = 206; rc = R + h / 2; step = pick.sp / rc * 180 / Math.PI; }
     var sag = rc * (1 - Math.cos(((pick.N - 1) / 2) * step * Math.PI / 180));
     HG = { N: pick.N, fs: pick.fs, w: w, h: h, R: R, step: step, tops: tops, W: WF, cx: WF / 2, py: tops[0] + h / 2 + R, height: Math.ceil(tops[tops.length - 1] + h + sag + 6) };
     HG_KEY = key;
     return HG;
   }
+  // Home's hand on a desktop-wide screen is one row; everywhere else (phones, the questions) it is rows of six
+  function oneRow() { return !!(fan2 && fan2.closest('#tp-home-hand') && document.documentElement.classList.contains('pv-device') && window.matchMedia('(min-width: 1024px)').matches); }
   function slot2(k, n) {
     var g = handGeo(n), N = g.N, row = Math.floor(k / N), col = k % N, inRow = Math.min(N, n - row * N), a = (col - (inRow - 1) / 2) * g.step;
     return { left: g.cx - g.w / 2, top: g.tops[row], w: g.w, h: g.h, ox: g.w / 2, oy: g.h / 2 + g.R, a: a, z: row * 10 + col };
@@ -895,7 +903,8 @@
       a.parentNode.hidden = a.parentNode.id === 'tp-tl-rugby' ? state.picked.length > 0 : hide;
       // Not a toggle button: the label itself says what it will do (Add or Remove), so no aria-pressed
       // Home's link keeps its own words (Figma 385:649): I'm just here for the rugby
-      a.innerHTML = r ? window.tpIcons.remove + '<span class="tp-u">Stop showing every NSW match</span>' : window.tpIcons.add + '<span class="tp-u">' + (a.hasAttribute('data-rugby-home') ? 'I\u2019m just here for the rugby' : 'Show every NSW match') + '</span>';
+      // 27 Nov 2026 (sandbox): on, it read "Stop showing every NSW match", which was hard to parse; now the state, then Undo
+      a.innerHTML = r ? window.tpIcons.remove + '<span class="v1-rugby-on">Showing every NSW match.</span> <span class="tp-u">Undo</span>' : window.tpIcons.add + '<span class="tp-u">' + (a.hasAttribute('data-rugby-home') ? 'I\u2019m just here for the rugby' : 'Show every NSW match') + '</span>';
       // The quiet line says who it is for and that it adds rather than filters; off state only
       var why = a.parentNode.querySelector('.tp-rugby-why');
       if (why) { why.hidden = r; why.textContent = (a.hasAttribute('data-rugby-home') ? '' : 'No team? ') + 'The NSW matches inside your days are listed for you to add.'; }
@@ -1054,7 +1063,7 @@
     } else {
       var fs = ms.slice().sort(function (a, b) { return dayOf(a.d) - dayOf(b.d); }), n0 = fs[0], opp0 = n0 && n0.t.split(' v ').filter(function (n) { return n !== c.name; })[0], nswIn = fs.filter(function (f) { return !f.a; }).length;
       h += band(TEAM_BAND[c.name] || ['var(--c-btn)']) + '<header class="tc-head">' + flagBig(c.name) +
-        '<div><h4 class="tc-name">' + esc(c.name) + '</h4><p class="tc-ahead">' + (fs.length ? fs.length + (fs.length === 1 ? ' match' : ' matches') + (fs.length > 1 ? ' in ' + daysSpan(fs) + ' days' : '') + (n0 ? ' · next: v ' + esc(opp0) + ', ' + esc(n0.d) : '') : 'No matches inside your days') + '</p></div>' +
+        '<div><h4 class="tc-name">' + esc(c.name) + '</h4><p class="tc-ahead">' + (fs.length ? fs.length + (fs.length === 1 ? ' match' : ' matches') + (fs.length > 1 ? ' in ' + daysSpan(fs) + ' days' : '') + (n0 ? ' · next: v ' + esc(opp0) + ', ' + esc(n0.d) : '') : 'Not playing inside your days') + '</p></div>' +
         (isNew ? '<span class="tp-rcard-new">Just added</span>' : '') +
         '<p class="tc-meta"><b>' + esc(c.pool) + '</b>' + (fs.length ? ' · ' + fs.length + ' ' + (fs.length === 1 ? GM1 : GM) : '') + (fs.length ? ' · <b>' + (nswIn ? nswIn + ' in NSW' : 'all interstate') + '</b>' : '') + '</p></header>';
     }
@@ -1068,13 +1077,22 @@
     if (koInDates(c)) h += '<button type="button" class="tc-ko" data-ko="' + esc(ko.key) + '" aria-haspopup="dialog">' + I_CUP + '<span>' + esc(ko.text) + '<b>' + esc(ko.strong) + '</b></span>' + I_NEXT + '</button>';
     // One next step: a team that plays in NSW plans around its match day; one that does not finds where to watch
     var wn = c.rugby ? 0 : userMatches().filter(function (m) { return m.f.t && m.f.t.split(' v ').indexOf(c.name) > -1; }).length; // the count the sheet lists
+    // A team with no NSW match inside the days (27 Nov 2026): not an empty card. Interstate matches inside the days: a watch block,
+    // with a fan zone, its address, the way from where they stay and each match to Add; none at all: one line pointing on
+    var noNsw = '';
+    var nb = window.tpPicker && window.tpPicker.noNswBlock;
+    if (!c.rugby && !nswIn && nb) {
+      var away = fs.filter(function (f) { return f.a; }).map(function (f) { return TLM_BY[idOf(f)]; }).filter(Boolean);
+      noNsw = nb(c.name, away);
+    }
+    h += noNsw;
     var next = c.rugby ? '' // no team: nothing is on the plan until a match is added (26 Nov 2026)
       : nswIn ? (function () {
         // See your match day (20 Nov, F-028): the plan, open on this team's NSW match day; the dates stay where they are
         var sd = seeDay(c.name);
         return '<button type="button" class="tc-next" data-see-day="' + esc(c.name) + '">' + 'See your match day' + (sd ? '<span class="visually-hidden">: ' + esc(sd.f.t) + ', ' + esc(sd.f.d) + '</span>' : '') + I_NEXT + '</button>';
       })()
-      : wn ? '<button type="button" class="tc-next" data-watch-team="' + esc(c.name) + '" aria-haspopup="dialog">' + I_TV + 'See where to watch all ' + wn + ' in NSW</button>' : ''; // none to show: no button (26 Nov 2026)
+      : wn && !noNsw ? '<button type="button" class="tc-next" data-watch-team="' + esc(c.name) + '" aria-haspopup="dialog">' + I_TV + 'See where to watch all ' + wn + ' in NSW</button>' : ''; // none to show: no button (26 Nov 2026)
     return h + (next ? '<div class="tc-foot">' + next + '</div>' : '');
   }
   var rugbyAll = false;
@@ -1125,6 +1143,9 @@
     hint.textContent = deck.children.length > 1 ? 'Swipe for your other cards.' : 'Swipe sideways for more matches.';
     requestAnimationFrame(function () { hint.hidden = deck.scrollWidth <= deck.clientWidth + 2; });
     sum.textContent = summary();
+    // One card already says its count (Group A · 3 group matches · 1 in NSW): the line above it only repeats it, so it shows for
+    // two or more cards, or when a ticket is counted (distilled in the sandbox, 26 Nov 2026)
+    sum.hidden = deck.children.length === 1 && !state.tickets.length;
     lastDeckSig = deckSig();
     // (The box saying a team plays all its pool matches interstate is gone: each card's meta line says all interstate)
     // The newest card comes in gently and says it is new: it rises into place, the deck slides to it, and its
@@ -1704,7 +1725,7 @@
     // by the page's one counting rule (as the tab, the summary and the Your teams sheet); your days are a small note under
     // the strip; what you added is on the badge only; clashes show on the strip (and are named in the open plan)
     var teams = tlTeams(), none = !state.picked.length;
-    var label = none ? 'Your plan' : isPicked(RUGBY) ? 'Every NSW match' : 'Your teams: ' + list(teams);
+    var label = none ? 'Your plan' : isPicked(RUGBY) ? (window.tpFlowC && window.tpFlowC.step() && wide() && !phoneEl.classList.contains('is-home') ? 'Following all teams' : 'Every NSW match') : 'Your teams: ' + list(teams); // the questions (desktop rail): Following all teams (28 Nov 2026)
     var added = state.added.length;
     // Two or more teams: flags and codes, so the header fits and still shows what they chose (full names for screen readers)
     // The pill (Your plan (3)) shares this row: the line keeps clear of it
@@ -1723,7 +1744,7 @@
     var fsAll = shown.map(function (m) { return m.f; }), inNsw = fsAll.filter(function (f) { return !f.a; }).length;
     // Nothing of their own yet: the empty state, even though the open plan previews every match
     var savedN = state.added.filter(function (it) { return it.kind !== 'match'; }).length;
-    setValue(own() && fsAll.length ? teamsPre() + countPhrase(fsAll, { short: true }) + ' \u00b7 ' + (nswFig(fsAll) || (inNsw ? inNsw + ' in NSW' : 'all interstate')) : !own() && savedN ? savedN + ' saved' : 'No matches yet');
+    setValue(own() && fsAll.length ? teamsPre() + countPhrase(fsAll, { short: true }) + ' \u00b7 ' + (nswFig(fsAll) || (inNsw ? inNsw + ' in NSW' : 'all interstate')) : !own() && savedN ? savedN + ' saved' : own() && window.tpPicker && window.tpPicker.koOnDays && window.tpPicker.koOnDays().length ? 'No matches added yet' : 'No matches yet'); // later rounds are on in their days but none is added (28 Nov 2026)
     // No team (18 Nov): Add team sits on the bar, beside the value, and opens the team sheet
     var addTeam = document.getElementById('tp-tl-addteam');
     if (addTeam) { addTeam.hidden = own(); tl.classList.toggle('has-addteam', !own()); }
@@ -1998,7 +2019,9 @@
     tl.style.setProperty('--sbw', (body.offsetWidth - body.clientWidth) + 'px'); // the page's scrollbar, so the rail lines up with the header
     var pr = phoneEl.getBoundingClientRect(), capW = phoneEl.querySelector('.tp-cap-wrap'), pick = document.getElementById('tp-pick');
     var under = capW ? capW.getBoundingClientRect().bottom - pr.top + 24 : 24;
-    var start = pick ? pick.getBoundingClientRect().top - pr.top : under;
+    // The narrative plan page (27 Nov 2026): the rail is anchored under the section nav, at the top of the page, not beside the picker
+    var s1 = phoneEl.classList.contains('v1-nar-on') ? document.getElementById('v1-nar-s1') : null; // the first sentence: the rail's top lines up with it, then follows the page up to the nav
+    var start = s1 && s1.offsetParent ? s1.getBoundingClientRect().top - pr.top : pick && !phoneEl.classList.contains('v1-nar-on') ? pick.getBoundingClientRect().top - pr.top : under;
     railTop = Math.max(under, start);
     // Open, the plan needs room: the rail rises (never above the nav) until 320px of it fits above the window's foot
     if (tlOpen) railTop = Math.max(under, Math.min(railTop, phoneEl.clientHeight - 24 - BAR - 320));
@@ -2043,11 +2066,18 @@
     // not open yet (the user's call, 23 Nov)
     var fcLock = !!(window.tpFlowC && window.tpFlowC.step()), lockMoved = fcLock !== tl.classList.contains('is-locked');
     tl.classList.toggle('is-locked', fcLock);
+    // 28 Nov 2026 (sandbox): on a wide screen the rail shows the plan building up while the questions are asked: the sentences
+    // fill in, the ribbon and the days follow, with no share options. On a phone the bar stays collapsed
+    var bld = fcLock && wide() && !phoneEl.classList.contains('is-home');
+    if (bld) on = true;
+    if (bld !== tl.classList.contains('is-building')) { tl.classList.toggle('is-building', bld); tlPanel.inert = bld ? false : !tlOpen; railFollow(); tlFit(); }
+    if (isPicked(RUGBY)) { var wl = bld ? 'Following all teams' : 'Every NSW match'; if (tlLabel.textContent !== wl) tlLabel.textContent = wl; } // the bar's words are drawn before the questions' step is known, so the step sets this too
+    var pen = document.getElementById('tp-tl-editteams'); if (pen) pen.hidden = !(bld && window.tpFlowC.step() !== 'teams'); // the pencil to change the teams: from the dates step on
     if (skipEl) skipEl.hidden = !on || fcLock; // the skip link only points somewhere while the bar is up
-    if (on === tlOn) { if (lockMoved) tl.inert = !on || stackSolo || fcLock; return; }
+    if (on === tlOn) { if (lockMoved) tl.inert = !on || stackSolo || (fcLock && !bld); return; }
     tlOn = on;
     tl.classList.toggle('is-on', on);
-    tl.inert = !on || stackSolo || fcLock; // behind the team list opened from the page, it waits
+    tl.inert = !on || stackSolo || (fcLock && !bld); // behind the team list opened from the page, it waits
     notesOnly();
   }
   var barIntro = false, barRaf = 0;
@@ -2059,6 +2089,7 @@
      the strip (its markers the size of the strip's dots) and grows into place while the sheet rises; closing, it shrinks
      back onto the strip. Both live in the sheet, so their offset holds while the sheet slides. Reduced motion: fades. */
   function tlZoom(open) {
+    return; // the open plan's timeline is the strip itself grown (v1-plan.js), so there is no copy of the old axis to shrink or grow (27 Nov 2026)
     if (reduce.matches || !tlCanvas.animate) return;
     var tr = tl.getBoundingClientRect(), cr = tlCanvas.getBoundingClientRect(), sr = tl.querySelector('.tp-tl-strip').getBoundingClientRect();
     var k = sr.width / ((DAYS - 1) * DAYW), H = tlCanvas.offsetHeight;
@@ -2078,6 +2109,8 @@
   var tlNudged = false, tlOpener = null, tlOpenAt = null;
   function tlSetOpen(open, focusBack) {
     if (open === tlOpen) return;
+    // The plan does not open until all three questions are answered (27 Nov 2026): every way of opening it comes through here
+    if (open && window.tpFlowC && window.tpFlowC.step()) return;
     if (!open && stackEl) stackClose(false); // a sheet stacked over the plan goes with it
     if (!open) tlZoom(false);
     if (!open && tlFreeOpen !== null) tlFreeShow(null);
@@ -2167,6 +2200,9 @@
   // The close cross on the plan's title row (26 Nov 2026): closes the plan, drill levels and all, and returns focus to the bar
   var tlCloseBtn = document.getElementById('tp-tl-close');
   if (tlCloseBtn) tlCloseBtn.addEventListener('click', function () { tlSetOpen(false, true); });
+  // Desktop (28 Nov 2026): the rail collapses, it does not close: the cross is a chevron up, named Collapse
+  function closeWords() { if (tlCloseBtn) tlCloseBtn.setAttribute('aria-label', wide() && !phoneEl.classList.contains('is-home') ? 'Collapse your plan' : 'Close your plan'); }
+  closeWords(); wideMq.addEventListener('change', closeWords);
   tlScrim.addEventListener('click', function () { tlSetOpen(false); });
   // While the plan is open, Tab stays in it (the bar and the sheet), as in the other sheets: the page behind is
   // inert, but the skip link and the prototype's own panel sat outside it
@@ -2266,7 +2302,7 @@
     if (stackSolo) {
       stackSolo = false; stackHide(sh);
       soloHold(); soloAnchor = null;
-      body.inert = false; stackScrim.classList.remove('is-on'); tl.inert = !tlOn; syncBar();
+      body.inert = false; stackScrim.classList.remove('is-on'); tl.inert = !tlOn || !!(window.tpFlowC && window.tpFlowC.step()); syncBar();
       stackOpener = liveOpener(stackOpener);
       if (focusBack !== false && stackOpener && stackOpener.isConnected) stackOpener.focus({ preventScroll: true });
       stackOpener = null;
@@ -2278,7 +2314,7 @@
     tl.classList.add('is-fwd'); // the way back has the sheet's closing timing, so the two still move as one
     tl.classList.remove('is-back');
     clearTimeout(fwdT); fwdT = setTimeout(function () { tl.classList.remove('is-fwd'); }, 360);
-    tl.inert = false;
+    tl.inert = !!(window.tpFlowC && window.tpFlowC.step());
     stackScrim.classList.remove('is-on');
     stackOpener = liveOpener(stackOpener);
     if (focusBack !== false && stackOpener && stackOpener.isConnected) stackOpener.focus({ preventScroll: true });
@@ -2321,6 +2357,7 @@
   document.getElementById('tp-tl-pick').addEventListener('click', function (e) { tsOpen(e.currentTarget); });
   document.getElementById('tp-tl-addteam').addEventListener('click', function (e) { atOpen(e.currentTarget); });
   tsLinkBtn.addEventListener('click', function (e) { tsOpen(e.currentTarget); });
+  document.getElementById('tp-tl-editteams').addEventListener('click', function (e) { tsOpen(e.currentTarget); });
   /* ---------- Added items and the trip answer: used by the Where to watch, Suits your 3rd half and question sections
      (concepts-third-half.js) through window.tpPicker. Saved on this device with the picks. ---------- */
   function addItem(it, quiet) {
@@ -2331,7 +2368,7 @@
     var firstSave = it.kind !== 'match' && !state.added.some(function (x) { return x.kind !== 'match'; }), barWas = tlOn;
     state.added.push(it); save(); changed(); syncBar();
     // The first save made while the plan bar is out of sight is confirmed where they are (check 11)
-    if (firstSave && !barWas && !tlOpen && !quiet) toast(it.title + (it.unplaced ? ' saved. It waits in your plan until you set your days.' : ' saved to your plan, ' + it.day + '.'), { label: 'Open your plan', fn: function () { tlSetOpen(true); } });
+    if (firstSave && !barWas && !tlOpen && !quiet) toast(it.title + (it.unplaced ? ' saved. It waits in your plan until you set your days.' : ' saved to your plan, ' + it.day + '.'), { label: 'Undo', fn: function () { if (state.added.indexOf(it) < 0) return; removeItem(it.id); say(it.title + ' removed from your plan.'); } });
     return true;
   }
   function removeItem(id) {
@@ -2349,9 +2386,20 @@
     state.trip = normTrip(t); save(); changed();
   }
   // The added item travels from the button that added it to the plan bar, then the badge pops
-  function flyToBar(fromEl) {
+  /* Where the dot lands (28 Nov 2026): on the day it was added to, in the timeline, not on the words Your plan. Open (the desktop
+     rail), the day's cell in the ribbon if it is in view; closed, the day's dot on the bar's own strip */
+  function flyTarget(day) {
+    if (day === null || day === undefined || day < 0 || day > 43) return null;
+    if (tlOpen) {
+      var c = document.querySelector('#rb-track .rb-d[data-z="' + day + '"] .rb-mks'), vw = document.getElementById('rb-view');
+      if (c && vw && c.offsetParent) { var r = c.getBoundingClientRect(), vr = vw.getBoundingClientRect(); if (r.left >= vr.left && r.right <= vr.right) return r; }
+      return null;
+    }
+    var dot = tlDotEls[day]; return dot && dot.offsetParent ? dot.getBoundingClientRect() : null;
+  }
+  function flyToBar(fromEl, day) {
     if (!tlOn || reduce.matches || !fromEl || !document.body.animate) return;
-    var a = fromEl.getBoundingClientRect(), b = tl.querySelector('.tp-tl-exp').getBoundingClientRect(), ph = phoneEl.getBoundingClientRect();
+    var a = fromEl.getBoundingClientRect(), b = flyTarget(day) || tl.querySelector('.tp-tl-exp').getBoundingClientRect(), ph = phoneEl.getBoundingClientRect();
     var g = document.createElement('span');
     g.className = 'tp-fly';
     g.style.left = (a.left + a.width / 2 - ph.left - 6) + 'px'; g.style.top = (a.top + a.height / 2 - ph.top - 6) + 'px';
