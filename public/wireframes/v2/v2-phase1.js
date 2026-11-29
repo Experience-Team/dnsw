@@ -350,6 +350,9 @@
     renderIntro(); renderFilters(); renderList(animate && changed);
     renderVenues(animate && changed);
     renderShare();
+    // Drop goal's how-to-play picture wears the team now picked (Australia, the host, before anyone has)
+    var demo = $('v2-demo-frame');
+    if (demo && changed) { try { var du = new URL(demo.src, location.href), want = cur || 'Australia'; if (du.searchParams.get('team') !== want) { du.searchParams.set('team', want); demo.src = du.toString(); } } catch (e) {} }
     // The map fits after the list has taken its place: the pins that stay lit are the ones in it
     fitMap(animate && changed);
     if (animate && changed) { fade($('v2-p1-quiet'), { y: 4, ms: 300 }); }

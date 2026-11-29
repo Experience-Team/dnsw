@@ -197,6 +197,12 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-matches')).toBeVisible();
     await expect(page.locator('#v2-p1-venues-list > li').first()).toBeAttached();
     await expect(page.locator('#tp-home-faq')).toBeAttached();
+    // Picking a team dresses Drop goal's how-to-play picture in their kit, and dropping the team goes back to the host's
+    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=Australia/);
+    await pick(page, 'France').click();
+    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=France/);
+    await page.locator('#v2-p1-change').click(); await page.locator('[data-v2-clear]').click();
+    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=Australia/);
     await page.locator('#tp-home-kick [data-view="kick"]').first().scrollIntoViewIfNeeded();
     await page.locator('#tp-home-kick [data-view="kick"]').first().click();
     await expect(page.locator('#v2-ob')).toBeVisible();   // the team screen, the agreed exception
