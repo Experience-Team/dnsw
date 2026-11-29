@@ -326,7 +326,7 @@
   faq.innerHTML = FAQ.map(function (f, i) {
     return '<div class="tp-faq-i"><h4 class="tp-faq-h"><button type="button" class="tp-faq-q" id="tp-faq-q' + i + '" aria-expanded="false" aria-controls="tp-faq-a' + i + '"><span>' + esc(f[0]) + '</span>' +
       '<svg class="tp-faq-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button></h4>' +
-      '<div class="tp-faq-a" id="tp-faq-a' + i + '" role="region" aria-labelledby="tp-faq-q' + i + '"><div class="tp-faq-in">' + f[1].map(function (p) { return '<p>' + linked(p) + '</p>'; }).join('') + '</div></div></div>';
+      '<div class="tp-faq-a" id="tp-faq-a' + i + '" role="region" aria-labelledby="tp-faq-q' + i + '"><div class="tp-faq-in">' + f[1].map(function (p) { return '<p' + (/^Sample details/.test(p) ? ' class="v1-sample-note"' : '') + '>' + linked(p) + '</p>'; }).join('') + '</div></div></div>';
   }).join('');
   faq.addEventListener('click', function (e) {
     var b = e.target.closest('.tp-faq-q'); if (!b) return;
