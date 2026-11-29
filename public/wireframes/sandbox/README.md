@@ -192,3 +192,5 @@ No Sample wording in high fidelity (28 Nov 2026): the Sample tags, the made-up-d
 The opening sentence (28 Nov 2026): "It looks like" is gone from the plan page too (the rail already had it off), and the first and last day are one underlined control ("Wed 13 Oct and Fri 22 Oct") that opens Your days in one tap. `v1/v1-trip-lines.js`.
 
 The full width timeline button (28 Nov 2026, desktop) sits in the rail's header, to the left of the collapse chevron, not beside the zoom control (`#tp-tl-expand`).
+
+Desktop (28 Nov 2026): the Share row in Share and export options (the phone's own share sheet) is hidden; Copy link stays. Phones are unchanged.
