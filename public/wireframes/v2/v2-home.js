@@ -377,8 +377,9 @@
   var shareBtn = document.getElementById('tp-home-share-btn'), shareSaid = document.getElementById('tp-home-share-said'), shareT = 0;
   var TICK = '<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
   shareBtn.addEventListener('click', function () {
-    var url = location.href.split('#')[0];
-    var data = { title: 'Rugby World Cup 2027 in NSW', text: 'Plan your 3rd half: our matches and our days in NSW.', url: url };
+    // Phase 1 (29 Nov 2026): the link carries the team picked, so it opens this page already personalised (v2/v2-phase1.js)
+    var P1 = window.v2P1, url = P1 ? P1.shareUrl() : location.href.split('#')[0];
+    var data = { title: 'Rugby World Cup 2027 in NSW', text: P1 ? P1.shareText() : 'Plan your 3rd half: our matches and our days in NSW.', url: url };
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share(data).catch(function () {}); return; }
     function copied() {
       shareBtn.innerHTML = TICK + 'Link copied'; shareSaid.textContent = 'Link copied. Paste it in a message to the people you\u2019re going with.';

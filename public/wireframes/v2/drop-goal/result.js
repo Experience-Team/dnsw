@@ -167,6 +167,15 @@
     $('dg-r-match-row').hidden = !ml; $('dg-r-match').textContent = ml;
     $('dg-r-fits').textContent = fits(p, teams); $('dg-r-fits').classList.toggle('dg-sample', watch);
     $('dg-r-travel').textContent = watch ? (p.location || 'Location to be confirmed') : p.travel ? p.travel + ' (estimate)' : 'Travel time to be confirmed';
+    /* The place's own page, in a new tab: sydney.com or visitnsw.com, named in the link (a watch party has no page) */
+    const out = $('dg-r-out');
+    if (!watch && p.url) {
+      const host = /visitnsw\.com/.test(p.url) ? 'visitnsw.com' : 'sydney.com';
+      out.href = p.url; out.textContent = (p.id === 'cabramatta' ? 'More places on ' : 'More about ' + p.name + ' on ') + host;
+      out.insertAdjacentHTML('beforeend', '<span class="dg-sr"> (opens in a new tab)</span>'); out.hidden = false;
+    } else out.hidden = true;
+    /* The last place a goal landed on, for the page's Share card (Version 2's own key) */
+    try { localStorage.setItem('v2:dg-last', JSON.stringify({ id: p.id, name: p.name, watch: watch })); } catch (e) {}
     const later = $('dg-r-later');
     later.hidden = !watch; later.textContent = watch ? `If ${p.team} get through, the later rounds are in NSW.` : '';
     const b = $('dg-r-save'); b.dataset.id = p.id; saveBtn(b, p); countLine();

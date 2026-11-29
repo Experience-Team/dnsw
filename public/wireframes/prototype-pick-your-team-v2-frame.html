@@ -34,6 +34,7 @@
 <!-- Version 2's own styles, after the shared ones: v2-prefixed classes only, never a change to a shared class -->
 <link rel="stylesheet" href="v2/v2.css" />
 <link rel="stylesheet" href="v2/v2-social.css" />
+<link rel="stylesheet" href="v2/v2-phase1.css" />
 <link rel="stylesheet" href="v2/v2-device.css" />
 <link rel="stylesheet" href="no-focus-ring.css" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->
 </head>
@@ -144,12 +145,13 @@
              updates, share and the footer. Script: "Home" at the end of this file. -->
         <div class="tp-home" id="tp-home">
           <section class="tp-home-hero" aria-labelledby="tp-home-h1">
-            <h1 class="visually-hidden" id="tp-home-h1">Rugby World Cup 2027 in NSW</h1>
             <!-- Video placeholder: grey with a video icon in low fidelity, a still in high fidelity. No controls yet, so
                  nothing that looks playable does nothing -->
             <div class="ph-img tp-home-video" data-img="village" role="img" aria-label="Video placeholder: the hero video is to come"><span class="tp-home-video-tag" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 7l4-2.5v7l-4-2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Video</span></div>
             <div class="tp-home-hero-copy">
               <p class="tp-event"><span class="tp-event-l">Men&rsquo;s Rugby World Cup</span><span class="visually-hidden">, </span><span class="tp-event-l"><span class="tp-nowrap"><span aria-hidden="true">1 Oct&ndash;13 Nov &rsquo;27</span><span class="visually-hidden">1 October to 13 November 2027</span></span><span class="tp-sep" aria-hidden="true"> &bull; </span><span class="visually-hidden">, </span><span class="tp-nowrap tp-count" role="timer" aria-live="off" data-start="2027-10-01T20:45:00+10:00" data-end="2027-11-13T23:59:59+11:00">Counting down</span></span></p>
+              <h1 class="v2-p1-h1" id="tp-home-h1">Your guide to Rugby World Cup 2027 in NSW</h1>
+              <p class="v2-p1-nsw" id="v2-p1-nsw"></p>
             </div>
           </section>
 
@@ -162,25 +164,26 @@
             <ul class="tp-reads" id="tp-reads"></ul>
           </section>
 
-          <!-- Plan your 3rd half: the planner's hand of cards and its caption are lent here (#tp-home-hand) while Home shows. Under the articles since 23 Nov -->
-          <section class="tp-home-sec tp-home-plan" id="tp-home-plan" aria-labelledby="tp-home-plan-title">
-            <h2 class="tp-sec-title" id="tp-home-plan-title" tabindex="-1">See where your team plays</h2>
-            <p class="tp-home-intro">Pick a team and the map below shows their matches.</p>
-            <div class="tp-home-hand" id="tp-home-hand"></div>
-            <!-- Shown once anything is picked: the planner, with these picks -->
-            <a class="tp-home-cta" href="#tp-ask" id="tp-home-go" hidden>Plan around your matches<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-            <!-- No team: every NSW match, added in place (the same quiet link as in All matches; hidden once a team is picked) -->
-            <p class="tp-rugby-line tp-home-rugby" id="tp-home-rugby"><span class="tp-home-rugby-q">No team, or no tickets yet?</span><button type="button" class="tp-link tp-rugby-link" data-rugby data-rugby-home aria-describedby="tp-rugby-why-h"><span class="tp-u">I&rsquo;m just here for the rugby</span></button><span class="tp-rugby-why" id="tp-rugby-why-h">This adds every match played in NSW.</span></p>
+          <!-- Pick a team (Phase 1, 29 Nov 2026): all 24 teams in one grid, one tap picks, no confirm step. Once picked the
+               section is "You're following [team]" with a Change link and their matches. Drawn and run by v2/v2-phase1.js -->
+          <section class="tp-home-sec v2-p1-team" id="v2-p1-team" aria-labelledby="v2-p1-team-title">
+            <h2 class="tp-sec-title" id="v2-p1-team-title" tabindex="-1">Pick a team</h2>
+            <p class="tp-home-intro" id="v2-p1-team-intro">Tap your team and this page fits itself around them. Teams marked NSW play matches here.</p>
+            <div class="v2-p1-pick" id="v2-p1-pick"></div>
+            <p class="v2-p1-quiet" id="v2-p1-quiet">No team? Everything below works without one.</p>
           </section>
 
-          <!-- Where the matches are: a cut-down planner map (stadium pins; a few regions within reach, shown lightly) and
-               one card per NSW stadium. A pin or a card opens that host city sheet over the page. No team picking here -->
-          <section class="tp-home-sec" id="tp-home-where" aria-labelledby="tp-home-where-title">
-            <h2 class="tp-sec-title" id="tp-home-where-title">Where the matches are</h2>
-            <p class="tp-home-intro">Two host cities, and plenty of NSW within reach between matches.</p>
-            <div class="tp-home-map" id="tp-home-map" role="group" aria-label="Map of the NSW host stadiums"></div>
-            <ul class="tp-home-cities" id="tp-home-cities"></ul>
-            <a class="tp-home-cta" href="#tp-home-plan-title" data-home-jump="tp-home-plan">Plan your 3rd half<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <!-- The map and the match list (Phase 1): the pins and the list follow the team picked, or every NSW match with none -->
+          <section class="tp-home-sec v2-p1-matches" id="v2-p1-matches" aria-labelledby="v2-p1-matches-title">
+            <h2 class="tp-sec-title" id="v2-p1-matches-title">Where the matches are</h2>
+            <p class="tp-home-intro" id="v2-p1-matches-intro">Two host cities, three stadiums.</p>
+            <div class="v2-p1-map" id="v2-p1-map" role="group" aria-label="Map of the matches in NSW"></div>
+            <div class="v2-p1-list-wrap">
+              <div class="v2-p1-filters" id="v2-p1-filters" role="group" aria-label="Filter the matches"></div>
+              <p class="v2-p1-count" id="v2-p1-count" role="status"></p>
+              <ol class="v2-p1-list" id="v2-p1-list"></ol>
+              <p class="tp-home-ph v2-p1-sample" id="v2-p1-sample">[Sample: kick-off times and venues are checked against the official schedule before release]</p>
+            </div>
           </section>
 
           <!-- Drop goal (shown as Play on phones; the route is ?view=kick): Play now opens Version 2's own game over the whole screen (#v2-play) -->
@@ -203,7 +206,46 @@
               <button type="button" class="v2-kick-places" id="v2-kick-places">Or see all the places</button>
             </div>
           </section>
+          <!-- Make more of match day (Phase 1): the venue precincts, a team's first -->
+          <section class="tp-home-sec v2-p1-venues" id="v2-p1-venues" aria-labelledby="v2-p1-venues-title">
+            <h2 class="tp-sec-title" id="v2-p1-venues-title">Make more of match day</h2>
+            <p class="tp-home-intro" id="v2-p1-venues-intro">Three precincts host the matches. Each has more to do than the game.</p>
+            <ul class="v2-p1-venues-list" id="v2-p1-venues-list"></ul>
+          </section>
 
+          <!-- Go beyond the match (Phase 1): regions and road trips, each linking out to its page -->
+          <section class="tp-home-sec v2-p1-beyond" id="v2-p1-beyond" aria-labelledby="v2-p1-beyond-title">
+            <h2 class="tp-sec-title" id="v2-p1-beyond-title">Go beyond the match</h2>
+            <p class="tp-home-intro">Between matches there is a lot of NSW within reach of Sydney and Newcastle.</p>
+            <ul class="v2-p1-regions" id="v2-p1-regions"></ul>
+            <p class="v2-p1-roadtrips"><a class="tp-link tp-out" href="https://www.visitnsw.com/things-to-do/drives-and-road-trips" target="_blank" rel="noopener">Road trips in NSW<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+          </section>
+
+          <section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title">
+            <h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2>
+            <div class="tp-faq" id="tp-faq"></div>
+          </section>
+          <!-- Share: the device's share sheet where there is one, otherwise the link is copied (with a toast) -->
+          <section class="tp-home-sec" id="tp-home-share" aria-labelledby="tp-home-share-title">
+            <h2 class="tp-sec-title" id="tp-home-share-title">Going with friends?</h2>
+            <p class="tp-home-intro">Send them this page so everyone can plan their 3rd half.</p>
+            <div class="v2-p1-sharecard" id="v2-p1-sharecard"></div>
+            <button type="button" class="tp-home-cta tp-home-cta--line" id="tp-home-share-btn">Share this page</button>
+            <p class="tp-home-share-said" id="tp-home-share-said" role="status"></p>
+          </section>
+          <!-- Updates: email only (principle 2); consent wording to come -->
+          <section class="tp-home-sec" id="tp-home-news" aria-labelledby="tp-home-news-title">
+            <h2 class="tp-sec-title" id="tp-home-news-title">Get Rugby World Cup updates</h2>
+            <p class="tp-home-intro">Match-day tips, things to do around the matches and offers in Sydney and NSW, sent to your inbox.</p>
+            <form class="tp-news" id="tp-news" novalidate>
+              <label class="visually-hidden" for="tp-news-email">Email address</label>
+              <input class="tp-news-in" id="tp-news-email" type="email" name="email" placeholder="Email address" autocomplete="email" aria-describedby="tp-news-err" required>
+              <p class="tp-news-err" id="tp-news-err" hidden></p>
+              <label class="tp-ticket tp-news-ok tp-placeholder"><input type="checkbox" id="tp-news-consent"><span class="tp-home-ph">[Consent and privacy wording]</span></label>
+              <button type="submit" class="tp-home-cta">Sign up</button>
+              <p class="tp-news-done" id="tp-news-done" tabindex="-1" hidden></p>
+            </form>
+          </section>
           <!-- At a glance: three cards of high-level facts. Version 2 (24 Nov): moved from under the team cards to just
                above the FAQs (the map now follows the team cards), and a carousel on phones: one card at a time with the
                next one peeking, and dots under it (v2/v2.css, v2/v2-view.js). See all FAQs is hidden here, as the FAQs
@@ -219,7 +261,7 @@
                 <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
                   <h3 class="tp-gl-h">Six weeks. Two host cities.</h3>
                   <p class="tp-gl-p">Matches run from 1 October to 13 November 2027 in Sydney and Newcastle, with <span id="tp-glance-n">9 pool matches</span> and <span id="tp-glance-ko">the knockouts</span> in NSW.</p>
-                  <a class="tp-gl-link" href="#tp-home-where-title" data-home-jump="tp-home-where">See where the matches are<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
+                  <a class="tp-gl-link" href="#v2-p1-matches-title" data-home-jump="v2-p1-matches">See where the matches are<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
                 </div>
               </li>
               <li class="tp-gl-card tp-gl-card--2">
@@ -242,7 +284,6 @@
             <div class="v2-gl-dots" id="v2-gl-dots" role="group" aria-label="At a glance cards"></div>
             <a class="tp-link tp-home-more" href="#tp-home-faq-title" data-home-jump="tp-home-faq">See all FAQs<svg class="tp-home-arr tp-home-arr--down" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
           </section>
-
           <!-- FAQs: the six questions from Figma, with the answers the user supplied on 22 Nov (concepts-home.js) -->
           <!-- Sydney on social (25 Nov 2026): stories and posts from our Sydney, and a way to visit the accounts. Gap fields, invented
                sample content (docs/product-data-contract.md §21). Drawn and run by v2/v2-social.js and v2/v2-social.css; the viewer it opens is built there too -->
@@ -255,32 +296,25 @@
             <div class="v2-soc-visit" id="v2-soc-visit"></div>
             <p class="v2-soc-say" id="v2-soc-say" role="status"></p>
           </section>
-
-          <section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title">
-            <h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2>
-            <div class="tp-faq" id="tp-faq"></div>
+          <!-- The first planner sections, kept out of sight while Phase 1 is built (not deleted) -->
+          <!-- Plan your 3rd half: the planner's hand of cards and its caption are lent here (#tp-home-hand) while Home shows. Under the articles since 23 Nov -->
+          <section class="tp-home-sec tp-home-plan" id="tp-home-plan" hidden aria-labelledby="tp-home-plan-title">
+            <h2 class="tp-sec-title" id="tp-home-plan-title" tabindex="-1">See where your team plays</h2>
+            <p class="tp-home-intro">Pick a team and the map below shows their matches.</p>
+            <div class="tp-home-hand" id="tp-home-hand"></div>
+            <!-- Shown once anything is picked: the planner, with these picks -->
+            <a class="tp-home-cta" href="#tp-ask" id="tp-home-go" hidden>Plan around your matches<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+            <!-- No team: every NSW match, added in place (the same quiet link as in All matches; hidden once a team is picked) -->
+            <p class="tp-rugby-line tp-home-rugby" id="tp-home-rugby"><span class="tp-home-rugby-q">No team, or no tickets yet?</span><button type="button" class="tp-link tp-rugby-link" data-rugby data-rugby-home aria-describedby="tp-rugby-why-h"><span class="tp-u">I&rsquo;m just here for the rugby</span></button><span class="tp-rugby-why" id="tp-rugby-why-h">This adds every match played in NSW.</span></p>
           </section>
-
-          <!-- Updates: email only (principle 2); consent wording to come -->
-          <section class="tp-home-sec" id="tp-home-news" aria-labelledby="tp-home-news-title">
-            <h2 class="tp-sec-title" id="tp-home-news-title">Get Rugby World Cup updates</h2>
-            <p class="tp-home-intro">Match-day tips, things to do around the matches and offers in Sydney and NSW, sent to your inbox.</p>
-            <form class="tp-news" id="tp-news" novalidate>
-              <label class="visually-hidden" for="tp-news-email">Email address</label>
-              <input class="tp-news-in" id="tp-news-email" type="email" name="email" placeholder="Email address" autocomplete="email" aria-describedby="tp-news-err" required>
-              <p class="tp-news-err" id="tp-news-err" hidden></p>
-              <label class="tp-ticket tp-news-ok tp-placeholder"><input type="checkbox" id="tp-news-consent"><span class="tp-home-ph">[Consent and privacy wording]</span></label>
-              <button type="submit" class="tp-home-cta">Sign up</button>
-              <p class="tp-news-done" id="tp-news-done" tabindex="-1" hidden></p>
-            </form>
-          </section>
-
-          <!-- Share: the device's share sheet where there is one, otherwise the link is copied (with a toast) -->
-          <section class="tp-home-sec" id="tp-home-share" aria-labelledby="tp-home-share-title">
-            <h2 class="tp-sec-title" id="tp-home-share-title">Going with friends?</h2>
-            <p class="tp-home-intro">Send them this page so everyone can plan their 3rd half.</p>
-            <button type="button" class="tp-home-cta tp-home-cta--line" id="tp-home-share-btn">Share this page</button>
-            <p class="tp-home-share-said" id="tp-home-share-said" role="status"></p>
+          <!-- Where the matches are: a cut-down planner map (stadium pins; a few regions within reach, shown lightly) and
+               one card per NSW stadium. A pin or a card opens that host city sheet over the page. No team picking here -->
+          <section class="tp-home-sec" id="tp-home-where" hidden aria-labelledby="tp-home-where-title">
+            <h2 class="tp-sec-title" id="tp-home-where-title">Where the matches are</h2>
+            <p class="tp-home-intro">Two host cities, and plenty of NSW within reach between matches.</p>
+            <div class="tp-home-map" id="tp-home-map" role="group" aria-label="Map of the NSW host stadiums"></div>
+            <ul class="tp-home-cities" id="tp-home-cities"></ul>
+            <a class="tp-home-cta" href="#tp-home-plan-title" data-home-jump="tp-home-plan">Plan your 3rd half<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
           </section>
 
           <!-- An article from Read before you go (22 Nov): shown in place of Home's sections while #tp-home has .is-reading -->
@@ -761,6 +795,7 @@
 <script src="v2/drop-goal/places.js"></script><script src="v2/drop-goal/watch-parties.js"></script><script src="v2/drop-goal/kit.js"></script>
 <script src="v2/v2-saved.js"></script>
 <script src="v2/v2-social.js"></script>
+<script src="v2/v2-phase1.js"></script><!-- Phase 1 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, Your plan) -->
 <script>
 /* Reset prototype and ?reset: clear every key this version saved (v2:, in both stores), leaving the viewer's own
    settings and Options A to C alone, then reload as a first visit. */

@@ -306,3 +306,8 @@ html.is-result .dg-who { visibility: hidden; }
 @media (min-width: 900px) {
   .dg-places { padding: 40px max(40px, calc((100% - 760px) / 2)) 56px; }
 }
+
+/* The place's page on sydney.com or visitnsw.com, in a new tab (29 Nov 2026) */
+.dg-r-more { margin-top: 12px; }
+.dg-r-out { display: inline-block; font: 600 13px/1.4 var(--ui); }
+.dg-r-out::after { content: ' \2197'; }

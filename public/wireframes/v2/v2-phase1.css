@@ -1,0 +1,117 @@
+/* Version 2, Phase 1 (29 Nov 2026): Pick a team, the map and match list, the venue precincts, the regions and the Share card.
+   Version 2's own styles: nothing here is shared. Classes start v2-p1- (and v2-m for a match row). Drawn by v2/v2-phase1.js. */
+
+/* Hero: the slogan, then the line on what the page does with the match count */
+#tp-phone .v2-p1-h1 { margin: var(--space-4) 0 0; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.1; font-weight: var(--fw-bold); letter-spacing: -.01em; text-wrap: balance; }
+#tp-phone .v2-p1-nsw { margin: var(--space-2) 0 0; font-size: var(--fs-base); line-height: 1.4; color: var(--c-ink-soft, #333); }
+
+/* A section's quiet line */
+#tp-phone .v2-p1-quiet { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
+
+/* ---------- Pick a team ---------- */
+#tp-phone .v2-p1-grid { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+#tp-phone .v2-p1-t { position: relative; width: 100%; min-height: 68px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; align-content: space-between; row-gap: var(--space-2); padding: var(--space-3); box-sizing: border-box; border: 1px solid var(--c-line, #c8c4bb); border-radius: var(--radius-md); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); text-align: left; cursor: pointer; transition: background-color .18s var(--ease-out), border-color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .v2-p1-t:active { transform: scale(.97); }
+@media (hover: hover) { #tp-phone .v2-p1-t:hover { background: rgba(17, 17, 17, .05); } }
+#tp-phone .v2-p1-t.is-on { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-paper, #faf7f0); }
+#tp-phone .v2-p1-t-f { display: inline-flex; }
+#tp-phone .v2-p1-t-f .tp-fl { display: block; width: 25px; height: 16px; }
+#tp-phone .v2-p1-t-n { grid-column: 1 / -1; min-width: 0; font-weight: var(--fw-semi); line-height: 1.15; overflow-wrap: break-word; hyphens: manual; }
+#tp-phone .v2-p1-t-nsw { align-self: start; justify-self: end; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--c-accent); color: var(--c-ink); font-size: .625rem; font-weight: var(--fw-bold); letter-spacing: .04em; line-height: 1.4; }
+#tp-phone .v2-p1-t.is-on .v2-p1-t-nsw { background: var(--c-paper, #faf7f0); }
+#tp-phone .v2-p1-t:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+#tp-phone .v2-p1-changing { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); }
+
+/* Following: the team, Change, then their matches plainly */
+#tp-phone .v2-p1-follow { margin-top: var(--space-3); }
+#tp-phone .v2-p1-who { margin: 0; display: flex; align-items: center; gap: var(--space-3); font-size: 1.25rem; font-weight: var(--fw-bold); line-height: 1.2; }
+#tp-phone .v2-p1-who-f .tp-fl { display: block; width: 32px; height: 20px; }
+#tp-phone .v2-p1-change { margin-left: auto; font-size: var(--fs-base); font-weight: var(--fw-semi); }
+#tp-phone .v2-p1-h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-base); font-weight: var(--fw-bold); }
+#tp-phone .v2-p1-pms { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+#tp-phone .v2-p1-pm { display: grid; gap: 2px; padding-bottom: var(--space-3); border-bottom: 1px solid var(--c-line-soft); font-size: var(--fs-base); line-height: 1.35; }
+#tp-phone .v2-p1-pm:last-child { border-bottom: 0; }
+#tp-phone .v2-p1-pm-d { font-weight: var(--fw-semi); }
+#tp-phone .v2-p1-pm-t { font-weight: var(--fw-bold); }
+#tp-phone .v2-p1-pm-w { color: var(--c-ink-soft, #444); }
+#tp-phone .v2-p1-inter { margin: var(--space-4) 0 var(--space-3); font-size: 1.0625rem; line-height: 1.35; }
+#tp-phone .v2-p1-faqlink { margin: var(--space-4) 0 0; }
+
+/* ---------- The map and the match list ---------- */
+#tp-phone .v2-p1-map { position: relative; margin-top: var(--space-4); aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--radius-md); background: #dfe7e4; isolation: isolate; }
+#tp-phone .v2-p1-map-in { position: absolute; inset: 0; overflow: hidden; }
+#tp-phone .v2-p1-map-img { position: absolute; left: 0; top: 0; width: 2800px; height: 3602px; max-width: none; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; transition: transform .8s cubic-bezier(.16, 1, .3, 1); will-change: transform; }
+#tp-phone .v2-p1-map.is-still .v2-p1-map-img, #tp-phone .v2-p1-map.is-still .v2-p1-pin { transition: none; }
+#tp-phone .v2-p1-pins { position: absolute; inset: 0; }
+#tp-phone .v2-p1-pin { position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; cursor: pointer; transition: left .8s cubic-bezier(.16, 1, .3, 1), top .8s cubic-bezier(.16, 1, .3, 1), opacity .3s var(--ease-out); }
+#tp-phone .v2-p1-pin-i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; background: var(--c-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45); transition: transform .25s var(--ease-out), background-color .25s var(--ease-out); }
+#tp-phone .v2-p1-pin.is-on .v2-p1-pin-i { background: var(--c-ink); transform: scale(1.2); }
+#tp-phone .v2-p1-pin.is-off { opacity: 0; visibility: hidden; pointer-events: none; transition: left .8s cubic-bezier(.16, 1, .3, 1), top .8s cubic-bezier(.16, 1, .3, 1), opacity .3s var(--ease-out), visibility 0s linear .3s; }
+#tp-phone .v2-p1-pin-l { position: absolute; top: -13px; display: inline-flex; align-items: baseline; gap: 2px; padding: 3px 8px; border-radius: var(--radius-pill); background: #fff; color: var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); line-height: 1.3; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+#tp-phone .v2-p1-pin.is-r .v2-p1-pin-l { left: 14px; }
+#tp-phone .v2-p1-pin.is-l .v2-p1-pin-l { right: 14px; }
+#tp-phone .v2-p1-pin-c { font-weight: var(--fw-bold); }
+#tp-phone .v2-p1-pin:focus-visible .v2-p1-pin-l { outline: 2px solid var(--c-ink); outline-offset: 1px; }
+#tp-phone .v2-p1-pin::after { content: ''; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; } /* a tap target well over the 24px minimum */
+#tp-phone .v2-p1-pin:active .v2-p1-pin-i { transform: scale(.92); }
+
+#tp-phone .v2-p1-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+#tp-phone .v2-p1-chip { min-height: 36px; padding: 0 var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-pill); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .v2-p1-chip:active { transform: scale(.96); }
+@media (hover: hover) { #tp-phone .v2-p1-chip[aria-pressed="false"]:hover { background: rgba(17, 17, 17, .06); } }
+#tp-phone .v2-p1-chip[aria-pressed="true"], #tp-phone .v2-p1-chip.is-venue { background: var(--c-ink); color: var(--c-paper, #faf7f0); }
+#tp-phone .v2-p1-chip:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+#tp-phone .v2-p1-count { margin: var(--space-3) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
+#tp-phone .v2-p1-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+#tp-phone .v2-m { display: grid; grid-template-columns: 1fr; gap: 2px; padding: var(--space-4) 0; border-top: 1px solid var(--c-line-soft); font-size: var(--fs-base); line-height: 1.35; }
+#tp-phone .v2-m-d { font-weight: var(--fw-semi); }
+#tp-phone .v2-m-t { font-weight: var(--fw-bold); font-size: 1.0625rem; }
+#tp-phone .v2-m-s { display: block; font-weight: var(--fw-normal, 400); font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
+#tp-phone .v2-m-w, #tp-phone .v2-m-k { color: var(--c-ink-soft, #444); }
+#tp-phone .v2-m-tix { justify-self: start; margin-top: var(--space-1); font-size: var(--fs-sm, .875rem); }
+#tp-phone .v2-m-none { padding: var(--space-4) 0; color: var(--c-ink-soft, #444); }
+#tp-phone .v2-p1-sample { margin-top: var(--space-4); }
+
+/* ---------- Make more of match day ---------- */
+#tp-phone .v2-p1-venues-list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); }
+#tp-phone .v2-p1-venue { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--c-line-soft); border-radius: var(--radius-md); }
+#tp-phone .v2-p1-venue.is-yours { border-color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-ink); }
+#tp-phone .v2-p1-venue-t { margin: 0; font-size: 1.25rem; line-height: 1.2; }
+#tp-phone .v2-p1-venue-s { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
+#tp-phone .v2-p1-venue-y { margin: 0; font-size: var(--fs-base); }
+#tp-phone .v2-p1-venue-l { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
+#tp-phone .v2-p1-venue-h { margin: 0; padding-left: 1.1em; font-size: var(--fs-sm, .875rem); line-height: 1.4; }
+
+/* ---------- Go beyond the match ---------- */
+#tp-phone .v2-p1-regions { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); }
+#tp-phone .v2-p1-region { display: grid; gap: var(--space-1); padding-bottom: var(--space-4); border-bottom: 1px solid var(--c-line-soft); }
+#tp-phone .v2-p1-region-t { margin: 0; font-size: 1.125rem; line-height: 1.2; }
+#tp-phone .v2-p1-region-l { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
+#tp-phone .v2-p1-roadtrips { margin: var(--space-4) 0 0; }
+
+/* ---------- Share ---------- */
+#tp-phone .v2-p1-sharecard { display: grid; gap: var(--space-1); margin: var(--space-4) 0; padding: var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-md); }
+#tp-phone .v2-p1-sc-t { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-size: 1.125rem; font-weight: var(--fw-bold); line-height: 1.2; }
+#tp-phone .v2-p1-sc-t .tp-fl { display: block; width: 25px; height: 16px; }
+#tp-phone .v2-p1-sc-r { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  #tp-phone .v2-p1-map-img, #tp-phone .v2-p1-pin, #tp-phone .v2-p1-pin-i, #tp-phone .v2-p1-t, #tp-phone .v2-p1-chip { transition: none; }
+}
+
+/* ---------- Desktop (the 12-column page) ---------- */
+@media (min-width: 801px) {
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-h1 { font-size: 2.5rem; }
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-follow { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); }
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-follow > .v2-p1-who { grid-column: 1 / -1; }
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-follow > .v2-p1-h3 { grid-column: 1 / -1; }
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-follow > .v2-p1-pms { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-5); }
+  html[data-flow="v2"].pv-device #tp-phone #v2-p1-matches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); grid-template-rows: auto auto 1fr; align-items: start; }
+  html[data-flow="v2"].pv-device #tp-phone #v2-p1-matches > :is(.tp-sec-title, .tp-home-intro) { grid-column: 1 / -1; }
+  html[data-flow="v2"].pv-device #tp-phone #v2-p1-matches > .v2-p1-map { grid-column: 1; grid-row: 3; position: sticky; top: calc(var(--top-h, 110px) + var(--space-4)); margin-top: var(--space-4); }
+  html[data-flow="v2"].pv-device #tp-phone #v2-p1-matches > .v2-p1-list-wrap { grid-column: 2; grid-row: 3; }
+  html[data-flow="v2"].pv-device #tp-phone #v2-p1-matches .v2-p1-filters { margin-top: var(--space-4); }
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-venues-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-regions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+}

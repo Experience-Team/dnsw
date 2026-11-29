@@ -49,7 +49,7 @@
       // From an open article: Home comes back first (it goes back through the article's history entry, which puts
       // Home's scroll where it was), and the jump follows once that has settled
       var then = v === 'plan'
-        ? function () { jump(document.getElementById('tp-home-plan'), document.getElementById('tp-home-plan-title')); }
+        ? function () { jump(document.getElementById('v2-p1-team'), document.getElementById('v2-p1-team-title')); }
         : function () { body.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); };
       if (window.v2Article && window.v2Article.get()) { window.v2Article.close(); setTimeout(then, 120); } else then();
     }
