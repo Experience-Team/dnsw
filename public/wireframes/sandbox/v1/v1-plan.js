@@ -172,7 +172,6 @@
   var shell, head, ribbon, view, track, rangeEl, zoomEl, detailEl, listEl, outEl, countEl, selTag, bandEl, koEl, monEl;
   var CAN = document.createElement('canvas').getContext('2d'), fontFam = '';
   var LEVELS = ['Whole tournament', 'Your trip', 'One day'];
-  var I_EXPAND = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9 7M2.5 13.5L7 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var I_PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var I_MINUS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function build() {
@@ -182,8 +181,7 @@
       '<div class="rb-view" id="rb-view"><div class="rb-track" id="rb-track" role="group" aria-label="Your days, 1 October to 13 November. Left and right arrows move between days."></div></div>' +
       '<div class="rb-zoomrow"><button type="button" class="rb-zb" data-rb-step="-1" aria-label="Zoom out">' + I_MINUS + '</button>' +
       '<div class="rb-zoom"><span class="rb-wedge" aria-hidden="true"></span><input type="range" class="rb-range" id="rb-range" min="0" max="100" step="1" value="50" aria-label="Zoom the ribbon" aria-valuetext="' + LEVELS[1] + '"></div>' +
-      '<button type="button" class="rb-zb" data-rb-step="1" aria-label="Zoom in">' + I_PLUS + '</button>' +
-      '<button type="button" class="rb-expand" id="rb-expand" aria-label="Open the timeline full width" title="Open the timeline full width" aria-haspopup="dialog">' + I_EXPAND + '</button></div></section>' +
+      '<button type="button" class="rb-zb" data-rb-step="1" aria-label="Zoom in">' + I_PLUS + '</button>' + '</div></section>' +
       '<div class="rb-detail" id="rb-detail"></div><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
     shell = root.querySelector('.rb'); view = root.querySelector('#rb-view'); track = root.querySelector('#rb-track'); rangeEl = root.querySelector('#rb-range'); zoomEl = root.querySelector('.rb-zoom');
     detailEl = root.querySelector('#rb-detail'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); countEl = root.querySelector('#rb-counts');
@@ -652,7 +650,6 @@
     if (!root.contains(b)) return;
     var ds = b.dataset, dayEl = b.closest('.rb-row');
     if (ds.open && ds.open.indexOf('go:') === 0 && tp.goOne) { var gm = tp.match(ds.open.slice(3)); if (gm) tp.goOne(gm); }
-    if (b.id === 'rb-expand') { openWide(b); return; }
     if (ds.rbStep) { step(+ds.rbStep); return; }
     if (ds.z !== undefined) {
       var zd = +ds.z;
@@ -717,6 +714,7 @@
      more days at once, with details. A cross top right, Escape, or a tap on the dark area closes it and focus goes back to the
      button. A sheet opened from it (a spare day's ideas, the dates) stacks over it. */
   var wideMq = matchMedia('(min-width: 1024px)'), wm = null, wmHome = null, wmNext = null, wmOpener = null;
+  var expBtn = document.getElementById('tp-tl-expand'); if (expBtn) expBtn.addEventListener('click', function () { openWide(expBtn); });
   function wideOk() { return wideMq.matches && document.documentElement.classList.contains('pv-device'); }
   function buildWide() {
     wm = document.createElement('div');
