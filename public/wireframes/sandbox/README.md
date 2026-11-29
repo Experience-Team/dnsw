@@ -194,3 +194,5 @@ The opening sentence (28 Nov 2026): "It looks like" is gone from the plan page t
 The full width timeline button (28 Nov 2026, desktop) sits in the rail's header, to the left of the collapse chevron, not beside the zoom control (`#tp-tl-expand`).
 
 Desktop (28 Nov 2026): the Share row in Share and export options (the phone's own share sheet) is hidden; Copy link stays. Phones are unchanged.
+
+Toasts (28 Nov 2026): the toast for something added to the plan (an idea, a place or a match) says Undo, which takes it off again, where it used to say Open your plan (`planToast` in `v1/v1-third-half.js`, and the first-save toast in `v1/v1-teams.js`). On desktop the toast is centred on the screen at the foot, not at the content's left edge.

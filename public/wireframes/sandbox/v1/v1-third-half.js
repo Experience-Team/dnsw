@@ -2752,7 +2752,8 @@
       said(!on ? title + ' removed from your plan.' : si0 && si0.unplaced ? title + ' saved to your plan' + (si0.fixed ? '. It goes on ' + si0.fixed + ' once you set your days.' : ', not placed yet.') : title + ' added to your plan' + (si0 && si0.day ? ' on ' + si0.day : '') + '.');
       return;
     }
-    var it = addedItem(id), act = pmOpen ? null : { label: 'Open your plan', fn: tp.openPlan };
+    // An add is undone from its own toast (28 Nov 2026), where it used to point at the plan
+    var it = addedItem(id), act = pmOpen ? null : { label: 'Undo', fn: function () { if (!addedItem(id)) return; tp.removeItem(id); tp.say(title + ' removed from your plan.'); } };
     if (!on) { tp.toast(title + ' removed from your plan.'); return; }
     if (!it) return;
     if (it.unplaced) tp.toast(title + ' saved. It goes ' + (it.fixed ? 'on ' + it.fixed + ' once you set your days.' : 'into a free day once ' + (stay() ? 'one fits it.' : 'you set your days.')), act);
