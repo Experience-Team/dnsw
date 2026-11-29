@@ -53,7 +53,8 @@
   @media (min-width: 900px) {
     body:not(.sh-device) .sh-bar { right: auto; width: 460px; background: #f5f2eb; color: #1c1b19; border-bottom: 0; }
     body:not(.sh-device) .sh-bar ::selection { background: rgba(28, 27, 25, .14); }
-    body:not(.sh-device) .sh-frame { top: 0; height: 100%; }
+    body:not(.sh-device) .sh-frame { top: 0; height: 100%; background: #232323; }
+    body:not(.sh-device) { background: #232323; } /* charcoal behind the phone (30 Nov 2026) */
     body:not(.sh-device) .sh-title { display: block; margin: 0; padding: 32px 24px 24px; border-bottom: 1px solid rgba(28, 27, 25, .12); font: 600 26px/1.4 'IBM Plex Sans Condensed', system-ui, sans-serif; letter-spacing: -.3px; }
     body:not(.sh-device) .sh-tabs { flex-direction: column; gap: 0; padding: 0; }
     /* Each row is a grid of one row that folds to nothing (1fr to 0fr, no measuring) when Annotations opens, while it fades, so the
@@ -164,6 +165,7 @@
   // Each version's own panel, made to match this one (see the note at the top). Runs again whenever a frame loads
   // (Reset reloads it) and does nothing twice. A frame that cannot be reached just keeps its own panel
   var PANEL = [
+    '.pv-framed:not(.pv-device), .pv-framed:not(.pv-device) body { background: #232323; }',
     '.pv-framed:not(.pv-device) .pv-side { background: #f5f2eb; color: #1c1b19; border-right: 1px solid rgba(28, 27, 25, .1); }',
     '.pv-framed:not(.pv-device) .pv-concept { flex: 1 1 0; min-height: 0; padding: 0; border: 0; display: flex; flex-direction: column; }',
     '.pv-framed:not(.pv-device) .pv-concept-head, .pv-framed:not(.pv-device) .pv-switches--test, .pv-framed:not(.pv-device) .pv-arc, .pv-framed:not(.pv-device) .v2-arc { display: none; }',

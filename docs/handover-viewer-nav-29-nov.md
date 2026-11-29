@@ -24,3 +24,14 @@ hand in a browser (desktop only).
 - Phone (390 wide) look at the nav and the default; only a desktop screenshot was taken.
 - No motion changed, so no reduced-motion check was needed.
 - Old comments in `v1/` and `sandbox/` scripts still say "Version 1" in places; left alone (outside this change).
+
+## Phase 1 header (30 Nov 2026)
+- The menu button is hidden on Phase 1 (`public/wireframes/v2/v2.css`, `html[data-flow="v2"] .v2-menu-btn, .v2-menu { display: none }`),
+  and the logo sits far right (header `justify-content: space-between`, 12px pulled out so the letters, not the image's clear
+  space, sit on the 24px margin). The button's wrapper stays as the spacer under the header, so the page lays out as before.
+- **Tests now out of date, not yet updated or run** (they open or check the hidden menu): `tests/regression/v2.behaviour.spec.js`
+  lines about the menu (about 443, 691, 920, 934 to 943, 1207, 1315 to 1335) and `v2.visual.spec.js` (the `menu` state, plus the
+  header goldens). Decide whether the menu comes back (then drop the hide rule) or those tests are rewritten.
+- What the menu held and where it went: Home, Plan and Play are on the page's own links and plan bar; **Reset prototype** and
+  **Switch prototype** are now only in the desktop viewer (the refresh button beside the phone and the Phase tabs). On a phone
+  there is no Reset.
