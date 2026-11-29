@@ -210,8 +210,9 @@
         '<span class="v1-dk"><span class="tp-blk-when">' + esc(m[4]) + '</span><small>' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</small></span><span class="visually-hidden">, ' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</span>';
     }
     if (r) {
-      var nums = /(\d+)\D+(\d+)/.exec(r[2]);
-      return '<span class="v1-dt is-run" aria-hidden="true"><b>' + (nums ? nums[1] + '–' + nums[2] : '') + '</b></span>' +
+      // One free day: its date, like a match day's tile (a single date has no second number, so it used to be blank); a run: first and last day
+      var nums = /(\d+)\D+(\d+)/.exec(r[2]), one = /^(\w{3}) (\d{1,2}) \w{3}$/.exec(r[2]), tile = one ? '<b>' + one[2] + '</b><i>' + one[1] + '</i>' : '<b>' + (nums ? nums[1] + '–' + nums[2] : (/\d+/.exec(r[2]) || [''])[0]) + '</b>';
+      return '<span class="v1-dt is-run' + (one ? ' is-one' : '') + '" aria-hidden="true">' + tile + '</span>' +
         '<span class="v1-dk"><span class="tp-blk-when">' + esc(r[1] + (r[1] === '1' ? ' free day' : ' free days')) + '</span><small>' + esc(r[2]) + '</small></span>';
     }
     return '<span class="tp-blk-when">' + esc(when) + '</span>';
