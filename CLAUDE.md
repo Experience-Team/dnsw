@@ -28,8 +28,9 @@
   say which links already shared now behave differently, and give the new form. For example, links ending
   `?theme=hifi` on the plain prototype address opened in low fidelity after the two addresses were split; high
   fidelity now needs `?tools&theme=hifi`.
-- Since 23 Nov the prototype has one address: high fidelity with every control. `?tools` is no longer needed, and
-  `?theme=wireframe` gives low fidelity.
+- Since 23 Nov the prototype has one address: high fidelity with every control. `?tools` is no longer needed. Since
+  29 Nov it is high fidelity only: the High fidelity switch is gone and `?theme=` is ignored, so an old
+  `?theme=wireframe` link opens in high fidelity.
 
 # Adding standing flags
 
@@ -55,7 +56,7 @@ Keep doing, on every change:
 
 Leave for the catch-up, unless the change is about one of them:
 - The full behaviour suite, and writing new tests.
-- Low fidelity, reduced motion and keyboard-only checks.
+- Reduced motion and keyboard-only checks.
 - The annotations, README and handover.
 - Tidying unused styles or code.
 
@@ -70,7 +71,7 @@ Keep it short:
 When the user asks for a handoff or a handover, or says "wrap up", do this first:
 1. Run the full behaviour suite once and fix what it finds.
 2. Add tests for anything built this session that has none.
-3. Check low fidelity and reduced motion once across what changed.
+3. Check reduced motion once across what changed.
 4. Update the annotations and README.
 5. Remove unused styles and code left behind.
 
@@ -247,9 +248,8 @@ Implementation lessons that testing caught; they are about the code, not the exp
 - Find an element that can be lent to another part of the page (moved into a sheet or another tab while it shows
   there) by its id, never by the section it usually sits in. For example, Reset broke on Home because it looked for
   the team picker inside the planner while Home had borrowed it.
-9. **Look, don't only measure.** Check every change by eye from screenshots in both themes (low and high fidelity) at
-   390 wide and on desktop, in each state the change touches (low fidelity is checked at the catch-up, see How to work). Use `?phone&theme=wireframe` or `?phone&theme=hifi`: without
-   `?phone` the phone frame stays 358 wide at any window size.
+9. **Look, don't only measure.** Check every change by eye from screenshots at 390 wide and on desktop, in each state
+   the change touches. Use `?phone`: without `?phone` the phone frame stays 358 wide at any window size.
    Measurements back up the look but don't replace it. Optical alignment (centring, padding, indents, even gaps) is
    judged from the rendered pixels, because fonts and their metrics differ between themes and devices. For example,
    the Add buttons measured as centred but read low in one font, and the card text measured fine but sat 4px in from
