@@ -1449,7 +1449,6 @@
   }
   function ilNeed(i) { return i.dur === 'Two days or more' ? 'two' : i.dur === 'Full day' ? 'full' : 'half'; }
   function gridFree(g) { var n = 0; g.rows.forEach(function (r) { if (r.am.s === 'free') n++; if (r.pm.s === 'free') n++; }); return n; }
-  function dayWord(d) { return dayLabel(d).split(' ')[0]; }
   // The day with its date, as suggestions say it (30 Nov 2026): "Thu 14 Oct", and two days "Thu 14 and Fri 15 Oct"
   function whenDay(d) { return dayLabel(d); }
   function whenTwo(d) { var a = dayLabel(d).split(' '), b = dayLabel(d + 1).split(' '); return a[2] === b[2] ? a[0] + ' ' + a[1] + ' and ' + dayLabel(d + 1) : dayLabel(d) + ' and ' + dayLabel(d + 1); }
@@ -1604,7 +1603,7 @@
   /* The collapsed Your plan card, once dates are set (30 Nov 2026): the strip is one segment per block of the stay (filled when used,
      the match marked), the line says how much free time is planned, and each add swaps the line for "Added to Sun morning" for a
      moment. Only the text and the segments change; the card keeps its height. Before dates, the tournament strip stays. */
-  var sbFlash = '', sbT = 0, sbSet = null, sbTl = null, sbLast = '', sbPrevCls = [], sbNewIdx = [], sbFx = null, sbFxT = 0;
+  var sbSet = null, sbTl = null, sbLast = '', sbPrevCls = [], sbNewIdx = [], sbFx = null, sbFxT = 0;
   function halfN(n) { return n % 1 ? n.toFixed(1) : String(n); }
   function sbSummary(g) {
     var used = 0, free = 0; g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'used') used++; else if (r[b].s === 'free') free++; }); });
@@ -1627,7 +1626,7 @@
     }
     var d1 = dayLabel(g.a).split(' ').slice(1).join(' '), d2 = dayLabel(g.z).split(' ').slice(1).join(' ');
     if (ends[0]) ends[0].textContent = d1; if (ends[1]) ends[1].textContent = d2;
-    var txt = sbFlash || sbSummary(g);
+    var txt = sbSummary(g);
     setValue(txt);
     if (txt !== sbLast) {
       sbLast = txt;
@@ -1645,13 +1644,7 @@
     sbFxT = setTimeout(function () { box.classList.remove('is-sweep'); box.querySelectorAll('.is-land').forEach(function (e) { e.classList.remove('is-land'); }); }, 1300);
   }
   tp.stayFx = function (fx) { sbFx = fx && (fx.first || fx.full) ? fx : null; if (sbTl && sbSet) tp.stayBar(sbTl, sbSet, true); if (sbFx) fxApply(); };
-  tp.stayFlash = function (when, fx) {
-    sbFlash = 'Added to ' + when + (fx && fx.full ? '. Full time.' : ''); clearTimeout(sbT);
-    sbFx = fx && (fx.first || fx.full) ? fx : null;
-    if (sbTl && sbSet) tp.stayBar(sbTl, sbSet, true);
-    if (sbFx) fxApply();
-    sbT = setTimeout(function () { sbFlash = ''; if (sbTl && sbSet) tp.stayBar(sbTl, sbSet, true); }, 2600);
-  };
+
   // The bar was first drawn before this script loaded (on a reload, with dates already saved): draw it again so the stay strip shows
   if (tp.tlUpdate) tp.tlUpdate();
 

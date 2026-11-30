@@ -143,3 +143,169 @@ test.describe('Experimental: Your plan sheet', () => {
     expect(await share.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe('rgb(31, 31, 31)');
   });
 });
+
+// 30 Nov 2026 session: the steps, the opening sentence, the one ideas engine, watch days, no team, the timeline
+async function toPlanWith(page, teams, from, to, place = 'Sydney CBD') {
+  await page.goto(URL);
+  await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+  for (const t of teams) await page.locator('.tp-card2:visible', { hasText: new RegExp(t) }).first().click();
+  await page.getByRole('button', { name: /Next: your dates/ }).click();
+  await page.locator(`button.tp-cal-d[aria-label^="${from}"]:visible`).click();
+  await page.locator(`button.tp-cal-d[aria-label^="${to}"]:visible`).click();
+  await page.getByRole('button', { name: /^Next/ }).last().click();
+  await page.getByRole('button', { name: place }).first().click();
+  await page.getByRole('button', { name: /See your plan/ }).click();
+  await expect(page.locator('#v1-ideas')).toBeAttached();
+}
+
+test.describe('Experimental: the question steps (30 Nov 2026)', () => {
+  test.use({ viewport: PHONE });
+
+  test('no Skip on any step, no plan bar during the questions, and the step top stays pinned while it scrolls', async ({ page }) => {
+    await page.goto(URL);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    const bar = page.locator('#tp-fc-bar');
+    await expect(bar).toBeVisible();
+    await expect(bar.locator('.tp-fc-count')).toContainText('Step 1 of 3');
+    await expect(page.locator('[data-fc-skip]')).toHaveCount(0);
+    await expect(page.locator('.tp-fc-why')).toHaveText('No team picked? We’ll add every NSW match in your plan.');
+    await page.locator('button:visible', { hasText: /Wales/ }).first().click();
+    await expect(page.locator('#tp-tl')).not.toHaveClass(/is-on/);
+    await expect(page.locator('[data-fc-skip]')).toHaveCount(0);
+    await page.locator('.cn-body').first().evaluate((e) => e.scrollBy(0, 400));
+    await expect(bar).toHaveClass(/is-stuck/);
+    expect(Math.round((await bar.boundingBox()).y)).toBe(0);
+    // Back in the pinned bar works (step 2 back to step 1)
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await bar.locator('.tp-fc-backbtn[data-fc-go="-1"]').click();
+    expect(await page.evaluate(() => window.tpFlowC.step())).toBe('teams');
+  });
+
+  test('the team grid lays itself out again when its width arrives', async ({ page }) => {
+    await page.goto(URL);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    const lefts = () => page.evaluate(() => [...document.querySelectorAll('#tp-fan2 .tp-card2')].slice(0, 4).map((c) => Math.round(c.getBoundingClientRect().left)));
+    await page.waitForTimeout(1000);   // the cards deal in
+    const before = await lefts();
+    await page.evaluate(() => { document.querySelectorAll('#tp-fan2 .tp-card2').forEach((c) => { c.style.left = '0px'; }); document.getElementById('tp-fan2-wrap').style.marginRight = '-12px'; });
+    await expect.poll(lefts).not.toEqual([0, 0, 0, 0]);
+    expect(new Set(await lefts()).size).toBe(4);
+    expect((await lefts())[0]).toBe(before[0]);
+  });
+});
+
+test.describe('Experimental: the questions on desktop (30 Nov 2026)', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('no rail during the questions; the answer column shares the tabs’ centre; the rail is back once the plan opens', async ({ page }) => {
+    await page.goto('/wireframes/experimental/frame.html?phone&flow=c&reset');
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await page.locator('.tp-card2:visible', { hasText: /Wales/ }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await expect(page.locator('#tp-tl')).not.toHaveClass(/is-on/);
+    await page.waitForTimeout(700);   // the push between steps
+    const c = (sel) => page.locator(sel + ':visible').first().evaluate((e) => { const r = e.getBoundingClientRect(); return Math.round(r.left + r.width / 2); });
+    const pair = await page.evaluate(() => { const a = document.querySelector('#tp-pick > .tp-fc').getBoundingClientRect(), b = document.querySelector('#tp-ask').getBoundingClientRect(); return Math.round((a.left + b.right) / 2); });
+    const tabs = await c('#tp-cap'), foot = await c('.tp-fc-foot .tp-fc-nav');
+    expect(Math.abs(pair - tabs)).toBeLessThanOrEqual(2);
+    expect(Math.abs(foot - tabs)).toBeLessThanOrEqual(2);
+    await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
+    await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
+    await page.getByRole('button', { name: /See your plan/ }).click();
+    await expect(page.locator('#tp-tl')).toHaveClass(/is-on/);
+  });
+});
+
+test.describe('Experimental: the plan (30 Nov 2026)', () => {
+  test.use({ viewport: PHONE });
+
+  test('the later rounds sit on their own quiet line, named without a comma', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Sat 16 Oct', 'Sun 24 Oct');
+    const s1 = page.locator('#v1-nar-s1').first();
+    await expect(s1).not.toContainText('Round of 16');
+    const later = page.locator('.rb-later-line').first();
+    await expect(later).toContainText('Round of 16 (match 1)');
+    await expect(later).toContainText('teams to be decided');
+  });
+
+  test('ideas: suggestions are spread and dated; the sheet’s Suggest ideas places an add; no “Added to” in the bar', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
+    const goes = (await page.locator('.v1-ic .v1-ic-goes').allInnerTexts()).map((t) => t.replace(/:\s*change.*$/s, '').trim());
+    expect(goes[0]).toMatch(/Suggested: \w{3} \d{1,2} Oct/);
+    expect(new Set(goes).size).toBe(goes.length);   // no two cards suggest the same slot while there is room
+    await page.locator('.v1-ic .tp-add').first().click();
+    await expect(page.locator('.tp-toast')).toContainText('added to your plan');
+    await expect(page.locator('#tp-tl-value')).not.toContainText('Added to');
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#rb-track .rb-d[data-z="13"]').click();   // Thu 14 Oct
+    await page.locator('#rb-detail .rb-suggest').click();
+    const name = await page.locator('#rb-detail .tp-pc-title').first().innerText();
+    await page.locator('#rb-detail .tp-add').first().click();
+    await expect(page.locator('#rb-detail .v1-bd-blocks')).toContainText(name);
+  });
+
+  test('a match day keeps one travel time; a day with no free block draws no Suggest ideas', async ({ page }) => {
+    await toPlanWith(page, ['Wales', 'Fiji', 'Italy'], 'Fri 1 Oct', 'Sat 30 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#rb-track .rb-d[data-z="15"]').click();   // Sat 16 Oct, England v Wales
+    await expect(page.locator('#rb-detail')).not.toContainText('Travel from');
+    await expect(page.locator('#rb-detail')).toContainText('min away');
+    await page.locator('#rb-track .rb-d[data-z="3"]').click();    // Mon 4 Oct, Fiji v Spain at 2:15pm takes both blocks
+    await expect(page.locator('#rb-detail .rb-suggest')).toHaveCount(0);
+    expect(await page.evaluate(() => [1, 2, 5, 18].every((d) => window.tpPicker.ideasForDay(d).length > 0))).toBe(true);
+  });
+
+  test('a watch day: “Watch day”, the fan zone offer, and once added it takes the blocks around kick-off', async ({ page }) => {
+    await toPlanWith(page, ['Wales', 'Fiji', 'Italy'], 'Fri 1 Oct', 'Sat 30 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    const before = await page.locator('#tp-tl-value').innerText();
+    await page.locator('#rb-track .rb-d[data-z="1"]').click();    // Sat 2 Oct, Wales v Zimbabwe in Adelaide
+    const det = page.locator('#rb-detail');
+    await expect(det).toContainText('Watch day');
+    await expect(det).toContainText('Played in Adelaide. Watch it in NSW.');
+    await expect(det.locator('.v1-fo')).toContainText('Watch it at');
+    await det.locator('.v1-fo .tp-add').click();
+    await expect(det.locator('.v1-bd-blocks')).toContainText('Watching Wales v Zimbabwe at');
+    expect(await page.locator('#tp-tl-value').innerText()).not.toBe(before);
+    await det.locator('.v1-fo .tp-add').click();                  // Remove
+    await expect(det.locator('.v1-bd-blocks')).toContainText('Free');
+  });
+
+  test('no team: every NSW match in the days is on the plan, counted in the sentence, and a clash is named on the day', async ({ page }) => {
+    await toPlanWith(page, [], 'Wed 13 Oct', 'Wed 20 Oct');
+    await expect(page.locator('#v1-nar-s1').first()).toContainText('to see 3 NSW matches');
+    await expect(page.locator('#tp-tl-toggle')).toContainText('3 matches');
+    await expect(page.locator('[data-blk="m16"] .v1-md-clash')).toContainText('Matches in 2 cities');
+  });
+
+  test('timeline: a day tap keeps the ribbon in view, zooming picks no day, and later-round names stay inside the margins', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await page.waitForTimeout(900);   // the sheet rises
+    const top0 = await page.locator('#rb-view').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    await page.locator('#rb-track .rb-d[data-z="14"]').click();
+    await page.waitForTimeout(600);
+    const top1 = await page.locator('#rb-view').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    expect(Math.abs(top1 - top0)).toBeLessThan(40);
+    await page.locator('.rb-zb[data-rb-step="-1"]').click(); await page.waitForTimeout(500);
+    await page.locator('.rb-zb[data-rb-step="-1"]').click(); await page.waitForTimeout(700);
+    const edges = await page.evaluate(() => { const v = document.getElementById('rb-view').getBoundingClientRect(); return [...document.querySelectorAll('.rb-kn > span')].map((s) => { const r = s.getBoundingClientRect(); return r.left >= v.left + 15 && r.right <= v.right - 15; }); });
+    expect(edges.length).toBeGreaterThan(0);
+    expect(edges.every(Boolean)).toBe(true);
+  });
+
+  test('timeline: zooming from the whole tournament to one day and back leaves no day picked', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await page.waitForTimeout(900);
+    const zoom = async (s) => { await page.locator(`.rb-zb[data-rb-step="${s}"]`).click(); await page.waitForTimeout(700); };
+    await zoom(-1);
+    await expect(page.locator('#rb-track .rb-d.is-sel')).toHaveCount(0);
+    await zoom(1); await zoom(1);
+    await expect(page.locator('#rb-track .rb-d.is-sel')).toHaveCount(1);   // one day opens on the first match
+    await zoom(-1);
+    await expect(page.locator('#rb-track .rb-d.is-sel')).toHaveCount(0);
+  });
+});

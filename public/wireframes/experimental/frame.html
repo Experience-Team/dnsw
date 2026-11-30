@@ -1170,17 +1170,28 @@
     { sel: "#tp-pick", title: "Questions on a phone (30 Nov 2026)", points: [
       "On a phone each question is full screen: the logo header, the Home / Plan / Play bar and the Grid / Fan row are hidden, and Back sits at the top left on every step.",
       "Back on step 1 goes to Home; on steps 2 and 3 it goes to the step before and keeps the answer. The wide desktop layout keeps the foot's Back and everything else.",
-      "The teams step always shows the grid. Home keeps whichever of the fan or grid the person last chose."
+      "The teams step always shows the grid. Home keeps whichever of the fan or grid the person last chose.",
+      "Pinned (30 Nov 2026): Back, Step N of 3 and the progress bar stay at the top while the step scrolls, with a soft rule under them once the page moves. They hold still while the steps push sideways.",
+      "No Skip on any step, and no plan bar until all three questions are answered. With no team picked the foot says We’ll add every NSW match in your plan.",
+      "Desktop: no plan rail during the questions. The lead and the answer columns centre on the screen, on one line with the section tabs and the Back and Next foot; the rail comes back once the plan opens."
     ] },
     { sel: "#v1-ideas", title: "Ideas for your free time (30 Nov 2026)", points: [
       "One list, ordered by travel time from where you stay. Each card shows its length, travel time, a one-line description, the suggested day and Add, with the line You can change this later.",
       "The suggested day is a link. It opens Choose a day, a calendar of the stay: each day shows its morning and afternoon block as in the plan strip. Free days are solid, busy days are dashed and add the idea as an option, and match days carry the match mark.",
       "An option sits on a day beside what is there. It takes no block, so the strip and the free days planned line do not change, and Your free time is full still works as before.",
-      "Added and waiting-list cards fold in place to a 4:3 thumbnail row so what is left to choose stays in view."
+      "Added and waiting-list cards fold in place to a 4:3 thumbnail row so what is left to choose stays in view.",
+      "One ideas engine (30 Nov 2026): the list and the Your plan sheet’s Suggest ideas read the same placement. The free blocks are shared out across the cards in order, so cards suggest different slots until the free time runs out, and each says its date (Suggested: Thu 14 Oct afternoon).",
+      "Suggest ideas on a day lists what fits its free blocks: ideas suggested for that day, then others from where they stay, then the other host city. It is not drawn on a day with no free block. An add from the sheet goes into that day’s block.",
+      "One confirmation: an add shows the toast with Undo; the plan bar does not also say Added to. (For later review: the toast may be too much on a phone.)"
     ] },
     { sel: "#v1-bd", title: "Waiting list (30 Nov 2026)", points: [
       "Ideas that did not fit, kept with Add it anyway. Each row shows the suggested day (it opens Your plan at this list), Add, and Remove.",
       "In Your plan, Add to… opens the same Choose a day calendar over the sheet; Add to your plan puts the idea on the day, or as an option on a busy day, and takes it off the list."
+    ] },
+    { sel: ".v1-fo", title: "Watch days and no team (30 Nov 2026)", points: [
+      "A day whose only match of theirs is interstate is a Watch day: Played in Adelaide. Watch it in NSW. It is a free day in NSW, with its morning and afternoon blocks and Suggest ideas.",
+      "It offers the nearest fan zone to where they stay: Watch it at [fan zone], [kick-off], with Add. Added, it takes the blocks around kick-off as a match does (Watching [match] at [fan zone]). Fan zones are sample data (v1-fanspots.js).",
+      "No team picked: every NSW match inside the days is on the plan (later rounds stay not assumed). The sentence counts them (to see 3 NSW matches), a match sheet offers Remove, and two of their matches on one day name the clash on the day’s block."
     ] },
     { sel: "#tp-fan-caption", title: "What a pick did", points: [
       "The line under the hand confirms each change by full team name: Wales added: 3 pool matches, 3 in NSW, or Wales removed.",
@@ -1249,7 +1260,11 @@
       "Tap a day for its summary under the timeline: its matches with kick-off, and its ideas and places, in the same words as the page. A free day has Suggest ideas. Tapping it again closes the summary. Move and Remove are in an item’s own sheet, opened from its name.",
       "Go to this day on the plan page is a separate link, and the one control here that moves the page. Left and right arrows move between days.",
       "Opens zoomed all the way out, with no day chosen, so the first thing seen is which days are empty. See your match day and other links to a day open it zoomed in on that day.",
-      "Data: the pictures are the page’s stand-ins, and the flags are the team cards’. Nothing new is invented."
+      "Data: the pictures are the page’s stand-ins, and the flags are the team cards’. Nothing new is invented.",
+      "30 Nov 2026: tapping a day opens its detail under the timeline without scrolling the sheet. Zooming picks no day: one day opens on the day tapped or the first match, and lets go when the zoom leaves it. Dragging the wedge holds your trip in place.",
+      "The height glides to fit after a zoom. Thin days show no number or letter. At one day, a free day says Free and a day outside your days says so or names its later round.",
+      "Whole tournament: the later rounds are named under the axis, in rows shared with Your trip, inside the margins; stages on neighbouring days share one name (Bronze Final and Final).",
+      "Full width on desktop: your trip fills the width, and at one day the chosen day is a card up to 560px with the rest of your days named beside it."
     ] },
 
     { sel: "#tp-dc", at: "tl", title: "Why: Your plan", points: [

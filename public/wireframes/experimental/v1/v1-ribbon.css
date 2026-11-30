@@ -128,7 +128,6 @@
 .rb-fz { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-2) 0; }
 .rb-fz .rb-p { margin: 0; }
 .rb-warn { color: var(--c-danger); }
-.rb-none { margin: var(--space-2) 0 0; color: var(--c-ink-2); }
 .rb-suggest { appearance: none; min-height: 36px; padding: 0 var(--space-3); border: var(--bw-1) solid var(--c-line-ink); border-radius: 999px; background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); cursor: pointer; }
 .rb-suggest:focus-visible, .rb-act:focus-visible, .rb-nm--b:focus-visible, .rb-r-date:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .rb-p .rb-suggest { vertical-align: middle; margin-left: var(--space-1, 4px); }
