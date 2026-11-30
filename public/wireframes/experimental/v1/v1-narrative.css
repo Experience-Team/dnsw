@@ -283,7 +283,7 @@ button.v1-nc-t { text-decoration: underline; text-underline-offset: 3px; cursor:
 .v1-md-clash { font-weight: var(--fw-semi); }
 
 /* A match day as the story of the day (30 Nov 2026): a thin line, a dot per moment, a small grey time label above each moment.
-   Kick-off is the only filled dot, in a light grey box; an optional earlier match sits in a dashed box. Existing colours only. */
+   Kick-off is the only filled dot, in a light grey box. Existing colours only. */
 .v1-tl-open { margin-bottom: var(--space-4); }
 .v1-tl { position: relative; list-style: none; margin: 0; padding: 0 0 0 var(--space-6); }
 .v1-tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--c-line); }
@@ -302,8 +302,6 @@ button.v1-nc-t { text-decoration: underline; text-underline-offset: 3px; cursor:
 .v1-tl-row .v1-tl-s { flex: 1; min-width: 0; }
 .v1-tl-ko { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md, 8px); background: var(--c-surface-2); }
 .v1-tl-ko .v1-tl-s { font-weight: var(--fw-semi); }
-.v1-tl-opt { padding: var(--space-3) var(--space-4); border: 1px dashed var(--c-line-strong, var(--c-ink-2)); border-radius: var(--radius-md, 8px); }
-.v1-tl-opt .v1-tl-acts { justify-content: space-between; }
 .v1-tl-pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
 .v1-tl-pic { display: block; height: 64px; border-radius: 6px; }
 /* A link inside a sentence takes the sentence's line height, not a button's minimum height */

@@ -612,7 +612,7 @@
   /* ---------- A match day as the story of the day (30 Nov 2026, Experimental) ----------
      One opening sentence, then a timeline in time order: a moment per dot, a small grey time label above each, plain sentences
      with underlined tappable words. Kick-off is the only filled dot, in a light grey box. Moments sit relative to kick-off:
-     an earlier match (second-match state A or B, v1-third-half.js), time near the stadium, the build-up at the fan zone,
+     an earlier match to watch on the big screen (state B, v1-third-half.js), time near the stadium, the build-up at the fan zone,
      kick-off, then after the match. A kick-off before 3pm turns it round: the build-up in the morning, kick-off, then the
      afternoon and evening. Every sentence says only what the data supports: a missing fact drops its clause, and no time is
      made up (the build-up's "From" time is the fan zone's opening time, or kick-off less 2.5 hr rounded down to the hour, as
@@ -627,15 +627,9 @@
     return '<li class="v1-tl-m' + (cls ? ' ' + cls : '') + '"><span class="v1-tl-dot" aria-hidden="true"></span>' + (when ? '<p class="v1-tl-when">' + esc(when) + '</p>' : '') + inner + '</li>';
   }
   function matchLink(m) { return '<button type="button" class="v1-nar-b" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(K.matchName(m.f)) + '</button>'; }
+  // An earlier match the same day, to catch on the big screen at the fan zone (state B, v1-third-half.js). No Add for it
   function earlier(st) {
     var o = st.m, of = o.f, city = K.cityOf(of.v) === 'newcastle' ? 'Newcastle' : 'Sydney';
-    if (st.state === 'A') {
-      var id = 'm:' + o.key;
-      K.registerItem(id, { id: id, kind: 'match', key: o.key, title: K.matchName(of), kindLabel: 'Match', day: of.d, place: of.v + ', ' + of.p });
-      tp.goOne(o); // its Getting there and back sheet, the Route below
-      return moment(of.k, '<div class="v1-tl-opt"><p class="v1-tl-s">You could fit in two matches: ' + matchLink(o) + ' kicks off at ' + esc(of.k) + ' at ' + esc(of.v) + ' and finishes in time to get to ' + esc(st.own.f.v) + ', about ' + K.mins(st.mins) + ' by public transport. ' + K.sampleTag + '</p>' +
-        '<p class="v1-tl-acts"><button type="button" class="tp-link" data-open="go:' + esc(o.key) + '" aria-haspopup="dialog">Route<span class="visually-hidden">, ' + esc(K.matchName(of)) + '</span></button>' + K.addBtn(id, K.matchName(of) + ', ' + of.d) + '</p></div>');
-    }
     return moment(of.k, '<p class="v1-tl-s">' + matchLink(o) + ' is on at ' + esc(of.k) + ' in ' + city + '. Catch it on the big screen at ' + esc(st.fan.name) + ' before your match. ' + K.sampleTag + '</p>');
   }
   function nearPlaces(b, m, f, after) {
@@ -667,10 +661,7 @@
       (tt ? ', ' + tt + ' from ' + (two && np ? esc(np) : 'where you’re staying') + '. ' + K.sampleTag : '.') + '</p>';
     // 2. The timeline
     var out = [];
-    // An earlier match the same day: both (A), or on the big screen (B)
-    // When both matches fit (A), a big-screen suggestion (B) would compete with it for the same hours, so B steps aside
-    var sts = tp.secondOn ? tp.secondOn(b.day) : [], hasA = sts.some(function (st) { return st.state === 'A'; });
-    sts.filter(function (st) { return st.state === 'A' || (st.state === 'B' && !hasA); }).forEach(function (st) { out.push(earlier(st)); });
+    (tp.secondOn ? tp.secondOn(b.day) : []).filter(function (st) { return st.state === 'B'; }).forEach(function (st) { out.push(earlier(st)); });
     if (!early) out.push(nearPlaces(b, m, f, false));
     // The build-up at the nearest fan zone
     var sp = K.nearestFan(vv), hrs = sp && tp.fanHours ? tp.fanHours(sp) : null;
