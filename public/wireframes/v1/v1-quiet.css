@@ -138,3 +138,8 @@
   .tp-fan2-wrap.is-onerow .tp-card2-name { order: 4; align-self: flex-start; margin: 4px 0 0 4px; writing-mode: vertical-rl; white-space: nowrap; font-size: .8125rem; line-height: 1.2; text-wrap: nowrap; }
   .show-nsw .tp-fan2-wrap.is-onerow:not(.is-grid) .tp-card2 .tp-card-tick, .tp-fan2-wrap.is-onerow .tp-card2 .tp-card-tick { top: 33px; left: 36px; right: auto; } /* beside the flag, inside the edge that stays in view */
 }
+
+/* Welcome (30 Nov 2026): the H1 and the paragraph that introduces the articles now sit under the hero as their own section
+   (they were inside the hero). The articles that follow have no rule above them, as the paragraph introduces them */
+.tp-home-welcome { display: flex; flex-direction: column; gap: var(--space-3); }
+.tp-home-welcome + .tp-home-sec { border-top: 0; padding-top: 0; }

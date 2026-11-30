@@ -20,13 +20,13 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   test('the sections run in order, with the first planner sections kept out of sight', async ({ page }) => {
     await home(page);
     const ids = await page.evaluate(() => [...document.querySelectorAll('#tp-home > section')].filter((s) => !s.hidden && s.id).map((s) => s.id));
-    expect(ids.slice(0, 9)).toEqual(['tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-venues', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news']);
+    expect(ids.slice(0, 10)).toEqual(['tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-venues', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news']);
     // At a glance and Sydney on social stay on the page after the sign-up, until they are placed
-    expect(ids.slice(9)).toEqual(expect.arrayContaining(['tp-home-glance']));
+    expect(ids.slice(10)).toEqual(expect.arrayContaining(['tp-home-glance']));
     await expect(page.locator('#tp-home-plan')).toBeHidden();
     await expect(page.locator('#tp-home-where')).toBeHidden();
     // The hero carries the slogan, the dates and the number of matches in NSW
-    await expect(page.locator('#tp-home-h1')).toHaveText(/Rugby World Cup 2027 in NSW/);
+    await expect(page.locator('#tp-home-h1')).toHaveText('Welcome to The Third Half');   // the one visible h1 is the welcome block's (30 Nov 2026)
     await expect(page.locator('.tp-home-hero .tp-event')).toContainText('1 Oct');
     await expect(page.locator('#v2-p1-nsw')).toHaveText('17 matches in NSW, in Sydney and Newcastle');
   });

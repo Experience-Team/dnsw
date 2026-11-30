@@ -44,7 +44,8 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     expect(news.y).toBeGreaterThan(share.b);
     // 96px after the hero, 48px between the sections that follow
     const gap = (a, b) => page.evaluate(([a, b]) => document.querySelector(b).getBoundingClientRect().top - document.querySelector(a).getBoundingClientRect().bottom, [a, b]);
-    expect(Math.round(await gap('.tp-home-hero', '#tp-home-reads'))).toBe(96);
+    expect(Math.round(await gap('.tp-home-hero', '#tp-home-welcome'))).toBe(96);   // the welcome block (30 Nov 2026) is the first section
+    expect(Math.round(await gap('#tp-home-welcome', '#tp-home-reads'))).toBe(48);
     expect(Math.round(await gap('#tp-home-reads', '#v2-p1-team'))).toBe(48);
     expect(Math.round(await gap('#tp-home-kick', '#v2-p1-venues'))).toBe(48);
     expect(Math.round(await gap('#v2-p1-venues', '#v2-p1-beyond'))).toBe(48);
@@ -52,13 +53,13 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     expect(await page.evaluate(() => { const b = document.querySelector('.tp-body'); return b.scrollWidth <= b.clientWidth; })).toBe(true);
   });
 
-  test('The page has one h1, the hero’s, and its sections are h2', async ({ page }) => {
+  test('The page has one visible h1, the welcome block’s (30 Nov 2026), and its sections are h2', async ({ page }) => {
     await page.setViewportSize(WIDE);
     await page.goto(v2url());
     await expect(phone(page)).toBeVisible();
     const h1 = phone(page).getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
-    await expect(h1).toHaveText('Your guide to Rugby World Cup 2027 in NSW');
+    await expect(h1).toHaveText('Welcome to The Third Half');
     for (const id of ['tp-home-reads-title', 'v2-p1-team-title', 'v2-p1-matches-title', 'tp-home-kick-title', 'v2-p1-venues-title', 'v2-p1-beyond-title', 'tp-home-glance-title', 'v2-soc-title', 'tp-home-faq-title']) {
       expect(await page.locator('#' + id).evaluate((e) => e.tagName)).toBe('H2');
     }

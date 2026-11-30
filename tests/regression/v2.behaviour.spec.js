@@ -886,10 +886,10 @@ test.describe('Version 2', () => {
     await page.reload();
   }
 
-  test('Home runs hero, reads, Pick a team, map, Play, precincts, regions, questions, share, updates, then At a glance; on a phone At a glance is a carousel with a dot per card', async ({ page }) => {
+  test('Home runs hero, welcome, reads, Pick a team, map, Play, precincts, regions, questions, share, updates, then At a glance; on a phone At a glance is a carousel with a dot per card', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-reads', '#v2-p1-team', '#v2-p1-matches', '#tp-home-kick', '#v2-p1-venues', '#v2-p1-beyond', '#tp-home-faq', '#tp-home-share', '#tp-home-news', '#tp-home-glance']
+    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-welcome', '#tp-home-reads', '#v2-p1-team', '#v2-p1-matches', '#tp-home-kick', '#v2-p1-venues', '#v2-p1-beyond', '#tp-home-faq', '#tp-home-share', '#tp-home-news', '#tp-home-glance']
       .map((s) => Math.round(document.querySelector('#tp-home ' + s).getBoundingClientRect().top)));
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     expect(new Set(tops).size).toBe(tops.length);
