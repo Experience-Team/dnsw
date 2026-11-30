@@ -410,7 +410,7 @@
     }
     var plainD = ths.filter(function (x) { return !(x.it && x.it.slots); });
     if (plainD.length) h += '<ul class="rb-things">' + plainD.map(function (x) { return thingHtml(x, day, false); }).join('') + '</ul>';
-    if (day.inTrip && tp.dayBlocks && !aw) h += tp.dayBlocks(d); // an interstate match day is not shown as free in NSW (30 Nov 2026)
+    if (day.inTrip && tp.dayBlocks) h += tp.dayBlocks(d);
     if (nm.length) {
       var m = nm[0], f = m.f, kick = f.k, r = K.goRoute(f), vv = G && G.venues[f.v];
       h += '<p class="rb-p">' + (kick ? 'Free time before the ' + esc(kick) + ' kick-off.' : 'Free time before the match.') + '</p><p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '');
@@ -441,7 +441,7 @@
     var d = day.d, x = dateOf(d), on = sel === d && level === 2, aw = awayCities(day), W = window.TP_WORDS || {}, ths = thingsOf(day);
     var h = '<li class="rb-row' + (on ? ' is-sel' : '') + (day.has ? '' : ' is-free') + '" data-d="' + d + '"' + (on ? ' aria-current="true"' : '') + '>' +
       '<button type="button" class="rb-r-date" data-rb-row="' + d + '" aria-label="' + esc(dayLabel(d)) + ', show on the ribbon"><b>' + x.getUTCDate() + '</b><small>' + WD[x.getUTCDay()] + '</small></button><div class="rb-r-b">';
-    var blk = day.inTrip && tp.dayBlocks && !awayCities(day) ? tp.dayBlocks(d) : ''; // an interstate match day: not "All day: Free"
+    var blk = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d) : '';
     if (!day.has) {
       h += (blk ? '<p class="rb-r-k">Free day</p>' + blk : '<p class="rb-r-free">' + esc(dayLabel(d)) + ' is free</p>') + ideasBtn(day);
       if (ideasOpen[d] && !(on)) h += ideasHtml(day);
