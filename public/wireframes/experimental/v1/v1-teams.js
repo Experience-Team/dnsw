@@ -396,6 +396,13 @@
     var w = (fan2Wrap.clientWidth - G.x0 * 2 - G.gap * (G.cols - 1)) / G.cols, row = Math.floor(k / G.cols), col = k % G.cols;
     return { left: G.x0 + col * (w + G.gap), top: G.y0 + row * (G.h + G.gap), w: w, h: G.h, ox: w / 2, oy: G.h / 2, a: 0, z: k };
   }
+  /* The grid's places come from the wrap's width. If it was laid out while hidden (width 0: on a phone the cards could all sit
+     piled at the left edge when the questions first opened, 30 Nov 2026), lay it out again once it has a width, and whenever
+     that width changes; never for a height change, and not while hidden (Build notes) */
+  if (window.ResizeObserver && fan2Wrap) (function () {
+    var gw = 0;
+    new ResizeObserver(function () { var w = fan2Wrap.clientWidth; if (!w || w === gw) return; gw = w; if (cards2 && grid()) sync2(false); }).observe(fan2Wrap);
+  })();
   function gridHeight(n) { return G.y0 * 2 + Math.ceil(n / G.cols) * (G.h + G.gap) - G.gap; }
   function sync2(animate) {
     if (!cards2) return;
