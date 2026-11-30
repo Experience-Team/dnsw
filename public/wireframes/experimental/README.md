@@ -19,6 +19,25 @@ A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own
 - **Waiting list.** Ideas that did not fit; its day link opens Your plan at the list and Add to… opens Choose a day.
 - **Questions on a phone** are full screen, with Back top left and the teams as a grid (`.fc-full` on `#tp-phone`).
 - **Fan zones** are an article page (`?a=fan-zones`) linked from Home.
+
+### Added later on 30 Nov 2026 (after the critique)
+
+- **One ideas engine** (`v1/v1-third-half.js`: `ilAssign`, `ideasForDay`, `ilAllCands`). The page list and the Your plan
+  sheet's Suggest ideas read one placement: free blocks shared out across the cards, dated suggestions ("Thu 14 Oct
+  afternoon"). Per day: ideas suggested for that day, then others from where they stay, then the other host city. Suggest
+  ideas is drawn only where something fits (`hasIdeas` in `v1/v1-plan.js`); an add from the sheet is placed in that day's block.
+- **Watch days** (a day whose only match of theirs is interstate): "Watch day", "Played in Adelaide. Watch it in NSW.",
+  free blocks and Suggest ideas, and the nearest sample fan zone (`fanOffer`, `tp.fanOffers`); an added screening takes the
+  blocks around kick-off in `stayGrid` ("Watching … at …").
+- **No team**: every NSW group match in the days is on the plan (`tlShownAll` in `v1/v1-teams.js`); the sentence counts them.
+  A same-day clash is named on the plan page's day block.
+- **The opening sentence**: later rounds on a quiet line of their own (`v1/v1-trip-lines.js`); knockout names without commas.
+- **The timeline** (`v1/v1-plan.js`, `v1/v1-ribbon.css`): a day tap keeps the ribbon in view; zooming picks no day and the wedge
+  holds the trip; slivers draw no labels; later-round names under the axis inside the margins; the full-width view fills its box.
+- **The questions**: a pinned step bar on a phone (`#tp-fc-bar`, `v1/v1-flow-c.js`); no Skip; no plan bar or rail until the
+  questions are answered, with the desktop columns centred (`v1/v1-flow-desk.css`). The team grid lays itself out again
+  when its width arrives (a ResizeObserver in `v1/v1-teams.js`).
+- Match days keep one travel time; Home's filters scroll in one row; desktop ideas sit two to a row.
 - Tests: `tests/regression/experimental.behaviour.spec.js`. The stylesheet link in `frame.html` carries a `?v=` tag; change
   it when `v1/v1-ideas-list.css` changes so a cached copy cannot leave a sheet unstyled.
 
