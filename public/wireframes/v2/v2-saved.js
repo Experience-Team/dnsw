@@ -172,10 +172,10 @@
   function footHtml() {
     if (level !== 'list' || !count()) return '';
     if (confirming) return '<div class="v2-sv-confirm" role="alertdialog" aria-labelledby="v2-sv-cq"><p id="v2-sv-cq">Clear all ' + count() + ' from your plan? Your team stays picked.</p><p class="v2-sv-acts v2-sv-acts--row"><button type="button" class="tp-home-cta tp-home-cta--line" id="v2-sv-cno">Cancel</button><button type="button" class="tp-home-cta" id="v2-sv-cyes">Clear all</button></p></div>';
-    return '<button type="button" class="tp-home-cta" id="v2-sv-share">Save &amp; share' + ICON.go + '</button>';
+    return '<button type="button" class="tp-home-cta" id="v2-sv-share">Share and export options' + ICON.go + '</button>';
   }
   function draw(keepFocus) {
-    titleEl.textContent = level === 'share' ? 'Save & share' : 'Your plan';
+    titleEl.textContent = level === 'share' ? 'Share and export options' : 'Your plan';   // was Save & share (renamed 30 Nov 2026, as the page's button reads)
     backB.hidden = level === 'list';
     grab.setAttribute('aria-label', level === 'share' ? 'Back to Your plan' : 'Close Your plan');
     bodyEl.innerHTML = level === 'share' ? shareHtml() : listHtml();
@@ -192,12 +192,14 @@
     if (l === level) return;
     if (l === 'share') sheet.style.height = sheet.getBoundingClientRect().height + 'px';   // the sheet holds its height while drilling (check 10)
     level = l; confirming = false; draw(); slide(l === 'share' ? 1 : -1);
-    tp.say(l === 'share' ? 'Save and share, details opened.' : 'Back to Your plan.');
+    tp.say(l === 'share' ? 'Share and export options, details opened.' : 'Back to Your plan.');
     if (l === 'list') { var s = sheet.querySelector('#v2-sv-share'); if (s) s.focus({ preventScroll: true }); }
   }
-  function open(from, done) {
+  /* at: 'share' opens straight at Share and export options (the page's Take your plan with you button), with the back arrow to
+     Your plan; with nothing saved there is nothing to share, so it opens on Your plan, whose empty state says how to add */
+  function open(from, done, at) {
     if (isOpen) return;
-    isOpen = true; opener = from || document.activeElement; after = done || null; level = 'list'; confirming = false;
+    isOpen = true; opener = from || document.activeElement; after = done || null; level = at === 'share' && count() ? 'share' : 'list'; confirming = false;
     overGame = phone.classList.contains('v2-playing');
     inertWas = [].filter.call(phone.children, function (el) { return el !== sheet && el !== scrim; }).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
     // opened over the game, the layer has made everything else on the phone inert, this sheet included

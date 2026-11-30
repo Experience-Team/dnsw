@@ -231,13 +231,15 @@
             <h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2>
             <div class="tp-faq" id="tp-faq"></div>
           </section>
-          <!-- Share: the device's share sheet where there is one, otherwise the link is copied (with a toast) -->
+          <!-- Take your plan with you (30 Nov 2026, from the wireframe): a card saying what the plan holds, then Share and export
+               options, which opens Your plan at its share step (v2/v2-saved.js), and where the plan is kept. The card is drawn by
+               v2/v2-phase1.js. Phase 1's plan has no days and no place to stay, so the card has neither -->
           <section class="tp-home-sec" id="tp-home-share" aria-labelledby="tp-home-share-title">
-            <h2 class="tp-sec-title" id="tp-home-share-title">Going with friends?</h2>
-            <p class="tp-home-intro">Send them this page so everyone can plan their 3rd half.</p>
+            <h2 class="tp-sec-title" id="tp-home-share-title">Take your plan with you</h2>
+            <p class="tp-home-intro">Send it to whoever you&rsquo;re travelling with, put the matches in your calendar, or keep a copy for the trip.</p>
             <div class="v2-p1-sharecard" id="v2-p1-sharecard"></div>
-            <button type="button" class="tp-home-cta tp-home-cta--line" id="tp-home-share-btn">Share this page</button>
-            <p class="tp-home-share-said" id="tp-home-share-said" role="status"></p>
+            <button type="button" class="tp-home-cta tp-home-cta--line" id="v2-p1-share-btn" aria-haspopup="dialog">Share and export options</button>
+            <p class="v2-p1-device">Your plan is saved on this device only.</p>
           </section>
           <!-- Updates: email only (principle 2); consent wording to come -->
           <section class="tp-home-sec" id="tp-home-news" aria-labelledby="tp-home-news-title">

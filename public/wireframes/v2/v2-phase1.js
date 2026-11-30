@@ -458,14 +458,22 @@
     if (n) { var d = daysTo(n); return 'Next NSW match: ' + n.d + (d > 1 ? ' (' + d + ' days to go)' : d === 1 ? ' (tomorrow)' : ' (today)') + ', ' + n.t + ', ' + n.v + ', ' + kick(n); }
     return cur + ' play interstate. Watch with other fans in NSW.';
   }
+  /* Take your plan with you (30 Nov 2026): what the plan holds, in one card. The team's matches, what is saved, and the next
+     match. Phase 1's plan has no days and no place to stay, so the card has neither. */
   function renderShare() {
     if (!cardEl) return;
-    var cur = current(), l = last(), rows = [];
-    if (cur) rows.push('<p class="v2-p1-sc-t"><span aria-hidden="true">' + flag(cur) + '</span> Following ' + esc(cur) + '</p>', '<p class="v2-p1-sc-r">' + esc(nextLine(cur)) + '</p>');
-    else rows.push('<p class="v2-p1-sc-t">Rugby World Cup 2027 in NSW</p>', '<p class="v2-p1-sc-r">' + plural(NSW.length, 'match', 'matches') + ' in Sydney and Newcastle.</p>');
-    if (l) rows.push('<p class="v2-p1-sc-r">Last place Drop goal landed on: ' + esc(l.name) + '</p>');
-    cardEl.innerHTML = rows.join('');
+    var cur = current(), n = window.v2Saved ? window.v2Saved.count() : 0, bits = [];
+    if (cur) bits.push(plural(matchesOf(cur).length, 'match', 'matches'));
+    if (n) bits.push(plural(n, 'thing', 'things') + ' saved');
+    var nx = cur ? nextOf(cur) : null;
+    cardEl.innerHTML = '<p class="v2-p1-sc-t">Your 3rd half</p>' +
+      '<p class="v2-p1-sc-r">' + (bits.length ? esc(bits.join(', ')) : 'Nothing in it yet. Pick a team, or add things from this page.') + '</p>' +
+      (nx ? '<p class="v2-p1-sc-n">Next: ' + esc(nx.t) + ', ' + esc(nx.d) + (nx.k ? ', ' + esc(nx.k) : '') + ', ' + esc(nx.v) + '</p>' : '');
   }
+  (function () {
+    var b = $('v2-p1-share-btn'); if (!b) return;
+    b.addEventListener('click', function () { if (window.v2Saved) window.v2Saved.open(b, null, 'share'); });
+  })();
   function shareUrl() {
     var u = new URL(location.href); u.hash = ''; ['team', 'view', 'reset', 'a'].forEach(function (k) { u.searchParams.delete(k); });
     var cur = current(); if (cur) u.searchParams.set('team', cur);
@@ -478,7 +486,7 @@
     return bits.join(' ');
   }
   window.v2P1 = { shareUrl: shareUrl, shareText: shareText, team: current, setTeam: setTeam };
-  window.addEventListener('storage', function (e) { if (!e.key || /dg-last/.test(e.key)) renderShare(); });
+  window.addEventListener('storage', function (e) { if (!e.key || /dg-last|tp-pick-v1/.test(e.key)) setTimeout(renderShare, 20); });   // a save made in the game counts here too
 
   /* Drop goal's how-to-play picture is its own small page; a new kit means loading it again. That waits while the game is open over the page
      (the game opens, and closes, without anything else moving) and happens as it closes */
@@ -500,7 +508,7 @@
      A small tag in the colourway with the flag, at the end of the heading (never above it). Only sections that really change:
      the map and match list and the precincts when the team plays in NSW, Drop goal (its kit and where a kick lands) and Share.
      After a pick on the page, each tag stamps in once, the first time it comes into view. */
-  var MARKS = [['v2-p1-matches-title', true], ['tp-home-kick-title', false], ['tp-home-share-title', false]];   // Make more of match day is hidden (30 Nov)
+  var MARKS = [['v2-p1-matches-title', true], ['tp-home-kick-title', false]];   // Make more of match day is hidden, and Take your plan with you has none (30 Nov)
   var markIO = null;
   function renderMarks(cur, animate) {
     if (markIO) { markIO.disconnect(); markIO = null; }

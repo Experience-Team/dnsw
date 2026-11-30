@@ -72,7 +72,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('.tp-toast')).toContainText('The page now follows France.');
     await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('See France’s matches');
     // The sections that change say so in their heading; Go beyond the match does not change
-    for (const id of ['v2-p1-matches-title', 'tp-home-kick-title', 'tp-home-share-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
+    for (const id of ['v2-p1-matches-title', 'tp-home-kick-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
     await expect(page.locator('#v2-p1-beyond-title .v2-p1-for')).toHaveCount(0);
     // The map and list follow: their match, their chip, their precinct first, and the picker's own state
     await expect(page.locator('#v2-p1-filters [aria-pressed="true"]')).toHaveText('France (1)');
@@ -218,28 +218,36 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-ob')).toBeVisible();   // the team screen, the agreed exception
   });
 
-  test('Share holds the team, their next NSW match and the last place Drop goal landed on, and its link carries the team', async ({ page }) => {
+  // Take your plan with you (30 Nov 2026, from the wireframe): the card says what the plan holds, and Share and export options opens
+  // Your plan at its share step, or on Your plan while nothing is saved
+  test('Take your plan with you: the card says what the plan holds, and Share and export options opens the share step', async ({ page }) => {
     await home(page);
-    await expect(page.locator('#v2-p1-sharecard')).toContainText('Rugby World Cup 2027 in NSW');
-    await pick(page, 'France').click();
-    const card = page.locator('#v2-p1-sharecard');
-    await expect(card).toContainText('Following France');
-    await expect(card).toContainText(/Next NSW match: Sun 17 Oct \(\d+ days to go\), France v Samoa, Sydney Football Stadium/);
-    await expect(card).not.toContainText('Last place');
-    await page.evaluate(() => localStorage.setItem('dg-last', JSON.stringify({ id: 'parramatta', name: 'Parramatta' })));
-    await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'v2:dg-last' })));
-    await expect(card).toContainText('Last place Drop goal landed on: Parramatta');
+    const card = page.locator('#v2-p1-sharecard'), btn = page.locator('#v2-p1-share-btn'), sv = page.locator('#v2-sv');
+    await expect(page.locator('#tp-home-share-title')).toHaveText('Take your plan with you');
+    await expect(card).toContainText('Your 3rd half');
+    await expect(card).toContainText('Nothing in it yet.');
+    await expect(page.locator('#tp-home-share .v2-p1-device')).toHaveText('Your plan is saved on this device only.');
+    // nothing saved: nothing to share, so it opens on Your plan, whose empty state says how to add
+    await btn.scrollIntoViewIfNeeded(); await btn.click();
+    await expect(page.locator('#v2-sv-title')).toHaveText('Your plan');
+    await page.keyboard.press('Escape');
+    await expect(btn).toBeFocused();
+    // a team and a save: the counts and the next match, and the button opens the share step with a way back
+    await pick(page, 'Australia').click();
+    await page.locator('#tp-reads button:has-text("Add")').first().click();
+    await expect(card).toContainText(/\d+ matches, 1 thing saved/);
+    await expect(card).toContainText('Next: New Zealand v Australia, Sat 9 Oct, 5:10pm, Stadium Australia');
+    await expect(page.locator('#tp-home-share-title .v2-p1-for')).toHaveCount(0);   // no For Australia here
+    await btn.scrollIntoViewIfNeeded(); await btn.click();
+    await expect(page.locator('#v2-sv-title')).toHaveText('Share and export options');
+    await expect(sv).toContainText('Copy plan');
+    await page.locator('#v2-sv-back').click();
+    await expect(page.locator('#v2-sv-title')).toHaveText('Your plan');
+    await page.locator('#v2-sv-x').click();
+    await expect(btn).toBeFocused();
+    // the link a shared page carries still names the team
     const link = await page.evaluate(() => window.v2P1.shareUrl());
-    expect(new URL(link).searchParams.get('team')).toBe('France');
-    expect(link).not.toMatch(/reset|view=kick/);
-    // The phone's own share sheet, where there is one, gets the link with the team
-    await page.addInitScript(() => { window.__shared = null; });
-    await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: (d) => { window.__shared = d; return Promise.resolve(); }, configurable: true }); window.matchMedia = ((m) => (q) => (/pointer: coarse/.test(q) ? { matches: true, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : m(q)))(window.matchMedia.bind(window)); });
-    await page.locator('#tp-home-share-btn').scrollIntoViewIfNeeded();
-    await page.locator('#tp-home-share-btn').click();
-    const shared = await page.evaluate(() => window.__shared);
-    expect(new URL(shared.url).searchParams.get('team')).toBe('France');
-    expect(shared.text).toContain('France');
+    expect(new URL(link).searchParams.get('team')).toBe('Australia');
   });
 
   test('Drop goal\'s result card links to the place on sydney.com or visitnsw.com in a new tab, and keeps Add and Kick again', async ({ page }) => {

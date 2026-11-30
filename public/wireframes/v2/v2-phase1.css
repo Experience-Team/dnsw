@@ -120,11 +120,12 @@
 #tp-phone .v2-p1-region .tp-link { margin-top: auto; align-self: flex-start; }
 #tp-phone .v2-p1-roadtrips { margin: var(--space-4) 0 0; }
 
-/* ---------- Share ---------- */
-#tp-phone .v2-p1-sharecard { display: grid; gap: var(--space-1); margin: var(--space-4) 0; padding: var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-md); }
-#tp-phone .v2-p1-sc-t { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-size: 1.125rem; font-weight: var(--fw-bold); line-height: 1.2; }
-#tp-phone .v2-p1-sc-t .tp-fl { display: block; width: 25px; height: 16px; }
-#tp-phone .v2-p1-sc-r { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
+/* ---------- Take your plan with you (30 Nov 2026, from the wireframe) ---------- */
+#tp-phone .v2-p1-sharecard { display: grid; gap: var(--space-1); margin: var(--space-5) 0 0; padding: var(--space-5); border: 1px solid var(--c-ink); }
+#tp-phone .v2-p1-sc-t { margin: 0 0 var(--space-1); font-size: 1.25rem; font-weight: var(--fw-semi); line-height: 1.25; }
+#tp-phone .v2-p1-sc-r { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
+#tp-phone .v2-p1-sc-n { margin: var(--space-2) 0 0; font-size: var(--fs-base); line-height: 1.45; color: var(--c-ink-soft, #444); }
+#tp-phone .v2-p1-device { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
 
 @media (prefers-reduced-motion: reduce) {
   #tp-phone .v2-p1-map-img, #tp-phone .v2-p1-pin, #tp-phone .v2-p1-pin-i, #tp-phone .v2-p1-t, #tp-phone .v2-p1-chip, #tp-phone .v2-p1-names { transition: none; }

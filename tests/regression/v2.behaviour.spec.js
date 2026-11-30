@@ -1193,7 +1193,7 @@ test.describe('Version 2', () => {
 
   test('Your plan, Save & share: the options follow what is saved', async ({ page }) => {
     const ids = () => sheet(page).locator('[data-ss]').evaluateAll((els) => els.map((e) => e.dataset.ss));
-    const toShare = async () => { await planBtn(page).click(); await sheet(page).locator('#v2-sv-share').click(); await expect(sheet(page).locator('#v2-sv-title')).toHaveText('Save & share'); };
+    const toShare = async () => { await planBtn(page).click(); await sheet(page).locator('#v2-sv-share').click(); await expect(sheet(page).locator('#v2-sv-title')).toHaveText('Share and export options'); };
     // an article alone: nothing to map, nothing with a date
     await homeWithPlan(page, { arts: 1 });
     await toShare();
@@ -1220,7 +1220,7 @@ test.describe('Version 2', () => {
     expect(names).toHaveLength(2);
     const h = (await sv.boundingBox()).height;
     await sv.locator('#v2-sv-share').click();
-    await expect(sv.locator('#v2-sv-title')).toHaveText('Save & share');
+    await expect(sv.locator('#v2-sv-title')).toHaveText('Share and export options');
     await expect(sv.locator('#v2-sv-back')).toBeVisible();
     await expect(sv.locator('.v2-sv-row')).toHaveCount(0);
     expect(Math.abs((await sv.boundingBox()).height - h)).toBeLessThan(1);   // the sheet holds its height (check 10)
@@ -1253,7 +1253,7 @@ test.describe('Version 2', () => {
     await expect(sv.locator('#v2-sv-title')).toHaveText('Your plan');
     await expect(sv.locator('.v2-sv-row')).toHaveCount(2);
     await sv.locator('#v2-sv-share').click();
-    await expect(sv.locator('#v2-sv-title')).toHaveText('Save & share');
+    await expect(sv.locator('#v2-sv-title')).toHaveText('Share and export options');
     await page.keyboard.press('Escape');
     await expect(sv).toBeVisible();
     await expect(sv.locator('#v2-sv-title')).toHaveText('Your plan');
