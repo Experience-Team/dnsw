@@ -1,8 +1,7 @@
 /* Version 1, Phase 2 (29 Nov 2026): Pick a team, the map and match list, the venue precincts, the regions and the Share card.
    Version 1's own styles (a copy of v2/v2-phase1.css): nothing here is shared. Classes start v1-p- (and v1-m for a match row). Drawn by v1/v1-phase.js. */
 
-/* Hero: the slogan, then the line on what the page does with the match count */
-#tp-phone .v1-p-h1 { margin: var(--space-4) 0 0; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.1; font-weight: var(--fw-bold); letter-spacing: -.01em; text-wrap: balance; }
+/* Hero: the line on what the page does with the match count (the h1 is the welcome block under the hero) */
 #tp-phone .v1-p-nsw { margin: var(--space-2) 0 0; font-size: var(--fs-base); line-height: 1.4; color: var(--c-ink-soft, #333); }
 
 /* A section's quiet line */
@@ -108,7 +107,6 @@
 
 /* ---------- Desktop (the 12-column page) ---------- */
 @media (min-width: 801px) {
-  html[data-flow="c"].pv-device #tp-phone .v1-p-h1 { font-size: 2.5rem; }
   html[data-flow="c"].pv-device #tp-phone .v1-p-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   html[data-flow="c"].pv-device #tp-phone .v1-p-follow { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); }
   html[data-flow="c"].pv-device #tp-phone .v1-p-follow > * { grid-column: 1 / -1; }
