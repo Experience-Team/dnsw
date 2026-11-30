@@ -1,0 +1,32 @@
+/* Ideas for your free time (30 Nov 2026, Experimental): v1/v1-third-half.js (ideasList). Colours, type and radii are the page's own. */
+.v1-il { margin-top: var(--space-7, 48px); }
+.v1-il-h { margin: 0 0 var(--space-3); font-size: var(--fs-xl); line-height: 1.25; }
+.v1-il-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
+.v1-il-chip { min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--c-line-ink, var(--c-line)); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.v1-il-chip[aria-pressed="true"] { background: var(--c-btn, #111); border-color: var(--c-btn, #111); color: var(--c-on-dark, #fff); }
+.v1-il-chip:focus-visible, .v1-il-more:focus-visible, .v1-ic-main:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+.v1-il-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+.v1-ic { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out); transition-delay: var(--d, 0ms); }
+.v1-ic.is-pre { opacity: 0; transform: translateY(8px); }
+.v1-ic-main { appearance: none; display: flex; flex-direction: column; gap: var(--space-2); width: 100%; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; transition: transform var(--dur-micro) var(--ease-out); }
+.v1-ic-main:active { transform: scale(.98); }
+.v1-ic-img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-card); margin-bottom: var(--space-1); }
+.v1-ic-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.v1-ic-n { font-size: var(--fs-xl); font-weight: var(--fw-semi); line-height: 1.25; }
+.v1-ic-tag { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); white-space: nowrap; }
+.v1-ic-tt { font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.4; }
+.v1-ic-d { font-size: var(--fs-sm); line-height: 1.45; color: var(--c-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.v1-il-more { display: block; width: 100%; min-height: 36px; margin-top: var(--space-6); padding: 0 var(--space-4); border: var(--bw-2, 2px) solid var(--c-line-ink, var(--c-ink)); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
+.v1-il-more:active { transform: scale(.98); }
+/* Add becomes Added: the tick settles in once */
+.v1-added-in .tp-ico-circ { animation: v1-tick 220ms var(--ease-out) both; }
+.v1-added-in .tp-add-t { animation: v1-tick-t 150ms var(--ease-out) both; }
+@keyframes v1-tick { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes v1-tick-t { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .v1-ic, .v1-ic-main, .v1-il-chip { transition: none; }
+  .v1-ic.is-pre { opacity: 1; transform: none; }
+  .v1-ic-main:active, .v1-il-more:active { transform: none; }
+  .v1-added-in .tp-ico-circ, .v1-added-in .tp-add-t { animation: none; }
+}

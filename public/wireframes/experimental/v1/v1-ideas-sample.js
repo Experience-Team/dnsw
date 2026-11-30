@@ -1,6 +1,7 @@
 /* SAMPLE DATA (Experimental, 30 Nov 2026): about 18 ideas across Sydney and NSW for the ideas list, with made-up but plausible
    travel times in minutes from ten sample stays. Not in the product data contract and not confirmed with anyone; replace
    with real data before any build. Nothing in the UI says sample.
+   image names the file already in assets/images that stands in; pv-device.js's IMG_ALIAS maps each idea id to it.
    times[stay] = { walk (only where it could be walked), pt (public transport), car }. image is a file in assets/images
    (no extension; a name in pv-device.js's picture list also works). duration is "Half day", "Full day" or "Two days or more".
    Generated from coordinates with idea-specific speeds, then tidied by hand. */
@@ -192,7 +193,7 @@ window.cnSampleIdeas = [{ "id": "syd-opera-house", "name": "Sydney Opera House a
   var G = window.cnGeo, ALL = ['solo', 'couple', 'friends', 'family'], coords = {};
   window.cnFreeIdeas = window.cnSampleIdeas.map(function (x) {
     coords[x.id] = x.ll;
-    return { id: x.id, title: x.name, area: x.area, kind: x.duration === 'Half day' ? 'half' : 'day', dur: x.duration, city: x.city, img: x.image, sample: true,
+    return { id: x.id, title: x.name, area: x.area, kind: x.duration === 'Half day' ? 'half' : 'day', dur: x.duration, city: x.city, img: x.id, sample: true,
       ll: x.ll, times: x.times, dest: { summary: x.blurb, travel: null, getting: null, place: x.area }, how: { mode: '', from: '', mins: null }, party: ALL };
   });
   if (G) G.ideas = coords;

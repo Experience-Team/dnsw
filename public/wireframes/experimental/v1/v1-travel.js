@@ -53,7 +53,7 @@
       var m = Math.min(typeof t.walk === 'number' && round(t.walk) < WALK_MAX ? t.walk : 1e9, t.pt == null ? 1e9 : t.pt, t.car == null ? 1e9 : t.car);
       if (!best || m < best.m) best = { stay: s, m: m, label: label(t) };
     });
-    return best && { stay: best.stay, label: best.label };
+    return best && { stay: best.stay, label: best.label, mins: best.m };
   }
   // Between two points (a stadium and a fan zone, say): the same rules
   function between(a, b) { return a && b ? label(estimate(a, b)) : ''; }
