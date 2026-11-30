@@ -364,11 +364,11 @@
                 </div>
               </li>
               <li class="tp-gl-card tp-gl-card--2">
-                <span class="ph-img tp-gl-img" data-img="glance-tickets" aria-hidden="true"></span>
+                <span class="ph-img tp-gl-img" data-img="fan-zone" aria-hidden="true"></span>
                 <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
-                  <h4 class="tp-gl-h">Tickets come first.</h4>
-                  <p class="tp-gl-p">Tickets are only sold through the official Rugby World Cup website. Once you know your matches, come back and plan your days around them.</p>
-                  <a class="tp-gl-link tp-out" href="#" rel="noopener" data-say="Placeholder link: it goes to the official Rugby World Cup ticketing site once the address is supplied.">Buy tickets on the official site<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 11L11 5M6 5h5v5"/></svg><span class="visually-hidden"> (opens the Rugby World Cup website)</span></a>
+                  <h4 class="tp-gl-h">Fan zones and fan villages.</h4>
+                  <p class="tp-gl-p">Watch the matches with a crowd, whichever team you follow. See every fan zone and fan village in Sydney and Newcastle, how to get there and when they are open.</p>
+                  <a class="tp-gl-link" href="?a=fan-zones" data-read="fan-zones">See the fan zones<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
                 </div>
               </li>
               <li class="tp-gl-card tp-gl-card--3">
@@ -1024,7 +1024,7 @@
       "Design: Figma 385:649."
     ] },
     { sel: "#tp-home-glance-title", title: "Home: At a glance", points: [
-      "Three cards. Six weeks. Two host cities. links to the map further down Home. Tickets come first. links to the official ticket site. Leave the car at home. opens the match day guide article (back returns to the link).",
+      "Three cards. Six weeks. Two host cities. links to the map further down Home. Fan zones and fan villages. opens the fan zones article (it replaced Tickets come first on 30 Nov 2026; back returns to the link). Leave the car at home. opens the match day guide article (back returns to the link).",
       "Phones: stacked, each led by a large picture. Desktop: wide cards, picture on the left, text on the right.",
       "The pool match count comes from the fixtures.",
       "Not built yet: the ticket link has no address yet, so it only shows with Annotations on. Pictures are stand-ins.",
@@ -1255,14 +1255,14 @@
       "It opens zoomed out, so the first thing seen is which days are empty; opened on a day, it opens zoomed in on that day."
     ] },
 
-    { sel: "#v1-fz", title: "Fan zones and fan villages", points: [
-      "Added 26 Nov 2026. Every fan zone and fan village, whichever team the person follows, by city. Each card says how to get there, when it is open and what is there. The details are sample data, marked Sample on every card and in the section note.",
+    { sel: ".tp-gl-card--2", title: "Fan zones and fan villages", points: [
+      "Added 26 Nov 2026; moved on 30 Nov 2026 from a section on the plan page to its own article page (?a=fan-zones, built like the other articles), opened by this card. Every fan zone and fan village, whichever team the person follows, by city. Each card says how to get there, when it is open and what is there. The details are sample data, marked Sample on every card and in the section note.",
       "Not filtered by the person's teams, dates or days: it is the whole list. The pubs and clubs that show a team's matches stay in Where to watch."
     ] },
-    { sel: "#v1-fz", at: "tl", title: "Why: Fan zones and where to watch", points: [
+    { sel: ".tp-gl-card--2", at: "tl", title: "Why: Fan zones and where to watch", points: [
       "Every fan zone and fan village is listed whatever team the user follows, as fans go for the atmosphere regardless of who is playing.",
       "The button reads “Find the fan zones” with a pin, as “Watch in NSW” with a TV was read as watching on television.",
-      "Pubs and fan zones are a switch on the trip map (Fan zones and pubs), named by venue, as a second map on the page was one map too many. The list of fan zones stays here.",
+      "Pubs and fan zones are a switch on the trip map (Fan zones and pubs), named by venue, as a second map on the page was one map too many. The list of fan zones is on its own article page.",
       "Screenings are offered only for matches the user isn’t at, as offering a pub for a match they are attending contradicts the plan.",
       "On a match day the nearest fan zone appears as somewhere to go before and after, as testers expected match day to cover more than the fixture.",
       "Where a day offers ideas to add, up to two watch zones near where the user stays show a match between teams they are not following, as a free evening is a reason to watch rugby somewhere. The fan village is left out, as it is open for every match on every day."
