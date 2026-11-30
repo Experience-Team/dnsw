@@ -3,3 +3,6 @@
    ghost, the still of the step that is leaving, sits over it at the same place. Nothing here applies at rest. */
 #tp-pick.v1-fc-pushing { clip-path: inset(-100vh 0); }
 .v1-fc-ghost { position: absolute; margin: 0; pointer-events: none; clip-path: inset(-100vh 0); }
+
+/* Until the cards deal in (90ms after the first question shows), they are not drawn in place (30 Nov 2026) */
+#tp-fan2-wrap.v1-deal-wait .tp-card2 { opacity: 0; }

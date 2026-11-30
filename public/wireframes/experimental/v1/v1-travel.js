@@ -21,7 +21,7 @@
     if (w !== null && w < WALK_MAX) return w + ' min walk';
     var v = [t.pt, t.car].filter(function (x) { return typeof x === 'number' && isFinite(x); }).map(round).sort(function (a, b) { return a - b; });
     if (!v.length) return w !== null ? w + ' min walk' : '';
-    return v[0] === v[v.length - 1] ? fmt(v[0]) + ' away' : fmt(v[0]) + ' – ' + fmt(v[v.length - 1]) + ' away';
+    return v[0] === v[v.length - 1] ? fmt(v[0]) + ' away' : (v[v.length - 1] < 60 ? v[0] + ' to ' + fmt(v[v.length - 1]) : fmt(v[0]) + ' to ' + fmt(v[v.length - 1])) + ' away'; // "10 to 25 min away", the unit once (30 Nov 2026)
   }
   function km(a, b) {
     var r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;

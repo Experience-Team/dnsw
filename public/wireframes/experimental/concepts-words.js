@@ -38,7 +38,7 @@ window.TP_WORDS = {
   notGoing: 'Not going to the match?',
   eveningTag: 'Evening',
   // Stage D (F-048): a day whose matches are all interstate, on its card and in the strip's screen reader label
-  awayLine: function (cities) { return 'Away from NSW: ' + cities.join(', '); },
+  awayLine: function (cities) { return 'Played in ' + (cities.length < 2 ? cities.join('') : cities.slice(0, -1).join(', ') + ' and ' + cities[cities.length - 1]) + '. Watch it in NSW.'; }, // fans are not assumed to travel interstate (30 Nov 2026)
   awaySay: function (cities) { return 'away from NSW, ' + (cities.length < 2 ? cities.join('') : cities.slice(0, -1).join(', ') + ' and ' + cities[cities.length - 1]); },
   // Stage D: the count, with days set and none of the NSW matches inside them; and the number of teams (two or more)
   noneInDays: 'none in your days',

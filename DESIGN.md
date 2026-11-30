@@ -1,254 +1,414 @@
 ---
-name: DNSW wireframes
-description: Low-fidelity greyscale wireframes and clickable prototypes for sydney.com and visitnsw.com.
+name: The Third Half prototype and DNSW wireframes
+description: The high-fidelity "Plan your 3rd half" prototype for Rugby World Cup 2027, and the greyscale wireframes of sydney.com and visitnsw.com.
 colors:
+  chalk: "#FAF7F0"
+  ink: "#111111"
+  ink-2: "#3D3A35"
+  ink-3: "#625D55"
+  ink-hover: "#2B2B2B"
+  orange: "#FF4802"
+  volt: "#ECFE54"
+  clay: "#A3726D"
+  violet: "#AC54FF"
+  green: "#009953"
+  surface-2: "#F1ECE1"
+  surface-3: "#E7E0D2"
+  fill-strong: "#6F695F"
+  fill-mid: "#A39D92"
+  fill-soft: "#D6CFC1"
+  danger: "#B42318"
+  scrim: "rgba(17,17,17,.4)"
+  scrim-soft: "rgba(17,17,17,.2)"
+  ink-a08: "rgba(0,0,0,.08)"
+  ink-a10: "rgba(0,0,0,.1)"
+  ink-a15: "rgba(0,0,0,.15)"
+  ink-a18: "rgba(0,0,0,.18)"
+  ink-a20: "rgba(0,0,0,.2)"
+  ink-a25: "rgba(0,0,0,.25)"
+  ink-a28: "rgba(0,0,0,.28)"
+  ink-a30: "rgba(0,0,0,.3)"
+  ink-a35: "rgba(0,0,0,.35)"
+  ink-a40: "rgba(0,0,0,.4)"
+  ink-a45: "rgba(0,0,0,.45)"
+  ink-a50: "rgba(0,0,0,.5)"
+  ink-a55: "rgba(0,0,0,.55)"
+  ink-a60: "rgba(0,0,0,.6)"
+  game-pitch: "#5F9C50"
+  game-night: "#13250F"
+  game-deep: "#17211A"
+  game-moss: "#5C665F"
+  game-teal: "#00AE96"
+  game-sea: "#005A76"
+  game-slate: "#4A6870"
+  game-mist: "#C9D9DC"
+  game-gold: "#F2B41B"
+  game-ember: "#C2410C"
+  game-sand: "#F6F4EE"
   sydney-harbour-blue: "#005EA2"
   nsw-bush-green: "#00563C"
-  ink: "#111111"
-  prototype-ink: "#1A1A1A"
+  wire-ink: "#1A1A1A"
   charcoal-fill: "#1F1F1F"
+  wire-333: "#333333"
   slate: "#444444"
+  wire-4d: "#4D4D4D"
+  wire-555: "#555555"
+  wire-666: "#666666"
   muted-text: "#737373"
   quiet-text: "#888888"
-  rule-grey: "#DDDDDD"
-  field-grey: "#D1D1D1"
+  wire-aaa: "#AAAAAA"
+  wire-b3: "#B3B3B3"
+  wire-b9: "#B9B9B9"
+  wire-bbb: "#BBBBBB"
   placeholder-grey: "#CCCCCC"
+  field-grey: "#D1D1D1"
+  rule-grey: "#DDDDDD"
+  wire-e6: "#E6E6E6"
+  wire-eee: "#EEEEEE"
   page-grey: "#F5F5F5"
   paper: "#FFFFFF"
+  black: "#000000"
   state-blue: "#2666D9"
-  error-red: "#B42318"
 typography:
   display:
+    fontFamily: "Social Condensed, IBM Plex Sans Condensed, system-ui, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 600
+    lineHeight: 1.05
+  display-s:
+    fontFamily: "Social Condensed, IBM Plex Sans Condensed, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 600
+    lineHeight: 1.1
+  headline:
+    fontFamily: "Social Condensed, IBM Plex Sans Condensed, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 600
+    lineHeight: 1.2
+  headline-s:
+    fontFamily: "Social Condensed, IBM Plex Sans Condensed, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 400
+    lineHeight: 1.35
+  title:
+    fontFamily: "Social Condensed, IBM Plex Sans Condensed, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  body-l:
+    fontFamily: "Social Condensed, IBM Plex Sans Condensed, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  body-m:
+    fontFamily: "Social Condensed, IBM Plex Sans Condensed, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.45
+  body:
+    fontFamily: "Social Condensed, IBM Plex Sans Condensed, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label-l:
+    fontFamily: "Social Condensed, IBM Plex Sans Condensed, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 600
+    lineHeight: 1.3
+  caption:
+    fontFamily: "Social Condensed, IBM Plex Sans Condensed, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 600
+    lineHeight: 1.3
+  label:
+    fontFamily: "Social Mono, IBM Plex Mono, ui-monospace, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 700
+    lineHeight: 1.3
+    letterSpacing: "0.06em"
+  wire-display:
     fontFamily: "system-ui, sans-serif"
     fontSize: "3rem"
     fontWeight: 800
     lineHeight: 1.05
     letterSpacing: "0.05em"
-  headline:
+  wire-headline:
     fontFamily: "system-ui, sans-serif"
     fontSize: "1.375rem"
     fontWeight: 700
     lineHeight: 1.3
-  title:
-    fontFamily: "system-ui, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 600
-    lineHeight: 1.3
-  body:
-    fontFamily: "system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.5
-  body-small:
+  wire-body-small:
     fontFamily: "system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
-  label:
-    fontFamily: "system-ui, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 600
-    lineHeight: 1.3
+  wire-mono:
+    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: 1.4
 rounded:
+  none: "0"
+  hair: "1px"
+  xs: "2px"
+  tag: "3px"
   sm: "4px"
+  chip: "5px"
+  card: "6px"
   md: "8px"
+  tile: "10px"
+  rail: "12px"
+  frame-corner: "13px"
+  toast: "14px"
   lg: "16px"
+  button-home: "18px"
+  capsule: "22px"
+  panel: "2rem"
   pill: "999px"
+  circle: "50%"
 spacing:
-  "1": "0.25rem"
-  "2": "0.5rem"
-  "3": "0.75rem"
-  "4": "1rem"
-  "5": "1.5rem"
-  "6": "2rem"
-  "7": "3rem"
-  "8": "4rem"
-  "9": "6rem"
+  "1": "4px"
+  "2": "8px"
+  "3": "12px"
+  "4": "16px"
+  "5": "24px"
+  "6": "32px"
+  "7": "48px"
+  "8": "64px"
+  "9": "96px"
 components:
   button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.chalk}"
+    rounded: "{rounded.none}"
+    height: "36px"
+  button-primary-hover:
+    backgroundColor: "{colors.ink-hover}"
+  button-secondary:
+    backgroundColor: "{colors.chalk}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    height: "36px"
+  button-add:
+    backgroundColor: "{colors.surface-3}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    height: "36px"
+  button-foot:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.chalk}"
+    rounded: "{rounded.none}"
+    height: "36px"
+  capsule-nav:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.chalk}"
+    rounded: "{rounded.capsule}"
+    height: "44px"
+  team-card:
+    backgroundColor: "{colors.chalk}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+  team-card-picked:
+    backgroundColor: "{colors.orange}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+  tag-in-nsw:
+    backgroundColor: "{colors.volt}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+  sheet:
+    backgroundColor: "{colors.chalk}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+  rail:
+    backgroundColor: "{colors.chalk}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.rail}"
+    width: "360px"
+  toast:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.chalk}"
+    rounded: "{rounded.none}"
+  field:
+    backgroundColor: "{colors.chalk}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    height: "44px"
+  wire-button-primary:
     backgroundColor: "{colors.sydney-harbour-blue}"
     textColor: "{colors.paper}"
     rounded: "{rounded.sm}"
     padding: "0.6rem 1.25rem"
-  button-dark:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.sm}"
-    padding: "0.6rem 1.25rem"
-  button-outline-dark:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
-    padding: "0.6rem 1.25rem"
-  prototype-pill:
-    backgroundColor: "{colors.charcoal-fill}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.pill}"
-    height: "36px"
-  prototype-pill-sheet:
-    backgroundColor: "{colors.charcoal-fill}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.pill}"
-    height: "48px"
-  prototype-pill-outline:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.prototype-ink}"
-    rounded: "{rounded.pill}"
-    height: "36px"
-  event-card:
-    backgroundColor: "{colors.paper}"
-    rounded: "6px"
-    width: "13rem"
-  prototype-tile:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.prototype-ink}"
-    rounded: "{rounded.md}"
-    padding: "0 0.75rem"
-    height: "64px"
-  text-field:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.prototype-ink}"
-    rounded: "{rounded.md}"
-    padding: "0 14px"
-    height: "48px"
-  image-placeholder:
+  wire-image-placeholder:
     backgroundColor: "{colors.placeholder-grey}"
-    textColor: "#AAAAAA"
+    textColor: "{colors.wire-aaa}"
 ---
 
-# Design System: DNSW wireframes
+# Design System: The Third Half prototype and DNSW wireframes
 
 ## Overview
 
-**Creative North Star: "The Annotated Plan"**
+**Creative North Star: "The Annotated Plan, in its matchday kit"**
 
-Every screen in this repo is a working proposal, not a finished design. It shows structure, content order and behaviour plainly enough that DNSW stakeholders can click through it and a separate UI designer can design on top of it without unpicking anyone's taste. Numbered annotations sit beside the prototypes and say what each complex part does and what to inspect. Clarity and real behaviour come before styling.
+This repository holds two visual worlds.
 
-The palette is greyscale, the type is the device's own system font, and images and maps are grey boxes labelled "Image". The only colour that is part of the system is the site accent: Sydney blue on sydney.com pages, bush green on visitnsw.com pages. A focus and state blue appears in prototypes to show selection, ranges and keyboard focus.
+**1. The Third Half prototype.** The prototypes under `public/wireframes/` (Version 1, Version 2, the sandbox and Experimental, all at `?phone`) are high fidelity only since 29 Nov 2026. They wear "The Third Half" identity from Landor's early design guidelines (Figma file LwBKfIftpu8erI6WGOi4W1, page Styling; the `--tth-*` variables in each prototype's `hifi.css`).
+- The look: chalk paper, ink type and lines, square corners, one colourway (orange by default) and a volt highlight.
+- The stand-in fonts are IBM Plex Sans Condensed and IBM Plex Mono, for Social Condensed and Social Mono.
+- The values are a draft until Landor supplies final colours, fonts and logo artwork.
 
-Static pages stay flat and plain. Prototypes (the Concepts phone screens and the trip planner) are plain too, but alive: sheets slide, toasts fade, handles drag, and every control has press, hover and focus feedback, so the behaviour reads as real when someone tries it.
+**2. The site wireframes.** The static page templates (`public/wireframes/pages/` and the audit pages) stay greyscale, in the system font, with grey placeholder boxes and one site accent (Sydney Harbour Blue or NSW Bush Green).
 
-**Key Characteristics:**
-- Greyscale first, one site accent, nothing decorative.
-- System font, a short type scale, weight does the work.
-- Grey placeholder boxes for every image and map.
-- Numbered annotations explain behaviour beside the screen.
-- Flat at rest; motion and shadow only where a prototype needs to show behaviour.
+In both worlds, behaviour and structure come before styling. Numbered annotations sit beside the prototypes and explain what each complex part does.
+
+**What the prototype feels like:**
+- Chalk and ink, plain and confident.
+- The colourway marks what is the fan's own: a picked team, their match, the trip band.
+- Volt marks "In NSW" and highlights. It is never a background for text blocks.
+- Square corners and 1px ink lines. Shadow is used only where a layer sits over another.
+- Motion is purposeful: sheets slide, the hand of cards deals in, steps push sideways. Reduced motion swaps in place.
 
 ## Colors
 
-Greyscale with a single site accent; colour is a signal, never decoration.
+### The prototype (Third Half)
 
-### Primary
-- **Sydney Harbour Blue** (sydney-harbour-blue): the sydney.com accent. Primary buttons, "View all" links, active accents. It is the default value of the accent token.
-- **NSW Bush Green** (nsw-bush-green): the visitnsw.com accent. It replaces Sydney Harbour Blue wholesale when a page carries the NSW theme; the two never appear together.
+**Paper and ink**
+- **Chalk** (`chalk`) is the page, card and sheet background.
+- **Ink** (`ink`) is used for text, lines, primary buttons, the capsule nav and toasts.
+- **Ink 2** (`ink-2`, 10.6:1 on chalk) and **Ink 3** (`ink-3`, 6.1:1) are for secondary text.
+- **Ink hover** (`ink-hover`) is the primary button's hover.
 
-### Secondary
-- **State Blue** (state-blue): prototype state only. Selected tiles, the date range band and handles on the timeline, the "Saved" confirmation. Never used on static page templates.
+**Colourways** (one per layout, always paired with chalk):
+- **Orange** (`orange`) is the default.
+- **Clay**, **Violet** and **Green** are the alternates.
+- A colourway fills a picked team card, the fan's match marks and the trip band at 10% and 50% mixes.
+- It is never used for small text on chalk (3.2:1). Text on a colourway is ink below 24px.
 
-### Neutral
-- **Ink** (ink): text, dark buttons, outline-button borders on site pages.
-- **Prototype Ink** (prototype-ink) and **Charcoal Fill** (charcoal-fill): text and filled pills inside the phone prototypes; a fraction softer than Ink.
-- **Slate** (slate): the fixed wireframe utility bar and hero image placeholders.
-- **Muted Text** (muted-text) and **Quiet Text** (quiet-text): secondary copy, meta lines, hints.
-- **Rule Grey** (rule-grey) and **Field Grey** (field-grey): borders and dividers on pages and in prototypes.
-- **Placeholder Grey** (placeholder-grey): image and map placeholders.
-- **Page Grey** (page-grey): the page ground and quiet panels; **Paper** (paper) for cards, sheets and nav.
-- **Error Red** (error-red): inline form errors only.
+**Highlights.** **Volt** (`volt`) is for the In NSW tag and highlights. Never put volt text on chalk (1.0:1).
 
-### Named Rules
-**The One Accent Rule.** A page carries exactly one site accent, Sydney blue or NSW green, set by the theme. Everything else is grey.
+**Derived neutrals** (warm, chosen to sit on chalk):
+- **Surface 2** for hover and subtle fills.
+- **Surface 3** for Add buttons and soft fills.
+- **Fill strong, mid and soft** for markers, tracks and dividers.
 
-**The Muted Team Colour Rule.** Team colours may be used to identify a fan's team, but only muted (low saturation, never at full strength), only as a small identifier such as a chip or marker edge, and never as a page or section background. No team colour tokens exist yet; define them before use rather than inventing values in place.
+**States**
+- **Danger** (`danger`, 6.1:1 on chalk) is for clashes.
+- **Scrim** and **scrim soft** sit behind sheets and the full-width timeline.
+- The **ink alpha** steps (`ink-a08` to `ink-a60`) are for drop shadows, dims and overlays in the game and the viewer chrome.
+
+**The Drop goal game.** The game draws its own night-pitch palette for the field, sky, scoreboard and result card: `game-pitch`, `game-night`, `game-deep`, `game-moss`, `game-teal`, `game-sea`, `game-slate`, `game-mist`, `game-gold`, `game-ember` and `game-sand`. These colours stay inside the game.
+
+### The site wireframes
+Greyscale with one site accent: **Sydney Harbour Blue** on sydney.com and **NSW Bush Green** on visitnsw.com. They never appear together.
+
+The greys run from `wire-ink` and `charcoal-fill` through `slate`, `muted-text`, `quiet-text` and the `wire-*` steps, up to `rule-grey`, `page-grey` and `paper`. **State Blue** marks prototype state on wireframe-only screens. **Error Red** is the same value as `danger`.
+
+### Named rules
+- **The One Colourway Rule.** A prototype layout carries one colourway, paired with chalk. Everything else is ink and the warm neutrals.
+- **The Contrast Rule.** Text on chalk is ink, ink-2 or ink-3. Small text on a colourway is ink. Volt and the colourways never carry small text on chalk.
 
 ## Typography
 
-**Display Font:** system-ui (with sans-serif)
-**Body Font:** system-ui (with sans-serif)
-**Label/Mono Font:** ui-monospace, SFMono-Regular, Menlo, Consolas, monospace, only for previews of copied text.
+**Prototype fonts**
+- Social Condensed, with IBM Plex Sans Condensed standing in, sets body text and headings.
+- Social Mono, with IBM Plex Mono standing in, sets short caps labels such as tags and team codes, always in capitals.
 
-**Character:** The device's own font, so nothing in the wireframe pretends to be the final brand type. Hierarchy comes from size and weight, not from typefaces.
+**Prototype hierarchy** (16px is the body minimum, 12px the minimum for anything)
+| Role | Size | Use |
+|---|---|---|
+| Display | 40px | Hero |
+| Display S | 32px | |
+| Headline | 28px | Section titles |
+| Headline S | 24px, regular | The plan's opening sentences on the page |
+| Title | 20px, semibold | Sheet titles, step questions, idea names |
+| Body L | 18px | The sentences in the Your plan sheet |
+| Body M | 17px | |
+| Body | 16px | Running text |
+| Label L | 15px | Team card codes |
+| Caption | 13px | Tags and small meta, semibold |
+| Label | 12px Mono, bold, 0.06em tracking | Caps labels |
 
-### Hierarchy
-- **Display** (800, 3rem, 1.05, uppercase, 0.05em tracking): hero headlines only, set over a dark placeholder with a light text shadow.
-- **Headline** (700, 1.375rem): section titles on site pages.
-- **Title** (600, 1.125rem): sheet and modal titles in prototypes; product titles go to 1.25rem at 700.
-- **Body** (400, 1rem, 1.5): running text. Section intros cap at 36rem.
-- **Body small** (400, 0.875rem): card copy, meta lines, prototype list text.
-- **Label** (600, 0.75rem to 0.8125rem): buttons, chips, tags, legends, hints.
+Weights are 400 and 600; Mono is 700. Hierarchy comes from size and weight, not from more typefaces.
 
-### Named Rules
-**The Two or Three Sizes Rule.** Any one screen uses two or three type sizes. Add weight before adding a size.
+**Wireframes.** The device's own system font, with a short scale: display 3rem (800), headline 1.375rem, title 1.125rem, body 1rem, body small 0.875rem, label 0.75rem. The system monospace stack (`wire-mono`) is only for previews of copied text.
 
 ## Layout
 
-Site pages sit in a centred container (80rem max, 2rem side padding) under a sticky nav (4rem) and a fixed wireframe utility bar (2rem). Rows of cards scroll sideways rather than wrapping on small screens. The main breakpoint is 48rem, with a small-phone step at 30rem and a wide step at 72rem.
+**Prototype, phone (judged at 390 by 844)**
+- 16px side gutters and spacing on a 4px scale. Within a component, gaps run 4 to 16px. Parts of one family sit 24px apart, and families sit 48px apart.
+- Anything pinned to the foot (a step's Next, the plan bar, a sheet's foot) has a 1px soft top rule.
+- The question steps are full screen, with a pinned top bar holding Back, the step count and the progress bar.
 
-The prototypes are fixed phone frames (390 x 844) on a white canvas, with the annotation column to the right. Inside the phone, spacing follows the 4px-based scale (space-1 to space-9: 0.25rem to 6rem); 16px side gutters are standard. Targets follow WCAG 2.2 AA, not AAA (see CLAUDE.md): every tappable control is at least 24 x 24px (2.5.8) and 36px is the usual button height. Hit areas are not padded out to 44px.
+**Prototype, desktop (`.pv-device` from 1024px)**
+- Content is at most 1280px wide and centred, at least 32px from the window edge.
+- After the questions, the plan rail (360px, 300px below 1280) sits on the right.
+- During the questions there is no rail. The lead and the answer columns centre on the screen, on one line with the capsule tabs and the Back/Next foot.
+- Ideas sit two to a row.
+
+**Carousels** run to the screen's edge, past the margins.
+
+**Targets** are WCAG 2.2 AA: at least 24px, with 36px as the usual button height.
+
+**Wireframes.** A centred container (80rem max, 2rem side padding) under a sticky 4rem nav. Breakpoints are 48rem, 30rem and 72rem.
 
 ## Elevation & Depth
 
-Flat by default. Site pages use hairline borders and the grey ground, not shadows, to separate surfaces; the hero text shadow is the only exception. In prototypes, shadow means "this sits above the page": a light lift for tiles and lifted items, a soft drop for overlays such as the team list, and an upward shadow for bottom sheets.
+The prototype is flat. A sheet's top edge is a 1px ink line, not a shadow. Cards and tiles have no shadow.
+- The desktop rail and the full-width timeline lift with a soft drop: 0 24px 64px at 24% ink.
+- The scrim sits at 40% (20% soft).
+- The game uses its own depth.
 
-### Shadow Vocabulary
-- **Lift** (`box-shadow: 0 1px 2px rgba(0,0,0,.08)`): switch thumbs, a place lifted in edit mode, annotation badges.
-- **Overlay** (`box-shadow: 0 4px 12px rgba(0,0,0,.12)`): dropdown panels over a chart or list.
-- **Sheet** (`box-shadow: 0 -8px 24px rgba(0,0,0,.16)`): bottom sheets rising from the phone's lower edge.
-
-### Named Rules
-**The Flat-At-Rest Rule.** Nothing on a static page casts a shadow. Shadow appears only when a prototype layer sits above another.
+On the wireframes, static pages are flat. Prototype layers use the shadow vocabulary in `shared.css`.
 
 ## Shapes
 
-Small, quiet radii. Site buttons are barely rounded (4px) and cards 6px. Prototypes use 8px for tiles, fields and panels, 16px for the top corners of sheets, and full pills for primary actions, segmented toggles and chips. Borders are 1px for structure and 1.5px to 2px for controls that need to read as tappable. Circles are reserved for icon buttons (the 36px close cross) and markers.
+**Prototype: square by default.**
+- Buttons, cards, tags, fields and team cards have no radius.
+- The exceptions are named:
+  - the capsule nav (22px);
+  - the desktop rail (12px);
+  - sheet tops (16px);
+  - toast and tile corners where the game or viewer draws them (10 to 14px);
+  - small marks (2 to 6px);
+  - circular day badges and close crosses.
+- Lines are 1px, and 2px marks a selected state, as on a picked team card.
+
+**Wireframes.** 4px buttons, 6px cards, 8px tiles and fields, 16px sheet tops, and pills for chips and toggles.
 
 ## Components
 
-### Buttons
-- **Shape:** gently squared on site pages (4px); full pill in prototypes.
-- **Primary:** site accent fill, white text, 600 weight, 0.6rem by 1.25rem padding.
-- **Dark / Outline dark:** Ink fill with white text, or a 2px Ink outline on white. The default pair for wireframe chrome.
-- **Prototype pill:** Charcoal Fill, 36px tall; the outline version is 36px with a 1.5px border. The one full-width primary action at the foot of a sheet (for example Send my plan) may be 48px.
-- **Hover / Focus / Press:** a 2px blue focus ring offset 2px on every control; press scales to 0.98 over 150ms. Hover darkens borders slightly where a pointer is present.
+**Prototype**
+- **Buttons.**
+  - Primary is ink fill with chalk text, 36px, square.
+  - Secondary is a chalk fill with a 1px ink outline.
+  - Add is a surface-3 fill with an ink plus icon. It reads Added with a tick once added.
+  - The step foot is full width on a phone and 440px centred on desktop.
+- **Capsule nav.** Ink, 22px radius, with the current tab on a chalk pill (Home, Plan your 3rd half, Play).
+- **Team cards.** Chalk with 1px ink lines and a Mono code and flag. A picked card is orange with a 2px line. On a phone's question steps they sit in a four-column grid; elsewhere they form a fanned hand.
+- **Tags.** Volt solid for In NSW, ink outline for Interstate, Mono caps.
+- **Sheets.** They slide up with a grabber and a close cross 16px from the top right. Drill-downs push from the right, and a Save bar appears where changes build up.
+- **Your plan.** Collapsed on a phone, it is the plan bar at the foot: teams, counts and the free-time strip. On desktop it is the rail. Open, it shows:
+  - the sentences;
+  - the timeline (whole tournament, your trip, one day);
+  - the day rows, with morning and afternoon blocks.
+- **Ideas.** Image-led cards with a length tag, travel time, "Suggested: [day and date]" and Add. Added cards fold to a row. Suggest ideas appears only on days where something fits.
+- **Toasts.** Ink, small, one at a time, with at most one link, such as Undo.
+- **Fields.** Chalk with a 1px ink line, 44px tall. On a phone the place picker is a native select.
 
-### Chips
-- **Style:** pill, white, 1.5px border, 0.75rem to 0.8125rem semibold text, 36px tall (at least 24px to tap, with no padded hit area).
-- **State:** selected chips fill dark; removal is a single, explicit control, never two.
-
-### Cards / Containers
-- **Corner Style:** 6px on site cards, 8px in prototypes.
-- **Background:** Paper on the Page Grey ground.
-- **Shadow Strategy:** none at rest (see Elevation).
-- **Border:** 1px light grey.
-- **Internal Padding:** 0.75rem to 1rem; event cards put a 4:3 grey image placeholder on top.
-
-### Inputs / Fields
-- **Style:** 1px Field Grey stroke, white, 8px radius, 48px tall (44px in compact overlays).
-- **Focus:** the same 2px blue ring as buttons.
-- **Error:** Error Red border and a short inline message under the field.
-
-### Navigation
-- **Style:** sticky white bar with a 1px bottom rule, 0.9375rem links; hover underlines, the current page goes bold. On scroll down it slides away and returns on scroll up.
-
-### Annotation layer
-The signature of the system. A switch turns on numbered yellow badges pinned to the parts of a prototype with complex behaviour, matched to a numbered list in a side column. Standard controls are never annotated.
-
-### Image placeholder
-A grey box labelled "Image", in the aspect ratio of the real slot (4:3 cards, 16:9 heroes and modals). Never a stock photo.
+**Wireframes.** Buttons are accent filled or ink outlined. Chips are pills. Images are grey placeholder boxes labelled "Image". The annotation layer uses numbered yellow badges.
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** keep every page greyscale plus its one site accent: Sydney Harbour Blue on sydney.com, NSW Bush Green on visitnsw.com.
-- **Do** use grey placeholder boxes for every image and map, in the real slot's aspect ratio.
-- **Do** give every prototype control an AA target (at least 24 x 24px, 36px for buttons), a visible 2px focus ring and press feedback.
-- **Do** use the prototype motion tokens (150ms, 220ms, 320ms; exits at 0.7x) and honour reduced motion.
-- **Do** annotate complex prototype behaviour with numbered notes, not on-screen explanation.
-- **Do** keep team colours muted and small if a team needs identifying.
+**Do**
+- Keep a prototype layout to chalk and ink plus one colourway, with volt for In NSW and highlights.
+- Keep corners square unless a component above names its radius.
+- Keep body text at 16px or more and every label at 12px or more.
+- Set short caps labels in Mono, always in capitals.
+- Mark sample data with the annotations wash, and show "Sample" only with Annotations on.
 
-### Don't:
-- **Don't** use the Rugby World Cup visual style anywhere: no teal, coral or sand palette, no Fraunces or Work Sans, no rounded soft-shadow cards from `themes/rwc-2027.css`.
-- **Don't** add brand fonts, gradients, illustrations or decorative icons; visual design belongs to the UI designer.
-- **Don't** put shadows on static page elements.
-- **Don't** use team colours at full strength or as backgrounds.
-- **Don't** use State Blue on static page templates; it marks prototype state only.
+**Don't**
+- Don't put volt or a colourway behind small text, or chalk text on a colourway below 24px.
+- Don't add shadows to cards, or decorative gradients and illustrations.
+- Don't mix colourways in one layout.
+- On site wireframes, don't use the prototype's palette or fonts. Keep them greyscale with one site accent.

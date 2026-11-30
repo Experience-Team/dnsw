@@ -88,15 +88,27 @@
     var cards = [].slice.call(fan.querySelectorAll('.tp-card2')).filter(function (c) { return c.getClientRects().length; });
     if (!cards.length) return;
     var w = wrap.getBoundingClientRect(), ox = w.left + w.width / 2, oy = w.bottom - 24, t0 = performance.now();
+    // As a grid (the phone's full-screen question, 30 Nov 2026) the cards rise into their own places, a row at a time,
+    // rather than crossing the grid from one pile
+    var grid = wrap.classList.contains('is-grid'), top0 = grid ? cards[0].getBoundingClientRect().top : 0;
     cards.forEach(function (c, k) {
-      var r = c.getBoundingClientRect();
-      var an = c.animate([
-        { translate: (ox - (r.left + r.width / 2)) + 'px ' + (oy - (r.top + r.height / 2)) + 'px', scale: '.55', opacity: 0 },
-        { opacity: 1, offset: .22 },
-        { translate: '0 0', scale: '1', opacity: 1 }
-      ], { duration: 640, delay: k * 17, easing: 'cubic-bezier(.33, 0, .2, 1)', fill: 'backwards' });
+      var r = c.getBoundingClientRect(), an;
+      if (grid) {
+        var row = Math.round((r.top - top0) / Math.max(1, r.height)), col = Math.round((r.left - w.left) / Math.max(1, r.width));
+        an = c.animate([
+          { translate: '0 16px', scale: '.96', opacity: 0 },
+          { translate: '0 0', scale: '1', opacity: 1 }
+        ], { duration: 420, delay: row * 45 + col * 20, easing: 'cubic-bezier(.33, 0, .2, 1)', fill: 'backwards' });
+      } else {
+        an = c.animate([
+          { translate: (ox - (r.left + r.width / 2)) + 'px ' + (oy - (r.top + r.height / 2)) + 'px', scale: '.55', opacity: 0 },
+          { opacity: 1, offset: .22 },
+          { translate: '0 0', scale: '1', opacity: 1 }
+        ], { duration: 640, delay: k * 17, easing: 'cubic-bezier(.33, 0, .2, 1)', fill: 'backwards' });
+      }
       an.id = 'v1-deal';
     });
+    wrap.classList.remove('v1-deal-wait');
     // The shared fade-in of the cards (concepts-teams.js) starts when the hand comes into view, which may be after this:
     // for the first second, anything of theirs on the cards gives way to this
     (function drop() {
@@ -113,7 +125,17 @@
     var now = inStep();
     if (now && !shown) {
       clearTimeout(dealT);
-      dealT = setTimeout(function () { if (!pushing && !reduce.matches && inStep()) deal(); }, 90);
+      // The cards stay hidden until the deal starts, so the hand is not seen in place for a frame and then taken away
+      // (the shared fade-in on the cards would otherwise draw them while this waits, so it gives way here too)
+      if (!pushing && !reduce.matches) {
+        wrap.classList.add('v1-deal-wait');
+        (function hold() {
+          if (!wrap.classList.contains('v1-deal-wait')) return;
+          fan.querySelectorAll('.tp-card2').forEach(function (c) { c.getAnimations().forEach(function (an) { if (an.id !== 'v1-deal') an.cancel(); }); });
+          requestAnimationFrame(hold);
+        })();
+      }
+      dealT = setTimeout(function () { if (!pushing && !reduce.matches && inStep()) deal(); wrap.classList.remove('v1-deal-wait'); }, 90);
     }
     shown = now;
   }

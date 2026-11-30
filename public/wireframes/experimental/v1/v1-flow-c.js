@@ -84,6 +84,12 @@
   cardBody.innerHTML = '<h4 class="tp-fc-bh">Your teams</h4><div class="tp-fc-slot" id="tp-fc-slot-teams"></div>' +
     '<div class="tp-fc-slot" id="tp-fc-slot-ask"></div>';
   head.appendChild(headTop);
+  /* The step's top on a phone (30 Nov 2026): Back, "Step N of 3" and the progress bar sit in a bar of their own, pinned to the
+     top of the scrolling page while the step scrolls. It is outside the stage the push slides (#tp-pick), so it holds still
+     while the steps move and only the progress changes. On desktop it stays empty and the step's head keeps them. */
+  var fcBar = document.createElement('div'); fcBar.className = 'tp-fc-bar'; fcBar.id = 'tp-fc-bar'; fcBar.hidden = true;
+  pick.parentNode.insertBefore(fcBar, pick);
+  body.addEventListener('scroll', function () { fcBar.classList.toggle('is-stuck', body.scrollTop > 0); }, { passive: true });
   /* Since 24 Nov the card lives in the open plan (the timeline sheet), at its top under the title, and Change drills
      down inside the plan to a Your answers level (CLAUDE.md check 10): it slides in from the right over the plan's
      content, holding the sheet's height, with a back arrow top left. Back, Escape and the grabber's one step go back;
@@ -150,12 +156,18 @@
   function stepNote(s) {
     if (s === 'teams') return 'Pick one or more teams to see their matches.';
     if (s === 'days') {
+      // On a phone the calendar's own line ("Tap your first day, then your last.") and the foot's line already say this,
+      // so the note goes and the calendar sits higher (30 Nov 2026)
+      if (!isWide()) return '';
       var t = state.trip;
-      if (tp.rugby()) return 'Tap a first day and a last day, and the NSW matches inside them are listed for you to add.';
+      if (tp.rugby()) return 'Tap a first day and a last day. Every NSW match inside them goes in your plan.'; // 30 Nov 2026: no team, every NSW match is theirs
       if (t && t.from && fc.filled) return '';   // the line that said we had started with a day either side was taken out (30 Nov 2026): it pushed the calendar below the fold on a phone
       return tp.own() ? 'Tap a first day and a last day. The matches inside them are your plan.' : 'Tap a first day and a last day to see ideas for your time in NSW.';
     }
-    return 'Pick the closest place, or search. You can add a second place.';
+    // Where the place is the device's own picker (nativePlaces in v1-third-half.js: a coarse pointer or a narrow window),
+    // there is nothing to search (30 Nov 2026)
+    var picker = window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+    return picker ? 'Pick the closest place, or choose one from the list. You can add a second place.' : 'Pick the closest place, or search. You can add a second place.';
   }
   function stepTitle(s) {
     return { teams: 'Which teams are you following?', days: 'When will you be in NSW?', stay: 'Where are you staying, or thinking of staying?' }[s];
@@ -195,11 +207,11 @@
     // nothing to start from (Show every NSW match, a team with no NSW match) a first and a last day are tapped before
     // Next turns on. No Skip on days or on the stay step.
     var noTeam = s === 'teams' && !state.picked.length, need = s === 'days' ? !hasDays() : s === 'stay' ? !hasBase() : false;
-    var why = s === 'stay' ? 'Choose where you’re staying, or thinking of staying.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.';
-    var left = s === 'stay' || s === 'days' || noTeam ? ''
-      : '<button type="button" class="tp-home-cta tp-home-cta--line tp-fc-skipbtn" data-fc-skip>Skip</button>';
-    return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? We’ll show every NSW match.</p>' : '') +
-      '<div class="tp-fc-nav' + (s === 'stay' || s === 'days' || noTeam ? ' tp-fc-nav--one' : '') + '">' + left +
+    var why = s === 'stay' ? 'Pick a place to see your plan.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.';
+    // No Skip on any step (30 Nov 2026): on Your teams it only showed once a team was picked, and then did what Next does
+    var left = '';
+    return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? We’ll add every NSW match in your plan.</p>' : '') +
+      '<div class="tp-fc-nav tp-fc-nav--one">' + left +
       '<button type="button" class="tp-home-cta tp-fc-next" data-fc-go="1"' + (need ? ' aria-disabled="true" aria-describedby="tp-fc-why"' : '') + '>' + NEXT[s] + ARR + '</button></div>';
   }
 
@@ -213,33 +225,37 @@
     if (el.dataset.fcCard) return '[data-fc-card="' + el.dataset.fcCard + '"]';
     return null;
   }
-  var lastH = '', lastF = '';
+  var lastH = '', lastF = '', lastB = '';
   // The wide layout is the desktop website (a device 1024 or more across); everything else, the framed phone included, is the phone layout
   var wideMq = window.matchMedia('(min-width: 1024px)');
   function isWide() { return document.documentElement.classList.contains('pv-device') && wideMq.matches; }
   wideMq.addEventListener('change', function () { draw(); });
   function draw() {
-    var s = step(), a = document.activeElement, k = (headTop.contains(a) || foot.contains(a) || saveBar.contains(a)) ? focusKey(a) : null;
+    var s = step(), a = document.activeElement, k = (headTop.contains(a) || fcBar.contains(a) || foot.contains(a) || saveBar.contains(a)) ? focusKey(a) : null;
     if (s) phone.setAttribute('data-fc', s); else phone.removeAttribute('data-fc');
     phone.classList.toggle('fc-full', !!s && !edit && !isWide());
     if (window.tpPicker && window.tpPicker.relayout) window.tpPicker.relayout();
     if (s) phone.removeAttribute('data-fc-card'); else phone.setAttribute('data-fc-card', cardOpen ? 'open' : 'closed');
     place();
-    var h = headHtml(s), f = footHtml(s);
+    var h = headHtml(s), f = footHtml(s), bh = '';
+    // On a phone the step's top (Back, the count and the progress) moves into the pinned bar
+    if (s && !edit && phone.classList.contains('fc-full')) { var cut = h.indexOf('</ol>'); if (h.indexOf('<div class="tp-fc-top">') === 0 && cut > 0) { bh = h.slice(0, cut + 5); h = h.slice(cut + 5); } }
+    if (bh !== lastB) { fcBar.innerHTML = bh; lastB = bh; fcBar.hidden = !bh; }
     if (h !== lastH) { headTop.innerHTML = h; lastH = h; }
     if (f !== lastF) { foot.innerHTML = f; lastF = f; }
     if (k) { var el = phone.querySelector(k); if (el && el !== document.activeElement) el.focus({ preventScroll: true }); else if (!el) focusHead(); }
   }
   function focusHead() { var h = document.getElementById('tp-fc-h'); if (h) h.focus({ preventScroll: true }); }
+  function barRoom() { return fcBar.hidden ? 0 : fcBar.offsetHeight; } // the pinned step bar covers the top of the page
   function toTopOf(el) {
-    var nav = phone.querySelector('.tp-cap-wrap'), room = nav ? nav.offsetHeight + 16 : 16;
+    var nav = phone.querySelector('.tp-cap-wrap'), room = (nav ? nav.offsetHeight + 16 : 16) + barRoom();
     body.scrollTop = Math.max(0, body.scrollTop + el.getBoundingClientRect().top - body.getBoundingClientRect().top - room);
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
     el.focus({ preventScroll: true });
   }
   // A new step starts at its top, just under the floating capsule
   function toTop() {
-    var nav = phone.querySelector('.tp-cap-wrap'), room = nav ? nav.offsetHeight + 16 : 16;
+    var nav = phone.querySelector('.tp-cap-wrap'), room = (nav ? nav.offsetHeight + 16 : 16) + barRoom();
     var y = body.scrollTop + head.getBoundingClientRect().top - body.getBoundingClientRect().top - room;
     if (y < body.scrollTop) body.scrollTop = Math.max(0, y);
     else if (head.getBoundingClientRect().top > body.getBoundingClientRect().top + body.clientHeight * .4) body.scrollTop = y;
@@ -331,10 +347,10 @@
 
   /* ---------- Controls ---------- */
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b || !(head.contains(b) || foot.contains(b) || level.contains(b))) return;
+    var b = e.target.closest('button'); if (!b || !(head.contains(b) || fcBar.contains(b) || foot.contains(b) || level.contains(b))) return;
     var s = step(), i = STEPS.indexOf(s);
     // Next on step 1 with nothing picked: it says why (the line is also its description) and stays where it is
-    if (b.getAttribute('aria-disabled') === 'true') { tp.say(s === 'stay' ? 'Choose where you’re staying, or thinking of staying.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.'); return; }
+    if (b.getAttribute('aria-disabled') === 'true') { tp.say(s === 'stay' ? 'Pick a place to see your plan.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.'); return; }
     if (b.dataset.fcHome !== undefined) { if (window.tpView) window.tpView.go('event'); return; }
     if (b.dataset.fcAll !== undefined) { tp.addRugby(b); go('days', 1); return; }
     if (b.dataset.fcGo) { var d = +b.dataset.fcGo, j = i + d; if (s === 'teams' && d > 0 && !state.picked.length) tp.addRugby(b); // no team picked: every NSW match is assumed (27 Nov 2026)

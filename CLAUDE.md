@@ -97,14 +97,18 @@ list as set out in "Adding standing flags" above, and add it once the user has a
    specific item replaces it, so the two never mix.
 3. **Every multi-select can be cleared.** If people can pick several things, give them one action to clear them all
    and start again, shown only when something is picked.
-4. **Walk every combination before handing over.** Pick, unpick, mix, clear, change your mind, reload, keyboard only
-   and reduced motion. Use every control from every place it appears and in every starting state: inside sheets and
-   stacked sheets as well as on the page, and before a team is picked as well as after. Press it twice to check it can
-   be undone. Use each control again after it has been used, and treat a tap differently from keyboard focus: a
-   tapped button keeps focus, and focus rules meant for the keyboard must not catch it (for example, tap the floating
-   tab bar, then scroll; it must still shrink). Make several changes in a row and check that every status or summary
-   line describes the latest one, not the one before. Fix the gaps you find rather than leaving them for the user to
-   spot.
+4. **Walk every combination before handing over.** Pick, unpick, mix, clear, change your mind, reload, keyboard only and
+   reduced motion. Use every control from every place it appears and in every starting state: inside sheets and stacked
+   sheets as well as on the page, and before a team is picked as well as after. Check every instance and variation of
+   what you touch. When a change or a check covers a component, first list every place it renders and every form it
+   takes (phone and desktop, in the rail and enlarged, in a sheet and on the page, each zoom level or state, empty,
+   short and long content), then check each one. Looking at one instance is not checking the component. For example, the
+   timeline in the Your plan sheet, the desktop rail and the desktop full-width view; fixing its zoom levels in the
+   sheet and rail left the full-width view as one empty card 1,300px wide. Press it twice to check it can be undone. Use
+   each control again after it has been used, and treat a tap differently from keyboard focus: a tapped button keeps
+   focus, and focus rules meant for the keyboard must not catch it (for example, tap the floating tab bar, then scroll;
+   it must still shrink). Make several changes in a row and check that every status or summary line describes the latest
+   one, not the one before. Fix the gaps you find rather than leaving them for the user to spot.
    Use it at a person's pace, not a script's. Drive it with real taps and clicks, with the delays a person has (reacting
    takes about 0.2 seconds), not with events fired at the ideal moment. Anything that asks for timing or skill must be
    winnable by someone reacting to what is on screen. For example, Drop goal's kick window closed before most people

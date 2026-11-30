@@ -20,7 +20,7 @@
   var panel = document.getElementById('tp-tl-panel'), foot = document.getElementById('tp-tl-foot');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Oct', 'Nov'];
-  var NDAYS = 44, PAD = 16, SLIVER = 20, OUT_W = 12;
+  var NDAYS = 44, PAD = 16, SLIVER = 20, OUT_W = 12, KO_TOP = 92, KO_ROW = 20, koRows = 1;
   var moving = null, flashIds = [], ideasOpen = {}, ideasMore = {};
   function dateOf(d) { return new Date(Date.UTC(2027, 9, 1 + d)); }
   function dayLabel(d) { var x = dateOf(d); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth() - 9]; }
@@ -59,7 +59,7 @@
       var kos = koAll.filter(function (m) { return m.day === d; });
       var kinds = [];
       if (range && range.a !== range.z && d === range.a) kinds.push('Arrival day');
-      if (dm.length) kinds.push('Match day');
+      if (dm.length) kinds.push(dm.every(function (m) { return m.f.a; }) ? 'Watch day' : 'Match day'); // interstate only: a free day in NSW, the match to watch (30 Nov 2026)
       if (range && range.a !== range.z && d === range.z) kinds.push('Last day');
       if (kos.length && !dm.length) kinds.push('Later round');
       if (!kinds.length) kinds.push('Free day');
@@ -88,7 +88,7 @@
       if (x.k === 'nsw') n.nsw++; else if (x.k === 'away') n.away++; else if (x.k === 'tbd') n.tbd++; else if (x.k === 'watch') n.watch++;
       else if (x.k === 'night' || (x.it && x.it.kind === 'trip')) n.trip++; else if (x.it && x.it.kind === 'screening') n.screen++; else n.place++;
     });
-    if (n.nsw) t.push('Match'); if (n.away) t.push('Away'); if (n.tbd) t.push('TBD'); if (n.watch) t.push('Watch');
+    if (n.nsw) t.push('Match'); if (n.away || n.watch) t.push('Watch'); if (n.tbd) t.push('TBD'); // an interstate match is watched in NSW, not travelled to (30 Nov 2026)
     if (n.place) t.push(n.place === 1 ? ['1 place', 'Place'] : [n.place + ' places', 'Places']); if (n.screen) t.push('Screening'); if (n.trip) t.push('Trip');
     if (!t.length) t.push(day.inTrip ? 'Free' : '');
     return t.filter(Boolean);
@@ -157,18 +157,21 @@
   /* ---------- Ideas: the free time, opened in place ---------- */
   function ideasHtml(day) {
     var info = tp.ideasInline ? tp.ideasInline(day.d) : null;
-    if (!info || !info.count) return '<p class="rb-none">No new ideas for this day yet. Free days can stay free.</p>';
+    if (!info || !info.count) return ''; // nothing fits: the button is not drawn either (30 Nov 2026)
     var shown = info.cards.slice(0, 3), rest = info.cards.slice(3), open = !!ideasMore[day.d];
     return '<div class="v1p-ideas rb-ideas" id="rb-ideas-' + day.d + '"><div class="tp-pcs">' + shown.join('') + (open ? rest.join('') : '') + '</div>' +
       (rest.length ? '<button type="button" class="tp-link v1p-showmore" data-v1p-more="' + day.d + '" aria-expanded="' + open + '">' + (open ? 'Show fewer' : 'Show more') + '</button>' : '') + '</div>';
   }
+  // Suggest ideas only where something can come back (30 Nov 2026): a day with a free block that an idea fits
+  function hasIdeas(day) { return !!(day.inTrip && tp.ideasForDay && tp.ideasForDay(day.d).length); }
   function ideasBtn(day) {
+    if (!hasIdeas(day)) return '';
     var open = !!ideasOpen[day.d];
     return '<button type="button" class="rb-suggest" data-v1p-ideas="' + day.d + '" aria-expanded="' + open + '" aria-controls="rb-ideas-' + day.d + '">' + (open ? 'Hide ideas' : 'Suggest ideas') + '<span class="visually-hidden"> for ' + esc(dayLabel(day.d)) + '</span></button>';
   }
 
   /* ---------- The ribbon ---------- */
-  var M0 = null, sel = null, level = 1, tNow = 1, anim = null, raf = 0, gest = null;
+  var M0 = null, sel = null, autoSel = false, level = 1, tNow = 1, anim = null, raf = 0, gest = null;
   var shell, head, ribbon, view, track, rangeEl, zoomEl, detailEl, listEl, outEl, countEl, selTag, bandEl, koEl, monEl;
   var CAN = document.createElement('canvas').getContext('2d'), fontFam = '';
   var LEVELS = ['Whole tournament', 'Your trip', 'One day'];
@@ -188,7 +191,7 @@
     L.register(root.querySelector('#rb-s1'), root.querySelector('#rb-s2'), 'rb-', true);
     view.addEventListener('scroll', edges, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(function () { if (!anim && !gest) { layout(tNow, null, true); fitCard(); } }).observe(view);
-    rangeEl.addEventListener('input', function () { gestMove(+rangeEl.value / 50); });
+    rangeEl.addEventListener('input', function () { gestStart(true); gestMove(+rangeEl.value / 50); });
     rangeEl.addEventListener('change', function () { gestEnd(); });
     rangeEl.addEventListener('keydown', function (e) {
       var k = e.key, s = k === 'ArrowRight' || k === 'ArrowUp' ? 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? -1 : k === 'Home' ? -9 : k === 'End' ? 9 : 0;
@@ -213,13 +216,18 @@
   /* Each day's width at zoom t: 0 the whole tournament, 1 your trip (your days fill the width), 2 one day (the chosen day
      widens, the rest are slivers). Between them it is a blend, so a pinch or a drag of the wedge can stop anywhere. */
   function widthsFor(t) {
-    var vw = view.clientWidth, avail = vw - 2 * PAD, tr = tripSpan(), w0 = avail / NDAYS, w1 = Math.min(150, Math.max(44, avail / tr.n)), sd = selDay();
-    var wSel = Math.max(120, avail - 2 * SLIVER), ws = [];
+    var vw = view.clientWidth, avail = vw - 2 * PAD, tr = tripSpan(), sd = selDay();
+    // The full-width timeline on desktop (30 Nov 2026): your trip fills the width (days were held to 150px, leaving half the
+    // box empty), and at one day the chosen day is a readable card while the rest of your days keep their names beside it,
+    // rather than one card 1,300px wide
+    var wide = avail > 700, w0 = avail / NDAYS, w1 = wide ? Math.max(36, avail / tr.n) : Math.min(150, Math.max(36, avail / tr.n));
+    var wSel = wide ? Math.min(560, avail * .45) : Math.max(120, avail - 2 * SLIVER), wRest = SLIVER, ws = [];
+    if (wide) { var nOut = NDAYS - tr.n; wRest = Math.max(SLIVER, Math.min(150, (avail - wSel - nOut * OUT_W) / Math.max(1, tr.n - 1))); }
     for (var d = 0; d < NDAYS; d++) {
       var inT = d >= tr.a && d <= tr.z, w;
       if (t <= 1) w = w0 + (w1 - w0) * t;
       else {
-        var u = clamp01(t - 1), tgt = d === sd ? wSel : inT ? SLIVER : OUT_W;
+        var u = clamp01(t - 1), tgt = d === sd ? wSel : inT ? wRest : OUT_W;
         w = w1 + (tgt - w1) * u;
       }
       ws.push(w);
@@ -266,6 +274,7 @@
         th.slice(0, take).forEach(function (q) { var r = measure(q.name, inner, font); if (!r.ok) ok = false; n += r.lines + (q.time ? 1 : 0); });
         nameOk = ok && n <= cap;
       }
+      if (!th.length && w >= 200) nameOk = true; // a free day, or a day outside your days, says so rather than showing an empty card
       var kinds = c.querySelectorAll('.rb-kind i');
       kinds.forEach(function (k) {
         var alts = k.dataset.alt.split('|'), pick = null;
@@ -275,7 +284,7 @@
       // At rest a cell says one thing (names, or the kind), never a blend; the blend is only for the moment it is widening
       var crisp = !anim && !gest, oName = nameOk ? (crisp ? (w >= 60 ? 1 : 0) : clamp01((w - 52) / 14)) : 0, oKind = kindShown ? (crisp ? 1 - oName : clamp01((w - 36) / 8) * (1 - oName)) : 0;
       c.style.setProperty('--o-name', oName.toFixed(2)); c.style.setProperty('--o-kind', oKind.toFixed(2));
-      c.style.setProperty('--o-lbl', clamp01((w - 16) / 10).toFixed(2));
+      c.style.setProperty('--o-lbl', clamp01((w - 28) / 8).toFixed(2)); // under 28px a day is a sliver: no number or letter, which only showed as broken text ("4 T")
       c.classList.toggle('is-card', w >= 200);
       c.classList.toggle('is-sliver', w < 40);
       c.classList.toggle('is-wide', w >= 44);
@@ -305,15 +314,21 @@
     band.style.left = x[tr.a] + 'px'; band.style.width = (x[tr.z + 1] - x[tr.a]) + 'px';
     band.querySelector('b').textContent = M0 && M0.range ? 'Your trip' : ''; band.style.display = M0 && M0.range ? '' : 'none';
     // Later rounds in NSW, named, on rows so no two names touch
+    // Under the axis, in rows that share the lane with the "Your trip" name, so no name sits on a day's date or touches
+    // another name (30 Nov 2026: above the axis they covered the dates when the days were wide enough to show them)
     var ko = track.querySelector('.rb-ko'), rows = [], vw = view.clientWidth, h = '';
-    laterStages().forEach(function (s) {
+    // Stages on neighbouring days share one name ("Bronze Final and Final", 12 and 13 Nov), so two names never crowd one spot
+    var stg = [];
+    laterStages().forEach(function (s) { var p = stg[stg.length - 1]; if (p && s.a - p.z <= 1) { p.stage += ' and ' + s.stage; p.z = s.z; } else stg.push({ stage: s.stage, a: s.a, z: s.z }); });
+    if (M0 && M0.range) { var tw0 = measure('Your trip', 999, '600 12px ' + fontFam).ok ? CAN.measureText('Your trip').width : 60; rows[0] = [[x[tr.a], x[tr.a] + tw0 + 6]]; }
+    stg.forEach(function (s) {
       var cx = (x[s.a] + x[s.z + 1]) / 2, name = s.stage, wd = measure(name, 999, '600 12px ' + fontFam).ok ? (CAN.measureText(name).width + 10) : 70;
-      var left = Math.max(4, Math.min(x[44] + PAD - wd - 2, cx - wd / 2)), r = 0;
+      var left = Math.max(PAD, Math.min(x[44] - wd, cx - wd / 2)), r = 0; // inside the 16px margins, so no name is cut at the screen's edge
       while (rows[r] && rows[r].some(function (q) { return left < q[1] + 4 && left + wd > q[0]; })) r++;
       (rows[r] = rows[r] || []).push([left, left + wd]);
-      h += '<span class="rb-kn" style="left:' + left.toFixed(1) + 'px;top:' + (r * 17) + 'px;width:' + wd.toFixed(0) + 'px"><span>' + esc(name) + '</span><i style="left:' + (cx - left).toFixed(1) + 'px;height:' + (33 - r * 17) + 'px"></i></span>';
+      h += '<span class="rb-kn" style="left:' + left.toFixed(1) + 'px;top:' + (r * KO_ROW) + 'px;width:' + wd.toFixed(0) + 'px"><span>' + esc(name) + '</span><i style="left:' + (cx - left).toFixed(1) + 'px;height:' + (KO_TOP - 74 + r * KO_ROW) + 'px"></i></span>';
     });
-    ko.innerHTML = h;
+    ko.innerHTML = h; koRows = Math.max(1, rows.length);
     // The chosen day's label stays visible at every level: on the cell when it is wide enough, else this tag over it
     var sd = sel, tag = track.querySelector('.rb-selTag');
     if (sd === null) { tag.hidden = true; }
@@ -321,7 +336,7 @@
       var w = ws[sd], cx2 = x[sd] + w / 2, lbl = dayLabel(sd);
       tag.textContent = lbl; tag.hidden = false;
       var tw = CAN.measureText ? (CAN.font = '600 12px ' + fontFam, CAN.measureText(lbl).width + 14) : 70;
-      tag.style.left = Math.max(2, Math.min(x[44] + PAD - tw - 2, cx2 - tw / 2)).toFixed(1) + 'px';
+      tag.style.left = Math.max(PAD, Math.min(x[44] - tw, cx2 - tw / 2)).toFixed(1) + 'px';
       tag.style.opacity = (1 - clamp01((w - 20) / 10)).toFixed(2);
       tag.style.pointerEvents = 'none';
     }
@@ -360,7 +375,8 @@
       '<span class="rb-lbl" aria-hidden="true"><b>' + x.getUTCDate() + '</b><small><span class="rb-wd1">' + 'SMTWTFS'.charAt(x.getUTCDay()) + '</span><span class="rb-wd3">' + WD[x.getUTCDay()] + '</span></small></span>' +
       '<span class="rb-body" aria-hidden="true"><span class="rb-mks">' + marks + '</span>' +
       '<span class="rb-kind">' + (ins || th.length ? tk.map(function (t) { var a = [].concat(t); return '<i data-alt="' + esc(a.join('|')) + '">' + esc(a[0]) + '</i>'; }).join('') : '') + '</span>' +
-      '<span class="rb-names">' + (th.length ? names : ins ? '<span class="rb-t rb-t--free"><span class="rb-t-n">Free</span></span>' : '') + '</span></span></button>';
+      '<span class="rb-names">' + (th.length ? names : ins ? '<span class="rb-t rb-t--free"><span class="rb-t-n">Free</span></span>'
+        : '<span class="rb-t rb-t--out"><span class="rb-t-n">' + (KOD[d] ? esc(tp.list(KOD[d].map(function (m) { return K.koName(m.f); }))) + ', teams to be decided' : 'Outside your days') + '</span></span>') + '</span></span></button>';
     return { html: b, th: th.map(function (q) { return { name: q.name, time: q.time }; }), tk: tk };
   }
   function cellsHtml(M) {
@@ -390,7 +406,7 @@
     var h = '<div class="rb-det"><h4 class="rb-h" id="rb-det-h" tabindex="-1">' + esc(dayLabel(d) + ' · ' + day.kinds.join(' · ')) + '</h4>', ths = thingsOf(day);
     var nm = day.ms.filter(function (m) { return !m.f.a; }), mc = tp.matchClash ? tp.matchClash(d) : null, aw = awayCities(day), W = window.TP_WORDS || {};
     if (mc && !(aw && !mc.ring)) h += '<p class="rb-p' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
-    if (aw) h += '<p class="rb-p">' + esc(W.awayLine ? W.awayLine(aw) : 'Away from NSW: ' + aw.join(', ')) + '</p>';
+    if (aw) h += '<p class="rb-p">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : ''); // the nearest fan zone, with Add (30 Nov 2026)
     if (!day.has) {
       h += '<p class="rb-p">' + esc(dayLabel(d)) + ' is free.</p>' + (day.inTrip ? '<p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '') : '');
       return h + '<p class="rb-acts-row">' + pageLink(d) + '</p></div>';
@@ -398,12 +414,14 @@
     var plainD = ths.filter(function (x) { return !(x.it && x.it.slots); });
     if (plainD.length) h += '<ul class="rb-things">' + plainD.map(function (x) { return thingHtml(x, day, false); }).join('') + '</ul>';
     if (day.inTrip && tp.dayBlocks) h += tp.dayBlocks(d);
+    if (aw && day.inTrip) h += '<p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : ''); // a watch day is free in NSW (30 Nov 2026)
     if (nm.length) {
       var m = nm[0], f = m.f, kick = f.k, r = K.goRoute(f), vv = G && G.venues[f.v];
-      h += '<p class="rb-p">' + (kick ? 'Free time before the ' + esc(kick) + ' kick-off.' : 'Free time before the match.') + '</p><p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '');
+      if (hasIdeas(day)) h += '<p class="rb-p">' + (kick ? 'Free time before the ' + esc(kick) + ' kick-off.' : 'Free time before the match.') + '</p><p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : ''); // only when the match leaves a block free
       if (r && r.mins) {
         tp.goOne(m); // registers the Getting there and back sheet
-        h += '<p class="rb-p">Travel from ' + esc(r.from) + ': ' + esc(r.mode.toLowerCase()) + ', about ' + K.mins(r.mins) + ' ' + SAMPLE + '</p><p class="rb-acts-row"><button type="button" class="tp-link" data-open="go:' + esc(m.key) + '" aria-haspopup="dialog">Getting there and back<span class="visually-hidden">, ' + esc(mName(f)) + '</span></button></p>';
+        // One travel time on a match day (30 Nov 2026): the match row's "30 to 45 min away" stays; this second one is gone
+        h += '<p class="rb-acts-row"><button type="button" class="tp-link" data-open="go:' + esc(m.key) + '" aria-haspopup="dialog">Getting there and back<span class="visually-hidden">, ' + esc(mName(f)) + '</span></button></p>';
       }
       var sp = vv && K.nearestFan(vv);
       if (sp) {
@@ -436,10 +454,11 @@
       h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
       var mc = tp.matchClash ? tp.matchClash(d) : null;
       if (mc && !(aw && !mc.ring)) h += '<p class="rb-m2' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
-      if (aw) h += '<p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Away from NSW: ' + aw.join(', ')) + '</p>';
+      if (aw) h += '<p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : '');
       var plain = ths.filter(function (q) { return !(q.it && q.it.slots); });
       if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true); }).join('') + '</ul>';
       h += blk;
+      if (aw && day.inTrip) { h += ideasBtn(day); if (ideasOpen[d] && !on) h += ideasHtml(day); } // a watch day is free in NSW (30 Nov 2026)
       if (day.inTrip && !day.ms.length && ideasOpen[d] && !on) h += ideasHtml(day);
     }
     return h + '</div></li>';
@@ -482,7 +501,7 @@
     // While the questions are asked (desktop rail): the ribbon starts on the whole tournament and comes in to the trip as
     // soon as the days are answered; once they are, it stays where the person puts it
     var rk = M.range ? M.range.a + '-' + M.range.z : '';
-    if (bld && rk !== rangeKey) { var first = rangeKey === null; rangeKey = rk; sel = null; goLevel(M.range ? 1 : 0, null, first); }
+    if (bld && rk !== rangeKey) { var first = rangeKey === null; rangeKey = rk; sel = null; autoSel = false; goLevel(M.range ? 1 : 0, null, first); }
     else if (!bld) rangeKey = null;
   }
   var rangeKey = null;
@@ -508,11 +527,17 @@
   }
 
   /* ---------- Zooming: the wedge, minus and plus, a pinch ---------- */
-  function setLevelState(l) { level = l; if (l === 2 && sel === null) sel = selDay(); }
+  // A day is chosen by a tap; reaching one day with the zoom picks one only for as long as that level shows (30 Nov 2026:
+  // zooming used to outline a day nobody had picked, at every level after)
+  function setLevelState(l) {
+    level = l;
+    if (l === 2 && sel === null) { sel = selDay(); autoSel = true; }
+    else if (l < 2 && autoSel) { sel = null; autoSel = false; }
+  }
   // Animates to a level (0, 1 or 2): cells grow, their words fade in as they widen. Reduced motion swaps in place.
   function goLevel(l, day, instant) {
     if (!shell || !view.clientWidth) { level = l; tNow = l; return; }
-    if (day !== undefined && day !== null) sel = day;
+    if (day !== undefined && day !== null && day !== sel) { sel = day; autoSel = false; }
     setLevelState(l);
     var tEnd = l, from = tNow, s0 = view.scrollLeft, wsEnd = widthsFor(tEnd), sEnd = scrollFor(tEnd, wsEnd);
     detailEl.innerHTML = detailHtml(); syncSel(); syncRange();
@@ -535,7 +560,7 @@
   // The ribbon is as tall as what it says, so nothing is cut off and no empty room is left under it
   function fitCard() {
     var h = 100, top = track.getBoundingClientRect().top;
-    if (level === 0) h = 112;
+    if (level === 0) h = KO_TOP + koRows * KO_ROW + 6; // the later rounds' names take as many rows as they need under the axis
     else {
       track.querySelectorAll('.rb-d').forEach(function (c) {
         var r = c.getBoundingClientRect(); if (r.right < 0 || r.left > innerWidth) return;
@@ -548,12 +573,18 @@
     }
     track.style.setProperty('--rb-h', h + 'px');
   }
-  function step(dir) { goLevel(Math.max(0, Math.min(2, level + dir)), level === 1 && dir > 0 ? selDay() : null); }
+  function step(dir) { goLevel(Math.max(0, Math.min(2, level + dir)), null); } // one day opens on the day picked, else the first match (setLevelState)
   // A drag of the wedge's handle or a pinch: follows the finger, then settles on the nearest level
-  function gestStart() {
-    if (gest) return; var vc = view.scrollLeft + view.clientWidth / 2;
-    gest = { frac: fracAt(vc), x: view.clientWidth / 2 }; cancelAnimationFrame(raf); anim = null;
-    if (sel === null && M0 && M0.range) sel = selDay();
+  // held: what stays put while the zoom changes. A pinch or Ctrl and the wheel hold what is under the fingers or pointer
+  // (they set gest.x); the wedge and minus/plus hold your trip, or the day, where it is on screen (30 Nov 2026: from the
+  // whole tournament the wedge held the tournament's middle, so the view drifted to days outside the trip)
+  function gestStart(holdTrip) {
+    if (gest) return; var vc = view.scrollLeft + view.clientWidth / 2, frac = fracAt(vc), x = view.clientWidth / 2;
+    if (holdTrip && M0 && M0.range) {
+      var tr = tripSpan(); frac = tNow < 1 ? (tr.a + tr.z + 1) / 2 : selDay() + .5;
+      x = Math.max(0, Math.min(view.clientWidth, posOf(widthsFor(tNow), frac) - view.scrollLeft));
+    }
+    gest = { frac: frac, x: x }; cancelAnimationFrame(raf); anim = null;
   }
   function fracAt(px) { var ws = widthsFor(tNow), acc = PAD; for (var d = 0; d < NDAYS; d++) { if (px < acc + ws[d]) return d + (px - acc) / ws[d]; acc += ws[d]; } return NDAYS; }
   function posOf(ws, f) { var d = Math.min(NDAYS - 1, Math.floor(f)); return xOf(ws, d) + (f - d) * ws[d]; }
@@ -594,9 +625,10 @@
 
   /* ---------- Choosing a day ---------- */
   function select(d, zoom, focus) {
-    sel = d;
+    sel = d; autoSel = false;
     if (zoom) goLevel(2, d); else { syncSel(); detailEl.innerHTML = detailHtml(); }
-    var row = listEl.querySelector('.rb-row[data-d="' + d + '"]'); if (row) keepRow(row);
+    // The day's details open right under the ribbon, so the list does not scroll to its row: that took the ribbon and the
+    // details just opened off the screen (30 Nov 2026)
     if (focus) { var b = track.querySelector('[data-z="' + d + '"]'); if (b) b.focus({ preventScroll: true }); }
     tp.say(dayLabel(d) + ', details opened.');
   }
@@ -614,7 +646,7 @@
   }
   function goTo(d, focus, instant) {
     if (!shell) return;
-    d = Math.max(0, Math.min(NDAYS - 1, d)); sel = d; goLevel(2, d, instant);
+    d = Math.max(0, Math.min(NDAYS - 1, d)); sel = d; autoSel = false; goLevel(2, d, instant);
     var row = listEl.querySelector('.rb-row[data-d="' + d + '"]'); if (row) keepRow(row);
     if (focus) { var b = track.querySelector('[data-z="' + d + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
@@ -624,7 +656,7 @@
     outNote = at && at.note || ''; render(); if (!M0 || !M0.n) return;
     outEl.innerHTML = outNote ? '<p class="tp-dc-out">' + esc(outNote) + '</p>' : '';
     var d = at && at.day != null ? Math.max(0, Math.min(NDAYS - 1, at.day)) : null;
-    sel = d; ideasOpen = {}; ideasMore = {}; moving = null;
+    sel = d; autoSel = false; ideasOpen = {}; ideasMore = {}; moving = null;
     var l = d === null ? 1 : 2; level = l; tNow = l;
     var ws = widthsFor(l); layout(l, scrollFor(l, ws), false); detailEl.innerHTML = detailHtml(); syncSel(); syncRange(); fitCard();
     // The view's width is known once the sheet is up; settle again then

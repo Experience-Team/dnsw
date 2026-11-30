@@ -152,7 +152,7 @@
 .rb-it--m .tp-fl { display: block; width: 20px; height: auto; }
 .rb-img { flex: none; width: 44px; height: 44px; border-radius: 6px; }
 .rb-nm { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); }
-.rb-nm--b { appearance: none; background: none; border: 0; padding: 0; margin: 0; text-align: left; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--c-accent); cursor: pointer; align-self: flex-start; }
+.rb-nm--b { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 24px; text-align: left; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--c-accent); cursor: pointer; align-self: flex-start; }
 .rb-m2 { font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 .rb-clash { color: var(--c-danger); }
 .rb-acts { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4); margin-top: var(--space-1, 4px); }
@@ -241,3 +241,19 @@
 
 /* Desktop: no Share row (28 Nov 2026). It opens the phone's own share sheet, so it is for phones; Copy link stays */
 @media (min-width: 1024px) { .pv-device #tp-phone li:has(> #tp-ss-share) { display: none; } }
+
+/* 30 Nov 2026: the ribbon's height glides to fit what it says after a zoom, so what is under it never jumps */
+.rb-track, .rb::before, .rb::after { transition: height .26s cubic-bezier(.33, 0, .2, 1); }
+.rb::before, .rb::after { transition: height .26s cubic-bezier(.33, 0, .2, 1), opacity .15s linear; }
+@media (prefers-reduced-motion: reduce) { .rb-track, .rb::before, .rb::after { transition: none; } }
+.rb-t--out .rb-t-n { color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
+/* The trip band sits over the days' own shading, so its "Your trip" label is never covered by a day (30 Nov 2026) */
+.rb-band { z-index: 1; }
+/* The later rounds' names sit under the axis (30 Nov 2026); each stem rises to its day's dot on the axis */
+.rb-ko { top: 92px; height: auto; bottom: 0; }
+.rb-kn > i { top: auto; bottom: 100%; }
+.rb-kn > i::after { top: -3px; bottom: auto; }
+.rb-acts-row:empty { display: none; } /* Suggest ideas not drawn where nothing fits (30 Nov 2026) */
+/* A watch day's fan zone offer (30 Nov 2026): one line, Add beside it */
+.v1-fo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 var(--space-3); }
+.v1-fo-l { flex: 1 1 12rem; margin: 0; font-size: 1rem; line-height: 1.4; }

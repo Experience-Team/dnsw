@@ -611,7 +611,10 @@
   }
   tp.narMatchBody = function (b, M) {
     var m = b.ms[0], f = m.f, venue = f.v, first = seenVenue[venue];
-    var h = b.ms.map(sentence).join('');
+    // Two of their matches on one day (in two cities, or at the same time): the same line the Your plan sheet shows, first,
+    // so they know to choose one (30 Nov 2026)
+    var mc = b.ms.length > 1 && tp.matchClash ? tp.matchClash(b.day) : null;
+    var h = (mc ? '<p class="v1-md-s v1-md-clash">' + esc(mc.line) + '. Choose the one you\u2019re going to and remove the other.</p>' : '') + b.ms.map(sentence).join('');
     if (first) {
       return h + '<p class="v1-md-s v1-md-again">Same ground as ' + esc(first.when) + '. <button type="button" class="tp-link" data-nar-goto="' + esc(first.id) + '">See ' + esc(venue) + ' above</button></p>';
     }

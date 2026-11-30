@@ -272,7 +272,7 @@
     inc.sort(function (a, b) { return a.day - b.day; });
     var landDots = inc.map(function (m) { return tlDotEls[m.day]; });
     function landed(el) { el.classList.remove('is-incoming'); el.classList.remove('is-landed'); void el.offsetWidth; el.classList.add('is-landed'); }
-    var quiet = reduce.matches || !src || !document.body.animate || !src.getClientRects().length || stackEl === tsSheet; // in the Your teams sheet, the bar is behind
+    var quiet = reduce.matches || !src || !document.body.animate || !src.getClientRects().length || stackEl === tsSheet || (window.tpFlowC && window.tpFlowC.step() && !phoneEl.classList.contains('is-home')); // in the Your teams sheet, the bar is behind; during the questions it is away (30 Nov 2026)
     if (quiet) { landDots.forEach(landed); return; }
     // The dots wait off the strip until their flight lands; the count waits for the last one
     landDots.forEach(function (el) { el.classList.add('is-incoming'); });
@@ -396,6 +396,13 @@
     var w = (fan2Wrap.clientWidth - G.x0 * 2 - G.gap * (G.cols - 1)) / G.cols, row = Math.floor(k / G.cols), col = k % G.cols;
     return { left: G.x0 + col * (w + G.gap), top: G.y0 + row * (G.h + G.gap), w: w, h: G.h, ox: w / 2, oy: G.h / 2, a: 0, z: k };
   }
+  /* The grid's places come from the wrap's width. If it was laid out while hidden (width 0: on a phone the cards could all sit
+     piled at the left edge when the questions first opened, 30 Nov 2026), lay it out again once it has a width, and whenever
+     that width changes; never for a height change, and not while hidden (Build notes) */
+  if (window.ResizeObserver && fan2Wrap) (function () {
+    var gw = 0;
+    new ResizeObserver(function () { var w = fan2Wrap.clientWidth; if (!w || w === gw) return; gw = w; if (cards2 && grid()) sync2(false); }).observe(fan2Wrap);
+  })();
   function gridHeight(n) { return G.y0 * 2 + Math.ceil(n / G.cols) * (G.h + G.gap) - G.gap; }
   function sync2(animate) {
     if (!cards2) return;
@@ -1556,7 +1563,9 @@
   }
   function tlShownAll(f) {
     if (isAddedMatch(f)) return true;
-    if (isPicked(RUGBY)) return false; // no team: nothing is inferred (26 Nov 2026). The NSW matches inside the days are listed to add; an added one shows above
+    // No team (30 Nov 2026, replacing 26 Nov's nothing inferred): every NSW group match inside the days is theirs, as step 1
+    // says. Later rounds stay not assumed, and one they remove stays off
+    if (isPicked(RUGBY)) return !!f.t && !f.a && !taken(f);
     var t = tlTeams();
     // Nothing of their own yet: every match, as a preview of the tournament
     if (!t.length) return !state.added.some(function (it) { return it.kind === 'match'; });
@@ -2064,15 +2073,17 @@
     // Home (19 Nov): the bar stays away until a team is picked (or every NSW match), then floats at the foot, closed
     if (phoneEl.classList.contains('is-home') && !tlOpen && !state.picked.length) on = false;
     // Option C's first step (24 Nov): no plan bar until a team is picked, so the step's question comes first
-    if (window.tpFlowC && window.tpFlowC.step() === 'teams' && !tlOpen && !state.picked.length) on = false;
+    // The questions (30 Nov 2026): no plan bar on a phone and no rail on desktop until all three are answered; during the
+    // questions it is noise. It comes back as before once the plan opens
+    var asking = !!(window.tpFlowC && window.tpFlowC.step()) && !phoneEl.classList.contains('is-home');
+    if (asking) on = false;
     // Option C (concepts-flow-c.js): while the questions are being asked the bar shows the plan building up, but it does
     // not open yet (the user's call, 23 Nov)
     var fcLock = !!(window.tpFlowC && window.tpFlowC.step()), lockMoved = fcLock !== tl.classList.contains('is-locked');
     tl.classList.toggle('is-locked', fcLock);
     // 28 Nov 2026 (sandbox): on a wide screen the rail shows the plan building up while the questions are asked: the sentences
     // fill in, the ribbon and the days follow, with no share options. On a phone the bar stays collapsed
-    var bld = fcLock && wide() && !phoneEl.classList.contains('is-home');
-    if (bld) on = true;
+    var bld = false; // the building rail during the questions (28 Nov) is off: no rail until the plan opens (30 Nov 2026)
     if (bld !== tl.classList.contains('is-building')) { tl.classList.toggle('is-building', bld); tlPanel.inert = bld ? false : !tlOpen; railFollow(); tlFit(); }
     if (isPicked(RUGBY)) { var wl = bld ? 'Following all teams' : 'Every NSW match'; if (tlLabel.textContent !== wl) tlLabel.textContent = wl; } // the bar's words are drawn before the questions' step is known, so the step sets this too
     var pen = document.getElementById('tp-tl-editteams'); if (pen) pen.hidden = !(bld && window.tpFlowC.step() !== 'teams'); // the pencil to change the teams: from the dates step on
@@ -2402,7 +2413,11 @@
   }
   function flyToBar(fromEl, day) {
     if (!tlOn || reduce.matches || !fromEl || !document.body.animate) return;
-    var a = fromEl.getBoundingClientRect(), b = flyTarget(day) || tl.querySelector('.tp-tl-exp').getBoundingClientRect(), ph = phoneEl.getBoundingClientRect();
+    // Lands on the day's dot, else the bar's Your plan button, else the bar itself; never on a hidden element, whose box is
+    // the screen's corner (30 Nov 2026: on desktop the dot flew to the top left)
+    var shown = function (el) { if (!el) return null; var r = el.getBoundingClientRect(); return r.width || r.height ? r : null; };
+    var a = fromEl.getBoundingClientRect(), b = flyTarget(day) || shown(tl.querySelector('.tp-tl-exp')) || shown(document.getElementById('tp-tl-toggle')) || shown(tl), ph = phoneEl.getBoundingClientRect();
+    if (!b) return;
     var g = document.createElement('span');
     g.className = 'tp-fly';
     g.style.left = (a.left + a.width / 2 - ph.left - 6) + 'px'; g.style.top = (a.top + a.height / 2 - ph.top - 6) + 'px';

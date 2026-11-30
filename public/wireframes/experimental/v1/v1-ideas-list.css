@@ -164,6 +164,13 @@
 #tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-top .tp-fc-backbtn { display: grid; width: 36px; height: 36px; margin-left: -8px; }
 #tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-nav .tp-fc-foot-back { display: none; }
 #tp-phone:not(.fc-full) .tp-fc-backbtn[data-fc-home] { display: none; }
+/* The full-screen step starts 16px below the top of the screen, the same as the side gutter (30 Nov 2026) */
+/* The step's top, pinned (30 Nov 2026): Back, the count and the progress stay at the top of the screen while the step scrolls.
+   A soft rule under it once the page has moved, so the step reads as passing beneath it. */
+.tp-fc-bar { display: none; }
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-bar:not([hidden]) { display: block; position: sticky; top: 0; z-index: 6; padding: calc(16px + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-2); background: var(--c-surface); box-shadow: 0 1px 0 transparent; transition: box-shadow var(--dur-small, .2s) var(--ease-out, ease-out); }
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-bar.is-stuck { box-shadow: 0 1px 0 var(--c-line-soft); }
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-head > .tp-fc-h:first-child { margin-top: var(--space-2); }
 
 /* Choose a day, and the 14px reassurance line (30 Nov 2026) */
 .v1-ic-act { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
@@ -212,4 +219,12 @@
   .pv-device #tp-phone .v1-ic-row { justify-content: flex-start; gap: var(--space-2) var(--space-4); }
   .pv-device #tp-phone .v1-ic-row .v1-ic-goes { flex: 0 0 auto; }
   .pv-device #tp-phone .v1-ic-row .tp-add, .pv-device #tp-phone .v1-ic-row .tp-added { margin-left: 0; }
+}
+
+/* 30 Nov 2026. A folded (added) card reads name first, then its length and travel time */
+.v1-ic.is-done .v1-ic-main { grid-template-areas: "img n" "img t"; }
+.v1-ic.is-done .v1-ic-tt { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
+/* Desktop: the ideas sit two to a row, so a screen shows several to choose from rather than one large picture */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .v1-il-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7) var(--space-5); align-items: start; }
 }
