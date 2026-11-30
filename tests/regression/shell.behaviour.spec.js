@@ -19,16 +19,29 @@ test.describe('Prototype viewer', () => {
     await expect(tab(page, 1)).toContainText('Phase 2');
     await expect(tab(page, 1)).toContainText('Contains the full functionality of the trip planner');
     await expect(tab(page, 1)).not.toHaveAttribute('aria-current', 'page');
-    // Experimental has no prototype yet (29 Nov 2026): a row that says TBC and is not a link
-    const exp = page.locator('.sh-tab--soon');
-    await expect(exp).toContainText('Experimental');
-    await expect(exp).toContainText('TBC');
-    await expect(exp).toHaveAttribute('aria-disabled', 'true');
-    expect(await exp.evaluate((e) => e.tagName)).toBe('DIV');
+    // Experimental (30 Nov 2026) is a link to its own copy of Phase 2
+    await expect(tab(page, 3)).toContainText('Experimental');
+    await expect(tab(page, 3)).toContainText('A copy of Phase 2 to explore changes on its own');
+    expect(await tab(page, 3).evaluate((e) => e.tagName)).toBe('A');
     await expect(page.locator('#sh-note')).toHaveText(/Simplified version that we could release sooner/);
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
     // Phase 2 (Version 1) is not loaded until its tab is opened
     expect(await page.locator('#sh-f1').getAttribute('src')).toBeNull();
+  });
+
+  test('?version=3 opens Experimental, a copy of Phase 2 that files its saves under its own prefix and shares no file with the others', async ({ page }) => {
+    await page.goto(VIEWER + '?version=3&reset');
+    await expect(tab(page, 3)).toHaveAttribute('aria-current', 'page');
+    await expect(frame(page, 3).locator('#v1-p-team')).toBeVisible();          // Phase 2's Home, in its own folder
+    expect(await page.locator('#sh-f2').getAttribute('src')).toBeNull();
+    expect(await page.locator('#sh-f1').getAttribute('src')).toBeNull();
+    await frame(page, 3).locator('#v1-p-pick button').first().click();
+    const keys = await page.evaluate(() => Object.keys(localStorage));
+    expect(keys.some((k) => k.startsWith('exp:'))).toBe(true);
+    expect(keys.some((k) => k.startsWith('flow-c:') || k.startsWith('v2:'))).toBe(false);
+    // everything the page loads comes from its own folder
+    const srcs = await frame(page, 3).locator('html').evaluate(() => [...document.querySelectorAll('script[src], link[rel=stylesheet]')].map((e) => e.getAttribute('src') || e.getAttribute('href')));
+    expect(srcs.filter((u) => !/^https?:/.test(u) && /^\.\.\//.test(u))).toEqual([]);
   });
 
   test('?version=1 opens Phase 2 and leaves Phase 1 unloaded', async ({ page }) => {

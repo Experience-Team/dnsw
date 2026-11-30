@@ -1,0 +1,145 @@
+/* Quieter secondary controls (27 Nov 2026), sandbox only. A secondary button is a soft tint with no outline, so the page is not
+   a grid of boxes and rules; what is selected or on (Added, the chosen tab) stays solid ink, so state still reads at a glance.
+   Primary buttons (black pills) and focus rings are untouched. Loaded last. */
+#tp-phone { --v1-tint: color-mix(in srgb, var(--c-ink) 6%, transparent); --v1-tint-hover: color-mix(in srgb, var(--c-ink) 11%, transparent); }
+/* Add, everywhere it appears */
+#tp-phone .tp-add:not([aria-pressed="true"]) { border: 0; background: var(--v1-tint); }
+/* The switch under a match day, More ideas / More places / Show more */
+#tp-phone .v1-md-tab[aria-pressed="false"], #tp-phone .v1p-showmore { border: 0; background: var(--v1-tint); }
+#tp-phone .v1-nar-blk .tp-blk-more { border: 0; background: color-mix(in srgb, var(--c-ink) 3.5%, transparent); }
+@media (hover: hover) {
+  #tp-phone .tp-add:not([aria-pressed="true"]):hover, #tp-phone .v1-md-tab[aria-pressed="false"]:hover { background: var(--v1-tint-hover); }
+  #tp-phone .v1-nar-blk .tp-blk-more:hover { background: var(--v1-tint); }
+}
+/* Links: a hairline underline in a softer tone; it still says link, without a line under every phrase */
+#tp-phone .tp-link, #tp-phone .tp-out, #tp-phone .v1-nar-b, #tp-phone .v1-nc-t, #tp-phone .tp-dc-name { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+/* Containers and tiles: one soft hairline */
+#tp-phone .v1-nar-blk .tp-pcs, #tp-phone .v1-nc, #tp-phone .v1-also-card { border-color: var(--c-line-soft); }
+#tp-phone .v1-dt:not(.is-match) { border-width: 1px; }
+/* The close cross and the plan bar's button: one hairline */
+#tp-phone .cn-close, #tp-phone .tp-tl-exp { border-width: 1px; }
+/* The Also on in NSW prompt is a soft panel, not a boxed outline */
+#tp-phone .v1-also-card { border: 0; background: color-mix(in srgb, var(--c-ink) 4%, transparent); }
+
+/* Home and the plan bar and sheet (27 Nov 2026): the same quiet treatment */
+/* The plan bar's Your plan: a soft pill, no outline */
+#tp-phone .tp-tl-exp { border: 0; border-radius: var(--radius-pill); background: var(--v1-tint); }
+/* The All matches filters on Home: a soft track, the chosen segment solid ink, no dividers */
+#tp-phone .tp-seg:not(.v1-md-sw) { border: 0; background: var(--v1-tint); }
+#tp-phone .tp-seg:not(.v1-md-sw) .tp-seg-btn::before { display: none; }
+/* The outlined secondary call to action, the venue cards, and the fan map's tabs */
+#tp-phone .tp-home-cta--line { border: 0; background: var(--v1-tint); }
+#tp-phone .tp-city { border-color: var(--c-line-soft); }
+#tp-phone .v1-fm-tab[aria-pressed="false"] { border-color: transparent; background: var(--v1-tint); }
+#tp-phone .v1-fm-tab[aria-pressed="true"] { border-color: var(--c-btn); }
+/* The open plan: the Your answers card is a soft panel, the close cross a soft circle, and the timeline's axis a hairline */
+#tp-phone .tp-tl-panel .tp-fc { border: 0; background: color-mix(in srgb, var(--c-ink) 4%, transparent); }
+#tp-phone .cn-close { border: 0; background: var(--v1-tint); }
+@media (hover: hover) { #tp-phone .cn-close:hover { background: var(--v1-tint-hover); } }
+#tp-phone .v1z-track::before { background: var(--c-line); }
+
+/* Home takes the planner page's treatment (27 Nov 2026): sections 48px apart, hairline underlines, quiet tags and buttons */
+#tp-phone .tp-home-sec, #tp-phone #tp-all, #tp-phone #tp-soc { margin-top: var(--space-12, 48px); }
+#tp-phone .tp-faq-link, #tp-phone .tp-gl-link { text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+/* The In NSW marker on 17 rows: small and even, the same scale as the Sample mark, not a loud block */
+#tp-phone .tp-tag--inline { padding: 0 6px; font-size: .75rem; letter-spacing: .08em; line-height: 1.7; }
+/* Outlined follow buttons are soft tints, like the other secondary buttons */
+#tp-phone .tp-soc-btn { border: 0; background: var(--v1-tint); }
+@media (hover: hover) { #tp-phone .tp-soc-btn:hover { background: var(--v1-tint-hover); } }
+
+/* Desktop review (27 Nov 2026) */
+/* The questions' choices: soft tints until chosen, solid ink once chosen */
+#tp-phone .tp-chip[aria-pressed="false"] { border-color: transparent; background: var(--v1-tint); }
+@media (hover: hover) { #tp-phone .tp-chip[aria-pressed="false"]:hover { background: var(--v1-tint-hover); } }
+/* Sample marks are the same quiet size everywhere, fan zones included */
+#tp-phone .v1-sample { padding: 0 5px; border-width: 1px; font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .08em; line-height: 1.7; }
+/* A fan zone's or village's kind: a soft label, not a black block that competes with Add */
+#tp-phone .v1-fz-kind { padding: 0 6px; border: 0; background: var(--v1-tint); color: var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .08em; line-height: 1.7; }
+/* Wide screens: the days answer spans the grid. The months stay stacked everywhere (29 Nov 2026): side by side they were too narrow in the plan panel and the question's column */
+@media (min-width: 900px) {
+  .pv-device #tp-phone[data-fc="days"] #tp-pick > #tp-ask { grid-column: 1 / -1; }
+}
+/* Under the left-aligned calendar, Undo and Reset line up with it, not the middle */
+#tp-phone .tp-ask-acts--links { justify-content: flex-start; }
+
+/* The open plan's answers (27 Nov 2026): no card, an Edit button with a pencil at the far right of the Your plan heading.
+   It opens the same Your answers level as the card's Change did */
+#tp-phone .tp-tl-head > .tp-fc { flex: none; margin: 0 0 0 auto; padding: 0; border: 0; background: none; }
+#tp-phone .tp-tl-head .tp-fc-head { display: block; }
+.tp-fc-edit { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm, 6px); background: var(--v1-tint, color-mix(in srgb, var(--c-ink) 6%, transparent)); color: var(--c-ink); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); cursor: pointer; white-space: nowrap; }
+.tp-fc-edit:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) { .tp-fc-edit:hover { background: color-mix(in srgb, var(--c-ink) 10%, transparent); } }
+
+/* Home's H1 and its one line, under the event strip and above Read before you go (27 Nov 2026) */
+.tp-home-lead { display: flex; flex-direction: column; gap: var(--space-3); }
+.tp-home-h1 { margin: 0; font-size: 1.75rem; font-weight: var(--fw-heavy); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.tp-home-sub { margin: 0; font-size: var(--fs-lg); line-height: 1.45; color: var(--c-ink-2); max-width: 40rem; }
+@media (min-width: 1024px) { .pv-device #tp-phone .tp-home-h1 { font-size: var(--fs-hero); max-width: 24ch; } .pv-device #tp-phone .tp-home-sub { font-size: var(--fs-xl); line-height: 1.5; } }
+
+/* Home on a phone (27 Nov 2026): the hero picture starts straight under the header, no gap, and the tabs pill floats over
+   its top edge. The pill's own height and its top margin are taken off the space below it, so the picture moves up under it */
+@media (max-width: 1023px) {
+  #tp-phone.is-home .tp-cap-wrap { margin-bottom: calc(-1 * (var(--space-3) + 44px)); }
+}
+
+/* Home on a desktop (29 Nov 2026): the FAQs, the updates sign-up and Going with friends? sit on the page's centre, the same
+   centre as the section tabs: heading, intro and the block each centred, the questions themselves still read from the left */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone :is(#tp-home-faq, #tp-home-news, #tp-home-share) { text-align: center; }
+  .pv-device #tp-phone :is(#tp-home-faq, #tp-home-news, #tp-home-share) .tp-home-intro { margin-inline: auto; }
+  .pv-device #tp-phone #tp-home-faq .tp-faq { margin-inline: auto; text-align: left; }
+  .pv-device #tp-phone #tp-home-news .tp-news { margin-inline: auto; text-align: left; justify-items: center; }
+  .pv-device #tp-phone #tp-home-news .tp-news-in { justify-self: stretch; }
+  .pv-device #tp-phone :is(#tp-home-news, #tp-home-share) .tp-home-cta { justify-self: center; align-self: center; }
+  .pv-device #tp-phone #tp-home-share .tp-home-cta { display: block; margin-inline: auto; }
+}
+
+/* Home's map in the trip map's style (27 Nov 2026): the same drawn base map, colours, pins and name chips (v1-narrative.css) */
+.tp-home-map.v1-hm { --tm-water: #c9d9dc; --tm-land: var(--c-surface-2, #f1f1f1); --tm-coast: #a3babf; background: var(--tm-water); border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); }
+.v1-hm-base { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.v1-hm .tp-home-reg { font-size: .75rem; line-height: 14px; font-weight: var(--fw-regular, 400); color: var(--c-ink-2); opacity: .85; }
+.v1-hm .tp-home-reg.v1-hm-sea { font-style: italic; color: #4a6870; opacity: 1; }
+.v1-hm .tp-home-pin { gap: 6px; }
+.v1-hm .tp-home-pin-i { box-sizing: border-box; width: 16px; height: 16px; margin: 4px; border: 2px solid #fff; background: var(--c-accent); box-shadow: 0 0 0 1.5px var(--c-ink); transition: transform .2s cubic-bezier(.4, 0, .2, 1); }
+.v1-hm .tp-home-pin.is-l { transform: translateX(calc(-100% + 24px)); }
+.v1-hm .tp-home-pin-l { box-sizing: border-box; padding: 1px 6px; border: 1px solid var(--c-line-soft); border-radius: 4px; background: var(--c-surface); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-surface) 70%, transparent); font-size: .75rem; line-height: 16px; font-weight: var(--fw-semi); }
+.v1-hm .tp-home-pin.is-on .tp-home-pin-i { background: var(--c-accent); transform: scale(1.35); box-shadow: 0 0 0 2px var(--c-ink), 0 0 0 6px color-mix(in srgb, var(--c-accent) 40%, transparent); }
+.v1-hm .tp-home-pin.is-on .tp-home-pin-l { font-weight: var(--fw-semi); border-color: var(--c-ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-surface) 70%, transparent); }
+@media (hover: hover) { .v1-hm .tp-home-pin:hover .tp-home-pin-i { transform: scale(1.2); } }
+@media (min-width: 900px) { .pv-device #tp-phone .tp-home-map.v1-hm { border: 1px solid var(--c-line); } }
+
+/* Stadium photos on Home's host cards (27 Nov 2026): on top of the copy on a phone, to its left on desktop */
+#tp-phone .tp-city.v1-city { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.v1-city-img { display: block; flex: none; aspect-ratio: 16 / 9; background: var(--c-surface-2); overflow: hidden; }
+.v1-city-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v1-city-b { display: grid; gap: 4px; align-content: start; padding: var(--space-4); }
+@media (min-width: 900px) {
+  .pv-device #tp-phone .tp-city.v1-city { flex-direction: row; align-items: stretch; }
+  .pv-device #tp-phone .v1-city-img { width: 200px; aspect-ratio: auto; min-height: 124px; }
+  .pv-device #tp-phone .v1-city-b { flex: 1; min-width: 0; align-content: center; }
+}
+
+/* Show every NSW match, once on (27 Nov 2026): the state in plain words, then Undo as the link */
+.tp-rugby-link .v1-rugby-on { font-weight: var(--fw-regular, 400); text-decoration: none; margin-right: 4px; }
+
+/* Home's Pick a team on desktop (28 Nov 2026): heading and line, then the cards as one fanned row, then the button */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-home-plan { display: block; }
+  .pv-device #tp-phone .tp-home-plan > .tp-home-hand { margin: 0; }
+  /* Its heading, line, button and the no-team line are centred over and under the fan (28 Nov 2026) */
+  .pv-device #tp-phone .tp-home-plan { text-align: center; }
+  .pv-device #tp-phone .tp-home-plan > .tp-home-intro { margin-inline: auto; }
+  .pv-device #tp-phone .tp-home-plan > .tp-home-cta { display: flex; width: fit-content; margin: var(--space-5) auto 0; }
+  .pv-device #tp-phone .tp-home-plan > .tp-home-rugby { justify-content: center; }
+  .tp-fan2-wrap.is-onerow { margin-inline: 0; overflow: visible; }
+  /* Each card shows its left edge: the code, the flag, the NSW mark, then the country's name reading down the card, so nothing is cut off by the card that overlaps it */
+  .tp-fan2-wrap.is-onerow .tp-card2 { padding: 8px 8px 0; box-shadow: -2px 0 6px rgba(0, 0, 0, .08); }
+  .tp-fan2-wrap.is-onerow .tp-nsw-mark { position: static; order: 3; margin: 2px 0 0; }
+  .tp-fan2-wrap.is-onerow .tp-card2-name { order: 4; align-self: flex-start; margin: 4px 0 0 4px; writing-mode: vertical-rl; white-space: nowrap; font-size: .8125rem; line-height: 1.2; text-wrap: nowrap; }
+  .show-nsw .tp-fan2-wrap.is-onerow:not(.is-grid) .tp-card2 .tp-card-tick, .tp-fan2-wrap.is-onerow .tp-card2 .tp-card-tick { top: 33px; left: 36px; right: auto; } /* beside the flag, inside the edge that stays in view */
+}
+
+/* Welcome (30 Nov 2026): the H1 and the paragraph that introduces the articles now sit under the hero as their own section
+   (they were inside the hero). The articles that follow have no rule above them, as the paragraph introduces them */
+.tp-home-welcome { display: flex; flex-direction: column; gap: var(--space-3); }
+.tp-home-welcome + .tp-home-sec { border-top: 0; padding-top: 0; }
