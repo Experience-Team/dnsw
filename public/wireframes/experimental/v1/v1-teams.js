@@ -2402,7 +2402,11 @@
   }
   function flyToBar(fromEl, day) {
     if (!tlOn || reduce.matches || !fromEl || !document.body.animate) return;
-    var a = fromEl.getBoundingClientRect(), b = flyTarget(day) || tl.querySelector('.tp-tl-exp').getBoundingClientRect(), ph = phoneEl.getBoundingClientRect();
+    // Lands on the day's dot, else the bar's Your plan button, else the bar itself; never on a hidden element, whose box is
+    // the screen's corner (30 Nov 2026: on desktop the dot flew to the top left)
+    var shown = function (el) { if (!el) return null; var r = el.getBoundingClientRect(); return r.width || r.height ? r : null; };
+    var a = fromEl.getBoundingClientRect(), b = flyTarget(day) || shown(tl.querySelector('.tp-tl-exp')) || shown(document.getElementById('tp-tl-toggle')) || shown(tl), ph = phoneEl.getBoundingClientRect();
+    if (!b) return;
     var g = document.createElement('span');
     g.className = 'tp-fly';
     g.style.left = (a.left + a.width / 2 - ph.left - 6) + 'px'; g.style.top = (a.top + a.height / 2 - ph.top - 6) + 'px';

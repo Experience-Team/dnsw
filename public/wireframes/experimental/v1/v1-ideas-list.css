@@ -215,3 +215,11 @@
   .pv-device #tp-phone .v1-ic-row .v1-ic-goes { flex: 0 0 auto; }
   .pv-device #tp-phone .v1-ic-row .tp-add, .pv-device #tp-phone .v1-ic-row .tp-added { margin-left: 0; }
 }
+
+/* 30 Nov 2026. A folded (added) card reads name first, then its length and travel time */
+.v1-ic.is-done .v1-ic-main { grid-template-areas: "img n" "img t"; }
+.v1-ic.is-done .v1-ic-tt { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
+/* Desktop: the ideas sit two to a row, so a screen shows several to choose from rather than one large picture */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .v1-il-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7) var(--space-5); align-items: start; }
+}

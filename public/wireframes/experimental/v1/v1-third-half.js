@@ -63,7 +63,7 @@
   // A later-rounds match has no teams yet: it is shown by its stage ("Quarter-final 1"), even where the data holds a
   // placeholder pairing (2nd Pool C v 2nd Pool F). 26 Nov 2026.
   function isKo(f) { return !/^Pool /.test(f.s || ''); }
-  function koName(f) { return String(f.s || '').replace(/ \((\d)\)$/, ', match $1'); }
+  function koName(f) { return String(f.s || '').replace(/ \((\d)\)$/, ' (match $1)'); } // no comma inside the name (30 Nov 2026): in a list of matches it read as two items
   function matchName(f) { return isKo(f) ? koName(f) : (f.t || f.s); }
   function trip() { return state.trip; }
   function stay() { var t = trip(); return t && t.from && t.to ? { a: tp.isoDay(t.from), z: tp.isoDay(t.to) } : null; }
@@ -1401,11 +1401,12 @@
     var intro = need === 'two' ? 'It takes two free days in a row.' : need === 'full' ? 'It takes a whole free day.' : 'It takes a morning or an afternoon.';
     var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(i.title) + '</h3><p class="v1-pc-p">' + esc(i.dur || '') + '. ' + intro + '</p>';
     h += '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-free"></i>Free</li><li><i class="v1-pc-sw is-opt"></i>Busy: add as an option</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
-    h += '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>';
+    // The weekday row sits under each month's name, as on the page's calendars (30 Nov 2026: it sat above the first month)
+    var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>';
     var months = [], mm = null;
     g.rows.forEach(function (r) { var q = dayParts(r.d); if (!mm || mm.mon !== q.mon) { mm = { mon: q.mon, rows: [] }; months.push(mm); } mm.rows.push({ r: r, q: q }); });
     months.forEach(function (m) {
-      h += '<p class="v1-pc-m">' + esc(MONN[m.mon] || m.mon) + '</p><div class="v1-pc-g" role="group" aria-label="' + esc(MONN[m.mon] || m.mon) + '">';
+      h += '<p class="v1-pc-m">' + esc(MONN[m.mon] || m.mon) + '</p>' + wdRow + '<div class="v1-pc-g" role="group" aria-label="' + esc(MONN[m.mon] || m.mon) + '">';
       for (var k = 0; k < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k++) h += '<span></span>';
       m.rows.forEach(function (x) {
         var r = x.r, e = by[r.d], st = e && e.free.length ? 'free' : e && e.opt ? 'opt' : 'off', sel = span.indexOf(r.d) > -1;

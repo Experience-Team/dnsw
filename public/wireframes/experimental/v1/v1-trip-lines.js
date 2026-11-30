@@ -30,21 +30,23 @@
   function markup(p, plain) {
     var t = tp.state.trip || {}, has = !!(t.from && t.to);
     if (!has && !plain) return null;
-    var s1, s2;
+    var s1, s2, laterLine = '';
     if (!has) {
       var teams = tp.state.picked.filter(function (n) { return tp.teams[n]; });
       s1 = 'You\u2019re here between ' + slot('your first day') + ' and ' + slot('your last day') + ' to see ' + (teams.length ? '<span class="rb-fill">' + esc(teams.length === 1 ? teams[0] + '\u2019s matches' : tp.list(teams) + ' matches') + '</span>' : slot('your matches')) + '.';
     } else {
       // Only matches they are assumed to go to, or have added, go after "to see"; the later rounds on in their days have a clause of their own
       var g = going(), items = g.filter(function (x) { return !x.maybe; }).map(function (x) { return pinBtn(x.label, x.venue, x.mkey, plain); }), later = g.filter(function (x) { return x.maybe; }).map(function (x) { return pinBtn(x.label, x.venue, x.mkey, plain); });
-      var tail = items.length ? ' to see ' + list(items) : (noNswTeams().length && !later.length ? ' to follow ' + esc(tp.list(noNswTeams())) : ''), plural = later.length > 1, more = '';
-      if (later.length) { if (tail) more = ' ' + list(later) + (plural ? ' are' : ' is') + ' also on while you\u2019re here.'; else tail = ', while ' + list(later) + (plural ? ' are' : ' is') + ' on'; }
-      s1 = 'You\u2019re here between ' + ctl(plain, 'data-nar-days aria-haspopup="dialog" id="' + p + 'd1"', esc(isoLabel(t.from)) + ' and ' + esc(isoLabel(t.to))) + tail + '.' + more;
+      var tail = items.length ? ' to see ' + list(items) : (noNswTeams().length ? ' to follow ' + esc(tp.list(noNswTeams())) : '');
+      s1 = 'You\u2019re here between ' + ctl(plain, 'data-nar-days aria-haspopup="dialog" id="' + p + 'd1"', esc(isoLabel(t.from)) + ' and ' + esc(isoLabel(t.to))) + tail + '.';
+      // The later rounds are not the fan's own plan, so they have a quiet line of their own under the sentences (30 Nov 2026):
+      // one or two are named, more are counted, so the opening stays short however many are on
+      if (later.length) laterLine = '<span class="rb-later-line">' + (later.length <= 2 ? list(later) + (later.length > 1 ? ' are' : ' is') : later.length + ' knockout matches are') + ' also on while you\u2019re here, teams to be decided.</span>';
     }
     if (t.base === 'outside') s2 = 'You\u2019re ' + ctl(plain, 'data-go-stay id="' + p + 'p1"', 'staying outside NSW') + '.';
     else if (t.base) s2 = 'You\u2019re staying in ' + ctl(plain, 'data-go-stay id="' + p + 'p1"', esc(t.base)) + (t.base2 ? ' and ' + ctl(plain, 'data-go-stay id="' + p + 'p2"', esc(t.base2)) : '') + '.';
     else s2 = plain ? '' : '<button type="button" class="v1-nar-b" data-go-stay id="' + p + 'p1">Add where you\u2019re staying</button>.';
-    return { s1: s1, s2: s2 };
+    return { s1: s1, s2: s2 + laterLine };
   }
   function paint(h) {
     var m = markup(h.p, h.prog && !!(window.tpFlowC && window.tpFlowC.step())), a = h.a, b = h.b, focus = document.activeElement && (a.contains(document.activeElement) || b.contains(document.activeElement)) ? document.activeElement.id : '';

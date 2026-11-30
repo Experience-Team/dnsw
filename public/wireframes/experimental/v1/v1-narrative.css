@@ -275,3 +275,7 @@ button.v1-nc-t { text-decoration: underline; text-underline-offset: 3px; cursor:
 .v1-tm.is-full > .v1-tm-sw .v1-tm-swb[aria-pressed="true"] { background: color-mix(in srgb, var(--c-ink) 8%, var(--c-surface)); }
 .v1-tm.is-full .v1-tm-back { top: auto; bottom: 16px; left: 16px; }
 .v1-tm.is-full .v1-tm-more { left: auto; right: 16px; }
+
+/* The later rounds on in your days, a quiet line under the opening sentences (30 Nov 2026) */
+.rb-later-line { display: block; margin-top: var(--space-3); font-size: 1rem; line-height: 1.5; color: var(--c-ink-2); }
+.rb-later-line .v1-nar-b, .rb-later-line .rb-fill { font-size: inherit; color: inherit; }
