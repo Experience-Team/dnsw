@@ -211,18 +211,20 @@
               <button type="button" class="v2-kick-places" id="v2-kick-places">Or see all the places</button>
             </div>
           </section>
-          <!-- Make more of match day (Phase 1): the venue precincts, a team's first -->
-          <section class="tp-home-sec v2-p1-venues" id="v2-p1-venues" aria-labelledby="v2-p1-venues-title">
+          <!-- Make more of match day (Phase 1): the venue precincts, a team's first. Hidden on 30 Nov 2026 at the user's ask; kept in
+               the file, still drawn, until the user says to delete it -->
+          <section class="tp-home-sec v2-p1-venues" id="v2-p1-venues" aria-labelledby="v2-p1-venues-title" hidden>
             <h2 class="tp-sec-title" id="v2-p1-venues-title">Make more of match day</h2>
             <p class="tp-home-intro" id="v2-p1-venues-intro">Three precincts host the matches. Each has more to do than the game.</p>
             <ul class="v2-p1-venues-list" id="v2-p1-venues-list"></ul>
           </section>
 
-          <!-- Go beyond the match (Phase 1): regions and road trips, each linking out to its page -->
+          <!-- Go beyond the match (Phase 1): regions and road trips, each a card linking out to its page, in a row that scrolls
+               sideways (30 Nov 2026). It runs to the screen's edge on a phone and the window's edge on desktop -->
           <section class="tp-home-sec v2-p1-beyond" id="v2-p1-beyond" aria-labelledby="v2-p1-beyond-title">
             <h2 class="tp-sec-title" id="v2-p1-beyond-title">Go beyond the match</h2>
             <p class="tp-home-intro">Between matches there is a lot of NSW within reach of Sydney and Newcastle.</p>
-            <ul class="v2-p1-regions" id="v2-p1-regions"></ul>
+            <ul class="v2-p1-regions" id="v2-p1-regions" aria-label="Regions and road trips"></ul>
           </section>
 
           <section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title">
@@ -877,7 +879,8 @@
       'Data: the lines are from the host highlights; the Moore Park link is a sample until its page is supplied.'
     ] },
     { sel: '#v2-p1-beyond', title: 'Go beyond the match', points: [
-      'Regions within reach of Sydney and Newcastle, each linking out to its own page, with a link to road trips in NSW, so a fan with days between matches has somewhere to go.',
+      'Regions within reach of Sydney and Newcastle, each a card linking out to its own page, with road trips in NSW last, so a fan with days between matches has somewhere to go.',
+      'The cards are a row that scrolls sideways (30 Nov 2026), running to the screen\u2019s edge, with the next card peeking. Each says how far it is, in its page\u2019s own words.',
       'Data: the one-line descriptions are the prototype\u2019s own and sample until the content team confirms them. The links go to pages on visitnsw.com.'
     ] },
     { sel: '#tp-home-share', title: 'Share', points: [

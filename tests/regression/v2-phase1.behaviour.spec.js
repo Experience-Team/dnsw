@@ -20,9 +20,11 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   test('the sections run in order, with the first planner sections kept out of sight', async ({ page }) => {
     await home(page);
     const ids = await page.evaluate(() => [...document.querySelectorAll('#tp-home > section')].filter((s) => !s.hidden && s.id).map((s) => s.id));
-    expect(ids.slice(0, 10)).toEqual(['tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-venues', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news']);
+    // Make more of match day is hidden (30 Nov 2026), kept in the file
+    expect(ids.slice(0, 9)).toEqual(['tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news']);
+    await expect(page.locator('#v2-p1-venues')).toBeHidden();
     // At a glance and Sydney on social stay on the page after the sign-up, until they are placed
-    expect(ids.slice(10)).toEqual(expect.arrayContaining(['tp-home-glance']));
+    expect(ids.slice(9)).toEqual(expect.arrayContaining(['tp-home-glance']));
     await expect(page.locator('#tp-home-plan')).toBeHidden();
     await expect(page.locator('#tp-home-where')).toBeHidden();
     // The hero carries the slogan, the dates and the number of matches in NSW
@@ -70,7 +72,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('.tp-toast')).toContainText('The page now follows France.');
     await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('See France’s matches');
     // The sections that change say so in their heading; Go beyond the match does not change
-    for (const id of ['v2-p1-matches-title', 'tp-home-kick-title', 'v2-p1-venues-title', 'tp-home-share-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
+    for (const id of ['v2-p1-matches-title', 'tp-home-kick-title', 'tp-home-share-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
     await expect(page.locator('#v2-p1-beyond-title .v2-p1-for')).toHaveCount(0);
     // The map and list follow: their match, their chip, their precinct first, and the picker's own state
     await expect(page.locator('#v2-p1-filters [aria-pressed="true"]')).toHaveText('France (1)');
@@ -256,6 +258,27 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#dg-r-again')).toBeVisible();
     // The last place is kept for the page's Share card
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('v2:dg-last')).name)).toBeTruthy();
+  });
+
+  // Go beyond the match (30 Nov 2026): a row of cards that scrolls sideways, running to the screen's edge, the first card lined up
+  test('Go beyond the match is a row of cards that scrolls sideways to the screen edge, each saying how far it is', async ({ page }) => {
+    await home(page);
+    const row = page.locator('#v2-p1-regions');
+    await row.scrollIntoViewIfNeeded();
+    const m = await row.evaluate((ul) => {
+      const r = ul.getBoundingClientRect(), body = ul.closest('.tp-body').getBoundingClientRect(), first = ul.children[0].getBoundingClientRect(), h = document.getElementById('v2-p1-beyond-title').getBoundingClientRect();
+      return { x: getComputedStyle(ul).overflowX, scrolls: ul.scrollWidth > ul.clientWidth + 1, left: Math.round(r.left - body.left), right: Math.round(body.right - r.right), firstL: Math.round(first.left), headL: Math.round(h.left),
+        heights: new Set([...ul.children].map((li) => Math.round(li.getBoundingClientRect().height))).size, second: Math.round(ul.children[1].getBoundingClientRect().left) };
+    });
+    expect(m.x).toBe('auto');
+    expect(m.scrolls).toBe(true);
+    expect([m.left, m.right]).toEqual([0, 0]);        // edge to edge
+    expect(m.firstL).toBe(m.headL);                   // the first card lines up with the heading
+    expect(m.second).toBeLessThan(390);               // and the next one peeks
+    expect(m.heights).toBe(1);                        // one height
+    await expect(row.locator('h3')).toHaveCount(7);
+    await expect(row.locator('.v2-p1-region-g')).toHaveCount(6);   // road trips is not a place, so it has no travel line
+    await expect(row.locator('.v2-p1-region-g').first()).toContainText('2 hours by train from Central');
   });
 
   test('nothing scrolls sideways at 390 wide, with no team and with a team', async ({ page }) => {

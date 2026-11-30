@@ -436,9 +436,17 @@
     el.innerHTML = REGIONS.map(function (r) {
       var d = DEST.filter(function (x) { return x.id === r.dest; })[0], t = TRIPS.filter(function (x) { return x.id === r.trip; })[0];
       var line = r.line || (d ? firstSentence(d.summary) : t ? t.summary : '');
-      return '<li class="v2-p1-region"><h4 class="v2-p1-region-t">' + esc(r.n) + '</h4><p class="v2-p1-region-l' + (r.real ? '' : ' provenance-gap') + '">' + esc(line) + '</p>' +
+      // How far it is, in the destination page's own words (contract section 19, travel_time: gap, so pink with Annotations on)
+      var far = r.real ? '' : '<p class="v2-p1-region-g provenance-gap">' + esc(d && d.travel ? d.travel : 'Getting there to be confirmed') + '</p>';
+      return '<li class="v2-p1-region"><h3 class="v2-p1-region-t">' + esc(r.n) + '</h3>' + far + '<p class="v2-p1-region-l' + (r.real ? '' : ' provenance-gap') + '">' + esc(line) + '</p>' +
         '<a class="tp-link tp-out" href="' + r.url + '" target="_blank" rel="noopener">' + (r.real ? esc(r.n) : esc(r.n) + ' on ' + r.host) + '<span class="visually-hidden"> (opens in a new tab)</span></a></li>';
     }).join('');
+    /* The row runs to the edge of the screen on a phone, and of the window on desktop, past the page's margins: the bleed is the gap
+       between the scrolling page and this section, each side, so the first card stays lined up with the heading */
+    var sec = $('v2-p1-beyond'), scroller = sec && sec.closest('.tp-body');
+    function bleed() { if (!scroller || !sec.offsetParent) return; var g = Math.max(0, Math.round((scroller.clientWidth - sec.clientWidth) / 2 * 100) / 100); sec.style.setProperty('--v2-p1-bleed', g + 'px'); }
+    if (window.ResizeObserver && scroller) { var ro = new ResizeObserver(bleed); ro.observe(scroller); ro.observe(sec); }
+    bleed();
   })();
 
   /* ---------- 9. Share: the team, their next NSW match and the last place Drop goal landed on ---------- */
@@ -492,7 +500,7 @@
      A small tag in the colourway with the flag, at the end of the heading (never above it). Only sections that really change:
      the map and match list and the precincts when the team plays in NSW, Drop goal (its kit and where a kick lands) and Share.
      After a pick on the page, each tag stamps in once, the first time it comes into view. */
-  var MARKS = [['v2-p1-matches-title', true], ['tp-home-kick-title', false], ['v2-p1-venues-title', true], ['tp-home-share-title', false]];
+  var MARKS = [['v2-p1-matches-title', true], ['tp-home-kick-title', false], ['tp-home-share-title', false]];   // Make more of match day is hidden (30 Nov)
   var markIO = null;
   function renderMarks(cur, animate) {
     if (markIO) { markIO.disconnect(); markIO = null; }
