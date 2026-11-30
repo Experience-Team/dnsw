@@ -2973,6 +2973,7 @@
     tp.say(it.title + (on ? ' added to your plan on ' + it.day + '. ' : ' removed from your plan. ') + state.added.length + ' added.');
     planToast(it.id, it.title, on);
   });
+  pm.addEventListener('change', function (e) { if (e.target.id === 'tp-splace-sel') pickPlace('s', e.target.parentNode, e.target.value); });
   pm.addEventListener('input', function (e) {
     if (e.target.id !== 'tp-splace') return;
     sheetQ = e.target.value;
@@ -3172,6 +3173,25 @@
      Cancel. Two places: each shown with Remove, nothing else (no nights are asked). A saved place that is not a button now
      shows as the current place. */
   var adding = { '': false, s: false };
+  /* On a phone (a coarse pointer or a narrow window) the keyboard covers the suggestions under the search box, so the place is a
+     native select instead: the phone's own picker, nothing to type (30 Nov 2026). Everything else about the stay choices is the same:
+     the select hands its pick to the same handler a tapped suggestion uses. */
+  function nativePlaces() { return !!(window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 600px)').matches); }
+  function placeSelect(pre, cur, first) {
+    var G = [['Sydney area', 'sydney'], ['Newcastle area', 'newcastle'], ['Elsewhere in NSW', null]];
+    var h = '<label class="tp-place tp-place--native"><span>Or choose a place in NSW</span><select id="tp-' + pre + 'place-sel" class="tp-place-sel"><option value="">Choose a place</option>';
+    G.forEach(function (g) {
+      var list = PLACES.filter(function (x) { return x.c === g[1] && x.n !== first; }).sort(function (a, b) { return a.n.localeCompare(b.n); });
+      if (list.length) h += '<optgroup label="' + g[0] + '">' + list.map(function (x) { return '<option value="' + esc(x.n) + '"' + (x.n === cur ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') + '</optgroup>';
+    });
+    return h + '</select></label>';
+  }
+  // The select's pick goes through the handler a tapped suggestion uses (a button with data-[pre]base, put in the panel and clicked)
+  function pickPlace(pre, from, v) {
+    if (!v) return;
+    var b = document.createElement('button'); b.type = 'button'; b.hidden = true; b.setAttribute('data-' + pre + 'base', v);
+    from.appendChild(b); b.click(); if (b.isConnected) b.remove();
+  }
   function stayChoicesHtml(o) {
     var t = trip() || {}, pre = o.pre || '', cur = t.base || '', two = t.base2 || '';
     if (cur && two) {
@@ -3184,8 +3204,9 @@
     var add = adding[pre], opts = stayOptions().filter(function (x) { return !add || x[0] !== cur; }), sel = add ? '' : cur, offered = opts.some(function (x) { return x[0] === cur; });
     var h = add ? '<p class="v1-stay-cur-line">' + esc(stayLine({ base: cur })) + '</p><p class="tp-sec-note v1-stay-addq">Add one more place</p>' : '';
     h += '<div class="tp-quick" role="group" aria-labelledby="' + o.labelId + '">' + opts.map(function (x) { return chip(pre + 'base', x[0], x[1], sel === x[0]); }).join('') + '</div>' +
-      '<label class="tp-place"><span>Or find a place in NSW</span><input type="search" id="tp-' + pre + 'place" autocomplete="off" placeholder="For example Parramatta" value="' + esc(o.q) + '" aria-controls="tp-' + pre + 'place-list" aria-expanded="' + !!o.q + '"></label>' +
-      '<ul class="tp-place-list" id="tp-' + pre + 'place-list" aria-label="NSW places"' + (o.q ? '' : ' hidden') + '>' + placeList(pre, o.q) + '</ul>';
+      (nativePlaces() ? placeSelect(pre, add ? '' : cur, add ? cur : null)
+        : '<label class="tp-place"><span>Or find a place in NSW</span><input type="search" id="tp-' + pre + 'place" autocomplete="off" placeholder="For example Parramatta" value="' + esc(o.q) + '" aria-controls="tp-' + pre + 'place-list" aria-expanded="' + !!o.q + '"></label>' +
+        '<ul class="tp-place-list" id="tp-' + pre + 'place-list" aria-label="NSW places"' + (o.q ? '' : ' hidden') + '>' + placeList(pre, o.q) + '</ul>');
     if (cur && cur !== 'outside' && !offered && !add) h += '<p class="tp-place-cur">' + esc(stayLine({ base: cur })) + '</p>';
     if (!add) h += '<p class="v1-stay-out">' + (cur === 'outside' ? '<span class="v1-stay-cur" tabindex="-1" aria-live="polite"><svg width="14" height="12" viewBox="0 0 12 10" aria-hidden="true" focusable="false"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Staying outside NSW<span class="v1-stay-hint"> · choose a place above to change it</span></span>'
       : '<button type="button" class="tp-link" data-' + pre + 'out>Staying outside NSW</button>') + '</p>';
@@ -3200,7 +3221,7 @@
     if (v !== undefined) {
       if (adding[pre]) { if (v === t.base) return { none: true }; adding[pre] = false; return { patch: { base2: v }, focus: '[data-' + pre + 'rm]', v: v }; }
       if (t.base === v) return { none: true };
-      return { patch: { base: v }, focus: v && !stayOptions().some(function (x) { return x[0] === v; }) ? '#tp-' + pre + 'place' : '[data-' + pre + 'base="' + CSS.escape(v) + '"]', v: v };
+      return { patch: { base: v }, focus: v && !stayOptions().some(function (x) { return x[0] === v; }) ? '#tp-' + pre + 'place, #tp-' + pre + 'place-sel' : '[data-' + pre + 'base="' + CSS.escape(v) + '"]', v: v };
     }
     if (g('out') !== undefined) return { patch: { base: 'outside', base2: undefined }, focus: '.v1-stay-cur', v: 'outside' };
     if (g('add') !== undefined) { adding[pre] = true; return { show: true, focus: '.tp-quick [data-' + pre + 'base]' }; }
@@ -3268,6 +3289,7 @@
     o[k] = v; askOwn = true; tp.setTrip(o);
     return changedSince(before, lead);
   }
+  ask.addEventListener('change', function (e) { if (e.target.id === 'tp-place-sel') pickPlace('', e.target.parentNode, e.target.value); });
   ask.addEventListener('input', function (e) {
     if (e.target.id !== 'tp-place') return;
     placeQ = e.target.value;
