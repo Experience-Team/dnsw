@@ -99,7 +99,10 @@ list as set out in "Adding standing flags" above, and add it once the user has a
    and start again, shown only when something is picked.
 4. **Walk every combination before handing over.** Pick, unpick, mix, clear, change your mind, reload, keyboard only
    and reduced motion. Use every control from every place it appears and in every starting state: inside sheets and
-   stacked sheets as well as on the page, and before a team is picked as well as after. Press it twice to check it can
+   stacked sheets as well as on the page, and before a team is picked as well as after. The same applies to every view a
+   component can be shown in: check each one at each of its sizes and states, not only the one in front of you. For
+   example, the timeline in the Your plan sheet, the desktop rail and the desktop full-width view; fixing its zoom levels
+   in the sheet and rail left the full-width view as one empty card 1,300px wide. Press it twice to check it can
    be undone. Use each control again after it has been used, and treat a tap differently from keyboard focus: a
    tapped button keeps focus, and focus rules meant for the keyboard must not catch it (for example, tap the floating
    tab bar, then scroll; it must still shrink). Make several changes in a row and check that every status or summary
