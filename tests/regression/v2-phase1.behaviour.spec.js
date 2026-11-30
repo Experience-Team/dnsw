@@ -250,6 +250,32 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(new URL(link).searchParams.get('team')).toBe('Australia');
   });
 
+  // Copy link (30 Nov 2026): the link carries the plan to another browser; and Your plan opens tall, so Share and export options fits
+  test('Copy link opens the same plan in another browser, and Your plan opens at its full height', async ({ page, browser, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await home(page);
+    await pick(page, 'France').click();
+    await page.locator('#tp-reads button:has-text("Add")').first().click();
+    const btn = page.locator('#v2-p1-share-btn');
+    await btn.scrollIntoViewIfNeeded(); await btn.click();
+    const sv = page.locator('#v2-sv');
+    await expect(page.locator('#v2-sv-title')).toHaveText('Share and export options');
+    const fit = await sv.evaluate((s) => { const b = document.getElementById('v2-sv-body'), ph = document.getElementById('tp-phone').getBoundingClientRect(); return { share: s.getBoundingClientRect().height / ph.height, over: b.scrollHeight - b.clientHeight }; });
+    expect(fit.share).toBeGreaterThan(0.85);
+    expect(fit.over).toBeLessThanOrEqual(0);           // every option shows without scrolling at 390 x 844
+    await page.locator('[data-ss="link"]').click();
+    await expect(page.locator('[data-ss-state="link"]')).toHaveText('Link copied');
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    expect(link).toMatch(/[?&]plan=/);
+    const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const q = await other.newPage();
+    await q.goto(link);
+    await expect(q.locator('#v2-p1-team-title')).toHaveText('You’re following France');
+    await expect(q.locator('#v2-p1-sharecard')).toContainText('1 thing saved');
+    expect(await q.evaluate(() => location.search)).not.toContain('plan=');   // the code comes off the address
+    await other.close();
+  });
+
   test('Drop goal\'s result card links to the place on sydney.com or visitnsw.com in a new tab, and keeps Add and Kick again', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/wireframes/v2/drop-goal/index.html?theme=hifi&team=Wales');

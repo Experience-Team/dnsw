@@ -19,6 +19,23 @@
     Storage.prototype[fn] = function (k) { var a = [].slice.call(arguments); if (own(String(k))) a[0] = P + k; return o.apply(this, a); };
   });
 })();</script>
+<script>(function () {
+  /* Copy link (Share and export options, 30 Nov 2026, as Phase 2 has it): a link ending ?plan=... carries the plan as it was when
+     the link was copied (the team and everything saved). Opening it puts that plan in this browser, in place of any plan here,
+     before anything reads it (filed under v2: by the script above); the code then comes off the address, so a refresh keeps
+     later changes. A link that can't be read is ignored. Made by v2/v2-saved.js (planLink). */
+  try {
+    var pm = /[?&]plan=([A-Za-z0-9_-]+)/.exec(location.search);
+    if (pm) {
+      try {
+        var rec = JSON.parse(decodeURIComponent(escape(atob(pm[1].replace(/-/g, '+').replace(/_/g, '/')))));
+        if (rec && rec.p && typeof rec.p === 'object') localStorage.setItem('tp-pick-v1', JSON.stringify(rec.p));
+      } catch (e) {}
+      var u = new URL(location.href); u.searchParams.delete('plan'); u.searchParams.delete('reset');
+      history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash);
+    }
+  } catch (e) {}
+})();</script>
 <!-- Theme and phone view: always high fidelity (low fidelity was removed on 29 Nov 2026; ?theme= is ignored). ?phone, or a touch screen under 500px wide, shows only the phone screen. Set before
      the first paint; see pv-device.js. ?reset starts this version as a first visit. -->
 <script>(function () {
