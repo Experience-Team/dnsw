@@ -106,8 +106,8 @@
   /* How far from where they stay: a straight line from the place nearer to it (the prototype's coordinates), marked Sample */
   function distHtml(ll) {
     if (!ll || !G || !K.placesOf().length) return '';
-    var np = K.nearerPlace(ll), pp = np && G.places[np]; if (!pp) return '';
-    return '<span class="rb-m2">' + K.dist(K.kmBetween(pp, ll)) + ' from ' + esc(np) + ' ' + SAMPLE + '</span>';
+    var s = K.ttStay(ll); if (!s || !s.label) return '';
+    return '<span class="rb-m2">' + s.label + ' from ' + esc(s.stay) + ' ' + SAMPLE + '</span>';
   }
   function itemTime(it, day) {
     var time = '';
@@ -405,9 +405,9 @@
       }
       var sp = vv && K.nearestFan(vv);
       if (sp) {
-        var fid = 'fz:' + sp.id + ':' + f.d, fkm = K.kmBetween(sp.ll, vv), walk = Math.max(3, Math.round(fkm * 13)), near = walk <= 20;
+        var fid = 'fz:' + sp.id + ':' + f.d, fkm = K.kmBetween(sp.ll, vv), ftt = K.ttBetween(sp.ll, vv), walk = Math.max(3, Math.round(fkm * 13)), near = walk <= 20;
         K.registerItem(fid, { id: fid, kind: 'place', title: sp.name, kindLabel: sp.kind === 'fan_village' ? 'Fan village' : 'Fan zone', place: sp.suburb, note: sp.opens, day: f.d, matchName: K.matchName(f) });
-        h += '<div class="rb-fz"><p class="rb-p"><b>' + esc(sp.name) + '</b><br><span class="rb-m2">' + (near ? 'Before and after the match · ' + walk + ' min walk from ' + esc(f.v) : 'Nearest fan zone, ' + K.dist(fkm) + ' from ' + esc(f.v)) + ' ' + SAMPLE + '</span></p>' + K.addBtn(fid, sp.name + ' on ' + f.d) + '</div>';
+        h += '<div class="rb-fz"><p class="rb-p"><b>' + esc(sp.name) + '</b><br><span class="rb-m2">' + (near ? 'Before and after the match · ' + ftt + ' from ' + esc(f.v) : 'Nearest fan zone, ' + ftt + ' from ' + esc(f.v)) + ' ' + SAMPLE + '</span></p>' + K.addBtn(fid, sp.name + ' on ' + f.d) + '</div>';
       }
       h += '<p class="rb-acts-row">' + pageLink(d) + '<button type="button" class="rb-act" data-dc-mrm="' + esc(m.key) + '">' + window.tpIcons.remove + '<span>Remove match</span><span class="visually-hidden">: ' + esc(mName(f)) + ', ' + esc(f.d) + '</span></button></p>';
     } else {

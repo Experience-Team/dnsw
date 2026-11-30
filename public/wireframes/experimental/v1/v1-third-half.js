@@ -105,10 +105,17 @@
     return 12742 * Math.asin(Math.sqrt(a));
   }
   // A distance and a time in one sentence read "[distance], about [time] by [mode]": the "about" belongs to the time (28 Nov 2026)
-  function dist(km) { return km < 1 ? 'under 1 km' : Math.round(km) + ' km'; }
+  /* Travel times replace every km from a stay (30 Nov 2026, v1-travel.js): "25 min walk" under 40 minutes on foot, otherwise
+     a range from the faster to the slower of public transport and car, "40 min \u2013 1.5 hr away". The ideas say which stay
+     ("from Surry Hills"): the nearer of the two, by time. km stays inside the code for ordering only. */
+  var TT = window.v1Travel || { label: function () { return ''; }, soonest: function () { return null; }, between: function () { return ''; } };
+  function ttBetween(a, b) { return a && b ? TT.between(a, b) : ''; }
+  function ttStay(to) { return TT.soonest(placesOf(), to); }   // { stay, label } for the nearer of their places, or null
+  function ttLine(to) { var s = ttStay(to); return s && s.label ? s.label + ' from ' + s.stay : ''; }
   function byMode(r) { return !r ? '' : r.mode === 'Walk' ? 'on foot' : r.mode === 'Train' ? 'by train' : 'by train and coach'; }
-  function kmLine(km) { return km === null || km === undefined ? '' : (km < 1 ? 'under 1 km' : 'about ' + Math.round(km) + ' km') + ' from ' + basePlace(); }
+  function ideaTT(i) { return placesOf().length ? ttLine(i.times ? i : window.cnGeo && window.cnGeo.ideas[i.id]) : ''; }
   function ideaKm(i) { return kmFrom(window.cnGeo && window.cnGeo.ideas[i.id]); }
+  function prodTT(p) { return placesOf().length ? ttLine(window.cnGeo && window.cnGeo.products[p.id]) : ''; }
   function prodKm(p) { return kmFrom(window.cnGeo && window.cnGeo.products[p.id]); }
   function byKm(fn) { return function (x, y) { var a = fn(x), b = fn(y); return (a === null ? 1e9 : a) - (b === null ? 1e9 : b); }; }
   // A half day's places: in their city and open that day, nearest to where they are staying first
@@ -192,12 +199,12 @@
   var SAMPLE_TAG = '<span class="v1-sample provenance-gap">Sample</span>';
   function fanNearHtml(f) {
     var ll = window.cnGeo && window.cnGeo.venues[f.v], sp = nearestFan(ll); if (!sp || f.a) return '';
-    var km = ll ? kmBetween(sp.ll, ll) : null, wk = km !== null ? Math.max(3, Math.round(km * 13)) : null;
+    var km = ll ? kmBetween(sp.ll, ll) : null, wk = km !== null ? Math.max(3, Math.round(km * 13)) : null, tt = ttBetween(sp.ll, ll);
     // "Before and after" only within a 20 minute walk of the ground; further, it is the nearest one and how far (28 Nov 2026)
     if (wk !== null && wk <= 20) return '<p class="v1-fan-near"><span class="v1-fan-k">Before and after</span> ' + esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
-      ' \u00b7 ' + wk + ' min walk from ' + esc(f.v) + ' ' + SAMPLE_TAG + '</p>';
+      ' \u00b7 ' + tt + ' from ' + esc(f.v) + ' ' + SAMPLE_TAG + '</p>';
     return '<p class="v1-fan-near"><span class="v1-fan-k">Nearest fan zone:</span> ' + esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
-      (km !== null ? ', ' + dist(km) + ' from ' + esc(f.v) : '') + ' ' + SAMPLE_TAG + '</p>';
+      (tt ? ', ' + tt + ' from ' + esc(f.v) : '') + ' ' + SAMPLE_TAG + '</p>';
   }
   tp.fanNear = fanNearHtml;
   /* A day's heading on the plan page (27 Nov 2026): the date as a small tile, so the days can be scanned down the page, and
@@ -236,8 +243,8 @@
      nearer of their places, a straight-line guess) and each of those matches with Add. No match at all: one line. */
   function fanRouteHtml(sp) {
     var from = nearerPlace(sp.ll), g = window.cnGeo; if (!from || !g || !g.places[from]) return '';
-    var km = kmBetween(g.places[from], sp.ll), walk = km <= 1.5, mins = walk ? Math.max(3, Math.round(km * 13)) : Math.round(10 + km * 3);
-    return 'From ' + esc(from) + ': ' + dist(km) + ', about ' + mins + ' min ' + (walk ? 'on foot' : 'by train or bus') + ' (approximate)';
+    var tt = ttBetween(g.places[from], sp.ll); if (!tt) return '';
+    return 'From ' + esc(from) + ': ' + tt + ' (approximate)';
   }
   tp.noNswBlock = function (team, away) {
     var names = [].concat(team), who = names.length > 1 ? tp.list(names) : names[0]; // one team, or several in one block (the plan page)
@@ -439,7 +446,7 @@
     var to = venue ? esc(venue) : (dv.label || 'the stadium');
     if (dv.walking_minutes && dv.walking_minutes <= 20) return dv.walking_minutes + ' min walk to ' + to;
     if (dv.transit_minutes) return dv.transit_minutes + ' min by public transport to ' + to;
-    return dv.km + ' km from ' + to;
+    return TT.label({ walk: dv.km * 13, pt: 10 + dv.km * 2.4, car: 5 + dv.km * 1.8 }) + ' from ' + to;
   }
   function reason(p, o, d) {
     var t = trip(), f = d.m.f, wd = weekdayOf(d.m.day);
@@ -805,6 +812,7 @@
   // A real destination (§19) says how far it is in the page's own words, or that it is still to be confirmed
   var GET_TBC = (window.TP_WORDS || {}).gettingTbc || 'Getting there to be confirmed';
   function howLine(i) {
+    if (i.sample) return ideaTT(i) || i.area;
     if (i.dest) return i.dest.travel || GET_TBC;
     if (i.car) return 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from + ' (no public transport)';
     return i.how.mode + ' from ' + i.how.from + ' · ' + (i.how.mins ? mins(i.how.mins) + ' by public transport' : TBC_L);
@@ -824,7 +832,7 @@
       var ll = g.watch[j]; if (sp.type === 'village' || !ll || !Array.isArray(sp.shows)) return;
       var near = ps.slice().sort(function (a, b) { return kmBetween(a.ll, ll) - kmBetween(b.ll, ll); })[0], km = kmBetween(near.ll, ll); if (km > WATCH_KM) return;
       var shown = ms.filter(function (m) { return sp.shows.indexOf(m.key) > -1; }); if (!shown.length) return;
-      out.push({ id: 'wz:' + j + ':' + d, watch: true, sp: sp, j: j, m: shown[0], more: shown.length - 1, km: km, near: near.n, title: sp.name, kind: 'watch' });
+      out.push({ id: 'wz:' + j + ':' + d, watch: true, sp: sp, j: j, m: shown[0], more: shown.length - 1, km: km, near: near.n, tt: ttBetween(near.ll, ll), title: sp.name, kind: 'watch' });
     });
     return out.sort(function (a, b) { return a.km - b.km || a.title.localeCompare(b.title); }).slice(0, 2);
   }
@@ -836,7 +844,7 @@
   }
   function watchCard(i, d) {
     var wid = spotItem(i.sp, i.m), f = i.m.f, dl = dayLabel(d);
-    var why = 'Shows ' + matchName(f) + (f.k ? ', ' + f.k : '') + (f.a ? ' (played in ' + f.a + ')' : '') + (i.more > 0 ? ' and ' + i.more + ' more' : '') + ' · ' + (i.km < 1 ? 'under 1 km' : 'about ' + Math.round(i.km) + ' km') + ' from ' + i.near;
+    var why = 'Shows ' + matchName(f) + (f.k ? ', ' + f.k : '') + (f.a ? ' (played in ' + f.a + ')' : '') + (i.more > 0 ? ' and ' + i.more + ' more' : '') + ' · ' + i.tt + ' from ' + i.near;
     return '<article class="tp-pc tp-idea tp-idea--watch" data-id="' + esc(wid) + '"><button type="button" class="tp-pc-main" data-open="' + esc(wid) + '" aria-haspopup="dialog">' +
       '<span class="ph-img tp-pc-img"' + imgKey(i.sp.name) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title">' + esc(i.sp.name) + '</span>' +
       '<span class="tp-pc-type">Watch zone \u00b7 ' + esc(SPOT_TYPE[i.sp.type] || 'Venue') + ' ' + SAMPLE_TAG + '</span>' +
@@ -845,14 +853,14 @@
   // In the plan's ideas sheet (open) the card's main part is a button that shows the idea's details in the sheet
   function ideaCard(i, d, open) {
     if (i.watch) return watchCard(i, d);
-    var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), type = (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city];
-    var km = ideaKm(i), why = 'Fits ' + dl + (km !== null ? ' · ' + kmLine(km) : '') + ' · ' + howLine(i);
+    var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), type = i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city];
+    var tt = ideaTT(i), why = 'Fits ' + dl + (i.sample ? ' · ' + (tt || i.dur) : (tt ? ' · ' + tt : '') + ' · ' + howLine(i));
     // In the ideas sheet the day is the heading, so the line leads with how to get there and how long, then distance:
-    // Ferry from Sydney CBD, 35 min · about 9 km away (the details give the full wording)
-    if (open) why = i.dest ? howLine(i) + (km !== null ? ' · ' + (km < 1 ? 'under\u00a01\u00a0km' : 'about\u00a0' + Math.round(km) + '\u00a0km') + '\u00a0away' : '') : (i.car ? 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from : i.how.mode + ' from ' + i.how.from + (i.how.mins ? ', ' + mins(i.how.mins) : ', ' + TBC_L)) + (km !== null ? ' · ' + (km < 1 ? 'under\u00a01\u00a0km' : 'about\u00a0' + Math.round(km) + '\u00a0km') + '\u00a0away' : '');
-    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.kind === 'half' ? 'Half-day idea' : 'Day trip', place: howLine(i), day: dl };
+    // 25 min walk from Surry Hills, or 40 min – 1.5 hr away from it (the details give the full wording)
+    if (open) why = i.sample ? [i.dur, tt || i.area].join(' · ') : (i.dest ? howLine(i) + (tt ? ' · ' + tt : '') : (i.car ? 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from : i.how.mode + ' from ' + i.how.from + (i.how.mins ? ', ' + mins(i.how.mins) : ', ' + TBC_L)) + (tt ? ' · ' + tt : ''));
+    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     return '<article class="tp-pc tp-idea' + (open ? ' tp-idea--open' : '') + '" data-id="' + esc(key) + '">' + (open ? '<button type="button" class="tp-pc-main" data-idea-open="' + esc(key) + '">' : '<button type="button" class="tp-pc-main" data-open="idea:' + esc(key) + '" aria-haspopup="dialog">') +
-      '<span class="ph-img tp-pc-img"' + imgKey(i.title) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title' + (i.placeholder ? ' provenance-gap' : '') + '">' + esc(i.title) + '</span>' +
+      '<span class="ph-img tp-pc-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title' + (i.placeholder ? ' provenance-gap' : '') + '">' + esc(i.title) + '</span>' +
       '<span class="tp-pc-type">' + esc(type) + '</span>' +
       '<span class="tp-pc-why provenance-gap" data-why="' + esc(why) + '">' + esc(why) + '</span>' +
       (i.car ? '<span class="tp-pc-tour provenance-gap">No car? Ridgeline Tours runs a guided day' + (open ? '' : ' from ' + esc(i.how.from)) + '.</span>' : '') + '</span></button>' +
@@ -864,13 +872,13 @@
      town page's summary and a town has no hours or price rows. Sydney Opera House, the one idea with no row, keeps
      bracketed placeholders, pink with Annotations on. Add to your plan and View full page (not linked yet). */
   function ideaDetail(i, d, noBack) {
-    var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), km = ideaKm(i);
-    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.kind === 'half' ? 'Half-day idea' : 'Day trip', place: howLine(i), day: dl };
+    var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), tt = ideaTT(i);
+    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     var h = ''; // its way back is the sheet's back arrow
-    h += '<div class="plan-modal-img ph-img tp-idea-img"' + imgKey(i.title) + ' role="img" aria-label="' + esc(IMG(i.title)) + '"></div>';
-    h += '<p class="tp-pm-type">' + esc((i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city]) + '</p>';
+    h += '<div class="plan-modal-img ph-img tp-idea-img"' + imgKey(i.img || i.title) + ' role="img" aria-label="' + esc(IMG(i.title)) + '"></div>';
+    h += '<p class="tp-pm-type">' + esc(i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city]) + '</p>';
     h += '<h2 class="cn-pp-title' + (i.placeholder ? ' provenance-gap' : '') + '" id="tp-pm-title" tabindex="-1">' + esc(i.title) + '</h2>';
-    h += '<p class="tp-pm-why provenance-gap">Fits ' + esc(dl) + (i.kind === 'half' ? ': it takes about half the day' : ': it takes the whole day') + (km !== null ? ', ' + esc(kmLine(km)) : '') + '.</p>';
+    h += '<p class="tp-pm-why provenance-gap">Fits ' + esc(dl) + (i.dur ? ': ' + esc(i.dur.toLowerCase()) : i.kind === 'half' ? ': it takes about half the day' : ': it takes the whole day') + (tt ? ', ' + esc(tt) : '') + '.</p>';
     h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
       '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(howLine(i)) + '</span>' + (i.dest && i.dest.getting ? '<span class="provenance-gap tp-idea-get">' + esc(i.dest.getting) + '</span>' : '') + (i.car ? '<br><span class="provenance-gap">No car? Ridgeline Tours runs a guided day from ' + esc(i.how.from) + '.</span>' : '') + '</dd></div>' +
       // A town or suburb has no opening hours or price: the rows are left out (§19 empty state); other ideas keep them
@@ -1066,7 +1074,7 @@
     var h = alsoLine(b.day) + (full ? '<p class="tp-fday-done">Your half day: ' + placeLinks(dayItems(b.day), ' and ') + '. That’s plenty for ' + (b.first ? 'an arrival day' : 'a last day') + '; remove one to see other ideas.</p>'
       : '<p class="tp-blk-note">' + (b.first ? 'Arrival day' : 'Last day') + ': ' + esc(halfNote(b).charAt(0).toLowerCase() + halfNote(b).slice(1)) + '</p>') + '<div class="tp-pcs">';
     show.forEach(function (p) {
-      var o = hoursOn(p, wd), id = 'p:' + p.id + ':' + f.d, why = ['Open ' + f.d + ', ' + clock(o.opens) + ' to ' + clock(o.closes), p.pricing.is_free ? 'free' : p.pricing.band, p.address.suburb, kmLine(prodKm(p))].filter(Boolean).join(' · ');
+      var o = hoursOn(p, wd), id = 'p:' + p.id + ':' + f.d, why = ['Open ' + f.d + ', ' + clock(o.opens) + ' to ' + clock(o.closes), p.pricing.is_free ? 'free' : p.pricing.band, p.address.suburb, prodTT(p)].filter(Boolean).join(' · ');
       ITEMS[id] = { id: id, kind: 'product', title: p.title, kindLabel: PTYPE[p.type] || 'Product', place: p.address.suburb, day: f.d };
       MODAL[id] = { type: 'product', p: p, f: { d: f.d, v: CITY[b.base] }, o: o, why: why };
       h += productCard(p, why, id, f);
@@ -1493,7 +1501,7 @@
     h += '<p class="cn-pp-venue">' + esc(p.address.suburb) + ' \u00b7 near ' + esc(f.v) + ', ' + esc(f.d) + '</p>';
     h += '<p class="tp-pm-why provenance-gap">' + esc(x.why) + '</p>';
     h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
-      '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + travel(p.distance_to_venue, f.v) + ' (' + p.distance_to_venue.km + ' km)</span></dd></div>' +
+      '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + travel(p.distance_to_venue, f.v) + '</span></dd></div>' +
       '<div><dt>' + esc(f.d) + '</dt><dd><span class="provenance-gap">Open ' + clock(x.o.opens) + ' to ' + clock(x.o.closes) + '</span></dd></div>' +
       '<div><dt>Opening hours</dt><dd><span class="provenance-gap">' + esc(weekHours(p)) + '</span></dd></div>' +
       '<div><dt>Price</dt><dd><span class="provenance-gap">' + (p.pricing.is_free ? 'Free' : esc(p.pricing.band) + ' (price band)') + '</span></dd></div></dl>';
@@ -1741,7 +1749,7 @@
       var d = b.day, wd = weekdayOf(d), dl = dayLabel(d);
       var its = halfPicks(b).map(function (p) {
         var o = hoursOn(p, wd), ll = GEOX.products && GEOX.products[p.id], id = 'p:' + p.id + ':' + dl; if (!o || !ll) return null;
-        var why = ['Open ' + dl + ', ' + clock(o.opens) + ' to ' + clock(o.closes), p.pricing.is_free ? 'free' : p.pricing.band, p.address.suburb, kmLine(prodKm(p))].filter(Boolean).join(' \u00b7 ');
+        var why = ['Open ' + dl + ', ' + clock(o.opens) + ' to ' + clock(o.closes), p.pricing.is_free ? 'free' : p.pricing.band, p.address.suburb, prodTT(p)].filter(Boolean).join(' \u00b7 ');
         ITEMS[id] = { id: id, kind: 'product', title: p.title, kindLabel: PTYPE[p.type] || 'Product', place: p.address.suburb, day: dl };
         MODAL[id] = { type: 'product', p: p, f: { d: dl, v: CITY[b.base] }, o: o, why: why };
         return { key: id, open: id, title: p.title, type: PTYPE[p.type] || 'Product', time: 'Open ' + clock(o.opens) + ' to ' + clock(o.closes), ll: ll };
@@ -3606,7 +3614,7 @@
       ITEMS[key] = { id: 'poi:' + q.id, kind: 'poi', poi: q.id, title: q.title, kindLabel: q.cat, place: q.area, day: f.d, matchName: matchName(f) };
       return key;
     },
-    dist: dist, byMode: byMode, addBtn: addBtn, goRoute: goRoute, kmBetween: kmBetween, nearerPlace: nearerPlace, nearestFan: nearestFan, fanSpots: fanSpots, placesOf: placesOf,
+    byMode: byMode, ttBetween: ttBetween, ttStay: ttStay, addBtn: addBtn, goRoute: goRoute, kmBetween: kmBetween, nearerPlace: nearerPlace, nearestFan: nearestFan, fanSpots: fanSpots, placesOf: placesOf,
     mins: mins, matchName: matchName, dayLabel: dayLabel, weekdayOf: weekdayOf, kickMins: kickMins, hoursOn: hoursOn, cityOf: cityOf,
     products: function () { return PRODUCTS; }, ptype: PTYPE, travel: travel, imgKey: imgKey, tbc: TBC_L, sampleTag: SAMPLE_TAG,
     isKo: isKo, koName: koName, koOnDays: koOnDays, hasTicket: hasTicket,
