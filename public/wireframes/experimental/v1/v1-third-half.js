@@ -1385,15 +1385,45 @@
   }
   function ilOptItem(i, c) { return { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: (i.dur || 'Idea') + ' · option', place: howLine(i), day: dayLabel(c.d), area: i.area, when: c.when + ' as an option', need: ilNeed(i), dur: i.dur, opt: true }; }
   function ilItemFor(i, c) { return c.opt ? ilOptItem(i, c) : ilItem(i, c); }
-  var pickChoices = [];
+  /* Choose a day, as a calendar (30 Nov 2026): the stay's days in weeks, each with its morning and afternoon block, so what is free,
+     busy or taken by a match reads at a glance. Tap a day to select it (a half day on a day with both blocks free then asks which),
+     and Use this day confirms; a busy day is added as an option. */
+  var pickSel = null, WDN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], MONN = { Oct: 'October', Nov: 'November', Sep: 'September', Dec: 'December' };
+  function dayParts(d) { var q = dayLabel(d).split(' '); return { wd: q[0], n: q[1], mon: q[2] }; }
   function pmPick(i) {
     var g = stayGrid(); if (!g) return '<p class="tp-empty">Set your days to choose.</p>';
-    var ch = ilChoices(i, g), cur = ilPick[i.id] || ilFit(i, g); pickChoices = ch.free.concat(ch.opts);
-    function row(c, k) { return '<button type="button" class="v1-pk" data-ilday="' + k + '" aria-pressed="' + sameChoice(c, cur) + '"><span class="v1-pk-d">' + esc(dayLabel(c.d)) + '</span><span class="v1-pk-s">' + esc(c.note) + '</span></button>'; }
-    var h = '<h3 class="v1-pk-h" id="v1-pk-h">Choose a day for ' + esc(i.title) + '</h3><p class="v1-pk-p">' + esc(i.dur || '') + '. You can change this later.</p>';
-    h += ch.free.length ? '<div class="v1-pk-l" role="group" aria-label="Days with room">' + ch.free.map(function (c, k) { return row(c, k); }).join('') + '</div>' : '<p class="v1-pk-none">No day has room for it. You can add it as an option on a busy day.</p>';
-    if (ch.opts.length) h += '<h4 class="v1-pk-g">Add as an option</h4><p class="v1-pk-p">It sits on that day beside what is there, and does not take the day.</p><div class="v1-pk-l" role="group" aria-label="Busy days, as an option">' + ch.opts.map(function (c, k) { return row(c, ch.free.length + k); }).join('') + '</div>';
+    var ch = ilChoices(i, g), need = ilNeed(i), by = {};
+    ch.free.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).free.push(c); });
+    ch.opts.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).opt = c; });
+    if (!pickSel || pickSel.iid !== i.id) pickSel = { iid: i.id, c: ilPick[i.id] || ilFit(i, g) };
+    var cur = pickSel.c && !pickSel.c.reason ? pickSel.c : null;
+    var span = cur ? (need === 'two' ? [cur.d, cur.d + 1] : [cur.d]) : [];
+    var intro = need === 'two' ? 'It takes two free days in a row.' : need === 'full' ? 'It takes a whole free day.' : 'It takes a morning or an afternoon.';
+    var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(i.title) + '</h3><p class="v1-pc-p">' + esc(i.dur || '') + '. ' + intro + '</p>';
+    h += '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-free"></i>Free</li><li><i class="v1-pc-sw is-opt"></i>Busy: add as an option</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
+    h += '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>';
+    var months = [], mm = null;
+    g.rows.forEach(function (r) { var q = dayParts(r.d); if (!mm || mm.mon !== q.mon) { mm = { mon: q.mon, rows: [] }; months.push(mm); } mm.rows.push({ r: r, q: q }); });
+    months.forEach(function (m) {
+      h += '<p class="v1-pc-m">' + esc(MONN[m.mon] || m.mon) + '</p><div class="v1-pc-g" role="group" aria-label="' + esc(MONN[m.mon] || m.mon) + '">';
+      for (var k = 0; k < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k++) h += '<span></span>';
+      m.rows.forEach(function (x) {
+        var r = x.r, e = by[r.d], st = e && e.free.length ? 'free' : e && e.opt ? 'opt' : 'off', sel = span.indexOf(r.d) > -1;
+        var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (st === 'free' ? (e.free.length > 1 ? 'morning and afternoon free' : e.free[0].note.toLowerCase()) : st === 'opt' ? e.opt.note.toLowerCase() + ', add as an option' : (r.am.s === 'match' || r.pm.s === 'match' ? 'taken by the match' : 'not available'));
+        h += '<button type="button" class="v1-pc-d is-' + st + (sel ? ' is-sel' : '') + '" data-pc-day="' + r.d + '" aria-pressed="' + sel + '" aria-label="' + esc(say) + '"' + (st === 'off' ? ' disabled' : '') + '><span class="v1-pc-n">' + esc(x.q.n) + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i></span></button>';
+      });
+      h += '</div>';
+    });
+    var dayChoices = cur && by[cur.d] ? by[cur.d].free : [];
+    h += '<div class="v1-pc-foot">';
+    if (dayChoices.length > 1) h += '<div class="v1-pc-blk" role="group" aria-label="Which part of the day">' + dayChoices.map(function (c, k) { return '<button type="button" class="v1-pc-bt" data-pc-blk="' + k + '" aria-pressed="' + sameChoice(c, cur) + '">' + esc(capFirst(BN[c.slots[0].b])) + '</button>'; }).join('') + '</div>';
+    h += '<p class="v1-pc-sum" id="v1-pc-sum">' + (cur ? 'Goes on <b>' + esc(cur.when) + '</b>' + (cur.opt ? ' as an option' : '') : 'Tap a day') + '</p><button type="button" class="v1-pc-ok" data-pc-ok' + (cur ? '' : ' disabled') + '>Use this day</button></div>';
     return h;
+  }
+  function pmPickDraw(focusSel) {
+    var i = pmOpen && IDEAS.filter(function (q) { return 'ideaday:' + q.id === pmOpen.id; })[0]; if (!i) return;
+    var top = pmBody.scrollTop; pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pick">' + pmPick(i) + '</div>'; pmBody.scrollTop = top;
+    var f = focusSel && pmBody.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
   }
   function ilNeed(i) { return i.dur === 'Two days or more' ? 'two' : i.dur === 'Full day' ? 'full' : 'half'; }
   function gridFree(g) { var n = 0; g.rows.forEach(function (r) { if (r.am.s === 'free') n++; if (r.pm.s === 'free') n++; }); return n; }
@@ -2517,6 +2547,7 @@
     // above, and the cross, the scrim or Escape closes them
     var isRoute = x.type === 'route', asSheet = isCity || isMatch || isRoute || isDays || isKo || isWt || isIdeas || x.type === 'product' || x.type === 'trip' || x.type === 'spot' || x.type === 'fanspot' || isPoi || isIdea || isPick || isItem;
     pmOpenerEl = null;
+    if (isPick) pickSel = null;
     pmBody.innerHTML = isCity ? pmCity(id.slice(5)) : isPoi ? pmPoi(poiP) : isPick ? '<div class="plan-modal-body tp-pm-pick">' + pmPick(pickI) + '</div>' : isIdea ? '<div class="plan-modal-body tp-pm-idea">' + ideaDetail(ideaI, +ideaK.slice(ideaAt + 1), true) + '</div>' : isIdeas ? '<div class="plan-modal-body tp-pm-ideas"></div>' : isKo ? pmKo(id.slice(3)) : isWt ? pmWt(id.slice(3)) : isDays ? pmDays() : isMatch ? pmMatch(id.slice(6)) : isItem ? pmItem(id.slice(5)) : x.type === 'product' ? pmProduct(id, x) : x.type === 'trip' ? pmTrip(id, x) : isRoute ? pmRoute(id, x) : x.type === 'fanspot' ? pmFanSpot(id, x) : pmSpot(id, x);
     if (isIdeas) { if (!swap) tlIdeasAdded = []; pmBody.firstChild.appendChild(tlIdeas); tlIdeas.hidden = false; tlIdeasDay = +id.slice(6); renderTlIdeas(); }
     pmBody.scrollTop = 0;
@@ -2554,11 +2585,27 @@
     notesRefresh();
   }
   // Desktop website (the page on its own, 1024px and wider): sheets are modals centred in the window
+  // Choose a day: tap a day to select it, a part of the day if there is a choice, and Use this day to keep it
   pmBody.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-ilday]'); if (!b || !pmOpen || pmOpen.id.indexOf('ideaday:') !== 0) return;
-    var iid = pmOpen.id.slice(8), c = pickChoices[+b.dataset.ilday]; if (!c) return;
-    ilPick[iid] = c; var op = pmOpen.opener; closePm();
-    setTimeout(function () { ilRedraw('[data-open="ideaday:' + CSS.escape(iid) + '"]', 'Goes on ' + c.when + (c.opt ? ' as an option' : '') + '.'); }, 0);
+    if (!pmOpen || pmOpen.id.indexOf('ideaday:') !== 0) return;
+    var iid = pmOpen.id.slice(8), i = IDEAS.filter(function (q) { return q.id === iid; })[0], g = stayGrid(); if (!i || !g) return;
+    var dBtn = e.target.closest('[data-pc-day]'), bBtn = e.target.closest('[data-pc-blk]'), ok = e.target.closest('[data-pc-ok]');
+    if (dBtn) {
+      var d = +dBtn.dataset.pcDay, ch = ilChoices(i, g), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
+      var keep = pickSel && pickSel.c && fr.filter(function (c) { return sameChoice(c, pickSel.c); })[0];
+      pickSel = { iid: iid, c: keep || fr[0] || op || null };
+      pmPickDraw('[data-pc-day="' + d + '"]'); tp.say(pickSel.c ? 'Goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') + '.' : '');
+      return;
+    }
+    if (bBtn) {
+      var cur = pickSel && pickSel.c, fr2 = cur ? ilChoices(i, g).free.filter(function (c) { return c.d === cur.d; }) : [], c2 = fr2[+bBtn.dataset.pcBlk];
+      if (c2) { pickSel = { iid: iid, c: c2 }; pmPickDraw('[data-pc-blk="' + bBtn.dataset.pcBlk + '"]'); tp.say('Goes on ' + c2.when + '.'); }
+      return;
+    }
+    if (ok && pickSel && pickSel.c) {
+      var pc = pickSel.c; ilPick[iid] = pc; pickSel = null; closePm();
+      setTimeout(function () { ilRedraw('[data-open="ideaday:' + CSS.escape(iid) + '"]', 'Goes on ' + pc.when + (pc.opt ? ' as an option' : '') + '.'); }, 0);
+    }
   });
   function wideModal() { return matchMedia('(min-width: 1024px)').matches && document.documentElement.classList.contains('pv-device'); }
   function closePm() {
