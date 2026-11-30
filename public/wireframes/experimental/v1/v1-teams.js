@@ -2584,9 +2584,9 @@
   var toastEl = document.createElement('div');
   toastEl.className = 'tp-toast';
   toastEl.hidden = true;
-  toastEl.innerHTML = '<p class="tp-toast-txt"></p><button type="button" class="tp-toast-act"></button>';
+  toastEl.innerHTML = '<p class="tp-toast-txt"></p><button type="button" class="tp-toast-act"></button><button type="button" class="tp-toast-x" aria-label="Close message"><svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
   phoneEl.appendChild(toastEl);
-  var toastT = 0, toastHeld = false, toastFn = null;
+  var toastT = 0, toastHeld = false, toastFn = null, toastBack = null;   // toastBack: what had focus when the toast came up, for the close cross to give it back
   /* Where it sits: from the bottom of the screen (16px on a phone, 24px on a desktop), and 12px above whatever is
      pinned to the bottom of the screen and showing on top there: the Your plan bar, the open plan's Save & share
      row, a sheet's own bottom row (Done, Use these dates, the photo's buttons), the day by day map's card, the
@@ -2654,6 +2654,7 @@
     toastFn = action && action.fn || null;
     act.textContent = action ? action.label : ''; act.hidden = !action;
     var was = !toastEl.hidden;
+    if (!toastEl.contains(document.activeElement) && document.activeElement !== document.body) toastBack = document.activeElement;
     if (quiet) { toastPlace(); toastArm(); return; }
     toastEl.hidden = false;
     toastUnder = toastOver();
@@ -2663,7 +2664,13 @@
     else if (toastEl.animate) toastEl.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 160 }); // a new message replacing one on screen
     toastArm();
   }
-  toastEl.addEventListener('click', function (e) { if (!e.target.closest('.tp-toast-act')) toastHide(); });
+  toastEl.addEventListener('click', function (e) { if (!e.target.closest('.tp-toast-act, .tp-toast-x')) toastHide(); });
+  // The close cross (30 Nov 2026): away at once, and focus goes back to what had it, so a keyboard user is not dropped at the top of the page
+  toastEl.querySelector('.tp-toast-x').addEventListener('click', function () {
+    var back = toastBack, had = toastEl.contains(document.activeElement);
+    toastHide(true);
+    if (had && back && back.isConnected) back.focus({ preventScroll: true });
+  });
   toastEl.querySelector('.tp-toast-act').addEventListener('click', function () { var fn = toastFn; toastHide(true); if (fn) fn(); });
   toastEl.addEventListener('pointerenter', function () { toastHeld = true; clearTimeout(toastT); });
   toastEl.addEventListener('pointerleave', function () { toastHeld = false; toastArm(); });

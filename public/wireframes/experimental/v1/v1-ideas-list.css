@@ -98,3 +98,11 @@
 @keyframes v1-land { 0% { transform: scaleY(1); } 35% { transform: scaleY(1.9); } 100% { transform: scaleY(1); } }
 @keyframes v1-sweep { 0% { transform: scaleY(1); } 40% { transform: scaleY(1.55); } 100% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .v1-tl-b.is-land, .v1-tl-blocks.is-sweep .v1-tl-b.is-used { animation: none; } }
+
+/* The toast's close cross, and room under the ideas list so the last control clears a two-line toast (30 Nov 2026) */
+.tp-toast-x { flex: none; width: 28px; height: 28px; margin: -2px -6px -2px 0; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.tp-toast-x:active { transform: scale(.96); }
+.tp-toast .tp-toast-x:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+@media (hover: hover) { .tp-toast-x:hover { background: color-mix(in srgb, currentColor 18%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .tp-toast-x { transition: none; } .tp-toast-x:active { transform: none; } }
+.v1-il { padding-bottom: 72px; }
