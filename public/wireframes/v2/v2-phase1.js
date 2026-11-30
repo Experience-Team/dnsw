@@ -285,13 +285,198 @@
       b.innerHTML = '<span class="v2-p1-pin-i" aria-hidden="true"></span><span class="v2-p1-pin-l"><span class="v2-p1-pin-n">' + esc(SHORT[v]) + '</span><span class="v2-p1-pin-c"></span></span>';
       pins.appendChild(b); pinEls[v] = b;
     });
+    // The layers (30 Nov 2026): switches over the map's top left, and the idea and fan spot pins under the stadium pins
+    var pinsBox = mapEl.querySelector('.v2-p1-pins');
+    dotsEl = document.createElement('div'); dotsEl.className = 'v2-p1-dots'; mapEl.insertBefore(dotsEl, pinsBox);
+    swEl = document.createElement('div'); swEl.className = 'v2-p1-sw'; swEl.setAttribute('role', 'group'); swEl.setAttribute('aria-label', 'Show on the map');
+    swEl.innerHTML = LAYERS.map(function (x) { return '<button type="button" class="v2-p1-swb" data-v2-layer="' + x[0] + '" aria-pressed="' + layer[x[0]] + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('');
+    mapEl.appendChild(swEl);
+    drawDots();
     mapEl.addEventListener('click', function (e) {
+      var sw = e.target.closest('[data-v2-layer]');
+      if (sw) {
+        var k = sw.getAttribute('data-v2-layer'); layer[k] = !layer[k]; sw.setAttribute('aria-pressed', layer[k]);
+        drawDots(); placeNames(true);
+        tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and pubs') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
+        return;
+      }
+      var dot = e.target.closest('[data-v2-dot]');
+      if (dot) { openSheet(dot.getAttribute('data-v2-dot'), dot); return; }
       var p = e.target.closest('[data-v2-venue]'); if (!p) return;
       var v = p.getAttribute('data-v2-venue'); venueFilter = venueFilter === v ? null : v;
       renderFilters(); renderList(true); fitMap(true);
     });
     if (window.ResizeObserver) new ResizeObserver(function () { if (mapEl.clientWidth) fitMap(false); }).observe(mapEl);
   }
+  /* ---------- The map's layers (30 Nov 2026), from Phase 2's trip map ----------
+     Two switches over the map: Ideas, on from the start, and Fan zones and pubs. Ideas are the destination pages' places
+     (concepts-destinations.js, with their points in concepts-geo.js); fan zones and pubs are sample (v2-fanspots.js). They show
+     where the map is looking: the map still frames the stadiums on show, and an idea or fan spot inside that view gets a small
+     pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
+     first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
+  var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']], layer = { ideas: true, fans: false };
+  var GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.v2FanSpots || [], SKIND = window.v2FanKinds || {};
+  var dotsEl = null, swEl = null;
+  function dotItems() {
+    var out = [];
+    // Fan spots first: there are fewer, and someone who switches them on wants to see them, so where they crowd an idea they win
+    if (layer.fans) SPOTS.forEach(function (s) { out.push({ key: 'spot:' + s.id, kind: 'spot', label: s.name, ll: s.ll, s: s }); });
+    if (layer.ideas) DEST.forEach(function (d) { var ll = GEOI[d.id]; if (ll) out.push({ key: 'idea:' + d.id, kind: 'idea', label: d.title, ll: ll, d: d }); });
+    return out;
+  }
+  function addedKey(key) { var id = (key.indexOf('idea:') === 0 ? 'v2idea:' : 'v2spot:') + key.slice(key.indexOf(':') + 1); return (state.added || []).some(function (x) { return x.id === id; }); }
+  function dotLabel(x) { return x.label + (x.kind === 'idea' ? ', idea' : ', ' + (SKIND[x.s.kind] || 'Fan zone').toLowerCase() + ', sample') + (addedKey(x.key) ? ', in your plan' : '') + '. Details'; }
+  function drawDots() {
+    if (!dotsEl) return;
+    dotsEl.innerHTML = dotItems().map(function (x) {
+      return '<button type="button" class="v2-p1-dot is-' + x.kind + (x.s ? (/pub|club/.test(x.s.kind) ? ' is-pub' : ' is-fz') : '') + (addedKey(x.key) ? ' is-added' : '') + '" data-v2-dot="' + esc(x.key) + '" aria-label="' + esc(dotLabel(x)) + '" aria-haspopup="dialog"><i aria-hidden="true"></i><b aria-hidden="true">' + esc(x.label) + '</b></button>';
+    }).join('');
+    positionDots();
+  }
+  // In place, so a focused pin keeps focus: which are in the plan (filled)
+  function markDots() {
+    if (!dotsEl) return;
+    var map = {}; dotItems().forEach(function (x) { map[x.key] = x; });
+    [].forEach.call(dotsEl.children, function (b) { var x = map[b.getAttribute('data-v2-dot')]; if (!x) return; b.classList.toggle('is-added', addedKey(x.key)); b.setAttribute('aria-label', dotLabel(x)); });
+  }
+  function positionDots() {
+    if (!dotsEl || !lastView) return;
+    var v = lastView, map = {}; dotItems().forEach(function (x) { map[x.key] = x; });
+    [].forEach.call(dotsEl.children, function (b) {
+      var x = map[b.getAttribute('data-v2-dot')]; if (!x) return;
+      var p = px(x.ll), l = (p[0] - v.x0) / v.vw * 100, t = (p[1] - v.y0) / v.vh * 100, inside = l > 3 && l < 97 && t > 3 && t < 97;
+      b.style.left = l.toFixed(2) + '%'; b.style.top = t.toFixed(2) + '%';
+      b.classList.toggle('is-away', !inside); b.tabIndex = inside ? 0 : -1;
+    });
+  }
+  /* Once the map has settled: a pin under the switches or a stadium pin steps aside (hidden), then each name goes right of its pin,
+     or left, or is left off when neither has room. placed: the stadium pins and their labels, in screen boxes; this adds to it */
+  function placeDots(placed, box) {
+    if (!dotsEl) return;
+    var hit = function (q) { return placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; }); };
+    if (swEl) { var s = swEl.getBoundingClientRect(); placed.push([s.left - 4, s.top - 4, s.right + 4, s.bottom + 4]); }
+    var on = [];
+    [].forEach.call(dotsEl.children, function (b) {
+      b.classList.remove('is-l', 'no-l', 'is-under');
+      if (b.classList.contains('is-away')) return;
+      var r = b.querySelector('i').getBoundingClientRect(), q = [r.left - 1, r.top - 1, r.right + 1, r.bottom + 1];
+      if (hit(q)) { b.classList.add('is-under'); b.tabIndex = -1; return; }
+      b.tabIndex = 0; placed.push(q); on.push(b);
+    });
+    on.forEach(function (b) {
+      var lb = b.querySelector('b');
+      var fits = function () { var r = lb.getBoundingClientRect(), q = [r.left - 2, r.top - 1, r.right + 2, r.bottom + 1]; return r.left >= box.left + 4 && r.right <= box.right - 4 && r.top >= box.top + 2 && r.bottom <= box.bottom - 2 && !hit(q) ? q : null; };
+      var q = fits();
+      if (!q) { b.classList.add('is-l'); q = fits(); }
+      if (!q) { b.classList.remove('is-l'); b.classList.add('no-l'); return; }
+      placed.push(q);
+    });
+  }
+
+  /* ---------- A pin's details, in a sheet (30 Nov 2026) ----------
+     The layout of Phase 2's sheet for an idea or a fan spot: the picture, then its kind with Add on the right, the name, why it is
+     worth it, Practical details and a link out. One level, so the close cross, Escape, a tap outside, a tap on the grabber or a
+     drag down past a third close it, and focus goes back to the pin. Add puts it in Your plan (v2-saved.js reads data-v2-add). */
+  var VEN_NAME = { 'Sydney Football Stadium': 'Moore Park', 'Stadium Australia': 'Sydney Olympic Park', 'Newcastle Stadium': 'Newcastle Stadium' };
+  function km(a, b) { var R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r, h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
+  // The nearest stadium: of the team's NSW matches when there are some, otherwise of all three
+  function nearest(ll) {
+    var cur = current(), vs = cur && nswOf(cur).length ? nswOf(cur).map(function (f) { return f.v; }) : VENUES.slice(), best = null;
+    vs.forEach(function (v) { var d = km(ll, GEO.venues[v]); if (!best || d < best.d) best = { v: v, d: d }; });
+    return best && { name: VEN_NAME[best.v] || best.v, km: Math.round(best.d), mine: !!(cur && nswOf(cur).length), team: cur };
+  }
+  function slugImg(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  function ideaHTML(d) {
+    var n = nearest(GEOI[d.id]), CITYN = { sydney: 'Sydney', newcastle: 'Newcastle' };
+    var why = (d.kind === 'half' ? 'It takes about half a day.' : 'It takes the whole day.') + (n ? ' About ' + n.km + ' km from ' + n.name + (n.mine ? ', where ' + n.team + ' play' : '') + '.' : '');
+    return '<div class="ph-img v2-p1-sh-img" data-img="' + esc(slugImg(d.title)) + '" role="img" aria-label="Picture: ' + esc(d.title) + '"></div>' +
+      '<div class="v2-p1-sh-row"><p class="v2-p1-sh-type">' + (d.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITYN[d.city] + '</p><button type="button" class="v2-add" data-v2-add="idea:' + esc(d.id) + '"></button></div>' +
+      '<h2 class="v2-p1-sh-t" id="v2-p1-sh-title" tabindex="-1">' + esc(d.title) + '</h2>' +
+      '<p class="v2-p1-sh-why provenance-gap">' + esc(why) + '</p>' +
+      '<h3 class="v2-p1-sh-h">Practical details</h3><dl class="v2-p1-sh-facts"><div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap v2-p1-sh-get">' + esc(d.getting) + '</span>' : '') + '</dd></div></dl>' +
+      '<p class="v2-p1-sh-desc provenance-gap">' + esc(d.summary) + '</p>' +
+      (d.url ? '<p class="v2-p1-sh-out"><a class="tp-link tp-out" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + ' on ' + esc(hostOf(d.url)) + '<span class="visually-hidden"> (opens in a new tab)</span></a></p>' : '');
+  }
+  function spotHTML(s) {
+    var k = SKIND[s.kind] || 'Fan zone';
+    return '<div class="ph-img v2-p1-sh-img" data-img="' + esc(slugImg(s.name)) + '" role="img" aria-label="Picture: ' + esc(s.name) + '"></div>' +
+      '<div class="v2-p1-sh-row"><p class="v2-p1-sh-type">' + esc(k) + ' · Sample</p><button type="button" class="v2-add" data-v2-add="spot:' + esc(s.id) + '"></button></div>' +
+      '<h2 class="v2-p1-sh-t provenance-gap" id="v2-p1-sh-title" tabindex="-1">' + esc(s.name) + '</h2>' +
+      '<p class="v2-p1-sh-why provenance-gap">' + esc(s.suburb + (s.addr ? ' · ' + s.addr : '')) + '</p>' +
+      '<h3 class="v2-p1-sh-h">Practical details</h3><dl class="v2-p1-sh-facts">' +
+      '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(s.transport) + '</span></dd></div>' +
+      '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(s.opens) + '</span></dd></div>' +
+      '<div><dt>What&rsquo;s on</dt><dd><span class="provenance-gap">' + esc((s.has || []).join(', ')) + '</span></dd></div></dl>';
+  }
+  var sh = null, shScrim = null, shOpener = null, shWas = [], shOpen = false;
+  function buildSheet() {
+    shScrim = document.createElement('div'); shScrim.className = 'v2-p1-scrim'; shScrim.hidden = true;
+    sh = document.createElement('div'); sh.className = 'v2-p1-sheet'; sh.hidden = true;
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'v2-p1-sh-title');
+    sh.innerHTML = '<button type="button" class="v2-p1-sh-grab" aria-label="Close"><i></i></button>' +
+      '<div class="v2-p1-sh-head"><p class="v2-p1-sh-k" id="v2-p1-sh-k"></p><button type="button" class="v2-p1-sh-x" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
+      '<div class="v2-p1-sh-body" id="v2-p1-sh-body"></div>';
+    phone.appendChild(shScrim); phone.appendChild(sh);
+    sh.querySelector('.v2-p1-sh-x').addEventListener('click', function () { closeSheet(); });
+    shScrim.addEventListener('click', function () { closeSheet(); });   // a tap outside closes it (check 10)
+    sh.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); return; }
+      if (e.key !== 'Tab') return;   // Tab stays in the sheet
+      var fs = [].filter.call(sh.querySelectorAll('button, a[href], [tabindex="0"]'), function (el) { return el.getClientRects().length; });
+      if (!fs.length) return; var a = fs[0], z = fs[fs.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    // The grabber: a tap, a drag past a third of the height or a flick closes it; a shorter drag springs back
+    var grab = sh.querySelector('.v2-p1-sh-grab'), y0 = null, t0 = 0, dy = 0, moved = false;
+    grab.addEventListener('pointerdown', function (e) { y0 = e.clientY; t0 = e.timeStamp; dy = 0; moved = false; try { grab.setPointerCapture(e.pointerId); } catch (x) {} });
+    grab.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); if (dy > 4) moved = true; if (moved) sh.style.transform = 'translateY(' + dy + 'px)'; });
+    function end(e) {
+      if (y0 === null) return; var h = sh.getBoundingClientRect().height, fast = dy > 24 && dy / Math.max(1, e.timeStamp - t0) > .6; y0 = null;
+      if (!moved) return;
+      if (dy > h / 3 || fast) closeSheet();
+      else if (sh.animate && !reduce.matches) { var from = sh.style.transform; sh.style.transform = ''; sh.animate([{ transform: from }, { transform: 'none' }], { duration: 220, easing: EASE }); }
+      else sh.style.transform = '';
+    }
+    grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
+    grab.addEventListener('click', function () { if (!moved) closeSheet(); moved = false; });
+  }
+  function openSheet(key, opener) {
+    if (!sh) buildSheet();
+    if (shOpen) return;
+    var k = key.slice(0, key.indexOf(':')), id = key.slice(key.indexOf(':') + 1), d, s;
+    if (k === 'idea') { d = DEST.filter(function (x) { return x.id === id; })[0]; if (!d) return; }
+    else { s = SPOTS.filter(function (x) { return x.id === id; })[0]; if (!s) return; }
+    sh.querySelector('#v2-p1-sh-k').textContent = d ? 'Idea near the matches' : (SKIND[s.kind] || 'Fan zone');
+    sh.querySelector('#v2-p1-sh-body').innerHTML = d ? ideaHTML(d) : spotHTML(s);
+    sh.querySelector('#v2-p1-sh-body').scrollTop = 0;
+    shOpen = true; shOpener = opener || document.activeElement;
+    shWas = [].filter.call(phone.children, function (el) { return el !== sh && el !== shScrim; }).map(function (el) { var w = el.inert; el.inert = true; return [el, w]; });
+    sh.style.transform = ''; shScrim.hidden = false; sh.hidden = false;
+    if (!reduce.matches && sh.animate) {
+      shScrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+      sh.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    } else if (sh.animate) sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+    if (tp.toastHide) tp.toastHide(true);   // a toast belongs to the screen it appeared on (check 11)
+    sh.querySelector('#v2-p1-sh-title').focus({ preventScroll: true });
+    tp.say((d ? d.title : s.name) + ', details opened.');
+  }
+  function closeSheet() {
+    if (!shOpen) return;
+    shOpen = false;
+    shWas.forEach(function (p) { p[0].inert = p[1]; }); shWas = [];
+    var done = function () { sh.hidden = true; shScrim.hidden = true; sh.style.transform = ''; };
+    if (!reduce.matches && sh.animate) {
+      shScrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { this.cancel(); };
+      sh.animate([{ transform: getComputedStyle(sh).transform === 'none' ? 'none' : getComputedStyle(sh).transform }, { transform: 'translateY(100%)' }], { duration: 240, easing: 'ease-in' }).onfinish = done;
+    } else done();
+    var o = shOpener; shOpener = null;
+    var key = o && o.getAttribute && o.getAttribute('data-v2-dot'), again = key && dotsEl && dotsEl.querySelector('[data-v2-dot="' + CSS.escape(key) + '"]');
+    var t = again && again.tabIndex === 0 ? again : (o && o.isConnected ? o : mapEl);
+    if (t && t.focus) t.focus({ preventScroll: true });
+    tp.say('Details closed.');
+  }
+  window.v2P1Sheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };
   function px(ll) { var B = BM.bounds; return [(ll[1] - B.lon0) / (B.lon1 - B.lon0) * IW, (B.lat1 - ll[0]) / (B.lat1 - B.lat0) * IH]; }
   function fitMap(animate) {
     if (!mapEl || !mapImg) return;
@@ -326,6 +511,7 @@
     });
     placeLabels(on);
     lastView = { x0: x0, y0: y0, vw: vw, vh: vh, s: s };
+    positionDots();
     placeNames(still);
   }
   /* Labels: the west pin of a close pair puts its label left and the east pin right; a lone pin puts it where there is room. Then each
@@ -348,13 +534,14 @@
   function placeNames(still) {
     if (!namesEl || !lastView) return;
     clearTimeout(nameTimer);
-    namesEl.classList.add('is-out');
+    namesEl.classList.add('is-out'); if (dotsEl && !still) dotsEl.classList.add('is-out');
     nameTimer = setTimeout(draw, still ? 0 : 860);
     function draw() {
       var v = lastView, s = v.s, W = mapEl.clientWidth, H = mapEl.clientHeight, box = mapEl.getBoundingClientRect(), placed = [];
       [].slice.call(mapEl.querySelectorAll('.v2-p1-pin:not(.is-off)')).forEach(function (p) {
         [p.querySelector('.v2-p1-pin-i'), p.querySelector('.v2-p1-pin-l')].forEach(function (el) { var r = el.getBoundingClientRect(); placed.push([r.left - 6, r.top - 4, r.right + 6, r.bottom + 4]); });
       });
+      placeDots(placed, box);
       var said = {}; VENUES.forEach(function (v2) { said[SHORT[v2].toLowerCase()] = 1; });
       var out = '';
       BM.names.slice().sort(function (a, b) { return (a[5] === 'c' ? 0 : 1) - (b[5] === 'c' ? 0 : 1); }).forEach(function (n) {
@@ -367,7 +554,7 @@
         var hit = placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; });
         if (!inside || hit) el.remove(); else placed.push(q);
       });
-      namesEl.classList.remove('is-out');
+      namesEl.classList.remove('is-out'); if (dotsEl) dotsEl.classList.remove('is-out');
     }
     namesEl.textContent = '';
   }
@@ -553,7 +740,7 @@
     renderMarks(cur, animate && changed);
     if (window.v2Notes) window.v2Notes();
   }
-  phone.addEventListener('tp:state', function () { var cur = current(); if (cur !== shown) renderAll(true); else renderShare(); });
+  phone.addEventListener('tp:state', function () { var cur = current(); if (cur !== shown) renderAll(true); else renderShare(); markDots(); });
   buildMap();
 
   /* A shared link with ?team=France lands already personalised (a saved pick too: the picker restored it before this ran) */

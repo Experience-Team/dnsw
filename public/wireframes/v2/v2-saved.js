@@ -16,6 +16,8 @@
   if (!tp || !phone) return;
   var state = tp.state, esc = tp.esc, reduce = tp.reduce || matchMedia('(prefers-reduced-motion: reduce)');
   var PLACES = window.DG2Places || [], PARTIES = window.DG2Parties || [], ARTS = window.TP_ARTICLES || [];
+  var DESTS = window.cnDestinations || [], SPOTS = window.v2FanSpots || [], SPOT_KIND = window.v2FanKinds || {};   // ideas and fan spots from the map (30 Nov 2026)
+  function slugImg(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   var FIX = (window.cnFixtures || []).filter(function (f) { return !f.a && f.t; });
   var MON = { Oct: 9, Nov: 10 }, CITY = { sydney: 'Sydney', newcastle: 'Newcastle' };
   var IMG = 'assets/images/';
@@ -44,9 +46,18 @@
     var k = window.DG2Kit && window.DG2Kit.kitFor(team()), b = k && k.ball;
     return b ? { bg: b.stripe, band: b.stripe2 } : { bg: '#256a3e', band: '#fdce01' };
   }
-  function isMine(x) { return x && (x.kind === 'kick' || x.kind === 'v2art'); }
+  function isMine(x) { return x && (x.kind === 'kick' || x.kind === 'v2art' || x.kind === 'v2idea' || x.kind === 'v2spot'); }
   function mine() { return (state.added || []).filter(isMine); }
   function rowOf(it) {
+    // An idea or a fan zone or pub added from the map's sheet (30 Nov 2026, v2-phase1.js)
+    if (it.kind === 'v2idea') {
+      var dd = DESTS.filter(function (x) { return x.id === it.ref; })[0]; if (!dd) return null;
+      return { id: it.id, type: 'Idea', name: dd.title, line: (dd.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[dd.city], place: { kind: 'idea', host_city: dd.city, travel: dd.travel }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(dd.title)) + '" aria-hidden="true"></span>' };
+    }
+    if (it.kind === 'v2spot') {
+      var sp = SPOTS.filter(function (x) { return x.id === it.ref; })[0]; if (!sp) return null;
+      return { id: it.id, type: 'Fan zone or pub', name: sp.name, line: (SPOT_KIND[sp.kind] || 'Fan zone') + ' · ' + sp.suburb + ' (sample)', place: { kind: 'spot', host_city: sp.city, location: sp.name + ', ' + sp.suburb }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(sp.name)) + '" aria-hidden="true"></span>' };
+    }
     if (it.kind === 'v2art') {
       var a = ARTS.filter(function (x) { return x.slug === it.art; })[0]; if (!a) return null;
       return { id: it.id, type: 'Article', name: a.title, line: a.cat + ' · ' + a.mins + ' min read', art: a, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(a.img) + '" aria-hidden="true"></span>' };
@@ -109,23 +120,31 @@
   }
 
   /* ---------- Add on the page: articles (v2-home.js draws the empty buttons) ---------- */
+  /* data-v2-add: "art:<slug>" an article, "idea:<id>" an idea and "spot:<id>" a fan zone or pub from the map's sheet (30 Nov 2026) */
   function artId(slug) { return 'v2art:' + slug; }
-  function hasArt(slug) { return mine().some(function (x) { return x.id === artId(slug); }); }
+  function addOf(v) {
+    var k = v.slice(0, v.indexOf(':')), ref = v.slice(v.indexOf(':') + 1), x;
+    if (k === 'art') { x = ARTS.filter(function (a) { return a.slug === ref; })[0]; return x && { id: artId(ref), title: x.title, rec: { kind: 'v2art', art: ref } }; }
+    if (k === 'idea') { x = DESTS.filter(function (a) { return a.id === ref; })[0]; return x && { id: 'v2idea:' + ref, title: x.title, rec: { kind: 'v2idea', ref: ref } }; }
+    if (k === 'spot') { x = SPOTS.filter(function (a) { return a.id === ref; })[0]; return x && { id: 'v2spot:' + ref, title: x.name, rec: { kind: 'v2spot', ref: ref } }; }
+    return null;
+  }
+  function hasId(id) { return mine().some(function (x) { return x.id === id; }); }
   function paintAdds(scope) {
     [].forEach.call((scope || phone).querySelectorAll('[data-v2-add]'), function (b) {
-      var slug = b.dataset.v2Add.slice(4), a = ARTS.filter(function (x) { return x.slug === slug; })[0], on = hasArt(slug);
+      var a = addOf(b.dataset.v2Add), on = !!a && hasId(a.id);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('aria-label', (on ? 'Added to your plan: ' : 'Add to your plan: ') + (a ? a.title : 'this article') + (on ? '. Press to remove it' : ''));
+      b.setAttribute('aria-label', (on ? 'Added to your plan: ' : 'Add to your plan: ') + (a ? a.title : 'this') + (on ? '. Press to remove it' : ''));
       b.innerHTML = '<span class="v2-add-in">' + (on ? ICON.tick : ICON.plus) + '<span>' + (on ? 'Added' : 'Add') + '</span></span>';
     });
   }
   phone.addEventListener('click', function (e) {
     var b = e.target.closest('[data-v2-add]'); if (!b) return;
     e.preventDefault();
-    var slug = b.dataset.v2Add.slice(4), a = ARTS.filter(function (x) { return x.slug === slug; })[0]; if (!a) return;
-    var on = !hasArt(slug), before = count();
-    state.added = (state.added || []).filter(function (x) { return x.id !== artId(slug); });
-    if (on) state.added.push({ id: artId(slug), kind: 'v2art', title: a.title, day: '', unplaced: true, art: slug });
+    var a = addOf(b.dataset.v2Add); if (!a) return;
+    var on = !hasId(a.id), before = count();
+    state.added = (state.added || []).filter(function (x) { return x.id !== a.id; });
+    if (on) state.added.push(Object.assign({ id: a.id, title: a.title, day: '', unplaced: true }, a.rec));
     if (on) {
       // the button shows before the dot sets off (the first save brings it in), holding the old number until it lands
       held = before; commit(); paintBtn(before || 1); if (!before) [btn, top].forEach(function (x) { x.querySelector('.v2-pb-n').textContent = ''; });
@@ -300,10 +319,10 @@
   function textOf(f) {
     var rs = rows(), t = team(), out = [], by = function (k) { return rs.filter(function (r) { return r.type === k; }); };
     out.push(f === 'ai' ? 'I am planning a trip to New South Wales for the Rugby World Cup 2027' + (t ? ', following ' + t : '') + '. These are the things I have saved. Help me fit them around the matches, and suggest what is missing.' : 'Your plan: Rugby World Cup 2027 in NSW' + (t ? ' (following ' + t + ')' : ''));
-    [['Place', 'Places'], ['Watch party', 'Watch parties'], ['Article', 'Reading']].forEach(function (g) {
+    [['Place', 'Places'], ['Idea', 'Ideas'], ['Fan zone or pub', 'Fan zones and pubs'], ['Watch party', 'Watch parties'], ['Article', 'Reading']].forEach(function (g) {
       var l = by(g[0]); if (!l.length) return;
       out.push('', g[1]);
-      l.forEach(function (r) { out.push('- ' + r.name + ': ' + r.line + (r.type === 'Place' && r.place.travel ? '. ' + r.place.travel + ' (estimate)' : '')); });
+      l.forEach(function (r) { out.push('- ' + r.name + ': ' + r.line + (r.type === 'Place' && r.place.travel ? '. ' + r.place.travel + ' (estimate)' : r.type === 'Idea' && r.place.travel ? '. ' + r.place.travel : '')); });
     });
     return out.join('\n');
   }
@@ -311,7 +330,7 @@
     var q = function (s) { s = String(s || ''); return sep === ',' ? '"' + s.replace(/"/g, '""') + '"' : s.replace(/\s+/g, ' '); };
     return [['Name', 'Type', 'Nearest host city', 'Fits around', 'Travel or location']].concat(rows().map(function (r) {
       var p = r.place;
-      return [r.name, r.type, p ? CITY[p.host_city] : '', r.type === 'Article' ? '' : (r.type === 'Watch party' ? p.match.d + ': ' + p.match.t : r.line), p ? (p.kind === 'watch' ? p.location : (p.travel ? p.travel + ' (estimate)' : '')) : r.line];
+      return [r.name, r.type, p ? CITY[p.host_city] : '', r.type === 'Article' ? '' : (r.type === 'Watch party' ? p.match.d + ': ' + p.match.t : r.line), p ? (p.kind === 'watch' || p.kind === 'spot' ? p.location : p.kind === 'idea' ? (p.travel || '') : (p.travel ? p.travel + ' (estimate)' : '')) : r.line];
     })).map(function (row) { return row.map(q).join(sep); }).join('\n');
   }
   /* The team's matches in a calendar (30 Nov 2026): every match of the team picked, NSW and interstate, at its Sydney-time
@@ -371,7 +390,7 @@
       }).join('') + '</ul>';
     }
     if (id === 'maps') {
-      var ps = rs.filter(function (r) { return r.place; });
+      var ps = rs.filter(function (r) { return r.place; });   // places, ideas, fan zones and pubs, and watch parties
       if (!ps.length) return '<p class="v2-ss-none">Nothing to map yet. Places you add from Drop goal show here.</p>';
       return '<ul class="tp-ss-cal v2-ss-apps">' + ps.map(function (r) {
         var q = encodeURIComponent((r.place.kind === 'watch' ? r.place.location : r.name) + ', NSW, Australia'), nm = esc(r.name);

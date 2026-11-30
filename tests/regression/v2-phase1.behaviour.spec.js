@@ -315,6 +315,34 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(row.locator('.v2-p1-region-g').first()).toContainText('2 hours by train from Central');
   });
 
+  // The map's layers (30 Nov 2026): Ideas on from the start, Fan zones and pubs off; a pin opens its sheet, with Add under the picture
+  test('the map shows ideas from the start, fan zones when switched on, and a pin opens its sheet with Add under the picture', async ({ page }) => {
+    await home(page);
+    await page.locator('#v2-p1-map').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-v2-layer="ideas"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-v2-layer="fans"]')).toHaveAttribute('aria-pressed', 'false');
+    const shown = (k) => page.locator(`.v2-p1-dot.is-${k}:not(.is-away):not(.is-under)`);
+    await expect.poll(() => shown('idea').count()).toBeGreaterThan(2);
+    await expect(page.locator('.v2-p1-dot.is-spot')).toHaveCount(0);
+    await page.locator('[data-v2-layer="fans"]').click();
+    await expect.poll(() => shown('spot').count()).toBeGreaterThan(0);
+    // a named idea opens its sheet: Add sits on the right, under the picture
+    const dot = page.locator('.v2-p1-dot.is-idea:not(.is-away):not(.is-under):not(.no-l)').first();
+    const key = await dot.getAttribute('data-v2-dot');
+    await dot.locator('i').click();
+    await expect(page.locator('#v2-p1-sh-title')).toBeFocused();
+    const g = await page.evaluate(() => { const a = document.querySelector('.v2-p1-sh-row .v2-add').getBoundingClientRect(), i = document.querySelector('.v2-p1-sh-img').getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; });
+    expect(g.right).toBe(0);
+    expect(g.below).toBeGreaterThanOrEqual(0);
+    expect(g.below).toBeLessThan(24);
+    await page.locator('.v2-p1-sh-row .v2-add').click();
+    await expect(page.locator('.v2-p1-sh-row .v2-add')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`[data-v2-dot="${key}"]`)).toBeFocused();
+    await expect(page.locator(`[data-v2-dot="${key}"]`)).toHaveClass(/is-added/);
+    await expect(page.locator('#v2-p1-sharecard')).toContainText('1 thing saved');
+  });
+
   test('nothing scrolls sideways at 390 wide, with no team and with a team', async ({ page }) => {
     for (const q of ['', 'team=France', 'team=Argentina']) {
       await home(page, 'reset');
