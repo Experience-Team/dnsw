@@ -1392,15 +1392,19 @@
     if (fit && fit.slots) { ITEMS[key] = ilItem(i, fit); }
     var h;
     if (fit && fit.reason) h = '<p class="v1-ic-why">' + esc(fit.reason) + '</p>' + (pile ? '' : '<button type="button" class="v1-ic-keep" data-il-keep="' + esc(i.id) + '">Keep for later<span class="visually-hidden">: ' + esc(i.title) + '</span></button>');
-    else { h = addBtn(key, i.title + (fit ? ' on ' + fit.when : '')); if (on && ilPrev && !ilPrev[id]) h = h.replace('class="tp-add"', 'class="tp-add v1-added-in"'); }
+    else {
+      h = addBtn(key, i.title + (fit ? ' on ' + fit.when : '')); if (on && ilPrev && !ilPrev[id]) h = h.replace('class="tp-add"', 'class="tp-add v1-added-in"');
+      // Where it will go, before they tap; where it went, with a way to change it (placement is automatic, 30 Nov 2026)
+      if (!pile) h = (fit ? '<p class="v1-ic-goes">Goes on <b>' + esc(fit.when) + '</b></p>' : on && it && it.when ? '<p class="v1-ic-goes">On <b>' + esc(it.when) + '</b> <button type="button" class="v1-ic-chg" data-at-day="' + d + '">Change<span class="visually-hidden">: ' + esc(i.title) + '</span></button></p>' : '') + h;
+    }
     return { key: key, html: h };
   }
   function ilCard(i, g) {
     var a = ilAct(i, g), tt = ideaTT(i);
     return '<li class="v1-ic' + (ilSeen[i.id] ? '' : ' is-pre') + '" data-ic="' + esc(i.id) + '"><button type="button" class="v1-ic-main" data-open="idea:' + esc(a.key) + '" aria-haspopup="dialog">' +
       '<span class="ph-img v1-ic-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
-      '<span class="v1-ic-t"><span class="v1-ic-n">' + esc(i.title) + '</span><span class="v1-ic-tag">' + esc(i.dur || '') + '</span></span>' +
-      (tt ? '<span class="v1-ic-tt">' + esc(tt) + '</span>' : '') +
+      '<span class="v1-ic-t"><span class="v1-ic-tag">' + esc(i.dur || '') + '</span>' + (tt ? '<span class="v1-ic-tt">' + esc(tt) + '</span>' : '') + '</span>' +
+      '<span class="v1-ic-n">' + esc(i.title) + '</span>' +
       '<span class="v1-ic-d">' + esc(i.dest && i.dest.summary || '') + '</span></button>' + a.html + '</li>';
   }
   function ilPile(g) {
@@ -1480,6 +1484,8 @@
     var at = id + '@' + day, open = bdOpen === at, mv = open && bdMoving === id ? itemMoves(it) : [], need = itemNeed(it), part = '';
     if (need === 'two' && it.slots) { var k = it.slots.length > 2 && key >= 2 ? 2 : 1; part = ' <span class="v1-bd-part">Day ' + k + ' of 2</span>'; }
     var h = '<button type="button" class="v1-bd-nm" data-bd-open="' + esc(at) + '" aria-expanded="' + open + '">' + esc(it.title) + '</button>' + part;
+    var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0], tt = idea ? ideaTT(idea) : '';   // the same time the idea's card shows
+    if (tt) h += '<span class="v1-bd-tt">' + esc(tt) + '</span>';
     if (open) {
       h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(id) + '" aria-expanded="' + (bdMoving === id) + '"><span>Move to…</span></button>' +
         '<button type="button" class="rb-act" data-bd-rm="' + esc(id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button></div>';
@@ -1488,20 +1494,22 @@
     }
     return h;
   }
-  function bdDay(r, g) {
-    var segs = [], first = r.d === g.a, last = r.d === g.z;
-    var A = r.am, P = r.pm;
+  // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
+  function bdBlocks(r, g) {
+    var segs = [], first = r.d === g.a, last = r.d === g.z, A = r.am, P = r.pm;
     function same(x, y) { return x.s === y.s && (x.s !== 'used' || x.id === y.id); }
     if (same(A, P)) segs.push({ lab: 'All day', c: A }); else { segs.push({ lab: 'Morning', c: A }); segs.push({ lab: 'Afternoon', c: P }); }
-    return '<li class="v1-bd-day"><h5 class="v1-bd-dh">' + esc(dayLabel(r.d)) + (g.a === g.z ? '' : first ? ' <span class="v1-bd-tag">Arrival</span>' : last ? ' <span class="v1-bd-tag">Departure</span>' : '') + '</h5><ul class="v1-bd-blocks">' + segs.map(function (sg, n) {
+    return '<ul class="v1-bd-blocks">' + segs.map(function (sg) {
       var c = sg.c, body;
       if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
-      else if (c.s === 'match') body = '<span class="v1-bd-m">' + esc(bdMatchText(c.m)) + '</span>';
+      else if (c.s === 'match') body = '<span class="v1-bd-m">Taken by the match</span>';
       else if (c.s === 'off') body = '<span class="v1-bd-off">Not available' + (sg.lab === 'All day' ? '' : first && sg.lab === 'Morning' ? ', before you arrive' : last && sg.lab === 'Afternoon' ? ', after you leave' : '') + '</span>';
       else body = '<span class="v1-bd-free">Free</span>';
       return '<li class="v1-bd-b is-' + c.s + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
-    }).join('') + '</ul></li>';
+    }).join('') + '</ul>';
   }
+  tp.dayBlocks = function (d) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g) : ''; };
+  tp.freeLine = function () { var g = IDEAS.length ? stayGrid() : null; return g ? sbSummary(g) : null; };
   function bdLiked(g) {
     var rows = ilLiked.map(function (id) { return IDEAS.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
     if (!rows.length) return '';
@@ -1520,12 +1528,17 @@
     var g = IDEAS.length ? stayGrid() : null;
     if (!g) { bdEl.hidden = true; bdEl.innerHTML = ''; return; }
     if (bdOpen && !addedItem(bdOpen.split('@')[0])) { bdOpen = ''; bdMoving = ''; }
-    bdEl.hidden = false;
-    bdEl.innerHTML = '<h4 class="v1-bd-h" id="v1-bd-h" tabindex="-1">Free time, day by day</h4><ol class="v1-bd-days" aria-labelledby="v1-bd-h">' + g.rows.map(function (r) { return bdDay(r, g); }).join('') + '</ol>' + bdLiked(g);
-    var f = focusSel && bdEl.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
+    var lk = bdLiked(g);
+    bdEl.hidden = !lk; bdEl.innerHTML = lk;
+    // The day rows (v1-plan.js) hold the blocks: draw them again, then put focus back on the copy in the list
+    if (focusSel && window.tpPlan) window.tpPlan.render();
+    function put() { var f = focusSel && (document.querySelector('.rb-list ' + focusSel) || document.querySelector(focusSel)); if (f) f.focus({ preventScroll: true }); }
+    put();
+    // The page's own redraw puts focus back a moment later: if it left the sheet, bring it back to where the action was
+    if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
-  if (bdEl) bdEl.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
+  phone.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-addday],[data-bd-unkeep]'); if (!b) return; var d = b.dataset;
     if (d.bdOpen) { bdMoving = ''; bdOpen = bdOpen === d.bdOpen ? '' : d.bdOpen; renderBlk('[data-bd-open="' + CSS.escape(d.bdOpen) + '"]'); return; }
     if (d.bdMove) { bdMoving = bdMoving === d.bdMove ? '' : d.bdMove; renderBlk(bdMoving ? '[data-bd-to]' : '[data-bd-move="' + CSS.escape(d.bdMove) + '"]'); return; }
     if (d.bdTo) {
@@ -1534,7 +1547,7 @@
     }
     if (d.bdRm) {
       var it = addedItem(d.bdRm); if (!it) return;
-      bdOpen = ''; bdMoving = ''; tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('#v1-bd-h'); return;
+      bdOpen = ''; bdMoving = ''; tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
     }
     if (d.bdAddto) { bdAdding = bdAdding === d.bdAddto ? '' : d.bdAddto; renderBlk(bdAdding ? '[data-bd-addday]' : '[data-bd-addto="' + CSS.escape(d.bdAddto) + '"]'); return; }
     if (d.bdAddday) {
@@ -1542,7 +1555,7 @@
       var c = ilCands(ilNeed(i), g).filter(function (x) { return x.d === +d.bdAddday; })[0]; if (!c) return;
       bdAdding = ''; tp.addItem(ilItem(i, c)); tp.say(i.title + ' added to your plan on ' + c.when + '. ' + state.added.length + ' added.'); render(true); renderBlk('[data-bd-open^="' + CSS.escape('i:' + i.id) + '@"]'); return;
     }
-    if (d.bdUnkeep) { ilLiked = ilLiked.filter(function (x) { return x !== d.bdUnkeep; }); ilSave(); ilRedraw(null, ''); renderBlk('#v1-bd-h'); return; }
+    if (d.bdUnkeep) { ilLiked = ilLiked.filter(function (x) { return x !== d.bdUnkeep; }); ilSave(); ilRedraw(null, ''); renderBlk('.rb-row .rb-r-date'); return; }
   });
   function ilObserve(root) {
     var els = (root || document).querySelectorAll('.v1-ic.is-pre'); if (!els.length) return;
