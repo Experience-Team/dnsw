@@ -111,3 +111,17 @@
 .v1-lk { margin-top: var(--space-6); margin-bottom: 0; }
 .v1-lk-h { margin: 0 0 var(--space-1); font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.25; }
 .v1-lk-note { margin: 0 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }
+
+/* Layout pass (30 Nov 2026) */
+/* The free-time status sits where the orientation line was, so what is left is in view where the choosing happens */
+.v1-il-first.is-status { color: var(--c-ink); font-weight: var(--fw-semi); }
+/* One action row: where it goes on the left, Add on the right, set apart from the description above it */
+.v1-ic { gap: var(--space-4); }
+.v1-ic-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); width: 100%; }
+.v1-ic-row .v1-ic-goes { flex: 1 1 auto; min-width: 0; }
+.v1-ic-row .tp-add, .v1-ic-row .tp-added { margin-left: auto; }
+/* Waiting list rows: name and Remove on one line, the reason under, no repeated advice */
+.v1-lk-row { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: var(--space-1); }
+.v1-lk-row .v1-lk-t { grid-column: 1; grid-row: 1; flex: none; }
+.v1-lk-row .v1-lk-x { grid-column: 2; grid-row: 1; margin: 0; }
+.v1-lk-row > :not(.v1-lk-t):not(.v1-lk-x) { grid-column: 1 / -1; grid-row: 2; }

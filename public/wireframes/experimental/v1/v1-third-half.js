@@ -1399,14 +1399,14 @@
       var wl = !pile && ilLiked.indexOf(i.id) > -1;   // on its card it says it is on the list; inside the list it gives the reason
       // Nothing fits: Add it anyway puts it on the waiting list (30 Nov 2026); the card stays where it is and says so
       h = '<p class="v1-ic-why">' + (wl ? 'On your waiting list' : esc(fit.reason)) + '</p>' +
-        '<p class="v1-ic-how">' + (wl ? 'Add it to a day from the waiting list below when there is room.' : pile ? 'Move or remove something in Your plan to make room.' : 'Move or remove something in Your plan to make room, or add it anyway.') + '</p>' +
+        (pile ? '' : '<p class="v1-ic-how">' + (wl ? 'Add it to a day from the waiting list below when there is room.' : 'Move or remove something in Your plan to make room, or add it anyway.') + '</p>') +
         (pile ? '' : wl ? '<button type="button" class="v1-ic-keep" data-il-unkeep="' + esc(i.id) + '">Take off the waiting list<span class="visually-hidden">: ' + esc(i.title) + '</span></button>'
           : '<button type="button" class="v1-ic-keep" data-il-keep="' + esc(i.id) + '">Add it anyway<span class="visually-hidden">: ' + esc(i.title) + ', to your waiting list</span></button>');
     }
     else {
       h = addBtn(key, i.title + (fit ? ' on ' + fit.when : '')); if (on && ilPrev && !ilPrev[id]) h = h.replace('class="tp-add"', 'class="tp-add v1-added-in"');
       // Where it will go, before they tap; where it went, with a way to change it (placement is automatic, 30 Nov 2026)
-      if (!pile) h = (fit ? '<p class="v1-ic-goes">Goes on <b>' + esc(fit.when) + '</b></p>' : on && it && it.when ? '<p class="v1-ic-goes">On <b>' + esc(it.when) + '</b> <button type="button" class="v1-ic-chg" data-at-day="' + d + '">Change<span class="visually-hidden">: ' + esc(i.title) + '</span></button></p>' : '') + h;
+      if (!pile) h = '<div class="v1-ic-row">' + (fit ? '<p class="v1-ic-goes">Goes on <b>' + esc(fit.when) + '</b></p>' : on && it && it.when ? '<p class="v1-ic-goes">On <b>' + esc(it.when) + '</b> <button type="button" class="v1-ic-chg" data-at-day="' + d + '">Change<span class="visually-hidden">: ' + esc(i.title) + '</span></button></p>' : '') + h + '</div>';
     }
     return { key: key, html: h };
   }
@@ -1440,7 +1440,7 @@
     if (!ilFirstDone && state.added.some(function (x) { return x.slots; })) ilFirstSave();   // ideas already in on a reload: no first-add moment
     // Where to start, before anything is added or kept; it keeps its room when it goes, so nothing jumps under a finger
     var nothing = !state.added.some(function (x) { return x.slots; }) && !ilLiked.length;
-    var first = '<p class="v1-il-first' + (nothing ? '' : ' is-gone') + '"' + (nothing ? '' : ' aria-hidden="true"') + '>' + (g.matches ? (g.matches === 1 ? 'Your match is fixed.' : 'Your matches are fixed.') + ' The rest of the third half is yours.' : 'Your days are free. Fill the third half your way.') + '</p>';
+    var first = '<p class="v1-il-first' + (nothing ? '' : ' is-status') + '"' + (nothing ? '' : ' id="v1-il-st"') + '>' + (!nothing ? esc(sbSummary(g)) : g.matches ? (g.matches === 1 ? 'Your match is fixed.' : 'Your matches are fixed.') + ' The rest of the third half is yours.' : 'Your days are free. Fill the third half your way.') + '</p>';
     var h = '<h3 class="v1-il-h" id="v1-il-h" tabindex="-1">Ideas for your free time</h3>' + first + '<div class="v1-il-chips" role="group" aria-label="Length of the trip">' +
       IL_FILTERS.map(function (f) { return '<button type="button" class="v1-il-chip" data-il-filter="' + esc(f) + '" aria-pressed="' + (f === ilFilter) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
     h += show.length ? '<ul class="v1-il-list">' + show.map(function (i) { return ilCard(i, g); }).join('') + '</ul>' : '<p class="tp-empty">No ideas of that length yet.</p>';
