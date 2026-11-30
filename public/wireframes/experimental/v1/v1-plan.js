@@ -168,7 +168,7 @@
   }
 
   /* ---------- The ribbon ---------- */
-  var M0 = null, sel = null, level = 1, tNow = 1, anim = null, raf = 0, gest = null;
+  var M0 = null, sel = null, autoSel = false, level = 1, tNow = 1, anim = null, raf = 0, gest = null;
   var shell, head, ribbon, view, track, rangeEl, zoomEl, detailEl, listEl, outEl, countEl, selTag, bandEl, koEl, monEl;
   var CAN = document.createElement('canvas').getContext('2d'), fontFam = '';
   var LEVELS = ['Whole tournament', 'Your trip', 'One day'];
@@ -188,7 +188,7 @@
     L.register(root.querySelector('#rb-s1'), root.querySelector('#rb-s2'), 'rb-', true);
     view.addEventListener('scroll', edges, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(function () { if (!anim && !gest) { layout(tNow, null, true); fitCard(); } }).observe(view);
-    rangeEl.addEventListener('input', function () { gestMove(+rangeEl.value / 50); });
+    rangeEl.addEventListener('input', function () { gestStart(true); gestMove(+rangeEl.value / 50); });
     rangeEl.addEventListener('change', function () { gestEnd(); });
     rangeEl.addEventListener('keydown', function (e) {
       var k = e.key, s = k === 'ArrowRight' || k === 'ArrowUp' ? 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? -1 : k === 'Home' ? -9 : k === 'End' ? 9 : 0;
@@ -489,7 +489,7 @@
     // While the questions are asked (desktop rail): the ribbon starts on the whole tournament and comes in to the trip as
     // soon as the days are answered; once they are, it stays where the person puts it
     var rk = M.range ? M.range.a + '-' + M.range.z : '';
-    if (bld && rk !== rangeKey) { var first = rangeKey === null; rangeKey = rk; sel = null; goLevel(M.range ? 1 : 0, null, first); }
+    if (bld && rk !== rangeKey) { var first = rangeKey === null; rangeKey = rk; sel = null; autoSel = false; goLevel(M.range ? 1 : 0, null, first); }
     else if (!bld) rangeKey = null;
   }
   var rangeKey = null;
@@ -515,11 +515,17 @@
   }
 
   /* ---------- Zooming: the wedge, minus and plus, a pinch ---------- */
-  function setLevelState(l) { level = l; if (l === 2 && sel === null) sel = selDay(); }
+  // A day is chosen by a tap; reaching one day with the zoom picks one only for as long as that level shows (30 Nov 2026:
+  // zooming used to outline a day nobody had picked, at every level after)
+  function setLevelState(l) {
+    level = l;
+    if (l === 2 && sel === null) { sel = selDay(); autoSel = true; }
+    else if (l < 2 && autoSel) { sel = null; autoSel = false; }
+  }
   // Animates to a level (0, 1 or 2): cells grow, their words fade in as they widen. Reduced motion swaps in place.
   function goLevel(l, day, instant) {
     if (!shell || !view.clientWidth) { level = l; tNow = l; return; }
-    if (day !== undefined && day !== null) sel = day;
+    if (day !== undefined && day !== null && day !== sel) { sel = day; autoSel = false; }
     setLevelState(l);
     var tEnd = l, from = tNow, s0 = view.scrollLeft, wsEnd = widthsFor(tEnd), sEnd = scrollFor(tEnd, wsEnd);
     detailEl.innerHTML = detailHtml(); syncSel(); syncRange();
@@ -555,12 +561,18 @@
     }
     track.style.setProperty('--rb-h', h + 'px');
   }
-  function step(dir) { goLevel(Math.max(0, Math.min(2, level + dir)), level === 1 && dir > 0 ? selDay() : null); }
+  function step(dir) { goLevel(Math.max(0, Math.min(2, level + dir)), null); } // one day opens on the day picked, else the first match (setLevelState)
   // A drag of the wedge's handle or a pinch: follows the finger, then settles on the nearest level
-  function gestStart() {
-    if (gest) return; var vc = view.scrollLeft + view.clientWidth / 2;
-    gest = { frac: fracAt(vc), x: view.clientWidth / 2 }; cancelAnimationFrame(raf); anim = null;
-    if (sel === null && M0 && M0.range) sel = selDay();
+  // held: what stays put while the zoom changes. A pinch or Ctrl and the wheel hold what is under the fingers or pointer
+  // (they set gest.x); the wedge and minus/plus hold your trip, or the day, where it is on screen (30 Nov 2026: from the
+  // whole tournament the wedge held the tournament's middle, so the view drifted to days outside the trip)
+  function gestStart(holdTrip) {
+    if (gest) return; var vc = view.scrollLeft + view.clientWidth / 2, frac = fracAt(vc), x = view.clientWidth / 2;
+    if (holdTrip && M0 && M0.range) {
+      var tr = tripSpan(); frac = tNow < 1 ? (tr.a + tr.z + 1) / 2 : selDay() + .5;
+      x = Math.max(0, Math.min(view.clientWidth, posOf(widthsFor(tNow), frac) - view.scrollLeft));
+    }
+    gest = { frac: frac, x: x }; cancelAnimationFrame(raf); anim = null;
   }
   function fracAt(px) { var ws = widthsFor(tNow), acc = PAD; for (var d = 0; d < NDAYS; d++) { if (px < acc + ws[d]) return d + (px - acc) / ws[d]; acc += ws[d]; } return NDAYS; }
   function posOf(ws, f) { var d = Math.min(NDAYS - 1, Math.floor(f)); return xOf(ws, d) + (f - d) * ws[d]; }
@@ -601,7 +613,7 @@
 
   /* ---------- Choosing a day ---------- */
   function select(d, zoom, focus) {
-    sel = d;
+    sel = d; autoSel = false;
     if (zoom) goLevel(2, d); else { syncSel(); detailEl.innerHTML = detailHtml(); }
     // The day's details open right under the ribbon, so the list does not scroll to its row: that took the ribbon and the
     // details just opened off the screen (30 Nov 2026)
@@ -622,7 +634,7 @@
   }
   function goTo(d, focus, instant) {
     if (!shell) return;
-    d = Math.max(0, Math.min(NDAYS - 1, d)); sel = d; goLevel(2, d, instant);
+    d = Math.max(0, Math.min(NDAYS - 1, d)); sel = d; autoSel = false; goLevel(2, d, instant);
     var row = listEl.querySelector('.rb-row[data-d="' + d + '"]'); if (row) keepRow(row);
     if (focus) { var b = track.querySelector('[data-z="' + d + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
@@ -632,7 +644,7 @@
     outNote = at && at.note || ''; render(); if (!M0 || !M0.n) return;
     outEl.innerHTML = outNote ? '<p class="tp-dc-out">' + esc(outNote) + '</p>' : '';
     var d = at && at.day != null ? Math.max(0, Math.min(NDAYS - 1, at.day)) : null;
-    sel = d; ideasOpen = {}; ideasMore = {}; moving = null;
+    sel = d; autoSel = false; ideasOpen = {}; ideasMore = {}; moving = null;
     var l = d === null ? 1 : 2; level = l; tNow = l;
     var ws = widthsFor(l); layout(l, scrollFor(l, ws), false); detailEl.innerHTML = detailHtml(); syncSel(); syncRange(); fitCard();
     // The view's width is known once the sheet is up; settle again then
