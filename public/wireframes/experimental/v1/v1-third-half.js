@@ -1419,7 +1419,7 @@
     if (keep.length !== ilLiked.length) { ilLiked = keep; ilSave(); }
     var all = ilSorted().filter(function (i) { return ilLiked.indexOf(i.id) < 0; }), show = all.slice(0, ilShown);
     var cur = {}, fresh = null; state.added.forEach(function (x) { cur[x.id] = 1; if (ilPrev && !ilPrev[x.id] && x.slots && x.when && !ilMoving) fresh = x.when; });
-    var h = ilPile(g) + '<h3 class="v1-il-h" id="v1-il-h">Ideas for your free time</h3><div class="v1-il-chips" role="group" aria-label="Length of the trip">' +
+    var h = ilPile(g) + '<h3 class="v1-il-h" id="v1-il-h" tabindex="-1">Ideas for your free time</h3><div class="v1-il-chips" role="group" aria-label="Length of the trip">' +
       IL_FILTERS.map(function (f) { return '<button type="button" class="v1-il-chip" data-il-filter="' + esc(f) + '" aria-pressed="' + (f === ilFilter) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
     h += show.length ? '<ul class="v1-il-list">' + show.map(function (i) { return ilCard(i, g); }).join('') + '</ul>' : '<p class="tp-empty">No ideas of that length yet.</p>';
     if (all.length > show.length) h += '<button type="button" class="v1-il-more" data-il-more>Show more</button>';
@@ -1465,6 +1465,8 @@
     if (sbTl && sbSet) tp.stayBar(sbTl, sbSet, true);
     sbT = setTimeout(function () { sbFlash = ''; if (sbTl && sbSet) tp.stayBar(sbTl, sbSet, true); }, 2600);
   };
+  // The bar was first drawn before this script loaded (on a reload, with dates already saved): draw it again so the stay strip shows
+  if (tp.tlUpdate) tp.tlUpdate();
 
   /* ---------- Free time in the open Your plan sheet (30 Nov 2026) ----------
      Added under the sheet's own day cards, nothing there replaced: Free time, day by day (each day's morning and afternoon, with
@@ -1519,7 +1521,7 @@
     if (!g) { bdEl.hidden = true; bdEl.innerHTML = ''; return; }
     if (bdOpen && !addedItem(bdOpen.split('@')[0])) { bdOpen = ''; bdMoving = ''; }
     bdEl.hidden = false;
-    bdEl.innerHTML = '<h4 class="v1-bd-h" id="v1-bd-h">Free time, day by day</h4><ol class="v1-bd-days" aria-labelledby="v1-bd-h">' + g.rows.map(function (r) { return bdDay(r, g); }).join('') + '</ol>' + bdLiked(g);
+    bdEl.innerHTML = '<h4 class="v1-bd-h" id="v1-bd-h" tabindex="-1">Free time, day by day</h4><ol class="v1-bd-days" aria-labelledby="v1-bd-h">' + g.rows.map(function (r) { return bdDay(r, g); }).join('') + '</ol>' + bdLiked(g);
     var f = focusSel && bdEl.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
   }
   if (bdEl) bdEl.addEventListener('click', function (e) {
@@ -1637,9 +1639,18 @@
     var ilf = e.target.closest('[data-il-filter]');
     if (ilf) { ilFilter = ilf.dataset.ilFilter; ilShown = IL_STEP; ilRedraw('[data-il-filter="' + ilFilter + '"]', ilFilter === 'All' ? 'Showing all lengths.' : 'Showing ' + ilFilter.toLowerCase() + ' ideas.'); return; }
     var ilk = e.target.closest('[data-il-keep]');
-    if (ilk) { var kid = ilk.dataset.ilKeep; if (ilLiked.indexOf(kid) < 0) ilLiked.push(kid); ilSave(); ilRedraw('[data-il-unkeep="' + kid + '"]', 'Kept for later. It is in Liked, not placed yet.'); renderBlk(); return; }
+    if (ilk) {
+      var kid = ilk.dataset.ilKeep, kn = Array.prototype.indexOf.call(ilk.closest('ul').children, ilk.closest('li')) + 1;
+      if (ilLiked.indexOf(kid) < 0) ilLiked.push(kid); ilSave();
+      // Focus stays where they were: the card that takes its place (the pile is above, out of view)
+      ilRedraw('.v1-il-list > .v1-ic:nth-child(' + kn + ') .v1-ic-main, .v1-il-list > .v1-ic:last-child .v1-ic-main, [data-il-more]', 'Kept for later. It is in Liked, not placed yet.'); renderBlk(); return;
+    }
     var ilu = e.target.closest('[data-il-unkeep]');
-    if (ilu) { var uid = ilu.dataset.ilUnkeep; ilLiked = ilLiked.filter(function (x) { return x !== uid; }); ilSave(); ilRedraw('[data-ic="' + uid + '"] .v1-ic-main', 'Removed from Liked, not placed yet.'); renderBlk(); return; }
+    if (ilu) {
+      var uid = ilu.dataset.ilUnkeep, un = Array.prototype.indexOf.call(ilu.closest('ul').children, ilu.closest('li')) + 1;
+      ilLiked = ilLiked.filter(function (x) { return x !== uid; }); ilSave();
+      ilRedraw('.v1-lk-row:nth-child(' + un + ') [data-il-unkeep], .v1-lk-row:last-child [data-il-unkeep], #v1-il-h', 'Removed from Liked, not placed yet.'); renderBlk(); return;
+    }
     if (e.target.closest('[data-il-more]')) {
       var was = ilShown; ilShown += IL_STEP; ilRedraw(null, '');
       var nu = document.querySelectorAll('#v1-ideas .v1-ic')[was], nb = nu && nu.querySelector('.v1-ic-main'); if (nb) nb.focus({ preventScroll: true });

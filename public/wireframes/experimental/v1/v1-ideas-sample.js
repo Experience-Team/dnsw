@@ -194,7 +194,7 @@ window.cnSampleIdeas = [{ "id": "syd-opera-house", "name": "Sydney Opera House a
   window.cnFreeIdeas = window.cnSampleIdeas.map(function (x) {
     coords[x.id] = x.ll;
     return { id: x.id, title: x.name, area: x.area, kind: x.duration === 'Half day' ? 'half' : 'day', dur: x.duration, city: x.city, img: x.id, sample: true,
-      ll: x.ll, times: x.times, dest: { summary: x.blurb, travel: null, getting: null, place: x.area }, how: { mode: '', from: '', mins: null }, party: ALL };
+      ll: x.ll, times: x.times, dest: { summary: x.blurb, travel: null, getting: null, place: x.name }, how: { mode: '', from: '', mins: null }, party: ALL };
   });
   if (G) G.ideas = coords;
 })();
