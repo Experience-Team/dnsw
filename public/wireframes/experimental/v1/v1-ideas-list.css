@@ -164,6 +164,8 @@
 #tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-top .tp-fc-backbtn { display: grid; width: 36px; height: 36px; margin-left: -8px; }
 #tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-nav .tp-fc-foot-back { display: none; }
 #tp-phone:not(.fc-full) .tp-fc-backbtn[data-fc-home] { display: none; }
+/* The full-screen step starts 16px below the top of the screen, the same as the side gutter (30 Nov 2026) */
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-head { padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
 
 /* Choose a day, and the 14px reassurance line (30 Nov 2026) */
 .v1-ic-act { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
