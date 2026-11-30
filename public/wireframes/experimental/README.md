@@ -1,7 +1,7 @@
 # Experimental
 
 A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own. It is the third tab of the viewer,
-`../prototype-pick-your-team.html?version=3`; its page is `frame.html`.
+`../prototype-pick-your-team.html?phase=experimental`; its page is `frame.html`.
 
 - Everything it loads is inside this folder (copied, not shared), so editing it never changes Phase 1, Phase 2 or the
   sandbox, and their changes never reach it. Edit the copies here; do not point it at a file outside the folder.

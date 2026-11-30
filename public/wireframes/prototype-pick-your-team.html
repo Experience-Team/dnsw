@@ -7,7 +7,7 @@
 <!-- The prototype viewer (25 Nov 2026): Version 1 and Version 2 as tabs of one page. Each version is still its own
      page, shown in a frame: prototype-pick-your-team-v1-frame.html (was this address; Options A and B are archived, see
      docs/archive-options-a-b.md) and prototype-pick-your-team-v2-frame.html (the old Version 2 address redirects here).
-     Nothing of either version is shared or merged. ?version=2 (default), ?version=1 or ?version=3 (Experimental) picks the tab; every other flag
+     Nothing of either version is shared or merged. ?phase=1 (default), ?phase=2 or ?phase=experimental picks the tab, named as in the nav (an old ?version=1, 2 or 3 is rewritten to it); every other flag
      (?phone, ?theme, ?reset, ?view, ?team) and the #hash go on to the version shown. ?flow=a or ?flow=c is dropped:
      Version 1 is what was Option C. Both frames stay loaded once opened, so a tab keeps its place when you come back.
      Reviewer page (29 Nov 2026, Figma: Rugby World Cup, nodes 544:5117 and 544:7530): a left panel (dark in the design, warm paper with ink text since 30 Nov 2026 so it sits back from the phone). This page owns its
@@ -99,10 +99,10 @@
 <header class="sh-bar">
   <h1 class="sh-title">RWC Third Half Prototypes</h1>
   <nav class="sh-tabs" aria-label="Prototypes">
-    <a class="sh-tab" href="?version=2" data-version="2"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Phase 1</span><span class="sh-tab-d">Simplified version that we could release sooner</span></span></span></a>
-    <a class="sh-tab" href="?version=1" data-version="1"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Phase 2</span><span class="sh-tab-d">Contains the full functionality of the trip planner</span></span></span></a>
+    <a class="sh-tab" href="?phase=1" data-version="2"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Phase 1</span><span class="sh-tab-d">Simplified version that we could release sooner</span></span></span></a>
+    <a class="sh-tab" href="?phase=2" data-version="1"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Phase 2</span><span class="sh-tab-d">Contains the full functionality of the trip planner</span></span></span></a>
     <!-- Experimental (30 Nov 2026): a copy of Phase 2 in its own folder (experimental/), to be edited on its own -->
-    <a class="sh-tab" href="?version=3" data-version="3"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Experimental</span><span class="sh-tab-d">A copy of Phase 2 to explore changes on its own</span></span></span></a>
+    <a class="sh-tab" href="?phase=experimental" data-version="3"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Experimental</span><span class="sh-tab-d">A copy of Phase 2 to explore changes on its own</span></span></span></a>
   </nav>
   <p class="sh-note" id="sh-note"></p>
 </header>
@@ -115,9 +115,20 @@
   var NOTE = { 1: 'Contains the full functionality of the trip planner', 2: 'Simplified version that we could release sooner', 3: 'A copy of Phase 2 to explore changes on its own' };
   var tabs = [].slice.call(document.querySelectorAll('.sh-tab[data-version]')), note = document.getElementById('sh-note');
   var frames = { 1: document.getElementById('sh-f1'), 2: document.getElementById('sh-f2'), 3: document.getElementById('sh-f3') };
-  var first = /(^|&)version=1(&|$)/.test(location.search.slice(1)) ? 1 : /(^|&)version=3(&|$)/.test(location.search.slice(1)) ? 3 : 2, hash = location.hash; // Phase 1 (version 2) is the default (29 Nov 2026)
+  // The tabs are named in the address as they are in the nav (30 Nov 2026): ?phase=1, ?phase=2, ?phase=experimental. Inside this page
+  // a prototype keeps its old number (data-version, the frames' ids): 1 is Phase 2, 2 is Phase 1, 3 is Experimental. An old ?version=1, 2 or 3
+  // (and ?flow=) is rewritten to the new name below, keeping every other flag, and a name that is not one of the three opens Phase 1
+  var PHASE = { 1: '2', 2: '1', 3: 'experimental' }, OF = { '1': 2, '2': 1, 'experimental': 3 };
+  function asked() {
+    var q = location.search.slice(1).split('&'), ph = null, ver = null;
+    q.forEach(function (x) { var m = /^(phase|version)=(.*)$/.exec(x); if (m) { if (m[1] === 'phase') ph = ph === null ? m[2].toLowerCase() : ph; else ver = ver === null ? m[2] : ver; } });
+    if (ph !== null && OF[ph]) return OF[ph];
+    if (ph === null && ver !== null) return { '1': 1, '2': 2, '3': 3 }[ver] || 2;
+    return 2;
+  }
+  var first = asked(), hash = location.hash; // Phase 1 (version 2) is the default (29 Nov 2026)
   // Every flag except the tab and the retired ?flow goes on to the version shown, with the #hash on the first one
-  function rest() { return location.search.slice(1).split('&').filter(function (x) { return x && !/^(version|flow)=/.test(x); }); }
+  function rest() { return location.search.slice(1).split('&').filter(function (x) { return x && !/^(phase|version|flow)=/.test(x); }); }
   // Out of sight until the panel is restyled; a frame that never reports still shows after a short wait
   var holdT = {};
   function hold(n) { frames[n].classList.add('sh-wait'); clearTimeout(holdT[n]); holdT[n] = setTimeout(function () { release(n); }, 3000); }
@@ -262,7 +273,7 @@
     });
     note.textContent = NOTE[n];
     applyNotes();
-    try { history.replaceState(history.state, '', location.pathname + '?' + ['version=' + n].concat(rest()).join('&') + (n === first ? hash : '')); } catch (e) {}
+    try { history.replaceState(history.state, '', location.pathname + '?' + ['phase=' + PHASE[n]].concat(rest()).join('&') + (n === first ? hash : '')); } catch (e) {}
   }
   tabs.forEach(function (a) {
     a.addEventListener('click', function (e) {

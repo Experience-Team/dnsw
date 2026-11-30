@@ -37,7 +37,7 @@ test.describe('Version 2', () => {
     await expect(back).toHaveText('Open Version 1');
     expect(await page.locator('.pv-tabs a[href*="prototype-pick-your-team.html"]').count()).toBe(0);
     await back.click();
-    await expect(page).toHaveURL(/prototype-pick-your-team\.html\?version=1$/);
+    await expect(page).toHaveURL(/prototype-pick-your-team\.html\?phase=2$/);
   });
 
   test('the Settings menu lists only Version 2', async ({ page }) => {
@@ -103,7 +103,7 @@ test.describe('Version 2', () => {
       expect(await page.locator('.pv-tabs a[href*="prototype-pick-your-team-v2"]').count()).toBe(0);
     }
     await page.locator('.pv-v2link-go').click();
-    await expect(page).toHaveURL(/prototype-pick-your-team\.html\?version=2$/);
+    await expect(page).toHaveURL(/prototype-pick-your-team\.html\?phase=1$/);
   });
 
   // Drop goal (v2/drop-goal/), in a frame, opened over the whole screen from Home. The picked teams are Home's picks

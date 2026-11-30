@@ -256,7 +256,7 @@ for (const V of VERSIONS) {
     for (const [w, h] of [[1518, 832], [1280, 800]]) {
       test(`stories and a post stay inside the phone at ${w} wide`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: h });
-        await page.goto(`/wireframes/prototype-pick-your-team.html?theme=hifi&version=${V.name.slice(-1)}`);
+        await page.goto(`/wireframes/prototype-pick-your-team.html?theme=hifi&phase=${({ 1: '2', 2: '1', 3: 'experimental' })[V.name.slice(-1)]}`);
         const fr = page.frameLocator(`#sh-f${V.name.slice(-1)}`);
         await expect(fr.locator('#tp-phone')).toBeVisible();
         const inside = async (what) => {

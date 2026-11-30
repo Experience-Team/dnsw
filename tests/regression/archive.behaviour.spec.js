@@ -153,7 +153,7 @@ test.describe('Archive', () => {
   test('the viewer\'s left panel has one View archive link, beside the Annotations switch, in each version', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     for (const n of [1, 2]) {
-      await page.goto(`/wireframes/prototype-pick-your-team.html?version=${n}`);
+      await page.goto(`/wireframes/prototype-pick-your-team.html?phase=${({ 1: '2', 2: '1', 3: 'experimental' })[n]}`);
       const f = page.frameLocator(`#sh-f${n}`);
       const link = f.locator('.pv-side a[href="archive/index.html"]');
       await expect(link).toHaveCount(1);
