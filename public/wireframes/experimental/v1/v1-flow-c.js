@@ -150,12 +150,18 @@
   function stepNote(s) {
     if (s === 'teams') return 'Pick one or more teams to see their matches.';
     if (s === 'days') {
+      // On a phone the calendar's own line ("Tap your first day, then your last.") and the foot's line already say this,
+      // so the note goes and the calendar sits higher (30 Nov 2026)
+      if (!isWide()) return '';
       var t = state.trip;
       if (tp.rugby()) return 'Tap a first day and a last day, and the NSW matches inside them are listed for you to add.';
       if (t && t.from && fc.filled) return '';   // the line that said we had started with a day either side was taken out (30 Nov 2026): it pushed the calendar below the fold on a phone
       return tp.own() ? 'Tap a first day and a last day. The matches inside them are your plan.' : 'Tap a first day and a last day to see ideas for your time in NSW.';
     }
-    return 'Pick the closest place, or search. You can add a second place.';
+    // Where the place is the device's own picker (nativePlaces in v1-third-half.js: a coarse pointer or a narrow window),
+    // there is nothing to search (30 Nov 2026)
+    var picker = window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
+    return picker ? 'Pick the closest place, or choose one from the list. You can add a second place.' : 'Pick the closest place, or search. You can add a second place.';
   }
   function stepTitle(s) {
     return { teams: 'Which teams are you following?', days: 'When will you be in NSW?', stay: 'Where are you staying, or thinking of staying?' }[s];
@@ -195,11 +201,11 @@
     // nothing to start from (Show every NSW match, a team with no NSW match) a first and a last day are tapped before
     // Next turns on. No Skip on days or on the stay step.
     var noTeam = s === 'teams' && !state.picked.length, need = s === 'days' ? !hasDays() : s === 'stay' ? !hasBase() : false;
-    var why = s === 'stay' ? 'Choose where you’re staying, or thinking of staying.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.';
-    var left = s === 'stay' || s === 'days' || noTeam ? ''
-      : '<button type="button" class="tp-home-cta tp-home-cta--line tp-fc-skipbtn" data-fc-skip>Skip</button>';
+    var why = s === 'stay' ? 'Pick a place to see your plan.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.';
+    // No Skip on any step (30 Nov 2026): on Your teams it only showed once a team was picked, and then did what Next does
+    var left = '';
     return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? We’ll show every NSW match.</p>' : '') +
-      '<div class="tp-fc-nav' + (s === 'stay' || s === 'days' || noTeam ? ' tp-fc-nav--one' : '') + '">' + left +
+      '<div class="tp-fc-nav tp-fc-nav--one">' + left +
       '<button type="button" class="tp-home-cta tp-fc-next" data-fc-go="1"' + (need ? ' aria-disabled="true" aria-describedby="tp-fc-why"' : '') + '>' + NEXT[s] + ARR + '</button></div>';
   }
 
@@ -334,7 +340,7 @@
     var b = e.target.closest('button'); if (!b || !(head.contains(b) || foot.contains(b) || level.contains(b))) return;
     var s = step(), i = STEPS.indexOf(s);
     // Next on step 1 with nothing picked: it says why (the line is also its description) and stays where it is
-    if (b.getAttribute('aria-disabled') === 'true') { tp.say(s === 'stay' ? 'Choose where you’re staying, or thinking of staying.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.'); return; }
+    if (b.getAttribute('aria-disabled') === 'true') { tp.say(s === 'stay' ? 'Pick a place to see your plan.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.'); return; }
     if (b.dataset.fcHome !== undefined) { if (window.tpView) window.tpView.go('event'); return; }
     if (b.dataset.fcAll !== undefined) { tp.addRugby(b); go('days', 1); return; }
     if (b.dataset.fcGo) { var d = +b.dataset.fcGo, j = i + d; if (s === 'teams' && d > 0 && !state.picked.length) tp.addRugby(b); // no team picked: every NSW match is assumed (27 Nov 2026)
