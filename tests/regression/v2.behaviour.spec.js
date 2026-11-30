@@ -439,24 +439,15 @@ test.describe('Version 2', () => {
     await expect(page.locator('#tp-pm .tp-pm-ticket')).toBeHidden();
   });
 
-  test('Menu: opens from its button, closes on Escape and a press outside, and each item goes where it says', async ({ page }) => {
+  test('The menu is out of sight on Phase 1 (30 Nov 2026), and the game is reached from Home without it', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
-    const btn = page.locator('#v2-menu-btn'), menu = page.locator('#v2-menu');
-    await btn.click();
-    await expect(menu.locator('.v2-menu-i:visible')).toHaveText(['Home', 'Plan your 3rd half', 'Play Drop Goal']);   // Your plan joins them once something is saved
-    await page.keyboard.press('Escape');
-    await expect(menu).toBeHidden(); await expect(btn).toBeFocused();
-    await btn.click(); await page.mouse.click(60, 600);
-    await expect(menu).toBeHidden();
-    await btn.click(); await menu.locator('[data-v2-go="plan"]').click();
-    await expect(page.locator('#v2-p1-team-title')).toBeInViewport();
-    await btn.click(); await menu.locator('[data-v2-go="play"]').click();
+    await expect(page.locator('#v2-menu-btn')).toBeHidden();
+    await expect(page.locator('#v2-menu')).toBeHidden();
+    await playNow(page).click();                                   // the game opens from Home's own button
     await expect(page.locator('#v2-play')).toBeVisible();
     await page.locator('#v2-play-close').click();
-    await expect(page.locator('#v2-play')).toBeHidden(); await expect(btn).toBeFocused();
-    await btn.click(); await menu.locator('[data-v2-go="home"]').click();
-    await expect.poll(() => page.evaluate(() => document.querySelector('#tp-phone .cn-body').scrollTop)).toBe(0);
+    await expect(page.locator('#v2-play')).toBeHidden();
   });
 
   test('Play now opens the game over the whole screen, and the cross, Escape and Back each close it where the person was', async ({ page }) => {
@@ -689,7 +680,6 @@ test.describe('Version 2', () => {
     const ob = page.locator('#v2-ob');
     const routes = {
       'Play now': () => playNow(page).click(),
-      'the menu': async () => { await page.locator('#v2-menu-btn').click(); await page.locator('[data-v2-go="play"]').click(); },
       'the how-to-play picture': () => page.locator('#v2-demo-hit').click(),
       '?view=kick': () => page.goto(v2url('hifi', 'view=kick')),
     };
@@ -911,16 +901,14 @@ test.describe('Version 2', () => {
     await expect(dots.last()).toHaveAttribute('aria-current', 'true');
   });
 
-  test('Menu: Reset prototype clears the picked team and Your plan', async ({ page }) => {
-    await page.setViewportSize(PHONE);
-    await page.goto(v2url('hifi'));
+  test('Reset prototype (the button beside the phone) clears the picked team and Your plan', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });   // the button sits beside the phone, so on a window that shows the viewer
+    await page.goto(`${V2}?theme=hifi`);
     await page.locator('#v2-p1-pick [data-v2-team="Japan"]').click();
     await page.locator('#tp-reads [data-v2-add]').first().click();
     await expect(planBtn(page)).toBeVisible();
     await expect.poll(() => page.evaluate(() => { const r = JSON.parse(localStorage.getItem('tp-pick-v1')); return [r.picked.join(), r.added.length]; })).toEqual(['Japan', 1]);
-    await page.locator('#v2-menu-btn').click();
-    await expect(page.locator('#v2-menu-reset')).toHaveText('Reset prototype');
-    await Promise.all([page.waitForEvent('load'), page.locator('#v2-menu-reset').click()]);
+    await Promise.all([page.waitForEvent('load'), page.locator('#tp-reset').click()]);
     await expect(page.locator('.tp-card2[aria-pressed="true"]')).toHaveCount(0);
     await expect(page.locator('#tp-reads [data-v2-add][aria-pressed="true"]')).toHaveCount(0);
     await expect(planBtn(page)).toBeHidden();
@@ -928,20 +916,15 @@ test.describe('Version 2', () => {
   });
 
   for (const [name, size] of [['a phone', PHONE], ['desktop', WIDE]]) {
-    test(`Header on ${name}: the lockup sits left of the logo, and Menu is at the far right of the same row`, async ({ page }) => {
+    test(`Header on ${name}: the lockup sits far left, the logo far right on the same gutter, and there is no menu button`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto(v2url('hifi'));
       const box = (s) => page.locator(s).boundingBox();
-      const top = await box('#tp-phone .tp-top'), lockup = await box('#tp-phone .tp-top .tp-lockup'), logo = await box('#tp-phone .tp-top .tp-logo'), menu = await box('#v2-menu-btn');
+      const top = await box('#tp-phone .tp-top'), lockup = await box('#tp-phone .tp-top .tp-lockup'), logo = await box('#tp-phone .tp-top .tp-logo');
       expect(lockup.x + lockup.width).toBeLessThanOrEqual(logo.x + 1);
-      // the same row: the button's middle is inside the header, and nothing in the row is further right
-      expect(menu.y + menu.height / 2).toBeGreaterThan(top.y);
-      expect(menu.y + menu.height / 2).toBeLessThan(top.y + top.height);
-      expect(menu.x).toBeGreaterThanOrEqual(logo.x + logo.width - 1);
-      // as far from the right edge as the lockup is from the left: the page's own gutter
-      expect(Math.abs(top.x + top.width - (menu.x + menu.width) - (lockup.x - top.x))).toBeLessThanOrEqual(2);
-      if (size === WIDE) await expect(page.locator('#v2-menu-btn span')).toBeVisible();
-      await expect(page.locator('#v2-menu-btn')).toHaveAccessibleName('Menu');
+      // the logo's letters end about as far from the right edge as the lockup starts from the left: the page's own gutter
+      expect(Math.abs((top.x + top.width - (logo.x + logo.width)) - (lockup.x - top.x))).toBeLessThanOrEqual(14);
+      await expect(page.locator('#v2-menu-btn')).toBeHidden();
     });
   }
 
@@ -1196,7 +1179,7 @@ test.describe('Version 2', () => {
     await expect(sv.locator('.v2-sv-empty button')).toHaveText(['Play now', 'Or see all the places']);
     await expect(sv.locator('#v2-sv-undo')).toBeVisible();
     await expect(sv.locator('#v2-sv-share')).toHaveCount(0);
-    // Undo brings both back; cleared again, Escape closes, and with the plan button gone focus goes to Menu
+    // Undo brings both back; cleared again, Escape closes, and with the plan button gone (and the menu out of sight) nothing is left to take focus
     await sv.locator('#v2-sv-undo').click();
     await expect(rows).toHaveCount(2);
     await sv.locator('#v2-sv-clear').click();
@@ -1205,7 +1188,6 @@ test.describe('Version 2', () => {
     await page.keyboard.press('Escape');
     await expect(sv).toBeHidden();
     await expect(btn).toBeHidden();
-    await expect(page.locator('#v2-menu-btn')).toBeFocused();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tp-pick-v1')).added)).toEqual([]);
   });
 
@@ -1313,11 +1295,9 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-play')).toBeHidden();
     await page.waitForTimeout(600);   // Home catches up as the game leaves
     await expect(planBtn(page)).toBeHidden();
-    await page.locator('#v2-menu-btn').click();
-    await expect(page.locator('#v2-menu-plan')).toBeHidden();
   });
 
-  test('Your plan from the game: one thing added shows on Home\'s button and in the menu once the game is closed', async ({ page }) => {
+  test('Your plan from the game: one thing added shows on Home\'s button once the game is closed, and the button opens the list', async ({ page }) => {
     const f = await openGame(page, 'Scotland');
     await score(page, f);
     const g = inGame(page);
@@ -1329,11 +1309,7 @@ test.describe('Version 2', () => {
     const btn = planBtn(page);
     await expect(btn).toBeVisible();
     await expect(btn.locator('.v2-pb-n')).toHaveText('1');
-    await page.locator('#v2-menu-btn').click();
-    await expect(page.locator('#v2-menu-plan')).toBeVisible();
-    await expect(page.locator('#v2-menu-plan')).toHaveText('Your plan (1)');
-    // the menu's item opens the same list
-    await page.locator('#v2-menu-plan').click();
+    await btn.click();
     await expect(sheet(page)).toBeVisible();
     await expect(sheet(page).locator('.v2-sv-kind')).toHaveText('Watch party');
   });

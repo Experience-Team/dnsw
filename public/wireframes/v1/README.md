@@ -23,3 +23,12 @@ The same rule as `../v2/README.md`, the other way round.
 
 Tests: `tests/regression/catchup-26-nov.behaviour.spec.js` (the push, Back in the bar, the deal and reduced motion) and the
 existing `behaviour.spec.js`, which exercise the flow.
+
+## Phase 2's Home (27 to 30 Nov 2026)
+
+Version 1 is Phase 2 in the viewer (`?phase=2`). Its Home follows the Phase 1 brief, with this version's planner kept
+underneath (hidden by default): Pick a team (one followed team, planner teams kept), the map and match list with filters
+and a Tickets link per match, Drop goal, Make more of match day, Go beyond the match, six FAQs, and the Share card.
+`v1-phase.js` and `v1-phase.css` hold it (classes `v1-p-*`, global `window.v1P`); the map uses `v1-basemap.js`.
+The match fixtures are sample data until checked against the official schedule. `experimental/` is a copy of this
+version made on 30 Nov 2026; edit that copy, never this one, for the experimental prototype.
