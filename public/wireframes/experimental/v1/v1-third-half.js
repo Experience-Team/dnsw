@@ -1590,7 +1590,7 @@
      what is placed, the match and what is unavailable; tap an idea for Move to and Remove) and the Waiting list (Add to
      the days with room, or why nothing fits). Move and Remove are the same actions the day cards use, so the strip, the summary
      and the ideas list follow. */
-  var bdEl = document.getElementById('v1-bd'), bdOpen = '', bdMoving = '', bdAdding = '';
+  var bdEl = document.getElementById('v1-bd'), bdOpen = '', bdMoving = '';
   function bdMatchText(ms) { return (ms || []).map(function (m) { var f = m.f || {}; return (isKo(f) ? koName(f) + ', teams to be decided' : matchName(f)) + (f.k ? ', ' + f.k : ''); }).join('; '); }
   function bdIdea(id, g, key, day) {
     var it = addedItem(id); if (!it) return '';
@@ -1627,7 +1627,7 @@
     var rows = ilLiked.map(function (id) { return IDEAS.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
     if (!rows.length) return '';
     return '<h4 class="v1-bd-h" id="v1-bd-lh">Waiting list</h4><ul class="v1-bd-liked" aria-labelledby="v1-bd-lh">' + rows.map(function (i) {
-      var need = ilNeed(i), cands = ilCands(need, g), opts = ilChoices(i, g).opts, open = bdAdding === i.id;
+      var need = ilNeed(i), cands = ilCands(need, g), opts = ilChoices(i, g).opts;
       var h = '<li class="v1-bd-lk"><span class="v1-bd-lt"><span class="v1-lk-n">' + esc(i.title) + '</span><span class="v1-ic-tag">' + esc(i.dur) + '</span></span>';
       h += '<div class="rb-acts">' + (cands.length || opts.length ? '<button type="button" class="rb-act" data-bd-addto="' + esc(i.id) + '" aria-haspopup="dialog"><span>Add to…</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>' : '') +
         '<button type="button" class="rb-act" data-bd-unkeep="' + esc(i.id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(i.title) + ' from the waiting list</span></button></div>';
@@ -1650,7 +1650,7 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-addday],[data-bd-unkeep]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep]'); if (!b) return; var d = b.dataset;
     if (d.bdOpen) { bdMoving = ''; bdOpen = bdOpen === d.bdOpen ? '' : d.bdOpen; renderBlk('[data-bd-open="' + CSS.escape(d.bdOpen) + '"]'); return; }
     if (d.bdMove) { bdMoving = bdMoving === d.bdMove ? '' : d.bdMove; renderBlk(bdMoving ? '[data-bd-to]' : '[data-bd-move="' + CSS.escape(d.bdMove) + '"]'); return; }
     if (d.bdTo) {
@@ -1662,11 +1662,6 @@
       bdOpen = ''; bdMoving = ''; tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
     }
     if (d.bdAddto) { pickAddNext = true; tp.openSheet('ideaday:' + d.bdAddto, b); return; }
-    if (d.bdAddday) {
-      var i = IDEAS.filter(function (x) { return x.id === d.bdIdea; })[0], g = stayGrid(); if (!i || !g) return;
-      var c = (b.dataset.bdOpt ? ilChoices(i, g).opts : ilCands(ilNeed(i), g)).filter(function (x) { return x.d === +d.bdAddday; })[0]; if (!c) return;
-      bdAdding = ''; tp.addItem(ilItemFor(i, c)); tp.say(i.title + ' added to your plan on ' + c.when + (c.opt ? ' as an option' : '') + '. ' + state.added.length + ' added.'); render(true); renderBlk('[data-bd-open^="' + CSS.escape('i:' + i.id) + '@"]'); return;
-    }
     if (d.bdUnkeep) { ilLiked = ilLiked.filter(function (x) { return x !== d.bdUnkeep; }); ilSave(); ilRedraw(null, ''); renderBlk('.rb-row .rb-r-date'); return; }
   });
   function ilObserve(root) {
