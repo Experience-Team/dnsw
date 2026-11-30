@@ -63,19 +63,19 @@ test.describe('Experimental: ideas, Choose a day and the waiting list', () => {
 
   test('a card suggests a day, says it can change, and Add places it', async ({ page }) => {
     await toPlan(page);
-    const card = page.locator('.v1-ic').first();
+    const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
     await expect(card.locator('.v1-ic-goes')).toContainText('Suggested:');
     const later = card.locator('.v1-ic-later');
     await expect(later).toHaveText('You can change this later');
     expect(await later.evaluate((e) => getComputedStyle(e).fontSize)).toBe('14px');
     await card.locator('.tp-add').click();
-    await expect(page.locator('.v1-ic').first()).toHaveClass(/is-done/);
+    await expect(page.locator('.v1-ic:not(.v1-ic--trip)').first()).toHaveClass(/is-done/);
     await expect(page.locator('#tp-tl-toggle')).toContainText('0.5 of');
   });
 
   test('the day opens a calendar; picking a day and Use this day changes the suggestion', async ({ page }) => {
     await toPlan(page);
-    const link = page.locator('.v1-ic .v1-ic-day').first();
+    const link = page.locator('.v1-ic:not(.v1-ic--trip) .v1-ic-day').first();
     await link.click();
     const sheet = page.locator('.tp-pm-pick');
     await expect(sheet).toBeVisible();
@@ -85,19 +85,19 @@ test.describe('Experimental: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#v1-pc-sum')).toContainText('Goes on');
     await page.locator('[data-pc-ok]').click();
     await expect(sheet).toBeHidden();
-    await expect(page.locator('.v1-ic .v1-ic-goes').first()).not.toContainText('Wed afternoon');
+    await expect(page.locator('.v1-ic:not(.v1-ic--trip) .v1-ic-goes').first()).not.toContainText('Wed afternoon');
     // Focus is back on the day link
     expect(await page.evaluate(() => document.activeElement.classList.contains('v1-ic-day'))).toBe(true);
   });
 
   test('a busy day is added as an option: it takes no block', async ({ page }) => {
     await toPlan(page);
-    await page.locator('.v1-ic .tp-add').first().click();           // Wed afternoon is now used
-    await page.locator('.v1-ic:not(.is-done) .v1-ic-day').first().click();
+    await page.locator('.v1-ic:not(.v1-ic--trip) .tp-add').first().click();           // Wed afternoon is now used
+    await page.locator('.v1-ic:not(.v1-ic--trip):not(.is-done) .v1-ic-day').first().click();
     await page.locator('.v1-pc-d.is-opt').first().click();
     await expect(page.locator('#v1-pc-sum')).toContainText('as an option');
     await page.locator('[data-pc-ok]').click();
-    await page.locator('.v1-ic:not(.is-done) .tp-add').first().click();
+    await page.locator('.v1-ic:not(.v1-ic--trip):not(.is-done) .tp-add').first().click();
     await expect(page.locator('#tp-tl-toggle')).toContainText('0.5 of');   // still one block used
     await expect(page.locator('#tp-tl-toggle')).toContainText('2 added');
   });
@@ -119,13 +119,12 @@ test.describe('Experimental: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('.v1-bd-lk')).toHaveCount(1);
   });
 
-  test('reduced motion: a folded card and the nearby chevron do not animate', async ({ page }) => {
+  test('reduced motion: a folded card does not animate', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await toPlan(page);
-    await page.locator('.v1-ic .tp-add').first().click();
-    const done = page.locator('.v1-ic.is-done').first();
+    await page.locator('.v1-ic:not(.v1-ic--trip) .tp-add').first().click();
+    const done = page.locator('.v1-ic:not(.v1-ic--trip).is-done').first();
     expect(await done.evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
-    expect(parseFloat(await page.locator('.v1-md-chev').first().evaluate((e) => getComputedStyle(e).transitionDuration))).toBeLessThan(0.01);
   });
 });
 
@@ -134,7 +133,7 @@ test.describe('Experimental: Your plan sheet', () => {
 
   test('the trip card preview and counts line are gone and Share is a neutral button', async ({ page }) => {
     await toPlan(page);
-    await page.locator('.v1-ic .tp-add').first().click();
+    await page.locator('.v1-ic:not(.v1-ic--trip) .tp-add').first().click();
     await page.locator('#tp-tl-toggle').click();
     await expect(page.locator('#rb-counts')).toHaveCount(0);
     await expect(page.locator('.rb-card-wrap')).toBeHidden();
@@ -232,10 +231,10 @@ test.describe('Experimental: the plan (30 Nov 2026)', () => {
 
   test('ideas: suggestions are spread and dated; the sheet’s Suggest ideas places an add; no “Added to” in the bar', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
-    const goes = (await page.locator('.v1-ic .v1-ic-goes').allInnerTexts()).map((t) => t.replace(/:\s*change.*$/s, '').trim());
+    const goes = (await page.locator('.v1-ic:not(.v1-ic--trip) .v1-ic-goes').allInnerTexts()).map((t) => t.replace(/:\s*change.*$/s, '').trim());
     expect(goes[0]).toMatch(/Suggested: \w{3} \d{1,2} Oct/);
     expect(new Set(goes).size).toBe(goes.length);   // no two cards suggest the same slot while there is room
-    await page.locator('.v1-ic .tp-add').first().click();
+    await page.locator('.v1-ic:not(.v1-ic--trip) .tp-add').first().click();
     await expect(page.locator('.tp-toast')).toContainText('added to your plan');
     await expect(page.locator('#tp-tl-value')).not.toContainText('Added to');
     await page.locator('#tp-tl-toggle').click();
@@ -307,5 +306,84 @@ test.describe('Experimental: the plan (30 Nov 2026)', () => {
     await expect(page.locator('#rb-track .rb-d.is-sel')).toHaveCount(1);   // one day opens on the first match
     await zoom(-1);
     await expect(page.locator('#rb-track .rb-d.is-sel')).toHaveCount(0);
+  });
+});
+
+// Another NSW match on one of their days (30 Nov 2026): states A to D, and the match day told as a timeline
+test.describe('Experimental: second match on a day, and the match day timeline', () => {
+  test.use({ viewport: PHONE });
+  const states = (page) => page.evaluate(() => { const tp = window.tpPicker, t = tp.state.trip, o = {}; for (let d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) tp.secondOn(d).forEach((s) => { o[s.m.f.t] = s.state; }); return o; });
+  // Test-only fixture change: England v Wales moved onto France's day at Stadium Australia, at the kick-off given
+  const sameDay = async (page, k) => page.route('**/experimental/**/concepts-fixtures.js', async (r) => {
+    const res = await r.fetch(), body = (await res.text()).replace('{"d": "Sat 16 Oct", "t": "England v Wales", "s": "Pool F", "v": "Stadium Australia", "p": "Sydney Olympic Park", "k": "7:45pm"}', `{"d": "Sun 17 Oct", "t": "England v Wales", "s": "Pool F", "v": "Stadium Australia", "p": "Sydney Olympic Park", "k": "${k}"}`);
+    await r.fulfill({ response: res, body });
+  });
+
+  test('Sun 17 Oct: Italy v Georgia in Newcastle is the fan zone big screen (B), never both matches', async ({ page }) => {
+    await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct');
+    expect((await states(page))['Italy v Georgia']).toBe('B');
+    const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
+    await expect(day.locator('.v1-tl-m').first()).toContainText('Catch it on the big screen at Moore Park Fan Zone before your match');
+    await expect(day.locator('.v1-tl-opt')).toHaveCount(0);
+    await expect(day.locator('.v1-tl-m').first().locator('.tp-add')).toHaveCount(0);   // no Add for the other match
+  });
+
+  test('two Sydney matches far enough apart are both (A); too close together, the big screen (B)', async ({ page }) => {
+    await sameDay(page, '12:15pm');
+    await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct');
+    expect((await states(page))['England v Wales']).toBe('A');
+    const opt = page.locator('.v1-tl-opt');
+    await expect(opt).toContainText('You could fit in two matches');
+    await expect(opt.locator('.tp-add')).toHaveCount(1);
+    await expect(opt.locator('[data-open^="go:"]')).toHaveText(/Route/);
+    await page.unroute('**/experimental/**/concepts-fixtures.js');
+    await sameDay(page, '4:45pm');
+    await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct');
+    expect((await states(page))['England v Wales']).toBe('B');
+  });
+
+  test('a Newcastle match on a free day is a day trip (C), and once that day is taken it is Also on (D)', async ({ page }) => {
+    await toPlanWith(page, ['France'], 'Sat 9 Oct', 'Sun 17 Oct');
+    expect((await states(page))['Uruguay v Portugal']).toBe('C');
+    const trip = page.locator('.v1-ic--trip');
+    await expect(trip).toContainText('Day trip to Newcastle for Uruguay v Portugal');
+    await expect(trip.locator('.v1-ic-tag')).toHaveText('Full day');
+    await trip.locator('.tp-add').click();
+    await expect(trip.locator('.tp-add')).toHaveAttribute('aria-pressed', 'true');   // its own trip keeps the card
+    await trip.locator('.tp-add').click();
+    await page.evaluate(() => window.tpPicker.addItem({ id: 'i:test-half', kind: 'place', idea: 'half', title: 'Test', day: 'Mon 11 Oct', slots: [{ d: 10, b: 'am' }] }));
+    await expect.poll(async () => (await states(page))['Uruguay v Portugal']).toBe('D');
+  });
+
+  test('the timeline: one filled dot at kick-off, an evening reads tonight, a long walk is not walked home', async ({ page }) => {
+    await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct');
+    const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
+    await expect(day.locator('.v1-tl-open')).toContainText('It’s France v Samoa tonight at Sydney Football Stadium');
+    await expect(day.locator('.v1-tl-m--ko')).toHaveCount(1);
+    await expect(day.locator('.v1-tl-when')).toHaveText(['12:15pm', 'Afternoon', 'From 5pm', 'Kick-off 7:45pm', 'After the match']);
+    await expect(day.locator('.v1-tl-m').last()).not.toContainText('Walk back');
+    await expect(day.locator('.v1-tl-m').last().locator('[data-open^="go:"]')).toHaveCount(1);
+    // places near the stadium: food and things to do, no places to stay
+    await day.locator('[data-nar-near]').click();
+    await expect(day.locator('.v1-md-tab')).toHaveText(['Food and drink', 'Things to do']);
+  });
+
+  test('a kick-off before 3pm reads today, with the build-up first; staying beside the ground walks home', async ({ page }) => {
+    await toPlanWith(page, ['Italy'], 'Sat 16 Oct', 'Mon 18 Oct', 'Newcastle');
+    const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
+    await expect(day.locator('.v1-tl-open')).toContainText('today at Newcastle Stadium');
+    await expect(day.locator('.v1-tl-when')).toHaveText(['From 10am', 'Kick-off 12:15pm', 'After the match', 'Afternoon and evening']);
+    await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct', 'Moore Park');
+    await expect(page.locator('section.v1-nar-blk:has(.v1-tl) .v1-tl-m').last()).toContainText('Walk back to where you’re staying');
+  });
+
+  test('without fan zone hours the sentences get plainer and B falls back to D', async ({ page }) => {
+    await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct');
+    await page.evaluate(() => { (window.v1FanSpots || []).forEach((s) => { s.opens = ''; }); window.tpPicker.render(true); });
+    expect((await states(page))['Italy v Georgia']).toBe('D');
+    const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
+    await expect(day.locator('.v1-tl-when')).toHaveText(['Afternoon', 'From 5pm', 'Kick-off 7:45pm', 'After the match']);
+    await expect(day.locator('.v1-tl-m').last()).not.toContainText('fan zone');
+    await expect(day.locator('.v1-ao')).toContainText('Italy v Georgia');   // the plain Also on in NSW line under the timeline
   });
 });

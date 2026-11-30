@@ -930,6 +930,56 @@
     var a = tp.isoDay(t.from), z = tp.isoDay(t.to);
     return tp.allMatches().filter(function (m) { return !m.f.a && m.day === d && d >= a && d <= z && (!pickedHas(m.f) || tp.matchTaken(m.key)); });
   }
+  /* ---------- Another NSW match on one of their days: one state for each (30 Nov 2026, sandbox) ----------
+     A  Both matches: same day, suggest going to both. Only when the two grounds are under MAX_SAME_DAY_TRAVEL_MIN apart by public
+        transport, their own match kicks off later, and the other match's kick-off + MATCH_LENGTH_MIN + LEAVE_GROUND_MIN + the travel
+        back + BUFFER_MIN is at or before their own kick-off.
+     B  Watch at the fan zone: same day, not A. Watch it on the big screen at the fan zone by their own ground before their match,
+        only when that fan zone is open at the other kick-off. Fan zone hours unknown: D.
+     C  Day trip: a free day of theirs (no match of their own, not the first or last day), ground outside Sydney. Offered as a
+        full-day outing that takes the whole day, like a full-day idea.
+     D  Also on: anything else. The plain Also on in NSW line, no suggestion.
+     Never suggests leaving their own match early, and never a same-day trip to Newcastle or anywhere outside Sydney. */
+  var MAX_SAME_DAY_TRAVEL_MIN = 60, MATCH_LENGTH_MIN = 120, LEAVE_GROUND_MIN = 30, BUFFER_MIN = 120;
+  /* Ground to ground by public transport, one way. No such data exists yet (getting_there covers a start place to a ground), so
+     these are SAMPLE estimates for the prototype: Sydney Football Stadium to Stadium Australia is about 55 min (walk and light rail
+     to Central, train to Lidcombe, the Olympic Park shuttle, walk to the gates); Sydney to Newcastle Stadium about 2 hr 40 min. */
+  var GROUND_MINS = { 'Stadium Australia|Sydney Football Stadium': 55, 'Newcastle Stadium|Sydney Football Stadium': 160, 'Newcastle Stadium|Stadium Australia': 165 };
+  function groundMins(a, b) { if (a === b) return 0; var k = [a, b].sort().join('|'); return GROUND_MINS[k] === undefined ? null : GROUND_MINS[k]; }
+  tp.groundMins = groundMins;
+  // A fan zone's hours from its opens line ("Daily 11am to 10pm", "Match days from 10am until ..."): opening and closing minutes,
+  // the close null when it is open until after the match; null when the line gives no time
+  function clockMins(t) { var m = /^(\d{1,2})(?::(\d{2}))?(am|pm)$/.exec(t || ''); return m ? ((+m[1] % 12) + (m[3] === 'pm' ? 12 : 0)) * 60 + (+m[2] || 0) : null; }
+  function fanHours(sp) {
+    var t = sp && String(sp.opens || '').match(/\d{1,2}(?::\d{2})?(?:am|pm)/g); if (!t) return null;
+    var o = clockMins(t[0]), c = /\bto\b/.test(sp.opens) && t[1] ? clockMins(t[1]) : null;
+    return o === null ? null : { open: o, close: c };
+  }
+  tp.fanHours = fanHours;
+  function ownOn(d) { return tp.own() ? tp.userMatches().filter(function (m) { return !m.f.a && m.day === d; }) : []; }
+  function freeOn(d) { return blocks(model()).some(function (b) { return b.kind === 'free' && d >= b.a && d <= b.z; }); }
+  function secondState(m) {
+    var f = m.f, ko = kickMins(f.k), own = ownOn(m.day).filter(function (o) { return o.key !== m.key; }), d = m.day;
+    if (!own.length) {
+      // A whole free day: both halves free in the stay's blocks, its own day trip aside (so once added it keeps its card, Added).
+      // Anything else already on that day (even half of it) leaves no whole day, so it is D
+      var g = stayGrid('mt:' + m.key), row = g && g.rows.filter(function (r) { return r.d === d; })[0], whole = !!row && row.am.s === 'free' && row.pm.s === 'free';
+      return freeOn(d) && cityOf(f.v) !== 'sydney' && whole ? { state: 'C', m: m, mins: groundMins('Sydney Football Stadium', f.v) } : { state: 'D', m: m };
+    }
+    var oks = own.map(function (o) { return kickMins(o.f.k); });
+    if (ko === null || oks.some(function (k) { return k === null; })) return { state: 'D', m: m };
+    var first = own.slice().sort(function (a, b) { return kickMins(a.f.k) - kickMins(b.f.k); })[0], firstKo = kickMins(first.f.k);
+    if (ko >= firstKo) return { state: 'D', m: m }; // never before or during their own match: they would have to leave theirs
+    var tr = groundMins(f.v, first.f.v);
+    var fitsA = cityOf(f.v) === 'sydney' && cityOf(first.f.v) === 'sydney' && tr !== null && tr < MAX_SAME_DAY_TRAVEL_MIN &&
+      ko + MATCH_LENGTH_MIN + LEAVE_GROUND_MIN + tr + BUFFER_MIN <= firstKo;
+    if (fitsA) return { state: 'A', m: m, own: first, mins: tr };
+    var sp = nearestFan(window.cnGeo && window.cnGeo.venues[first.f.v]), hrs = fanHours(sp);
+    if (sp && hrs && ko >= hrs.open && (hrs.close === null || ko < hrs.close)) return { state: 'B', m: m, own: first, fan: sp };
+    return { state: 'D', m: m };
+  }
+  tp.secondState = secondState;
+  tp.secondOn = function (d) { return otherOn(d).map(secondState); };
   // A match in the other city from where they stay: the way there, by train, via two stops (sample)
   function routeInfo(f) {
     var bc = baseCity(), vc = cityOf(f.v), G = window.cnGeo || {}, from = basePlace();
@@ -942,7 +992,7 @@
   tp.narRoutes = function () {
     var t = trip() || {}, out = {};
     if (!tp.own() || !(t.from && t.to)) return [];
-    for (var d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) otherOn(d).forEach(function (m) { var r = routeInfo(m.f); if (r && !out[r.venue]) out[r.venue] = { venue: r.venue, m: m, stops: r.stops.map(function (n) { return { name: n, ll: stopLL(n) }; }) }; });
+    for (var d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) otherOn(d).filter(function (m) { return secondState(m).state === 'C'; }).forEach(function (m) { var r = routeInfo(m.f); if (r && !out[r.venue]) out[r.venue] = { venue: r.venue, m: m, stops: r.stops.map(function (n) { return { name: n, ll: stopLL(n) }; }) }; });
     return Object.keys(out).map(function (k) { return out[k]; });
   };
   // The other matches on one day, folded in from Also on in NSW: a free day carries its own, other blocks carry their day's
@@ -951,22 +1001,61 @@
     var t = f.t ? f.t.split(' v ') : [], a = t.length === 2 && tp.flag(t[0]), b = a && tp.flag(t[1]);
     return a && b ? '<span class="v1-ao-fl" aria-hidden="true">' + a + b + '</span>' : '';
   }
-  function alsoRows(d, skip) {
-    var ms = otherOn(d).filter(function (m) { return !skip || skip.indexOf(m.key) < 0; }); if (!ms.length) return '';
-    var rows = ms.map(function (m) {
-      var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v);
-      ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
-      var r = routeInfo(f);
-      return '<li class="v1-ao-i"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
-        '<span class="v1-ao-w">' + esc(where) + (ko ? ' · teams to be decided' : '') + (f.k ? ' · ' + esc(f.k) : '') + '</span>' +
-        (r ? '<span class="v1-ao-r">From ' + esc(r.from) + ': about ' + mins(r.mins) + ' by train, via ' + esc(joinList(r.stops)) + '. ' + SAMPLE_TAG + ' <button type="button" class="tp-link" data-nar-route="' + esc(f.v) + '">Show route on map</button></span>' : '') + '</span>' +
-        addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
-    }).join('');
-    return '<div class="v1-ao"><h6 class="v1-ao-h">' + 'Also on in NSW' + '</h6><ul class="v1-ao-l">' + rows + '</ul></div>'; // no team: what is left here is later rounds, as for a team (30 Nov 2026)
+  // One row: the match, where and when, and Add. A and B add one line of suggestion; D (and C outside a free day's list) none
+  function aoRow(st, withDay) {
+    var m = st.m, f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v), line = '';
+    ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
+    if (st.state === 'A') { goOne(m); line = '<span class="v1-ao-r">You could fit in both: it finishes in time to reach ' + esc(st.own.f.v) + ', about ' + mins(st.mins) + ' away by public transport. ' + SAMPLE_TAG + ' <button type="button" class="tp-link" data-open="go:' + esc(m.key) + '" aria-haspopup="dialog">Route<span class="visually-hidden">, ' + esc(matchName(f)) + '</span></button></span>'; }
+    if (st.state === 'B') line = '<span class="v1-ao-r">Catch it on the big screen at ' + esc(st.fan.name) + ' before your match. ' + SAMPLE_TAG + '</span>';
+    return '<li class="v1-ao-i' + (st.state === 'A' || st.state === 'B' ? ' v1-ao-i--' + st.state.toLowerCase() : '') + '"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
+      '<span class="v1-ao-w">' + (withDay ? esc(dayLabel(m.day)) + ' · ' : '') + esc(where) + (ko ? ' · teams to be decided' : '') + (f.k ? ' · ' + esc(f.k) : '') + '</span>' + line + '</span>' +
+      (st.state === 'B' ? '' : addBtn(id, matchName(f) + ', ' + f.d)) + '</li>';
+  }
+  /* State C: a match outside Sydney on a free day, offered as a full-day outing like a full-day idea. Add puts the day trip on the
+     plan as a full-day idea for that day (so the day is full); the card opens the match, where the match itself can be added */
+  function tripItem(st) {
+    var m = st.m, f = m.f, d = m.day, city = CITY[cityOf(f.v)] || f.p;
+    return { id: 'mt:' + m.key, kind: 'place', idea: 'day', title: 'Day trip to ' + city + ' for ' + matchName(f), kindLabel: 'Full day', dur: 'Full day', need: 'full', place: f.v + ', ' + f.p, day: dayLabel(d),
+      slots: [{ d: d, b: 'am' }, { d: d, b: 'pm' }], when: dayLabel(d), area: cityOf(f.v) };
+  }
+  tp.tripC = function () {
+    var t = trip() || {}, out = []; if (!tp.own() || !(t.from && t.to)) return out;
+    for (var d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) otherOn(d).forEach(function (m) { var st = secondState(m); if (st.state === 'C') out.push(st); });
+    return out;
+  };
+  // State C in Ideas for your free time: a card like a full-day idea, tied to its match's day. The card opens the match
+  function ilTripCard(st) {
+    var m = st.m, f = m.f, it = tripItem(st), key = it.id, r = routeInfo(f), on = added(key);
+    ITEMS[key] = it;
+    var tt = r ? 'About ' + mins(r.mins) + ' by train each way' : '';
+    return '<li class="v1-ic v1-ic--trip' + (on ? ' is-done' : '') + '" data-ic="' + esc(key) + '"><button type="button" class="v1-ic-main" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' +
+      '<span class="ph-img v1-ic-img"' + imgKey(f.v) + ' aria-hidden="true"></span>' +
+      '<span class="v1-ic-t"><span class="v1-ic-tag">Full day</span>' + (tt ? '<span class="v1-ic-tt">' + esc(tt) + '</span>' : '') + '</span>' +
+      '<span class="v1-ic-n">' + esc(it.title) + '</span>' +
+      '<span class="v1-ic-d">' + esc(matchName(f)) + ' is on at ' + esc(f.v) + (f.k ? ', kick-off ' + esc(f.k) : '') + '. It takes the whole of ' + esc(it.day) + '.' + (r ? ' Travel times are a sample.' : '') + '</span></button>' +
+      '<div class="v1-ic-row"><p class="v1-ic-goes">' + (on ? 'On' : 'Goes on') + ' <b>' + esc(it.day) + '</b></p>' + addBtn(key, it.title + ' on ' + it.day) + '</div></li>';
+  }
+  function dayTripCard(st) {
+    var m = st.m, f = m.f, d = m.day, dl = dayLabel(d), r = routeInfo(f), city = CITY[cityOf(f.v)] || f.p, key = 'mt:' + m.key;
+    var title = 'Day trip to ' + city + ' for ' + matchName(f);
+    var why = 'Fits ' + dl + ' · ' + (f.k ? 'Kick-off ' + f.k + ' · ' : '') + (r ? 'about ' + mins(r.mins) + ' by train from ' + r.from + ', each way' : 'Takes the whole day');
+    ITEMS[key] = tripItem(st);
+    return '<article class="tp-pc tp-idea v1-ao-trip" data-id="' + esc(key) + '"><button type="button" class="tp-pc-main" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' +
+      '<span class="ph-img tp-pc-img"' + imgKey(f.v) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title">' + esc(title) + '</span>' +
+      '<span class="tp-pc-type">Day trip · ' + esc(city) + '</span><span class="tp-pc-why">' + esc(why) + (r ? ' ' + SAMPLE_TAG : '') + '</span></span></button>' +
+      addBtn(key, title + ' on ' + dl) + '</article>';
+  }
+  // only: which states to list here ('D' for the plain line under a match day's narrative, which shows A and B itself)
+  function alsoRows(d, skip, only) {
+    var sts = otherOn(d).filter(function (m) { return !skip || skip.indexOf(m.key) < 0; }).map(secondState).filter(function (st) { return !only || only.indexOf(st.state) > -1; });
+    if (!sts.length) return '';
+    var trips = sts.filter(function (st) { return st.state === 'C'; }), rest = sts.filter(function (st) { return st.state !== 'C'; });
+    return (trips.length ? '<div class="tp-pcs v1-ao-trips">' + trips.map(dayTripCard).join('') + '</div>' : '') +
+      (rest.length ? '<div class="v1-ao"><h6 class="v1-ao-h">' + 'Also on in NSW' + '</h6><ul class="v1-ao-l">' + rest.map(function (st) { return aoRow(st); }).join('') + '</ul></div>' : '');
   }
   function narOn() { return phone.classList.contains('v1-nar-on'); }
   // A block already shows its own matches; only the others on that day are added to it
-  function alsoDays(b) { return b.kind === 'free' || b.kind === 'away' || b.day === undefined ? '' : alsoRows(b.day, (b.ms || []).map(function (m) { return m.key; })); }
+  function alsoDays(b) { return b.kind === 'free' || b.kind === 'away' || b.day === undefined ? '' : alsoRows(b.day, (b.ms || []).map(function (m) { return m.key; }), b.kind === 'match' && narOn() && tp.narTimeline ? ['D'] : null); }
   /* The spare-time sentence and its first card are one idea (28 Nov 2026). A night or two away leads with the curated trip, when
      one fits the stretch; otherwise the first card is the first day trip (a stay of two nights or more) or half day idea, and the
      sentence names that card. So the sentence never names a place that has no card, nor a kind of idea its first card is not. */
@@ -1051,19 +1140,13 @@
   }
   // The other NSW matches in the stretch, compact: two, then Show all matches
   function compactAlso(b) {
-    var ms = [], d;
-    for (d = b.a; d <= b.z; d++) otherOn(d).forEach(function (m) { ms.push(m); });
-    if (!ms.length) return '';
+    var sts = [], d;
+    for (d = b.a; d <= b.z; d++) otherOn(d).forEach(function (m) { sts.push(secondState(m)); });
+    if (!sts.length) return '';
+    var trips = sts.filter(function (st) { return st.state === 'C'; }), ms = sts.filter(function (st) { return st.state !== 'C'; });
     var all = !!spAll[b.key], shown = all ? ms : ms.slice(0, 2);
-    var rows = shown.map(function (m) {
-      var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v), r = routeInfo(f);
-      ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
-      return '<li class="v1-ao-i"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
-        '<span class="v1-ao-w">' + esc(dayLabel(m.day)) + ' \u00b7 ' + esc(where) + (ko ? ' \u00b7 teams to be decided' : '') + (f.k ? ' \u00b7 ' + esc(f.k) : '') + (r ? ' \u00b7 <button type="button" class="tp-link" data-nar-route="' + esc(f.v) + '">Show route on map</button>' : '') + '</span></span>' +
-        addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
-    }).join('');
-    return '<div class="v1-ao v1-ao--c"><h6 class="v1-ao-h">' + 'Also on in NSW' + '</h6><ul class="v1-ao-l">' + rows + '</ul>' +
-      (ms.length > 2 ? '<button type="button" class="tp-link v1-sp-all" data-sp-all="' + esc(b.key) + '" aria-expanded="' + all + '">' + (all ? 'Show fewer matches' : 'Show all matches (' + ms.length + ')') + '</button>' : '') + '</div>';
+    return (trips.length ? '<div class="tp-pcs v1-ao-trips">' + trips.map(dayTripCard).join('') + '</div>' : '') + (ms.length ? '<div class="v1-ao v1-ao--c"><h6 class="v1-ao-h">' + 'Also on in NSW' + '</h6><ul class="v1-ao-l">' + shown.map(function (st) { return aoRow(st, true); }).join('') + '</ul>' +
+      (ms.length > 2 ? '<button type="button" class="tp-link v1-sp-all" data-sp-all="' + esc(b.key) + '" aria-expanded="' + all + '">' + (all ? 'Show fewer matches' : 'Show all matches (' + ms.length + ')') + '</button>' : '') + '</div>' : '');
   }
   // Change day: an idea keeps its id and moves to another day of the stretch
   function moveSp(id, d) {
@@ -1587,7 +1670,8 @@
     var first = '<p class="v1-il-first' + (nothing ? '' : ' is-status') + '"' + (nothing ? '' : ' id="v1-il-st"') + '>' + (!nothing ? esc(sbSummary(g)) : g.matches ? (g.matches === 1 ? 'Your match is fixed.' : 'Your matches are fixed.') + ' The rest of the third half is yours.' : 'Your days are free. Fill the third half your way.') + '</p>';
     var h = '<h3 class="v1-il-h" id="v1-il-h" tabindex="-1">Ideas for your free time</h3>' + first + '<div class="v1-il-chips" role="group" aria-label="Length of the trip">' +
       IL_FILTERS.map(function (f) { return '<button type="button" class="v1-il-chip" data-il-filter="' + esc(f) + '" aria-pressed="' + (f === ilFilter) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
-    h += show.length ? '<ul class="v1-il-list">' + show.map(function (i) { return ilCard(i, g); }).join('') + '</ul>' : '<p class="tp-empty">No ideas of that length yet.</p>';
+    var trips = ilFilter === 'All' || ilFilter === 'Full day' ? tp.tripC() : [];
+    h += show.length || trips.length ? '<ul class="v1-il-list">' + trips.map(ilTripCard).join('') + show.map(function (i) { return ilCard(i, g); }).join('') + '</ul>' : '<p class="tp-empty">No ideas of that length yet.</p>';
     if (all.length > show.length) h += '<button type="button" class="v1-il-more" data-il-more>Show more</button>';
     h += ilPile(g) + '<p class="visually-hidden" role="status" id="v1-il-live"></p>';   // the waiting list sits under the list, so adding to it moves nothing above
     ilPrev = cur;
