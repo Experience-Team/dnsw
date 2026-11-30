@@ -1478,7 +1478,7 @@
       if (fit) {
         // The day is a link: on a card it opens Choose a day; on the waiting list it opens the timeline (Your plan), where it can be moved
         var lab = '<b>' + esc(fit.opt ? fit.when : fit.when) + '</b>' + '<span class="visually-hidden">: change the day for ' + esc(i.title) + '</span>';
-        goes = '<p class="v1-ic-goes">Goes on ' + (pile ? '<button type="button" class="v1-ic-chg v1-ic-day" data-wl-plan="' + fit.d + '" data-wl-id="' + esc(i.id) + '" aria-haspopup="dialog">' + lab + '</button>'
+        goes = '<p class="v1-ic-goes">Suggested: ' + (pile ? '<button type="button" class="v1-ic-chg v1-ic-day" data-wl-plan="' + fit.d + '" data-wl-id="' + esc(i.id) + '" aria-haspopup="dialog">' + lab + '</button>'
           : '<button type="button" class="v1-ic-chg v1-ic-day" data-open="ideaday:' + esc(i.id) + '" aria-haspopup="dialog">' + lab + '</button>') + (fit.opt ? ' as an option' : '') + '</p>';
         h = '<div class="v1-ic-act"><div class="v1-ic-row">' + goes + h + '</div><p class="v1-ic-later">You can change this later</p></div>';
       } else if (!pile) {
@@ -2607,7 +2607,7 @@
         closePm(); render(true); renderBlk('#v1-bd-lh, .rb-row .rb-r-date'); return;
       }
       ilPick[iid] = pc; closePm();
-      setTimeout(function () { ilRedraw('[data-open="ideaday:' + CSS.escape(iid) + '"]', 'Goes on ' + pc.when + (pc.opt ? ' as an option' : '') + '.'); }, 0);
+      setTimeout(function () { ilRedraw('[data-open="ideaday:' + CSS.escape(iid) + '"]', 'Suggested: ' + pc.when + (pc.opt ? ' as an option' : '') + '.'); }, 0);
     }
   });
   function wideModal() { return matchMedia('(min-width: 1024px)').matches && document.documentElement.classList.contains('pv-device'); }

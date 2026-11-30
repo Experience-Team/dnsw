@@ -207,3 +207,10 @@
 .v1-pc-ok { min-height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--c-btn, #111); color: var(--c-on-dark, #fff); font: inherit; font-weight: var(--fw-bold); cursor: pointer; }
 .v1-pc-ok:disabled { opacity: .4; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .v1-pc-d { transition: none; } .v1-pc-d:not(:disabled):active { transform: none; } }
+
+/* Desktop: Add stays beside the suggested day instead of at the far end of a wide card */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .v1-ic-row { justify-content: flex-start; gap: var(--space-2) var(--space-4); }
+  .pv-device #tp-phone .v1-ic-row .v1-ic-goes { flex: 0 0 auto; }
+  .pv-device #tp-phone .v1-ic-row .tp-add, .pv-device #tp-phone .v1-ic-row .tp-added { margin-left: 0; }
+}
