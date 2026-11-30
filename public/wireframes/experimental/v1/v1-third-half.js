@@ -1383,7 +1383,11 @@
   function ilItem(i, c) { return { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(c.d), slots: c.slots, area: i.area, when: c.when, need: ilNeed(i), dur: i.dur }; }
   function ilLoad() { try { var a = JSON.parse(localStorage.getItem('tp-liked-v1') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
   function ilSave() { try { localStorage.setItem('tp-liked-v1', JSON.stringify(ilLiked)); } catch (e) {} }
-  var ilLiked = ilLoad(), ilMoving = false;
+  var ilLiked = ilLoad(), ilMoving = false, ilPrevFree = null;
+  // Delight (30 Nov 2026): the first idea added to a stay gets a fuller response, once per browser (and never after a reload with ideas already in)
+  function ilFirstLoad() { try { return localStorage.getItem('tp-ideas-first') === '1'; } catch (e) { return false; } }
+  var ilFirstDone = ilFirstLoad();
+  function ilFirstSave() { ilFirstDone = true; try { localStorage.setItem('tp-ideas-first', '1'); } catch (e) {} }
   // The idea's action: Add (placed where it fits), Added, or why it cannot go on a day and Keep for later
   function ilAct(i, g, pile) {
     var id = 'i:' + i.id, on = added(id), fit = on ? null : ilFit(i, g), it = state.added.filter(function (x) { return x.id === id; })[0];
@@ -1391,7 +1395,7 @@
     ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     if (fit && fit.slots) { ITEMS[key] = ilItem(i, fit); }
     var h;
-    if (fit && fit.reason) h = '<p class="v1-ic-why">' + esc(fit.reason) + '</p>' + (pile ? '' : '<button type="button" class="v1-ic-keep" data-il-keep="' + esc(i.id) + '">Keep for later<span class="visually-hidden">: ' + esc(i.title) + '</span></button>');
+    if (fit && fit.reason) h = '<p class="v1-ic-why">' + esc(fit.reason) + '</p>' + '<p class="v1-ic-how">Move or remove something in Your plan to make room.</p>' + (pile ? '' : '<button type="button" class="v1-ic-keep" data-il-keep="' + esc(i.id) + '">Keep for later<span class="visually-hidden">: ' + esc(i.title) + '</span></button>');
     else {
       h = addBtn(key, i.title + (fit ? ' on ' + fit.when : '')); if (on && ilPrev && !ilPrev[id]) h = h.replace('class="tp-add"', 'class="tp-add v1-added-in"');
       // Where it will go, before they tap; where it went, with a way to change it (placement is automatic, 30 Nov 2026)
@@ -1423,13 +1427,20 @@
     if (keep.length !== ilLiked.length) { ilLiked = keep; ilSave(); }
     var all = ilSorted().filter(function (i) { return ilLiked.indexOf(i.id) < 0; }), show = all.slice(0, ilShown);
     var cur = {}, fresh = null; state.added.forEach(function (x) { cur[x.id] = 1; if (ilPrev && !ilPrev[x.id] && x.slots && x.when && !ilMoving) fresh = x.when; });
-    var h = ilPile(g) + '<h3 class="v1-il-h" id="v1-il-h" tabindex="-1">Ideas for your free time</h3><div class="v1-il-chips" role="group" aria-label="Length of the trip">' +
+    var nowFree = gridFree(g), fx = null;
+    if (fresh) { fx = { full: ilPrevFree !== null && ilPrevFree > 0 && nowFree === 0, first: !ilFirstDone }; if (fx.first) ilFirstSave(); }
+    ilPrevFree = nowFree;
+    if (!ilFirstDone && state.added.some(function (x) { return x.slots; })) ilFirstSave();   // ideas already in on a reload: no first-add moment
+    // Where to start, before anything is added or kept; it keeps its room when it goes, so nothing jumps under a finger
+    var nothing = !state.added.some(function (x) { return x.slots; }) && !ilLiked.length;
+    var first = '<p class="v1-il-first' + (nothing ? '' : ' is-gone') + '"' + (nothing ? '' : ' aria-hidden="true"') + '>' + (g.matches ? (g.matches === 1 ? 'Your match is fixed.' : 'Your matches are fixed.') + ' The rest of the third half is yours.' : 'Your days are free. Fill the third half your way.') + '</p>';
+    var h = ilPile(g) + '<h3 class="v1-il-h" id="v1-il-h" tabindex="-1">Ideas for your free time</h3>' + first + '<div class="v1-il-chips" role="group" aria-label="Length of the trip">' +
       IL_FILTERS.map(function (f) { return '<button type="button" class="v1-il-chip" data-il-filter="' + esc(f) + '" aria-pressed="' + (f === ilFilter) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
     h += show.length ? '<ul class="v1-il-list">' + show.map(function (i) { return ilCard(i, g); }).join('') + '</ul>' : '<p class="tp-empty">No ideas of that length yet.</p>';
     if (all.length > show.length) h += '<button type="button" class="v1-il-more" data-il-more>Show more</button>';
     h += '<p class="visually-hidden" role="status" id="v1-il-live"></p>';
     ilPrev = cur;
-    if (fresh && tp.stayFlash) setTimeout(function () { tp.stayFlash(fresh); }, 0);
+    if (fresh && tp.stayFlash) setTimeout(function () { tp.stayFlash(fresh, fx); }, 0);
     return h;
   }
   function ideasList(M, bs) {
@@ -1439,7 +1450,7 @@
   /* The collapsed Your plan card, once dates are set (30 Nov 2026): the strip is one segment per block of the stay (filled when used,
      the match marked), the line says how much free time is planned, and each add swaps the line for "Added to Sun morning" for a
      moment. Only the text and the segments change; the card keeps its height. Before dates, the tournament strip stays. */
-  var sbFlash = '', sbT = 0, sbSet = null, sbTl = null, sbLast = '';
+  var sbFlash = '', sbT = 0, sbSet = null, sbTl = null, sbLast = '', sbPrevCls = [], sbNewIdx = [], sbFx = null, sbFxT = 0;
   function halfN(n) { return n % 1 ? n.toFixed(1) : String(n); }
   function sbSummary(g) {
     var used = 0, free = 0; g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'used') used++; else if (r[b].s === 'free') free++; }); });
@@ -1453,8 +1464,13 @@
     if (!g) { strip.classList.remove('v1-stay-on'); if (box) box.innerHTML = ''; ends.forEach(function (e) { e.textContent = e.dataset.o; }); sbLast = ''; return; }
     if (!box) { box = document.createElement('span'); box.className = 'v1-tl-blocks'; strip.appendChild(box); }
     strip.classList.add('v1-stay-on');
-    var h = ''; g.rows.forEach(function (r) { h += '<span class="v1-tl-day">' + ['am', 'pm'].map(function (b) { return '<i class="v1-tl-b is-' + r[b].s + '"></i>'; }).join('') + '</span>'; });
-    if (box.innerHTML !== h) box.innerHTML = h;
+    var h = '', n = 0, cls = [];
+    g.rows.forEach(function (r) { h += '<span class="v1-tl-day">' + ['am', 'pm'].map(function (b) { cls.push(r[b].s); return '<i class="v1-tl-b is-' + r[b].s + '" style="--i:' + Math.min(n++, 14) + '"></i>'; }).join('') + '</span>'; });
+    if (box.innerHTML !== h) {
+      box.innerHTML = h;
+      sbNewIdx = []; cls.forEach(function (c, k) { if (c === 'used' && sbPrevCls[k] !== undefined && sbPrevCls[k] !== 'used') sbNewIdx.push(k); });
+      sbPrevCls = cls; if (sbFx) fxApply();
+    }
     var d1 = dayLabel(g.a).split(' ').slice(1).join(' '), d2 = dayLabel(g.z).split(' ').slice(1).join(' ');
     if (ends[0]) ends[0].textContent = d1; if (ends[1]) ends[1].textContent = d2;
     var txt = sbFlash || sbSummary(g);
@@ -1464,9 +1480,21 @@
       var v = document.getElementById('tp-tl-value'); if (swap && v && v.animate && !reduce.matches) v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
     }
   };
-  tp.stayFlash = function (when) {
-    sbFlash = 'Added to ' + when; clearTimeout(sbT);
+  /* The two moments (30 Nov 2026), each over in about a second and never blocking: the first idea added lands in the strip, and the add
+     that fills the last free block sends one quiet rise along the used blocks. Transform only; reduced motion turns both off in the CSS. */
+  function fxApply() {
+    var box = sbTl && sbTl.querySelector('.v1-tl-blocks'), fx = sbFx; if (!box || !fx) return;
+    var segs = box.querySelectorAll('.v1-tl-b');
+    if (fx.first && sbNewIdx.length) sbNewIdx.forEach(function (k) { if (segs[k]) segs[k].classList.add('is-land'); });
+    if (fx.full) box.classList.add('is-sweep');
+    sbFx = null; clearTimeout(sbFxT);
+    sbFxT = setTimeout(function () { box.classList.remove('is-sweep'); box.querySelectorAll('.is-land').forEach(function (e) { e.classList.remove('is-land'); }); }, 1300);
+  }
+  tp.stayFlash = function (when, fx) {
+    sbFlash = 'Added to ' + when + (fx && fx.full ? '. Full time.' : ''); clearTimeout(sbT);
+    sbFx = fx && (fx.first || fx.full) ? fx : null;
     if (sbTl && sbSet) tp.stayBar(sbTl, sbSet, true);
+    if (sbFx) fxApply();
     sbT = setTimeout(function () { sbFlash = ''; if (sbTl && sbSet) tp.stayBar(sbTl, sbSet, true); }, 2600);
   };
   // The bar was first drawn before this script loaded (on a reload, with dates already saved): draw it again so the stay strip shows
@@ -1518,7 +1546,7 @@
       var h = '<li class="v1-bd-lk"><span class="v1-bd-lt"><span class="v1-lk-n">' + esc(i.title) + '</span><span class="v1-ic-tag">' + esc(i.dur) + '</span></span>';
       h += '<div class="rb-acts">' + (cands.length ? '<button type="button" class="rb-act" data-bd-addto="' + esc(i.id) + '" aria-expanded="' + open + '"><span>Add to…</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>' : '') +
         '<button type="button" class="rb-act" data-bd-unkeep="' + esc(i.id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(i.title) + ' from Liked</span></button></div>';
-      if (!cands.length) h += '<p class="rb-move-none">' + esc(ilReason(need, g)) + '. Nothing fits yet.</p>';
+      if (!cands.length) h += '<p class="rb-move-none">' + esc(ilReason(need, g)) + '. Nothing fits yet. Move or remove something in Your plan to make room.</p>';
       else if (open) h += '<div class="rb-move" role="group" aria-label="Add ' + esc(i.title) + ' to"><p class="rb-move-h">Add it to</p>' + cands.map(function (c) { return '<button type="button" class="tp-chip" data-bd-addday="' + c.d + '" data-bd-idea="' + esc(i.id) + '">' + esc(c.when) + '</button>'; }).join('') + '</div>';
       return h + '</li>';
     }).join('') + '</ul>';

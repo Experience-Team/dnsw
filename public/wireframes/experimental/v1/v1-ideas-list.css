@@ -87,3 +87,14 @@
 /* Where you're staying on a phone: the place is a native select (30 Nov 2026), styled like the search box it replaces */
 .tp-place--native select { min-height: 44px; padding: 0 var(--space-3); border: var(--bw-2) solid var(--c-line-strong); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: 1rem; font-weight: 400; }
 .tp-place--native select:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+
+/* Delight (30 Nov 2026): where to start, the first idea landing in the strip, the plan filling, and a kinder dead end */
+.v1-il-first { margin: calc(var(--space-2) * -1) 0 var(--space-4); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.v1-il-first.is-gone { visibility: hidden; }
+.v1-ic-how { margin: calc(var(--space-1) * -1) 0 0; font-size: var(--fs-xs); line-height: 1.4; color: var(--c-ink-2); }
+.v1-tl-b { transform-origin: 50% 50%; }
+.v1-tl-b.is-land { animation: v1-land 420ms var(--ease-out); }
+.v1-tl-blocks.is-sweep .v1-tl-b.is-used { animation: v1-sweep 480ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes v1-land { 0% { transform: scaleY(1); } 35% { transform: scaleY(1.9); } 100% { transform: scaleY(1); } }
+@keyframes v1-sweep { 0% { transform: scaleY(1); } 40% { transform: scaleY(1.55); } 100% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .v1-tl-b.is-land, .v1-tl-blocks.is-sweep .v1-tl-b.is-used { animation: none; } }
