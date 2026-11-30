@@ -165,3 +165,26 @@
 #tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-top .tp-fc-backbtn { display: grid; width: 36px; height: 36px; margin-left: -8px; }
 #tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-nav .tp-fc-foot-back { display: none; }
 #tp-phone:not(.fc-full) .tp-fc-backbtn[data-fc-home] { display: none; }
+
+/* Choose a day, and the 14px reassurance line (30 Nov 2026) */
+.v1-ic-act { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
+.v1-ic-later { margin: 0; font-size: 14px; line-height: 1.4; color: var(--c-ink-2); }
+.v1-ic-day { font-size: inherit; }
+.v1-ic-day b { font-weight: var(--fw-bold); }
+.v1-lk-row .v1-ic-act { grid-column: 1 / -1; grid-row: 2; }
+.tp-pm-pick { padding: 0 var(--space-4) var(--space-6); }
+.v1-pk-h { margin: 0 0 var(--space-2); font-size: var(--fs-xl); line-height: 1.25; }
+.v1-pk-p { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.v1-pk-g { margin: var(--space-6) 0 var(--space-1); font-size: var(--fs-lg); line-height: 1.3; }
+.v1-pk-l { display: flex; flex-direction: column; gap: var(--space-2); }
+.v1-pk { appearance: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 36px; padding: var(--space-3); border: 1px solid var(--c-line-ink, var(--c-line)); border-radius: var(--radius-md); background: var(--c-surface); color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; }
+.v1-pk[aria-pressed="true"] { background: var(--c-btn, #111); border-color: var(--c-btn, #111); color: var(--c-on-dark, #fff); }
+.v1-pk:active { transform: scale(.99); }
+.v1-pk:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.v1-pk-d { font-weight: var(--fw-bold); }
+.v1-pk-s { font-size: var(--fs-sm); opacity: .85; }
+.v1-pk-none { margin: 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+@media (prefers-reduced-motion: reduce) { .v1-pk:active { transform: none; } }
+.tp-pm-pick { display: block; }
+.v1-pk-l { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); width: 100%; }
+.v1-pk-none { grid-column: 1 / -1; }
