@@ -262,6 +262,18 @@
     return '<p class="tp-blk-note">' + esc(koName(f)) + ' is on at ' + esc(f.v) + ', ' + esc(f.p) + ', ' + esc(f.k || TBC_L) + '. Teams to be decided, so we haven\u2019t assumed you\u2019re going.</p>' +
       '<div class="v1-ko-add">' + koAddHtml(m) + '</div>';
   }
+  /* A watch day (30 Nov 2026): one of their matches is interstate, so the nearest fan zone to where they stay is offered to watch it,
+     "Watch it at [fan zone], [kick-off]" with Add. Added, it takes the blocks around kick-off as a match does (stayGrid). Sample
+     fan zones (v1-fanspots.js). */
+  function fanOfferId(m) { var g = window.cnGeo, first = basePlace(), sp = nearestFan((first && g && g.places[first]) || (g && g.places['Sydney CBD'])); return sp ? { sp: sp, id: 'w:' + sp.id + ':' + m.key } : null; }
+  function fanOffer(m) {
+    var o = fanOfferId(m); if (!o) return '';
+    var sp = o.sp, f = m.f, name = matchName(f);
+    ITEMS[o.id] = { id: o.id, kind: 'screening', title: sp.name, kindLabel: 'Fan zone', place: sp.suburb, note: '', day: f.d, matchName: name, kick: f.k || '' };
+    return '<div class="v1-fo"><p class="v1-fo-l">Watch it at <b>' + esc(sp.name) + '</b>, ' + esc(f.k || TBC_L) + '<span class="visually-hidden">: ' + esc(name) + '</span></p>' + addBtn(o.id, sp.name + ' for ' + name + ' on ' + f.d) + '</div>';
+  }
+  // The offers for one day: each interstate match of theirs that day (the sheet's day detail and row, and the plan page's watch block)
+  tp.fanOffers = function (d) { return tp.watchMatches().filter(function (m) { return m.day === d && m.f.a; }).map(fanOffer).join(''); };
   // A screening (or the village) for one match: registered so Add and its page work, wherever it is listed
   function spotItem(sp, m) {
     var id = 'w:' + SPOTS.indexOf(sp) + ':' + m.key;
@@ -362,13 +374,13 @@
       '<span class="tp-wv-txt"><span class="tp-wv-name provenance-gap">' + esc(name) + '</span><span class="tp-wv-meta">' + meta + '</span></span></button>' + addHtml + '</li>';
   }
   // The venues for one evening: name, kind and area, what it shows (with two matches), Add
-  function venueRows(ms, keyBase) {
-    var vs = venuesFor(ms), two = ms.length > 1;
+  function venueRows(ms, keyBase, skip) {
+    var vs = venuesFor(ms).filter(function (c) { return !skip || skip.indexOf(c.sp.name) < 0; }), two = ms.length > 1; // skip: venues already offered above
     if (!vs.length) return '<p class="tp-empty">No screening listed for this match yet.</p>';
     return '<ul class="tp-wv">' + vs.map(function (c) {
       var showing = ms.filter(function (m) { return shows(c.sp, m); }), m0 = showing[0];
       var id = 'w:' + c.j + ':' + keyBase;
-      ITEMS[id] = { id: id, kind: 'screening', title: c.sp.name, kindLabel: SPOT_TYPE[c.sp.type] || 'Screening', place: spPlace(c.sp), note: '', day: m0.f.d, matchName: showing.map(function (m) { return matchName(m.f); }).join(' and ') };
+      ITEMS[id] = { id: id, kind: 'screening', title: c.sp.name, kindLabel: SPOT_TYPE[c.sp.type] || 'Screening', place: spPlace(c.sp), note: '', day: m0.f.d, matchName: showing.map(function (m) { return matchName(m.f); }).join(' and '), kick: showing.length === 1 ? (m0.f.k || '') : '' }; // one match: it takes the blocks around kick-off
       MODAL[id] = { type: 'spot', sp: c.sp, m: m0 };
       var what = two ? (c.all ? (ms.length > 2 ? 'Shows all ' + ms.length : 'Shows both') : 'Shows ' + matchName(m0.f) + ' only') : '';
       return venueRow(id, c.sp.name, esc(SPOT_TYPE[c.sp.type] || 'Screening') + ' · ' + esc(spPlace(c.sp)) + (what ? ' · <strong>' + esc(what) + '</strong>' : ''),
@@ -851,14 +863,15 @@
       '<span class="tp-pc-why provenance-gap" data-why="' + esc(why) + '">' + esc(why) + '</span></span></button>' + addBtn(wid, i.sp.name + ' on ' + dl) + '</article>';
   }
   // In the plan's ideas sheet (open) the card's main part is a button that shows the idea's details in the sheet
-  function ideaCard(i, d, open) {
+  function ideaCard(i, d, open, c) {
     if (i.watch) return watchCard(i, d);
     var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), type = i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city];
-    var tt = ideaTT(i), why = 'Fits ' + dl + (i.sample ? ' · ' + (tt || i.dur) : (tt ? ' · ' + tt : '') + ' · ' + howLine(i));
+    var tt = ideaTT(i), why = 'Fits ' + (c && c.when ? c.when : dl) + (i.sample ? ' · ' + (tt || i.dur) : (tt ? ' · ' + tt : '') + ' · ' + howLine(i));
     // In the ideas sheet the day is the heading, so the line leads with how to get there and how long, then distance:
     // 25 min walk from Surry Hills, or 40 min – 1.5 hr away from it (the details give the full wording)
     if (open) why = i.sample ? [i.dur, tt || i.area].join(' · ') : (i.dest ? howLine(i) + (tt ? ' · ' + tt : '') : (i.car ? 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from : i.how.mode + ' from ' + i.how.from + (i.how.mins ? ', ' + mins(i.how.mins) : ', ' + TBC_L)) + (tt ? ' · ' + tt : ''));
-    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
+    // With a placement (the one ideas engine, 30 Nov 2026) an Add from this card goes into that day's free block
+    ITEMS[key] = c && c.slots ? ilItemFor(i, c) : { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     return '<article class="tp-pc tp-idea' + (open ? ' tp-idea--open' : '') + '" data-id="' + esc(key) + '">' + (open ? '<button type="button" class="tp-pc-main" data-idea-open="' + esc(key) + '">' : '<button type="button" class="tp-pc-main" data-open="idea:' + esc(key) + '" aria-haspopup="dialog">') +
       '<span class="ph-img tp-pc-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title' + (i.placeholder ? ' provenance-gap' : '') + '">' + esc(i.title) + '</span>' +
       '<span class="tp-pc-type">' + esc(type) + '</span>' +
@@ -873,7 +886,8 @@
      bracketed placeholders, pink with Annotations on. Add to your plan and View full page (not linked yet). */
   function ideaDetail(i, d, noBack) {
     var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), tt = ideaTT(i);
-    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
+    // An Add from the details keeps the placement its card registered (30 Nov 2026: it used to lose the block)
+    if (!(ITEMS[key] && ITEMS[key].slots)) ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     var h = ''; // its way back is the sheet's back arrow
     h += '<div class="plan-modal-img ph-img tp-idea-img"' + imgKey(i.img || i.title) + ' role="img" aria-label="' + esc(IMG(i.title)) + '"></div>';
     h += '<p class="tp-pm-type">' + esc(i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city]) + '</p>';
@@ -1061,7 +1075,7 @@
   // A free day with one (or two) of their matches on: where to watch in NSW, the same fair venues as Where to watch
   function watchBody(b) {
     return alsoLine(b.day) + '<p class="tp-blk-note">' + (b.ms.length > 1 ? manyLine(b.ms) + ', so venues showing ' + (b.ms.length > 2 ? 'all of them' : 'both') + ' come first. ' : '') + 'Here\u2019s where to watch in NSW.</p>' +
-      '<div class="v1-wm-l">' + b.ms.map(matchLine).join('') + '</div>' + venueRows(b.ms, evKey(b.ms));
+      '<div class="v1-wm-l">' + b.ms.map(matchLine).join('') + '</div>' + b.ms.filter(function (m) { return m.f.a; }).map(fanOffer).join('') + venueRows(b.ms, evKey(b.ms), b.ms.map(function (m) { var o = fanOfferId(m); return o ? o.sp.name : ''; }));
   }
   function halfBody(b) {
     var wd = weekdayOf(b.day), f = { d: dayLabel(b.day) };
@@ -1087,7 +1101,7 @@
     if (b.kind === 'match') { var m = b.ms.filter(hasTicket)[0] || b.ms[0], f = m.f; return { when: dayLabel(b.day) + ' · Match day', what: matchName(f) + ', ' + (f.k || TBC_L) + ', ' + f.v + (hasTicket(m) ? ' (your ticket)' : '') }; }
     if (b.kind === 'free') { var n = b.z - b.a + 1; return { when: n + (n === 1 ? ' free day' : ' free days') + ' · ' + spanLabel(b.a, b.z), what: b.between ? 'Between Newcastle and Sydney' : 'From ' + (basePlace() || CITY[b.base]) }; }
     if (b.kind === 'ko') return { when: dayLabel(b.day) + ' · Later round', what: koName(b.ms[0].f) + ' is on · teams to be decided' };
-    if (b.kind === 'watch') return { when: dayLabel(b.day) + ' \u00b7 Free day', what: (b.ms.length > 1 ? manyLine(b.ms) : kickLine(b.ms[0])) + '. Here\u2019s where to watch' };
+    if (b.kind === 'watch') return { when: dayLabel(b.day) + ' \u00b7 Watch day', what: (b.ms.length > 1 ? manyLine(b.ms) : kickLine(b.ms[0])) + '. Here\u2019s where to watch' };
     if (b.kind === 'half') return { when: dayLabel(b.day) + ' · ' + (b.first ? 'Arrival day' : 'Last day'), what: 'Half a day, ' + halfWhere(b) };
     return { when: dayLabel(b.day) + ' · Away', what: matchName(b.m.f) + ' in ' + b.m.f.a + ' (your ticket)' };
   }
@@ -1343,6 +1357,14 @@
         if (lo < AM[1] && hi > AM[0] && (r.am.s === 'free' || r.am.s === 'match')) { r.am.s = 'match'; (r.am.m = r.am.m || []).push(m); }
         if (lo < PM[1] && hi > PM[0] && (r.pm.s === 'free' || r.pm.s === 'match')) { r.pm.s = 'match'; (r.pm.m = r.pm.m || []).push(m); }
       });
+      // A screening they added (watching a match at a fan zone, 30 Nov 2026) takes the blocks around kick-off as a match does
+      state.added.forEach(function (x) {
+        if (x.id === ex || x.kind !== 'screening' || !x.kick || tp.dayOf(x.day) !== d) return;
+        var k = kickMins(x.kick); if (k === null) return;
+        var lo = k - MATCH_PAD, hi = k + MATCH_PAD;
+        if (lo < AM[1] && hi > AM[0] && r.am.s === 'free') r.am = { s: 'match', w: x };
+        if (lo < PM[1] && hi > PM[0] && r.pm.s === 'free') r.pm = { s: 'match', w: x };
+      });
       rows.push(r); rowOf[d] = r;
     }
     state.added.forEach(function (x) {
@@ -1366,12 +1388,12 @@
   }
   function ilChoices(i, g) {
     var need = ilNeed(i), free = [], opts = [], fd = {};
-    if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'free') { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: dayWord(r.d) + ' ' + BN[b], note: capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
+    if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'free') { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + BN[b], note: capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
     else ilCands(need, g).forEach(function (c) { c.note = need === 'two' ? 'Two whole days free' : 'Whole day free'; free.push(c); fd[c.d] = 1; });
     g.rows.forEach(function (r) {
       if (fd[r.d] || (r.am.s === 'off' && r.pm.s === 'off')) return;
       if (need === 'two' && !g.rows.some(function (x) { return x.d === r.d + 1; })) return;
-      opts.push({ d: r.d, opt: true, when: dayWord(r.d) + (need === 'two' ? ' and ' + dayWord(r.d + 1) : ''), note: busyNote(r) });
+      opts.push({ d: r.d, opt: true, when: need === 'two' ? whenTwo(r.d) : whenDay(r.d), note: busyNote(r) });
     });
     return { free: free, opts: opts };
   }
@@ -1428,14 +1450,17 @@
   function ilNeed(i) { return i.dur === 'Two days or more' ? 'two' : i.dur === 'Full day' ? 'full' : 'half'; }
   function gridFree(g) { var n = 0; g.rows.forEach(function (r) { if (r.am.s === 'free') n++; if (r.pm.s === 'free') n++; }); return n; }
   function dayWord(d) { return dayLabel(d).split(' ')[0]; }
+  // The day with its date, as suggestions say it (30 Nov 2026): "Thu 14 Oct", and two days "Thu 14 and Fri 15 Oct"
+  function whenDay(d) { return dayLabel(d); }
+  function whenTwo(d) { var a = dayLabel(d).split(' '), b = dayLabel(d + 1).split(' '); return a[2] === b[2] ? a[0] + ' ' + a[1] + ' and ' + dayLabel(d + 1) : dayLabel(d) + ' and ' + dayLabel(d + 1); }
   // Every place a duration could go: one per day (the first free block for a half day), or per start day for two days or more
   function ilCands(need, g) {
     var rows = g.rows, cand = [];
     function whole(r) { return !!r && r.am.s === 'free' && r.pm.s === 'free'; }
     rows.forEach(function (r, k) {
-      if (need === 'half') { ['am', 'pm'].some(function (b) { if (r[b].s !== 'free') return false; cand.push({ d: r.d, slots: [{ d: r.d, b: b }], when: dayWord(r.d) + ' ' + BN[b] }); return true; }); }
-      else if (need === 'full') { if (whole(r)) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }], when: dayWord(r.d) }); }
-      else if (whole(r) && whole(rows[k + 1])) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }, { d: r.d + 1, b: 'am' }, { d: r.d + 1, b: 'pm' }], when: dayWord(r.d) + ' and ' + dayWord(r.d + 1) });
+      if (need === 'half') { ['am', 'pm'].some(function (b) { if (r[b].s !== 'free') return false; cand.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + BN[b] }); return true; }); }
+      else if (need === 'full') { if (whole(r)) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }], when: whenDay(r.d) }); }
+      else if (whole(r) && whole(rows[k + 1])) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }, { d: r.d + 1, b: 'am' }, { d: r.d + 1, b: 'pm' }], when: whenTwo(r.d) });
     });
     return cand;
   }
@@ -1447,6 +1472,48 @@
     var same = {}; rows.forEach(function (r) { if (i.area && ((r.am.s === 'used' && r.am.area === i.area) || (r.pm.s === 'used' && r.pm.area === i.area))) same[r.d] = true; });
     return cand.filter(function (c) { return same[c.d]; })[0] || cand[0];
   }
+  /* One ideas engine (30 Nov 2026). The page's Ideas for your free time and the Your plan sheet's Suggest ideas read the same
+     placement. ilAssign shares the free blocks out across the ideas in the page's order, so the cards don't all suggest the same
+     slot: a day picked in Choose a day first, then the first slot no earlier card has taken (a day with an idea in the same area
+     preferred), and only when every slot is taken does a card share one (ilFit). ideasForDay(d) lists what fits a day's free
+     blocks: the ideas suggested for that day, then others from where they stay (suggested on other days), then the other host city. */
+  var ilAsg = null, ilAsgKey = '';
+  function ilAssign(g) {
+    var key = JSON.stringify([g.rows.map(function (r) { return [r.d, r.am.s, r.pm.s, r.am.area || '', r.pm.area || '']; }), ilPick, state.added.map(function (x) { return x.id; }), (state.trip || {}).base || '', (state.trip || {}).base2 || '']); // the stay sets the order (travel times)
+    if (ilAsg && key === ilAsgKey) return ilAsg;
+    var claim = {}, out = {}, rows = g.rows;
+    function taken(c) { return (c.slots || []).some(function (x) { return claim[x.d + x.b]; }); }
+    function take(c) { (c.slots || []).forEach(function (x) { claim[x.d + x.b] = 1; }); }
+    var order = IDEAS.slice().sort(function (a, b) { return ilFastest(a) - ilFastest(b) || a.title.localeCompare(b.title); });
+    order.forEach(function (i) {
+      if (added('i:' + i.id)) return;
+      var c = null;
+      if (ilPick[i.id]) { c = ilFitPick(i, g); if (c && !c.reason) { out[i.id] = c; take(c); return; } }
+      var cand = ilAllCands(i, g);
+      if (!cand.length) { out[i.id] = { reason: ilReason(ilNeed(i), g) }; return; }
+      var same = {}; rows.forEach(function (r) { if (i.area && ((r.am.s === 'used' && r.am.area === i.area) || (r.pm.s === 'used' && r.pm.area === i.area))) same[r.d] = true; });
+      var open = cand.filter(function (x) { return !taken(x); });
+      c = open.filter(function (x) { return same[x.d]; })[0] || open[0] || ilFit(i, g);
+      out[i.id] = c; take(c);
+    });
+    ilAsg = out; ilAsgKey = key;
+    return out;
+  }
+  // Every free place an idea could go: each free morning or afternoon for a half day (not only a day's first), whole days otherwise
+  function ilAllCands(i, g) { var n = ilNeed(i); return n === 'half' ? ilChoices(i, g).free : ilCands(n, g); }
+  function ilFitFor(i, g) { var a = ilAssign(g)[i.id]; return a || ilFitPick(i, g); }
+  function ideasForDay(d) {
+    var g = IDEAS.length ? stayGrid() : null; if (!g || !g.rows.some(function (r) { return r.d === d; })) return [];
+    var asg = ilAssign(g), base = baseCity() || 'sydney', out = [];
+    IDEAS.forEach(function (i) {
+      if (added('i:' + i.id)) return;
+      var here = ilAllCands(i, g).filter(function (c) { return c.d === d; }); if (!here.length) return;
+      var a = asg[i.id], mine = a && !a.reason && a.d === d && !a.opt;
+      out.push({ i: i, c: mine ? a : here[0], rank: mine ? 0 : i.city === base ? 1 : 2, m: ilFastest(i) });
+    });
+    return out.sort(function (a, b) { return a.rank - b.rank || a.m - b.m || a.i.title.localeCompare(b.i.title); });
+  }
+  tp.ideasForDay = ideasForDay;
   function itemNeed(it) { return ilNeed({ dur: it.dur || it.kindLabel }); }
   function ilItem(i, c) { return { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(c.d), slots: c.slots, area: i.area, when: c.when, need: ilNeed(i), dur: i.dur }; }
   function ilLoad() { try { var a = JSON.parse(localStorage.getItem('tp-liked-v1') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
@@ -1458,7 +1525,7 @@
   function ilFirstSave() { ilFirstDone = true; try { localStorage.setItem('tp-ideas-first', '1'); } catch (e) {} }
   // The idea's action: Add (placed where it fits), Added, or why it cannot go on a day and Add it anyway (the waiting list)
   function ilAct(i, g, pile) {
-    var id = 'i:' + i.id, on = added(id), fit = on ? null : ilFitPick(i, g), it = state.added.filter(function (x) { return x.id === id; })[0];
+    var id = 'i:' + i.id, on = added(id), fit = on ? null : ilFitFor(i, g), it = state.added.filter(function (x) { return x.id === id; })[0];
     var d = on ? (tp.dayOf(it.day) >= 0 ? tp.dayOf(it.day) : g.a) : fit.slots || fit.opt ? fit.d : g.a, key = id + '@' + d, dl = dayLabel(d);
     ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     if (fit && (fit.slots || fit.opt)) { ITEMS[key] = ilItemFor(i, fit); }
@@ -1525,7 +1592,9 @@
     if (all.length > show.length) h += '<button type="button" class="v1-il-more" data-il-more>Show more</button>';
     h += ilPile(g) + '<p class="visually-hidden" role="status" id="v1-il-live"></p>';   // the waiting list sits under the list, so adding to it moves nothing above
     ilPrev = cur;
-    if (fresh && tp.stayFlash) setTimeout(function () { tp.stayFlash(fresh, fx); }, 0);
+    // One confirmation for an idea add (30 Nov 2026): the toast with Undo; the plan bar no longer flashes "Added to …", but its
+    // strip still lands the new block (and sweeps when the free time is full)
+    if (fresh && tp.stayFx) setTimeout(function () { tp.stayFx(fx); }, 0);
     return h;
   }
   function ideasList(M, bs) {
@@ -1575,6 +1644,7 @@
     sbFx = null; clearTimeout(sbFxT);
     sbFxT = setTimeout(function () { box.classList.remove('is-sweep'); box.querySelectorAll('.is-land').forEach(function (e) { e.classList.remove('is-land'); }); }, 1300);
   }
+  tp.stayFx = function (fx) { sbFx = fx && (fx.first || fx.full) ? fx : null; if (sbTl && sbSet) tp.stayBar(sbTl, sbSet, true); if (sbFx) fxApply(); };
   tp.stayFlash = function (when, fx) {
     sbFlash = 'Added to ' + when + (fx && fx.full ? '. Full time.' : ''); clearTimeout(sbT);
     sbFx = fx && (fx.first || fx.full) ? fx : null;
@@ -1615,7 +1685,7 @@
     return '<ul class="v1-bd-blocks">' + segs.map(function (sg) {
       var c = sg.c, body;
       if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
-      else if (c.s === 'match') body = '<span class="v1-bd-m">Taken by the match</span>';
+      else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : 'Taken by the match') + '</span>';
       else if (c.s === 'off') body = '<span class="v1-bd-off">Not available' + (sg.lab === 'All day' ? '' : first && sg.lab === 'Morning' ? ', before you arrive' : last && sg.lab === 'Afternoon' ? ', after you leave' : '') + '</span>';
       else body = '<span class="v1-bd-free">Free</span>';
       return '<li class="v1-bd-b is-' + c.s + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
@@ -2187,26 +2257,13 @@
   // The ideas for a free day, drawn as the page draws them (the cards and their Add buttons), all of them: the plan shows three and Show more
   /* A day's ideas, in the order the plan's list shows them, and the first three of them are what the full-screen map pins
      for that day (26 Nov 2026: the list and the map had each picked their own) */
-  // A day whose only match of theirs is interstate (a watch day) is free in NSW, so it offers ideas too (30 Nov 2026). It is
-  // not added to FREEINFO, which also drives the bar and the free-day counts
-  function watchFree(d) {
-    var w = (LASTBS || []).some(function (x) { return x.kind === 'watch' && x.day === d; });
-    return w && !dayFilled(d) ? { d: d, label: dayLabel(d), filled: false, show: [], base: baseCity() || 'sydney' } : null;
-  }
-  function dayIdeas(d) {
-    var fd = freeInfo(d) || watchFree(d); if (!fd || fd.filled) return [];
-    var all = [], seen = {};
-    if (fd.half) all = withWatch(partyFirst(IDEAS.filter(function (i) { return i.kind === 'half' && i.city === fd.base && !ideaAdded(i); })), d);
-    else { fd.show.forEach(function (i) { all.push(i); seen[i.id] = 1; }); ideasFor(d, fd.base).forEach(function (i) { if (!seen[i.id]) all.push(i); }); }
-    return all;
-  }
+  function dayIdeas(d) { return ideasForDay(d).map(function (x) { return x.i; }); } // the trip map's idea pins read the one engine too
   function ideaPins(d) {
     return dayIdeas(d).slice(0, 3).map(function (i) { if (i.watch) return { key: spotItem(i.sp, i.m), title: i.title, kindLabel: 'Watch zone', ll: GEO && GEO.watch && GEO.watch[i.j], trip: false, html: watchCard(i, d) }; var key = 'i:' + i.id + '@' + d; return { key: key, title: i.title, kindLabel: i.kind === 'half' ? 'Half-day idea' : 'Day trip', ll: GEO && GEO.ideas[i.id], trip: i.kind === 'day', html: ideaCard(i, d) }; }).filter(function (x) { return x.ll; });
   }
   tp.ideasInline = function (d) {
-    var fd = freeInfo(d) || watchFree(d); if (!fd || fd.filled) return null;
-    var all = dayIdeas(d);
-    return { label: fd.label, count: all.length, cards: all.map(function (i) { return ideaCard(i, d); }) };
+    var all = ideasForDay(d); if (!all.length) return null;
+    return { label: dayLabel(d), count: all.length, cards: all.map(function (x) { return ideaCard(x.i, d, false, x.c); }) };
   };
   // What a card can say about something added, without opening it: where it is, how to get there, what it costs, when it is open
   tp.itemMore = function (it) {

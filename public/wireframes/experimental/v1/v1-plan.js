@@ -157,12 +157,15 @@
   /* ---------- Ideas: the free time, opened in place ---------- */
   function ideasHtml(day) {
     var info = tp.ideasInline ? tp.ideasInline(day.d) : null;
-    if (!info || !info.count) return '<p class="rb-none">No new ideas for this day yet. Free days can stay free.</p>';
+    if (!info || !info.count) return ''; // nothing fits: the button is not drawn either (30 Nov 2026)
     var shown = info.cards.slice(0, 3), rest = info.cards.slice(3), open = !!ideasMore[day.d];
     return '<div class="v1p-ideas rb-ideas" id="rb-ideas-' + day.d + '"><div class="tp-pcs">' + shown.join('') + (open ? rest.join('') : '') + '</div>' +
       (rest.length ? '<button type="button" class="tp-link v1p-showmore" data-v1p-more="' + day.d + '" aria-expanded="' + open + '">' + (open ? 'Show fewer' : 'Show more') + '</button>' : '') + '</div>';
   }
+  // Suggest ideas only where something can come back (30 Nov 2026): a day with a free block that an idea fits
+  function hasIdeas(day) { return !!(day.inTrip && tp.ideasForDay && tp.ideasForDay(day.d).length); }
   function ideasBtn(day) {
+    if (!hasIdeas(day)) return '';
     var open = !!ideasOpen[day.d];
     return '<button type="button" class="rb-suggest" data-v1p-ideas="' + day.d + '" aria-expanded="' + open + '" aria-controls="rb-ideas-' + day.d + '">' + (open ? 'Hide ideas' : 'Suggest ideas') + '<span class="visually-hidden"> for ' + esc(dayLabel(day.d)) + '</span></button>';
   }
@@ -403,7 +406,7 @@
     var h = '<div class="rb-det"><h4 class="rb-h" id="rb-det-h" tabindex="-1">' + esc(dayLabel(d) + ' · ' + day.kinds.join(' · ')) + '</h4>', ths = thingsOf(day);
     var nm = day.ms.filter(function (m) { return !m.f.a; }), mc = tp.matchClash ? tp.matchClash(d) : null, aw = awayCities(day), W = window.TP_WORDS || {};
     if (mc && !(aw && !mc.ring)) h += '<p class="rb-p' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
-    if (aw) h += '<p class="rb-p">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>';
+    if (aw) h += '<p class="rb-p">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : ''); // the nearest fan zone, with Add (30 Nov 2026)
     if (!day.has) {
       h += '<p class="rb-p">' + esc(dayLabel(d)) + ' is free.</p>' + (day.inTrip ? '<p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '') : '');
       return h + '<p class="rb-acts-row">' + pageLink(d) + '</p></div>';
@@ -414,10 +417,11 @@
     if (aw && day.inTrip) h += '<p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : ''); // a watch day is free in NSW (30 Nov 2026)
     if (nm.length) {
       var m = nm[0], f = m.f, kick = f.k, r = K.goRoute(f), vv = G && G.venues[f.v];
-      h += '<p class="rb-p">' + (kick ? 'Free time before the ' + esc(kick) + ' kick-off.' : 'Free time before the match.') + '</p><p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '');
+      if (hasIdeas(day)) h += '<p class="rb-p">' + (kick ? 'Free time before the ' + esc(kick) + ' kick-off.' : 'Free time before the match.') + '</p><p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : ''); // only when the match leaves a block free
       if (r && r.mins) {
         tp.goOne(m); // registers the Getting there and back sheet
-        h += '<p class="rb-p">Travel from ' + esc(r.from) + ': ' + esc(r.mode.toLowerCase()) + ', about ' + K.mins(r.mins) + ' ' + SAMPLE + '</p><p class="rb-acts-row"><button type="button" class="tp-link" data-open="go:' + esc(m.key) + '" aria-haspopup="dialog">Getting there and back<span class="visually-hidden">, ' + esc(mName(f)) + '</span></button></p>';
+        // One travel time on a match day (30 Nov 2026): the match row's "30 to 45 min away" stays; this second one is gone
+        h += '<p class="rb-acts-row"><button type="button" class="tp-link" data-open="go:' + esc(m.key) + '" aria-haspopup="dialog">Getting there and back<span class="visually-hidden">, ' + esc(mName(f)) + '</span></button></p>';
       }
       var sp = vv && K.nearestFan(vv);
       if (sp) {
@@ -450,7 +454,7 @@
       h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
       var mc = tp.matchClash ? tp.matchClash(d) : null;
       if (mc && !(aw && !mc.ring)) h += '<p class="rb-m2' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
-      if (aw) h += '<p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>';
+      if (aw) h += '<p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : '');
       var plain = ths.filter(function (q) { return !(q.it && q.it.slots); });
       if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true); }).join('') + '</ul>';
       h += blk;

@@ -21,3 +21,7 @@ A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own
 - **Fan zones** are an article page (`?a=fan-zones`) linked from Home.
 - Tests: `tests/regression/experimental.behaviour.spec.js`. The stylesheet link in `frame.html` carries a `?v=` tag; change
   it when `v1/v1-ideas-list.css` changes so a cached copy cannot leave a sheet unstyled.
+
+## For later review
+
+- Adding an idea confirms with one toast (with Undo); the plan bar no longer says "Added to …" (30 Nov 2026). The toast can be annoying on mobile; review it later.
