@@ -112,3 +112,17 @@
 #tp-phone[data-fc="teams"] #v1-also, #tp-phone[data-fc="stay"] #v1-also { display: none !important; }
 #tp-phone[data-fc="days"] #v1-also { text-align: center; }
 #tp-phone[data-fc="days"] #v1-also :is(.v1-also-card, .v1-also-l) { max-width: 40rem; margin-inline: auto; text-align: left; }
+
+/* The step 2 screen on a phone (30 Nov 2026): the matches are a carousel and the key shares the month's line, so the calendar comes up the page */
+.tp-cal-hrow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+.tp-cal-hrow .tp-cal-h { margin: 0; flex: none; }
+.tp-cal-hrow .v1-cal-key { margin: 0; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 2px var(--space-3); }
+.v1-dm-c { display: flex; gap: var(--space-3); list-style: none; margin: 0 calc(var(--space-4) * -1); padding: 2px var(--space-4) var(--space-2); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-4); scrollbar-width: none; }
+.v1-dm-c::-webkit-scrollbar { display: none; }
+.v1-dm-c:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+.v1-dm-card { flex: none; width: 236px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface); font-size: var(--fs-sm); line-height: 1.35; }
+.v1-dm-card.is-nsw { background: color-mix(in srgb, var(--c-accent) 12%, var(--c-surface)); border-color: color-mix(in srgb, var(--c-accent) 40%, var(--c-line)); }
+.v1-dm-card .v1-dm-n { font-weight: var(--fw-semi); }
+.v1-dm-card.is-nsw .v1-dm-n { font-weight: var(--fw-bold); }
+/* On the desktop website the column has its own edges, so the carousel stops at them (as the card decks do) */
+@media (min-width: 1024px) { .pv-device #tp-phone .v1-dm-c { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } }

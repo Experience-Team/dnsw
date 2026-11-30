@@ -152,7 +152,7 @@
     if (s === 'days') {
       var t = state.trip;
       if (tp.rugby()) return 'Tap a first day and a last day, and the NSW matches inside them are listed for you to add.';
-      if (t && t.from && fc.filled) return 'We’ve started with a day either side of your first and last match in NSW. Tap a first and a last day to change it.';
+      if (t && t.from && fc.filled) return '';   // the line that said we had started with a day either side was taken out (30 Nov 2026): it pushed the calendar below the fold on a phone
       return tp.own() ? 'Tap a first day and a last day. The matches inside them are your plan.' : 'Tap a first day and a last day to see ideas for your time in NSW.';
     }
     return 'Pick the closest place, or search. You can add a second place.';
@@ -179,7 +179,7 @@
     return (edit ? '<p class="tp-fc-count">Change your answer</p>' : '<div class="tp-fc-top">' + back + '<p class="tp-fc-count" id="tp-fc-count">Step ' + (i + 1) + ' of ' + STEPS.length + '<span class="visually-hidden">: ' + NAME[s] + '</span></p></div>' +
       '<ol class="tp-fc-prog" aria-hidden="true">' + STEPS.map(function (x, j) { return '<li class="' + (j < i ? 'is-done' : j === i ? 'is-on' : '') + '"></li>'; }).join('') + '</ol>') +
       '<h3 class="tp-fc-h" id="tp-fc-h" tabindex="-1"' + (edit ? '' : ' aria-describedby="tp-fc-count"') + '>' + stepTitle(s) + '</h3>' +
-      '<p class="tp-fc-note">' + esc(stepNote(s)) + '</p>';
+      (stepNote(s) ? '<p class="tp-fc-note">' + esc(stepNote(s)) + '</p>' : '');
   }
   function footHtml(s) {
     if (!s) return '';
