@@ -86,7 +86,13 @@
     'adelaide-oval': 'hero-stadium', 'brisbane-stadium': 'hero-stadium', 'docklands-stadium': 'hero-stadium', 'perth-stadium': 'hero-stadium',
     'north-queensland-stadium': 'hero-stadium', 'nz-v-australia': 'hero-stadium',
     // Others
-    'centennial-parklands': 'Bush', 'newcastle-ocean-baths': 'sydneycom_water-activities-in-sydney_2', 'patonga-beach': 'Kiama'
+    'centennial-parklands': 'Bush', 'newcastle-ocean-baths': 'sydneycom_water-activities-in-sydney_2', 'patonga-beach': 'Kiama',
+    // The sample ideas (v1/v1-ideas-sample.js), by idea id (30 Nov 2026): the closest picture already in the folder
+    'syd-opera-house': 'sydneycom_water-activities-in-sydney_1', 'syd-rocks-barangaroo': 'sydneycom_sydney-markets-guide_1', 'syd-bondi-coogee': 'sydneycom_water-activities-in-sydney_2',
+    'syd-newtown': 'sydneycom_sydney-markets-guide_2', 'syd-marrickville': 'marickville-tavern', 'ncl-bathers-way': 'Newcastle baths', 'syd-manly-shelly': 'manly-ferry',
+    'syd-taronga-mosman': 'sydneycom_secret-beaches-in-sydney_2', 'syd-watsons-bay': 'sydneycom_secret-beaches-in-sydney_1', 'syd-cronulla-royal': 'coast-headland',
+    'syd-parramatta': 'sydneycom_things-to-do-in-penrith-with-kids_2', 'syd-wollongong': 'sydneycom_secret-beaches-in-sydney_3', 'syd-blue-mountains': 'sydneycom_tv-and-film-locations-in-sydney-and-nsw_1',
+    'ncl-hunter-valley': 'hunter', 'syd-kiama-south-coast': 'Kiama', 'syd-jervis-bay': 'hero-coast', 'ncl-port-stephens': 'coast-aerial', 'syd-southern-highlands': 'krinklewood-vineyard'
   };
 
   // The pictures in assets/images, by name and file type, so each placeholder asks for one file that exists (no

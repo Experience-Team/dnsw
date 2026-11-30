@@ -24,3 +24,6 @@
 /* The map */
 
 /* The suburb beside each pin, so the map itself says where things are */
+
+/* On the article page (30 Nov 2026): room under the city heading and before the next one */
+.tp-art-body .v1-fz-list { margin: var(--space-3) 0 var(--space-5); }

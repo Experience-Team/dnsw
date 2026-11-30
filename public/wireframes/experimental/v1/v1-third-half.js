@@ -105,10 +105,17 @@
     return 12742 * Math.asin(Math.sqrt(a));
   }
   // A distance and a time in one sentence read "[distance], about [time] by [mode]": the "about" belongs to the time (28 Nov 2026)
-  function dist(km) { return km < 1 ? 'under 1 km' : Math.round(km) + ' km'; }
+  /* Travel times replace every km from a stay (30 Nov 2026, v1-travel.js): "25 min walk" under 40 minutes on foot, otherwise
+     a range from the faster to the slower of public transport and car, "40 min \u2013 1.5 hr away". The ideas say which stay
+     ("from Surry Hills"): the nearer of the two, by time. km stays inside the code for ordering only. */
+  var TT = window.v1Travel || { label: function () { return ''; }, soonest: function () { return null; }, between: function () { return ''; } };
+  function ttBetween(a, b) { return a && b ? TT.between(a, b) : ''; }
+  function ttStay(to) { return TT.soonest(placesOf(), to); }   // { stay, label } for the nearer of their places, or null
+  function ttLine(to) { var s = ttStay(to); return s && s.label ? s.label + ' from ' + s.stay : ''; }
   function byMode(r) { return !r ? '' : r.mode === 'Walk' ? 'on foot' : r.mode === 'Train' ? 'by train' : 'by train and coach'; }
-  function kmLine(km) { return km === null || km === undefined ? '' : (km < 1 ? 'under 1 km' : 'about ' + Math.round(km) + ' km') + ' from ' + basePlace(); }
+  function ideaTT(i) { return placesOf().length ? ttLine(i.times ? i : window.cnGeo && window.cnGeo.ideas[i.id]) : ''; }
   function ideaKm(i) { return kmFrom(window.cnGeo && window.cnGeo.ideas[i.id]); }
+  function prodTT(p) { return placesOf().length ? ttLine(window.cnGeo && window.cnGeo.products[p.id]) : ''; }
   function prodKm(p) { return kmFrom(window.cnGeo && window.cnGeo.products[p.id]); }
   function byKm(fn) { return function (x, y) { var a = fn(x), b = fn(y); return (a === null ? 1e9 : a) - (b === null ? 1e9 : b); }; }
   // A half day's places: in their city and open that day, nearest to where they are staying first
@@ -192,12 +199,12 @@
   var SAMPLE_TAG = '<span class="v1-sample provenance-gap">Sample</span>';
   function fanNearHtml(f) {
     var ll = window.cnGeo && window.cnGeo.venues[f.v], sp = nearestFan(ll); if (!sp || f.a) return '';
-    var km = ll ? kmBetween(sp.ll, ll) : null, wk = km !== null ? Math.max(3, Math.round(km * 13)) : null;
+    var km = ll ? kmBetween(sp.ll, ll) : null, wk = km !== null ? Math.max(3, Math.round(km * 13)) : null, tt = ttBetween(sp.ll, ll);
     // "Before and after" only within a 20 minute walk of the ground; further, it is the nearest one and how far (28 Nov 2026)
     if (wk !== null && wk <= 20) return '<p class="v1-fan-near"><span class="v1-fan-k">Before and after</span> ' + esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
-      ' \u00b7 ' + wk + ' min walk from ' + esc(f.v) + ' ' + SAMPLE_TAG + '</p>';
+      ' \u00b7 ' + tt + ' from ' + esc(f.v) + ' ' + SAMPLE_TAG + '</p>';
     return '<p class="v1-fan-near"><span class="v1-fan-k">Nearest fan zone:</span> ' + esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
-      (km !== null ? ', ' + dist(km) + ' from ' + esc(f.v) : '') + ' ' + SAMPLE_TAG + '</p>';
+      (tt ? ', ' + tt + ' from ' + esc(f.v) : '') + ' ' + SAMPLE_TAG + '</p>';
   }
   tp.fanNear = fanNearHtml;
   /* A day's heading on the plan page (27 Nov 2026): the date as a small tile, so the days can be scanned down the page, and
@@ -236,8 +243,8 @@
      nearer of their places, a straight-line guess) and each of those matches with Add. No match at all: one line. */
   function fanRouteHtml(sp) {
     var from = nearerPlace(sp.ll), g = window.cnGeo; if (!from || !g || !g.places[from]) return '';
-    var km = kmBetween(g.places[from], sp.ll), walk = km <= 1.5, mins = walk ? Math.max(3, Math.round(km * 13)) : Math.round(10 + km * 3);
-    return 'From ' + esc(from) + ': ' + dist(km) + ', about ' + mins + ' min ' + (walk ? 'on foot' : 'by train or bus') + ' (approximate)';
+    var tt = ttBetween(g.places[from], sp.ll); if (!tt) return '';
+    return 'From ' + esc(from) + ': ' + tt + ' (approximate)';
   }
   tp.noNswBlock = function (team, away) {
     var names = [].concat(team), who = names.length > 1 ? tp.list(names) : names[0]; // one team, or several in one block (the plan page)
@@ -439,7 +446,7 @@
     var to = venue ? esc(venue) : (dv.label || 'the stadium');
     if (dv.walking_minutes && dv.walking_minutes <= 20) return dv.walking_minutes + ' min walk to ' + to;
     if (dv.transit_minutes) return dv.transit_minutes + ' min by public transport to ' + to;
-    return dv.km + ' km from ' + to;
+    return TT.label({ walk: dv.km * 13, pt: 10 + dv.km * 2.4, car: 5 + dv.km * 1.8 }) + ' from ' + to;
   }
   function reason(p, o, d) {
     var t = trip(), f = d.m.f, wd = weekdayOf(d.m.day);
@@ -805,6 +812,7 @@
   // A real destination (§19) says how far it is in the page's own words, or that it is still to be confirmed
   var GET_TBC = (window.TP_WORDS || {}).gettingTbc || 'Getting there to be confirmed';
   function howLine(i) {
+    if (i.sample) return ideaTT(i) || i.area;
     if (i.dest) return i.dest.travel || GET_TBC;
     if (i.car) return 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from + ' (no public transport)';
     return i.how.mode + ' from ' + i.how.from + ' · ' + (i.how.mins ? mins(i.how.mins) + ' by public transport' : TBC_L);
@@ -824,7 +832,7 @@
       var ll = g.watch[j]; if (sp.type === 'village' || !ll || !Array.isArray(sp.shows)) return;
       var near = ps.slice().sort(function (a, b) { return kmBetween(a.ll, ll) - kmBetween(b.ll, ll); })[0], km = kmBetween(near.ll, ll); if (km > WATCH_KM) return;
       var shown = ms.filter(function (m) { return sp.shows.indexOf(m.key) > -1; }); if (!shown.length) return;
-      out.push({ id: 'wz:' + j + ':' + d, watch: true, sp: sp, j: j, m: shown[0], more: shown.length - 1, km: km, near: near.n, title: sp.name, kind: 'watch' });
+      out.push({ id: 'wz:' + j + ':' + d, watch: true, sp: sp, j: j, m: shown[0], more: shown.length - 1, km: km, near: near.n, tt: ttBetween(near.ll, ll), title: sp.name, kind: 'watch' });
     });
     return out.sort(function (a, b) { return a.km - b.km || a.title.localeCompare(b.title); }).slice(0, 2);
   }
@@ -836,7 +844,7 @@
   }
   function watchCard(i, d) {
     var wid = spotItem(i.sp, i.m), f = i.m.f, dl = dayLabel(d);
-    var why = 'Shows ' + matchName(f) + (f.k ? ', ' + f.k : '') + (f.a ? ' (played in ' + f.a + ')' : '') + (i.more > 0 ? ' and ' + i.more + ' more' : '') + ' · ' + (i.km < 1 ? 'under 1 km' : 'about ' + Math.round(i.km) + ' km') + ' from ' + i.near;
+    var why = 'Shows ' + matchName(f) + (f.k ? ', ' + f.k : '') + (f.a ? ' (played in ' + f.a + ')' : '') + (i.more > 0 ? ' and ' + i.more + ' more' : '') + ' · ' + i.tt + ' from ' + i.near;
     return '<article class="tp-pc tp-idea tp-idea--watch" data-id="' + esc(wid) + '"><button type="button" class="tp-pc-main" data-open="' + esc(wid) + '" aria-haspopup="dialog">' +
       '<span class="ph-img tp-pc-img"' + imgKey(i.sp.name) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title">' + esc(i.sp.name) + '</span>' +
       '<span class="tp-pc-type">Watch zone \u00b7 ' + esc(SPOT_TYPE[i.sp.type] || 'Venue') + ' ' + SAMPLE_TAG + '</span>' +
@@ -845,14 +853,14 @@
   // In the plan's ideas sheet (open) the card's main part is a button that shows the idea's details in the sheet
   function ideaCard(i, d, open) {
     if (i.watch) return watchCard(i, d);
-    var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), type = (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city];
-    var km = ideaKm(i), why = 'Fits ' + dl + (km !== null ? ' · ' + kmLine(km) : '') + ' · ' + howLine(i);
+    var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), type = i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city];
+    var tt = ideaTT(i), why = 'Fits ' + dl + (i.sample ? ' · ' + (tt || i.dur) : (tt ? ' · ' + tt : '') + ' · ' + howLine(i));
     // In the ideas sheet the day is the heading, so the line leads with how to get there and how long, then distance:
-    // Ferry from Sydney CBD, 35 min · about 9 km away (the details give the full wording)
-    if (open) why = i.dest ? howLine(i) + (km !== null ? ' · ' + (km < 1 ? 'under\u00a01\u00a0km' : 'about\u00a0' + Math.round(km) + '\u00a0km') + '\u00a0away' : '') : (i.car ? 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from : i.how.mode + ' from ' + i.how.from + (i.how.mins ? ', ' + mins(i.how.mins) : ', ' + TBC_L)) + (km !== null ? ' · ' + (km < 1 ? 'under\u00a01\u00a0km' : 'about\u00a0' + Math.round(km) + '\u00a0km') + '\u00a0away' : '');
-    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.kind === 'half' ? 'Half-day idea' : 'Day trip', place: howLine(i), day: dl };
+    // 25 min walk from Surry Hills, or 40 min – 1.5 hr away from it (the details give the full wording)
+    if (open) why = i.sample ? [i.dur, tt || i.area].join(' · ') : (i.dest ? howLine(i) + (tt ? ' · ' + tt : '') : (i.car ? 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from : i.how.mode + ' from ' + i.how.from + (i.how.mins ? ', ' + mins(i.how.mins) : ', ' + TBC_L)) + (tt ? ' · ' + tt : ''));
+    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     return '<article class="tp-pc tp-idea' + (open ? ' tp-idea--open' : '') + '" data-id="' + esc(key) + '">' + (open ? '<button type="button" class="tp-pc-main" data-idea-open="' + esc(key) + '">' : '<button type="button" class="tp-pc-main" data-open="idea:' + esc(key) + '" aria-haspopup="dialog">') +
-      '<span class="ph-img tp-pc-img"' + imgKey(i.title) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title' + (i.placeholder ? ' provenance-gap' : '') + '">' + esc(i.title) + '</span>' +
+      '<span class="ph-img tp-pc-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title' + (i.placeholder ? ' provenance-gap' : '') + '">' + esc(i.title) + '</span>' +
       '<span class="tp-pc-type">' + esc(type) + '</span>' +
       '<span class="tp-pc-why provenance-gap" data-why="' + esc(why) + '">' + esc(why) + '</span>' +
       (i.car ? '<span class="tp-pc-tour provenance-gap">No car? Ridgeline Tours runs a guided day' + (open ? '' : ' from ' + esc(i.how.from)) + '.</span>' : '') + '</span></button>' +
@@ -864,13 +872,13 @@
      town page's summary and a town has no hours or price rows. Sydney Opera House, the one idea with no row, keeps
      bracketed placeholders, pink with Annotations on. Add to your plan and View full page (not linked yet). */
   function ideaDetail(i, d, noBack) {
-    var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), km = ideaKm(i);
-    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.kind === 'half' ? 'Half-day idea' : 'Day trip', place: howLine(i), day: dl };
+    var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), tt = ideaTT(i);
+    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     var h = ''; // its way back is the sheet's back arrow
-    h += '<div class="plan-modal-img ph-img tp-idea-img"' + imgKey(i.title) + ' role="img" aria-label="' + esc(IMG(i.title)) + '"></div>';
-    h += '<p class="tp-pm-type">' + esc((i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city]) + '</p>';
+    h += '<div class="plan-modal-img ph-img tp-idea-img"' + imgKey(i.img || i.title) + ' role="img" aria-label="' + esc(IMG(i.title)) + '"></div>';
+    h += '<p class="tp-pm-type">' + esc(i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city]) + '</p>';
     h += '<h2 class="cn-pp-title' + (i.placeholder ? ' provenance-gap' : '') + '" id="tp-pm-title" tabindex="-1">' + esc(i.title) + '</h2>';
-    h += '<p class="tp-pm-why provenance-gap">Fits ' + esc(dl) + (i.kind === 'half' ? ': it takes about half the day' : ': it takes the whole day') + (km !== null ? ', ' + esc(kmLine(km)) : '') + '.</p>';
+    h += '<p class="tp-pm-why provenance-gap">Fits ' + esc(dl) + (i.dur ? ': ' + esc(i.dur.toLowerCase()) : i.kind === 'half' ? ': it takes about half the day' : ': it takes the whole day') + (tt ? ', ' + esc(tt) : '') + '.</p>';
     h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
       '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(howLine(i)) + '</span>' + (i.dest && i.dest.getting ? '<span class="provenance-gap tp-idea-get">' + esc(i.dest.getting) + '</span>' : '') + (i.car ? '<br><span class="provenance-gap">No car? Ridgeline Tours runs a guided day from ' + esc(i.how.from) + '.</span>' : '') + '</dd></div>' +
       // A town or suburb has no opening hours or price: the rows are left out (§19 empty state); other ideas keep them
@@ -1066,7 +1074,7 @@
     var h = alsoLine(b.day) + (full ? '<p class="tp-fday-done">Your half day: ' + placeLinks(dayItems(b.day), ' and ') + '. That’s plenty for ' + (b.first ? 'an arrival day' : 'a last day') + '; remove one to see other ideas.</p>'
       : '<p class="tp-blk-note">' + (b.first ? 'Arrival day' : 'Last day') + ': ' + esc(halfNote(b).charAt(0).toLowerCase() + halfNote(b).slice(1)) + '</p>') + '<div class="tp-pcs">';
     show.forEach(function (p) {
-      var o = hoursOn(p, wd), id = 'p:' + p.id + ':' + f.d, why = ['Open ' + f.d + ', ' + clock(o.opens) + ' to ' + clock(o.closes), p.pricing.is_free ? 'free' : p.pricing.band, p.address.suburb, kmLine(prodKm(p))].filter(Boolean).join(' · ');
+      var o = hoursOn(p, wd), id = 'p:' + p.id + ':' + f.d, why = ['Open ' + f.d + ', ' + clock(o.opens) + ' to ' + clock(o.closes), p.pricing.is_free ? 'free' : p.pricing.band, p.address.suburb, prodTT(p)].filter(Boolean).join(' · ');
       ITEMS[id] = { id: id, kind: 'product', title: p.title, kindLabel: PTYPE[p.type] || 'Product', place: p.address.suburb, day: f.d };
       MODAL[id] = { type: 'product', p: p, f: { d: f.d, v: CITY[b.base] }, o: o, why: why };
       h += productCard(p, why, id, f);
@@ -1301,6 +1309,261 @@
     body.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
     head.focus({ preventScroll: true });
   };
+
+  /* ---------- Ideas for your free time (30 Nov 2026, Experimental) ----------
+     One list after the match days: every sample idea, fastest from the stay first with the three lengths mixed, six at a time
+     (Show more adds six), and chips for All, Half day, Full day and Two days or more (not filtered by default). Cards are
+     image-led. They fade and rise 8px as they first scroll into view (once each: a redraw does not replay it), press to 0.98,
+     and the Add button's change to Added plays once; reduced motion turns all of it off (v1-ideas-list.css). */
+  var IL_STEP = 6, IL_FILTERS = ['All', 'Half day', 'Full day', 'Two days or more'], ilFilter = 'All', ilShown = IL_STEP, ilSeen = {}, ilPrev = null, ilIO = null, ilDay = null;
+  function ilFastest(i) { var s = ttStay(i.times ? i : window.cnGeo && window.cnGeo.ideas[i.id]); return s && typeof s.mins === 'number' ? s.mins : 1e9; }
+  function ilSorted() {
+    var withMins = IDEAS.map(function (i) { return { i: i, m: ilFastest(i) }; });
+    return withMins.filter(function (x) { return ilFilter === 'All' || x.i.dur === ilFilter; })
+      .sort(function (a, b) { return a.m - b.m || a.i.title.localeCompare(b.i.title); }).map(function (x) { return x.i; });
+  }
+  /* ---------- Free time as blocks (30 Nov 2026) ----------
+     Each day of the stay has a morning and an afternoon block. The arrival day has only the afternoon, the departure day only the
+     morning. A match takes the blocks within three hours of its kick-off (morning 8am to noon, afternoon noon to 6pm), shown as the
+     match. A half day idea is one block, a full day both blocks of one day, two days or more both blocks of two free days in a row.
+     An idea goes on a day that already has an idea in the same area if it fits there, otherwise the first gap in date order that fits.
+     Nothing is ever moved or tidied: removing an idea just frees its blocks. A block's use is read from each added idea's slots. */
+  var AM = [480, 720], PM = [720, 1080], MATCH_PAD = 180, BN = { am: 'morning', pm: 'afternoon' };
+  function stayGrid(ex) {
+    var M = model(); if (!M || !M.range) return null;
+    var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {};
+    bs.forEach(function (b) {
+      if (b.kind === 'match') { by[b.day] = b.ms; nm += b.ms.length; } else if (b.kind === 'ko') by[b.day] = b.ms; else if (b.kind === 'away') by[b.day] = 'away';
+    });
+    for (var d = a; d <= z; d++) {
+      var r = { d: d, am: { s: 'free' }, pm: { s: 'free' } }, ms = by[d];
+      if (a === z) r.am.s = r.pm.s = 'off'; else { if (d === a) r.am.s = 'off'; if (d === z) r.pm.s = 'off'; }
+      if (ms === 'away') r.am.s = r.pm.s = 'off';
+      else if (ms) ms.forEach(function (m) {
+        var k = kickMins(m.f && m.f.k), lo = k === null ? AM[0] : k - MATCH_PAD, hi = k === null ? PM[1] : k + MATCH_PAD;
+        if (lo < AM[1] && hi > AM[0] && (r.am.s === 'free' || r.am.s === 'match')) { r.am.s = 'match'; (r.am.m = r.am.m || []).push(m); }
+        if (lo < PM[1] && hi > PM[0] && (r.pm.s === 'free' || r.pm.s === 'match')) { r.pm.s = 'match'; (r.pm.m = r.pm.m || []).push(m); }
+      });
+      rows.push(r); rowOf[d] = r;
+    }
+    state.added.forEach(function (x) {
+      if (x.id === ex) return;
+      (x.slots || []).forEach(function (sl) { var r = rowOf[sl.d]; if (r && r[sl.b] && r[sl.b].s === 'free') r[sl.b] = { s: 'used', id: x.id, area: x.area || '', k: x.slots.indexOf(sl) }; });
+    });
+    state.added.forEach(function (x) {   // ideas added before blocks existed (the plan sheet's): a half day takes a block, a day both
+      if (x.id === ex || x.slots || x.kind === 'match' || !(x.idea === 'half' || x.idea === 'day')) return;
+      var r = rowOf[tp.dayOf(x.day)]; if (!r) return;
+      ['am', 'pm'].some(function (b) { if (r[b].s === 'free') { r[b] = { s: 'used', id: x.id, area: '' }; return x.idea === 'half'; } return false; });
+    });
+    return { rows: rows, matches: nm, a: a, z: z };
+  }
+  function ilNeed(i) { return i.dur === 'Two days or more' ? 'two' : i.dur === 'Full day' ? 'full' : 'half'; }
+  function gridFree(g) { var n = 0; g.rows.forEach(function (r) { if (r.am.s === 'free') n++; if (r.pm.s === 'free') n++; }); return n; }
+  function dayWord(d) { return dayLabel(d).split(' ')[0]; }
+  // Every place a duration could go: one per day (the first free block for a half day), or per start day for two days or more
+  function ilCands(need, g) {
+    var rows = g.rows, cand = [];
+    function whole(r) { return !!r && r.am.s === 'free' && r.pm.s === 'free'; }
+    rows.forEach(function (r, k) {
+      if (need === 'half') { ['am', 'pm'].some(function (b) { if (r[b].s !== 'free') return false; cand.push({ d: r.d, slots: [{ d: r.d, b: b }], when: dayWord(r.d) + ' ' + BN[b] }); return true; }); }
+      else if (need === 'full') { if (whole(r)) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }], when: dayWord(r.d) }); }
+      else if (whole(r) && whole(rows[k + 1])) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }, { d: r.d + 1, b: 'am' }, { d: r.d + 1, b: 'pm' }], when: dayWord(r.d) + ' and ' + dayWord(r.d + 1) });
+    });
+    return cand;
+  }
+  function ilReason(need, g) { return gridFree(g) === 0 ? 'Your free time is full' : need === 'two' ? 'Needs two whole free days in a row' : need === 'full' ? 'Needs a whole free day' : 'Your free time is full'; }
+  // { d, slots, when } where it goes, or { reason } when it cannot go on a day
+  function ilFit(i, g) {
+    var need = ilNeed(i), rows = g.rows, cand = ilCands(need, g);
+    if (!cand.length) return { reason: ilReason(need, g) };
+    var same = {}; rows.forEach(function (r) { if (i.area && ((r.am.s === 'used' && r.am.area === i.area) || (r.pm.s === 'used' && r.pm.area === i.area))) same[r.d] = true; });
+    return cand.filter(function (c) { return same[c.d]; })[0] || cand[0];
+  }
+  function itemNeed(it) { return ilNeed({ dur: it.dur || it.kindLabel }); }
+  function ilItem(i, c) { return { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(c.d), slots: c.slots, area: i.area, when: c.when, need: ilNeed(i), dur: i.dur }; }
+  function ilLoad() { try { var a = JSON.parse(localStorage.getItem('tp-liked-v1') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
+  function ilSave() { try { localStorage.setItem('tp-liked-v1', JSON.stringify(ilLiked)); } catch (e) {} }
+  var ilLiked = ilLoad(), ilMoving = false;
+  // The idea's action: Add (placed where it fits), Added, or why it cannot go on a day and Keep for later
+  function ilAct(i, g, pile) {
+    var id = 'i:' + i.id, on = added(id), fit = on ? null : ilFit(i, g), it = state.added.filter(function (x) { return x.id === id; })[0];
+    var d = on ? (tp.dayOf(it.day) >= 0 ? tp.dayOf(it.day) : g.a) : fit.slots ? fit.d : g.a, key = id + '@' + d, dl = dayLabel(d);
+    ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
+    if (fit && fit.slots) { ITEMS[key] = ilItem(i, fit); }
+    var h;
+    if (fit && fit.reason) h = '<p class="v1-ic-why">' + esc(fit.reason) + '</p>' + (pile ? '' : '<button type="button" class="v1-ic-keep" data-il-keep="' + esc(i.id) + '">Keep for later<span class="visually-hidden">: ' + esc(i.title) + '</span></button>');
+    else { h = addBtn(key, i.title + (fit ? ' on ' + fit.when : '')); if (on && ilPrev && !ilPrev[id]) h = h.replace('class="tp-add"', 'class="tp-add v1-added-in"'); }
+    return { key: key, html: h };
+  }
+  function ilCard(i, g) {
+    var a = ilAct(i, g), tt = ideaTT(i);
+    return '<li class="v1-ic' + (ilSeen[i.id] ? '' : ' is-pre') + '" data-ic="' + esc(i.id) + '"><button type="button" class="v1-ic-main" data-open="idea:' + esc(a.key) + '" aria-haspopup="dialog">' +
+      '<span class="ph-img v1-ic-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
+      '<span class="v1-ic-t"><span class="v1-ic-n">' + esc(i.title) + '</span><span class="v1-ic-tag">' + esc(i.dur || '') + '</span></span>' +
+      (tt ? '<span class="v1-ic-tt">' + esc(tt) + '</span>' : '') +
+      '<span class="v1-ic-d">' + esc(i.dest && i.dest.summary || '') + '</span></button>' + a.html + '</li>';
+  }
+  function ilPile(g) {
+    var rows = ilLiked.map(function (id) { return IDEAS.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+    if (!rows.length) return '';
+    return '<div class="v1-lk"><h4 class="v1-lk-h" id="v1-lk-h">Liked, not placed yet</h4><ul class="v1-lk-list" aria-labelledby="v1-lk-h">' + rows.map(function (i) {
+      var a = ilAct(i, g, true);
+      return '<li class="v1-lk-row" data-lk="' + esc(i.id) + '"><span class="v1-lk-t"><span class="v1-lk-n">' + esc(i.title) + '</span><span class="v1-ic-tag">' + esc(i.dur) + '</span></span>' + a.html +
+        '<button type="button" class="v1-lk-x tp-link" data-il-unkeep="' + esc(i.id) + '">Remove<span class="visually-hidden">: ' + esc(i.title) + '</span></button></li>';
+    }).join('') + '</ul></div>';
+  }
+  function ilInner() {
+    var g = stayGrid(); if (!g) return '';
+    // A liked idea that has since been added leaves the pile
+    var keep = ilLiked.filter(function (id) { return !added('i:' + id) && IDEAS.some(function (x) { return x.id === id; }); });
+    if (keep.length !== ilLiked.length) { ilLiked = keep; ilSave(); }
+    var all = ilSorted().filter(function (i) { return ilLiked.indexOf(i.id) < 0; }), show = all.slice(0, ilShown);
+    var cur = {}, fresh = null; state.added.forEach(function (x) { cur[x.id] = 1; if (ilPrev && !ilPrev[x.id] && x.slots && x.when && !ilMoving) fresh = x.when; });
+    var h = ilPile(g) + '<h3 class="v1-il-h" id="v1-il-h" tabindex="-1">Ideas for your free time</h3><div class="v1-il-chips" role="group" aria-label="Length of the trip">' +
+      IL_FILTERS.map(function (f) { return '<button type="button" class="v1-il-chip" data-il-filter="' + esc(f) + '" aria-pressed="' + (f === ilFilter) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
+    h += show.length ? '<ul class="v1-il-list">' + show.map(function (i) { return ilCard(i, g); }).join('') + '</ul>' : '<p class="tp-empty">No ideas of that length yet.</p>';
+    if (all.length > show.length) h += '<button type="button" class="v1-il-more" data-il-more>Show more</button>';
+    h += '<p class="visually-hidden" role="status" id="v1-il-live"></p>';
+    ilPrev = cur;
+    if (fresh && tp.stayFlash) setTimeout(function () { tp.stayFlash(fresh); }, 0);
+    return h;
+  }
+  function ideasList(M, bs) {
+    if (!IDEAS.length || !stayGrid()) return '';
+    return '<section class="v1-il" id="v1-ideas" aria-labelledby="v1-il-h">' + ilInner() + '</section>';
+  }
+  /* The collapsed Your plan card, once dates are set (30 Nov 2026): the strip is one segment per block of the stay (filled when used,
+     the match marked), the line says how much free time is planned, and each add swaps the line for "Added to Sun morning" for a
+     moment. Only the text and the segments change; the card keeps its height. Before dates, the tournament strip stays. */
+  var sbFlash = '', sbT = 0, sbSet = null, sbTl = null, sbLast = '';
+  function halfN(n) { return n % 1 ? n.toFixed(1) : String(n); }
+  function sbSummary(g) {
+    var used = 0, free = 0; g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'used') used++; else if (r[b].s === 'free') free++; }); });
+    var total = (used + free) / 2, mt = g.matches ? ' · ' + g.matches + (g.matches === 1 ? ' match' : ' matches') : '';
+    return !total ? 'No free time' + mt : !free ? 'Free time full' + mt : halfN(used / 2) + ' of ' + halfN(total) + ' free ' + (total === 1 ? 'day' : 'days') + ' planned' + mt;
+  }
+  tp.stayBar = function (tl, setValue, swap) {
+    sbTl = tl; sbSet = setValue;
+    var strip = tl.querySelector('.tp-tl-strip'), ends = tl.querySelectorAll('.tp-tl-end'), g = stayGrid(), box = strip.querySelector('.v1-tl-blocks');
+    ends.forEach(function (e) { if (e.dataset.o === undefined) e.dataset.o = e.textContent; });
+    if (!g) { strip.classList.remove('v1-stay-on'); if (box) box.innerHTML = ''; ends.forEach(function (e) { e.textContent = e.dataset.o; }); sbLast = ''; return; }
+    if (!box) { box = document.createElement('span'); box.className = 'v1-tl-blocks'; strip.appendChild(box); }
+    strip.classList.add('v1-stay-on');
+    var h = ''; g.rows.forEach(function (r) { h += '<span class="v1-tl-day">' + ['am', 'pm'].map(function (b) { return '<i class="v1-tl-b is-' + r[b].s + '"></i>'; }).join('') + '</span>'; });
+    if (box.innerHTML !== h) box.innerHTML = h;
+    var d1 = dayLabel(g.a).split(' ').slice(1).join(' '), d2 = dayLabel(g.z).split(' ').slice(1).join(' ');
+    if (ends[0]) ends[0].textContent = d1; if (ends[1]) ends[1].textContent = d2;
+    var txt = sbFlash || sbSummary(g);
+    setValue(txt);
+    if (txt !== sbLast) {
+      sbLast = txt;
+      var v = document.getElementById('tp-tl-value'); if (swap && v && v.animate && !reduce.matches) v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+    }
+  };
+  tp.stayFlash = function (when) {
+    sbFlash = 'Added to ' + when; clearTimeout(sbT);
+    if (sbTl && sbSet) tp.stayBar(sbTl, sbSet, true);
+    sbT = setTimeout(function () { sbFlash = ''; if (sbTl && sbSet) tp.stayBar(sbTl, sbSet, true); }, 2600);
+  };
+  // The bar was first drawn before this script loaded (on a reload, with dates already saved): draw it again so the stay strip shows
+  if (tp.tlUpdate) tp.tlUpdate();
+
+  /* ---------- Free time in the open Your plan sheet (30 Nov 2026) ----------
+     Added under the sheet's own day cards, nothing there replaced: Free time, day by day (each day's morning and afternoon, with
+     what is placed, the match and what is unavailable; tap an idea for Move to and Remove) and Liked, not placed yet (Add to
+     the days with room, or why nothing fits). Move and Remove are the same actions the day cards use, so the strip, the summary
+     and the ideas list follow. */
+  var bdEl = document.getElementById('v1-bd'), bdOpen = '', bdMoving = '', bdAdding = '';
+  function bdMatchText(ms) { return (ms || []).map(function (m) { var f = m.f || {}; return (isKo(f) ? koName(f) + ', teams to be decided' : matchName(f)) + (f.k ? ', ' + f.k : ''); }).join('; '); }
+  function bdIdea(id, g, key, day) {
+    var it = addedItem(id); if (!it) return '';
+    var at = id + '@' + day, open = bdOpen === at, mv = open && bdMoving === id ? itemMoves(it) : [], need = itemNeed(it), part = '';
+    if (need === 'two' && it.slots) { var k = it.slots.length > 2 && key >= 2 ? 2 : 1; part = ' <span class="v1-bd-part">Day ' + k + ' of 2</span>'; }
+    var h = '<button type="button" class="v1-bd-nm" data-bd-open="' + esc(at) + '" aria-expanded="' + open + '">' + esc(it.title) + '</button>' + part;
+    if (open) {
+      h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(id) + '" aria-expanded="' + (bdMoving === id) + '"><span>Move to…</span></button>' +
+        '<button type="button" class="rb-act" data-bd-rm="' + esc(id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button></div>';
+      if (bdMoving === id) h += mv.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(it.title) + ' to"><p class="rb-move-h">Move it to</p>' + mv.map(function (m) { return '<button type="button" class="tp-chip" data-bd-to="' + m.day + '" data-bd-id="' + esc(id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
+        : '<p class="rb-move-none">No other day has room for it. Remove it, or something else, to make space.</p>';
+    }
+    return h;
+  }
+  function bdDay(r, g) {
+    var segs = [], first = r.d === g.a, last = r.d === g.z;
+    var A = r.am, P = r.pm;
+    function same(x, y) { return x.s === y.s && (x.s !== 'used' || x.id === y.id); }
+    if (same(A, P)) segs.push({ lab: 'All day', c: A }); else { segs.push({ lab: 'Morning', c: A }); segs.push({ lab: 'Afternoon', c: P }); }
+    return '<li class="v1-bd-day"><h5 class="v1-bd-dh">' + esc(dayLabel(r.d)) + (g.a === g.z ? '' : first ? ' <span class="v1-bd-tag">Arrival</span>' : last ? ' <span class="v1-bd-tag">Departure</span>' : '') + '</h5><ul class="v1-bd-blocks">' + segs.map(function (sg, n) {
+      var c = sg.c, body;
+      if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
+      else if (c.s === 'match') body = '<span class="v1-bd-m">' + esc(bdMatchText(c.m)) + '</span>';
+      else if (c.s === 'off') body = '<span class="v1-bd-off">Not available' + (sg.lab === 'All day' ? '' : first && sg.lab === 'Morning' ? ', before you arrive' : last && sg.lab === 'Afternoon' ? ', after you leave' : '') + '</span>';
+      else body = '<span class="v1-bd-free">Free</span>';
+      return '<li class="v1-bd-b is-' + c.s + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
+    }).join('') + '</ul></li>';
+  }
+  function bdLiked(g) {
+    var rows = ilLiked.map(function (id) { return IDEAS.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+    if (!rows.length) return '';
+    return '<h4 class="v1-bd-h" id="v1-bd-lh">Liked, not placed yet</h4><ul class="v1-bd-liked" aria-labelledby="v1-bd-lh">' + rows.map(function (i) {
+      var need = ilNeed(i), cands = ilCands(need, g), open = bdAdding === i.id;
+      var h = '<li class="v1-bd-lk"><span class="v1-bd-lt"><span class="v1-lk-n">' + esc(i.title) + '</span><span class="v1-ic-tag">' + esc(i.dur) + '</span></span>';
+      h += '<div class="rb-acts">' + (cands.length ? '<button type="button" class="rb-act" data-bd-addto="' + esc(i.id) + '" aria-expanded="' + open + '"><span>Add to…</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>' : '') +
+        '<button type="button" class="rb-act" data-bd-unkeep="' + esc(i.id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(i.title) + ' from Liked</span></button></div>';
+      if (!cands.length) h += '<p class="rb-move-none">' + esc(ilReason(need, g)) + '. Nothing fits yet.</p>';
+      else if (open) h += '<div class="rb-move" role="group" aria-label="Add ' + esc(i.title) + ' to"><p class="rb-move-h">Add it to</p>' + cands.map(function (c) { return '<button type="button" class="tp-chip" data-bd-addday="' + c.d + '" data-bd-idea="' + esc(i.id) + '">' + esc(c.when) + '</button>'; }).join('') + '</div>';
+      return h + '</li>';
+    }).join('') + '</ul>';
+  }
+  function renderBlk(focusSel) {
+    if (!bdEl) return;
+    var g = IDEAS.length ? stayGrid() : null;
+    if (!g) { bdEl.hidden = true; bdEl.innerHTML = ''; return; }
+    if (bdOpen && !addedItem(bdOpen.split('@')[0])) { bdOpen = ''; bdMoving = ''; }
+    bdEl.hidden = false;
+    bdEl.innerHTML = '<h4 class="v1-bd-h" id="v1-bd-h" tabindex="-1">Free time, day by day</h4><ol class="v1-bd-days" aria-labelledby="v1-bd-h">' + g.rows.map(function (r) { return bdDay(r, g); }).join('') + '</ol>' + bdLiked(g);
+    var f = focusSel && bdEl.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
+  }
+  if (bdEl) bdEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
+    if (d.bdOpen) { bdMoving = ''; bdOpen = bdOpen === d.bdOpen ? '' : d.bdOpen; renderBlk('[data-bd-open="' + CSS.escape(d.bdOpen) + '"]'); return; }
+    if (d.bdMove) { bdMoving = bdMoving === d.bdMove ? '' : d.bdMove; renderBlk(bdMoving ? '[data-bd-to]' : '[data-bd-move="' + CSS.escape(d.bdMove) + '"]'); return; }
+    if (d.bdTo) {
+      var id = d.bdId; bdMoving = ''; bdOpen = ''; moveItem(id, +d.bdTo);
+      renderBlk('[data-bd-open^="' + CSS.escape(id) + '@"]'); return;
+    }
+    if (d.bdRm) {
+      var it = addedItem(d.bdRm); if (!it) return;
+      bdOpen = ''; bdMoving = ''; tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('#v1-bd-h'); return;
+    }
+    if (d.bdAddto) { bdAdding = bdAdding === d.bdAddto ? '' : d.bdAddto; renderBlk(bdAdding ? '[data-bd-addday]' : '[data-bd-addto="' + CSS.escape(d.bdAddto) + '"]'); return; }
+    if (d.bdAddday) {
+      var i = IDEAS.filter(function (x) { return x.id === d.bdIdea; })[0], g = stayGrid(); if (!i || !g) return;
+      var c = ilCands(ilNeed(i), g).filter(function (x) { return x.d === +d.bdAddday; })[0]; if (!c) return;
+      bdAdding = ''; tp.addItem(ilItem(i, c)); tp.say(i.title + ' added to your plan on ' + c.when + '. ' + state.added.length + ' added.'); render(true); renderBlk('[data-bd-open^="' + CSS.escape('i:' + i.id) + '@"]'); return;
+    }
+    if (d.bdUnkeep) { ilLiked = ilLiked.filter(function (x) { return x !== d.bdUnkeep; }); ilSave(); ilRedraw(null, ''); renderBlk('#v1-bd-h'); return; }
+  });
+  function ilObserve(root) {
+    var els = (root || document).querySelectorAll('.v1-ic.is-pre'); if (!els.length) return;
+    if (reduce.matches || !('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.remove('is-pre'); ilSeen[e.dataset.ic] = 1; }); return; }
+    if (!ilIO) ilIO = new IntersectionObserver(function (es) {
+      var n = 0;
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target; el.style.setProperty('--d', Math.min(n++, 4) * 40 + 'ms'); el.classList.remove('is-pre'); ilSeen[el.dataset.ic] = 1; ilIO.unobserve(el);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+    els.forEach(function (e) { ilIO.observe(e); });
+  }
+  // Filter or Show more redraw the list alone, so the page above keeps its place
+  function ilRedraw(focusSel, say) {
+    var sec = document.getElementById('v1-ideas'); if (!sec) return;
+    sec.innerHTML = ilInner(); ilObserve(sec);
+    var f = focusSel && sec.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
+    var live = sec.querySelector('#v1-il-live'); if (live && say) live.textContent = say;
+  }
+  new MutationObserver(function () { var s = document.getElementById('v1-ideas'); if (s && !s.dataset.io) { s.dataset.io = '1'; ilObserve(s); } }).observe(thirdList, { childList: true });
   function renderThird() {
     SUGG = {}; FREEINFO = [];
     // With no team but their days set (T16), the days still lead: free stretches with day trips and longer trips
@@ -1341,6 +1604,9 @@
       var noNswTeams = M.own && !M.nsw.length ? state.picked.filter(function (n) { return tp.teams[n]; }) : [], noNswDone = false;
       bs.forEach(function (b) {
         if (b.kind === 'away') return;
+        // 30 Nov 2026 (Experimental): the per-day free-day and arrival or last day suggestion blocks are off the page; one Ideas for
+        // your free time list follows the match days instead (ideasList). freeBody, halfBody and their helpers stay for the plan sheet.
+        if (b.kind === 'free' || b.kind === 'half') return;
         var hd = heading(b), venue = (b.kind === 'match' || b.kind === 'ko') ? b.ms[0].f.v : '', body;
         if (b.kind === 'watch' && noNswTeams.length) hd = { when: dayLabel(b.day) + ' · Watch day' };
         if (b.kind === 'match') body = tp.narMatchBody(b, M);
@@ -1356,6 +1622,7 @@
           narDayHead(hd.when, b.kind) + (venue ? '</button>' : '</span>') + '</h4><div class="tp-blk-body">' + body + '</div></section>';
       });
       if (noNswTeams.length && !noNswDone) { var nn = tp.narNoNsw(noNswTeams); h = '<section class="tp-blk tp-blk--watch v1-nar-blk">' + (nn.indexOf('class="v1-nonsw"') > -1 ? '<h4 class="v1-nar-dh"><span class="v1-nar-day"><span class="tp-blk-when">Watching from NSW</span></span></h4>' : '') + '<div class="tp-blk-body">' + nn + '</div></section>' + h; } // none of their matches is played in NSW inside the days: the watch block leads
+      h += ideasList(M, bs);
       thirdList.innerHTML = h;
       return;
     }
@@ -1369,6 +1636,27 @@
     thirdList.innerHTML = h;
   }
   thirdList.addEventListener('click', function (e) {
+    var ilf = e.target.closest('[data-il-filter]');
+    if (ilf) { ilFilter = ilf.dataset.ilFilter; ilShown = IL_STEP; ilRedraw('[data-il-filter="' + ilFilter + '"]', ilFilter === 'All' ? 'Showing all lengths.' : 'Showing ' + ilFilter.toLowerCase() + ' ideas.'); return; }
+    var ilk = e.target.closest('[data-il-keep]');
+    if (ilk) {
+      var kid = ilk.dataset.ilKeep, kn = Array.prototype.indexOf.call(ilk.closest('ul').children, ilk.closest('li')) + 1;
+      if (ilLiked.indexOf(kid) < 0) ilLiked.push(kid); ilSave();
+      // Focus stays where they were: the card that takes its place (the pile is above, out of view)
+      ilRedraw('.v1-il-list > .v1-ic:nth-child(' + kn + ') .v1-ic-main, .v1-il-list > .v1-ic:last-child .v1-ic-main, [data-il-more]', 'Kept for later. It is in Liked, not placed yet.'); renderBlk(); return;
+    }
+    var ilu = e.target.closest('[data-il-unkeep]');
+    if (ilu) {
+      var uid = ilu.dataset.ilUnkeep, un = Array.prototype.indexOf.call(ilu.closest('ul').children, ilu.closest('li')) + 1;
+      ilLiked = ilLiked.filter(function (x) { return x !== uid; }); ilSave();
+      ilRedraw('.v1-lk-row:nth-child(' + un + ') [data-il-unkeep], .v1-lk-row:last-child [data-il-unkeep], #v1-il-h', 'Removed from Liked, not placed yet.'); renderBlk(); return;
+    }
+    if (e.target.closest('[data-il-more]')) {
+      var was = ilShown; ilShown += IL_STEP; ilRedraw(null, '');
+      var nu = document.querySelectorAll('#v1-ideas .v1-ic')[was], nb = nu && nu.querySelector('.v1-ic-main'); if (nb) nb.focus({ preventScroll: true });
+      var lv = document.getElementById('v1-il-live'); if (lv) lv.textContent = 'Showing ' + Math.min(ilShown, ilSorted().length) + ' of ' + ilSorted().length + ' ideas.';
+      return;
+    }
     var t = e.target.closest('[data-blk-toggle]');
     if (t) { var k = t.dataset.blkToggle; if (openSet[k]) delete openSet[k]; else openSet[k] = true; render(true, '[data-blk-toggle="' + k + '"]'); return; }
     var sp = e.target.closest('[data-sp-more]');
@@ -1493,7 +1781,7 @@
     h += '<p class="cn-pp-venue">' + esc(p.address.suburb) + ' \u00b7 near ' + esc(f.v) + ', ' + esc(f.d) + '</p>';
     h += '<p class="tp-pm-why provenance-gap">' + esc(x.why) + '</p>';
     h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
-      '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + travel(p.distance_to_venue, f.v) + ' (' + p.distance_to_venue.km + ' km)</span></dd></div>' +
+      '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + travel(p.distance_to_venue, f.v) + '</span></dd></div>' +
       '<div><dt>' + esc(f.d) + '</dt><dd><span class="provenance-gap">Open ' + clock(x.o.opens) + ' to ' + clock(x.o.closes) + '</span></dd></div>' +
       '<div><dt>Opening hours</dt><dd><span class="provenance-gap">' + esc(weekHours(p)) + '</span></dd></div>' +
       '<div><dt>Price</dt><dd><span class="provenance-gap">' + (p.pricing.is_free ? 'Free' : esc(p.pricing.band) + ' (price band)') + '</span></dd></div></dl>';
@@ -1741,7 +2029,7 @@
       var d = b.day, wd = weekdayOf(d), dl = dayLabel(d);
       var its = halfPicks(b).map(function (p) {
         var o = hoursOn(p, wd), ll = GEOX.products && GEOX.products[p.id], id = 'p:' + p.id + ':' + dl; if (!o || !ll) return null;
-        var why = ['Open ' + dl + ', ' + clock(o.opens) + ' to ' + clock(o.closes), p.pricing.is_free ? 'free' : p.pricing.band, p.address.suburb, kmLine(prodKm(p))].filter(Boolean).join(' \u00b7 ');
+        var why = ['Open ' + dl + ', ' + clock(o.opens) + ' to ' + clock(o.closes), p.pricing.is_free ? 'free' : p.pricing.band, p.address.suburb, prodTT(p)].filter(Boolean).join(' \u00b7 ');
         ITEMS[id] = { id: id, kind: 'product', title: p.title, kindLabel: PTYPE[p.type] || 'Product', place: p.address.suburb, day: dl };
         MODAL[id] = { type: 'product', p: p, f: { d: dl, v: CITY[b.base] }, o: o, why: why };
         return { key: id, open: id, title: p.title, type: PTYPE[p.type] || 'Product', time: 'Open ' + clock(o.opens) + ' to ' + clock(o.closes), ll: ll };
@@ -1871,7 +2159,14 @@
     }
     return out;
   };
+  // An idea placed in blocks moves only to days with room for its length (its own blocks count as free), never over a match
+  function slotMoves(it) {
+    var g = stayGrid(it.id); if (!g) return [];
+    var cur = it.slots.map(function (x) { return x.d + x.b; }).join();
+    return ilCands(itemNeed(it), g).filter(function (c) { return c.slots.map(function (x) { return x.d + x.b; }).join() !== cur; });
+  }
   function itemMoves(it) {
+    if (it.slots) return slotMoves(it).map(function (c) { return { day: c.d, label: c.when }; });
     if (it.kind === 'trip') return tripMoves(it.id).map(function (m) { return { day: m.start, label: m.label, trip: true }; });
     if ((it.kind !== 'product' && it.kind !== 'place' && it.kind !== 'poi') || it.unplaced) return [];
     var cur = tp.dayOf(it.day), s = stay(), a = s ? Math.max(0, s.a) : 0, z = s ? Math.min(43, s.z) : 43, out = []; // the axis runs 1 Oct to 13 Nov
@@ -1883,6 +2178,12 @@
   }
   function moveItem(id, d) {
     var cur = addedItem(id); if (!cur) return id;
+    if (cur.slots) {
+      var c = slotMoves(cur).filter(function (x) { return x.d === d; })[0]; if (!c) return id;
+      ilMoving = true; tp.removeItem(id); tp.addItem(Object.assign({}, cur, { day: dayLabel(c.d), slots: c.slots, when: c.when })); ilMoving = false;
+      render(true); tp.say(cur.title + ' moved to ' + c.when + '.');
+      return id;
+    }
     if (cur.kind === 'trip') { moveTrip(id, d); return id; }
     // A place saved from the map keeps its id (poi:...), so the map still shows it as saved
     var nid = cur.kind === 'poi' ? cur.id : cur.kind === 'product' ? 'p:' + cur.id.split(':')[1] + ':' + dayLabel(d) : 'w:' + cur.id.split(':')[1] + ':moved:' + dayLabel(d);
@@ -1939,6 +2240,7 @@
   // their days (every day of the axis without days)
   tp.itemStarts = function (id) {
     var it = addedItem(id); if (!it) return [];
+    if (it.slots) return slotMoves(it).map(function (c) { return c.d; }).concat([tp.dayOf(it.day)]);
     if (it.kind === 'trip') return tripMoves(id, true).map(function (m) { return m.start; }).concat([it.start]);
     var s = stay(), a = s ? Math.max(0, s.a) : 0, z = s ? Math.min(43, s.z) : 43, out = [];
     for (var d = a; d <= z; d++) if (openOn(it, d)) out.push(d);
@@ -3570,6 +3872,7 @@
     renderAsk();
     renderDaysLine();
     renderPlan();
+    renderBlk();
     renderTlIdeas();
     if (tp.mapRender) tp.mapRender();
     // A gentle change: what is new fades up; a reason that changed glows briefly
@@ -3606,7 +3909,7 @@
       ITEMS[key] = { id: 'poi:' + q.id, kind: 'poi', poi: q.id, title: q.title, kindLabel: q.cat, place: q.area, day: f.d, matchName: matchName(f) };
       return key;
     },
-    dist: dist, byMode: byMode, addBtn: addBtn, goRoute: goRoute, kmBetween: kmBetween, nearerPlace: nearerPlace, nearestFan: nearestFan, fanSpots: fanSpots, placesOf: placesOf,
+    byMode: byMode, ttBetween: ttBetween, ttStay: ttStay, addBtn: addBtn, goRoute: goRoute, kmBetween: kmBetween, nearerPlace: nearerPlace, nearestFan: nearestFan, fanSpots: fanSpots, placesOf: placesOf,
     mins: mins, matchName: matchName, dayLabel: dayLabel, weekdayOf: weekdayOf, kickMins: kickMins, hoursOn: hoursOn, cityOf: cityOf,
     products: function () { return PRODUCTS; }, ptype: PTYPE, travel: travel, imgKey: imgKey, tbc: TBC_L, sampleTag: SAMPLE_TAG,
     isKo: isKo, koName: koName, koOnDays: koOnDays, hasTicket: hasTicket,

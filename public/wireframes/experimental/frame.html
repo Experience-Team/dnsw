@@ -107,6 +107,7 @@
 <link rel="stylesheet" href="v1/v1-picker.css" />
 <link rel="stylesheet" href="v1/v1-phase.css" />
 <link rel="stylesheet" href="v1/v1-narrative.css" />
+<link rel="stylesheet" href="v1/v1-ideas-list.css" /><!-- Ideas for your free time (30 Nov 2026) -->
 <link rel="stylesheet" href="v1/sb-play.css" /><!-- Drop goal from Version 2 (27 Nov 2026) -->
 <link rel="stylesheet" href="v1/sb-type.css" />
 <link rel="stylesheet" href="v1/sb-sample.css" /><!-- no Sample wording in high fidelity; it lives in the annotations (28 Nov 2026) --><!-- type sizes: body 16px, nothing under 12px (28 Nov 2026) -->
@@ -363,11 +364,11 @@
                 </div>
               </li>
               <li class="tp-gl-card tp-gl-card--2">
-                <span class="ph-img tp-gl-img" data-img="glance-tickets" aria-hidden="true"></span>
+                <span class="ph-img tp-gl-img" data-img="fan-zone" aria-hidden="true"></span>
                 <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
-                  <h4 class="tp-gl-h">Tickets come first.</h4>
-                  <p class="tp-gl-p">Tickets are only sold through the official Rugby World Cup website. Once you know your matches, come back and plan your days around them.</p>
-                  <a class="tp-gl-link tp-out" href="#" rel="noopener" data-say="Placeholder link: it goes to the official Rugby World Cup ticketing site once the address is supplied.">Buy tickets on the official site<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 11L11 5M6 5h5v5"/></svg><span class="visually-hidden"> (opens the Rugby World Cup website)</span></a>
+                  <h4 class="tp-gl-h">Fan zones and fan villages.</h4>
+                  <p class="tp-gl-p">Watch the matches with a crowd, whichever team you follow. See every fan zone and fan village in Sydney and Newcastle, how to get there and when they are open.</p>
+                  <a class="tp-gl-link" href="?a=fan-zones" data-read="fan-zones">See the fan zones<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
                 </div>
               </li>
               <li class="tp-gl-card tp-gl-card--3">
@@ -628,6 +629,8 @@
           <!-- Your plan, day by day (16 Nov, concepts-plan.js): a strip of your days as an index, then one card per day with
                names, times and pictures, stacked. -->
           <section class="tp-dc" id="tp-dc" aria-label="Your plan, day by day"></section>
+          <!-- Free time, day by day, and Liked, not placed yet (30 Nov 2026): added under the day cards; v1/v1-third-half.js (renderBlk) -->
+          <section class="v1-bd" id="v1-bd" aria-label="Free time, day by day" hidden></section>
           <!-- A free day's ideas: lent to the stacked sheet (#tp-pm) when its + on the axis is tapped, and put back here
                hidden when it closes; drawn by concepts-third-half.js (renderTlIdeas) -->
           <section class="tp-tl-ideas" id="tp-tl-ideas" aria-labelledby="tp-tl-ideas-h" hidden></section>
@@ -896,7 +899,9 @@
 <script src="concepts-destinations.js"></script>
 <script src="v1/concepts-fixtures.js"></script>
 <script src="v1/concepts-geo.js"></script>
+<script src="v1/v1-travel.js"></script><!-- travel times in place of km (30 Nov 2026) -->
 <script src="v1/v1-places.js"></script><!-- Moore Park as a place to stay (26 Nov 2026) -->
+<script src="v1/v1-ideas-sample.js"></script><!-- the sample ideas list, replaces cnFreeIdeas (30 Nov 2026) -->
 <script src="concepts-words.js"></script>
 <script src="v1/v1-fanspots.js"></script>
 <script src="v1/v1-teams.js"></script>
@@ -1019,7 +1024,7 @@
       "Design: Figma 385:649."
     ] },
     { sel: "#tp-home-glance-title", title: "Home: At a glance", points: [
-      "Three cards. Six weeks. Two host cities. links to the map further down Home. Tickets come first. links to the official ticket site. Leave the car at home. opens the match day guide article (back returns to the link).",
+      "Three cards. Six weeks. Two host cities. links to the map further down Home. Fan zones and fan villages. opens the fan zones article (it replaced Tickets come first on 30 Nov 2026; back returns to the link). Leave the car at home. opens the match day guide article (back returns to the link).",
       "Phones: stacked, each led by a large picture. Desktop: wide cards, picture on the left, text on the right.",
       "The pool match count comes from the fixtures.",
       "Not built yet: the ticket link has no address yet, so it only shows with Annotations on. Pictures are stand-ins.",
@@ -1072,8 +1077,8 @@
     { sel: ".v1-md-s", at: "tl", title: "Why: A match day is one block", points: [
       "Each match day is one block that fits one phone screen, so the user reads the day without scrolling through it.",
       "The block opens with the match and where it is played, as that is why the user is in NSW.",
-      "Distance and time are measured from the nearer place they stay, so with two places the figure is the one they will use. They read as one phrase, “14 km, about 36 min by train”, with “about” on the time only.",
-      "The nearest fan zone follows the match, as the first thing people ask is where to go before and after. “Before and after the match” is said only when it is within a 20 minute walk of the ground; further away it reads “Nearest fan zone: [name], [distance] from [ground]”, so it never promises a before-and-after that a 13 km trip cannot give. Sydney Olympic Park and Moore Park each have a sample fan zone.",
+      "Distance and time are measured from the nearer place they stay, so with two places the figure is the one they will use. Distance is shown as a time, not km (30 Nov 2026): “25 min walk” when walking from the stay is under 40 minutes, otherwise a range from the faster to the slower of public transport and car, “40 min – 1.5 hr away”. Under an hour rounds to 5 minutes, an hour or more to half hours, and one value shows when both round the same. On the ideas list the nearer stay is named (“from Surry Hills”).",
+      "The nearest fan zone follows the match, as the first thing people ask is where to go before and after. “Before and after the match” is said only when it is within a 20 minute walk of the ground; further away it reads “Nearest fan zone: [name], [travel time] from [ground]”, so it never promises a before-and-after that a long trip cannot give. Sydney Olympic Park and Moore Park each have a sample fan zone.",
       "One row of cards switches between food and drink, things to do and places to stay, so the block stays short and the user picks what they need.",
       "Places to stay comes last for everyone, as we no longer know who has booked.",
       "Two cards show before “Show more”, so the choice is not a wall.",
@@ -1250,14 +1255,14 @@
       "It opens zoomed out, so the first thing seen is which days are empty; opened on a day, it opens zoomed in on that day."
     ] },
 
-    { sel: "#v1-fz", title: "Fan zones and fan villages", points: [
-      "Added 26 Nov 2026. Every fan zone and fan village, whichever team the person follows, by city. Each card says how to get there, when it is open and what is there. The details are sample data, marked Sample on every card and in the section note.",
+    { sel: ".tp-gl-card--2", title: "Fan zones and fan villages", points: [
+      "Added 26 Nov 2026; moved on 30 Nov 2026 from a section on the plan page to its own article page (?a=fan-zones, built like the other articles), opened by this card. Every fan zone and fan village, whichever team the person follows, by city. Each card says how to get there, when it is open and what is there. The details are sample data, marked Sample on every card and in the section note.",
       "Not filtered by the person's teams, dates or days: it is the whole list. The pubs and clubs that show a team's matches stay in Where to watch."
     ] },
-    { sel: "#v1-fz", at: "tl", title: "Why: Fan zones and where to watch", points: [
+    { sel: ".tp-gl-card--2", at: "tl", title: "Why: Fan zones and where to watch", points: [
       "Every fan zone and fan village is listed whatever team the user follows, as fans go for the atmosphere regardless of who is playing.",
       "The button reads “Find the fan zones” with a pin, as “Watch in NSW” with a TV was read as watching on television.",
-      "Pubs and fan zones are a switch on the trip map (Fan zones and pubs), named by venue, as a second map on the page was one map too many. The list of fan zones stays here.",
+      "Pubs and fan zones are a switch on the trip map (Fan zones and pubs), named by venue, as a second map on the page was one map too many. The list of fan zones is on its own article page.",
       "Screenings are offered only for matches the user isn’t at, as offering a pub for a match they are attending contradicts the plan.",
       "On a match day the nearest fan zone appears as somewhere to go before and after, as testers expected match day to cover more than the fixture.",
       "Where a day offers ideas to add, up to two watch zones near where the user stays show a match between teams they are not following, as a free evening is a reason to watch rugby somewhere. The fan village is left out, as it is open for every match on every day."
@@ -1564,7 +1569,7 @@
     { sel: "#tp-tl-ideas", title: "A free day’s ideas (stacked sheet)", points: [
       "Opened from Add ideas on a day card. Stacks over the plan, which steps back.",
       "Headed with the day, Free day and how many ideas. The same ideas and Add buttons as that day on the page, so adding here or there is one plan.",
-      "Each card leads with how to get there and how long, then the distance (Ferry from Sydney CBD, 35 min · about 9 km away).",
+      "Each card leads with how to get there and how long, then the time from the nearer stay (25 min walk from Surry Hills; 40 min – 1.5 hr away from Surry Hills).",
       "Tapping a card opens its details in the same sheet, sliding in from the right, with Back to [day] ideas. Back returns to the list at the same scroll, with focus on that card.",
       "Ideas added here stay in the list marked Added; tap again to take one off. When the day is full: Your day is full, with Next free day.",
       "The list keeps its height when a day fills, so the sheet does not jump.",

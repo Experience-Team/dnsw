@@ -181,6 +181,8 @@
     h += '<div class="ph-img tp-art-img" data-img="' + esc(a.img) + '" role="img" aria-label="' + esc(imgOf(a.title)) + '"></div>';
     h += '<div class="tp-art-body">' + a.body.map(function (b) {
       if (b[0] === 'h') return '<h3>' + esc(b[1]) + '</h3>';
+      // Fan zone and fan village cards for a city (v1/v1-fanzones.js, window.v1FanCards)
+      if (b[0] === 'fz') return window.v1FanCards ? window.v1FanCards(b[1]) : '';
       // A picture between paragraphs: a stand-in from the library, named for screen readers as the picture it stands for
       if (b[0] === 'i') return '<div class="ph-img tp-art-img tp-art-fig" data-img="' + esc(b[1]) + '" role="img" aria-label="' + esc(imgOf(b[2])) + '"></div>';
       return '<p>' + esc(b[1]) + '</p>';
