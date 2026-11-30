@@ -91,3 +91,27 @@ overrides rules in `shared.css`; Options A to C and Version 1 do not move.
   supplied; it sits straight under the header's rule; the event line is 20px. The hero's hidden heading is the page's
   `h1`, the Home sections are `h2` and the At a glance cards and the footer's headings `h3`.
 - **Tests:** `tests/regression/catchup-26-nov.behaviour.spec.js`.
+
+## Phase 1: one page that rewrites itself around the team (29 Nov 2026)
+
+Version 2's Home is the Phase 1 single page: one scrolling page, no separate screens and no steps. Picking a team rewrites
+Pick a team, the map and match list, Drop goal and Make more of match day where they stand, and the page does not scroll.
+
+Order: hero (slogan, dates, number of matches in NSW), Read before you go, Pick a team, the map and match list, Drop goal,
+Make more of match day, Go beyond the match, FAQs, Share, updates. At a glance and Sydney on social follow the updates until
+they are placed; the footer is last. The earlier planner sections (`#tp-home-plan`, `#tp-home-where`) are kept in the file,
+hidden, and are not deleted until the user says so.
+
+| File | What it holds |
+| --- | --- |
+| `v2-phase1.js` | Draws and runs Pick a team (all 24 teams, the 15 that play in NSW marked, one tap, no confirm; Following with Change; a team with no NSW match), the map (fits the pins on show; labels flipped to stay inside) and match list (filters: all, their team, Sydney, Newcastle, later rounds; a quiet Tickets link per match), the venue precincts (a team's first), the regions, and the Share card. The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
+| `v2-phase1.css` | Its styles (`v2-p1-`, `v2-m`). |
+| `v2-basemap.js` | Version 2's own copy of Version 1's drawn base map (`v1/v1-basemap.js`: the coast, harbour, lakes and place names as outlines, in a 2000 x 1000 space with its own `bounds`). The Phase 1 map draws it as an SVG, glides to fit the pins on show, and shows only the names the zoom allows. |
+
+- No team: every section works and shows everything (all 17 NSW matches, every precinct, every region).
+- A saved pick, and a shared link with `?team=France`, land personalised. The Share button builds that link (the address bar is not rewritten).
+- Reduced motion: the same changes without animation.
+- Drop goal's result card (`drop-goal/result.js`) links to the place on sydney.com or visitnsw.com in a new tab (`url` on each place in
+  `places.js`; a watch party has none) and writes the last place to `v2:dg-last` for the Share card.
+- Data: the NSW matches are `cnFixtures`, read only. Kick-offs and venues are sample until checked against the official
+  schedule (Part 2). The regions' one-liners and the Moore Park link are sample.

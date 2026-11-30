@@ -23,7 +23,8 @@ for (const V of VERSIONS) {
     test('sits just above the FAQs with a ring and a Visit button for each account, and a row of posts', async ({ page }) => {
       await go(page);
       await expect(page.locator(sec)).toBeVisible();
-      expect(await page.locator(sec).evaluate((e) => e.nextElementSibling.id)).toBe('tp-home-faq');
+      // Both versions (Phase 1 and 2, 29 Nov 2026): after At a glance, which follows the updates sign-up
+      expect(await page.locator(sec).evaluate((e) => e.previousElementSibling.id)).toBe('tp-home-glance');
       await expect(page.locator(`${sec} :is(h2, h3)`)).toHaveText('Sydney on social'); // Version 2's section headings are h2 under its hero h1 (26 Nov 2026), Version 1's h3
       await expect(page.locator(`${sec} ${sel('ring')}`)).toHaveCount(2);
       await expect(page.locator(`${sec} ${sel('post')}`)).toHaveCount(6);
