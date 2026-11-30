@@ -309,7 +309,7 @@ test.describe('Experimental: the plan (30 Nov 2026)', () => {
   });
 });
 
-// Another NSW match on one of their days (30 Nov 2026): states A to D, and the match day told as a timeline
+// Another NSW match on one of their days (30 Nov 2026): the big screen (B) or a day trip (C), else nothing; the match day as a timeline
 test.describe('Experimental: second match on a day, and the match day timeline', () => {
   test.use({ viewport: PHONE });
   const states = (page) => page.evaluate(() => { const tp = window.tpPicker, t = tp.state.trip, o = {}; for (let d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) tp.secondOn(d).forEach((s) => { o[s.m.f.t] = s.state; }); return o; });
@@ -319,30 +319,27 @@ test.describe('Experimental: second match on a day, and the match day timeline',
     await r.fulfill({ response: res, body });
   });
 
-  test('Sun 17 Oct: Italy v Georgia in Newcastle is the fan zone big screen (B), never both matches', async ({ page }) => {
+  test('Sun 17 Oct: Italy v Georgia in Newcastle is the fan zone big screen (B)', async ({ page }) => {
     await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct');
     expect((await states(page))['Italy v Georgia']).toBe('B');
     const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
     await expect(day.locator('.v1-tl-m').first()).toContainText('Catch it on the big screen at Moore Park Fan Zone before your match');
-    await expect(day.locator('.v1-tl-opt')).toHaveCount(0);
     await expect(day.locator('.v1-tl-m').first().locator('.tp-add')).toHaveCount(0);   // no Add for the other match
   });
 
-  test('two Sydney matches far enough apart are both (A); too close together, the big screen (B)', async ({ page }) => {
+  test('two Sydney matches on one day: an earlier one is the big screen (B) whatever the gap; a later one is not shown', async ({ page }) => {
     await sameDay(page, '12:15pm');
     await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct');
-    expect((await states(page))['England v Wales']).toBe('A');
-    const opt = page.locator('.v1-tl-opt');
-    await expect(opt).toContainText('You could fit in two matches');
-    await expect(opt.locator('.tp-add')).toHaveCount(1);
-    await expect(opt.locator('[data-open^="go:"]')).toHaveText(/Route/);
+    expect((await states(page))['England v Wales']).toBe('B');   // was both matches (A), removed 30 Nov 2026
+    await expect(page.locator('section.v1-nar-blk:has(.v1-tl)').first()).toContainText('England v Wales is on at 12:15pm in Sydney. Catch it on the big screen');
     await page.unroute('**/experimental/**/concepts-fixtures.js');
-    await sameDay(page, '4:45pm');
+    await sameDay(page, '9:00pm');
     await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct');
-    expect((await states(page))['England v Wales']).toBe('B');
+    expect((await states(page))['England v Wales']).toBeUndefined();
+    await expect(page.locator('section.v1-nar-blk:has(.v1-tl) .v1-ao')).toHaveCount(0);   // no Also on in NSW line (D removed)
   });
 
-  test('a Newcastle match on a free day is a day trip (C), and once that day is taken it is Also on (D)', async ({ page }) => {
+  test('a Newcastle match on a free day is a day trip (C), and once that day is taken it is not shown', async ({ page }) => {
     await toPlanWith(page, ['France'], 'Sat 9 Oct', 'Sun 17 Oct');
     expect((await states(page))['Uruguay v Portugal']).toBe('C');
     const trip = page.locator('.v1-ic--trip');
@@ -352,7 +349,7 @@ test.describe('Experimental: second match on a day, and the match day timeline',
     await expect(trip.locator('.tp-add')).toHaveAttribute('aria-pressed', 'true');   // its own trip keeps the card
     await trip.locator('.tp-add').click();
     await page.evaluate(() => window.tpPicker.addItem({ id: 'i:test-half', kind: 'place', idea: 'half', title: 'Test', day: 'Mon 11 Oct', slots: [{ d: 10, b: 'am' }] }));
-    await expect.poll(async () => (await states(page))['Uruguay v Portugal']).toBe('D');
+    await expect.poll(async () => (await states(page))['Uruguay v Portugal']).toBeUndefined();
   });
 
   test('the timeline: one filled dot at kick-off, an evening reads tonight, a long walk is not walked home', async ({ page }) => {
@@ -377,13 +374,13 @@ test.describe('Experimental: second match on a day, and the match day timeline',
     await expect(page.locator('section.v1-nar-blk:has(.v1-tl) .v1-tl-m').last()).toContainText('Walk back to where you’re staying');
   });
 
-  test('without fan zone hours the sentences get plainer and B falls back to D', async ({ page }) => {
+  test('without fan zone hours the sentences get plainer and the big screen suggestion goes', async ({ page }) => {
     await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct');
     await page.evaluate(() => { (window.v1FanSpots || []).forEach((s) => { s.opens = ''; }); window.tpPicker.render(true); });
-    expect((await states(page))['Italy v Georgia']).toBe('D');
+    expect((await states(page))['Italy v Georgia']).toBeUndefined();
     const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
     await expect(day.locator('.v1-tl-when')).toHaveText(['Afternoon', 'From 5pm', 'Kick-off 7:45pm', 'After the match']);
     await expect(day.locator('.v1-tl-m').last()).not.toContainText('fan zone');
-    await expect(day.locator('.v1-ao')).toContainText('Italy v Georgia');   // the plain Also on in NSW line under the timeline
+    await expect(day).not.toContainText('Italy v Georgia');   // no Also on in NSW line (D removed)
   });
 });

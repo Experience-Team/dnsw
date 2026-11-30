@@ -930,23 +930,14 @@
     var a = tp.isoDay(t.from), z = tp.isoDay(t.to);
     return tp.allMatches().filter(function (m) { return !m.f.a && m.day === d && d >= a && d <= z && (!pickedHas(m.f) || tp.matchTaken(m.key)); });
   }
-  /* ---------- Another NSW match on one of their days: one state for each (30 Nov 2026, sandbox) ----------
-     A  Both matches: same day, suggest going to both. Only when the two grounds are under MAX_SAME_DAY_TRAVEL_MIN apart by public
-        transport, their own match kicks off later, and the other match's kick-off + MATCH_LENGTH_MIN + LEAVE_GROUND_MIN + the travel
-        back + BUFFER_MIN is at or before their own kick-off.
-     B  Watch at the fan zone: same day, not A. Watch it on the big screen at the fan zone by their own ground before their match,
-        only when that fan zone is open at the other kick-off. Fan zone hours unknown: D.
+  /* ---------- Another NSW match on one of their days: a suggestion, or nothing (30 Nov 2026) ----------
+     B  Watch at the fan zone: same day, before their own match. Watch it on the big screen at the fan zone by their own ground,
+        only when that fan zone is open at the other kick-off. Fan zone hours unknown: nothing.
      C  Day trip: a free day of theirs (no match of their own, not the first or last day), ground outside Sydney. Offered as a
         full-day outing that takes the whole day, like a full-day idea.
-     D  Also on: anything else. The plain Also on in NSW line, no suggestion.
+     Anything else is not shown (null). States A (go to both) and D (the plain Also on in NSW line) were removed the same day: a
+     match that would have been both is suggested on the big screen (B) instead.
      Never suggests leaving their own match early, and never a same-day trip to Newcastle or anywhere outside Sydney. */
-  var MAX_SAME_DAY_TRAVEL_MIN = 60, MATCH_LENGTH_MIN = 120, LEAVE_GROUND_MIN = 30, BUFFER_MIN = 120;
-  /* Ground to ground by public transport, one way. No such data exists yet (getting_there covers a start place to a ground), so
-     these are SAMPLE estimates for the prototype: Sydney Football Stadium to Stadium Australia is about 55 min (walk and light rail
-     to Central, train to Lidcombe, the Olympic Park shuttle, walk to the gates); Sydney to Newcastle Stadium about 2 hr 40 min. */
-  var GROUND_MINS = { 'Stadium Australia|Sydney Football Stadium': 55, 'Newcastle Stadium|Sydney Football Stadium': 160, 'Newcastle Stadium|Stadium Australia': 165 };
-  function groundMins(a, b) { if (a === b) return 0; var k = [a, b].sort().join('|'); return GROUND_MINS[k] === undefined ? null : GROUND_MINS[k]; }
-  tp.groundMins = groundMins;
   // A fan zone's hours from its opens line ("Daily 11am to 10pm", "Match days from 10am until ..."): opening and closing minutes,
   // the close null when it is open until after the match; null when the line gives no time
   function clockMins(t) { var m = /^(\d{1,2})(?::(\d{2}))?(am|pm)$/.exec(t || ''); return m ? ((+m[1] % 12) + (m[3] === 'pm' ? 12 : 0)) * 60 + (+m[2] || 0) : null; }
@@ -962,24 +953,20 @@
     var f = m.f, ko = kickMins(f.k), own = ownOn(m.day).filter(function (o) { return o.key !== m.key; }), d = m.day;
     if (!own.length) {
       // A whole free day: both halves free in the stay's blocks, its own day trip aside (so once added it keeps its card, Added).
-      // Anything else already on that day (even half of it) leaves no whole day, so it is D
+      // Anything else already on that day (even half of it) leaves no whole day
       var g = stayGrid('mt:' + m.key), row = g && g.rows.filter(function (r) { return r.d === d; })[0], whole = !!row && row.am.s === 'free' && row.pm.s === 'free';
-      return freeOn(d) && cityOf(f.v) !== 'sydney' && whole ? { state: 'C', m: m, mins: groundMins('Sydney Football Stadium', f.v) } : { state: 'D', m: m };
+      return freeOn(d) && cityOf(f.v) !== 'sydney' && whole ? { state: 'C', m: m } : null;
     }
-    var oks = own.map(function (o) { return kickMins(o.f.k); });
-    if (ko === null || oks.some(function (k) { return k === null; })) return { state: 'D', m: m };
-    var first = own.slice().sort(function (a, b) { return kickMins(a.f.k) - kickMins(b.f.k); })[0], firstKo = kickMins(first.f.k);
-    if (ko >= firstKo) return { state: 'D', m: m }; // never before or during their own match: they would have to leave theirs
-    var tr = groundMins(f.v, first.f.v);
-    var fitsA = cityOf(f.v) === 'sydney' && cityOf(first.f.v) === 'sydney' && tr !== null && tr < MAX_SAME_DAY_TRAVEL_MIN &&
-      ko + MATCH_LENGTH_MIN + LEAVE_GROUND_MIN + tr + BUFFER_MIN <= firstKo;
-    if (fitsA) return { state: 'A', m: m, own: first, mins: tr };
+    if (ko === null || own.some(function (o) { return kickMins(o.f.k) === null; })) return null;
+    var first = own.slice().sort(function (a, b) { return kickMins(a.f.k) - kickMins(b.f.k); })[0];
+    if (ko >= kickMins(first.f.k)) return null; // never before or during their own match: they would have to leave theirs
     var sp = nearestFan(window.cnGeo && window.cnGeo.venues[first.f.v]), hrs = fanHours(sp);
-    if (sp && hrs && ko >= hrs.open && (hrs.close === null || ko < hrs.close)) return { state: 'B', m: m, own: first, fan: sp };
-    return { state: 'D', m: m };
+    return sp && hrs && ko >= hrs.open && (hrs.close === null || ko < hrs.close) ? { state: 'B', m: m, own: first, fan: sp } : null;
   }
   tp.secondState = secondState;
-  tp.secondOn = function (d) { return otherOn(d).map(secondState); };
+  // The suggestions on a day (B and C); a match with none is left out
+  function secondOn(d) { return otherOn(d).map(secondState).filter(Boolean); }
+  tp.secondOn = secondOn;
   // A match in the other city from where they stay: the way there, by train, via two stops (sample)
   function routeInfo(f) {
     var bc = baseCity(), vc = cityOf(f.v), G = window.cnGeo || {}, from = basePlace();
@@ -992,7 +979,7 @@
   tp.narRoutes = function () {
     var t = trip() || {}, out = {};
     if (!tp.own() || !(t.from && t.to)) return [];
-    for (var d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) otherOn(d).filter(function (m) { return secondState(m).state === 'C'; }).forEach(function (m) { var r = routeInfo(m.f); if (r && !out[r.venue]) out[r.venue] = { venue: r.venue, m: m, stops: r.stops.map(function (n) { return { name: n, ll: stopLL(n) }; }) }; });
+    for (var d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) secondOn(d).filter(function (st) { return st.state === 'C'; }).map(function (st) { return st.m; }).forEach(function (m) { var r = routeInfo(m.f); if (r && !out[r.venue]) out[r.venue] = { venue: r.venue, m: m, stops: r.stops.map(function (n) { return { name: n, ll: stopLL(n) }; }) }; });
     return Object.keys(out).map(function (k) { return out[k]; });
   };
   // The other matches on one day, folded in from Also on in NSW: a free day carries its own, other blocks carry their day's
@@ -1001,13 +988,12 @@
     var t = f.t ? f.t.split(' v ') : [], a = t.length === 2 && tp.flag(t[0]), b = a && tp.flag(t[1]);
     return a && b ? '<span class="v1-ao-fl" aria-hidden="true">' + a + b + '</span>' : '';
   }
-  // One row: the match, where and when, and Add. A and B add one line of suggestion; D (and C outside a free day's list) none
+  // One row: the match, where and when, and Add. B adds one line of suggestion and has no Add
   function aoRow(st, withDay) {
     var m = st.m, f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v), line = '';
     ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
-    if (st.state === 'A') { goOne(m); line = '<span class="v1-ao-r">You could fit in both: it finishes in time to reach ' + esc(st.own.f.v) + ', about ' + mins(st.mins) + ' away by public transport. ' + SAMPLE_TAG + ' <button type="button" class="tp-link" data-open="go:' + esc(m.key) + '" aria-haspopup="dialog">Route<span class="visually-hidden">, ' + esc(matchName(f)) + '</span></button></span>'; }
     if (st.state === 'B') line = '<span class="v1-ao-r">Catch it on the big screen at ' + esc(st.fan.name) + ' before your match. ' + SAMPLE_TAG + '</span>';
-    return '<li class="v1-ao-i' + (st.state === 'A' || st.state === 'B' ? ' v1-ao-i--' + st.state.toLowerCase() : '') + '"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
+    return '<li class="v1-ao-i' + (st.state === 'B' ? ' v1-ao-i--b' : '') + '"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
       '<span class="v1-ao-w">' + (withDay ? esc(dayLabel(m.day)) + ' · ' : '') + esc(where) + (ko ? ' · teams to be decided' : '') + (f.k ? ' · ' + esc(f.k) : '') + '</span>' + line + '</span>' +
       (st.state === 'B' ? '' : addBtn(id, matchName(f) + ', ' + f.d)) + '</li>';
   }
@@ -1020,7 +1006,7 @@
   }
   tp.tripC = function () {
     var t = trip() || {}, out = []; if (!tp.own() || !(t.from && t.to)) return out;
-    for (var d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) otherOn(d).forEach(function (m) { var st = secondState(m); if (st.state === 'C') out.push(st); });
+    for (var d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) secondOn(d).forEach(function (st) { if (st.state === 'C') out.push(st); });
     return out;
   };
   // State C in Ideas for your free time: a card like a full-day idea, tied to its match's day. The card opens the match
@@ -1045,9 +1031,9 @@
       '<span class="tp-pc-type">Day trip · ' + esc(city) + '</span><span class="tp-pc-why">' + esc(why) + (r ? ' ' + SAMPLE_TAG : '') + '</span></span></button>' +
       addBtn(key, title + ' on ' + dl) + '</article>';
   }
-  // only: which states to list here ('D' for the plain line under a match day's narrative, which shows A and B itself)
+  // only: which states to list here (none under a match day's narrative, which shows B itself)
   function alsoRows(d, skip, only) {
-    var sts = otherOn(d).filter(function (m) { return !skip || skip.indexOf(m.key) < 0; }).map(secondState).filter(function (st) { return !only || only.indexOf(st.state) > -1; });
+    var sts = secondOn(d).filter(function (st) { return (!skip || skip.indexOf(st.m.key) < 0) && (!only || only.indexOf(st.state) > -1); });
     if (!sts.length) return '';
     var trips = sts.filter(function (st) { return st.state === 'C'; }), rest = sts.filter(function (st) { return st.state !== 'C'; });
     return (trips.length ? '<div class="tp-pcs v1-ao-trips">' + trips.map(dayTripCard).join('') + '</div>' : '') +
@@ -1055,7 +1041,7 @@
   }
   function narOn() { return phone.classList.contains('v1-nar-on'); }
   // A block already shows its own matches; only the others on that day are added to it
-  function alsoDays(b) { return b.kind === 'free' || b.kind === 'away' || b.day === undefined ? '' : alsoRows(b.day, (b.ms || []).map(function (m) { return m.key; }), b.kind === 'match' && narOn() && tp.narTimeline ? ['D'] : null); }
+  function alsoDays(b) { return b.kind === 'free' || b.kind === 'away' || b.day === undefined ? '' : alsoRows(b.day, (b.ms || []).map(function (m) { return m.key; }), b.kind === 'match' && narOn() && tp.narTimeline ? [] : null); }
   /* The spare-time sentence and its first card are one idea (28 Nov 2026). A night or two away leads with the curated trip, when
      one fits the stretch; otherwise the first card is the first day trip (a stay of two nights or more) or half day idea, and the
      sentence names that card. So the sentence never names a place that has no card, nor a kind of idea its first card is not. */
@@ -1141,7 +1127,7 @@
   // The other NSW matches in the stretch, compact: two, then Show all matches
   function compactAlso(b) {
     var sts = [], d;
-    for (d = b.a; d <= b.z; d++) otherOn(d).forEach(function (m) { sts.push(secondState(m)); });
+    for (d = b.a; d <= b.z; d++) secondOn(d).forEach(function (st) { sts.push(st); });
     if (!sts.length) return '';
     var trips = sts.filter(function (st) { return st.state === 'C'; }), ms = sts.filter(function (st) { return st.state !== 'C'; });
     var all = !!spAll[b.key], shown = all ? ms : ms.slice(0, 2);
