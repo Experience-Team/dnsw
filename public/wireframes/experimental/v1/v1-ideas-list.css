@@ -90,7 +90,6 @@
 
 /* Delight (30 Nov 2026): where to start, the first idea landing in the strip, the plan filling, and a kinder dead end */
 .v1-il-first { margin: calc(var(--space-2) * -1) 0 var(--space-4); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
-.v1-il-first.is-gone { visibility: hidden; }
 .v1-ic-how { margin: calc(var(--space-1) * -1) 0 0; font-size: var(--fs-xs); line-height: 1.4; color: var(--c-ink-2); }
 .v1-tl-b { transform-origin: 50% 50%; }
 .v1-tl-b.is-land { animation: v1-land 420ms var(--ease-out); }
