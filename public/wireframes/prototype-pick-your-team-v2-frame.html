@@ -719,15 +719,23 @@
       if (phoneQ) href += (href.indexOf('?') > -1 ? '&' : '?') + 'phone';
       return '<li><a class="tp-dev-item" href="' + href + '"' + (on ? ' aria-current="page"' : '') + '>' + a.textContent + (on ? TICK : '') + '</a></li>';
     }).join('');
-    // Inside the viewer its own tabs switch prototype, so the menu leaves the list out
-    menu.innerHTML = document.documentElement.classList.contains('pv-framed') ? '' : '<p class="tp-dev-h" id="tp-dev-h">Switch prototype</p><ul class="tp-dev-list" aria-labelledby="tp-dev-h">' + links + '</ul><div class="tp-dev-sep" aria-hidden="true"></div>';
+    // Inside the viewer (30 Nov 2026) the viewer's own tabs are hidden on a phone, so the list here is the viewer's prototypes: picking
+    // one shows it in the viewer (its frame stays loaded), read afresh each time the menu opens so the tick follows the one showing
+    var shell = null; try { if (document.documentElement.classList.contains('pv-framed') && parent.pvShellPicks) shell = parent; } catch (e) {}
+    var HEAD = '<p class="tp-dev-h" id="tp-dev-h">Switch prototype</p><ul class="tp-dev-list" aria-labelledby="tp-dev-h">', SEP = '</ul><div class="tp-dev-sep" aria-hidden="true"></div>';
+    var sw = document.createElement('div'); sw.className = 'tp-dev-switch';
+    function fill() {
+      if (shell) sw.innerHTML = HEAD + shell.pvShellPicks().map(function (t) { return '<li><button type="button" class="tp-dev-item" data-shell="' + t.n + '"' + (t.on ? ' aria-current="page"' : '') + '>' + t.name + (t.on ? TICK : '') + '</button></li>'; }).join('') + SEP;
+      else sw.innerHTML = document.documentElement.classList.contains('pv-framed') ? '' : HEAD + links + SEP;
+    }
+    fill(); menu.appendChild(sw);
     reset.className = 'tp-dev-item'; reset.removeAttribute('title'); reset.removeAttribute('aria-label');
     reset.innerHTML = 'Reset prototype';
     menu.appendChild(reset);
     top.appendChild(btn); top.appendChild(menu);
     var still = matchMedia('(prefers-reduced-motion: reduce)');
     function open() {
-      menu.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      fill(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true');
       if (menu.animate) menu.animate(still.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'ease-out' });
       var f = menu.querySelector('[aria-current="page"]') || menu.querySelector('.tp-dev-item'); f.focus({ preventScroll: true });
     }
@@ -739,6 +747,12 @@
     btn.addEventListener('click', function () { if (menu.hidden) open(); else close(true); });
     // Reset runs its own listeners (concepts-teams.js and the rest), then the menu closes with focus on the icon
     reset.addEventListener('click', function () { close(true); });
+    sw.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-shell]');
+      if (!b) return;
+      close(b.hasAttribute('aria-current'));
+      if (!b.hasAttribute('aria-current')) shell.pvShellShow(Number(b.getAttribute('data-shell')), true);
+    });
     document.addEventListener('pointerdown', function (e) { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) close(false); }, true);
     menu.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }
