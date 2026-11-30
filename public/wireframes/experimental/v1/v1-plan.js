@@ -213,13 +213,18 @@
   /* Each day's width at zoom t: 0 the whole tournament, 1 your trip (your days fill the width), 2 one day (the chosen day
      widens, the rest are slivers). Between them it is a blend, so a pinch or a drag of the wedge can stop anywhere. */
   function widthsFor(t) {
-    var vw = view.clientWidth, avail = vw - 2 * PAD, tr = tripSpan(), w0 = avail / NDAYS, w1 = Math.min(150, Math.max(36, avail / tr.n)), sd = selDay();
-    var wSel = Math.max(120, avail - 2 * SLIVER), ws = [];
+    var vw = view.clientWidth, avail = vw - 2 * PAD, tr = tripSpan(), sd = selDay();
+    // The full-width timeline on desktop (30 Nov 2026): your trip fills the width (days were held to 150px, leaving half the
+    // box empty), and at one day the chosen day is a readable card while the rest of your days keep their names beside it,
+    // rather than one card 1,300px wide
+    var wide = avail > 700, w0 = avail / NDAYS, w1 = wide ? Math.max(36, avail / tr.n) : Math.min(150, Math.max(36, avail / tr.n));
+    var wSel = wide ? Math.min(560, avail * .45) : Math.max(120, avail - 2 * SLIVER), wRest = SLIVER, ws = [];
+    if (wide) { var nOut = NDAYS - tr.n; wRest = Math.max(SLIVER, Math.min(150, (avail - wSel - nOut * OUT_W) / Math.max(1, tr.n - 1))); }
     for (var d = 0; d < NDAYS; d++) {
       var inT = d >= tr.a && d <= tr.z, w;
       if (t <= 1) w = w0 + (w1 - w0) * t;
       else {
-        var u = clamp01(t - 1), tgt = d === sd ? wSel : inT ? SLIVER : OUT_W;
+        var u = clamp01(t - 1), tgt = d === sd ? wSel : inT ? wRest : OUT_W;
         w = w1 + (tgt - w1) * u;
       }
       ws.push(w);

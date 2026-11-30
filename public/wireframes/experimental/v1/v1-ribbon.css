@@ -247,3 +247,5 @@
 .rb::before, .rb::after { transition: height .26s cubic-bezier(.33, 0, .2, 1), opacity .15s linear; }
 @media (prefers-reduced-motion: reduce) { .rb-track, .rb::before, .rb::after { transition: none; } }
 .rb-t--out .rb-t-n { color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
+/* The trip band sits over the days' own shading, so its "Your trip" label is never covered by a day (30 Nov 2026) */
+.rb-band { z-index: 1; }
