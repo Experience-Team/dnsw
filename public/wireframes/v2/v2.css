@@ -390,3 +390,7 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 .tp-home-sub { margin: 0; font-size: var(--fs-lg); line-height: 1.45; color: var(--c-ink-2); max-width: 40rem; }
 .tp-home-welcome + .tp-home-sec { border-top: 0; padding-top: 0; margin-top: var(--space-12, 48px); }
 @media (min-width: 1024px) { .pv-device #tp-phone .tp-home-h1 { font-size: var(--fs-hero); max-width: 24ch; } .pv-device #tp-phone .tp-home-sub { font-size: var(--fs-xl); line-height: 1.5; } }
+
+/* One newsletter sign-up (30 Nov 2026): with the footer's two newsletter blocks gone, the acknowledgement opens the footer, so it
+   needs no rule or space above it */
+.tp-home-foot > .tp-foot-ack:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
