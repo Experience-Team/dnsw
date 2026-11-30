@@ -389,7 +389,9 @@
   }
   /* The grid: the same cards, upright, four to a row in alphabetical order, each wide enough for the full name */
   var G = { cols: 4, gap: 8, h: 106, x0: 16, y0: 8 }; // 106px: room for a three-line name (Hong Kong China in the system font)
-  function grid() { return state.view === 'grid'; }
+  // The question sequence on a phone (30 Nov 2026): the teams step always shows the grid; the saved Fan/Grid choice for Home is left as it is
+  function fcGrid() { return !!phoneEl && phoneEl.classList.contains('fc-full') && phoneEl.getAttribute('data-fc') === 'teams'; }
+  function grid() { return state.view === 'grid' || fcGrid(); }
   function slotGrid(k) {
     var w = (fan2Wrap.clientWidth - G.x0 * 2 - G.gap * (G.cols - 1)) / G.cols, row = Math.floor(k / G.cols), col = k % G.cols;
     return { left: G.x0 + col * (w + G.gap), top: G.y0 + row * (G.h + G.gap), w: w, h: G.h, ox: w / 2, oy: G.h / 2, a: 0, z: k };
@@ -2561,7 +2563,7 @@
     say('Prototype reset. No teams picked.');
   });
 
-  window.tpPicker = { tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
+  window.tpPicker = { relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
     flyToBar: flyToBar, tlLand: tlLand, tlSettle: tlSettle, say: say, allMatches: allMatches, inferTrip: inferTrip, closeTimeline: function () { if (tlOpen) tlSetOpen(false); }, openTimeline: function (focusSel) { tlSetOpen(true); var el = focusSel && tlPanel.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }, side: side, esc: esc, list: list, countPhrase: countPhrase, nswFig: nswFig, isoRange: isoRange, isoDay: isoDay, dayOf: dayOf, reduce: reduce, body: body,
     rugby: function () { return isPicked(RUGBY); }, picked: function () { return state.picked.length > 0; }, own: own,
     // For the match page (concepts-third-half.js): the match by its key, whether a team is picked, picking a team
@@ -2584,9 +2586,9 @@
   var toastEl = document.createElement('div');
   toastEl.className = 'tp-toast';
   toastEl.hidden = true;
-  toastEl.innerHTML = '<p class="tp-toast-txt"></p><button type="button" class="tp-toast-act"></button>';
+  toastEl.innerHTML = '<p class="tp-toast-txt"></p><button type="button" class="tp-toast-act"></button><button type="button" class="tp-toast-x" aria-label="Close message"><svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
   phoneEl.appendChild(toastEl);
-  var toastT = 0, toastHeld = false, toastFn = null;
+  var toastT = 0, toastHeld = false, toastFn = null, toastBack = null;   // toastBack: what had focus when the toast came up, for the close cross to give it back
   /* Where it sits: from the bottom of the screen (16px on a phone, 24px on a desktop), and 12px above whatever is
      pinned to the bottom of the screen and showing on top there: the Your plan bar, the open plan's Save & share
      row, a sheet's own bottom row (Done, Use these dates, the photo's buttons), the day by day map's card, the
@@ -2654,6 +2656,7 @@
     toastFn = action && action.fn || null;
     act.textContent = action ? action.label : ''; act.hidden = !action;
     var was = !toastEl.hidden;
+    if (!toastEl.contains(document.activeElement) && document.activeElement !== document.body) toastBack = document.activeElement;
     if (quiet) { toastPlace(); toastArm(); return; }
     toastEl.hidden = false;
     toastUnder = toastOver();
@@ -2663,7 +2666,13 @@
     else if (toastEl.animate) toastEl.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 160 }); // a new message replacing one on screen
     toastArm();
   }
-  toastEl.addEventListener('click', function (e) { if (!e.target.closest('.tp-toast-act')) toastHide(); });
+  toastEl.addEventListener('click', function (e) { if (!e.target.closest('.tp-toast-act, .tp-toast-x')) toastHide(); });
+  // The close cross (30 Nov 2026): away at once, and focus goes back to what had it, so a keyboard user is not dropped at the top of the page
+  toastEl.querySelector('.tp-toast-x').addEventListener('click', function () {
+    var back = toastBack, had = toastEl.contains(document.activeElement);
+    toastHide(true);
+    if (had && back && back.isConnected) back.focus({ preventScroll: true });
+  });
   toastEl.querySelector('.tp-toast-act').addEventListener('click', function () { var fn = toastFn; toastHide(true); if (fn) fn(); });
   toastEl.addEventListener('pointerenter', function () { toastHeld = true; clearTimeout(toastT); });
   toastEl.addEventListener('pointerleave', function () { toastHeld = false; toastArm(); });

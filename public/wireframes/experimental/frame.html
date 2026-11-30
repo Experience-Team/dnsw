@@ -107,7 +107,7 @@
 <link rel="stylesheet" href="v1/v1-picker.css" />
 <link rel="stylesheet" href="v1/v1-phase.css" />
 <link rel="stylesheet" href="v1/v1-narrative.css" />
-<link rel="stylesheet" href="v1/v1-ideas-list.css" /><!-- Ideas for your free time (30 Nov 2026) -->
+<link rel="stylesheet" href="v1/v1-ideas-list.css?v=30nov-d" /><!-- Ideas for your free time (30 Nov 2026) -->
 <link rel="stylesheet" href="v1/sb-play.css" /><!-- Drop goal from Version 2 (27 Nov 2026) -->
 <link rel="stylesheet" href="v1/sb-type.css" />
 <link rel="stylesheet" href="v1/sb-sample.css" /><!-- no Sample wording in high fidelity; it lives in the annotations (28 Nov 2026) --><!-- type sizes: body 16px, nothing under 12px (28 Nov 2026) -->
@@ -629,21 +629,22 @@
           <!-- Your plan, day by day (16 Nov, concepts-plan.js): a strip of your days as an index, then one card per day with
                names, times and pictures, stacked. -->
           <section class="tp-dc" id="tp-dc" aria-label="Your plan, day by day"></section>
-          <!-- Free time, day by day, and Liked, not placed yet (30 Nov 2026): added under the day cards; v1/v1-third-half.js (renderBlk) -->
-          <section class="v1-bd" id="v1-bd" aria-label="Free time, day by day" hidden></section>
+          <!-- Waiting list (30 Nov 2026), under the day cards; each day's morning and afternoon blocks are inside its day row (v1/v1-plan.js, tp.dayBlocks) -->
+          <section class="v1-bd" id="v1-bd" aria-label="Waiting list" hidden></section>
           <!-- A free day's ideas: lent to the stacked sheet (#tp-pm) when its + on the axis is tapped, and put back here
                hidden when it closes; drawn by concepts-third-half.js (renderTlIdeas) -->
           <section class="tp-tl-ideas" id="tp-tl-ideas" aria-labelledby="tp-tl-ideas-h" hidden></section>
           <div class="tp-tl-detail" id="tp-tl-detail" aria-live="polite"></div>
           <!-- Clear plan: takes off what was added (screenings, places, trips, single matches); teams, tickets on
                their matches and the trip answer stay. Undo for six seconds, as Clear all. -->
+          <p class="tp-tl-device" id="tp-tl-device">Your plan is currently saved to this device only. Your teams are only used to show their matches.</p>
           <div class="tp-tl-clear">
             <button type="button" class="tp-link" id="tp-tl-clear" hidden>Clear plan</button>
             <p class="tp-tl-cleared" id="tp-tl-cleared" hidden><span id="tp-tl-cleared-text"></span> <button type="button" class="tp-link" id="tp-tl-undo">Undo</button></p>
           </div>
           <!-- Save & share: a prominent button pinned to the foot of the plan sheet (sticky as the sheet scrolls); opens the
                Save & share sheet stacked over this one (#tp-ss). Shown once there is a plan to keep. -->
-          <div class="tp-tl-foot" id="tp-tl-foot"><p class="tp-tl-device" id="tp-tl-device">Your plan is currently saved to this device only. Your teams are only used to show their matches.</p><button type="button" class="tp-tl-share" id="tp-tl-share" aria-haspopup="dialog" aria-controls="tp-ss" aria-describedby="tp-tl-device" hidden>Share and export options</button></div>
+          <div class="tp-tl-foot" id="tp-tl-foot"><button type="button" class="tp-tl-share" id="tp-tl-share" aria-haspopup="dialog" aria-controls="tp-ss" aria-describedby="tp-tl-device" hidden>Share and export options</button></div>
         </div>
       </section>
       <!-- Save & share: a second sheet stacked over the open plan, with the save and share options from the

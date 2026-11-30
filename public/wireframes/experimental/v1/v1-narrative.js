@@ -12,7 +12,7 @@
   var third = document.getElementById('tp-third'), pick = document.getElementById('tp-pick');
   if (!third || !pick || !pick.parentNode) return;
   var B = G.bounds, BM = window.v1BaseMap || { land: '', lakes: '', names: [] }, IW = 2000, IH = 1000, MAP_H = 280;
-  var state = { tab: {}, more: {}, lit: '' };
+  var state = { tab: {}, more: {}, near: {}, lit: '' };
   tp.narState = state;
 
   /* ---------- The section: two sentences, then the map ---------- */
@@ -563,6 +563,7 @@
     if (b.dataset.narRoute !== undefined || b.dataset.narOnmap !== undefined) { backSet(b); light(b.dataset.narRoute !== undefined ? b.dataset.narRoute : b.dataset.narOnmap, true); scrollTo(swEl, 12); return; }
     if (b.dataset.narGoto !== undefined) { var t = document.getElementById(b.dataset.narGoto); if (t) { scrollTo(t, 12); } return; }
     if (b.dataset.narTab !== undefined) { var p = b.dataset.narTab.split('|'); state.tab[p[0]] = p[1]; tp.render(true, '[data-nar-tab="' + CSS.escape(b.dataset.narTab) + '"]'); return; }
+    if (b.dataset.narNear !== undefined) { state.near[b.dataset.narNear] = !state.near[b.dataset.narNear]; tp.render(true, '[data-nar-near="' + CSS.escape(b.dataset.narNear) + '"]'); return; }
     if (b.dataset.narMore !== undefined) { state.more[b.dataset.narMore] = !state.more[b.dataset.narMore]; tp.render(true, '[data-nar-more="' + CSS.escape(b.dataset.narMore) + '"]'); return; }
   });
 
@@ -635,6 +636,9 @@
         '</p>' + K.addBtn(fid, sp.name + ' on ' + f.d) + '</div>';
     }
     // One row of cards, with a switch
+    var nOpen = !!state.near[b.key];
+    h += '<button type="button" class="v1-md-near" data-nar-near="' + esc(b.key) + '" aria-expanded="' + nOpen + '"><span>Food, things to do and places to stay near ' + esc(venue) + '</span><span class="v1-md-chev" aria-hidden="true"></span></button>';
+    if (!nOpen) return h;
     var tab = state.tab[b.key] || 'food', cards = cardData(tab, m, f), more = !!state.more[b.key], shown = more ? cards : cards.slice(0, 2);
     var TABS = [['food', 'Food and drink'], ['do', 'Things to do'], ['stay', 'Places to stay']];
     h += '<div class="v1-md-sw tp-seg" role="group" aria-label="Near ' + esc(venue) + '">' + TABS.map(function (t) {

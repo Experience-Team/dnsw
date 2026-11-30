@@ -12,10 +12,14 @@
 .v1-ic-main { appearance: none; display: flex; flex-direction: column; gap: var(--space-2); width: 100%; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; transition: transform var(--dur-micro) var(--ease-out); }
 .v1-ic-main:active { transform: scale(.98); }
 .v1-ic-img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-card); margin-bottom: var(--space-1); }
-.v1-ic-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.v1-ic-t { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 .v1-ic-n { font-size: var(--fs-xl); font-weight: var(--fw-semi); line-height: 1.25; }
-.v1-ic-tag { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); white-space: nowrap; }
+/* The length is the deciding fact, so it is a chip (30 Nov 2026), not grey small print */
+.v1-ic-tag { padding: 2px 10px; border: 1px solid var(--c-line-ink, var(--c-ink)); border-radius: var(--radius-pill); background: var(--c-surface); font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--c-ink); white-space: nowrap; line-height: 1.4; }
 .v1-ic-tt { font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.4; }
+.v1-ic-goes { margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
+.v1-ic-chg { appearance: none; min-height: 24px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-weight: var(--fw-semi); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--c-accent); cursor: pointer; }
+.v1-ic-chg:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .v1-ic-d { font-size: var(--fs-sm); line-height: 1.45; color: var(--c-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .v1-il-more { display: block; width: 100%; min-height: 36px; margin-top: var(--space-6); padding: 0 var(--space-4); border: var(--bw-2, 2px) solid var(--c-line-ink, var(--c-ink)); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
 .v1-il-more:active { transform: scale(.98); }
@@ -77,3 +81,136 @@
 .v1-bd .rb-acts { margin-top: var(--space-2); }
 .v1-bd-lk { padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft); }
 .v1-bd-lt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+
+.v1-bd-tt { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
+
+/* Where you're staying on a phone: the place is a native select (30 Nov 2026), styled like the search box it replaces */
+.tp-place--native select { min-height: 44px; padding: 0 var(--space-3); border: var(--bw-2) solid var(--c-line-strong); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: 1rem; font-weight: 400; }
+.tp-place--native select:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+
+/* Delight (30 Nov 2026): where to start, the first idea landing in the strip, the plan filling, and a kinder dead end */
+.v1-il-first { margin: calc(var(--space-2) * -1) 0 var(--space-4); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.v1-il-first.is-gone { visibility: hidden; }
+.v1-ic-how { margin: calc(var(--space-1) * -1) 0 0; font-size: var(--fs-xs); line-height: 1.4; color: var(--c-ink-2); }
+.v1-tl-b { transform-origin: 50% 50%; }
+.v1-tl-b.is-land { animation: v1-land 420ms var(--ease-out); }
+.v1-tl-blocks.is-sweep .v1-tl-b.is-used { animation: v1-sweep 480ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes v1-land { 0% { transform: scaleY(1); } 35% { transform: scaleY(1.9); } 100% { transform: scaleY(1); } }
+@keyframes v1-sweep { 0% { transform: scaleY(1); } 40% { transform: scaleY(1.55); } 100% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .v1-tl-b.is-land, .v1-tl-blocks.is-sweep .v1-tl-b.is-used { animation: none; } }
+
+/* The toast's close cross, and room under the ideas list so the last control clears a two-line toast (30 Nov 2026) */
+.tp-toast-x { flex: none; width: 28px; height: 28px; margin: -2px -6px -2px 0; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.tp-toast-x:active { transform: scale(.96); }
+.tp-toast .tp-toast-x:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+@media (hover: hover) { .tp-toast-x:hover { background: color-mix(in srgb, currentColor 18%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .tp-toast-x { transition: none; } .tp-toast-x:active { transform: none; } }
+.v1-il { padding-bottom: 72px; }
+
+/* The waiting list sits under the ideas list (30 Nov 2026) */
+.v1-lk { margin-top: var(--space-6); margin-bottom: 0; }
+.v1-lk-h { margin: 0 0 var(--space-1); font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.25; }
+.v1-lk-note { margin: 0 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }
+
+/* Layout pass (30 Nov 2026) */
+/* The free-time status sits where the orientation line was, so what is left is in view where the choosing happens */
+.v1-il-first.is-status { color: var(--c-ink); font-weight: var(--fw-semi); }
+/* One action row: where it goes on the left, Add on the right, set apart from the description above it */
+.v1-ic { gap: var(--space-4); }
+.v1-ic-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); width: 100%; }
+.v1-ic-row .v1-ic-goes { flex: 1 1 auto; min-width: 0; }
+.v1-ic-row .tp-add, .v1-ic-row .tp-added { margin-left: auto; }
+/* Waiting list rows: name and Remove on one line, the reason under, no repeated advice */
+.v1-lk-row { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: var(--space-1); }
+.v1-lk-row .v1-lk-t { grid-column: 1; grid-row: 1; flex: none; }
+.v1-lk-row .v1-lk-x { grid-column: 2; grid-row: 1; margin: 0; }
+.v1-lk-row > :not(.v1-lk-t):not(.v1-lk-x) { grid-column: 1 / -1; grid-row: 2; }
+
+/* Your plan sheet, layout pass: the device note ends the list instead of being pinned; Share is a neutral button so the days lead */
+.tp-tl-panel > .tp-tl-device { margin: var(--space-4) 0 0; }
+.tp-tl-panel:has(.tp-tl-foot .tp-tl-share[hidden]) > .tp-tl-device { display: none; }
+:root[data-theme="hifi"] .cn-phone #tp-tl-share { border-color: var(--c-line-ink); background: var(--c-surface); color: var(--c-ink); }
+@media (hover: hover) { :root[data-theme="hifi"] .cn-phone #tp-tl-share:hover { background: var(--c-surface-2); } }
+
+/* Done cards (added, or on the waiting list) fold to a row in place: a 4:3 thumbnail, name and length, then the action row */
+.v1-ic.is-done { gap: var(--space-2); animation: v1-ic-fold 200ms var(--ease-out) both; }
+.v1-ic.is-done .v1-ic-main { display: grid; grid-template-columns: 88px 1fr; grid-template-areas: "img t" "img n"; column-gap: var(--space-3); row-gap: var(--space-1); align-content: start; align-items: start; }
+.v1-ic.is-done .v1-ic-img { grid-area: img; width: 88px; margin: 0; border-radius: var(--radius-md); }
+.v1-ic.is-done .v1-ic-t { grid-area: t; }
+.v1-ic.is-done .v1-ic-n { grid-area: n; font-size: var(--fs-lg); }
+.v1-ic.is-done .v1-ic-d, .v1-ic.is-done .v1-ic-how { display: none; }
+.v1-il-list:has(.v1-ic.is-done) { gap: var(--space-5); }
+@keyframes v1-ic-fold { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .v1-ic.is-done { animation: none; } }
+
+/* Match day: the nearby cards fold behind one row, so the match, the ground and the fan zone read first and Ideas sit nearer the top */
+.v1-md-near { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 36px; margin-top: var(--space-3); padding: var(--space-2) 0; border: 0; border-top: 1px solid var(--c-line-soft, var(--c-line)); background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); text-align: left; cursor: pointer; }
+.v1-md-near:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.v1-md-chev { flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 200ms var(--ease-out); }
+.v1-md-near[aria-expanded="true"] .v1-md-chev { transform: rotate(-135deg) translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .v1-md-chev { transition: none; } }
+/* One filter style: the nearby switch matches the ideas chips (outlined pills, the picked one filled) */
+.v1-md-sw.tp-seg { display: flex; flex-wrap: wrap; gap: var(--space-2); background: none; padding: 0; border: 0; }
+.v1-md-sw .tp-seg-thumb { display: none; }
+.v1-md-sw.tp-seg .tp-seg-btn.v1-md-tab { min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--c-line-ink, var(--c-line)) !important; border-radius: var(--radius-pill) !important; background: var(--c-surface) !important; color: var(--c-ink); font-size: var(--fs-xs); font-weight: var(--fw-semi); white-space: nowrap; }
+.v1-md-sw.tp-seg .tp-seg-btn.v1-md-tab[aria-pressed="true"] { background: var(--c-btn, #111) !important; border-color: var(--c-btn, #111) !important; color: var(--c-on-dark, #fff); }
+
+/* The question sequence on a phone (30 Nov 2026): each question is full screen. The logo header, the Home / Plan / Play bar and
+   the Find and Grid / Fan row are gone; Back is at the top left (step 1 goes to Home, the others to the step before) and the
+   teams are always a grid. The wide desktop layout keeps everything. (v1-flow-c.js sets .fc-full) */
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-top,
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-cap-wrap,
+#tp-phone.fc-full:not(.is-home):not(.is-kick) #tp-util,
+#tp-phone.fc-full:not(.is-home):not(.is-kick) #tp-fan-caption { display: none; }
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-top .tp-fc-backbtn { display: grid; width: 36px; height: 36px; margin-left: -8px; }
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-nav .tp-fc-foot-back { display: none; }
+#tp-phone:not(.fc-full) .tp-fc-backbtn[data-fc-home] { display: none; }
+
+/* Choose a day, and the 14px reassurance line (30 Nov 2026) */
+.v1-ic-act { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
+.v1-ic-later { margin: 0; font-size: 14px; line-height: 1.4; color: var(--c-ink-2); }
+.v1-ic-day { font-size: inherit; }
+.v1-ic-day b { font-weight: var(--fw-bold); }
+.v1-lk-row .v1-ic-act { grid-column: 1 / -1; grid-row: 2; }
+
+/* Choose a day, as a calendar (30 Nov 2026). The days of the stay in weeks; each carries its morning and afternoon block, drawn as
+   in the plan strip. Solid outline = free for this idea, dashed = busy (added as an option), plain = taken. */
+.tp-pm-pick { display: block; padding: 0 var(--space-4); }
+.v1-pc-h { margin: var(--space-4) 0 var(--space-1); font-size: var(--fs-xl); line-height: 1.25; }
+.v1-pc-p { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.v1-pc-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--c-ink-2); }
+.v1-pc-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.v1-pc-sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--c-line-ink, var(--c-ink)); }
+.v1-pc-sw.is-opt { border-style: dashed; }
+.v1-pc-sw.is-match { background: var(--c-accent); border-color: var(--c-accent); }
+.v1-pc-wd, .v1-pc-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-1); }
+.v1-pc-wd { margin-bottom: var(--space-1); font-size: var(--fs-xs); color: var(--c-ink-2); text-align: center; }
+.v1-pc-m { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-lg); font-weight: var(--fw-semi); line-height: 1.3; }
+.v1-pc-d { appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); min-height: 52px; padding: var(--space-1); border: 1px solid var(--c-line-ink, var(--c-ink)); border-radius: var(--radius-md); background: var(--c-surface); color: var(--c-ink); font: inherit; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.v1-pc-d.is-opt { border-style: dashed; color: var(--c-ink-2); }
+.v1-pc-d.is-off { border-color: transparent; background: none; color: var(--c-ink-2); opacity: .5; cursor: default; }
+.v1-pc-d.is-sel { background: var(--c-btn, #111); border-color: var(--c-btn, #111); border-style: solid; color: var(--c-on-dark, #fff); }
+.v1-pc-d:not(:disabled):active { transform: scale(.96); }
+.v1-pc-d:focus-visible, .v1-pc-bt:focus-visible, .v1-pc-ok:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) { .v1-pc-d.is-free:not(.is-sel):hover, .v1-pc-d.is-opt:not(.is-sel):hover { background: var(--c-surface-2); } }
+.v1-pc-n { font-weight: var(--fw-bold); font-size: var(--fs-base); line-height: 1.2; }
+.v1-pc-b { display: flex; gap: 2px; width: 70%; }
+.v1-pc-b i { flex: 1 1 0; height: 5px; border: 1px solid currentColor; border-radius: 2px; box-sizing: border-box; opacity: .7; }
+.v1-pc-b i.is-used { background: currentColor; opacity: 1; }
+.v1-pc-b i.is-match { background: var(--c-accent); border-color: var(--c-accent); opacity: 1; }
+.v1-pc-b i.is-off { border-color: transparent; background-image: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 3px); opacity: .4; }
+.v1-pc-foot { position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-4) calc(var(--space-4) * -1) 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--c-surface); border-top: 1px solid var(--c-line-soft, var(--c-line)); }
+.v1-pc-blk { display: flex; gap: var(--space-2); }
+.v1-pc-bt { flex: 1 1 0; min-height: 36px; border: 1px solid var(--c-line-ink, var(--c-ink)); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); cursor: pointer; }
+.v1-pc-bt[aria-pressed="true"] { background: var(--c-btn, #111); border-color: var(--c-btn, #111); color: var(--c-on-dark, #fff); }
+.v1-pc-sum { margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
+.v1-pc-ok { min-height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--c-btn, #111); color: var(--c-on-dark, #fff); font: inherit; font-weight: var(--fw-bold); cursor: pointer; }
+.v1-pc-ok:disabled { opacity: .4; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .v1-pc-d { transition: none; } .v1-pc-d:not(:disabled):active { transform: none; } }
+
+/* Desktop: Add stays beside the suggested day instead of at the far end of a wide card */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .v1-ic-row { justify-content: flex-start; gap: var(--space-2) var(--space-4); }
+  .pv-device #tp-phone .v1-ic-row .v1-ic-goes { flex: 0 0 auto; }
+  .pv-device #tp-phone .v1-ic-row .tp-add, .pv-device #tp-phone .v1-ic-row .tp-added { margin-left: 0; }
+}

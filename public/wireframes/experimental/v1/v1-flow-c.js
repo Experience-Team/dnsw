@@ -152,7 +152,7 @@
     if (s === 'days') {
       var t = state.trip;
       if (tp.rugby()) return 'Tap a first day and a last day, and the NSW matches inside them are listed for you to add.';
-      if (t && t.from && fc.filled) return 'We’ve started with a day either side of your first and last match in NSW. Tap a first and a last day to change it.';
+      if (t && t.from && fc.filled) return '';   // the line that said we had started with a day either side was taken out (30 Nov 2026): it pushed the calendar below the fold on a phone
       return tp.own() ? 'Tap a first day and a last day. The matches inside them are your plan.' : 'Tap a first day and a last day to see ideas for your time in NSW.';
     }
     return 'Pick the closest place, or search. You can add a second place.';
@@ -175,11 +175,12 @@
     if (!s) return answersHtml();
     var i = STEPS.indexOf(s);
     // From step 2, a back arrow beside the count goes back one step (the foot's left button is Skip now, 24 Nov)
-    var back = i > 0 ? '<button type="button" class="tp-fc-backbtn" data-fc-go="-1" aria-label="Back to ' + esc(NAME[STEPS[i - 1]].toLowerCase()) + '">' + BACK + '</button>' : '';
+    // On a phone every question is full screen (30 Nov 2026) and Back is always there: the first step goes back to Home (data-fc-home)
+    var back = i > 0 ? '<button type="button" class="tp-fc-backbtn" data-fc-go="-1" aria-label="Back to ' + esc(NAME[STEPS[i - 1]].toLowerCase()) + '">' + BACK + '</button>' : '<button type="button" class="tp-fc-backbtn" data-fc-home aria-label="Back to Home">' + BACK + '</button>';
     return (edit ? '<p class="tp-fc-count">Change your answer</p>' : '<div class="tp-fc-top">' + back + '<p class="tp-fc-count" id="tp-fc-count">Step ' + (i + 1) + ' of ' + STEPS.length + '<span class="visually-hidden">: ' + NAME[s] + '</span></p></div>' +
       '<ol class="tp-fc-prog" aria-hidden="true">' + STEPS.map(function (x, j) { return '<li class="' + (j < i ? 'is-done' : j === i ? 'is-on' : '') + '"></li>'; }).join('') + '</ol>') +
       '<h3 class="tp-fc-h" id="tp-fc-h" tabindex="-1"' + (edit ? '' : ' aria-describedby="tp-fc-count"') + '>' + stepTitle(s) + '</h3>' +
-      '<p class="tp-fc-note">' + esc(stepNote(s)) + '</p>';
+      (stepNote(s) ? '<p class="tp-fc-note">' + esc(stepNote(s)) + '</p>' : '');
   }
   function footHtml(s) {
     if (!s) return '';
@@ -213,9 +214,15 @@
     return null;
   }
   var lastH = '', lastF = '';
+  // The wide layout is the desktop website (a device 1024 or more across); everything else, the framed phone included, is the phone layout
+  var wideMq = window.matchMedia('(min-width: 1024px)');
+  function isWide() { return document.documentElement.classList.contains('pv-device') && wideMq.matches; }
+  wideMq.addEventListener('change', function () { draw(); });
   function draw() {
     var s = step(), a = document.activeElement, k = (headTop.contains(a) || foot.contains(a) || saveBar.contains(a)) ? focusKey(a) : null;
     if (s) phone.setAttribute('data-fc', s); else phone.removeAttribute('data-fc');
+    phone.classList.toggle('fc-full', !!s && !edit && !isWide());
+    if (window.tpPicker && window.tpPicker.relayout) window.tpPicker.relayout();
     if (s) phone.removeAttribute('data-fc-card'); else phone.setAttribute('data-fc-card', cardOpen ? 'open' : 'closed');
     place();
     var h = headHtml(s), f = footHtml(s);
@@ -328,6 +335,7 @@
     var s = step(), i = STEPS.indexOf(s);
     // Next on step 1 with nothing picked: it says why (the line is also its description) and stays where it is
     if (b.getAttribute('aria-disabled') === 'true') { tp.say(s === 'stay' ? 'Choose where you’re staying, or thinking of staying.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.'); return; }
+    if (b.dataset.fcHome !== undefined) { if (window.tpView) window.tpView.go('event'); return; }
     if (b.dataset.fcAll !== undefined) { tp.addRugby(b); go('days', 1); return; }
     if (b.dataset.fcGo) { var d = +b.dataset.fcGo, j = i + d; if (s === 'teams' && d > 0 && !state.picked.length) tp.addRugby(b); // no team picked: every NSW match is assumed (27 Nov 2026)
       go(j >= STEPS.length ? 'done' : STEPS[Math.max(0, j)], d); return; }

@@ -132,7 +132,7 @@
       }
       var h = '<li class="rb-it' + (flashIds.indexOf(it.id) > -1 ? ' is-flash' : '') + '" data-id="' + esc(it.id) + '"><span class="ph-img rb-img"' + tp.imgKey(it.title) + ' aria-hidden="true"></span><div class="rb-it-b">' +
         '<button type="button" class="rb-nm rb-nm--b" data-dc-open="' + esc(it.id) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' +
-        '<span class="rb-m2">' + esc(it.kindLabel || 'Added') + (it.place ? ' · ' + esc(it.place) : '') + '</span>' + (time ? '<span class="rb-m2">' + esc(time) + '</span>' : '') + distHtml(tp.itemLL ? tp.itemLL(it) : null) + clash;
+        '<span class="rb-m2">' + esc(it.kindLabel || 'Added') + (it.place ? ' · ' + esc(it.place) : '') + '</span>' + (time ? '<span class="rb-m2">' + esc(time) + '</span>' : '') + (it.slots ? '' : distHtml(tp.itemLL ? tp.itemLL(it) : null)) + clash;
       if (acts) {
         h += '<div class="rb-acts">' + (it.kind !== 'screening' ? '<button type="button" class="rb-act" data-dc-move="' + esc(it.id) + '" aria-expanded="' + open + '"><svg class="tp-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Change day</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button>' : '') +
           '<button type="button" class="rb-act" data-dc-remove="' + esc(it.id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button></div>';
@@ -175,7 +175,7 @@
   var I_PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var I_MINUS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function build() {
-    root.innerHTML = '<div class="rb-top"><p class="rb-s" id="rb-s1"></p><p class="rb-s" id="rb-s2"></p><p class="rb-counts" id="rb-counts"></p></div>' +
+    root.innerHTML = '<div class="rb-top"><p class="rb-s" id="rb-s1"></p><p class="rb-s" id="rb-s2"></p></div>' +
       '<div class="rb-out" id="rb-out"></div>' +
       '<section class="rb" id="rb" aria-label="Your days, as a ribbon">' +
       '<div class="rb-view" id="rb-view"><div class="rb-track" id="rb-track" role="group" aria-label="Your days, 1 October to 13 November. Left and right arrows move between days."></div></div>' +
@@ -184,7 +184,7 @@
       '<button type="button" class="rb-zb" data-rb-step="1" aria-label="Zoom in">' + I_PLUS + '</button>' + '</div></section>' +
       '<div class="rb-detail" id="rb-detail"></div><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
     shell = root.querySelector('.rb'); view = root.querySelector('#rb-view'); track = root.querySelector('#rb-track'); rangeEl = root.querySelector('#rb-range'); zoomEl = root.querySelector('.rb-zoom');
-    detailEl = root.querySelector('#rb-detail'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); countEl = root.querySelector('#rb-counts');
+    detailEl = root.querySelector('#rb-detail'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out');
     L.register(root.querySelector('#rb-s1'), root.querySelector('#rb-s2'), 'rb-', true);
     view.addEventListener('scroll', edges, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(function () { if (!anim && !gest) { layout(tNow, null, true); fitCard(); } }).observe(view);
@@ -395,7 +395,9 @@
       h += '<p class="rb-p">' + esc(dayLabel(d)) + ' is free.</p>' + (day.inTrip ? '<p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '') : '');
       return h + '<p class="rb-acts-row">' + pageLink(d) + '</p></div>';
     }
-    h += '<ul class="rb-things">' + ths.map(function (x) { return thingHtml(x, day, false); }).join('') + '</ul>';
+    var plainD = ths.filter(function (x) { return !(x.it && x.it.slots); });
+    if (plainD.length) h += '<ul class="rb-things">' + plainD.map(function (x) { return thingHtml(x, day, false); }).join('') + '</ul>';
+    if (day.inTrip && tp.dayBlocks) h += tp.dayBlocks(d);
     if (nm.length) {
       var m = nm[0], f = m.f, kick = f.k, r = K.goRoute(f), vv = G && G.venues[f.v];
       h += '<p class="rb-p">' + (kick ? 'Free time before the ' + esc(kick) + ' kick-off.' : 'Free time before the match.') + '</p><p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '');
@@ -426,15 +428,18 @@
     var d = day.d, x = dateOf(d), on = sel === d && level === 2, aw = awayCities(day), W = window.TP_WORDS || {}, ths = thingsOf(day);
     var h = '<li class="rb-row' + (on ? ' is-sel' : '') + (day.has ? '' : ' is-free') + '" data-d="' + d + '"' + (on ? ' aria-current="true"' : '') + '>' +
       '<button type="button" class="rb-r-date" data-rb-row="' + d + '" aria-label="' + esc(dayLabel(d)) + ', show on the ribbon"><b>' + x.getUTCDate() + '</b><small>' + WD[x.getUTCDay()] + '</small></button><div class="rb-r-b">';
+    var blk = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d) : '';
     if (!day.has) {
-      h += '<p class="rb-r-free">' + esc(dayLabel(d)) + ' is free</p>' + ideasBtn(day);
+      h += (blk ? '<p class="rb-r-k">Free day</p>' + blk : '<p class="rb-r-free">' + esc(dayLabel(d)) + ' is free</p>') + ideasBtn(day);
       if (ideasOpen[d] && !(on)) h += ideasHtml(day);
     } else {
       h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
       var mc = tp.matchClash ? tp.matchClash(d) : null;
       if (mc && !(aw && !mc.ring)) h += '<p class="rb-m2' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
       if (aw) h += '<p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Away from NSW: ' + aw.join(', ')) + '</p>';
-      h += '<ul class="rb-things">' + ths.map(function (q) { return thingHtml(q, day, true); }).join('') + '</ul>';
+      var plain = ths.filter(function (q) { return !(q.it && q.it.slots); });
+      if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true); }).join('') + '</ul>';
+      h += blk;
       if (day.inTrip && !day.ms.length && ideasOpen[d] && !on) h += ideasHtml(day);
     }
     return h + '</div></li>';
@@ -443,6 +448,7 @@
 
   /* ---------- Drawing ---------- */
   function countsLine(M) {
+    var one = tp.freeLine && tp.freeLine(); if (one) return one; // the same line as the collapsed bar (30 Nov 2026)
     var c = M.count; return plural(c.matches, 'match', 'matches') + ' · ' + plural(c.planned, 'thing', 'things') + ' planned · ' + plural(c.free, 'day', 'days') + ' free';
   }
   function snapshot() {
@@ -468,7 +474,6 @@
     var c = cellsHtml(M); track.innerHTML = c.html;
     track.querySelectorAll('.rb-d').forEach(function (b, i) { b._th = c.metas[i].th; b._tk = c.metas[i].tk; });
     var vw = view.clientWidth; if (vw && !anim && !gest) { layout(tNow, null, false); fitCard(); }
-    countEl.textContent = M.range ? countsLine(M) : '';
     detailEl.innerHTML = detailHtml(); listEl.innerHTML = listHtml();
     syncRange(); syncSel();
     L.refresh();
@@ -707,7 +712,7 @@
   }
   function drawCard() {
     if (!cardEl || !root.contains(cardEl)) { cardEl = document.createElement('div'); cardEl.className = 'rb-card-wrap'; cardEl.id = 'rb-card-wrap'; root.appendChild(cardEl); }
-    var show = !!(M0 && M0.n && M0.range); cardEl.hidden = !show; if (show) cardEl.innerHTML = cardHtml(M0);
+    var show = false; /* the trip card preview left the sheet (30 Nov 2026, layout pass): Save & share shows it */ cardEl.hidden = !show; if (show) cardEl.innerHTML = cardHtml(M0);
   }
   /* ---------- The timeline at full width (desktop, brought back 28 Nov 2026) ----------
      A button at the right of the zoom control lends the whole panel (sentences, ribbon, days) to a modal across the window:
