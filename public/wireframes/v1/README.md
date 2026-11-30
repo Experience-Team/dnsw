@@ -1,7 +1,7 @@
 # Version 1
 
 Version 1 (was Option C until 25 Nov) is `../prototype-pick-your-team-v1-frame.html`, shown in the viewer as the first tab
-(`../prototype-pick-your-team.html?version=1`). It runs on the shared scripts and styles (`../shared.css`, `../concepts-*.js`,
+(`../prototype-pick-your-team.html?phase=2`). It runs on the shared scripts and styles (`../shared.css`, `../concepts-*.js`,
 `../pv-device.js`), which Version 2 and a few other pages also load, so **nothing for Version 1 goes into a shared file**.
 New behaviour is a file here, linked from Version 1's own page, that reads what the shared scripts draw and adds to it.
 The same rule as `../v2/README.md`, the other way round.

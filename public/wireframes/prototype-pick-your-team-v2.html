@@ -7,9 +7,9 @@
 <!-- Version 2 moved into the prototype viewer on 25 Nov 2026 (its tabs are Version 1 and Version 2). This old address
      redirects to the new one, keeping ?phone, ?theme, ?view, ?team and the like, and any #hash. The page itself is
      prototype-pick-your-team-v2-frame.html, which the viewer shows. -->
-<script>location.replace('prototype-pick-your-team.html?' + ['version=2'].concat(location.search.slice(1).split('&').filter(function (x) { return x && !/^version=/.test(x); })).join('&') + location.hash);</script>
+<script>location.replace('prototype-pick-your-team.html?' + ['phase=1'].concat(location.search.slice(1).split('&').filter(function (x) { return x && !/^(version|phase|flow)=/.test(x); })).join('&') + location.hash);</script>
 </head>
 <body>
-<p>Version 2 is now in <a href="prototype-pick-your-team.html?version=2">the prototype viewer</a>.</p>
+<p>Version 2 is now Phase 1 in <a href="prototype-pick-your-team.html?phase=1">the prototype viewer</a>.</p>
 </body>
 </html>
