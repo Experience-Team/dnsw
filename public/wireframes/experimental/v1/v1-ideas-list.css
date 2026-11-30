@@ -106,3 +106,8 @@
 @media (hover: hover) { .tp-toast-x:hover { background: color-mix(in srgb, currentColor 18%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .tp-toast-x { transition: none; } .tp-toast-x:active { transform: none; } }
 .v1-il { padding-bottom: 72px; }
+
+/* The waiting list sits under the ideas list (30 Nov 2026) */
+.v1-lk { margin-top: var(--space-6); margin-bottom: 0; }
+.v1-lk-h { margin: 0 0 var(--space-1); font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.25; }
+.v1-lk-note { margin: 0 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }

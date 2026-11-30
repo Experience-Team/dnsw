@@ -1388,14 +1388,21 @@
   function ilFirstLoad() { try { return localStorage.getItem('tp-ideas-first') === '1'; } catch (e) { return false; } }
   var ilFirstDone = ilFirstLoad();
   function ilFirstSave() { ilFirstDone = true; try { localStorage.setItem('tp-ideas-first', '1'); } catch (e) {} }
-  // The idea's action: Add (placed where it fits), Added, or why it cannot go on a day and Keep for later
+  // The idea's action: Add (placed where it fits), Added, or why it cannot go on a day and Add it anyway (the waiting list)
   function ilAct(i, g, pile) {
     var id = 'i:' + i.id, on = added(id), fit = on ? null : ilFit(i, g), it = state.added.filter(function (x) { return x.id === id; })[0];
     var d = on ? (tp.dayOf(it.day) >= 0 ? tp.dayOf(it.day) : g.a) : fit.slots ? fit.d : g.a, key = id + '@' + d, dl = dayLabel(d);
     ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     if (fit && fit.slots) { ITEMS[key] = ilItem(i, fit); }
     var h;
-    if (fit && fit.reason) h = '<p class="v1-ic-why">' + esc(fit.reason) + '</p>' + '<p class="v1-ic-how">Move or remove something in Your plan to make room.</p>' + (pile ? '' : '<button type="button" class="v1-ic-keep" data-il-keep="' + esc(i.id) + '">Keep for later<span class="visually-hidden">: ' + esc(i.title) + '</span></button>');
+    if (fit && fit.reason) {
+      var wl = !pile && ilLiked.indexOf(i.id) > -1;   // on its card it says it is on the list; inside the list it gives the reason
+      // Nothing fits: Add it anyway puts it on the waiting list (30 Nov 2026); the card stays where it is and says so
+      h = '<p class="v1-ic-why">' + (wl ? 'On your waiting list' : esc(fit.reason)) + '</p>' +
+        '<p class="v1-ic-how">' + (wl ? 'Add it to a day from the waiting list below when there is room.' : pile ? 'Move or remove something in Your plan to make room.' : 'Move or remove something in Your plan to make room, or add it anyway.') + '</p>' +
+        (pile ? '' : wl ? '<button type="button" class="v1-ic-keep" data-il-unkeep="' + esc(i.id) + '">Take off the waiting list<span class="visually-hidden">: ' + esc(i.title) + '</span></button>'
+          : '<button type="button" class="v1-ic-keep" data-il-keep="' + esc(i.id) + '">Add it anyway<span class="visually-hidden">: ' + esc(i.title) + ', to your waiting list</span></button>');
+    }
     else {
       h = addBtn(key, i.title + (fit ? ' on ' + fit.when : '')); if (on && ilPrev && !ilPrev[id]) h = h.replace('class="tp-add"', 'class="tp-add v1-added-in"');
       // Where it will go, before they tap; where it went, with a way to change it (placement is automatic, 30 Nov 2026)
@@ -1414,7 +1421,7 @@
   function ilPile(g) {
     var rows = ilLiked.map(function (id) { return IDEAS.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
     if (!rows.length) return '';
-    return '<div class="v1-lk"><h4 class="v1-lk-h" id="v1-lk-h">Liked, not placed yet</h4><ul class="v1-lk-list" aria-labelledby="v1-lk-h">' + rows.map(function (i) {
+    return '<div class="v1-lk" id="v1-wl"><h3 class="v1-lk-h" id="v1-wl-h" tabindex="-1">Waiting list (' + rows.length + ')</h3><p class="v1-lk-note">Ideas that did not fit yet. Add each to a day when there is room.</p><ul class="v1-lk-list" aria-labelledby="v1-wl-h">' + rows.map(function (i) {
       var a = ilAct(i, g, true);
       return '<li class="v1-lk-row" data-lk="' + esc(i.id) + '"><span class="v1-lk-t"><span class="v1-lk-n">' + esc(i.title) + '</span><span class="v1-ic-tag">' + esc(i.dur) + '</span></span>' + a.html +
         '<button type="button" class="v1-lk-x tp-link" data-il-unkeep="' + esc(i.id) + '">Remove<span class="visually-hidden">: ' + esc(i.title) + '</span></button></li>';
@@ -1422,10 +1429,10 @@
   }
   function ilInner() {
     var g = stayGrid(); if (!g) return '';
-    // A liked idea that has since been added leaves the pile
+    // An idea on the waiting list that has since been added to a day leaves it
     var keep = ilLiked.filter(function (id) { return !added('i:' + id) && IDEAS.some(function (x) { return x.id === id; }); });
     if (keep.length !== ilLiked.length) { ilLiked = keep; ilSave(); }
-    var all = ilSorted().filter(function (i) { return ilLiked.indexOf(i.id) < 0; }), show = all.slice(0, ilShown);
+    var all = ilSorted(), show = all.slice(0, ilShown);
     var cur = {}, fresh = null; state.added.forEach(function (x) { cur[x.id] = 1; if (ilPrev && !ilPrev[x.id] && x.slots && x.when && !ilMoving) fresh = x.when; });
     var nowFree = gridFree(g), fx = null;
     if (fresh) { fx = { full: ilPrevFree !== null && ilPrevFree > 0 && nowFree === 0, first: !ilFirstDone }; if (fx.first) ilFirstSave(); }
@@ -1434,11 +1441,11 @@
     // Where to start, before anything is added or kept; it keeps its room when it goes, so nothing jumps under a finger
     var nothing = !state.added.some(function (x) { return x.slots; }) && !ilLiked.length;
     var first = '<p class="v1-il-first' + (nothing ? '' : ' is-gone') + '"' + (nothing ? '' : ' aria-hidden="true"') + '>' + (g.matches ? (g.matches === 1 ? 'Your match is fixed.' : 'Your matches are fixed.') + ' The rest of the third half is yours.' : 'Your days are free. Fill the third half your way.') + '</p>';
-    var h = ilPile(g) + '<h3 class="v1-il-h" id="v1-il-h" tabindex="-1">Ideas for your free time</h3>' + first + '<div class="v1-il-chips" role="group" aria-label="Length of the trip">' +
+    var h = '<h3 class="v1-il-h" id="v1-il-h" tabindex="-1">Ideas for your free time</h3>' + first + '<div class="v1-il-chips" role="group" aria-label="Length of the trip">' +
       IL_FILTERS.map(function (f) { return '<button type="button" class="v1-il-chip" data-il-filter="' + esc(f) + '" aria-pressed="' + (f === ilFilter) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
     h += show.length ? '<ul class="v1-il-list">' + show.map(function (i) { return ilCard(i, g); }).join('') + '</ul>' : '<p class="tp-empty">No ideas of that length yet.</p>';
     if (all.length > show.length) h += '<button type="button" class="v1-il-more" data-il-more>Show more</button>';
-    h += '<p class="visually-hidden" role="status" id="v1-il-live"></p>';
+    h += ilPile(g) + '<p class="visually-hidden" role="status" id="v1-il-live"></p>';   // the waiting list sits under the list, so adding to it moves nothing above
     ilPrev = cur;
     if (fresh && tp.stayFlash) setTimeout(function () { tp.stayFlash(fresh, fx); }, 0);
     return h;
@@ -1502,7 +1509,7 @@
 
   /* ---------- Free time in the open Your plan sheet (30 Nov 2026) ----------
      Added under the sheet's own day cards, nothing there replaced: Free time, day by day (each day's morning and afternoon, with
-     what is placed, the match and what is unavailable; tap an idea for Move to and Remove) and Liked, not placed yet (Add to
+     what is placed, the match and what is unavailable; tap an idea for Move to and Remove) and the Waiting list (Add to
      the days with room, or why nothing fits). Move and Remove are the same actions the day cards use, so the strip, the summary
      and the ideas list follow. */
   var bdEl = document.getElementById('v1-bd'), bdOpen = '', bdMoving = '', bdAdding = '';
@@ -1541,11 +1548,11 @@
   function bdLiked(g) {
     var rows = ilLiked.map(function (id) { return IDEAS.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
     if (!rows.length) return '';
-    return '<h4 class="v1-bd-h" id="v1-bd-lh">Liked, not placed yet</h4><ul class="v1-bd-liked" aria-labelledby="v1-bd-lh">' + rows.map(function (i) {
+    return '<h4 class="v1-bd-h" id="v1-bd-lh">Waiting list</h4><ul class="v1-bd-liked" aria-labelledby="v1-bd-lh">' + rows.map(function (i) {
       var need = ilNeed(i), cands = ilCands(need, g), open = bdAdding === i.id;
       var h = '<li class="v1-bd-lk"><span class="v1-bd-lt"><span class="v1-lk-n">' + esc(i.title) + '</span><span class="v1-ic-tag">' + esc(i.dur) + '</span></span>';
       h += '<div class="rb-acts">' + (cands.length ? '<button type="button" class="rb-act" data-bd-addto="' + esc(i.id) + '" aria-expanded="' + open + '"><span>Add to…</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>' : '') +
-        '<button type="button" class="rb-act" data-bd-unkeep="' + esc(i.id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(i.title) + ' from Liked</span></button></div>';
+        '<button type="button" class="rb-act" data-bd-unkeep="' + esc(i.id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(i.title) + ' from the waiting list</span></button></div>';
       if (!cands.length) h += '<p class="rb-move-none">' + esc(ilReason(need, g)) + '. Nothing fits yet. Move or remove something in Your plan to make room.</p>';
       else if (open) h += '<div class="rb-move" role="group" aria-label="Add ' + esc(i.title) + ' to"><p class="rb-move-h">Add it to</p>' + cands.map(function (c) { return '<button type="button" class="tp-chip" data-bd-addday="' + c.d + '" data-bd-idea="' + esc(i.id) + '">' + esc(c.when) + '</button>'; }).join('') + '</div>';
       return h + '</li>';
@@ -1681,16 +1688,21 @@
     if (ilf) { ilFilter = ilf.dataset.ilFilter; ilShown = IL_STEP; ilRedraw('[data-il-filter="' + ilFilter + '"]', ilFilter === 'All' ? 'Showing all lengths.' : 'Showing ' + ilFilter.toLowerCase() + ' ideas.'); return; }
     var ilk = e.target.closest('[data-il-keep]');
     if (ilk) {
-      var kid = ilk.dataset.ilKeep, kn = Array.prototype.indexOf.call(ilk.closest('ul').children, ilk.closest('li')) + 1;
+      var kid = ilk.dataset.ilKeep, kn = Array.prototype.indexOf.call(ilk.closest('ul').children, ilk.closest('li')) + 1, kit = IDEAS.filter(function (x) { return x.id === kid; })[0];
       if (ilLiked.indexOf(kid) < 0) ilLiked.push(kid); ilSave();
-      // Focus stays where they were: the card that takes its place (the pile is above, out of view)
-      ilRedraw('.v1-il-list > .v1-ic:nth-child(' + kn + ') .v1-ic-main, .v1-il-list > .v1-ic:last-child .v1-ic-main, [data-il-more]', 'Kept for later. It is in Liked, not placed yet.'); renderBlk(); return;
+      // The card stays where it is and now says it is on the waiting list; a toast says where the waiting list is
+      ilRedraw('.v1-il-list > .v1-ic:nth-child(' + kn + ') [data-il-unkeep]', (kit ? kit.title + ' ' : '') + 'added to your waiting list.'); renderBlk();
+      if (tp.toast && kit) tp.toast(kit.title + ' added to your waiting list.', { label: 'See waiting list', fn: function () {
+        var w = document.getElementById('v1-wl-h'); if (!w) return;
+        w.scrollIntoView({ block: 'start', behavior: reduce.matches ? 'auto' : 'smooth' }); w.focus({ preventScroll: true });
+      } });
+      return;
     }
     var ilu = e.target.closest('[data-il-unkeep]');
     if (ilu) {
-      var uid = ilu.dataset.ilUnkeep, un = Array.prototype.indexOf.call(ilu.closest('ul').children, ilu.closest('li')) + 1;
+      var uid = ilu.dataset.ilUnkeep, onCard = ilu.closest('.v1-ic'), un = Array.prototype.indexOf.call(ilu.closest('ul').children, ilu.closest('li')) + 1;
       ilLiked = ilLiked.filter(function (x) { return x !== uid; }); ilSave();
-      ilRedraw('.v1-lk-row:nth-child(' + un + ') [data-il-unkeep], .v1-lk-row:last-child [data-il-unkeep], #v1-il-h', 'Removed from Liked, not placed yet.'); renderBlk(); return;
+      ilRedraw(onCard ? '.v1-il-list > .v1-ic:nth-child(' + un + ') [data-il-keep], .v1-il-list > .v1-ic:nth-child(' + un + ') .v1-ic-main' : '.v1-lk-row:nth-child(' + un + ') [data-il-unkeep], .v1-lk-row:last-child [data-il-unkeep], #v1-il-h', 'Taken off your waiting list.'); renderBlk(); return;
     }
     if (e.target.closest('[data-il-more]')) {
       var was = ilShown; ilShown += IL_STEP; ilRedraw(null, '');
