@@ -175,7 +175,7 @@
   var I_PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var I_MINUS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function build() {
-    root.innerHTML = '<div class="rb-top"><p class="rb-s" id="rb-s1"></p><p class="rb-s" id="rb-s2"></p><p class="rb-counts" id="rb-counts"></p></div>' +
+    root.innerHTML = '<div class="rb-top"><p class="rb-s" id="rb-s1"></p><p class="rb-s" id="rb-s2"></p></div>' +
       '<div class="rb-out" id="rb-out"></div>' +
       '<section class="rb" id="rb" aria-label="Your days, as a ribbon">' +
       '<div class="rb-view" id="rb-view"><div class="rb-track" id="rb-track" role="group" aria-label="Your days, 1 October to 13 November. Left and right arrows move between days."></div></div>' +
@@ -184,7 +184,7 @@
       '<button type="button" class="rb-zb" data-rb-step="1" aria-label="Zoom in">' + I_PLUS + '</button>' + '</div></section>' +
       '<div class="rb-detail" id="rb-detail"></div><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
     shell = root.querySelector('.rb'); view = root.querySelector('#rb-view'); track = root.querySelector('#rb-track'); rangeEl = root.querySelector('#rb-range'); zoomEl = root.querySelector('.rb-zoom');
-    detailEl = root.querySelector('#rb-detail'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); countEl = root.querySelector('#rb-counts');
+    detailEl = root.querySelector('#rb-detail'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out');
     L.register(root.querySelector('#rb-s1'), root.querySelector('#rb-s2'), 'rb-', true);
     view.addEventListener('scroll', edges, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(function () { if (!anim && !gest) { layout(tNow, null, true); fitCard(); } }).observe(view);
@@ -474,7 +474,6 @@
     var c = cellsHtml(M); track.innerHTML = c.html;
     track.querySelectorAll('.rb-d').forEach(function (b, i) { b._th = c.metas[i].th; b._tk = c.metas[i].tk; });
     var vw = view.clientWidth; if (vw && !anim && !gest) { layout(tNow, null, false); fitCard(); }
-    countEl.textContent = M.range ? countsLine(M) : '';
     detailEl.innerHTML = detailHtml(); listEl.innerHTML = listHtml();
     syncRange(); syncSel();
     L.refresh();
@@ -713,7 +712,7 @@
   }
   function drawCard() {
     if (!cardEl || !root.contains(cardEl)) { cardEl = document.createElement('div'); cardEl.className = 'rb-card-wrap'; cardEl.id = 'rb-card-wrap'; root.appendChild(cardEl); }
-    var show = !!(M0 && M0.n && M0.range); cardEl.hidden = !show; if (show) cardEl.innerHTML = cardHtml(M0);
+    var show = false; /* the trip card preview left the sheet (30 Nov 2026, layout pass): Save & share shows it */ cardEl.hidden = !show; if (show) cardEl.innerHTML = cardHtml(M0);
   }
   /* ---------- The timeline at full width (desktop, brought back 28 Nov 2026) ----------
      A button at the right of the zoom control lends the whole panel (sentences, ribbon, days) to a modal across the window:

@@ -1412,7 +1412,8 @@
   }
   function ilCard(i, g) {
     var a = ilAct(i, g), tt = ideaTT(i);
-    return '<li class="v1-ic' + (ilSeen[i.id] ? '' : ' is-pre') + '" data-ic="' + esc(i.id) + '"><button type="button" class="v1-ic-main" data-open="idea:' + esc(a.key) + '" aria-haspopup="dialog">' +
+    var done = added('i:' + i.id) ? ' is-done' : ilLiked.indexOf(i.id) > -1 ? ' is-done is-wait' : '';   // finished cards fold to a row so what is left to choose stays in view
+    return '<li class="v1-ic' + (ilSeen[i.id] ? '' : ' is-pre') + done + '" data-ic="' + esc(i.id) + '"><button type="button" class="v1-ic-main" data-open="idea:' + esc(a.key) + '" aria-haspopup="dialog">' +
       '<span class="ph-img v1-ic-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
       '<span class="v1-ic-t"><span class="v1-ic-tag">' + esc(i.dur || '') + '</span>' + (tt ? '<span class="v1-ic-tt">' + esc(tt) + '</span>' : '') + '</span>' +
       '<span class="v1-ic-n">' + esc(i.title) + '</span>' +
