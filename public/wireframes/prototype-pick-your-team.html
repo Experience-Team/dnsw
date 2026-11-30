@@ -26,6 +26,9 @@
      and comes back as soon as the page is scrolled down again, and the frame's top moves with it. There is no timed slide
      while scrolling. When scrolling stops part way it settles fully shown or fully hidden (is-settling, a short ease) */
   .sh-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: #fff; border-bottom: 1px solid #d1d1d1; transform: translateY(calc(-1 * var(--sh-off))); }
+  /* A phone view (30 Nov 2026): no bar. The prototypes are in each version's Settings menu (the cog, with Reset prototype),
+     which reads them from this page (pvShellPicks) and switches with pvShellShow, so the version fills the screen */
+  body.sh-page.sh-device .sh-bar { display: none; } /* over the wide window's ?phone row below too */
   @media (prefers-reduced-motion: no-preference) {
     .sh-page.is-settling .sh-bar { transition: transform .18s cubic-bezier(.4, 0, .2, 1); }
     .sh-page.is-settling .sh-frame { transition: top .18s cubic-bezier(.4, 0, .2, 1), height .18s cubic-bezier(.4, 0, .2, 1); }
@@ -275,6 +278,18 @@
     applyNotes();
     try { history.replaceState(history.state, '', location.pathname + '?' + ['phase=' + PHASE[n]].concat(rest()).join('&') + (n === first ? hash : '')); } catch (e) {}
   }
+  // For the Settings menu inside a version on a phone: the prototypes in nav order, the one showing marked, and a way to show one.
+  // Picked from that menu, focus goes to the shown version's own Settings icon, so it is not left in a frame that is now out of reach
+  window.pvShellPicks = function () { return tabs.map(function (a) { var n = Number(a.getAttribute('data-version')); return { n: n, name: a.querySelector('.sh-tab-t').textContent, on: n === current }; }); };
+  window.pvShellShow = function (n, fromMenu) {
+    if (!frames[n]) return;
+    show(n);
+    if (!fromMenu) return;
+    // A version opened for the first time is still loading: its icon gets focus once it is there
+    var cogOf = function () { try { return frames[n].contentDocument.getElementById('tp-dev-set'); } catch (e) { return null; } };
+    var to = function () { var c = cogOf(); if (c) { frames[n].focus(); c.focus({ preventScroll: true }); } };
+    if (cogOf() && frames[n].contentDocument.readyState === 'complete') to(); else frames[n].addEventListener('load', to, { once: true });
+  };
   tabs.forEach(function (a) {
     a.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; // open in a new tab as usual

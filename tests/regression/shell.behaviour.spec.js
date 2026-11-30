@@ -168,88 +168,40 @@ test.describe('Prototype viewer', () => {
       expect(m.tags.every(Boolean)).toBe(true);
     }
   });
-  // On a phone (or ?phone) the bar moves with the scrolling: it rises by as much as the page does and comes back as soon
-  // as the page goes down again, with no timed slide. When scrolling stops part way it settles to the nearer end
-  const barState = (page) => page.evaluate(() => {
-    const f = document.querySelector('.sh-frame:not([inert])'), bar = document.querySelector('.sh-bar');
-    return { barTop: Math.round(bar.getBoundingClientRect().top), barH: bar.offsetHeight, frameTop: Math.round(f.getBoundingClientRect().top),
-      y: Math.round(f.contentDocument.querySelector('.tp-body').scrollTop), inert: bar.inert };
-  });
-  const scrollBy = async (page, dy, version = 1) => {
-    await page.frame({ url: new RegExp(`v${version}-frame`) }).evaluate((d) => { document.querySelector('.tp-body').scrollTop += d; }, dy);
-    await page.waitForTimeout(30);
-  };
-
-  test('the bar rises exactly as the page rises and comes back as soon as it goes down again', async ({ page }) => {
+  // On a phone (or ?phone) there is no bar (30 Nov 2026): the version fills the screen and the prototypes are in its Settings
+  // menu (the cog), above Reset prototype, the one showing ticked
+  const cog = (page, n) => frame(page, n).locator('#tp-dev-set');
+  const picks = (page, n) => frame(page, n).locator('#tp-dev-menu [data-shell]');
+  test('a phone view has no bar, and the Settings menu switches prototype', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${VIEWER}?phase=2&theme=hifi&phone`);
-    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
-    const h = (await barState(page)).barH;
-    expect(await barState(page)).toMatchObject({ barTop: 0, frameTop: h, inert: false });
-    // Down in small steps, as a thumb moves (one a frame, no pause): at each scroll the bar has gone up by what the page has
-    const steps = await page.frame({ url: /frame\.html/ }).evaluate(async () => {
-      const out = [], body = document.querySelector('.tp-body'), frame = parent.document.querySelector('.sh-frame:not([inert])'), bar = parent.document.querySelector('.sh-bar');
-      // Registered after the viewer's own listener, so it sees the bar as that has just set it
-      document.addEventListener('scroll', (e) => { if (e.target === body) out.push({ y: Math.round(body.scrollTop), barTop: Math.round(bar.getBoundingClientRect().top), frameTop: Math.round(frame.getBoundingClientRect().top) }); }, true);
-      for (let i = 0; i < 5; i++) { body.scrollTop += 20; await new Promise((r) => requestAnimationFrame(r)); }
-      await new Promise((r) => setTimeout(r, 40));
-      return out;
-    });
-    expect(steps.length).toBe(5);
-    steps.forEach((s, i) => {
-      const total = (i + 1) * 20;
-      expect(s.y).toBe(total);
-      const up = Math.min(total, h);   // the bar is shorter than five steps now, so it is fully out before the last
-      expect(s.barTop).toBe(-up);
-      expect(s.frameTop).toBe(h - up); // the frame follows the bar up
-    });
-    // On to the end of the bar, and further: fully out, and out of reach
-    await page.frame({ url: /frame\.html/ }).evaluate(async () => { const b = document.querySelector('.tp-body'); for (let i = 0; i < 12; i++) { b.scrollTop += 20; await new Promise((r) => requestAnimationFrame(r)); } });
-    expect(await barState(page)).toMatchObject({ barTop: -h, frameTop: 0, inert: true });
-    // The first step back up brings it back, one to one
-    const up = await page.frame({ url: /frame\.html/ }).evaluate(async () => {
-      const out = [], body = document.querySelector('.tp-body'), frame = parent.document.querySelector('.sh-frame:not([inert])'), bar = parent.document.querySelector('.sh-bar');
-      document.addEventListener('scroll', (e) => { if (e.target === body) out.push({ barTop: Math.round(bar.getBoundingClientRect().top), frameTop: Math.round(frame.getBoundingClientRect().top), inert: parent.document.querySelector('.sh-bar').inert }); }, true);
-      for (let i = 0; i < 3; i++) { body.scrollTop -= 15; await new Promise((r) => requestAnimationFrame(r)); }
-      await new Promise((r) => setTimeout(r, 40));
-      return out;
-    });
-    expect(up.length).toBe(3);
-    up.forEach((s, i) => { expect(s.barTop).toBe(-h + 15 * (i + 1)); expect(s.frameTop).toBe(15 * (i + 1)); expect(s.inert).toBe(false); });
-  });
-
-  test('when scrolling stops part way the bar settles to the nearer end, and the end of the page does not bring it back', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${VIEWER}?phase=2&theme=hifi&phone`);
-    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
-    const h = (await barState(page)).barH;
-    await scrollBy(page, 30); // less than half the bar: back to shown
-    await expect.poll(async () => (await barState(page)).barTop, { timeout: 2000 }).toBe(0);
-    await scrollBy(page, 70); // more than half the bar: away
-    await expect.poll(async () => (await barState(page)).barTop, { timeout: 2000 }).toBe(-h);
-    expect((await barState(page)).frameTop).toBe(0);
-    // Right to the foot of the page it stays away: the frame growing must not read as a scroll up
-    await page.frame({ url: /frame\.html/ }).evaluate(() => { const b = document.querySelector('.tp-body'); b.scrollTop = b.scrollHeight; });
-    await page.waitForTimeout(500);
-    expect((await barState(page)).barTop).toBe(-h);
-    // Back to the top: shown
-    await page.frame({ url: /frame\.html/ }).evaluate(() => { document.querySelector('.tp-body').scrollTop = 0; });
-    await expect.poll(async () => (await barState(page)).barTop, { timeout: 2000 }).toBe(0);
-  });
-
-  test('switching tab brings the bar back, and the other version starts with it shown', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${VIEWER}?phase=2&theme=hifi&phone`);
-    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
-    const h = (await barState(page)).barH;
-    await scrollBy(page, 300);
-    await expect.poll(async () => (await barState(page)).barTop, { timeout: 2000 }).toBe(-h);
-    await scrollBy(page, -80); // back up by more than half the bar: it settles shown, in reach
-    await tab(page, 2).click();
+    await page.goto(`${VIEWER}?phase=1&phone`);
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
-    await expect.poll(async () => (await barState(page)).barTop, { timeout: 2000 }).toBe(0);
-    await scrollBy(page, 300, 2);
-    await expect.poll(async () => (await barState(page)).barTop, { timeout: 2000 }).toBe(-h);
+    await expect(page.locator('.sh-bar')).toBeHidden();
+    expect(await page.evaluate(() => Math.round(document.getElementById('sh-f2').getBoundingClientRect().top))).toBe(0);
+    await cog(page, 2).click();
+    await expect(picks(page, 2)).toHaveText(['Phase 1', 'Phase 2', 'Experimental']);
+    await expect(picks(page, 2).nth(0)).toHaveAttribute('aria-current', 'page');
+    await expect(frame(page, 2).locator('#tp-dev-menu #tp-reset')).toBeVisible();
+    // Picking the one showing only closes the menu
+    await picks(page, 2).nth(0).click();
+    await expect(frame(page, 2).locator('#tp-dev-menu')).toBeHidden();
+    // Picking another shows it, with focus on its own cog, and the address follows
+    await cog(page, 2).click();
+    await picks(page, 2).nth(2).click();
+    await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
+    await expect(page).toHaveURL(/phase=experimental/);
+    await expect(cog(page, 3)).toBeFocused();
+    await cog(page, 3).click();
+    await expect(picks(page, 3).nth(2)).toHaveAttribute('aria-current', 'page');
+    await picks(page, 3).nth(1).click();
+    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
+    await expect(page).toHaveURL(/phase=2/);
+    // Back to a version already open: its menu ticks it, not the one it showed when it was built
+    await cog(page, 1).click();
+    await picks(page, 1).nth(0).click();
+    await cog(page, 2).click();
+    await expect(picks(page, 2).nth(0)).toHaveAttribute('aria-current', 'page');
+    await expect(picks(page, 2).nth(2)).not.toHaveAttribute('aria-current', 'page');
   });
 
   test('the bar stays put when the version is not filling the screen (a desktop window)', async ({ page }) => {
@@ -279,13 +231,13 @@ test.describe('Prototype viewer', () => {
     }
   });
 
-  test('a phone view that fills a wide window has one short row above it', async ({ page }) => {
-    await page.goto(`${VIEWER}?phase=2&theme=hifi&phone`);
+  test('a phone view that fills a wide window has no bar either', async ({ page }) => {
+    await page.goto(`${VIEWER}?phase=2&phone`);
     await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
-    const m = await page.evaluate(() => ({ h: document.querySelector('.sh-bar').offsetHeight, w: document.querySelector('.sh-bar').offsetWidth, top: document.getElementById('sh-f1').getBoundingClientRect().top }));
-    expect(m.h).toBeLessThan(70);
-    expect(m.w).toBe(1280);
-    expect(m.top).toBe(m.h);
+    await expect(page.locator('.sh-bar')).toBeHidden();
+    expect(await page.evaluate(() => document.getElementById('sh-f1').getBoundingClientRect().top)).toBe(0);
+    await cog(page, 1).click();
+    await expect(picks(page, 1)).toHaveText(['Phase 1', 'Phase 2', 'Experimental']);
   });
   // The phone sits in a phone (a 7px grey body, rounded corners, side buttons) in the desktop viewer; the screen inside is as
   // tall as it was without the phone, so the frame never shortens it; a phone view has none
