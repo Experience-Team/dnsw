@@ -786,7 +786,7 @@ test.describe('Version 2', () => {
     for (let i = 1; i < 4; i++) expect(got[i].id).not.toBe(got[i - 1].id);
     for (const x of got) {
       expect(x.id).toMatch(/^wp-scotland-/);
-      expect(x.fits).toMatch(/^(Sat 9 Oct: Ireland v Scotland|Sun 17 Oct: Scotland v Portugal)$/);   // the match being screened
+      expect(x.fits).toMatch(/^(Sun 10 Oct: Ireland v Scotland|Sun 17 Oct: Scotland v Portugal)$/);   // the match being screened
       expect(x.travel).toMatch(/, (Sydney|Newcastle)$/);                                           // where it is
       expect(x.matchRow).toBe(false);
       expect(x.later).toBe('If Scotland get through, the later rounds are in NSW.');
@@ -1225,8 +1225,8 @@ test.describe('Version 2', () => {
     await toShare();
     expect(await ids()).toEqual(['copy', 'mail', 'maps', 'cal', 'csv', 'tsv']);
     await sheet(page).locator('[data-ss="cal"]').click();
-    await expect(sheet(page).locator('.v2-ss-links a')).toHaveText(/Ireland v Scotland, Sat 9 Oct/);
-    await expect(sheet(page).locator('.v2-ss-links a')).toHaveAttribute('href', /calendar\.google\.com.*dates=20271009/);
+    await expect(sheet(page).locator('.v2-ss-links a')).toHaveText(/Ireland v Scotland, Sun 10 Oct/);
+    await expect(sheet(page).locator('.v2-ss-links a')).toHaveAttribute('href', /calendar\.google\.com.*dates=20271010/);
   });
 
   test('Your plan, Save & share: it drills down with a back arrow, Copy plan shows the text, Email checks the address, and Escape goes back a step', async ({ page }) => {

@@ -40,7 +40,7 @@ for (const V of VERSIONS) {
     }
 
     test('the sticky nav stays above the team cards all the way through the hand', async ({ page }) => {
-      test.skip(V.name === 'Version 2', "Version 2's teams are Phase 1's grid, not a hand of overlapping cards");
+      test.skip(true, "Home's teams are now the Pick a team grid (Phases 1 and 2, 29 Nov 2026), not a hand of overlapping cards");
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${V.page}?phone&theme=hifi`);
       await expect(page.locator('#tp-phone')).toBeVisible();
@@ -52,7 +52,7 @@ for (const V of VERSIONS) {
     // Version 1's capsule shares the cards' stacking level (z-index 40), so it is the one that was covered; Version 2's menu has its own,
     // higher level and was never covered, so there is nothing for the control to show there
     test('control: without the hand keeping its z-indexes to itself, the cards do paint over the nav', async ({ page }) => {
-      test.skip(V.name === 'Version 2', "Version 2's menu sits above the cards on its own");
+      test.skip(true, "Home's teams are now the Pick a team grid, so there is no hand to cover the nav");
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${V.page}?phone&theme=hifi`);
       await expect(page.locator('#tp-phone')).toBeVisible();

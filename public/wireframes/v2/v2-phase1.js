@@ -379,6 +379,22 @@
   window.v2P1 = { shareUrl: shareUrl, shareText: shareText, team: current, setTeam: setTeam };
   window.addEventListener('storage', function (e) { if (!e.key || /dg-last/.test(e.key)) renderShare(); });
 
+  /* Drop goal's how-to-play picture is its own small page; a new kit means loading it again. That waits while the game is open over the page
+     (the game opens, and closes, without anything else moving) and happens as it closes */
+  var demoWant = null;
+  function demoFor(team) {
+    demoWant = team;
+    var layer = $('v2-play');
+    if (layer && !layer.hidden) return;
+    var demo = $('v2-demo-frame'); if (!demo || !demoWant) return;
+    try { var du = new URL(demo.src, location.href); if (du.searchParams.get('team') !== demoWant) { du.searchParams.set('team', demoWant); demo.src = du.toString(); } } catch (e) {}
+    demoWant = null;
+  }
+  (function () {
+    var layer = $('v2-play'); if (!layer || !window.MutationObserver) return;
+    new MutationObserver(function () { if (layer.hidden && demoWant) demoFor(demoWant); }).observe(layer, { attributes: true, attributeFilter: ['hidden'] });
+  })();
+
   /* ---------- One pass: every section for the team now picked ---------- */
   function renderAll(animate) {
     var cur = current(), was = shown, changed = was !== cur;
@@ -389,8 +405,7 @@
     renderVenues(animate && changed);
     renderShare();
     // Drop goal's how-to-play picture wears the team now picked (Australia, the host, before anyone has)
-    var demo = $('v2-demo-frame');
-    if (demo && changed) { try { var du = new URL(demo.src, location.href), want = cur || 'Australia'; if (du.searchParams.get('team') !== want) { du.searchParams.set('team', want); demo.src = du.toString(); } } catch (e) {} }
+    if (changed) demoFor(cur || 'Australia');
     // The map fits after the list has taken its place: the pins that stay lit are the ones in it
     fitMap(animate && changed);
     if (animate && changed) { fade($('v2-p1-quiet'), { y: 4, ms: 300 }); }

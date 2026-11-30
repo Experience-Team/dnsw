@@ -100,7 +100,8 @@ test.describe('Archive', () => {
     // A pick in the working prototype
     await page.goto('/wireframes/prototype-pick-your-team-v1-frame.html?phone&flow=c&theme=hifi');
     await settle(page);
-    await pick(page, 'Japan');
+    await page.locator('#v1-p-pick [data-v1-team="Japan"]').click();   // Phase 2 (29 Nov 2026): Home's one-tap Pick a team
+    await expect(page.locator('#v1-p-team-title')).toHaveText('You\u2019re following Japan');
     const working = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, Storage.prototype.getItem.call(localStorage, k)])));
     expect(Object.keys(working).length).toBeGreaterThan(0);
     // The archived copy doesn't see it, and its own pick is filed under its prefix only
