@@ -12,7 +12,7 @@ merged; this wrap-up is a small follow-up.
 - Fan zones article page; Home card relinked.
 
 ## Checked
-- Full behaviour suite run once (see the PR for the result), and the new `experimental.behaviour.spec.js` (9 tests) passes.
+- Full behaviour suite run once on this branch: 238 passed, 4 skipped, 0 failed (4.5 minutes, 4 workers; `@playwright/test` 1.63.0 installed with `--no-save`). The new `experimental.behaviour.spec.js` (9 tests) passes, and passed again after the cleanup.
 - Reduced motion: folded cards and the nearby chevron do not animate (tested). Choose a day's press scale is off under reduced motion.
 
 ## Still not done
