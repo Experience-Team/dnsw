@@ -939,7 +939,6 @@
   }
   function alsoRows(d, skip) {
     var ms = otherOn(d).filter(function (m) { return !skip || skip.indexOf(m.key) < 0; }); if (!ms.length) return '';
-    var noTeam = tp.rugby();
     var rows = ms.map(function (m) {
       var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v);
       ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
@@ -949,7 +948,7 @@
         (r ? '<span class="v1-ao-r">From ' + esc(r.from) + ': about ' + mins(r.mins) + ' by train, via ' + esc(joinList(r.stops)) + '. ' + SAMPLE_TAG + ' <button type="button" class="tp-link" data-nar-route="' + esc(f.v) + '">Show route on map</button></span>' : '') + '</span>' +
         addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
     }).join('');
-    return '<div class="v1-ao"><h6 class="v1-ao-h">' + (noTeam ? 'On while you’re here' : 'Also on in NSW') + '</h6><ul class="v1-ao-l">' + rows + '</ul></div>';
+    return '<div class="v1-ao"><h6 class="v1-ao-h">' + 'Also on in NSW' + '</h6><ul class="v1-ao-l">' + rows + '</ul></div>'; // no team: what is left here is later rounds, as for a team (30 Nov 2026)
   }
   function narOn() { return phone.classList.contains('v1-nar-on'); }
   // A block already shows its own matches; only the others on that day are added to it
@@ -1041,7 +1040,7 @@
     var ms = [], d;
     for (d = b.a; d <= b.z; d++) otherOn(d).forEach(function (m) { ms.push(m); });
     if (!ms.length) return '';
-    var noTeam = tp.rugby(), all = !!spAll[b.key], shown = all ? ms : ms.slice(0, 2);
+    var all = !!spAll[b.key], shown = all ? ms : ms.slice(0, 2);
     var rows = shown.map(function (m) {
       var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v), r = routeInfo(f);
       ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
@@ -1049,7 +1048,7 @@
         '<span class="v1-ao-w">' + esc(dayLabel(m.day)) + ' \u00b7 ' + esc(where) + (ko ? ' \u00b7 teams to be decided' : '') + (f.k ? ' \u00b7 ' + esc(f.k) : '') + (r ? ' \u00b7 <button type="button" class="tp-link" data-nar-route="' + esc(f.v) + '">Show route on map</button>' : '') + '</span></span>' +
         addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
     }).join('');
-    return '<div class="v1-ao v1-ao--c"><h6 class="v1-ao-h">' + (noTeam ? 'On while you\u2019re here' : 'Also on in NSW') + '</h6><ul class="v1-ao-l">' + rows + '</ul>' +
+    return '<div class="v1-ao v1-ao--c"><h6 class="v1-ao-h">' + 'Also on in NSW' + '</h6><ul class="v1-ao-l">' + rows + '</ul>' +
       (ms.length > 2 ? '<button type="button" class="tp-link v1-sp-all" data-sp-all="' + esc(b.key) + '" aria-expanded="' + all + '">' + (all ? 'Show fewer matches' : 'Show all matches (' + ms.length + ')') + '</button>' : '') + '</div>';
   }
   // Change day: an idea keeps its id and moves to another day of the stretch
@@ -2003,8 +2002,10 @@
     if (cw.length) h += '<p class="tp-pm-clash">' + esc(clashLine(cw)) + '</p>';
     // On the plan already, through a team or Here for the rugby: say so instead of offering to add it
     h += '<div class="tp-pm-acts tp-pm-acts--match">';
-    var going = by.length && !tp.matchTaken(key);
-    if (going) h += '<p class="tp-pm-on">' + window.tpIcons.added + '<span>On your plan: ' + esc(tp.list(by)) + (by.length === 1 ? ' is one of your teams' : ' are your teams') + '</span></p>'; // Every NSW match puts none on the plan (26 Nov 2026)
+    // No team: every NSW group match in their days is on the plan too (30 Nov 2026), and can be removed like a team's
+    var t0 = trip() || {}, inDays = t0.from && t0.to && m.day >= tp.isoDay(t0.from) && m.day <= tp.isoDay(t0.to);
+    var going = (by.length || (rugby && !!f.t && inDays)) && !tp.matchTaken(key);
+    if (going) h += '<p class="tp-pm-on">' + window.tpIcons.added + '<span>' + (by.length ? 'On your plan: ' + esc(tp.list(by)) + (by.length === 1 ? ' is one of your teams' : ' are your teams') : 'On your plan, with every NSW match inside your days') + '</span></p>';
     else h += '<button type="button" class="tp-pill tp-pm-add" data-pm-match="' + esc(key) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden"> for ' + esc(matchName(f)) + ', ' + esc(f.d) + '</span></button>';
     // 27 Nov 2026 (sandbox): Show on map and Remove for a match they are going to; a quiet link to official tickets for one they are not
     var links = '';
@@ -4021,7 +4022,7 @@
      reason, even if they are staying in Sydney. The later rounds are named by stage and have no teams yet, so they are
      listed, not added. */
   var alsoEl = document.getElementById('v1-also');
-  function pickedHas(f) { return !!f.t && f.t.split(' v ').some(function (n) { return state.picked.indexOf(n) > -1; }); }
+  function pickedHas(f) { if (tp.rugby()) return !!f.t && !f.a; return !!f.t && f.t.split(' v ').some(function (n) { return state.picked.indexOf(n) > -1; }); } // no team: every NSW group match is theirs (30 Nov 2026)
   function renderAlso() {
     if (!alsoEl) return;
     var t = trip() || {}, hide = function () { alsoEl.hidden = true; alsoEl.innerHTML = ''; };
@@ -4047,8 +4048,8 @@
         addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
     }).join('');
     alsoEl.hidden = false;
-    alsoEl.innerHTML = '<h3 class="tp-sec-title" id="v1-also-title" tabindex="-1">' + (noTeam ? 'On while you’re here' : 'Also on in NSW') + '</h3>' +
-      '<p class="tp-sec-note">' + (noTeam ? 'NSW matches inside your days. Add the ones you’re going to.' : 'Other matches inside your days, whoever is playing.') + '</p>' + card + '<ul class="v1-also-l">' + rows + '</ul>';
+    alsoEl.innerHTML = '<h3 class="tp-sec-title" id="v1-also-title" tabindex="-1">' + 'Also on in NSW' + '</h3>' +
+      '<p class="tp-sec-note">' + (noTeam ? 'Later rounds inside your days, teams to be decided.' : 'Other matches inside your days, whoever is playing.') + '</p>' + card + '<ul class="v1-also-l">' + rows + '</ul>';
   }
   function render(force, focusSel) {
     var s = signature();

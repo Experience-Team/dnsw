@@ -1556,7 +1556,9 @@
   }
   function tlShownAll(f) {
     if (isAddedMatch(f)) return true;
-    if (isPicked(RUGBY)) return false; // no team: nothing is inferred (26 Nov 2026). The NSW matches inside the days are listed to add; an added one shows above
+    // No team (30 Nov 2026, replacing 26 Nov's nothing inferred): every NSW group match inside the days is theirs, as step 1
+    // says. Later rounds stay not assumed, and one they remove stays off
+    if (isPicked(RUGBY)) return !!f.t && !f.a && !taken(f);
     var t = tlTeams();
     // Nothing of their own yet: every match, as a preview of the tournament
     if (!t.length) return !state.added.some(function (it) { return it.kind === 'match'; });

@@ -37,6 +37,8 @@
     } else {
       // Only matches they are assumed to go to, or have added, go after "to see"; the later rounds on in their days have a clause of their own
       var g = going(), items = g.filter(function (x) { return !x.maybe; }).map(function (x) { return pinBtn(x.label, x.venue, x.mkey, plain); }), later = g.filter(function (x) { return x.maybe; }).map(function (x) { return pinBtn(x.label, x.venue, x.mkey, plain); });
+      // No team: one or two matches are named, more are counted, so the opening stays short (30 Nov 2026)
+      if (tp.rugby() && items.length > 2) items = [items.length + ' NSW matches'];
       var tail = items.length ? ' to see ' + list(items) : (noNswTeams().length ? ' to follow ' + esc(tp.list(noNswTeams())) : '');
       s1 = 'You\u2019re here between ' + ctl(plain, 'data-nar-days aria-haspopup="dialog" id="' + p + 'd1"', esc(isoLabel(t.from)) + ' and ' + esc(isoLabel(t.to))) + tail + '.';
       // The later rounds are not the fan's own plan, so they have a quiet line of their own under the sentences (30 Nov 2026):

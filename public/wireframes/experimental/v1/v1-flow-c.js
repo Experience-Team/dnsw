@@ -154,7 +154,7 @@
       // so the note goes and the calendar sits higher (30 Nov 2026)
       if (!isWide()) return '';
       var t = state.trip;
-      if (tp.rugby()) return 'Tap a first day and a last day, and the NSW matches inside them are listed for you to add.';
+      if (tp.rugby()) return 'Tap a first day and a last day. Every NSW match inside them goes in your plan.'; // 30 Nov 2026: no team, every NSW match is theirs
       if (t && t.from && fc.filled) return '';   // the line that said we had started with a day either side was taken out (30 Nov 2026): it pushed the calendar below the fold on a phone
       return tp.own() ? 'Tap a first day and a last day. The matches inside them are your plan.' : 'Tap a first day and a last day to see ideas for your time in NSW.';
     }
