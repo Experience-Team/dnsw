@@ -281,3 +281,32 @@ button.v1-nc-t { text-decoration: underline; text-underline-offset: 3px; cursor:
 .rb-later-line .v1-nar-b, .rb-later-line .rb-fill { font-size: inherit; color: inherit; }
 /* Two matches on one day: the sheet's clash line, in the day's own block (30 Nov 2026) */
 .v1-md-clash { font-weight: var(--fw-semi); }
+
+/* A match day as the story of the day (30 Nov 2026): a thin line, a dot per moment, a small grey time label above each moment.
+   Kick-off is the only filled dot, in a light grey box; an optional earlier match sits in a dashed box. Existing colours only. */
+.v1-tl-open { margin-bottom: var(--space-4); }
+.v1-tl { position: relative; list-style: none; margin: 0; padding: 0 0 0 var(--space-6); }
+.v1-tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--c-line); }
+.v1-tl-m { position: relative; }
+.v1-tl-m + .v1-tl-m { margin-top: var(--space-5); }
+/* The dot sits on the centre of the time label's line (or of the first line when there is no label) */
+.v1-tl-dot { position: absolute; left: calc(-1 * var(--space-6)); top: calc(var(--fs-base, 1rem) * .75 - 5.5px); width: 11px; height: 11px; box-sizing: border-box; border: 1.5px solid var(--c-ink-2); border-radius: 50%; background: var(--c-bg, var(--c-surface)); }
+.v1-tl-m:has(> .v1-tl-when) > .v1-tl-dot { top: calc(var(--fs-xs, .8125rem) * .7 - 5.5px); }
+.v1-tl-m--ko .v1-tl-dot { background: var(--c-ink); border-color: var(--c-ink); }
+.v1-tl-when { margin: 0 0 var(--space-1); font-size: var(--fs-xs, .8125rem); line-height: 1.4; color: var(--c-ink-2); }
+.v1-tl-s { margin: 0; font-size: var(--fs-base); line-height: 1.5; }
+.v1-tl-v { margin: var(--space-1) 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.v1-tl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 0; }
+.v1-tl-acts .tp-link { min-height: 28px; display: inline-flex; align-items: center; }
+.v1-tl-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.v1-tl-row .v1-tl-s { flex: 1; min-width: 0; }
+.v1-tl-ko { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md, 8px); background: var(--c-surface-2); }
+.v1-tl-ko .v1-tl-s { font-weight: var(--fw-semi); }
+.v1-tl-opt { padding: var(--space-3) var(--space-4); border: 1px dashed var(--c-line-strong, var(--c-ink-2)); border-radius: var(--radius-md, 8px); }
+.v1-tl-opt .v1-tl-acts { justify-content: space-between; }
+.v1-tl-pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+.v1-tl-pic { display: block; height: 64px; border-radius: 6px; }
+/* A link inside a sentence takes the sentence's line height, not a button's minimum height */
+.v1-tl-s .tp-link, .v1-tl-s .v1-nar-b { min-height: 0; display: inline; line-height: inherit; vertical-align: baseline; }
+/* The line ends at the last dot: below it, the last moment covers the line with the page's background */
+.v1-tl-m:last-child::after { content: ""; position: absolute; left: calc(-1 * var(--space-6) - 1px); top: calc(var(--fs-xs, .8125rem) * .7 + 6px); bottom: -9px; width: 13px; background: var(--c-bg, var(--c-surface)); }
