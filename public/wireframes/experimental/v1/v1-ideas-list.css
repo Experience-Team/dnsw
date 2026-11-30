@@ -154,3 +154,14 @@
 .v1-md-sw .tp-seg-thumb { display: none; }
 .v1-md-sw.tp-seg .tp-seg-btn.v1-md-tab { min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--c-line-ink, var(--c-line)) !important; border-radius: var(--radius-pill) !important; background: var(--c-surface) !important; color: var(--c-ink); font-size: var(--fs-xs); font-weight: var(--fw-semi); white-space: nowrap; }
 .v1-md-sw.tp-seg .tp-seg-btn.v1-md-tab[aria-pressed="true"] { background: var(--c-btn, #111) !important; border-color: var(--c-btn, #111) !important; color: var(--c-on-dark, #fff); }
+
+/* The question sequence on a phone (30 Nov 2026): each question is full screen. The logo header, the Home / Plan / Play bar and
+   the Find and Grid / Fan row are gone; Back is at the top left (step 1 goes to Home, the others to the step before) and the
+   teams are always a grid. The wide desktop layout keeps everything. (v1-flow-c.js sets .fc-full) */
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-top,
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-cap-wrap,
+#tp-phone.fc-full:not(.is-home):not(.is-kick) #tp-util,
+#tp-phone.fc-full:not(.is-home):not(.is-kick) #tp-fan-caption { display: none; }
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-top .tp-fc-backbtn { display: grid; width: 36px; height: 36px; margin-left: -8px; }
+#tp-phone.fc-full:not(.is-home):not(.is-kick) .tp-fc-nav .tp-fc-foot-back { display: none; }
+#tp-phone:not(.fc-full) .tp-fc-backbtn[data-fc-home] { display: none; }
