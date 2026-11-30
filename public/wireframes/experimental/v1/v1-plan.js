@@ -59,7 +59,7 @@
       var kos = koAll.filter(function (m) { return m.day === d; });
       var kinds = [];
       if (range && range.a !== range.z && d === range.a) kinds.push('Arrival day');
-      if (dm.length) kinds.push('Match day');
+      if (dm.length) kinds.push(dm.every(function (m) { return m.f.a; }) ? 'Watch day' : 'Match day'); // interstate only: a free day in NSW, the match to watch (30 Nov 2026)
       if (range && range.a !== range.z && d === range.z) kinds.push('Last day');
       if (kos.length && !dm.length) kinds.push('Later round');
       if (!kinds.length) kinds.push('Free day');
@@ -88,7 +88,7 @@
       if (x.k === 'nsw') n.nsw++; else if (x.k === 'away') n.away++; else if (x.k === 'tbd') n.tbd++; else if (x.k === 'watch') n.watch++;
       else if (x.k === 'night' || (x.it && x.it.kind === 'trip')) n.trip++; else if (x.it && x.it.kind === 'screening') n.screen++; else n.place++;
     });
-    if (n.nsw) t.push('Match'); if (n.away) t.push('Away'); if (n.tbd) t.push('TBD'); if (n.watch) t.push('Watch');
+    if (n.nsw) t.push('Match'); if (n.away || n.watch) t.push('Watch'); if (n.tbd) t.push('TBD'); // an interstate match is watched in NSW, not travelled to (30 Nov 2026)
     if (n.place) t.push(n.place === 1 ? ['1 place', 'Place'] : [n.place + ' places', 'Places']); if (n.screen) t.push('Screening'); if (n.trip) t.push('Trip');
     if (!t.length) t.push(day.inTrip ? 'Free' : '');
     return t.filter(Boolean);
@@ -403,7 +403,7 @@
     var h = '<div class="rb-det"><h4 class="rb-h" id="rb-det-h" tabindex="-1">' + esc(dayLabel(d) + ' · ' + day.kinds.join(' · ')) + '</h4>', ths = thingsOf(day);
     var nm = day.ms.filter(function (m) { return !m.f.a; }), mc = tp.matchClash ? tp.matchClash(d) : null, aw = awayCities(day), W = window.TP_WORDS || {};
     if (mc && !(aw && !mc.ring)) h += '<p class="rb-p' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
-    if (aw) h += '<p class="rb-p">' + esc(W.awayLine ? W.awayLine(aw) : 'Away from NSW: ' + aw.join(', ')) + '</p>';
+    if (aw) h += '<p class="rb-p">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>';
     if (!day.has) {
       h += '<p class="rb-p">' + esc(dayLabel(d)) + ' is free.</p>' + (day.inTrip ? '<p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '') : '');
       return h + '<p class="rb-acts-row">' + pageLink(d) + '</p></div>';
@@ -411,6 +411,7 @@
     var plainD = ths.filter(function (x) { return !(x.it && x.it.slots); });
     if (plainD.length) h += '<ul class="rb-things">' + plainD.map(function (x) { return thingHtml(x, day, false); }).join('') + '</ul>';
     if (day.inTrip && tp.dayBlocks) h += tp.dayBlocks(d);
+    if (aw && day.inTrip) h += '<p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : ''); // a watch day is free in NSW (30 Nov 2026)
     if (nm.length) {
       var m = nm[0], f = m.f, kick = f.k, r = K.goRoute(f), vv = G && G.venues[f.v];
       h += '<p class="rb-p">' + (kick ? 'Free time before the ' + esc(kick) + ' kick-off.' : 'Free time before the match.') + '</p><p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '');
@@ -449,10 +450,11 @@
       h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
       var mc = tp.matchClash ? tp.matchClash(d) : null;
       if (mc && !(aw && !mc.ring)) h += '<p class="rb-m2' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
-      if (aw) h += '<p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Away from NSW: ' + aw.join(', ')) + '</p>';
+      if (aw) h += '<p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>';
       var plain = ths.filter(function (q) { return !(q.it && q.it.slots); });
       if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true); }).join('') + '</ul>';
       h += blk;
+      if (aw && day.inTrip) { h += ideasBtn(day); if (ideasOpen[d] && !on) h += ideasHtml(day); } // a watch day is free in NSW (30 Nov 2026)
       if (day.inTrip && !day.ms.length && ideasOpen[d] && !on) h += ideasHtml(day);
     }
     return h + '</div></li>';

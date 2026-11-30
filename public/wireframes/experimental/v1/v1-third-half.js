@@ -2186,8 +2186,14 @@
   // The ideas for a free day, drawn as the page draws them (the cards and their Add buttons), all of them: the plan shows three and Show more
   /* A day's ideas, in the order the plan's list shows them, and the first three of them are what the full-screen map pins
      for that day (26 Nov 2026: the list and the map had each picked their own) */
+  // A day whose only match of theirs is interstate (a watch day) is free in NSW, so it offers ideas too (30 Nov 2026). It is
+  // not added to FREEINFO, which also drives the bar and the free-day counts
+  function watchFree(d) {
+    var w = (LASTBS || []).some(function (x) { return x.kind === 'watch' && x.day === d; });
+    return w && !dayFilled(d) ? { d: d, label: dayLabel(d), filled: false, show: [], base: baseCity() || 'sydney' } : null;
+  }
   function dayIdeas(d) {
-    var fd = freeInfo(d); if (!fd || fd.filled) return [];
+    var fd = freeInfo(d) || watchFree(d); if (!fd || fd.filled) return [];
     var all = [], seen = {};
     if (fd.half) all = withWatch(partyFirst(IDEAS.filter(function (i) { return i.kind === 'half' && i.city === fd.base && !ideaAdded(i); })), d);
     else { fd.show.forEach(function (i) { all.push(i); seen[i.id] = 1; }); ideasFor(d, fd.base).forEach(function (i) { if (!seen[i.id]) all.push(i); }); }
@@ -2197,7 +2203,7 @@
     return dayIdeas(d).slice(0, 3).map(function (i) { if (i.watch) return { key: spotItem(i.sp, i.m), title: i.title, kindLabel: 'Watch zone', ll: GEO && GEO.watch && GEO.watch[i.j], trip: false, html: watchCard(i, d) }; var key = 'i:' + i.id + '@' + d; return { key: key, title: i.title, kindLabel: i.kind === 'half' ? 'Half-day idea' : 'Day trip', ll: GEO && GEO.ideas[i.id], trip: i.kind === 'day', html: ideaCard(i, d) }; }).filter(function (x) { return x.ll; });
   }
   tp.ideasInline = function (d) {
-    var fd = freeInfo(d); if (!fd || fd.filled) return null;
+    var fd = freeInfo(d) || watchFree(d); if (!fd || fd.filled) return null;
     var all = dayIdeas(d);
     return { label: fd.label, count: all.length, cards: all.map(function (i) { return ideaCard(i, d); }) };
   };
