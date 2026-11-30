@@ -419,7 +419,7 @@ test.describe('Version 2', () => {
   test('Home is brought in: its sections show, and the planner\'s parts stay out of reach', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
-    for (const id of ['tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-venues', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance']) await expect(page.locator('#' + id)).toBeVisible();
+    for (const id of ['tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance']) await expect(page.locator('#' + id)).toBeVisible();
     await expect(page.locator('#tp-home-plan')).toBeHidden();   // the first planner sections are kept in the file, out of sight (Phase 1)
     await expect(page.locator('#tp-fan2 .tp-card2')).toHaveCount(24);   // the picker's own hand is still built, and the page reads its state
     await expect(page.locator('#v2-play')).toBeHidden();
@@ -879,7 +879,7 @@ test.describe('Version 2', () => {
   test('Home runs hero, welcome, reads, Pick a team, map, Play, precincts, regions, questions, share, updates, then At a glance; on a phone At a glance is a carousel with a dot per card', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-welcome', '#tp-home-reads', '#v2-p1-team', '#v2-p1-matches', '#tp-home-kick', '#v2-p1-venues', '#v2-p1-beyond', '#tp-home-faq', '#tp-home-share', '#tp-home-news', '#tp-home-glance']
+    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-welcome', '#tp-home-reads', '#v2-p1-team', '#v2-p1-matches', '#tp-home-kick', '#v2-p1-beyond', '#tp-home-faq', '#tp-home-share', '#tp-home-news', '#tp-home-glance']
       .map((s) => Math.round(document.querySelector('#tp-home ' + s).getBoundingClientRect().top)));
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     expect(new Set(tops).size).toBe(tops.length);
@@ -1191,25 +1191,32 @@ test.describe('Version 2', () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tp-pick-v1')).added)).toEqual([]);
   });
 
-  test('Your plan, Save & share: the options follow what is saved', async ({ page }) => {
+  // Share and export options (30 Nov 2026): the same options as Phase 2, in its three groups, always all there; Add to calendar and
+  // Add to maps list each match, watch party or place with a link for each app, or say there is nothing yet
+  test('Your plan, Share and export options: Phase 2\'s options in its groups, with calendar and maps links for each app', async ({ page }) => {
     const ids = () => sheet(page).locator('[data-ss]').evaluateAll((els) => els.map((e) => e.dataset.ss));
-    const toShare = async () => { await planBtn(page).click(); await sheet(page).locator('#v2-sv-share').click(); await expect(sheet(page).locator('#v2-sv-title')).toHaveText('Save & share'); };
-    // an article alone: nothing to map, nothing with a date
+    const toShare = async () => { await planBtn(page).click(); await sheet(page).locator('#v2-sv-share').click(); await expect(sheet(page).locator('#v2-sv-title')).toHaveText('Share and export options'); };
+    // an article alone: every option is there, and calendar and maps say there is nothing yet
     await homeWithPlan(page, { arts: 1 });
     await toShare();
-    expect(await ids()).toEqual(['copy', 'mail', 'csv', 'tsv']);
-    // a place: Add to maps joins them
-    await homeWithPlan(page, { arts: 1, kicks: ['the-rocks'], team: 'Wales' });
-    await toShare();
-    expect(await ids()).toEqual(['copy', 'mail', 'maps', 'csv', 'tsv']);
-    // a watch party: Add to maps and Add to calendar
+    expect(await sheet(page).locator('.v2-ss-h').allInnerTexts()).toEqual(['SHARE', 'KEEP A COPY', 'OPEN IN YOUR APPS']);
+    expect(await ids()).toEqual(['share', 'link', 'mail', 'copy', 'cal', 'maps', 'csv', 'tsv']);
+    await sheet(page).locator('[data-ss="cal"]').click();
+    await expect(sheet(page).locator('.v2-ss-none')).toHaveText('Nothing with a date yet. Pick a team and their matches show here.');
+    await sheet(page).locator('[data-ss="maps"]').click();
+    await expect(sheet(page).locator('.v2-ss-none')).toHaveText('Nothing to map yet. Places you add from Drop goal show here.');
+    // a watch party and a team: the team's matches and the watch party, each in Google Calendar and Outlook; the place in both maps
     await homeWithPlan(page, { kicks: ['wp-scotland-the-rocks'], team: 'Scotland' });
     await toShare();
-    expect(await ids()).toEqual(['copy', 'mail', 'maps', 'cal', 'csv', 'tsv']);
     await sheet(page).locator('[data-ss="cal"]').click();
-    await expect(sheet(page).locator('.v2-ss-links a')).toHaveText(/Ireland v Scotland, Sun 10 Oct/);
-    await expect(sheet(page).locator('.v2-ss-links a')).toHaveAttribute('href', /calendar\.google\.com.*dates=20271010/);
+    const cal = sheet(page).locator('.v2-ss-apps li');
+    await expect(cal.filter({ hasText: 'Watch Ireland v Scotland' })).toHaveCount(1);
+    await expect(cal.first().locator('a')).toHaveText(['Google Calendar', 'Outlook']);
+    await expect(cal.filter({ hasText: 'Watch Ireland v Scotland' }).locator('a').first()).toHaveAttribute('href', /calendar\.google\.com.*dates=20271010/);
+    await sheet(page).locator('[data-ss="maps"]').click();
+    await expect(sheet(page).locator('.v2-ss-apps li').first().locator('a')).toHaveText(['Google Maps', 'Apple Maps']);
   });
+
 
   test('Your plan, Save & share: it drills down with a back arrow, Copy plan shows the text, Email checks the address, and Escape goes back a step', async ({ page }) => {
     await homeWithPlan(page, { arts: 1, kicks: ['the-rocks'], team: 'Wales' });
@@ -1220,7 +1227,7 @@ test.describe('Version 2', () => {
     expect(names).toHaveLength(2);
     const h = (await sv.boundingBox()).height;
     await sv.locator('#v2-sv-share').click();
-    await expect(sv.locator('#v2-sv-title')).toHaveText('Save & share');
+    await expect(sv.locator('#v2-sv-title')).toHaveText('Share and export options');
     await expect(sv.locator('#v2-sv-back')).toBeVisible();
     await expect(sv.locator('.v2-sv-row')).toHaveCount(0);
     expect(Math.abs((await sv.boundingBox()).height - h)).toBeLessThan(1);   // the sheet holds its height (check 10)
@@ -1253,7 +1260,7 @@ test.describe('Version 2', () => {
     await expect(sv.locator('#v2-sv-title')).toHaveText('Your plan');
     await expect(sv.locator('.v2-sv-row')).toHaveCount(2);
     await sv.locator('#v2-sv-share').click();
-    await expect(sv.locator('#v2-sv-title')).toHaveText('Save & share');
+    await expect(sv.locator('#v2-sv-title')).toHaveText('Share and export options');
     await page.keyboard.press('Escape');
     await expect(sv).toBeVisible();
     await expect(sv.locator('#v2-sv-title')).toHaveText('Your plan');

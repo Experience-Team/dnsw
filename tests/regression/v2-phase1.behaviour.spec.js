@@ -20,9 +20,11 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   test('the sections run in order, with the first planner sections kept out of sight', async ({ page }) => {
     await home(page);
     const ids = await page.evaluate(() => [...document.querySelectorAll('#tp-home > section')].filter((s) => !s.hidden && s.id).map((s) => s.id));
-    expect(ids.slice(0, 10)).toEqual(['tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-venues', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news']);
+    // Make more of match day is hidden (30 Nov 2026), kept in the file
+    expect(ids.slice(0, 9)).toEqual(['tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news']);
+    await expect(page.locator('#v2-p1-venues')).toBeHidden();
     // At a glance and Sydney on social stay on the page after the sign-up, until they are placed
-    expect(ids.slice(10)).toEqual(expect.arrayContaining(['tp-home-glance']));
+    expect(ids.slice(9)).toEqual(expect.arrayContaining(['tp-home-glance']));
     await expect(page.locator('#tp-home-plan')).toBeHidden();
     await expect(page.locator('#tp-home-where')).toBeHidden();
     // The hero carries the slogan, the dates and the number of matches in NSW
@@ -63,7 +65,15 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(Math.abs((await bodyTop(page)) - before)).toBeLessThanOrEqual(2);
     await expect(page.locator('#v2-p1-change')).toBeVisible();
     await expect(page.locator('#v2-p1-pick .v2-p1-pms').first()).toContainText('France v Samoa');
-    await expect(page.locator('#v2-p1-quiet')).toBeVisible();
+    await expect(page.locator('#v2-p1-quiet')).toBeHidden();                       // "No team?" goes once a team is picked
+    // The pick moment (30 Nov 2026): their card counts down to their next NSW match, focus goes to the title, one toast with a link
+    await expect(page.locator('#v2-p1-card')).toContainText(/Next in NSW\s*\d+ days to France v Samoa/);
+    await expect(page.locator('#v2-p1-team-title')).toBeFocused();
+    await expect(page.locator('.tp-toast')).toContainText('The page now follows France.');
+    await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('See France’s matches');
+    // The sections that change say so in their heading; Go beyond the match does not change
+    for (const id of ['v2-p1-matches-title', 'tp-home-kick-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
+    await expect(page.locator('#v2-p1-beyond-title .v2-p1-for')).toHaveCount(0);
     // The map and list follow: their match, their chip, their precinct first, and the picker's own state
     await expect(page.locator('#v2-p1-filters [aria-pressed="true"]')).toHaveText('France (1)');
     await expect(rows(page)).toHaveCount(1);
@@ -71,10 +81,10 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-venues-list > li').first()).toContainText('Moore Park');
     await expect(page.locator('#v2-p1-venues-list > li').first()).toContainText('France play here');
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual(['France']);
-    // Interstate matches come after their NSW ones, each listed plainly
-    const h3 = await page.locator('#v2-p1-pick .v2-p1-h3').allInnerTexts();
-    expect(h3).toEqual(['In NSW', 'Interstate']);
-    await expect(page.locator('#v2-p1-pick .v2-p1-pms').nth(1)).toContainText('Melbourne');
+    // Their matches in one list by date, each tagged In NSW or Interstate (30 Nov 2026)
+    expect(await page.locator('#v2-p1-pick .v2-p1-h3').allInnerTexts()).toEqual(['France’s matches']);
+    expect(await page.locator('#v2-p1-pick .v2-p1-pm-d').allInnerTexts()).toEqual(['Sat 2 Oct', 'Sat 9 Oct', 'Sun 17 Oct']);
+    expect(await page.locator('#v2-p1-pick .v2-p1-tag').allInnerTexts()).toEqual(['INTERSTATE', 'INTERSTATE', 'IN NSW']);
   });
 
   test('Change opens the teams again in place, one tap picks another, and a team can be dropped', async ({ page }) => {
@@ -208,28 +218,62 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-ob')).toBeVisible();   // the team screen, the agreed exception
   });
 
-  test('Share holds the team, their next NSW match and the last place Drop goal landed on, and its link carries the team', async ({ page }) => {
+  // Take your plan with you (30 Nov 2026, from the wireframe): the card says what the plan holds, and Share and export options opens
+  // Your plan at its share step, or on Your plan while nothing is saved
+  test('Take your plan with you: the card says what the plan holds, and Share and export options opens the share step', async ({ page }) => {
     await home(page);
-    await expect(page.locator('#v2-p1-sharecard')).toContainText('Rugby World Cup 2027 in NSW');
-    await pick(page, 'France').click();
-    const card = page.locator('#v2-p1-sharecard');
-    await expect(card).toContainText('Following France');
-    await expect(card).toContainText('Next NSW match: Sun 17 Oct, France v Samoa, Sydney Football Stadium');
-    await expect(card).not.toContainText('Last place');
-    await page.evaluate(() => localStorage.setItem('dg-last', JSON.stringify({ id: 'parramatta', name: 'Parramatta' })));
-    await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'v2:dg-last' })));
-    await expect(card).toContainText('Last place Drop goal landed on: Parramatta');
+    const card = page.locator('#v2-p1-sharecard'), btn = page.locator('#v2-p1-share-btn'), sv = page.locator('#v2-sv');
+    await expect(page.locator('#tp-home-share-title')).toHaveText('Take your plan with you');
+    await expect(card).toContainText('Your 3rd half');
+    await expect(card).toContainText('Nothing in it yet.');
+    await expect(page.locator('#tp-home-share .v2-p1-device')).toHaveText('Your plan is saved on this device only.');
+    // nothing saved: nothing to share, so it opens on Your plan, whose empty state says how to add
+    await btn.scrollIntoViewIfNeeded(); await btn.click();
+    await expect(page.locator('#v2-sv-title')).toHaveText('Your plan');
+    await page.keyboard.press('Escape');
+    await expect(btn).toBeFocused();
+    // a team and a save: the counts and the next match, and the button opens the share step with a way back
+    await pick(page, 'Australia').click();
+    await page.locator('#tp-reads button:has-text("Add")').first().click();
+    await expect(card).toContainText(/\d+ matches, 1 thing saved/);
+    await expect(card).toContainText('Next: New Zealand v Australia, Sat 9 Oct, 5:10pm, Stadium Australia');
+    await expect(page.locator('#tp-home-share-title .v2-p1-for')).toHaveCount(0);   // no For Australia here
+    await btn.scrollIntoViewIfNeeded(); await btn.click();
+    await expect(page.locator('#v2-sv-title')).toHaveText('Share and export options');
+    await expect(sv).toContainText('Copy plan');
+    await page.locator('#v2-sv-back').click();
+    await expect(page.locator('#v2-sv-title')).toHaveText('Your plan');
+    await page.locator('#v2-sv-x').click();
+    await expect(btn).toBeFocused();
+    // the link a shared page carries still names the team
     const link = await page.evaluate(() => window.v2P1.shareUrl());
-    expect(new URL(link).searchParams.get('team')).toBe('France');
-    expect(link).not.toMatch(/reset|view=kick/);
-    // The phone's own share sheet, where there is one, gets the link with the team
-    await page.addInitScript(() => { window.__shared = null; });
-    await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: (d) => { window.__shared = d; return Promise.resolve(); }, configurable: true }); window.matchMedia = ((m) => (q) => (/pointer: coarse/.test(q) ? { matches: true, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : m(q)))(window.matchMedia.bind(window)); });
-    await page.locator('#tp-home-share-btn').scrollIntoViewIfNeeded();
-    await page.locator('#tp-home-share-btn').click();
-    const shared = await page.evaluate(() => window.__shared);
-    expect(new URL(shared.url).searchParams.get('team')).toBe('France');
-    expect(shared.text).toContain('France');
+    expect(new URL(link).searchParams.get('team')).toBe('Australia');
+  });
+
+  // Copy link (30 Nov 2026): the link carries the plan to another browser; and Your plan opens tall, so Share and export options fits
+  test('Copy link opens the same plan in another browser, and Your plan opens at its full height', async ({ page, browser, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await home(page);
+    await pick(page, 'France').click();
+    await page.locator('#tp-reads button:has-text("Add")').first().click();
+    const btn = page.locator('#v2-p1-share-btn');
+    await btn.scrollIntoViewIfNeeded(); await btn.click();
+    const sv = page.locator('#v2-sv');
+    await expect(page.locator('#v2-sv-title')).toHaveText('Share and export options');
+    const fit = await sv.evaluate((s) => { const b = document.getElementById('v2-sv-body'), ph = document.getElementById('tp-phone').getBoundingClientRect(); return { share: s.getBoundingClientRect().height / ph.height, over: b.scrollHeight - b.clientHeight }; });
+    expect(fit.share).toBeGreaterThan(0.85);
+    expect(fit.over).toBeLessThanOrEqual(0);           // every option shows without scrolling at 390 x 844
+    await page.locator('[data-ss="link"]').click();
+    await expect(page.locator('[data-ss-state="link"]')).toHaveText('Link copied');
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    expect(link).toMatch(/[?&]plan=/);
+    const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const q = await other.newPage();
+    await q.goto(link);
+    await expect(q.locator('#v2-p1-team-title')).toHaveText('You’re following France');
+    await expect(q.locator('#v2-p1-sharecard')).toContainText('1 thing saved');
+    expect(await q.evaluate(() => location.search)).not.toContain('plan=');   // the code comes off the address
+    await other.close();
   });
 
   test('Drop goal\'s result card links to the place on sydney.com or visitnsw.com in a new tab, and keeps Add and Kick again', async ({ page }) => {
@@ -248,6 +292,55 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#dg-r-again')).toBeVisible();
     // The last place is kept for the page's Share card
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('v2:dg-last')).name)).toBeTruthy();
+  });
+
+  // Go beyond the match (30 Nov 2026): a row of cards that scrolls sideways, running to the screen's edge, the first card lined up
+  test('Go beyond the match is a row of cards that scrolls sideways to the screen edge, each saying how far it is', async ({ page }) => {
+    await home(page);
+    const row = page.locator('#v2-p1-regions');
+    await row.scrollIntoViewIfNeeded();
+    const m = await row.evaluate((ul) => {
+      const r = ul.getBoundingClientRect(), body = ul.closest('.tp-body').getBoundingClientRect(), first = ul.children[0].getBoundingClientRect(), h = document.getElementById('v2-p1-beyond-title').getBoundingClientRect();
+      return { x: getComputedStyle(ul).overflowX, scrolls: ul.scrollWidth > ul.clientWidth + 1, left: Math.round(r.left - body.left), right: Math.round(body.right - r.right), firstL: Math.round(first.left), headL: Math.round(h.left),
+        heights: new Set([...ul.children].map((li) => Math.round(li.getBoundingClientRect().height))).size, second: Math.round(ul.children[1].getBoundingClientRect().left) };
+    });
+    expect(m.x).toBe('auto');
+    expect(m.scrolls).toBe(true);
+    expect([m.left, m.right]).toEqual([0, 0]);        // edge to edge
+    expect(m.firstL).toBe(m.headL);                   // the first card lines up with the heading
+    expect(m.second).toBeLessThan(390);               // and the next one peeks
+    expect(m.heights).toBe(1);                        // one height
+    await expect(row.locator('h3')).toHaveCount(7);
+    await expect(row.locator('.v2-p1-region-g')).toHaveCount(6);   // road trips is not a place, so it has no travel line
+    await expect(row.locator('.v2-p1-region-g').first()).toContainText('2 hours by train from Central');
+  });
+
+  // The map's layers (30 Nov 2026): Ideas on from the start, Fan zones and pubs off; a pin opens its sheet, with Add under the picture
+  test('the map shows ideas from the start, fan zones when switched on, and a pin opens its sheet with Add under the picture', async ({ page }) => {
+    await home(page);
+    await page.locator('#v2-p1-map').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-v2-layer="ideas"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-v2-layer="fans"]')).toHaveAttribute('aria-pressed', 'false');
+    const shown = (k) => page.locator(`.v2-p1-dot.is-${k}:not(.is-away):not(.is-under)`);
+    await expect.poll(() => shown('idea').count()).toBeGreaterThan(2);
+    await expect(page.locator('.v2-p1-dot.is-spot')).toHaveCount(0);
+    await page.locator('[data-v2-layer="fans"]').click();
+    await expect.poll(() => shown('spot').count()).toBeGreaterThan(0);
+    // a named idea opens its sheet: Add sits on the right, under the picture
+    const dot = page.locator('.v2-p1-dot.is-idea:not(.is-away):not(.is-under):not(.no-l)').first();
+    const key = await dot.getAttribute('data-v2-dot');
+    await dot.locator('i').click();
+    await expect(page.locator('#v2-p1-sh-title')).toBeFocused();
+    const g = await page.evaluate(() => { const a = document.querySelector('.v2-p1-sh-row .v2-add').getBoundingClientRect(), i = document.querySelector('.v2-p1-sh-img').getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; });
+    expect(g.right).toBe(0);
+    expect(g.below).toBeGreaterThanOrEqual(0);
+    expect(g.below).toBeLessThan(24);
+    await page.locator('.v2-p1-sh-row .v2-add').click();
+    await expect(page.locator('.v2-p1-sh-row .v2-add')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`[data-v2-dot="${key}"]`)).toBeFocused();
+    await expect(page.locator(`[data-v2-dot="${key}"]`)).toHaveClass(/is-added/);
+    await expect(page.locator('#v2-p1-sharecard')).toContainText('1 thing saved');
   });
 
   test('nothing scrolls sideways at 390 wide, with no team and with a team', async ({ page }) => {

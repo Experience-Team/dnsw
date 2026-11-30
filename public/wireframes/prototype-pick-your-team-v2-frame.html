@@ -19,6 +19,23 @@
     Storage.prototype[fn] = function (k) { var a = [].slice.call(arguments); if (own(String(k))) a[0] = P + k; return o.apply(this, a); };
   });
 })();</script>
+<script>(function () {
+  /* Copy link (Share and export options, 30 Nov 2026, as Phase 2 has it): a link ending ?plan=... carries the plan as it was when
+     the link was copied (the team and everything saved). Opening it puts that plan in this browser, in place of any plan here,
+     before anything reads it (filed under v2: by the script above); the code then comes off the address, so a refresh keeps
+     later changes. A link that can't be read is ignored. Made by v2/v2-saved.js (planLink). */
+  try {
+    var pm = /[?&]plan=([A-Za-z0-9_-]+)/.exec(location.search);
+    if (pm) {
+      try {
+        var rec = JSON.parse(decodeURIComponent(escape(atob(pm[1].replace(/-/g, '+').replace(/_/g, '/')))));
+        if (rec && rec.p && typeof rec.p === 'object') localStorage.setItem('tp-pick-v1', JSON.stringify(rec.p));
+      } catch (e) {}
+      var u = new URL(location.href); u.searchParams.delete('plan'); u.searchParams.delete('reset');
+      history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash);
+    }
+  } catch (e) {}
+})();</script>
 <!-- Theme and phone view: always high fidelity (low fidelity was removed on 29 Nov 2026; ?theme= is ignored). ?phone, or a touch screen under 500px wide, shows only the phone screen. Set before
      the first paint; see pv-device.js. ?reset starts this version as a first visit. -->
 <script>(function () {
@@ -211,31 +228,35 @@
               <button type="button" class="v2-kick-places" id="v2-kick-places">Or see all the places</button>
             </div>
           </section>
-          <!-- Make more of match day (Phase 1): the venue precincts, a team's first -->
-          <section class="tp-home-sec v2-p1-venues" id="v2-p1-venues" aria-labelledby="v2-p1-venues-title">
+          <!-- Make more of match day (Phase 1): the venue precincts, a team's first. Hidden on 30 Nov 2026 at the user's ask; kept in
+               the file, still drawn, until the user says to delete it -->
+          <section class="tp-home-sec v2-p1-venues" id="v2-p1-venues" aria-labelledby="v2-p1-venues-title" hidden>
             <h2 class="tp-sec-title" id="v2-p1-venues-title">Make more of match day</h2>
             <p class="tp-home-intro" id="v2-p1-venues-intro">Three precincts host the matches. Each has more to do than the game.</p>
             <ul class="v2-p1-venues-list" id="v2-p1-venues-list"></ul>
           </section>
 
-          <!-- Go beyond the match (Phase 1): regions and road trips, each linking out to its page -->
+          <!-- Go beyond the match (Phase 1): regions and road trips, each a card linking out to its page, in a row that scrolls
+               sideways (30 Nov 2026). It runs to the screen's edge on a phone and the window's edge on desktop -->
           <section class="tp-home-sec v2-p1-beyond" id="v2-p1-beyond" aria-labelledby="v2-p1-beyond-title">
             <h2 class="tp-sec-title" id="v2-p1-beyond-title">Go beyond the match</h2>
             <p class="tp-home-intro">Between matches there is a lot of NSW within reach of Sydney and Newcastle.</p>
-            <ul class="v2-p1-regions" id="v2-p1-regions"></ul>
+            <ul class="v2-p1-regions" id="v2-p1-regions" aria-label="Regions and road trips"></ul>
           </section>
 
           <section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title">
             <h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2>
             <div class="tp-faq" id="tp-faq"></div>
           </section>
-          <!-- Share: the device's share sheet where there is one, otherwise the link is copied (with a toast) -->
+          <!-- Take your plan with you (30 Nov 2026, from the wireframe): a card saying what the plan holds, then Share and export
+               options, which opens Your plan at its share step (v2/v2-saved.js), and where the plan is kept. The card is drawn by
+               v2/v2-phase1.js. Phase 1's plan has no days and no place to stay, so the card has neither -->
           <section class="tp-home-sec" id="tp-home-share" aria-labelledby="tp-home-share-title">
-            <h2 class="tp-sec-title" id="tp-home-share-title">Going with friends?</h2>
-            <p class="tp-home-intro">Send them this page so everyone can plan their 3rd half.</p>
+            <h2 class="tp-sec-title" id="tp-home-share-title">Take your plan with you</h2>
+            <p class="tp-home-intro">Send it to whoever you&rsquo;re travelling with, put the matches in your calendar, or keep a copy for the trip.</p>
             <div class="v2-p1-sharecard" id="v2-p1-sharecard"></div>
-            <button type="button" class="tp-home-cta tp-home-cta--line" id="tp-home-share-btn">Share this page</button>
-            <p class="tp-home-share-said" id="tp-home-share-said" role="status"></p>
+            <button type="button" class="tp-home-cta tp-home-cta--line" id="v2-p1-share-btn" aria-haspopup="dialog">Share and export options</button>
+            <p class="v2-p1-device">Your plan is saved on this device only.</p>
           </section>
           <!-- Updates: email only (principle 2); consent wording to come -->
           <section class="tp-home-sec" id="tp-home-news" aria-labelledby="tp-home-news-title">
@@ -811,6 +832,7 @@
 <script src="v2/v2-view.js"></script>
 <!-- Your plan, the simple saved list (24 Nov): the game's places, watch parties and kit colours are read here too, for the rows -->
 <script src="v2/drop-goal/places.js"></script><script src="v2/drop-goal/watch-parties.js"></script><script src="v2/drop-goal/kit.js"></script>
+<script src="v2/v2-fanspots.js"></script><!-- Sample fan zones and pubs for the map's Fan zones and pubs layer (30 Nov 2026), Phase 1's own copy -->
 <script src="v2/v2-saved.js"></script>
 <script src="v2/v2-social.js"></script>
 <script src="v2/v2-basemap.js"></script>
@@ -868,6 +890,7 @@
       'The map pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium.',
       'The list answers when and where: date, teams, venue, city and kick-off in Sydney time. Later rounds read teams to be decided, because the teams are not drawn yet.',
       'Filters: all, their team, Sydney, Newcastle and later rounds. A tap on a pin narrows the list to that stadium, and its chip takes it off again.',
+      'Layers (30 Nov 2026), from Phase 2\u2019s trip map: Ideas, on from the start, and Fan zones and pubs (sample). Each shows where the map is looking, with its name when there is room. A pin opens its details in a sheet, with Add under the picture; what is added goes in Your plan and its pin fills in.',
       'A quiet Tickets on the official site link on every match opens in a new tab, as tickets are only sold there.',
       'Data: the matches, venues and kick-offs are the prototype\u2019s fixtures, sample until checked against the official schedule. Kick-offs are marked in pink with Annotations on.'
     ] },
@@ -877,7 +900,8 @@
       'Data: the lines are from the host highlights; the Moore Park link is a sample until its page is supplied.'
     ] },
     { sel: '#v2-p1-beyond', title: 'Go beyond the match', points: [
-      'Regions within reach of Sydney and Newcastle, each linking out to its own page, with a link to road trips in NSW, so a fan with days between matches has somewhere to go.',
+      'Regions within reach of Sydney and Newcastle, each a card linking out to its own page, with road trips in NSW last, so a fan with days between matches has somewhere to go.',
+      'The cards are a row that scrolls sideways (30 Nov 2026), running to the screen\u2019s edge, with the next card peeking. Each says how far it is, in its page\u2019s own words.',
       'Data: the one-line descriptions are the prototype\u2019s own and sample until the content team confirms them. The links go to pages on visitnsw.com.'
     ] },
     { sel: '#tp-home-share', title: 'Share', points: [
