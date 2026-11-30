@@ -63,7 +63,15 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(Math.abs((await bodyTop(page)) - before)).toBeLessThanOrEqual(2);
     await expect(page.locator('#v2-p1-change')).toBeVisible();
     await expect(page.locator('#v2-p1-pick .v2-p1-pms').first()).toContainText('France v Samoa');
-    await expect(page.locator('#v2-p1-quiet')).toBeVisible();
+    await expect(page.locator('#v2-p1-quiet')).toBeHidden();                       // "No team?" goes once a team is picked
+    // The pick moment (30 Nov 2026): their card counts down to their next NSW match, focus goes to the title, one toast with a link
+    await expect(page.locator('#v2-p1-card')).toContainText(/Next in NSW\s*\d+ days to France v Samoa/);
+    await expect(page.locator('#v2-p1-team-title')).toBeFocused();
+    await expect(page.locator('.tp-toast')).toContainText('The page now follows France.');
+    await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('See France’s matches');
+    // The sections that change say so in their heading; Go beyond the match does not change
+    for (const id of ['v2-p1-matches-title', 'tp-home-kick-title', 'v2-p1-venues-title', 'tp-home-share-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
+    await expect(page.locator('#v2-p1-beyond-title .v2-p1-for')).toHaveCount(0);
     // The map and list follow: their match, their chip, their precinct first, and the picker's own state
     await expect(page.locator('#v2-p1-filters [aria-pressed="true"]')).toHaveText('France (1)');
     await expect(rows(page)).toHaveCount(1);
@@ -71,10 +79,10 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-venues-list > li').first()).toContainText('Moore Park');
     await expect(page.locator('#v2-p1-venues-list > li').first()).toContainText('France play here');
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual(['France']);
-    // Interstate matches come after their NSW ones, each listed plainly
-    const h3 = await page.locator('#v2-p1-pick .v2-p1-h3').allInnerTexts();
-    expect(h3).toEqual(['In NSW', 'Interstate']);
-    await expect(page.locator('#v2-p1-pick .v2-p1-pms').nth(1)).toContainText('Melbourne');
+    // Their matches in one list by date, each tagged In NSW or Interstate (30 Nov 2026)
+    expect(await page.locator('#v2-p1-pick .v2-p1-h3').allInnerTexts()).toEqual(['France’s matches']);
+    expect(await page.locator('#v2-p1-pick .v2-p1-pm-d').allInnerTexts()).toEqual(['Sat 2 Oct', 'Sat 9 Oct', 'Sun 17 Oct']);
+    expect(await page.locator('#v2-p1-pick .v2-p1-tag').allInnerTexts()).toEqual(['INTERSTATE', 'INTERSTATE', 'IN NSW']);
   });
 
   test('Change opens the teams again in place, one tap picks another, and a team can be dropped', async ({ page }) => {
@@ -214,7 +222,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await pick(page, 'France').click();
     const card = page.locator('#v2-p1-sharecard');
     await expect(card).toContainText('Following France');
-    await expect(card).toContainText('Next NSW match: Sun 17 Oct, France v Samoa, Sydney Football Stadium');
+    await expect(card).toContainText(/Next NSW match: Sun 17 Oct \(\d+ days to go\), France v Samoa, Sydney Football Stadium/);
     await expect(card).not.toContainText('Last place');
     await page.evaluate(() => localStorage.setItem('dg-last', JSON.stringify({ id: 'parramatta', name: 'Parramatta' })));
     await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'v2:dg-last' })));
