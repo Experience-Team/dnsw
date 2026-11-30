@@ -1388,7 +1388,7 @@
   /* Choose a day, as a calendar (30 Nov 2026): the stay's days in weeks, each with its morning and afternoon block, so what is free,
      busy or taken by a match reads at a glance. Tap a day to select it (a half day on a day with both blocks free then asks which),
      and Use this day confirms; a busy day is added as an option. */
-  var pickSel = null, WDN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], MONN = { Oct: 'October', Nov: 'November', Sep: 'September', Dec: 'December' };
+  var pickAddNext = false, pickMode = 'pick', pickSel = null, WDN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], MONN = { Oct: 'October', Nov: 'November', Sep: 'September', Dec: 'December' };
   function dayParts(d) { var q = dayLabel(d).split(' '); return { wd: q[0], n: q[1], mon: q[2] }; }
   function pmPick(i) {
     var g = stayGrid(); if (!g) return '<p class="tp-empty">Set your days to choose.</p>';
@@ -1417,7 +1417,7 @@
     var dayChoices = cur && by[cur.d] ? by[cur.d].free : [];
     h += '<div class="v1-pc-foot">';
     if (dayChoices.length > 1) h += '<div class="v1-pc-blk" role="group" aria-label="Which part of the day">' + dayChoices.map(function (c, k) { return '<button type="button" class="v1-pc-bt" data-pc-blk="' + k + '" aria-pressed="' + sameChoice(c, cur) + '">' + esc(capFirst(BN[c.slots[0].b])) + '</button>'; }).join('') + '</div>';
-    h += '<p class="v1-pc-sum" id="v1-pc-sum">' + (cur ? 'Goes on <b>' + esc(cur.when) + '</b>' + (cur.opt ? ' as an option' : '') : 'Tap a day') + '</p><button type="button" class="v1-pc-ok" data-pc-ok' + (cur ? '' : ' disabled') + '>Use this day</button></div>';
+    h += '<p class="v1-pc-sum" id="v1-pc-sum">' + (cur ? 'Goes on <b>' + esc(cur.when) + '</b>' + (cur.opt ? ' as an option' : '') : 'Tap a day') + '</p><button type="button" class="v1-pc-ok" data-pc-ok' + (cur ? '' : ' disabled') + '>' + (pickMode === 'add' ? 'Add to your plan' : 'Use this day') + '</button></div>';
     return h;
   }
   function pmPickDraw(focusSel) {
@@ -1629,11 +1629,9 @@
     return '<h4 class="v1-bd-h" id="v1-bd-lh">Waiting list</h4><ul class="v1-bd-liked" aria-labelledby="v1-bd-lh">' + rows.map(function (i) {
       var need = ilNeed(i), cands = ilCands(need, g), opts = ilChoices(i, g).opts, open = bdAdding === i.id;
       var h = '<li class="v1-bd-lk"><span class="v1-bd-lt"><span class="v1-lk-n">' + esc(i.title) + '</span><span class="v1-ic-tag">' + esc(i.dur) + '</span></span>';
-      h += '<div class="rb-acts">' + (cands.length || opts.length ? '<button type="button" class="rb-act" data-bd-addto="' + esc(i.id) + '" aria-expanded="' + open + '"><span>Add to…</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>' : '') +
+      h += '<div class="rb-acts">' + (cands.length || opts.length ? '<button type="button" class="rb-act" data-bd-addto="' + esc(i.id) + '" aria-haspopup="dialog"><span>Add to…</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>' : '') +
         '<button type="button" class="rb-act" data-bd-unkeep="' + esc(i.id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(i.title) + ' from the waiting list</span></button></div>';
-      if (!cands.length && !open) h += '<p class="rb-move-none">' + esc(ilReason(need, g)) + '. Nothing fits yet. Move or remove something in Your plan to make room, or add it to a busy day as an option.</p>';
-      if (open) h += '<div class="rb-move" role="group" aria-label="Add ' + esc(i.title) + ' to">' + (cands.length ? '<p class="rb-move-h">Add it to</p>' + cands.map(function (c) { return '<button type="button" class="tp-chip" data-bd-addday="' + c.d + '" data-bd-idea="' + esc(i.id) + '">' + esc(c.when) + '</button>'; }).join('') : '') +
-        (opts.length ? '<p class="rb-move-h">' + (cands.length ? 'Or as an option on a busy day' : 'No day has room. Add it as an option on a busy day') + '</p>' + opts.map(function (c) { return '<button type="button" class="tp-chip" data-bd-addday="' + c.d + '" data-bd-opt="1" data-bd-idea="' + esc(i.id) + '">' + esc(c.when) + '</button>'; }).join('') : '') + '</div>';
+      if (!cands.length) h += '<p class="rb-move-none">' + esc(ilReason(need, g)) + '. Nothing fits yet. Move or remove something in Your plan to make room, or add it to a busy day as an option.</p>';
       return h + '</li>';
     }).join('') + '</ul>';
   }
@@ -1663,7 +1661,7 @@
       var it = addedItem(d.bdRm); if (!it) return;
       bdOpen = ''; bdMoving = ''; tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
     }
-    if (d.bdAddto) { bdAdding = bdAdding === d.bdAddto ? '' : d.bdAddto; renderBlk(bdAdding ? '[data-bd-addday]' : '[data-bd-addto="' + CSS.escape(d.bdAddto) + '"]'); return; }
+    if (d.bdAddto) { pickAddNext = true; tp.openSheet('ideaday:' + d.bdAddto, b); return; }
     if (d.bdAddday) {
       var i = IDEAS.filter(function (x) { return x.id === d.bdIdea; })[0], g = stayGrid(); if (!i || !g) return;
       var c = (b.dataset.bdOpt ? ilChoices(i, g).opts : ilCands(ilNeed(i), g)).filter(function (x) { return x.d === +d.bdAddday; })[0]; if (!c) return;
@@ -2547,7 +2545,7 @@
     // above, and the cross, the scrim or Escape closes them
     var isRoute = x.type === 'route', asSheet = isCity || isMatch || isRoute || isDays || isKo || isWt || isIdeas || x.type === 'product' || x.type === 'trip' || x.type === 'spot' || x.type === 'fanspot' || isPoi || isIdea || isPick || isItem;
     pmOpenerEl = null;
-    if (isPick) pickSel = null;
+    if (isPick) { pickSel = null; pickMode = pickAddNext ? 'add' : 'pick'; pickAddNext = false; }
     pmBody.innerHTML = isCity ? pmCity(id.slice(5)) : isPoi ? pmPoi(poiP) : isPick ? '<div class="plan-modal-body tp-pm-pick">' + pmPick(pickI) + '</div>' : isIdea ? '<div class="plan-modal-body tp-pm-idea">' + ideaDetail(ideaI, +ideaK.slice(ideaAt + 1), true) + '</div>' : isIdeas ? '<div class="plan-modal-body tp-pm-ideas"></div>' : isKo ? pmKo(id.slice(3)) : isWt ? pmWt(id.slice(3)) : isDays ? pmDays() : isMatch ? pmMatch(id.slice(6)) : isItem ? pmItem(id.slice(5)) : x.type === 'product' ? pmProduct(id, x) : x.type === 'trip' ? pmTrip(id, x) : isRoute ? pmRoute(id, x) : x.type === 'fanspot' ? pmFanSpot(id, x) : pmSpot(id, x);
     if (isIdeas) { if (!swap) tlIdeasAdded = []; pmBody.firstChild.appendChild(tlIdeas); tlIdeas.hidden = false; tlIdeasDay = +id.slice(6); renderTlIdeas(); }
     pmBody.scrollTop = 0;
@@ -2603,7 +2601,12 @@
       return;
     }
     if (ok && pickSel && pickSel.c) {
-      var pc = pickSel.c; ilPick[iid] = pc; pickSel = null; closePm();
+      var pc = pickSel.c; pickSel = null;
+      if (pickMode === 'add') {   // from the waiting list in Your plan: it goes on the plan, and leaves the list
+        tp.addItem(ilItemFor(i, pc)); tp.say(i.title + ' added to your plan on ' + pc.when + (pc.opt ? ' as an option' : '') + '. ' + state.added.length + ' added.');
+        closePm(); render(true); renderBlk('#v1-bd-lh, .rb-row .rb-r-date'); return;
+      }
+      ilPick[iid] = pc; closePm();
       setTimeout(function () { ilRedraw('[data-open="ideaday:' + CSS.escape(iid) + '"]', 'Goes on ' + pc.when + (pc.opt ? ' as an option' : '') + '.'); }, 0);
     }
   });
