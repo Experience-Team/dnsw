@@ -616,7 +616,9 @@
     var mc = b.ms.length > 1 && tp.matchClash ? tp.matchClash(b.day) : null;
     var h = (mc ? '<p class="v1-md-s v1-md-clash">' + esc(mc.line) + '. Choose the one you\u2019re going to and remove the other.</p>' : '') + b.ms.map(sentence).join('');
     if (first) {
-      return h + '<p class="v1-md-s v1-md-again">Same ground as ' + esc(first.when) + '. <button type="button" class="tp-link" data-nar-goto="' + esc(first.id) + '">See ' + esc(venue) + ' above</button></p>';
+      // The ground again: its own sheet (the one Home's city cards and pins open), where the person is, rather than a jump up the page (30 Nov 2026)
+      var host = tp.hosts && tp.hosts[venue];
+      return h + '<p class="v1-md-s v1-md-again">Same ground as ' + esc(first.when) + '. ' + (host ? '<button type="button" class="tp-link" data-open="city:' + esc(venue) + '" aria-haspopup="dialog">See ' + esc(venue) + '</button>' : '') + '</p>';
     }
     seenVenue[venue] = { id: 'v1-blk-' + b.key, when: K.dayLabel(b.day) };
     // How far, how long, from the nearer place they stay
