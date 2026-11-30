@@ -30,3 +30,28 @@
   .v1-ic-main:active, .v1-il-more:active { transform: none; }
   .v1-added-in .tp-ico-circ, .v1-added-in .tp-add-t { animation: none; }
 }
+
+/* Why an idea cannot go on a day, and Keep for later */
+.v1-ic-why { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.4; color: var(--c-ink); }
+.v1-ic-keep { min-height: 36px; padding: 0 var(--space-3); border: var(--bw-2, 2px) solid var(--c-line-ink, var(--c-ink)); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.v1-ic-keep:active { transform: scale(.98); }
+.v1-ic-keep:focus-visible, .v1-lk-x:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+/* Liked, not placed yet */
+.v1-lk { margin-bottom: var(--space-6); }
+.v1-lk-h { margin: 0 0 var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.v1-lk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.v1-lk-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3); border: 1px solid var(--c-line); border-radius: var(--radius-md); }
+.v1-lk-t { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.v1-lk-n { font-weight: var(--fw-semi); }
+.v1-lk-row .v1-ic-why { flex: 1 1 auto; }
+.v1-lk-x { margin-left: auto; }
+
+/* The collapsed Your plan card, once dates are set: one segment per block of the stay. Absolute inside the strip's 8px: the card keeps its height. */
+.tp-tl-strip.v1-stay-on > :not(.v1-tl-blocks) { display: none; }
+.v1-tl-blocks { position: absolute; inset: 0; display: flex; gap: 3px; }
+.v1-tl-day { flex: 1 1 0; min-width: 0; display: flex; gap: 1px; }
+.v1-tl-b { flex: 1 1 0; min-width: 0; height: 8px; border-radius: 1px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-fill-strong); transition: background-color var(--dur-small) var(--ease-out), box-shadow var(--dur-small) var(--ease-out); }
+.v1-tl-b.is-used { background: var(--c-ink); box-shadow: none; }
+.v1-tl-b.is-match { background: var(--c-accent); box-shadow: none; }
+.v1-tl-b.is-off { background: transparent; box-shadow: none; opacity: .35; background-image: repeating-linear-gradient(135deg, var(--c-fill-strong) 0 1px, transparent 1px 3px); }
+@media (prefers-reduced-motion: reduce) { .v1-tl-b { transition: none; } .v1-ic-keep:active { transform: none; } }

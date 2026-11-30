@@ -1823,6 +1823,7 @@
       (Object.keys(tlClash).length ? '<li><span class="tp-tl-key-clash" aria-hidden="true"></span>Clash: two things on one day</li>' : '');
     // A selected match that is no longer shown is let go
     if (tlSel > -1 && !TLM[tlSel].vis) tlSel = -1;
+    if (window.tpPicker && window.tpPicker.stayBar) window.tpPicker.stayBar(tl, setValue); // the stay's blocks, once dates are set (30 Nov 2026)
     tlFreeDraw();
     tlRenderDetail();
   }

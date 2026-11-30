@@ -5,7 +5,7 @@
    times[stay] = { walk (only where it could be walked), pt (public transport), car }. image is a file in assets/images
    (no extension; a name in pv-device.js's picture list also works). duration is "Half day", "Full day" or "Two days or more".
    Generated from coordinates with idea-specific speeds, then tidied by hand. */
-window.cnSampleIdeas = [{ "id": "syd-opera-house", "name": "Sydney Opera House and the Botanic Garden", "area": "Circular Quay", "blurb": "Bennelong Point, the harbour foreshore and the Royal Botanic Garden: a loop you can do slowly.", "image": "sydneycom_water-activities-in-sydney_1", "duration": "Half day", "city": "sydney", "ll": [-33.8568, 151.2153], "times": { "Sydney CBD": { "pt": 13, "car": 8, "walk": 19 },
+window.cnSampleIdeas = [{ "id": "syd-opera-house", "name": "Sydney Opera House and the Botanic Garden", "area": "City", "blurb": "Bennelong Point, the harbour foreshore and the Royal Botanic Garden: a loop you can do slowly.", "image": "sydneycom_water-activities-in-sydney_1", "duration": "Half day", "city": "sydney", "ll": [-33.8568, 151.2153], "times": { "Sydney CBD": { "pt": 13, "car": 8, "walk": 19 },
  "Surry Hills": { "pt": 18, "car": 11, "walk": 41 },
  "The Rocks": { "pt": 12, "car": 6, "walk": 9 },
  "Bondi": { "pt": 26, "car": 17 },
@@ -15,7 +15,7 @@ window.cnSampleIdeas = [{ "id": "syd-opera-house", "name": "Sydney Opera House a
  "Sydney Olympic Park": { "pt": 43, "car": 30 },
  "Moore Park": { "pt": 19, "car": 12, "walk": 48 },
  "Newcastle": { "pt": 185, "car": 136 } } },
- { "id": "syd-rocks-barangaroo", "name": "The Rocks and Barangaroo Reserve", "area": "The Rocks", "blurb": "Sandstone laneways, the weekend market and a headland park on the old docks.", "image": "the-rocks", "duration": "Half day", "city": "sydney", "ll": [-33.86, 151.205], "times": { "Sydney CBD": { "pt": 13, "car": 7, "walk": 14 },
+ { "id": "syd-rocks-barangaroo", "name": "The Rocks and Barangaroo Reserve", "area": "City", "blurb": "Sandstone laneways, the weekend market and a headland park on the old docks.", "image": "the-rocks", "duration": "Half day", "city": "sydney", "ll": [-33.86, 151.205], "times": { "Sydney CBD": { "pt": 13, "car": 7, "walk": 14 },
  "Surry Hills": { "pt": 17, "car": 10, "walk": 37 },
  "The Rocks": { "pt": 11, "car": 6, "walk": 4 },
  "Bondi": { "pt": 28, "car": 18 },
