@@ -20,7 +20,7 @@
   var panel = document.getElementById('tp-tl-panel'), foot = document.getElementById('tp-tl-foot');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Oct', 'Nov'];
-  var NDAYS = 44, PAD = 16, SLIVER = 20, OUT_W = 12;
+  var NDAYS = 44, PAD = 16, SLIVER = 20, OUT_W = 12, KO_TOP = 92, KO_ROW = 20, koRows = 1;
   var moving = null, flashIds = [], ideasOpen = {}, ideasMore = {};
   function dateOf(d) { return new Date(Date.UTC(2027, 9, 1 + d)); }
   function dayLabel(d) { var x = dateOf(d); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth() - 9]; }
@@ -311,15 +311,21 @@
     band.style.left = x[tr.a] + 'px'; band.style.width = (x[tr.z + 1] - x[tr.a]) + 'px';
     band.querySelector('b').textContent = M0 && M0.range ? 'Your trip' : ''; band.style.display = M0 && M0.range ? '' : 'none';
     // Later rounds in NSW, named, on rows so no two names touch
+    // Under the axis, in rows that share the lane with the "Your trip" name, so no name sits on a day's date or touches
+    // another name (30 Nov 2026: above the axis they covered the dates when the days were wide enough to show them)
     var ko = track.querySelector('.rb-ko'), rows = [], vw = view.clientWidth, h = '';
-    laterStages().forEach(function (s) {
+    // Stages on neighbouring days share one name ("Bronze Final and Final", 12 and 13 Nov), so two names never crowd one spot
+    var stg = [];
+    laterStages().forEach(function (s) { var p = stg[stg.length - 1]; if (p && s.a - p.z <= 1) { p.stage += ' and ' + s.stage; p.z = s.z; } else stg.push({ stage: s.stage, a: s.a, z: s.z }); });
+    if (M0 && M0.range) { var tw0 = measure('Your trip', 999, '600 12px ' + fontFam).ok ? CAN.measureText('Your trip').width : 60; rows[0] = [[x[tr.a], x[tr.a] + tw0 + 6]]; }
+    stg.forEach(function (s) {
       var cx = (x[s.a] + x[s.z + 1]) / 2, name = s.stage, wd = measure(name, 999, '600 12px ' + fontFam).ok ? (CAN.measureText(name).width + 10) : 70;
       var left = Math.max(PAD, Math.min(x[44] - wd, cx - wd / 2)), r = 0; // inside the 16px margins, so no name is cut at the screen's edge
       while (rows[r] && rows[r].some(function (q) { return left < q[1] + 4 && left + wd > q[0]; })) r++;
       (rows[r] = rows[r] || []).push([left, left + wd]);
-      h += '<span class="rb-kn" style="left:' + left.toFixed(1) + 'px;top:' + (r * 17) + 'px;width:' + wd.toFixed(0) + 'px"><span>' + esc(name) + '</span><i style="left:' + (cx - left).toFixed(1) + 'px;height:' + (33 - r * 17) + 'px"></i></span>';
+      h += '<span class="rb-kn" style="left:' + left.toFixed(1) + 'px;top:' + (r * KO_ROW) + 'px;width:' + wd.toFixed(0) + 'px"><span>' + esc(name) + '</span><i style="left:' + (cx - left).toFixed(1) + 'px;height:' + (KO_TOP - 74 + r * KO_ROW) + 'px"></i></span>';
     });
-    ko.innerHTML = h;
+    ko.innerHTML = h; koRows = Math.max(1, rows.length);
     // The chosen day's label stays visible at every level: on the cell when it is wide enough, else this tag over it
     var sd = sel, tag = track.querySelector('.rb-selTag');
     if (sd === null) { tag.hidden = true; }
@@ -548,7 +554,7 @@
   // The ribbon is as tall as what it says, so nothing is cut off and no empty room is left under it
   function fitCard() {
     var h = 100, top = track.getBoundingClientRect().top;
-    if (level === 0) h = 112;
+    if (level === 0) h = KO_TOP + koRows * KO_ROW + 6; // the later rounds' names take as many rows as they need under the axis
     else {
       track.querySelectorAll('.rb-d').forEach(function (c) {
         var r = c.getBoundingClientRect(); if (r.right < 0 || r.left > innerWidth) return;

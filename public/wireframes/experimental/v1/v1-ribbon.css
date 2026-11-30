@@ -249,3 +249,7 @@
 .rb-t--out .rb-t-n { color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
 /* The trip band sits over the days' own shading, so its "Your trip" label is never covered by a day (30 Nov 2026) */
 .rb-band { z-index: 1; }
+/* The later rounds' names sit under the axis (30 Nov 2026); each stem rises to its day's dot on the axis */
+.rb-ko { top: 92px; height: auto; bottom: 0; }
+.rb-kn > i { top: auto; bottom: 100%; }
+.rb-kn > i::after { top: -3px; bottom: auto; }
