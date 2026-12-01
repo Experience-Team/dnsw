@@ -75,7 +75,7 @@
 
   /* ---------- 3. Pick a team ---------- */
   var pick = $('v2-p1-pick'), teamTitle = $('v2-p1-team-title'), teamIntro = $('v2-p1-team-intro');
-  var changing = false, shown = undefined;   // shown: the team the sections were last drawn for (null: none)
+  var shown = undefined;   // shown: the team the sections were last drawn for (null: none)
   function matchRow(f, withCity) {
     var later = !isPool(f), cur = current(), yours = !!cur && sidesOf(f).indexOf(cur) > -1;
     var teams = later ? 'Teams to be decided' : f.t;
@@ -155,18 +155,12 @@
   var moment = null;                   // set while a pick made here is being drawn
   var body = document.querySelector('#tp-phone .cn-body');   // the page's scroller (the For France marks watch it)
   function toMap() { var sec = $('v2-p1-matches'); if (sec && tp.goTo) tp.goTo(sec); }
-  function pickToast(cur) {
-    if (!tp.toast) return;
-    var go = function (sec) { return function () { if (tp.goTo) tp.goTo(sec); }; };
-    if (!cur) tp.toast('The page now shows every team.', { label: 'See the matches', fn: go($('v2-p1-matches')) });
-    else if (nswOf(cur).length) tp.toast('The page now follows ' + cur + '.', { label: 'See ' + cur + '’s matches', fn: go($('v2-p1-matches')) });
-    else tp.toast('The page now follows ' + cur + '.', { label: 'See where to watch', fn: function () { openFaq('fan'); } });
-  }
+  // Follow no team: the page stays put and the change lands below, so one toast says so, with a link there (check 11)
+  function clearToast() { if (tp.toast) tp.toast('The page now shows every team.', { label: 'See the matches', fn: function () { if (tp.goTo) tp.goTo($('v2-p1-matches')); } }); }
   pick.addEventListener('click', function (e) {
     var t = e.target.closest('[data-v2-team]');
     if (t) {
       var n = t.getAttribute('data-v2-team'), was = current();
-      changing = false;
       if (n === was) { toMap(); return; }   // their team already: take them to it again
       moment = true;
       setTeam(n);                       // the picker's state event redraws every section (a switch redraws twice: no team, then the new one)
@@ -175,9 +169,9 @@
       return;
     }
     if (e.target.closest('[data-v2-clear]')) {
-      changing = false; setTeam(null);
+      setTeam(null);
       if (current() === null && shown === null) renderAll(true);
-      focusTitle(); pickToast(null); return;
+      focusTitle(); clearToast(); return;
     }
     var fq = e.target.closest('[data-v2-p1-faq]');
     if (fq) { e.preventDefault(); openFaq('fan'); }
@@ -693,7 +687,7 @@
   function renderAll(animate) {
     var cur = current(), was = shown, changed = was !== cur;
     shown = cur;
-    if (changed) { filter = cur && nswOf(cur).length ? 'team' : 'all'; venueFilter = null; if (!cur) changing = false; }
+    if (changed) { filter = cur && nswOf(cur).length ? 'team' : 'all'; venueFilter = null; }
     renderTeam(animate && changed);
     renderIntro(); renderFilters(); renderList(animate && changed);
     renderVenues(animate && changed);

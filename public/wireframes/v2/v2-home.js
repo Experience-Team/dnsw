@@ -369,24 +369,6 @@
     email.value = '';
   });
   email.addEventListener('input', function () { if (!err.hidden) bad(''); if (!done.hidden) done.hidden = true; });
-
-  /* ---------- Share this page: the device's share sheet, or the link is copied. The button itself confirms (Link
-     copied, for a few seconds), not a toast: a toast here would sit over the button (check 11). If the copy fails, the
-     link shows under the button to copy by hand ---------- */
-  var shareBtn = document.getElementById('tp-home-share-btn'), shareSaid = document.getElementById('tp-home-share-said'), shareT = 0;
-  var TICK = '<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
-  // Phase 1 (30 Nov 2026): the section is Take your plan with you, whose button opens Share and export options (v2/v2-phase1.js)
-  if (shareBtn) shareBtn.addEventListener('click', function () {
-    // Phase 1 (29 Nov 2026): the link carries the team picked, so it opens this page already personalised (v2/v2-phase1.js)
-    var P1 = window.v2P1, url = P1 ? P1.shareUrl() : location.href.split('#')[0];
-    var data = { title: 'Rugby World Cup 2027 in NSW', text: P1 ? P1.shareText() : 'Plan your 3rd half: our matches and our days in NSW.', url: url };
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share(data).catch(function () {}); return; }
-    function copied() {
-      shareBtn.innerHTML = TICK + 'Link copied'; shareSaid.textContent = 'Link copied. Paste it in a message to the people you\u2019re going with.';
-      clearTimeout(shareT); shareT = setTimeout(function () { shareBtn.textContent = 'Share this page'; shareSaid.textContent = ''; }, 6000);
-    }
-    function cant() { shareSaid.innerHTML = 'Copy this link to share it: <span class="tp-home-share-url">' + esc(url) + '</span>'; }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(copied, cant);
-    else cant();
-  });
+  /* Share this page (29 Nov) is gone since 30 Nov 2026: the section is Take your plan with you, whose button opens Share and export
+     options (v2/v2-phase1.js, v2/v2-saved.js) */
 })();

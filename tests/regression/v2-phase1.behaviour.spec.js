@@ -360,6 +360,48 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-sharecard')).toContainText('1 thing saved');
   });
 
+  // Wrap-up 1 Dec 2026: tests for the session's changes that had none
+  test('one newsletter sign-up: the page\'s updates, none in the footer', async ({ page }) => {
+    await home(page);
+    await expect(page.locator('#tp-news')).toHaveCount(1);
+    await expect(page.locator('.tp-foot-promo')).toHaveCount(0);
+  });
+
+  test('the team grid\'s cards are one height, on a phone and on desktop', async ({ page }) => {
+    for (const size of [PHONE, { width: 1440, height: 900 }]) {
+      await home(page, 'reset', size);
+      const hs = await page.locator('#v2-p1-pick .v2-p1-t').evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().height)))]);
+      expect(hs.length).toBe(1);
+    }
+  });
+
+  test('on desktop, Your plan floats at the bottom right, 24px in from the corner', async ({ page }) => {
+    await home(page, 'reset', { width: 1440, height: 900 });
+    await page.locator('#tp-reads button:has-text("Add")').first().click();
+    const b = page.locator('.v2-pb:not(.v2-pb--top)');
+    await expect(b).toBeVisible();
+    await expect(page.locator('.v2-pb--top')).toBeHidden();
+    const g = await b.evaluate((e) => { const r = e.getBoundingClientRect(), p = document.getElementById('tp-phone').getBoundingClientRect(); return [Math.round(p.right - r.right), Math.round(p.bottom - r.bottom)]; });
+    expect(g).toEqual([24, 24]);
+  });
+
+  test('Drop goal\'s team screen on desktop shows its rows of cards apart, each card full height', async ({ page }) => {
+    await home(page, 'reset', { width: 1440, height: 900 });
+    const play = page.locator('#tp-home-kick [data-view="kick"]').first();
+    await play.scrollIntoViewIfNeeded(); await play.click();
+    await expect(page.locator('#v2-ob')).toBeVisible();
+    await expect.poll(() => page.locator('#v2-ob .tp-card2').first().evaluate((e) => e.getBoundingClientRect().height)).toBeGreaterThan(90);
+  });
+
+  test('the desktop page shows Phase 1\'s desktop layout in a narrow window', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.goto('/wireframes/prototype-pick-your-team-desktop.html?reset');
+    const fr = page.frameLocator('#dk-frame');
+    await expect(fr.locator('#v2-p1-pick .v2-p1-t').first()).toBeVisible();
+    const f = page.frames().find((x) => /v2-frame/.test(x.url()));
+    expect(await f.evaluate(() => [innerWidth, getComputedStyle(document.querySelector('.v2-p1-grid')).gridTemplateColumns.split(' ').length])).toEqual([1440, 6]);
+  });
+
   test('nothing scrolls sideways at 390 wide, with no team and with a team', async ({ page }) => {
     for (const q of ['', 'team=France', 'team=Argentina']) {
       await home(page, 'reset');
