@@ -258,4 +258,11 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
       expect(w.sw, q).toBeLessThanOrEqual(w.cw);
     }
   });
+  // 1 Dec 2026: sections kept in the file but hidden (the first planner sections) stay hidden on desktop, where shared.css's layout
+  // gave them display: grid, so a second team picker and a second Where the matches are showed above the footer
+  test('hidden sections stay hidden on desktop', async ({ page }) => {
+    await home(page, 'reset', { width: 1440, height: 900 });
+    expect(await page.evaluate(() => [...document.querySelectorAll('#tp-home > section[hidden]')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.id))).toEqual([]);
+    await expect(page.locator('#tp-home-plan')).toBeHidden();
+  });
 });
