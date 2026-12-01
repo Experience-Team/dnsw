@@ -228,3 +228,13 @@
 @media (min-width: 1024px) {
   .pv-device #tp-phone .v1-il-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7) var(--space-5); align-items: start; }
 }
+/* Where you're staying on a phone (30 Nov 2026): a button that looks like the search box and opens the place sheet */
+.tp-place-field { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); border: var(--bw-2) solid var(--c-line-strong); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink-2); font: inherit; font-size: 1rem; font-weight: 400; text-align: left; cursor: pointer; }
+.tp-place-field:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+.tp-place-ico { flex: none; color: var(--c-ink-2); }
+.tp-ps-h { margin: var(--space-4) 0 var(--space-1); font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); }
+.tp-ps-h:first-child { margin-top: 0; }
+.tp-ps-l { list-style: none; margin: 0; padding: 0; }
+.tp-ps-l .tp-place-opt { min-height: 44px; padding: 0; border-bottom: 1px solid var(--c-line-soft); }
+.tp-ps .tp-place-none { padding: var(--space-2) 0; }
+#tp-ps-list { padding-top: var(--space-3); }

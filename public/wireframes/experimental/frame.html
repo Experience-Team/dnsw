@@ -746,6 +746,23 @@
       <!-- Your teams: a list editor stacked over the plan (no fan here; the fan is on the page). Pinned at the top: your
            picks as removable chips, the count of their matches, the last change (with Undo where offered) and a search
            field; only the list scrolls; Done is pinned at the foot. Every pick goes through the same state as the fan. -->
+      <!-- Where you're staying, on a phone (30 Nov 2026): the place search in a sheet over the page. The search field is pinned at the
+           top with the matches straight under it, so the keyboard never covers them; with nothing typed, every NSW place is
+           listed by area. Picking one sets it and closes the sheet (v1-third-half.js, placeSheet). -->
+      <div class="cn-sheet tp-stack tp-ts tp-ps" id="tp-ps" role="dialog" aria-modal="true" aria-labelledby="tp-ps-title" tabindex="-1" inert>
+        <span class="cn-grabber" aria-hidden="true"></span>
+        <div class="cn-sheet-head">
+          <h3 class="cn-sheet-title" id="tp-ps-title">Find a place in NSW</h3>
+          <button type="button" class="cn-close" data-stack-close aria-label="Close"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="tp-ts-top">
+          <label class="visually-hidden" for="tp-ps-find">Find a place in NSW</label>
+          <input class="cn-field tp-ts-find" id="tp-ps-find" enterkeyhint="search" type="search" placeholder="For example Parramatta" autocomplete="off" aria-controls="tp-ps-list" />
+        </div>
+        <div class="tp-ts-body" id="tp-ps-body">
+          <div id="tp-ps-list" role="group" aria-label="NSW places"></div>
+        </div>
+      </div>
       <div class="cn-sheet tp-stack tp-ts" id="tp-ts" role="dialog" aria-modal="true" aria-labelledby="tp-ts-title" tabindex="-1" inert>
         <span class="cn-grabber" aria-hidden="true"></span>
         <div class="cn-sheet-head">
