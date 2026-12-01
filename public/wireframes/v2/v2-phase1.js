@@ -26,7 +26,25 @@
   function sidesOf(f) { return f.t && isPool(f) ? f.t.split(' v ') : []; }
   var NAMES = Object.keys(tp.teams).sort();
   function current() { var p = (state.picked || []).filter(function (n) { return tp.teams[n]; }); return p[0] || null; }
-  function matchesOf(n) { return FX.filter(function (f) { return sidesOf(f).indexOf(n) > -1; }); }
+  /* Dates: the fixtures say "Sun 17 Oct" (2027). A team's matches are listed by date, and the countdown counts whole days from
+     today in Sydney to the match day (?tp-now=<ISO date> moves "today", as it does for the hero's countdown) */
+  var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  function dayOf(f) { var m = /(\d+) (\w{3})/.exec(f.d || ''); return m ? Date.UTC(2027, MON[m[2]], +m[1]) : 0; }
+  function byDate(a, b) { return dayOf(a) - dayOf(b) || FX.indexOf(a) - FX.indexOf(b); }
+  var nowOffset = (function () { var m = /[?&]tp-now=([^&]+)/.exec(location.search), t = m ? Date.parse(decodeURIComponent(m[1])) : NaN; return isNaN(t) ? 0 : t - Date.now(); })();
+  function today() {
+    var d = new Date(Date.now() + nowOffset), p = {};
+    try { new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(d).forEach(function (x) { p[x.type] = +x.value; }); }
+    catch (e) { p = { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() }; }
+    return Date.UTC(p.year, p.month - 1, p.day);
+  }
+  function daysTo(f) { return Math.round((dayOf(f) - today()) / 864e5); }
+  function matchesOf(n) { return FX.filter(function (f) { return sidesOf(f).indexOf(n) > -1; }).sort(byDate); }
+  /* The match the card counts down to: their next match in NSW, or their next match anywhere when none is left in NSW */
+  function nextOf(n) {
+    var up = matchesOf(n).filter(function (f) { return daysTo(f) >= 0; });
+    return up.filter(function (f) { return !f.a; })[0] || up[0] || null;
+  }
   function nswOf(n) { return matchesOf(n).filter(function (f) { return !f.a; }); }
   function interOf(n) { return matchesOf(n).filter(function (f) { return f.a; }); }
   function kick(f) { return f.k ? f.k + ' Sydney time' : 'Kick-off to be confirmed'; }
@@ -59,10 +77,10 @@
   var pick = $('v2-p1-pick'), teamTitle = $('v2-p1-team-title'), teamIntro = $('v2-p1-team-intro');
   var changing = false, shown = undefined;   // shown: the team the sections were last drawn for (null: none)
   function matchRow(f, withCity) {
-    var later = !isPool(f);
+    var later = !isPool(f), cur = current(), yours = !!cur && sidesOf(f).indexOf(cur) > -1;
     var teams = later ? 'Teams to be decided' : f.t;
-    return '<li class="v2-m"><span class="v2-m-d">' + esc(f.d) + '</span>' +
-      '<span class="v2-m-t">' + esc(teams) + (later ? '<span class="v2-m-s">' + esc(f.s) + '</span>' : '') + '</span>' +
+    return '<li class="v2-m' + (yours ? ' is-yours' : '') + '"><span class="v2-m-d">' + esc(f.d) + '</span>' +
+      '<span class="v2-m-t">' + (yours ? '<span class="v2-m-fl" aria-hidden="true">' + flag(cur) + '</span>' : '') + esc(teams) + (later ? '<span class="v2-m-s">' + esc(f.s) + '</span>' : '') + '</span>' +
       '<span class="v2-m-w">' + esc(f.v) + ', ' + esc(cityOf(f)) + '</span>' +
       '<span class="v2-m-k provenance-gap">' + esc(kick(f)) + '</span></li>';
   }
@@ -81,18 +99,40 @@
         '</button></li>';
     }).join('') + '</ul>';
   }
-  function followHTML(n) {
-    var nsw = nswOf(n), inter = interOf(n), h = '';
-    h += '<div class="v2-p1-follow"><p class="v2-p1-who"><span class="v2-p1-who-f" aria-hidden="true">' + flag(n) + '</span><span class="v2-p1-who-n">' + esc(n) + '</span>' +
-      '<button type="button" class="tp-link v2-p1-change" id="v2-p1-change" aria-describedby="v2-p1-team-title">Change</button></p>';
-    if (nsw.length) {
-      h += '<h3 class="v2-p1-h3">In NSW</h3><ol class="v2-p1-pms">' + nsw.map(plainRow).join('') + '</ol>';
-      if (inter.length) h += '<h3 class="v2-p1-h3">Interstate</h3><ol class="v2-p1-pms">' + inter.map(plainRow).join('') + '</ol>';
+  function flagSrc(n) { var m = /src="([^"]+)"/.exec(flag(n)); return m ? m[1] : ''; }
+  /* Following (30 Nov 2026): the team's card is the moment the page turns to their side. It wears the colourway (the fan's own),
+     with their flag, and counts down to their next match in NSW (or their next match, when none is in NSW). Their matches follow
+     in one list by date, each tagged In NSW or Interstate. */
+  function countdown(f) {
+    var d = daysTo(f);
+    if (d === 0) return { big: 'Match day', rest: esc(f.t) };
+    if (d === 1) return { big: 'Tomorrow', rest: esc(f.t) };
+    return { big: d + ' days', rest: 'to ' + esc(f.t) };
+  }
+  function cardHTML(n) {
+    var nx = nextOf(n), src = flagSrc(n), h = '<div class="v2-p1-card" id="v2-p1-card">';
+    h += '<div class="v2-p1-card-top">' + (src ? '<img class="v2-p1-card-fl" id="v2-p1-card-fl" src="' + src + '" alt="" width="48" height="32">' : '<span></span>') +
+      '<button type="button" class="tp-link v2-p1-change" id="v2-p1-change" aria-describedby="v2-p1-team-title">Change</button></div>';
+    if (nx) {
+      var c = countdown(nx);
+      h += '<p class="v2-p1-card-k">' + (nx.a ? 'Next match' : 'Next in NSW') + '</p>' +
+        '<p class="v2-p1-card-n"><span class="v2-p1-card-big">' + c.big + '</span> ' + c.rest + '</p>' +
+        '<p class="v2-p1-card-w">' + esc(nx.d) + ', ' + esc(kick(nx)) + '<br>' + esc(nx.v) + ', ' + esc(cityOf(nx)) + '</p>';
     } else {
+      h += '<p class="v2-p1-card-n">' + esc(n) + '’s group matches have been played.</p>';
+    }
+    return h + '</div>';
+  }
+  function tagged(f) {
+    return plainRow(f).replace('<li class="v2-p1-pm">', '<li class="v2-p1-pm">' + (f.a ? '<span class="v2-p1-tag is-inter">Interstate</span>' : '<span class="v2-p1-tag is-nsw">In NSW</span>'));
+  }
+  function followHTML(n) {
+    var all = matchesOf(n), h = '<div class="v2-p1-follow"><div class="v2-p1-follow-a">' + cardHTML(n);
+    if (!nswOf(n).length) {
       h += '<p class="v2-p1-inter"><strong>' + esc(n) + ' play interstate.</strong> Watch with other fans in NSW.</p>' +
-        '<ol class="v2-p1-pms">' + inter.map(plainRow).join('') + '</ol>' +
         '<p class="v2-p1-faqlink"><a class="tp-link" href="#tp-home-faq-title" data-v2-p1-faq="fan">See the fan festivals FAQ</a></p>';
     }
+    h += '</div><div class="v2-p1-follow-b"><h3 class="v2-p1-h3">' + esc(n) + '’s matches</h3><ol class="v2-p1-pms">' + all.map(tagged).join('') + '</ol></div>';
     return h + '</div>';
   }
   function renderTeam(animate) {
@@ -107,7 +147,52 @@
       var extra = cur ? '<p class="v2-p1-changing"><button type="button" class="tp-link" data-v2-keep="1">Keep following ' + esc(cur) + '</button><span aria-hidden="true"> · </span><button type="button" class="tp-link" data-v2-clear="1">Follow no team</button></p>' : '';
       pick.innerHTML = gridHTML(cur) + extra;
     }
-    if (animate) fade(pick, { y: 12, ms: 420 });
+    var q = $('v2-p1-quiet'); if (q) q.hidden = !!cur;   // "No team?" only means something before a team is picked
+    if (animate && !(cur && !changing && moment)) fade(pick, { y: 12, ms: 420 });
+  }
+  /* ---------- The pick moment (30 Nov 2026) ----------
+     A tap on a team on the page: the grid gives way to their card where it stood. The page holds the card in view (the grid
+     was up to two screens tall, so without this the card could land above the screen), the tapped flag flies into the card's
+     corner, and the card opens downwards behind it. Focus goes to "You're following …", so a keyboard user is where the
+     change is. One toast says the page follows them now, with a link to their matches (CLAUDE.md check 11). Reduced motion:
+     no flight and no opening; the card is simply there. A pick made anywhere else (a shared link, a saved pick) has none of
+     this: the page just arrives personalised. */
+  var moment = null;                   // { from: the tapped flag's rect } while a pick made here is being drawn
+  var body = document.querySelector('#tp-phone .cn-body');
+  function holdCard() {
+    if (!body) return;
+    var nav = phone.querySelector('.tp-cap-wrap'), navH = nav && nav.offsetParent ? nav.offsetHeight : 0;
+    var top = body.getBoundingClientRect().top, t = teamTitle.getBoundingClientRect(), card = $('v2-p1-card');
+    var floor = body.getBoundingClientRect().bottom, cb = card ? card.getBoundingClientRect().bottom : t.bottom;
+    // Only when the title went above the screen, or the card ends below it: then the title comes to just under the nav
+    if (t.top < top + navH + 8 || cb > floor - 8) body.scrollTop += t.top - (top + navH + 24);
+  }
+  function flyFlag(from) {
+    var card = $('v2-p1-card'), fl = $('v2-p1-card-fl');
+    if (!card || reduce.matches || !card.animate) return;
+    card.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: 560, delay: 120, easing: 'cubic-bezier(.25, .8, .25, 1)', fill: 'backwards' });
+    var rows = [].slice.call(pick.querySelectorAll('.v2-p1-follow-b > *, .v2-p1-pm'));
+    rows.forEach(function (el, i) { fade(el, { y: 8, ms: 360, delay: 360 + Math.min(i * 40, 240) }); });
+    if (!fl || !from) return;
+    var to = fl.getBoundingClientRect();
+    var ghost = fl.cloneNode(true); ghost.removeAttribute('id'); ghost.className = 'v2-p1-ghost'; ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.cssText = 'left:' + to.left + 'px;top:' + to.top + 'px;width:' + to.width + 'px;height:' + to.height + 'px';
+    document.body.appendChild(ghost);
+    fl.style.visibility = 'hidden';
+    var sx = from.width / to.width, sy = from.height / to.height, dx = from.left - to.left, dy = from.top - to.top;
+    // A glide the eye can follow (check 1): an even curve over 640ms, with a small lift on the way, landing on the card's corner
+    ghost.animate([
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', boxShadow: '0 0 0 1px rgba(17,17,17,.15)' },
+      { transform: 'translate(' + dx * .45 + 'px,' + (dy * .45 - 18) + 'px) scale(' + (1 + (sx - 1) * .3) * 1.12 + ')', boxShadow: '0 10px 24px rgba(17,17,17,.28)', offset: .55 },
+      { transform: 'none', boxShadow: '0 0 0 1px rgba(17,17,17,.6)' }
+    ], { duration: 640, easing: 'cubic-bezier(.45, .05, .25, 1)' }).onfinish = function () { fl.style.visibility = ''; ghost.remove(); };
+  }
+  function pickToast(cur) {
+    if (!tp.toast) return;
+    var go = function (sec) { return function () { if (tp.goTo) tp.goTo(sec); }; };
+    if (!cur) tp.toast('The page now shows every team.', { label: 'See the matches', fn: go($('v2-p1-matches')) });
+    else if (nswOf(cur).length) tp.toast('The page now follows ' + cur + '.', { label: 'See ' + cur + '’s matches', fn: go($('v2-p1-matches')) });
+    else tp.toast('The page now follows ' + cur + '.', { label: 'See where to watch', fn: function () { openFaq('fan'); } });
   }
   pick.addEventListener('click', function (e) {
     var t = e.target.closest('[data-v2-team]');
@@ -115,12 +200,20 @@
       var n = t.getAttribute('data-v2-team'), was = current();
       changing = false;
       if (n === was) { renderTeam(true); focusTitle(); return; }
-      setTeam(n);                       // the picker's state event redraws every section
+      var tf = t.querySelector('.tp-fl');
+      moment = { from: tf ? tf.getBoundingClientRect() : null };
+      setTeam(n);                       // the picker's state event redraws every section (a switch redraws twice: no team, then the new one)
+      var m = moment; moment = null;
+      if (current() === n) { holdCard(); flyFlag(m.from); focusTitle(); pickToast(n); }
       return;
     }
     if (e.target.closest('#v2-p1-change')) { changing = true; renderTeam(true); var on = pick.querySelector('.v2-p1-t.is-on') || pick.querySelector('.v2-p1-t'); if (on) on.focus({ preventScroll: true }); return; }
     if (e.target.closest('[data-v2-keep]')) { changing = false; renderTeam(true); var ch = $('v2-p1-change'); if (ch) ch.focus({ preventScroll: true }); return; }
-    if (e.target.closest('[data-v2-clear]')) { changing = false; setTeam(null); if (current() === null && shown === null) renderAll(true); return; }
+    if (e.target.closest('[data-v2-clear]')) {
+      changing = false; setTeam(null);
+      if (current() === null && shown === null) renderAll(true);
+      focusTitle(); pickToast(null); return;
+    }
     var fq = e.target.closest('[data-v2-p1-faq]');
     if (fq) { e.preventDefault(); openFaq('fan'); }
   });
@@ -192,13 +285,198 @@
       b.innerHTML = '<span class="v2-p1-pin-i" aria-hidden="true"></span><span class="v2-p1-pin-l"><span class="v2-p1-pin-n">' + esc(SHORT[v]) + '</span><span class="v2-p1-pin-c"></span></span>';
       pins.appendChild(b); pinEls[v] = b;
     });
+    // The layers (30 Nov 2026): switches over the map's top left, and the idea and fan spot pins under the stadium pins
+    var pinsBox = mapEl.querySelector('.v2-p1-pins');
+    dotsEl = document.createElement('div'); dotsEl.className = 'v2-p1-dots'; mapEl.insertBefore(dotsEl, pinsBox);
+    swEl = document.createElement('div'); swEl.className = 'v2-p1-sw'; swEl.setAttribute('role', 'group'); swEl.setAttribute('aria-label', 'Show on the map');
+    swEl.innerHTML = LAYERS.map(function (x) { return '<button type="button" class="v2-p1-swb" data-v2-layer="' + x[0] + '" aria-pressed="' + layer[x[0]] + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('');
+    mapEl.appendChild(swEl);
+    drawDots();
     mapEl.addEventListener('click', function (e) {
+      var sw = e.target.closest('[data-v2-layer]');
+      if (sw) {
+        var k = sw.getAttribute('data-v2-layer'); layer[k] = !layer[k]; sw.setAttribute('aria-pressed', layer[k]);
+        drawDots(); placeNames(true);
+        tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and pubs') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
+        return;
+      }
+      var dot = e.target.closest('[data-v2-dot]');
+      if (dot) { openSheet(dot.getAttribute('data-v2-dot'), dot); return; }
       var p = e.target.closest('[data-v2-venue]'); if (!p) return;
       var v = p.getAttribute('data-v2-venue'); venueFilter = venueFilter === v ? null : v;
       renderFilters(); renderList(true); fitMap(true);
     });
     if (window.ResizeObserver) new ResizeObserver(function () { if (mapEl.clientWidth) fitMap(false); }).observe(mapEl);
   }
+  /* ---------- The map's layers (30 Nov 2026), from Phase 2's trip map ----------
+     Two switches over the map: Ideas, on from the start, and Fan zones and pubs. Ideas are the destination pages' places
+     (concepts-destinations.js, with their points in concepts-geo.js); fan zones and pubs are sample (v2-fanspots.js). They show
+     where the map is looking: the map still frames the stadiums on show, and an idea or fan spot inside that view gets a small
+     pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
+     first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
+  var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']], layer = { ideas: true, fans: false };
+  var GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.v2FanSpots || [], SKIND = window.v2FanKinds || {};
+  var dotsEl = null, swEl = null;
+  function dotItems() {
+    var out = [];
+    // Fan spots first: there are fewer, and someone who switches them on wants to see them, so where they crowd an idea they win
+    if (layer.fans) SPOTS.forEach(function (s) { out.push({ key: 'spot:' + s.id, kind: 'spot', label: s.name, ll: s.ll, s: s }); });
+    if (layer.ideas) DEST.forEach(function (d) { var ll = GEOI[d.id]; if (ll) out.push({ key: 'idea:' + d.id, kind: 'idea', label: d.title, ll: ll, d: d }); });
+    return out;
+  }
+  function addedKey(key) { var id = (key.indexOf('idea:') === 0 ? 'v2idea:' : 'v2spot:') + key.slice(key.indexOf(':') + 1); return (state.added || []).some(function (x) { return x.id === id; }); }
+  function dotLabel(x) { return x.label + (x.kind === 'idea' ? ', idea' : ', ' + (SKIND[x.s.kind] || 'Fan zone').toLowerCase() + ', sample') + (addedKey(x.key) ? ', in your plan' : '') + '. Details'; }
+  function drawDots() {
+    if (!dotsEl) return;
+    dotsEl.innerHTML = dotItems().map(function (x) {
+      return '<button type="button" class="v2-p1-dot is-' + x.kind + (x.s ? (/pub|club/.test(x.s.kind) ? ' is-pub' : ' is-fz') : '') + (addedKey(x.key) ? ' is-added' : '') + '" data-v2-dot="' + esc(x.key) + '" aria-label="' + esc(dotLabel(x)) + '" aria-haspopup="dialog"><i aria-hidden="true"></i><b aria-hidden="true">' + esc(x.label) + '</b></button>';
+    }).join('');
+    positionDots();
+  }
+  // In place, so a focused pin keeps focus: which are in the plan (filled)
+  function markDots() {
+    if (!dotsEl) return;
+    var map = {}; dotItems().forEach(function (x) { map[x.key] = x; });
+    [].forEach.call(dotsEl.children, function (b) { var x = map[b.getAttribute('data-v2-dot')]; if (!x) return; b.classList.toggle('is-added', addedKey(x.key)); b.setAttribute('aria-label', dotLabel(x)); });
+  }
+  function positionDots() {
+    if (!dotsEl || !lastView) return;
+    var v = lastView, map = {}; dotItems().forEach(function (x) { map[x.key] = x; });
+    [].forEach.call(dotsEl.children, function (b) {
+      var x = map[b.getAttribute('data-v2-dot')]; if (!x) return;
+      var p = px(x.ll), l = (p[0] - v.x0) / v.vw * 100, t = (p[1] - v.y0) / v.vh * 100, inside = l > 3 && l < 97 && t > 3 && t < 97;
+      b.style.left = l.toFixed(2) + '%'; b.style.top = t.toFixed(2) + '%';
+      b.classList.toggle('is-away', !inside); b.tabIndex = inside ? 0 : -1;
+    });
+  }
+  /* Once the map has settled: a pin under the switches or a stadium pin steps aside (hidden), then each name goes right of its pin,
+     or left, or is left off when neither has room. placed: the stadium pins and their labels, in screen boxes; this adds to it */
+  function placeDots(placed, box) {
+    if (!dotsEl) return;
+    var hit = function (q) { return placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; }); };
+    if (swEl) { var s = swEl.getBoundingClientRect(); placed.push([s.left - 4, s.top - 4, s.right + 4, s.bottom + 4]); }
+    var on = [];
+    [].forEach.call(dotsEl.children, function (b) {
+      b.classList.remove('is-l', 'no-l', 'is-under');
+      if (b.classList.contains('is-away')) return;
+      var r = b.querySelector('i').getBoundingClientRect(), q = [r.left - 1, r.top - 1, r.right + 1, r.bottom + 1];
+      if (hit(q)) { b.classList.add('is-under'); b.tabIndex = -1; return; }
+      b.tabIndex = 0; placed.push(q); on.push(b);
+    });
+    on.forEach(function (b) {
+      var lb = b.querySelector('b');
+      var fits = function () { var r = lb.getBoundingClientRect(), q = [r.left - 2, r.top - 1, r.right + 2, r.bottom + 1]; return r.left >= box.left + 4 && r.right <= box.right - 4 && r.top >= box.top + 2 && r.bottom <= box.bottom - 2 && !hit(q) ? q : null; };
+      var q = fits();
+      if (!q) { b.classList.add('is-l'); q = fits(); }
+      if (!q) { b.classList.remove('is-l'); b.classList.add('no-l'); return; }
+      placed.push(q);
+    });
+  }
+
+  /* ---------- A pin's details, in a sheet (30 Nov 2026) ----------
+     The layout of Phase 2's sheet for an idea or a fan spot: the picture, then its kind with Add on the right, the name, why it is
+     worth it, Practical details and a link out. One level, so the close cross, Escape, a tap outside, a tap on the grabber or a
+     drag down past a third close it, and focus goes back to the pin. Add puts it in Your plan (v2-saved.js reads data-v2-add). */
+  var VEN_NAME = { 'Sydney Football Stadium': 'Moore Park', 'Stadium Australia': 'Sydney Olympic Park', 'Newcastle Stadium': 'Newcastle Stadium' };
+  function km(a, b) { var R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r, h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
+  // The nearest stadium: of the team's NSW matches when there are some, otherwise of all three
+  function nearest(ll) {
+    var cur = current(), vs = cur && nswOf(cur).length ? nswOf(cur).map(function (f) { return f.v; }) : VENUES.slice(), best = null;
+    vs.forEach(function (v) { var d = km(ll, GEO.venues[v]); if (!best || d < best.d) best = { v: v, d: d }; });
+    return best && { name: VEN_NAME[best.v] || best.v, km: Math.round(best.d), mine: !!(cur && nswOf(cur).length), team: cur };
+  }
+  function slugImg(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  function ideaHTML(d) {
+    var n = nearest(GEOI[d.id]), CITYN = { sydney: 'Sydney', newcastle: 'Newcastle' };
+    var why = (d.kind === 'half' ? 'It takes about half a day.' : 'It takes the whole day.') + (n ? ' About ' + n.km + ' km from ' + n.name + (n.mine ? ', where ' + n.team + ' play' : '') + '.' : '');
+    return '<div class="ph-img v2-p1-sh-img" data-img="' + esc(slugImg(d.title)) + '" role="img" aria-label="Picture: ' + esc(d.title) + '"></div>' +
+      '<div class="v2-p1-sh-row"><p class="v2-p1-sh-type">' + (d.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITYN[d.city] + '</p><button type="button" class="v2-add" data-v2-add="idea:' + esc(d.id) + '"></button></div>' +
+      '<h2 class="v2-p1-sh-t" id="v2-p1-sh-title" tabindex="-1">' + esc(d.title) + '</h2>' +
+      '<p class="v2-p1-sh-why provenance-gap">' + esc(why) + '</p>' +
+      '<h3 class="v2-p1-sh-h">Practical details</h3><dl class="v2-p1-sh-facts"><div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap v2-p1-sh-get">' + esc(d.getting) + '</span>' : '') + '</dd></div></dl>' +
+      '<p class="v2-p1-sh-desc provenance-gap">' + esc(d.summary) + '</p>' +
+      (d.url ? '<p class="v2-p1-sh-out"><a class="tp-link tp-out" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + ' on ' + esc(hostOf(d.url)) + '<span class="visually-hidden"> (opens in a new tab)</span></a></p>' : '');
+  }
+  function spotHTML(s) {
+    var k = SKIND[s.kind] || 'Fan zone';
+    return '<div class="ph-img v2-p1-sh-img" data-img="' + esc(slugImg(s.name)) + '" role="img" aria-label="Picture: ' + esc(s.name) + '"></div>' +
+      '<div class="v2-p1-sh-row"><p class="v2-p1-sh-type">' + esc(k) + ' · Sample</p><button type="button" class="v2-add" data-v2-add="spot:' + esc(s.id) + '"></button></div>' +
+      '<h2 class="v2-p1-sh-t provenance-gap" id="v2-p1-sh-title" tabindex="-1">' + esc(s.name) + '</h2>' +
+      '<p class="v2-p1-sh-why provenance-gap">' + esc(s.suburb + (s.addr ? ' · ' + s.addr : '')) + '</p>' +
+      '<h3 class="v2-p1-sh-h">Practical details</h3><dl class="v2-p1-sh-facts">' +
+      '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(s.transport) + '</span></dd></div>' +
+      '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(s.opens) + '</span></dd></div>' +
+      '<div><dt>What&rsquo;s on</dt><dd><span class="provenance-gap">' + esc((s.has || []).join(', ')) + '</span></dd></div></dl>';
+  }
+  var sh = null, shScrim = null, shOpener = null, shWas = [], shOpen = false;
+  function buildSheet() {
+    shScrim = document.createElement('div'); shScrim.className = 'v2-p1-scrim'; shScrim.hidden = true;
+    sh = document.createElement('div'); sh.className = 'v2-p1-sheet'; sh.hidden = true;
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'v2-p1-sh-title');
+    sh.innerHTML = '<button type="button" class="v2-p1-sh-grab" aria-label="Close"><i></i></button>' +
+      '<div class="v2-p1-sh-head"><p class="v2-p1-sh-k" id="v2-p1-sh-k"></p><button type="button" class="v2-p1-sh-x" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
+      '<div class="v2-p1-sh-body" id="v2-p1-sh-body"></div>';
+    phone.appendChild(shScrim); phone.appendChild(sh);
+    sh.querySelector('.v2-p1-sh-x').addEventListener('click', function () { closeSheet(); });
+    shScrim.addEventListener('click', function () { closeSheet(); });   // a tap outside closes it (check 10)
+    sh.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); return; }
+      if (e.key !== 'Tab') return;   // Tab stays in the sheet
+      var fs = [].filter.call(sh.querySelectorAll('button, a[href], [tabindex="0"]'), function (el) { return el.getClientRects().length; });
+      if (!fs.length) return; var a = fs[0], z = fs[fs.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    // The grabber: a tap, a drag past a third of the height or a flick closes it; a shorter drag springs back
+    var grab = sh.querySelector('.v2-p1-sh-grab'), y0 = null, t0 = 0, dy = 0, moved = false;
+    grab.addEventListener('pointerdown', function (e) { y0 = e.clientY; t0 = e.timeStamp; dy = 0; moved = false; try { grab.setPointerCapture(e.pointerId); } catch (x) {} });
+    grab.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); if (dy > 4) moved = true; if (moved) sh.style.transform = 'translateY(' + dy + 'px)'; });
+    function end(e) {
+      if (y0 === null) return; var h = sh.getBoundingClientRect().height, fast = dy > 24 && dy / Math.max(1, e.timeStamp - t0) > .6; y0 = null;
+      if (!moved) return;
+      if (dy > h / 3 || fast) closeSheet();
+      else if (sh.animate && !reduce.matches) { var from = sh.style.transform; sh.style.transform = ''; sh.animate([{ transform: from }, { transform: 'none' }], { duration: 220, easing: EASE }); }
+      else sh.style.transform = '';
+    }
+    grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
+    grab.addEventListener('click', function () { if (!moved) closeSheet(); moved = false; });
+  }
+  function openSheet(key, opener) {
+    if (!sh) buildSheet();
+    if (shOpen) return;
+    var k = key.slice(0, key.indexOf(':')), id = key.slice(key.indexOf(':') + 1), d, s;
+    if (k === 'idea') { d = DEST.filter(function (x) { return x.id === id; })[0]; if (!d) return; }
+    else { s = SPOTS.filter(function (x) { return x.id === id; })[0]; if (!s) return; }
+    sh.querySelector('#v2-p1-sh-k').textContent = d ? 'Idea near the matches' : (SKIND[s.kind] || 'Fan zone');
+    sh.querySelector('#v2-p1-sh-body').innerHTML = d ? ideaHTML(d) : spotHTML(s);
+    sh.querySelector('#v2-p1-sh-body').scrollTop = 0;
+    shOpen = true; shOpener = opener || document.activeElement;
+    shWas = [].filter.call(phone.children, function (el) { return el !== sh && el !== shScrim; }).map(function (el) { var w = el.inert; el.inert = true; return [el, w]; });
+    sh.style.transform = ''; shScrim.hidden = false; sh.hidden = false;
+    if (!reduce.matches && sh.animate) {
+      shScrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+      sh.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    } else if (sh.animate) sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+    if (tp.toastHide) tp.toastHide(true);   // a toast belongs to the screen it appeared on (check 11)
+    sh.querySelector('#v2-p1-sh-title').focus({ preventScroll: true });
+    tp.say((d ? d.title : s.name) + ', details opened.');
+  }
+  function closeSheet() {
+    if (!shOpen) return;
+    shOpen = false;
+    shWas.forEach(function (p) { p[0].inert = p[1]; }); shWas = [];
+    var done = function () { sh.hidden = true; shScrim.hidden = true; sh.style.transform = ''; };
+    if (!reduce.matches && sh.animate) {
+      shScrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { this.cancel(); };
+      sh.animate([{ transform: getComputedStyle(sh).transform === 'none' ? 'none' : getComputedStyle(sh).transform }, { transform: 'translateY(100%)' }], { duration: 240, easing: 'ease-in' }).onfinish = done;
+    } else done();
+    var o = shOpener; shOpener = null;
+    var key = o && o.getAttribute && o.getAttribute('data-v2-dot'), again = key && dotsEl && dotsEl.querySelector('[data-v2-dot="' + CSS.escape(key) + '"]');
+    var t = again && again.tabIndex === 0 ? again : (o && o.isConnected ? o : mapEl);
+    if (t && t.focus) t.focus({ preventScroll: true });
+    tp.say('Details closed.');
+  }
+  window.v2P1Sheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };
   function px(ll) { var B = BM.bounds; return [(ll[1] - B.lon0) / (B.lon1 - B.lon0) * IW, (B.lat1 - ll[0]) / (B.lat1 - B.lat0) * IH]; }
   function fitMap(animate) {
     if (!mapEl || !mapImg) return;
@@ -233,6 +511,7 @@
     });
     placeLabels(on);
     lastView = { x0: x0, y0: y0, vw: vw, vh: vh, s: s };
+    positionDots();
     placeNames(still);
   }
   /* Labels: the west pin of a close pair puts its label left and the east pin right; a lone pin puts it where there is room. Then each
@@ -255,13 +534,14 @@
   function placeNames(still) {
     if (!namesEl || !lastView) return;
     clearTimeout(nameTimer);
-    namesEl.classList.add('is-out');
+    namesEl.classList.add('is-out'); if (dotsEl && !still) dotsEl.classList.add('is-out');
     nameTimer = setTimeout(draw, still ? 0 : 860);
     function draw() {
       var v = lastView, s = v.s, W = mapEl.clientWidth, H = mapEl.clientHeight, box = mapEl.getBoundingClientRect(), placed = [];
       [].slice.call(mapEl.querySelectorAll('.v2-p1-pin:not(.is-off)')).forEach(function (p) {
         [p.querySelector('.v2-p1-pin-i'), p.querySelector('.v2-p1-pin-l')].forEach(function (el) { var r = el.getBoundingClientRect(); placed.push([r.left - 6, r.top - 4, r.right + 6, r.bottom + 4]); });
       });
+      placeDots(placed, box);
       var said = {}; VENUES.forEach(function (v2) { said[SHORT[v2].toLowerCase()] = 1; });
       var out = '';
       BM.names.slice().sort(function (a, b) { return (a[5] === 'c' ? 0 : 1) - (b[5] === 'c' ? 0 : 1); }).forEach(function (n) {
@@ -274,7 +554,7 @@
         var hit = placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; });
         if (!inside || hit) el.remove(); else placed.push(q);
       });
-      namesEl.classList.remove('is-out');
+      namesEl.classList.remove('is-out'); if (dotsEl) dotsEl.classList.remove('is-out');
     }
     namesEl.textContent = '';
   }
@@ -305,9 +585,9 @@
   }
   function renderVenues(animate) {
     var cur = current(), first = {};
-    if (cur) nswOf(cur).forEach(function (f) { if (first[f.v] == null) first[f.v] = FX.indexOf(f); });
+    if (cur) nswOf(cur).forEach(function (f) { if (first[f.v] == null) first[f.v] = dayOf(f); });
     var order = VEN.slice().sort(function (a, b) {
-      var ia = first[a.v] == null ? 1e6 : first[a.v], ib = first[b.v] == null ? 1e6 : first[b.v];
+      var ia = first[a.v] == null ? Infinity : first[a.v], ib = first[b.v] == null ? Infinity : first[b.v];
       return ia - ib || VEN.indexOf(a) - VEN.indexOf(b);
     });
     var before = {};
@@ -343,9 +623,17 @@
     el.innerHTML = REGIONS.map(function (r) {
       var d = DEST.filter(function (x) { return x.id === r.dest; })[0], t = TRIPS.filter(function (x) { return x.id === r.trip; })[0];
       var line = r.line || (d ? firstSentence(d.summary) : t ? t.summary : '');
-      return '<li class="v2-p1-region"><h4 class="v2-p1-region-t">' + esc(r.n) + '</h4><p class="v2-p1-region-l' + (r.real ? '' : ' provenance-gap') + '">' + esc(line) + '</p>' +
+      // How far it is, in the destination page's own words (contract section 19, travel_time: gap, so pink with Annotations on)
+      var far = r.real ? '' : '<p class="v2-p1-region-g provenance-gap">' + esc(d && d.travel ? d.travel : 'Getting there to be confirmed') + '</p>';
+      return '<li class="v2-p1-region"><h3 class="v2-p1-region-t">' + esc(r.n) + '</h3>' + far + '<p class="v2-p1-region-l' + (r.real ? '' : ' provenance-gap') + '">' + esc(line) + '</p>' +
         '<a class="tp-link tp-out" href="' + r.url + '" target="_blank" rel="noopener">' + (r.real ? esc(r.n) : esc(r.n) + ' on ' + r.host) + '<span class="visually-hidden"> (opens in a new tab)</span></a></li>';
     }).join('');
+    /* The row runs to the edge of the screen on a phone, and of the window on desktop, past the page's margins: the bleed is the gap
+       between the scrolling page and this section, each side, so the first card stays lined up with the heading */
+    var sec = $('v2-p1-beyond'), scroller = sec && sec.closest('.tp-body');
+    function bleed() { if (!scroller || !sec.offsetParent) return; var g = Math.max(0, Math.round((scroller.clientWidth - sec.clientWidth) / 2 * 100) / 100); sec.style.setProperty('--v2-p1-bleed', g + 'px'); }
+    if (window.ResizeObserver && scroller) { var ro = new ResizeObserver(bleed); ro.observe(scroller); ro.observe(sec); }
+    bleed();
   })();
 
   /* ---------- 9. Share: the team, their next NSW match and the last place Drop goal landed on ---------- */
@@ -353,18 +641,26 @@
   function last() { try { var r = JSON.parse(localStorage.getItem('dg-last') || 'null'); return r && r.name ? r : null; } catch (e) { return null; } }
   function nextLine(cur) {
     if (!cur) return '';
-    var n = nswOf(cur)[0];
-    if (n) return 'Next NSW match: ' + n.d + ', ' + n.t + ', ' + n.v + ' (' + kick(n) + ')';
+    var n = nswOf(cur).filter(function (f) { return daysTo(f) >= 0; })[0];
+    if (n) { var d = daysTo(n); return 'Next NSW match: ' + n.d + (d > 1 ? ' (' + d + ' days to go)' : d === 1 ? ' (tomorrow)' : ' (today)') + ', ' + n.t + ', ' + n.v + ', ' + kick(n); }
     return cur + ' play interstate. Watch with other fans in NSW.';
   }
+  /* Take your plan with you (30 Nov 2026): what the plan holds, in one card. The team's matches, what is saved, and the next
+     match. Phase 1's plan has no days and no place to stay, so the card has neither. */
   function renderShare() {
     if (!cardEl) return;
-    var cur = current(), l = last(), rows = [];
-    if (cur) rows.push('<p class="v2-p1-sc-t"><span aria-hidden="true">' + flag(cur) + '</span> Following ' + esc(cur) + '</p>', '<p class="v2-p1-sc-r">' + esc(nextLine(cur)) + '</p>');
-    else rows.push('<p class="v2-p1-sc-t">Rugby World Cup 2027 in NSW</p>', '<p class="v2-p1-sc-r">' + plural(NSW.length, 'match', 'matches') + ' in Sydney and Newcastle.</p>');
-    if (l) rows.push('<p class="v2-p1-sc-r">Last place Drop goal landed on: ' + esc(l.name) + '</p>');
-    cardEl.innerHTML = rows.join('');
+    var cur = current(), n = window.v2Saved ? window.v2Saved.count() : 0, bits = [];
+    if (cur) bits.push(plural(matchesOf(cur).length, 'match', 'matches'));
+    if (n) bits.push(plural(n, 'thing', 'things') + ' saved');
+    var nx = cur ? nextOf(cur) : null;
+    cardEl.innerHTML = '<p class="v2-p1-sc-t">Your 3rd half</p>' +
+      '<p class="v2-p1-sc-r">' + (bits.length ? esc(bits.join(', ')) : 'Nothing in it yet. Pick a team, or add things from this page.') + '</p>' +
+      (nx ? '<p class="v2-p1-sc-n">Next: ' + esc(nx.t) + ', ' + esc(nx.d) + (nx.k ? ', ' + esc(nx.k) : '') + ', ' + esc(nx.v) + '</p>' : '');
   }
+  (function () {
+    var b = $('v2-p1-share-btn'); if (!b) return;
+    b.addEventListener('click', function () { if (window.v2Saved) window.v2Saved.open(b, null, 'share'); });
+  })();
   function shareUrl() {
     var u = new URL(location.href); u.hash = ''; ['team', 'view', 'reset', 'a'].forEach(function (k) { u.searchParams.delete(k); });
     var cur = current(); if (cur) u.searchParams.set('team', cur);
@@ -377,7 +673,7 @@
     return bits.join(' ');
   }
   window.v2P1 = { shareUrl: shareUrl, shareText: shareText, team: current, setTeam: setTeam };
-  window.addEventListener('storage', function (e) { if (!e.key || /dg-last/.test(e.key)) renderShare(); });
+  window.addEventListener('storage', function (e) { if (!e.key || /dg-last|tp-pick-v1/.test(e.key)) setTimeout(renderShare, 20); });   // a save made in the game counts here too
 
   /* Drop goal's how-to-play picture is its own small page; a new kit means loading it again. That waits while the game is open over the page
      (the game opens, and closes, without anything else moving) and happens as it closes */
@@ -395,6 +691,39 @@
     new MutationObserver(function () { if (layer.hidden && demoWant) demoFor(demoWant); }).observe(layer, { attributes: true, attributeFilter: ['hidden'] });
   })();
 
+  /* ---------- "For France": the sections that change with the team say so in their heading (30 Nov 2026) ----------
+     A small tag in the colourway with the flag, at the end of the heading (never above it). Only sections that really change:
+     the map and match list and the precincts when the team plays in NSW, Drop goal (its kit and where a kick lands) and Share.
+     After a pick on the page, each tag stamps in once, the first time it comes into view. */
+  var MARKS = [['v2-p1-matches-title', true], ['tp-home-kick-title', false]];   // Make more of match day is hidden, and Take your plan with you has none (30 Nov)
+  var markIO = null;
+  function renderMarks(cur, animate) {
+    if (markIO) { markIO.disconnect(); markIO = null; }
+    var fresh = [];
+    MARKS.forEach(function (m) {
+      var h = $(m[0]); if (!h) return;
+      var old = h.querySelector('.v2-p1-for-w'); if (old) old.remove();
+      if (!cur || (m[1] && !nswOf(cur).length)) return;
+      // A real space before the tag, so when it wraps under a long heading it starts on the heading's edge
+      var src = flagSrc(cur), w = document.createElement('span');
+      w.className = 'v2-p1-for-w';
+      w.innerHTML = ' <span class="v2-p1-for"><span class="visually-hidden">, </span>' + (src ? '<img src="' + src + '" alt="" width="18" height="12">' : '') + 'For ' + esc(cur) + '</span>';
+      h.appendChild(w); fresh.push(w.lastChild);
+    });
+    if (!animate || reduce.matches || !window.IntersectionObserver || !fresh.length) return;
+    markIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        markIO.unobserve(e.target); e.target.style.opacity = '';
+        if (e.target.animate) e.target.animate([{ transform: 'scale(1.35) rotate(-5deg)', opacity: 0 }, { transform: 'scale(.96) rotate(1deg)', opacity: 1, offset: .65 }, { transform: 'none', opacity: 1 }],
+          { duration: 460, easing: 'cubic-bezier(.3, .7, .3, 1)' });
+      });
+    }, { root: body, rootMargin: '0px 0px -10% 0px', threshold: 1 });
+    // Tags already on screen at the pick are simply there: only those met while scrolling on wait, unseen, to stamp in
+    var vb = body ? body.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+    fresh.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.bottom < vb.top || r.top > vb.bottom) { el.style.opacity = '0'; markIO.observe(el); } });
+  }
+
   /* ---------- One pass: every section for the team now picked ---------- */
   function renderAll(animate) {
     var cur = current(), was = shown, changed = was !== cur;
@@ -408,10 +737,10 @@
     if (changed) demoFor(cur || 'Australia');
     // The map fits after the list has taken its place: the pins that stay lit are the ones in it
     fitMap(animate && changed);
-    if (animate && changed) { fade($('v2-p1-quiet'), { y: 4, ms: 300 }); }
+    renderMarks(cur, animate && changed);
     if (window.v2Notes) window.v2Notes();
   }
-  phone.addEventListener('tp:state', function () { var cur = current(); if (cur !== shown) renderAll(true); else renderShare(); });
+  phone.addEventListener('tp:state', function () { var cur = current(); if (cur !== shown) renderAll(true); else renderShare(); markDots(); });
   buildMap();
 
   /* A shared link with ?team=France lands already personalised (a saved pick too: the picker restored it before this ran) */

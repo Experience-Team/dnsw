@@ -3444,6 +3444,10 @@ body.cp-page code { font: inherit; }
 .cn-pp.tp-pm { z-index: 140; } /* above the timeline bar (100) and the flying item (120) */
 .tp-pm .cn-pp-body:focus { outline: none; }
 .tp-pm-type { align-self: flex-start; padding: 0; font-size: var(--fs-xs); color: var(--c-ink-2); }
+/* An idea's sheet (30 Nov 2026): its kind and Add in one row under the picture, Add on the right */
+.tp-pm-typerow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); align-self: stretch; width: 100%; }
+.tp-pm-typerow .tp-pm-type { align-self: center; margin: 0; }
+.tp-pm-typerow .tp-pm-add { flex: none; margin: 0; }
 .tp-pm-why { padding: 2px 0; font-size: var(--fs-md); line-height: 1.4; } /* flush with the title, as the card lines are */
 .tp-pm-summary { margin-top: var(--space-3); }
 .tp-pm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-5); }
@@ -6086,3 +6090,7 @@ span.tp-map-arrow { display: block; }
 /* While the plan is open the Your plan pill is hidden; the one close cross is in the title row (27 Nov 2026: the dead second cross is gone) */
 .tp-tl.is-open .tp-tl-exp { visibility: hidden; }
 .tc-act > span:not(.visually-hidden) { text-wrap: balance; }
+
+/* One newsletter sign-up (30 Nov 2026): with the footer's two newsletter blocks gone, the acknowledgement opens the footer, so it
+   needs no rule or space above it */
+.tp-home-foot > .tp-foot-ack:first-child { margin-top: 0; padding-top: 0; border-top: 0; }

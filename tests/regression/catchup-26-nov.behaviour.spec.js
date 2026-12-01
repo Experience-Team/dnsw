@@ -47,8 +47,7 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     expect(Math.round(await gap('.tp-home-hero', '#tp-home-welcome'))).toBe(96);   // the welcome block (30 Nov 2026) is the first section
     expect(Math.round(await gap('#tp-home-welcome', '#tp-home-reads'))).toBe(48);
     expect(Math.round(await gap('#tp-home-reads', '#v2-p1-team'))).toBe(48);
-    expect(Math.round(await gap('#tp-home-kick', '#v2-p1-venues'))).toBe(48);
-    expect(Math.round(await gap('#v2-p1-venues', '#v2-p1-beyond'))).toBe(48);
+    expect(Math.round(await gap('#tp-home-kick', '#v2-p1-beyond'))).toBe(48);   // Make more of match day is hidden (30 Nov 2026)
     expect(Math.round(await gap('#v2-p1-team', '#v2-p1-matches'))).toBe(48);
     expect(await page.evaluate(() => { const b = document.querySelector('.tp-body'); return b.scrollWidth <= b.clientWidth; })).toBe(true);
   });

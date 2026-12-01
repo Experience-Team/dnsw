@@ -375,7 +375,8 @@
      link shows under the button to copy by hand ---------- */
   var shareBtn = document.getElementById('tp-home-share-btn'), shareSaid = document.getElementById('tp-home-share-said'), shareT = 0;
   var TICK = '<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
-  shareBtn.addEventListener('click', function () {
+  // Phase 1 (30 Nov 2026): the section is Take your plan with you, whose button opens Share and export options (v2/v2-phase1.js)
+  if (shareBtn) shareBtn.addEventListener('click', function () {
     // Phase 1 (29 Nov 2026): the link carries the team picked, so it opens this page already personalised (v2/v2-phase1.js)
     var P1 = window.v2P1, url = P1 ? P1.shareUrl() : location.href.split('#')[0];
     var data = { title: 'Rugby World Cup 2027 in NSW', text: P1 ? P1.shareText() : 'Plan your 3rd half: our matches and our days in NSW.', url: url };

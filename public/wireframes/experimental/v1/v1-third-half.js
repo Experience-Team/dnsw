@@ -890,7 +890,8 @@
     if (!(ITEMS[key] && ITEMS[key].slots)) ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     var h = ''; // its way back is the sheet's back arrow
     h += '<div class="plan-modal-img ph-img tp-idea-img"' + imgKey(i.img || i.title) + ' role="img" aria-label="' + esc(IMG(i.title)) + '"></div>';
-    h += '<p class="tp-pm-type">' + esc(i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city]) + '</p>';
+    // The kind and Add in one row under the picture, Add on the right (30 Nov 2026), so Add is in view without scrolling
+    h += '<div class="tp-pm-typerow"><p class="tp-pm-type">' + esc(i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city]) + '</p>' + pmAddBtn(key, i.title + ' on ' + dl) + '</div>';
     h += '<h2 class="cn-pp-title' + (i.placeholder ? ' provenance-gap' : '') + '" id="tp-pm-title" tabindex="-1">' + esc(i.title) + '</h2>';
     h += '<p class="tp-pm-why provenance-gap">Fits ' + esc(dl) + (i.dur ? ': ' + esc(i.dur.toLowerCase()) : i.kind === 'half' ? ': it takes about half the day' : ': it takes the whole day') + (tt ? ', ' + esc(tt) : '') + '.</p>';
     h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
@@ -900,7 +901,7 @@
       '<div class="tp-placeholder"><dt>Price</dt><dd><span class="provenance-gap">[Price to come]</span></dd></div>') + '</dl>';
     h += i.dest ? '<p class="cn-pp-text provenance-gap tp-idea-desc">' + esc(i.dest.summary) + '</p>'
       : '<p class="cn-pp-text provenance-gap tp-idea-desc tp-placeholder">[A short description of ' + esc(i.title) + ' to come: what it is and why it is worth the time.]</p>';
-    return h + pmActions(key, i.title + ' on ' + dl, { title: i.dest && i.dest.place || i.title, where: '', url: i.dest && i.dest.url, outside: i.city !== 'sydney' || i.kind === 'day' });
+    return h + pmActions(key, i.title + ' on ' + dl, { title: i.dest && i.dest.place || i.title, where: '', url: i.dest && i.dest.url, outside: i.city !== 'sydney' || i.kind === 'day' }, true);
   }
   /* ---------- Stage 2 of the narrative plan page (27 Nov 2026): spare days, and other matches folded into their days ----------
      Sample: the road trip, the stops on the way to Newcastle and the journey times are made up for this prototype. */
@@ -2034,9 +2035,13 @@
     return '<p class="tp-pm-links tp-pm-out"><span class="tp-pm-lk"><a class="tp-link" href="' + esc(url) + '" target="_blank" rel="noopener">See more on ' + site + NEWTAB + '</a>' + (sample ? ' ' + SAMPLE_TAG : '') + '</span>' +
       '<a class="tp-link" href="' + esc(dir) + '" target="_blank" rel="noopener">Get directions<span class="visually-hidden">' + (from ? ' from ' + esc(from) : '') + ' to ' + esc(o.title) + ' (opens in a new tab)</span></a></p>';
   }
-  function pmActions(id, label, out) {
+  // Add on its own (30 Nov 2026): an idea's sheet puts it beside its kind, under the picture
+  function pmAddBtn(id, label) {
     var on = added(ITEMS[id] ? ITEMS[id].id : id);
-    return '<div class="tp-pm-acts"><button type="button" class="tp-pill tp-pm-add" data-pm-add="' + esc(id) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden">, ' + esc(label) + '</span></button>' +
+    return '<button type="button" class="tp-pill tp-pm-add" data-pm-add="' + esc(id) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden">, ' + esc(label) + '</span></button>';
+  }
+  function pmActions(id, label, out, noAdd) {
+    return '<div class="tp-pm-acts">' + (noAdd ? '' : pmAddBtn(id, label)) +
       '<span class="tp-pm-full" role="link" aria-disabled="true">View full page</span><span class="tp-pm-soon">Not linked yet</span></div>' + outLinks(out);
   }
   function pmProduct(id, x) {
