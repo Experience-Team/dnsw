@@ -111,8 +111,7 @@
   }
   function cardHTML(n) {
     var nx = nextOf(n), src = flagSrc(n), h = '<div class="v2-p1-card" id="v2-p1-card">';
-    h += '<div class="v2-p1-card-top">' + (src ? '<img class="v2-p1-card-fl" id="v2-p1-card-fl" src="' + src + '" alt="" width="48" height="32">' : '<span></span>') +
-      '<button type="button" class="tp-link v2-p1-change" id="v2-p1-change" aria-describedby="v2-p1-team-title">Change</button></div>';
+    h += '<div class="v2-p1-card-top">' + (src ? '<img class="v2-p1-card-fl" id="v2-p1-card-fl" src="' + src + '" alt="" width="48" height="32">' : '<span></span>') + '</div>';
     if (nx) {
       var c = countdown(nx);
       h += '<p class="v2-p1-card-k">' + (nx.a ? 'Next match' : 'Next in NSW') + '</p>' +
@@ -135,58 +134,27 @@
     h += '</div><div class="v2-p1-follow-b"><h3 class="v2-p1-h3">' + esc(n) + '’s matches</h3><ol class="v2-p1-pms">' + all.map(tagged).join('') + '</ol></div>';
     return h + '</div>';
   }
+  /* 1 Dec 2026: the grid stays once a team is picked, with that team marked; their card follows under it, after a line to follow
+     no team. A tap on another team switches straight away, so there is no Change */
   function renderTeam(animate) {
     var cur = current();
-    if (cur && !changing) {
-      teamTitle.textContent = 'You’re following ' + cur;
-      teamIntro.hidden = true;
-      pick.innerHTML = followHTML(cur);
-    } else {
-      teamTitle.textContent = 'Pick a team';
-      teamIntro.hidden = false;
-      var extra = cur ? '<p class="v2-p1-changing"><button type="button" class="tp-link" data-v2-keep="1">Keep following ' + esc(cur) + '</button><span aria-hidden="true"> · </span><button type="button" class="tp-link" data-v2-clear="1">Follow no team</button></p>' : '';
-      pick.innerHTML = gridHTML(cur) + extra;
-    }
+    teamTitle.textContent = cur ? 'You’re following ' + cur : 'Pick a team';
+    teamIntro.hidden = !!cur;
+    pick.innerHTML = gridHTML(cur) + (cur ? '<p class="v2-p1-changing"><button type="button" class="tp-link" data-v2-clear="1">Follow no team</button></p>' + followHTML(cur) : '');
     var q = $('v2-p1-quiet'); if (q) q.hidden = !!cur;   // "No team?" only means something before a team is picked
-    if (animate && !(cur && !changing && moment)) fade(pick, { y: 12, ms: 420 });
+    if (!animate) return;
+    // A pick made here: the grid holds still and only what is new (the card and its matches) comes in. From elsewhere: the whole section
+    if (moment) { var f = pick.querySelector('.v2-p1-follow'); if (f) fade(f, { y: 12, ms: 420 }); }
+    else fade(pick, { y: 12, ms: 420 });
   }
-  /* ---------- The pick moment (30 Nov 2026) ----------
-     A tap on a team on the page: the grid gives way to their card where it stood. The page holds the card in view (the grid
-     was up to two screens tall, so without this the card could land above the screen), the tapped flag flies into the card's
-     corner, and the card opens downwards behind it. Focus goes to "You're following …", so a keyboard user is where the
-     change is. One toast says the page follows them now, with a link to their matches (CLAUDE.md check 11). Reduced motion:
-     no flight and no opening; the card is simply there. A pick made anywhere else (a shared link, a saved pick) has none of
-     this: the page just arrives personalised. */
-  var moment = null;                   // { from: the tapped flag's rect } while a pick made here is being drawn
-  var body = document.querySelector('#tp-phone .cn-body');
-  function holdCard() {
-    if (!body) return;
-    var nav = phone.querySelector('.tp-cap-wrap'), navH = nav && nav.offsetParent ? nav.offsetHeight : 0;
-    var top = body.getBoundingClientRect().top, t = teamTitle.getBoundingClientRect(), card = $('v2-p1-card');
-    var floor = body.getBoundingClientRect().bottom, cb = card ? card.getBoundingClientRect().bottom : t.bottom;
-    // Only when the title went above the screen, or the card ends below it: then the title comes to just under the nav
-    if (t.top < top + navH + 8 || cb > floor - 8) body.scrollTop += t.top - (top + navH + 24);
-  }
-  function flyFlag(from) {
-    var card = $('v2-p1-card'), fl = $('v2-p1-card-fl');
-    if (!card || reduce.matches || !card.animate) return;
-    card.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: 560, delay: 120, easing: 'cubic-bezier(.25, .8, .25, 1)', fill: 'backwards' });
-    var rows = [].slice.call(pick.querySelectorAll('.v2-p1-follow-b > *, .v2-p1-pm'));
-    rows.forEach(function (el, i) { fade(el, { y: 8, ms: 360, delay: 360 + Math.min(i * 40, 240) }); });
-    if (!fl || !from) return;
-    var to = fl.getBoundingClientRect();
-    var ghost = fl.cloneNode(true); ghost.removeAttribute('id'); ghost.className = 'v2-p1-ghost'; ghost.setAttribute('aria-hidden', 'true');
-    ghost.style.cssText = 'left:' + to.left + 'px;top:' + to.top + 'px;width:' + to.width + 'px;height:' + to.height + 'px';
-    document.body.appendChild(ghost);
-    fl.style.visibility = 'hidden';
-    var sx = from.width / to.width, sy = from.height / to.height, dx = from.left - to.left, dy = from.top - to.top;
-    // A glide the eye can follow (check 1): an even curve over 640ms, with a small lift on the way, landing on the card's corner
-    ghost.animate([
-      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', boxShadow: '0 0 0 1px rgba(17,17,17,.15)' },
-      { transform: 'translate(' + dx * .45 + 'px,' + (dy * .45 - 18) + 'px) scale(' + (1 + (sx - 1) * .3) * 1.12 + ')', boxShadow: '0 10px 24px rgba(17,17,17,.28)', offset: .55 },
-      { transform: 'none', boxShadow: '0 0 0 1px rgba(17,17,17,.6)' }
-    ], { duration: 640, easing: 'cubic-bezier(.45, .05, .25, 1)' }).onfinish = function () { fl.style.visibility = ''; ghost.remove(); };
-  }
+  /* ---------- The pick moment (30 Nov 2026; 1 Dec 2026) ----------
+     A tap on a team on the page: the grid stays, the team is marked, their card comes in under it, and the page glides down to the
+     map and match list, now showing that team; focus goes to its heading, so a keyboard user is where the change is. The change is
+     then in view, so there is no toast (CLAUDE.md check 11). Reduced motion: the page jumps there. A pick made anywhere else (a
+     shared link, a saved pick) has none of this: the page just arrives personalised. Asked for by the user on 1 Dec 2026. */
+  var moment = null;                   // set while a pick made here is being drawn
+  var body = document.querySelector('#tp-phone .cn-body');   // the page's scroller (the For France marks watch it)
+  function toMap() { var sec = $('v2-p1-matches'); if (sec && tp.goTo) tp.goTo(sec); }
   function pickToast(cur) {
     if (!tp.toast) return;
     var go = function (sec) { return function () { if (tp.goTo) tp.goTo(sec); }; };
@@ -199,16 +167,13 @@
     if (t) {
       var n = t.getAttribute('data-v2-team'), was = current();
       changing = false;
-      if (n === was) { renderTeam(true); focusTitle(); return; }
-      var tf = t.querySelector('.tp-fl');
-      moment = { from: tf ? tf.getBoundingClientRect() : null };
+      if (n === was) { toMap(); return; }   // their team already: take them to it again
+      moment = true;
       setTeam(n);                       // the picker's state event redraws every section (a switch redraws twice: no team, then the new one)
-      var m = moment; moment = null;
-      if (current() === n) { holdCard(); flyFlag(m.from); focusTitle(); pickToast(n); }
+      moment = null;
+      if (current() === n) { if (tp.toastHide) tp.toastHide(true); toMap(); }   // an earlier toast (Follow no team's) no longer says what is true
       return;
     }
-    if (e.target.closest('#v2-p1-change')) { changing = true; renderTeam(true); var on = pick.querySelector('.v2-p1-t.is-on') || pick.querySelector('.v2-p1-t'); if (on) on.focus({ preventScroll: true }); return; }
-    if (e.target.closest('[data-v2-keep]')) { changing = false; renderTeam(true); var ch = $('v2-p1-change'); if (ch) ch.focus({ preventScroll: true }); return; }
     if (e.target.closest('[data-v2-clear]')) {
       changing = false; setTeam(null);
       if (current() === null && shown === null) renderAll(true);

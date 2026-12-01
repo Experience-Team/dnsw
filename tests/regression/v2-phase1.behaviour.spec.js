@@ -56,21 +56,23 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(await tix.getAttribute('rel')).toContain('noopener');
   });
 
-  test('one tap picks a team and the page rewrites in place: no confirm step, and the page does not move', async ({ page }) => {
+  // 1 Dec 2026: the grid stays once a team is picked (their card under it), and the page glides to the map, which takes focus
+  test('one tap picks a team: the grid stays with the team marked, their card follows, and the page goes to the map', async ({ page }) => {
     await home(page);
     await pick(page, 'France').scrollIntoViewIfNeeded();
-    const before = await bodyTop(page);
     await pick(page, 'France').click();
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following France');
-    expect(Math.abs((await bodyTop(page)) - before)).toBeLessThanOrEqual(2);
-    await expect(page.locator('#v2-p1-change')).toBeVisible();
+    await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);
+    await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#v2-p1-change')).toHaveCount(0);                    // no Change: a tap on another team switches
+    expect(await page.evaluate(() => document.getElementById('v2-p1-card').getBoundingClientRect().top > document.querySelector('#v2-p1-pick .v2-p1-grid').getBoundingClientRect().bottom)).toBe(true);
+    await expect(page.locator('#v2-p1-matches-title')).toBeFocused();
+    await expect.poll(() => page.evaluate(() => Math.round(document.getElementById('v2-p1-matches-title').getBoundingClientRect().top - document.querySelector('.tp-body').getBoundingClientRect().top))).toBeLessThan(140);
     await expect(page.locator('#v2-p1-pick .v2-p1-pms').first()).toContainText('France v Samoa');
     await expect(page.locator('#v2-p1-quiet')).toBeHidden();                       // "No team?" goes once a team is picked
-    // The pick moment (30 Nov 2026): their card counts down to their next NSW match, focus goes to the title, one toast with a link
+    // Their card counts down to their next NSW match; the change is in view at the map, so there is no toast (check 11)
     await expect(page.locator('#v2-p1-card')).toContainText(/Next in NSW\s*\d+ days to France v Samoa/);
-    await expect(page.locator('#v2-p1-team-title')).toBeFocused();
-    await expect(page.locator('.tp-toast')).toContainText('The page now follows France.');
-    await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('See France’s matches');
+    await expect(page.locator('.tp-toast')).toBeHidden();
     // The sections that change say so in their heading; Go beyond the match does not change
     for (const id of ['v2-p1-matches-title', 'tp-home-kick-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
     await expect(page.locator('#v2-p1-beyond-title .v2-p1-for')).toHaveCount(0);
@@ -87,19 +89,18 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(await page.locator('#v2-p1-pick .v2-p1-tag').allInnerTexts()).toEqual(['INTERSTATE', 'INTERSTATE', 'IN NSW']);
   });
 
-  test('Change opens the teams again in place, one tap picks another, and a team can be dropped', async ({ page }) => {
+  test('one tap on another team switches, and Follow no team drops it without moving the page', async ({ page }) => {
     await home(page);
     await pick(page, 'France').click();
-    await page.locator('#v2-p1-change').click();
-    await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);
-    await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
     await pick(page, 'Japan').click();
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual(['Japan']);   // one team, the old pick replaced
     await expect(rows(page)).toHaveCount(await page.evaluate(() => window.v2Picker.teams['Japan'].nsw));
-    await page.locator('#v2-p1-change').click();
+    await page.locator('[data-v2-clear]').scrollIntoViewIfNeeded();
+    const before = await bodyTop(page);
     await page.locator('[data-v2-clear]').click();
     await expect(page.locator('#v2-p1-team-title')).toHaveText('Pick a team');
+    expect(Math.abs((await bodyTop(page)) - before)).toBeLessThanOrEqual(2);
     await expect(rows(page)).toHaveCount(17);
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual([]);
   });
@@ -125,7 +126,9 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await home(page);                          // a first visit, then the link as it arrives (a link carries no reset)
     await page.goto(url('team=France'));
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following France');
-    await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(0);   // no picker in the way
+    await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);   // the grid stays, the team marked (1 Dec 2026)
+    await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
+    expect(await bodyTop(page)).toBeLessThan(5);                                  // a link lands at the top: only a tap here goes to the map
     await expect(rows(page)).toHaveCount(1);
     // The pick is kept: a reload without the link is still France
     await page.goto(url());
@@ -211,7 +214,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=Australia/);
     await pick(page, 'France').click();
     await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=France/);
-    await page.locator('#v2-p1-change').click(); await page.locator('[data-v2-clear]').click();
+    await page.locator('[data-v2-clear]').click();
     await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=Australia/);
     await page.locator('#tp-home-kick [data-view="kick"]').first().scrollIntoViewIfNeeded();
     await page.locator('#tp-home-kick [data-view="kick"]').first().click();
