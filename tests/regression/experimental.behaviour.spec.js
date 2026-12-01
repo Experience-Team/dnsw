@@ -384,3 +384,48 @@ test.describe('Experimental: second match on a day, and the match day timeline',
     await expect(day).not.toContainText('Italy v Georgia');   // no Also on in NSW line (D removed)
   });
 });
+
+// Where you're staying on a phone (30 Nov 2026): a field that opens a sheet with the search pinned at its top, so people can type
+test.describe('Experimental: find a place in a sheet on a phone', () => {
+  test.use({ viewport: PHONE, hasTouch: true });
+  async function toStay(page) {
+    await page.goto(URL);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await page.locator('.tp-card2:visible', { hasText: /France/ }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await page.getByRole('button', { name: /^Next/ }).last().click();
+  }
+
+  test('the field opens the sheet with the search focused; typing narrows it; a pick sets the place and closes it', async ({ page }) => {
+    await toStay(page);
+    await expect(page.locator('#tp-place-sel')).toHaveCount(0);   // no drop-down on step 3 any more
+    await page.locator('#tp-place-btn').click();
+    await expect(page.locator('#tp-ps')).toHaveClass(/is-open/);
+    await expect(page.locator('#tp-ps-find')).toBeFocused();
+    await expect(page.locator('#tp-ps-list .tp-ps-h').first()).toHaveText('Sydney area');   // nothing typed: every place, by area
+    await page.keyboard.type('parr');
+    await expect(page.locator('#tp-ps-list .tp-place-opt')).toHaveText(['Parramatta']);
+    await page.locator('#tp-ps-list .tp-place-opt').first().click();
+    await expect(page.locator('#tp-ps')).not.toHaveClass(/is-open/);
+    expect(await page.evaluate(() => window.tpPicker.state.trip.base)).toBe('Parramatta');
+    await expect(page.locator('#tp-place-btn')).toBeFocused();
+  });
+
+  test('no match offers Staying outside NSW; Escape and the cross close it and focus goes back to the field', async ({ page }) => {
+    await toStay(page);
+    await page.locator('#tp-place-btn').click();
+    await page.keyboard.type('zzz');
+    await expect(page.locator('#tp-ps-list')).toContainText('No NSW place matches');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#tp-ps')).not.toHaveClass(/is-open/);
+    await expect(page.locator('#tp-place-btn')).toBeFocused();
+    await page.locator('#tp-place-btn').click();
+    await expect(page.locator('#tp-ps-find')).toHaveValue('');   // a fresh search each time
+    await page.locator('#tp-ps [data-stack-close]').click();
+    await expect(page.locator('#tp-place-btn')).toBeFocused();
+    await page.locator('#tp-place-btn').click();
+    await page.keyboard.type('zzz');
+    await page.locator('#tp-ps [data-ps-out]').click();
+    expect(await page.evaluate(() => window.tpPicker.state.trip.base)).toBe('outside');
+  });
+});

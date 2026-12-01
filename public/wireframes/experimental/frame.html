@@ -107,7 +107,7 @@
 <link rel="stylesheet" href="v1/v1-picker.css" />
 <link rel="stylesheet" href="v1/v1-phase.css" />
 <link rel="stylesheet" href="v1/v1-narrative.css" />
-<link rel="stylesheet" href="v1/v1-ideas-list.css?v=30nov-g" /><!-- Ideas for your free time (30 Nov 2026) -->
+<link rel="stylesheet" href="v1/v1-ideas-list.css?v=1dec-a" /><!-- Ideas for your free time (30 Nov 2026) -->
 <link rel="stylesheet" href="v1/sb-play.css" /><!-- Drop goal from Version 2 (27 Nov 2026) -->
 <link rel="stylesheet" href="v1/sb-type.css" />
 <link rel="stylesheet" href="v1/sb-sample.css" /><!-- no Sample wording in high fidelity; it lives in the annotations (28 Nov 2026) --><!-- type sizes: body 16px, nothing under 12px (28 Nov 2026) -->
@@ -1205,6 +1205,21 @@
       "No Skip on any step, and no plan bar until all three questions are answered. With no team picked the foot says We’ll add every NSW match in your plan.",
       "Desktop: no plan rail during the questions. The lead and the answer columns centre on the screen, on one line with the section tabs and the Back and Next foot; the rail comes back once the plan opens."
     ] },
+    { sel: ".v1-tl", at: "tl", title: "A match day as the story of the day (30 Nov 2026)", points: [
+      "One opening sentence: the match, today or tonight (kick-off before 5pm reads today), the ground and how far it is from where they are staying.",
+      "Then a timeline in time order: a thin line, a dot per moment and a small grey time label above each. Kick-off is the only filled dot, in a light grey box with the match, the ground, Getting there and back and Show on map.",
+      "Moments sit relative to kick-off: another match earlier that day to catch on the big screen, time near the stadium (three pictures and a link to the food and things to do near it, no places to stay), the build-up at the nearest fan zone with Add, kick-off, then after the match.",
+      "A kick-off before 3pm turns it round: the build-up in the morning, kick-off, then the afternoon and evening.",
+      "After the match: walking home only when the walk is 20 minutes or less; otherwise the fan zone (only when its hours say it is open after the match), a late bite (only when food nearby is listed) or getting home by public transport.",
+      "Every sentence says only what the data supports: a missing fact drops its clause and no time is made up. The build-up's From time is the fan zone's opening time, or kick-off less 2.5 hours rounded down to the hour when that is later, so the moments stay in time order.",
+      "A second day at the same ground gets its full timeline too. Travel times, walks and fan zone hours are sample data."
+    ] },
+    { sel: ".v1-ic--trip", title: "Another NSW match on one of their days (30 Nov 2026)", points: [
+      "Two suggestions only. The big screen: a match before theirs on the same day is shown in the timeline, to watch at the fan zone by their own ground, when that fan zone is open at its kick-off. No Add for it.",
+      "A day trip: a match outside Sydney on a whole free day leads Ideas for your free time as a Full day card. Add takes both halves of that day, like a full-day idea; the card opens the match.",
+      "Anything else is not shown: there is no Also on in NSW line. Going to both matches on one day was offered and removed the same day; such a match is the big-screen suggestion instead.",
+      "Never suggests leaving their own match early, and never a same-day trip to Newcastle or anywhere outside Sydney."
+    ] },
     { sel: "#v1-ideas", title: "Ideas for your free time (30 Nov 2026)", points: [
       "One list, ordered by travel time from where you stay. Each card shows its length, travel time, a one-line description, the suggested day and Add, with the line You can change this later.",
       "The suggested day is a link. It opens Choose a day, a calendar of the stay: each day shows its morning and afternoon block as in the plan strip. Free days are solid, busy days are dashed and add the idea as an option, and match days carry the match mark.",
@@ -1260,6 +1275,7 @@
       "The user intentionally cannot proceed without a place, as the planner relies on it to measure distance, travel time and routes.",
       "The question asks where they are staying “or thinking of staying”, so a user who hasn’t booked can still answer.",
       "The quick answers follow the user’s matches, so the most likely places are one tap away.",
+      "On a phone the search for a place opens in a sheet (30 Nov 2026): the search box pinned at the top with the matches straight under it, so the keyboard never covers them. With nothing typed it lists every NSW place by area. A pick sets the place and closes the sheet.",
       "A second place can be added, as some fans split their trip between Sydney and Newcastle. Each stadium is measured from the nearer place.",
       "The plan cannot be opened until all three questions are answered, as it has nothing accurate to show before then."
     ] },

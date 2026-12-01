@@ -142,12 +142,6 @@
 @keyframes v1-ic-fold { from { opacity: .55; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .v1-ic.is-done { animation: none; } }
 
-/* Match day: the nearby cards fold behind one row, so the match, the ground and the fan zone read first and Ideas sit nearer the top */
-.v1-md-near { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 36px; margin-top: var(--space-3); padding: var(--space-2) 0; border: 0; border-top: 1px solid var(--c-line-soft, var(--c-line)); background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); text-align: left; cursor: pointer; }
-.v1-md-near:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.v1-md-chev { flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 200ms var(--ease-out); }
-.v1-md-near[aria-expanded="true"] .v1-md-chev { transform: rotate(-135deg) translateY(-2px); }
-@media (prefers-reduced-motion: reduce) { .v1-md-chev { transition: none; } }
 /* One filter style: the nearby switch matches the ideas chips (outlined pills, the picked one filled) */
 .v1-md-sw.tp-seg { display: flex; flex-wrap: wrap; gap: var(--space-2); background: none; padding: 0; border: 0; }
 .v1-md-sw .tp-seg-thumb { display: none; }
