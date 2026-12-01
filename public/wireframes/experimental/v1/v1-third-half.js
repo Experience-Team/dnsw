@@ -3479,6 +3479,44 @@
     });
     return h + '</select></label>';
   }
+  /* On a phone the questions' place search opens in a sheet (30 Nov 2026), so people can still type: the field here is a button
+     that looks like the search box, and the sheet (#tp-ps in the frame) has the real one pinned at its top with the matches
+     straight under it, above the keyboard. With nothing typed it lists every NSW place by area, as the select did. */
+  var I_FIND = '<svg class="tp-place-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function placeField(pre) {
+    return '<div class="tp-place tp-place--sheet"><span id="tp-' + pre + 'place-lbl">Or find a place in NSW</span><button type="button" class="tp-place-field" id="tp-' + pre + 'place-btn" data-place-sheet="' + pre + '" aria-haspopup="dialog" aria-labelledby="tp-' + pre + 'place-lbl tp-' + pre + 'place-ph">' +
+      I_FIND + '<span id="tp-' + pre + 'place-ph">For example Parramatta</span></button></div>';
+  }
+  var psEl = document.getElementById('tp-ps'), psFind = document.getElementById('tp-ps-find'), psListEl = document.getElementById('tp-ps-list'), psPre = '', psFrom = null;
+  function psOpt(n) { return '<li><button type="button" class="tp-place-opt" data-ps="' + esc(n) + '">' + esc(n) + '</button></li>'; }
+  function psList(q) {
+    var first = adding[psPre] ? (trip() || {}).base : null, ql = (q || '').trim().toLowerCase();
+    if (!ql) return [['Sydney area', 'sydney'], ['Newcastle area', 'newcastle'], ['Elsewhere in NSW', null]].map(function (g) {
+      var list = PLACES.filter(function (x) { return x.c === g[1] && x.n !== first; }).sort(function (a, b) { return a.n.localeCompare(b.n); });
+      return list.length ? '<h4 class="tp-ps-h">' + g[0] + '</h4><ul class="tp-ps-l">' + list.map(function (x) { return psOpt(x.n); }).join('') + '</ul>' : '';
+    }).join('');
+    var hits = PLACES.filter(function (x) { return x.n !== first && (x.n.toLowerCase().split(/\s+/).some(function (w) { return w.indexOf(ql) === 0; }) || x.n.toLowerCase().indexOf(ql) === 0); });
+    return hits.length ? '<ul class="tp-ps-l">' + hits.map(function (x) { return psOpt(x.n); }).join('') + '</ul>'
+      : '<p class="tp-place-none">No NSW place matches \u201c' + esc(q.trim()) + '\u201d.' + (adding[psPre] ? '' : ' <button type="button" class="tp-link" data-ps-out>Staying outside NSW</button>') + '</p>';
+  }
+  function psDraw() { psListEl.innerHTML = psList(psFind.value); }
+  function psOpen(pre, opener) {
+    if (!psEl || !tp.stackOpenSolo) return;
+    psPre = pre; psFrom = opener; psFind.value = ''; psDraw();
+    psEl.querySelector('.tp-ts-body').scrollTop = 0;
+    tp.stackOpenSolo(psEl, opener);
+    psFind.focus({ preventScroll: true }); // in the tap itself, so the phone brings its keyboard up
+  }
+  if (psEl) {
+    psFind.addEventListener('input', function () { psDraw(); psEl.querySelector('.tp-ts-body').scrollTop = 0; });
+    psListEl.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var from = psFrom && psFrom.isConnected ? psFrom.parentNode : ask.querySelector('.tp-refine-panel');
+      tp.stackClose(false);
+      if (b.hasAttribute('data-ps-out')) { var o = document.createElement('button'); o.type = 'button'; o.hidden = true; o.setAttribute('data-' + psPre + 'out', ''); from.appendChild(o); o.click(); if (o.isConnected) o.remove(); return; }
+      pickPlace(psPre, from, b.getAttribute('data-ps'));
+    });
+  }
   // The select's pick goes through the handler a tapped suggestion uses (a button with data-[pre]base, put in the panel and clicked)
   function pickPlace(pre, from, v) {
     if (!v) return;
@@ -3497,7 +3535,7 @@
     var add = adding[pre], opts = stayOptions().filter(function (x) { return !add || x[0] !== cur; }), sel = add ? '' : cur, offered = opts.some(function (x) { return x[0] === cur; });
     var h = add ? '<p class="v1-stay-cur-line">' + esc(stayLine({ base: cur })) + '</p><p class="tp-sec-note v1-stay-addq">Add one more place</p>' : '';
     h += '<div class="tp-quick" role="group" aria-labelledby="' + o.labelId + '">' + opts.map(function (x) { return chip(pre + 'base', x[0], x[1], sel === x[0]); }).join('') + '</div>' +
-      (nativePlaces() ? placeSelect(pre, add ? '' : cur, add ? cur : null)
+      (nativePlaces() && !pre ? placeField(pre) : nativePlaces() ? placeSelect(pre, add ? '' : cur, add ? cur : null)
         : '<label class="tp-place"><span>Or find a place in NSW</span><input type="search" id="tp-' + pre + 'place" autocomplete="off" placeholder="For example Parramatta" value="' + esc(o.q) + '" aria-controls="tp-' + pre + 'place-list" aria-expanded="' + !!o.q + '"></label>' +
         '<ul class="tp-place-list" id="tp-' + pre + 'place-list" aria-label="NSW places"' + (o.q ? '' : ' hidden') + '>' + placeList(pre, o.q) + '</ul>');
     if (cur && cur !== 'outside' && !offered && !add) h += '<p class="tp-place-cur">' + esc(stayLine({ base: cur })) + '</p>';
@@ -3514,7 +3552,7 @@
     if (v !== undefined) {
       if (adding[pre]) { if (v === t.base) return { none: true }; adding[pre] = false; return { patch: { base2: v }, focus: '[data-' + pre + 'rm]', v: v }; }
       if (t.base === v) return { none: true };
-      return { patch: { base: v }, focus: v && !stayOptions().some(function (x) { return x[0] === v; }) ? '#tp-' + pre + 'place, #tp-' + pre + 'place-sel' : '[data-' + pre + 'base="' + CSS.escape(v) + '"]', v: v };
+      return { patch: { base: v }, focus: v && !stayOptions().some(function (x) { return x[0] === v; }) ? '#tp-' + pre + 'place, #tp-' + pre + 'place-sel, #tp-' + pre + 'place-btn' : '[data-' + pre + 'base="' + CSS.escape(v) + '"]', v: v };
     }
     if (g('out') !== undefined) return { patch: { base: 'outside', base2: undefined }, focus: '.v1-stay-cur', v: 'outside' };
     if (g('add') !== undefined) { adding[pre] = true; return { show: true, focus: '.tp-quick [data-' + pre + 'base]' }; }
@@ -3593,6 +3631,7 @@
   });
   ask.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-place-sheet')) { psOpen(b.getAttribute('data-place-sheet'), b); return; }
     var t = trip() || {}, h0 = ask.offsetHeight, before = snap(), said;
     askNews = '';
     if (b.dataset.cday !== undefined) { cdayTap(+b.dataset.cday); return; }
