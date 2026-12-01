@@ -561,30 +561,14 @@
     if (b.dataset.narDay !== undefined) { highlight(b.dataset.narDay); return; }
     // Show on map and Show route on map go up to the map (their labels say so) and leave a way back to the day on it
     if (b.dataset.narRoute !== undefined || b.dataset.narOnmap !== undefined) { backSet(b); light(b.dataset.narRoute !== undefined ? b.dataset.narRoute : b.dataset.narOnmap, true); scrollTo(swEl, 12); return; }
-    if (b.dataset.narGoto !== undefined) { var t = document.getElementById(b.dataset.narGoto); if (t) { scrollTo(t, 12); } return; }
     if (b.dataset.narTab !== undefined) { var p = b.dataset.narTab.split('|'); state.tab[p[0]] = p[1]; tp.render(true, '[data-nar-tab="' + CSS.escape(b.dataset.narTab) + '"]'); return; }
     if (b.dataset.narNear !== undefined) { state.near[b.dataset.narNear] = !state.near[b.dataset.narNear]; tp.render(true, '[data-nar-near="' + CSS.escape(b.dataset.narNear) + '"]'); return; }
     if (b.dataset.narMore !== undefined) { state.more[b.dataset.narMore] = !state.more[b.dataset.narMore]; tp.render(true, '[data-nar-more="' + CSS.escape(b.dataset.narMore) + '"]'); return; }
   });
 
-  /* ---------- A match day: one block that fits one phone screen ---------- */
-  var seenVenue = {};
-  tp.narBegin = function () { seenVenue = {}; };
-  // Sample places to stay near each ground (no accommodation is tied to a stadium in the data yet)
-  var STAYS = {
-    'Stadium Australia': [['Olympic Park Lodge', 'Sydney Olympic Park', 'Rooms two minutes from the ground'], ['Homebush Bay Apartments', 'Homebush Bay', 'Apartments by the water'], ['Parramatta Riverside Hotel', 'Parramatta', 'A train ride from the ground']],
-    'Sydney Football Stadium': [['Moore Park Boutique Hotel', 'Moore Park', 'A short walk to the ground'], ['Surry Hills Townhouse', 'Surry Hills', 'Rooms above the cafés'], ['Centennial Park Inn', 'Paddington', 'Next to the park']],
-    'Newcastle Stadium': [['Honeysuckle Harbour Hotel', 'Newcastle', 'Harbour views, a short train ride'], ['Broadmeadow Court Motel', 'Broadmeadow', 'Beside the ground'], ['Merewether Beach House', 'Merewether', 'Rooms by the surf']]
-  };
-  function slug(t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function stayCard(sp, venue, f, onmap) {
-    var id = 'stay:' + slug(sp[0]) + ':' + f.d;
-    K.registerItem(id, { id: id, kind: 'place', title: sp[0], kindLabel: 'Place to stay', place: sp[1], note: sp[2] + (document.documentElement.getAttribute('data-theme') === 'hifi' ? '' : ' (sample)'), day: f.d, matchName: K.matchName(f) });
-    return { id: id, title: sp[0], img: sp[0], kind: 'Place to stay', why: sp[2], open: '', sample: true };
-  }
+  /* ---------- A match day: the places near the ground (food and things to do) ---------- */
   function cardData(tab, m, f) {
     var wd = K.weekdayOf(m.day), out = [];
-    if (tab === 'stay') return (STAYS[f.v] || []).map(function (sp) { return stayCard(sp, f.v, f); });
     var want = tab === 'food' ? 'food_and_drink' : 'attraction';
     K.products().filter(function (p) { return p.distance_to_venue && p.distance_to_venue.venue_ref === f.v && p.type === want; }).forEach(function (p) {
       var o = K.hoursOn(p, wd); if (!o) return;

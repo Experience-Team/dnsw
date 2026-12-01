@@ -20,19 +20,12 @@
 <link rel="stylesheet" href="themes/hifi.css" />
 <style>
   html, body { height: 100%; margin: 0; }
-  .sh-page { --sh-bar: 0px; --sh-off: 0px; position: relative; padding: 0; height: 100vh; height: 100dvh; overflow: hidden; background: #fff; color: #1a1a1a; }
-  /* The bar sits over the stage, and the frames start below it (--sh-bar, set by the script). On a phone the bar moves
-     with the scrolling: it rises by as much as the page rises (--sh-off, the distance it has gone up, set on every scroll)
-     and comes back as soon as the page is scrolled down again, and the frame's top moves with it. There is no timed slide
-     while scrolling. When scrolling stops part way it settles fully shown or fully hidden (is-settling, a short ease) */
-  .sh-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: #fff; border-bottom: 1px solid #d1d1d1; transform: translateY(calc(-1 * var(--sh-off))); }
+  .sh-page { --sh-bar: 0px; position: relative; padding: 0; height: 100vh; height: 100dvh; overflow: hidden; background: #fff; color: #1a1a1a; }
+  /* The bar sits over the stage, and the frames start below it (--sh-bar, set by the script). A phone view has no bar */
+  .sh-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: #fff; border-bottom: 1px solid #d1d1d1; }
   /* A phone view (30 Nov 2026): no bar. The prototypes are in each version's Settings menu (the cog, with Reset prototype),
      which reads them from this page (pvShellPicks) and switches with pvShellShow, so the version fills the screen */
-  body.sh-page.sh-device .sh-bar { display: none; } /* over the wide window's ?phone row below too */
-  @media (prefers-reduced-motion: no-preference) {
-    .sh-page.is-settling .sh-bar { transition: transform .18s cubic-bezier(.4, 0, .2, 1); }
-    .sh-page.is-settling .sh-frame { transition: top .18s cubic-bezier(.4, 0, .2, 1), height .18s cubic-bezier(.4, 0, .2, 1); }
-  }
+  body.sh-page.sh-device .sh-bar { display: none; }
   /* Short bar (a phone view, or a window under 900px): the prototypes as small buttons, and a line under them */
   .sh-title { display: none; }
   .sh-tabs { display: flex; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); }
@@ -43,13 +36,6 @@
   .sh-tab-d, .sh-tab.sh-tab--soon { display: none; }
   .sh-tab-clip, .sh-tab-pad { display: contents; } /* only the reviewer panel below needs them (the rows fold away with the grid trick) */
   .sh-note { margin: 0; padding: 0 var(--space-4) var(--space-3); font-size: .8125rem; line-height: 1.4; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  @media (min-width: 900px) {
-    /* A phone view (?phone) fills its window, so the bar is one short row above it */
-    body.sh-device .sh-bar { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-2) var(--space-6); }
-    body.sh-device .sh-tabs { flex: none; padding: 0; }
-    body.sh-device .sh-tab { flex: none; flex-direction: row; align-items: center; gap: var(--space-2); max-width: none; min-height: 36px; padding: 0 var(--space-4); }
-    body.sh-device .sh-note { flex: 1 1 auto; min-width: 0; padding: 0; }
-  }
   /* A window that shows the viewer (the version's left panel and its phone): the reviewer panel. This bar is the top of it
      (title and a row for each prototype); the version's own panel is restyled to match below it, and leaves room for this
      bar (--pv-shell-room, set in the frame), so it takes nothing from the phone's height. Figma 544:5117, 544:7530 */
@@ -87,7 +73,7 @@
   }
   @media (min-width: 900px) and (max-width: 960px) { body:not(.sh-device)::before { width: 360px; } body:not(.sh-device) .sh-bar { width: 360px; } body:not(.sh-device) .sh-tab-pad, body:not(.sh-device) .sh-title { padding-inline: var(--space-4); } } /* the panel is narrower here */
   .sh-stage { position: absolute; inset: 0; }
-  .sh-frame { position: absolute; top: calc(var(--sh-bar) - var(--sh-off)); left: 0; width: 100%; height: calc(100% - var(--sh-bar) + var(--sh-off)); border: 0; background: #fff; } /* an iframe does not stretch between top and bottom, so it has its height */
+  .sh-frame { position: absolute; top: var(--sh-bar); left: 0; width: 100%; height: calc(100% - var(--sh-bar)); border: 0; background: #fff; } /* an iframe does not stretch between top and bottom, so it has its height */
   /* The version not showing stays loaded, at full size, so it keeps its place and is never re-measured */
   .sh-frame[inert] { visibility: hidden; }
   /* A version is kept out of sight while it loads and until its panel has been restyled here (prep, below), then fades in, so
@@ -142,52 +128,16 @@
     hold(n);
     f.setAttribute('src', f.getAttribute('data-src') + (rest().length ? '?' + rest().join('&') : '') + (n === first ? hash : ''));
   }
-  // The bar moves with the scrolling, only where a version fills the screen (a phone, or ?phone: the frame's html has
-  // pv-device): it rises by as much as the page does and comes back as soon as the page goes down again. The scrolling is
-  // the page's own body (.tp-body) inside the frame, so each frame's document is watched, again whenever it loads (Reset
-  // reloads it). At the top of the page the bar is always fully shown. A scroll that only follows the frame growing (it
-  // can move the page by itself, at the foot) is not the person scrolling back up, so it is ignored.
-  var page = document.body, bar = document.querySelector('.sh-bar'), barH = 0, off = 0, current = first, last = 0, settleT = 0, lastShift = 0, lastShiftDir = 0, lastShiftAt = 0;
+  // On a phone (or ?phone) there is no bar (30 Nov 2026), so the bar no longer moves with the scrolling: the scroll-away code is gone
+  var page = document.body, bar = document.querySelector('.sh-bar'), current = first;
   // In a window that shows the viewer the bar sits over the top of the version's left panel, and the version leaves room
   // for it: the frame reads this when it loads (window.pvShellRoom) and it is kept up to date here
   var wide = matchMedia('(min-width: 900px)');
   function room() { return !page.classList.contains('sh-device') && wide.matches ? bar.offsetHeight : 0; }
   window.pvShellRoom = room;
   function syncRoom() { [1, 2, 3].forEach(function (n) { try { frames[n].contentDocument.documentElement.style.setProperty('--pv-shell-room', room() + 'px'); } catch (e) {} }); }
-  function measure() { barH = bar.offsetHeight; page.style.setProperty('--sh-bar', barH + 'px'); if (off > barH) setOff(barH); syncRoom(); }
+  function measure() { page.style.setProperty('--sh-bar', bar.offsetHeight + 'px'); syncRoom(); }
   wide.addEventListener('change', syncRoom);
-  function setOff(v) {
-    v = Math.max(0, Math.min(barH, v));
-    if (v === off) return;
-    lastShift = Math.abs(v - off); lastShiftDir = v > off ? 1 : -1; lastShiftAt = Date.now();
-    off = v; page.style.setProperty('--sh-off', off + 'px');
-    bar.inert = off >= barH - 1; // out of reach while it is out of sight
-  }
-  // When scrolling stops with the bar part way, it settles to whichever end is nearer
-  function settle() {
-    if (off <= 0 || off >= barH) return;
-    page.classList.add('is-settling'); setOff(off > barH / 2 ? barH : 0);
-    setTimeout(function () { page.classList.remove('is-settling'); }, 240);
-  }
-  var hasEnd = 'onscrollend' in window; // browsers without scrollend settle after a short pause instead
-  // Each version's page reports its scrolling here from its own head (the frame's pv-framed script), so nothing is missed
-  // while it loads. Only the page's own body (.tp-body) counts, and only in a phone view (pv-device)
-  window.pvShellScroll = function (win, t, type) {
-    var n = frames[1].contentWindow === win ? 1 : frames[2].contentWindow === win ? 2 : frames[3].contentWindow === win ? 3 : 0;
-    if (!n || n !== current || !t || !t.classList || !t.classList.contains('tp-body') || !win.document.documentElement.classList.contains('pv-device')) return;
-    if (type === 'scrollend') { // settle once the scrolling has ended (the finger is off and any glide is over), after a short quiet: a step of a wheel or a key can end and the next begin straight away
-      clearTimeout(settleT); settleT = setTimeout(settle, 120); return;
-    }
-    var y = Math.max(0, t.scrollTop), d = y - last;
-    last = y;
-    if (!d) return;
-    // At the foot of the page the frame growing can pull the page up by exactly what it grew: that is not the person scrolling up
-    if (d < 0 && lastShiftDir > 0 && Date.now() - lastShiftAt < 150 && Math.abs(-d - lastShift) <= 1 && t.scrollTop + t.clientHeight >= t.scrollHeight - 2) return;
-    page.classList.remove('is-settling');
-    if (y === 0) setOff(0); else setOff(off + d); // 1 to 1: down hides, up shows
-    clearTimeout(settleT);
-    if (!hasEnd) settleT = setTimeout(settle, 200);
-  };
   // Each version's own panel, made to match this one (see the note at the top). Runs again whenever a frame loads
   // (Reset reloads it) and does nothing twice. A frame that cannot be reached just keeps its own panel
   var PANEL = [
@@ -265,8 +215,7 @@
   if (window.ResizeObserver) new ResizeObserver(measure).observe(bar);
   measure();
   function show(n) {
-    current = n; clearTimeout(settleT); page.classList.remove('is-settling'); setOff(0); lastShiftAt = 0;
-    try { var b = frames[n].contentDocument.querySelector('.tp-body'); last = b ? b.scrollTop : 0; } catch (e) { last = 0; }
+    current = n;
     load(n);
     [1, 2, 3].forEach(function (k) { frames[k].inert = k !== n; frames[k].setAttribute('aria-hidden', k === n ? 'false' : 'true'); });
     tabs.forEach(function (a) {
