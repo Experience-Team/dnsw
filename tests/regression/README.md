@@ -39,6 +39,18 @@ visual suite fails on fonts alone: baselines are only valid from the Playwright 
 docker run --rm --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.63.0-noble sh -c "npm ci && npx playwright test"
 ```
 
+## On every pull request (since 2 Dec 2026)
+
+The **Prototype regression** workflow (`.github/workflows/regression.yml`) runs the behaviour smoke tests on every pull
+request, and the screenshots too once approved baselines are on the branch (`__screenshots__/`). It was switched off from
+24 Nov to 2 Dec because every run failed on screenshots with no baseline: they had been approved on a branch that merged
+before the approval commit landed. Until baselines are approved again, the check is the behaviour tests alone.
+
+- **A red check is fixed before merging.** The PR comment and the job summary name each failing test; the run's
+  `regression-report` artifact has the trace and screenshots.
+- **To add the screenshot baselines**: add the `approve-baselines` label to a PR, wait for the checks to rerun green on
+  the commit CI adds, and only then merge. Merging before that commit lands loses the baselines again.
+
 ## When a screenshot differs
 
 **Merge only once the checks are green.** A PR merged while its screenshots have no baseline leaves main without them,
