@@ -10,14 +10,14 @@ async function home(page, extra = 'reset', size = PHONE) {
   await page.setViewportSize(size);
   await page.goto(url(extra));
   await expect(page.locator('#v2-p1-team')).toBeAttached();
-  await expect(page.locator('#v2-p1-list > li').first()).toBeAttached();
+  await expect(page.locator('#v2-wm-list > li').first()).toBeAttached();
 }
 const pick = (page, team) => page.locator(`#v2-p1-pick [data-v2-team="${team}"]`);
-const rows = (page) => page.locator('#v2-p1-list > li.v2-m');
+const rows = (page) => page.locator('#v2-wm-list > li.v2-wm-m');
 const bodyTop = (page) => page.evaluate(() => document.querySelector('.tp-body').scrollTop);
 // The sections that actually render on Home, in order, and the order agreed for Phase 1 (1 Dec 2026)
 const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0).map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
-const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance', 'v2-soc', 'footer'];
+const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-wm', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance', 'v2-soc', 'footer'];
 
 test.describe('Version 2, Phase 1: one page that rewrites itself around the team', () => {
   test('the sections run in order, and the retired ones are gone from the page', async ({ page }) => {
@@ -39,8 +39,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-quiet')).toHaveText('No team? Everything below works without one.');
     await expect(rows(page)).toHaveCount(17);
     await expect(page.locator('#v2-p1-regions > li')).toHaveCount(7);
-    await expect(page.locator('#v2-p1-map .v2-p1-pin:not(.is-off)')).toHaveCount(3);
-    await expect(page.locator('#v2-p1-filters [data-v2-filter]')).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
+    await expect(page.locator('#v2-wm-map .v2-wm-pin:not(.is-off)')).toHaveCount(3);
+    await expect(page.locator('#v2-wm-filters [data-v2-wm-filter]')).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
     // Each row: date, teams, venue and city, kick-off in Sydney time; the later rounds read teams to be decided
     await expect(rows(page).first()).toContainText('Sun 3 Oct');
     await expect(rows(page).first()).toContainText('Japan v Samoa');
@@ -48,7 +48,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(rows(page).first()).toContainText('12:15pm Sydney time');
     await expect(rows(page).nth(9)).toContainText('Teams to be decided');
     // A quiet link to the official site per match, in a new tab
-    const tix = rows(page).first().locator('a.v2-m-tix');
+    const tix = rows(page).first().locator('a.v2-wm-m-tix');
     await expect(tix).toHaveText(/Tickets on the official site/);
     await expect(tix).toHaveAttribute('target', '_blank');
     expect(await tix.getAttribute('rel')).toContain('noopener');
@@ -64,20 +64,20 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#v2-p1-change')).toHaveCount(0);                    // no Change: a tap on another team switches
     expect(await page.evaluate(() => document.getElementById('v2-p1-card').getBoundingClientRect().top > document.querySelector('#v2-p1-pick .v2-p1-grid').getBoundingClientRect().bottom)).toBe(true);
-    await expect(page.locator('#v2-p1-matches-title')).toBeFocused();
-    await expect.poll(() => page.evaluate(() => Math.round(document.getElementById('v2-p1-matches-title').getBoundingClientRect().top - document.querySelector('.tp-body').getBoundingClientRect().top))).toBeLessThan(140);
+    await expect(page.locator('#v2-wm-title')).toBeFocused();
+    await expect.poll(() => page.evaluate(() => Math.round(document.getElementById('v2-wm-title').getBoundingClientRect().top - document.querySelector('.tp-body').getBoundingClientRect().top))).toBeLessThan(140);
     await expect(page.locator('#v2-p1-pick .v2-p1-pms').first()).toContainText('France v Samoa');
     await expect(page.locator('#v2-p1-quiet')).toBeHidden();                       // "No team?" goes once a team is picked
     // Their card counts down to their next NSW match; the change is in view at the map, so there is no toast (check 11)
     await expect(page.locator('#v2-p1-card')).toContainText(/Next in NSW\s*\d+ days to France v Samoa/);
     await expect(page.locator('.tp-toast')).toBeHidden();
     // The sections that change say so in their heading; Go beyond the match does not change
-    for (const id of ['v2-p1-matches-title', 'tp-home-kick-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
+    for (const id of ['v2-wm-title', 'tp-home-kick-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
     await expect(page.locator('#v2-p1-beyond-title .v2-p1-for')).toHaveCount(0);
     // The map and list follow: their match, their chip, and the picker's own state
-    await expect(page.locator('#v2-p1-filters [aria-pressed="true"]')).toHaveText('France (1)');
+    await expect(page.locator('#v2-wm-filters [aria-pressed="true"]')).toHaveText('France (1)');
     await expect(rows(page)).toHaveCount(1);
-    await expect(page.locator('#v2-p1-map .v2-p1-pin:not(.is-off)')).toHaveCount(1);
+    await expect(page.locator('#v2-wm-map .v2-wm-pin:not(.is-off)')).toHaveCount(1);
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual(['France']);
     // Their matches in one list by date, each tagged In NSW or Interstate (30 Nov 2026)
     expect(await page.locator('#v2-p1-pick .v2-p1-h3').allInnerTexts()).toEqual(['France’s matches']);
@@ -111,8 +111,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-pick [data-v2-p1-faq]')).toHaveText('See the fan festivals FAQ');
     // Nothing is blocked: the map and list show every NSW match, and say why
     await expect(rows(page)).toHaveCount(17);
-    await expect(page.locator('#v2-p1-count')).toContainText('Argentina have no matches in NSW');
-    await expect(page.locator('#v2-p1-map .v2-p1-pin:not(.is-off)')).toHaveCount(3);
+    await expect(page.locator('#v2-wm-count')).toContainText('Argentina have no matches in NSW');
+    await expect(page.locator('#v2-wm-map .v2-wm-pin:not(.is-off)')).toHaveCount(3);
     // No invented fan zone venues: the page names none
     await expect(page.locator('#v2-p1-pick')).not.toContainText(/fan zone at|fan zone,/i);
   });
@@ -139,25 +139,25 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
 
   test('the filters: all, their team, Sydney, Newcastle and later rounds, and a stadium pin narrows the list', async ({ page }) => {
     await home(page);
-    const f = (name) => page.locator('#v2-p1-filters').getByRole('button', { name });
+    const f = (name) => page.locator('#v2-wm-filters').getByRole('button', { name });
     await f('Sydney').click(); await expect(rows(page)).toHaveCount(13);
     await f('Newcastle').click(); await expect(rows(page)).toHaveCount(4);
     await f('Later rounds').click(); await expect(rows(page)).toHaveCount(8);
     await expect(rows(page).first()).toContainText('Teams to be decided');
     await expect(rows(page).first()).toContainText('Round of 16');
     await f(/^All/).click(); await expect(rows(page)).toHaveCount(17);
-    await page.locator('#v2-p1-map [data-v2-venue="Newcastle Stadium"]').click();
+    await page.locator('#v2-wm-map [data-v2-wm-venue="Newcastle Stadium"]').click();
     await expect(rows(page)).toHaveCount(4);
-    await expect(page.locator('#v2-p1-map [data-v2-venue="Newcastle Stadium"]')).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('#v2-p1-filters .is-venue').click();
+    await expect(page.locator('#v2-wm-map [data-v2-wm-venue="Newcastle Stadium"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#v2-wm-filters .is-venue').click();
     await expect(rows(page)).toHaveCount(17);
   });
 
   test('the map fits its pins, and its labels stay inside it and clear of each other', async ({ page }) => {
     const check = async (label) => {
       const r = await page.evaluate(() => {
-        const box = document.getElementById('v2-p1-map').getBoundingClientRect();
-        const ls = [...document.querySelectorAll('#v2-p1-map .v2-p1-pin:not(.is-off)')].map((p) => ({ l: p.querySelector('.v2-p1-pin-l').getBoundingClientRect(), d: p.querySelector('.v2-p1-pin-i').getBoundingClientRect() }));
+        const box = document.getElementById('v2-wm-map').getBoundingClientRect();
+        const ls = [...document.querySelectorAll('#v2-wm-map .v2-wm-pin:not(.is-off)')].map((p) => ({ l: p.querySelector('.v2-wm-pin-l').getBoundingClientRect(), d: p.querySelector('.v2-wm-pin-i').getBoundingClientRect() }));
         const inside = ls.every(({ l, d }) => l.left >= box.left - 1 && l.right <= box.right + 1 && l.top >= box.top - 1 && l.bottom <= box.bottom + 1 && d.left >= box.left && d.right <= box.right && d.top >= box.top && d.bottom <= box.bottom);
         let overlap = false;
         for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) {
@@ -172,12 +172,12 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     };
     for (const size of [PHONE, { width: 1280, height: 800 }]) {
       await home(page, 'reset', size);
-      await page.locator('#v2-p1-map').scrollIntoViewIfNeeded();
+      await page.locator('#v2-wm-map').scrollIntoViewIfNeeded();
       await page.waitForTimeout(900);
       expect(await check('no team')).toBe(3);
-      await page.locator('#v2-p1-filters').getByRole('button', { name: 'Sydney' }).click(); await page.waitForTimeout(900);
+      await page.locator('#v2-wm-filters').getByRole('button', { name: 'Sydney' }).click(); await page.waitForTimeout(900);
       expect(await check('Sydney')).toBe(2);
-      await page.locator('#v2-p1-filters').getByRole('button', { name: 'Newcastle' }).click(); await page.waitForTimeout(900);
+      await page.locator('#v2-wm-filters').getByRole('button', { name: 'Newcastle' }).click(); await page.waitForTimeout(900);
       expect(await check('Newcastle')).toBe(1);
       for (const team of ['France', 'Italy', 'Ireland']) {
         await page.evaluate((t) => { window.v2P1.setTeam(t); }, team); await page.waitForTimeout(900);
@@ -196,13 +196,13 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => window.v2P1.setTeam('Japan'));
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');
-    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.target && /v2-p1|v2-m/.test(a.effect.target.className + a.effect.target.id)).length)).toBe(0);
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.target && /v2-p1|v2-wm/.test(a.effect.target.className + a.effect.target.id)).length)).toBe(0);
   });
 
   test('Drop goal keeps needing a team, and everything else on the page does not', async ({ page }) => {
     await home(page);
     // No team: every part of the page is present and working; only the game asks for one
-    await expect(page.locator('#v2-p1-matches')).toBeVisible();
+    await expect(page.locator('#v2-wm')).toBeVisible();
     await expect(page.locator('#tp-home-faq')).toBeAttached();
     // Picking a team dresses Drop goal's how-to-play picture in their kit, and dropping the team goes back to the host's
     await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=Australia/);
@@ -329,28 +329,28 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   // The map's layers (30 Nov 2026): Ideas on from the start, Fan zones and pubs off; a pin opens its sheet, with Add under the picture
   test('the map shows ideas from the start, fan zones when switched on, and a pin opens its sheet with Add under the picture', async ({ page }) => {
     await home(page);
-    await page.locator('#v2-p1-map').scrollIntoViewIfNeeded();
-    await expect(page.locator('[data-v2-layer="ideas"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-v2-layer="fans"]')).toHaveAttribute('aria-pressed', 'false');
-    const shown = (k) => page.locator(`.v2-p1-dot.is-${k}:not(.is-away):not(.is-under)`);
+    await page.locator('#v2-wm-map').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-v2-wm-layer="ideas"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-v2-wm-layer="fans"]')).toHaveAttribute('aria-pressed', 'false');
+    const shown = (k) => page.locator(`.v2-wm-dot.is-${k}:not(.is-away):not(.is-under)`);
     await expect.poll(() => shown('idea').count()).toBeGreaterThan(2);
-    await expect(page.locator('.v2-p1-dot.is-spot')).toHaveCount(0);
-    await page.locator('[data-v2-layer="fans"]').click();
+    await expect(page.locator('.v2-wm-dot.is-spot')).toHaveCount(0);
+    await page.locator('[data-v2-wm-layer="fans"]').click();
     await expect.poll(() => shown('spot').count()).toBeGreaterThan(0);
     // a named idea opens its sheet: Add sits on the right, under the picture
-    const dot = page.locator('.v2-p1-dot.is-idea:not(.is-away):not(.is-under):not(.no-l)').first();
-    const key = await dot.getAttribute('data-v2-dot');
+    const dot = page.locator('.v2-wm-dot.is-idea:not(.is-away):not(.is-under):not(.no-l)').first();
+    const key = await dot.getAttribute('data-v2-wm-dot');
     await dot.locator('i').click();
-    await expect(page.locator('#v2-p1-sh-title')).toBeFocused();
-    const g = await page.evaluate(() => { const a = document.querySelector('.v2-p1-sh-row .v2-add').getBoundingClientRect(), i = document.querySelector('.v2-p1-sh-img').getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; });
+    await expect(page.locator('#v2-wm-sh-title')).toBeFocused();
+    const g = await page.evaluate(() => { const a = document.querySelector('.v2-wm-sh-row .v2-add').getBoundingClientRect(), i = document.querySelector('.v2-wm-sh-img').getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; });
     expect(g.right).toBe(0);
     expect(g.below).toBeGreaterThanOrEqual(0);
     expect(g.below).toBeLessThan(24);
-    await page.locator('.v2-p1-sh-row .v2-add').click();
-    await expect(page.locator('.v2-p1-sh-row .v2-add')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.v2-wm-sh-row .v2-add').click();
+    await expect(page.locator('.v2-wm-sh-row .v2-add')).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('Escape');
-    await expect(page.locator(`[data-v2-dot="${key}"]`)).toBeFocused();
-    await expect(page.locator(`[data-v2-dot="${key}"]`)).toHaveClass(/is-added/);
+    await expect(page.locator(`[data-v2-wm-dot="${key}"]`)).toBeFocused();
+    await expect(page.locator(`[data-v2-wm-dot="${key}"]`)).toHaveClass(/is-added/);
     await expect(page.locator('#v2-p1-sharecard')).toContainText('1 thing saved');
   });
 

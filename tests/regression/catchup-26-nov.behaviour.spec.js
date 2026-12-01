@@ -41,7 +41,7 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     expect(Math.round(await gap('#tp-home-welcome', '#tp-home-reads'))).toBe(48);
     expect(Math.round(await gap('#tp-home-reads', '#v2-p1-team'))).toBe(48);
     expect(Math.round(await gap('#tp-home-kick', '#v2-p1-beyond'))).toBe(48);   // Make more of match day is hidden (30 Nov 2026)
-    expect(Math.round(await gap('#v2-p1-team', '#v2-p1-matches'))).toBe(48);
+    expect(Math.round(await gap('#v2-p1-team', '#v2-wm'))).toBe(48);
     expect(await page.evaluate(() => { const b = document.querySelector('.tp-body'); return b.scrollWidth <= b.clientWidth; })).toBe(true);
   });
 
@@ -52,7 +52,7 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     const h1 = phone(page).getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
     await expect(h1).toHaveText('Welcome to The Third Half');
-    for (const id of ['tp-home-reads-title', 'v2-p1-team-title', 'v2-p1-matches-title', 'tp-home-kick-title', 'v2-p1-beyond-title', 'tp-home-glance-title', 'v2-soc-title', 'tp-home-faq-title']) {
+    for (const id of ['tp-home-reads-title', 'v2-p1-team-title', 'v2-wm-title', 'tp-home-kick-title', 'v2-p1-beyond-title', 'tp-home-glance-title', 'v2-soc-title', 'tp-home-faq-title']) {
       expect(await page.locator('#' + id).evaluate((e) => e.tagName)).toBe('H2');
     }
   });

@@ -1,8 +1,8 @@
 /* Version 1, Phase 2 (29 Nov 2026): Home is the same single page that rewrites itself around the team the person picks as Version 2's Phase 1
    (v2/v2-phase1.js, of which this is Version 1's own copy), with the planner kept: the Plan tab and its questions are unchanged, and a
    followed team leads into them with Plan around your matches. Order: hero, Read before you go, Pick a team, the map and match list, Drop goal,
-   Make more of match day, Go beyond the match, FAQs, Share, updates. This file draws and runs Pick a team, the map (Version 1's drawn base
-   map, v1/v1-basemap.js) and match list, the venue precincts, the regions and the Share card.
+   Make more of match day, Go beyond the match, FAQs, Share, updates. This file draws and runs Pick a team, the venue precincts, the regions
+   and the Share card. The map and match list are the where-the-matches component (ex-where-the-matches.js, 1 Dec 2026).
    - The team followed is the first of the picker's picks (window.tpPicker.state.picked). Picking on Home changes that one and leaves any other
      teams picked in the planner where they are; Version 1's planner takes several.
    - No team: every section still works and shows everything (all 17 NSW matches, every precinct, every region).
@@ -13,11 +13,10 @@
   'use strict';
   var tp = window.tpPicker, phone = document.getElementById('tp-phone');
   if (!tp || !phone) return;
-  var FX = window.cnFixtures || [], GEO = window.cnGeo, VC = window.cnVenueCity || {}, HL = window.cnHostHighlights || {}, TRIPS = window.cnTrips || [];
+  var FX = window.cnFixtures || [], VC = window.cnVenueCity || {}, HL = window.cnHostHighlights || {}, TRIPS = window.cnTrips || [];
   var DEST = window.cnDestinations || [];
   var esc = tp.esc, state = tp.state, reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   function $(id) { return document.getElementById(id); }
-  var TICKETS = 'https://rwc2027.rugbyworldcup.com/';
   var EASE = 'cubic-bezier(.16, 1, .3, 1)';
 
   /* ---------- Data ---------- */
@@ -48,9 +47,7 @@
     el.animate([{ opacity: 0, transform: 'translateY(' + (opts.y == null ? 10 : opts.y) + 'px)' }, { opacity: 1, transform: 'none' }],
       { duration: opts.ms || 380, delay: opts.delay || 0, easing: EASE, fill: 'backwards' });
   }
-  function stagger(list, step, cap) {
-    list.forEach(function (el, i) { fade(el, { y: 8, ms: 320, delay: Math.min(i * step, cap) }); });
-  }
+
 
   /* ---------- Hero: the match count ---------- */
   (function () {
@@ -62,14 +59,6 @@
   /* ---------- 3. Pick a team ---------- */
   var pick = $('v1-p-pick'), teamTitle = $('v1-p-team-title'), teamIntro = $('v1-p-team-intro');
   var changing = false, shown = undefined;   // shown: the team the sections were last drawn for (null: none)
-  function matchRow(f, withCity) {
-    var later = !isPool(f);
-    var teams = later ? 'Teams to be decided' : f.t;
-    return '<li class="v1-m"><span class="v1-m-d">' + esc(f.d) + '</span>' +
-      '<span class="v1-m-t">' + esc(teams) + (later ? '<span class="v1-m-s">' + esc(f.s) + '</span>' : '') + '</span>' +
-      '<span class="v1-m-w">' + esc(f.v) + ', ' + esc(cityOf(f)) + '</span>' +
-      '<span class="v1-m-k provenance-gap">' + esc(kick(f)) + '</span></li>';
-  }
   function plainRow(f) {
     var teams = isPool(f) ? f.t : 'Teams to be decided';
     var where = f.a ? f.v + ', ' + f.a : f.v + ', ' + cityOf(f);
@@ -142,157 +131,8 @@
     var t = $('tp-home-faq-title'); if (t) t.focus({ preventScroll: true });
   }
 
-  /* ---------- 4. The map and the match list ---------- */
-  var mapEl = $('v1-p-map'), filtersEl = $('v1-p-filters'), listEl = $('v1-p-list'), countEl = $('v1-p-count'), matchesIntro = $('v1-p-matches-intro');
-  var filter = 'all', venueFilter = null, lastS = 1;
-  var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
-  var VENUES = ['Sydney Football Stadium', 'Stadium Australia', 'Newcastle Stadium'];
-  var BM = window.v1BaseMap || { land: '', lakes: '', names: [] };
-  BM.bounds = BM.bounds || { lon0: 149.041, lon1: 154.495, lat0: -34.507, lat1: -32.196 };   // the map's own 2000 x 1000 space
-  var IW = 2000, IH = 1000;   // the base map's own space (v1/v1-basemap.js, Version 1's drawn map)
-  var mapImg = null, namesEl = null, pinEls = {}, lastView = null, nameTimer = 0;
-  function chips() {
-    var cur = current(), list = [['all', 'All (' + NSW.length + ')']];
-    if (cur && nswOf(cur).length) list.push(['team', cur + ' (' + nswOf(cur).length + ')']);
-    list.push(['sydney', 'Sydney'], ['newcastle', 'Newcastle'], ['later', 'Later rounds']);
-    return list;
-  }
-  function visible() {
-    var cur = current();
-    return NSW.filter(function (f) {
-      if (venueFilter && f.v !== venueFilter) return false;
-      if (filter === 'team') return cur && sidesOf(f).indexOf(cur) > -1;
-      if (filter === 'sydney') return cityOf(f) === 'Sydney';
-      if (filter === 'newcastle') return cityOf(f) === 'Newcastle';
-      if (filter === 'later') return !isPool(f);
-      return true;
-    });
-  }
-  function renderFilters() {
-    var cs = chips();
-    if (!cs.some(function (c) { return c[0] === filter; })) filter = 'all';
-    filtersEl.innerHTML = cs.map(function (c) {
-      return '<button type="button" class="v1-p-chip" data-v1-filter="' + c[0] + '" aria-pressed="' + (c[0] === filter ? 'true' : 'false') + '">' + esc(c[1]) + '</button>';
-    }).join('') + (venueFilter ? '<button type="button" class="v1-p-chip is-venue" data-v1-filter="venue" aria-label="Show every stadium again">' + esc(SHORT[venueFilter]) + '<span aria-hidden="true"> ×</span></button>' : '');
-  }
-  function renderList(animate) {
-    var vs = visible(), cur = current(), note = '';
-    if (cur && !nswOf(cur).length) note = esc(cur) + ' have no matches in NSW, so every NSW match is shown. ';
-    countEl.innerHTML = note + 'Showing ' + vs.length + ' of ' + NSW.length + ' matches in NSW.';
-    listEl.innerHTML = vs.map(function (f) { return matchRow(f).replace(/<\/li>$/, '<a class="v1-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }).join('') ||
-      '<li class="v1-m-none">No matches for this filter.</li>';
-    if (animate) stagger([].slice.call(listEl.children), 28, 220);
-  }
-  function renderIntro() {
-    var cur = current();
-    matchesIntro.textContent = cur && nswOf(cur).length ? esc2(cur) + ' in NSW: ' + plural(nswOf(cur).length, 'match', 'matches') + '. Pins show where.' : 'Two host cities, three stadiums. Pins show where the matches are.';
-    function esc2(x) { return x; }
-  }
-  /* The map: the planner's illustration (assets/images/map), cropped to fit the pins on show. Pins are one per stadium with a count
-     of the matches in the list; the labels sit on the side with room, and stay inside the map */
-  function buildMap() {
-    if (!mapEl || !GEO) return;
-    mapEl.innerHTML = '<div class="v1-p-map-in"><svg class="v1-p-map-img" viewBox="0 0 ' + IW + ' ' + IH + '" width="' + IW + '" height="' + IH + '" aria-hidden="true" focusable="false"><path class="v1-p-land" d="' + BM.land + '"/><path class="v1-p-lake" d="' + BM.lakes + '"/></svg></div><div class="v1-p-names" aria-hidden="true"></div><div class="v1-p-pins"></div>';
-    mapImg = mapEl.querySelector('.v1-p-map-img'); namesEl = mapEl.querySelector('.v1-p-names');
-    var pins = mapEl.querySelector('.v1-p-pins');
-    VENUES.forEach(function (v) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'v1-p-pin'; b.setAttribute('data-v1-venue', v);
-      b.innerHTML = '<span class="v1-p-pin-i" aria-hidden="true"></span><span class="v1-p-pin-l"><span class="v1-p-pin-n">' + esc(SHORT[v]) + '</span><span class="v1-p-pin-c"></span></span>';
-      pins.appendChild(b); pinEls[v] = b;
-    });
-    mapEl.addEventListener('click', function (e) {
-      var p = e.target.closest('[data-v1-venue]'); if (!p) return;
-      var v = p.getAttribute('data-v1-venue'); venueFilter = venueFilter === v ? null : v;
-      renderFilters(); renderList(true); fitMap(true);
-    });
-    if (window.ResizeObserver) new ResizeObserver(function () { if (mapEl.clientWidth) fitMap(false); }).observe(mapEl);
-  }
-  function px(ll) { var B = BM.bounds; return [(ll[1] - B.lon0) / (B.lon1 - B.lon0) * IW, (B.lat1 - ll[0]) / (B.lat1 - B.lat0) * IH]; }
-  function fitMap(animate) {
-    if (!mapEl || !mapImg) return;
-    var W = mapEl.clientWidth, H = mapEl.clientHeight; if (!W || !H) return;
-    var vs = visible(), counts = {};
-    vs.forEach(function (f) { counts[f.v] = (counts[f.v] || 0) + 1; });
-    var on = VENUES.filter(function (v) { return counts[v]; });
-    if (!on.length) on = VENUES.slice();
-    var pts = on.map(function (v) { return px(GEO.venues[v]); });
-    var minx = Math.min.apply(null, pts.map(function (p) { return p[0]; })), maxx = Math.max.apply(null, pts.map(function (p) { return p[0]; }));
-    var miny = Math.min.apply(null, pts.map(function (p) { return p[1]; })), maxy = Math.max.apply(null, pts.map(function (p) { return p[1]; }));
-    var A = W / H, bw = maxx - minx, bh = maxy - miny;
-    var vw = Math.max(260, bw * 1.75, bh * 1.55 * A);
-    vw = Math.min(vw, IW, IH * A);
-    var vh = vw / A, cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
-    var x0 = Math.max(0, Math.min(IW - vw, cx - vw / 2)), y0 = Math.max(0, Math.min(IH - vh, cy - vh / 2));
-    var s = W / vw;
-    var still = !animate || reduce.matches || !lastView;
-    mapEl.classList.toggle('is-still', still);
-    mapImg.style.transform = 'translate(' + (-x0 * s).toFixed(1) + 'px, ' + (-y0 * s).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
-    mapImg.style.setProperty('--sw', (1.2 / s).toFixed(3));   // the coast stays a hairline at every zoom
-    lastS = s;
-    VENUES.forEach(function (v) {
-      var b = pinEls[v], p = px(GEO.venues[v]), n = counts[v] || 0;
-      b.style.left = ((p[0] - x0) / vw * 100).toFixed(2) + '%'; b.style.top = ((p[1] - y0) / vh * 100).toFixed(2) + '%';
-      b.classList.toggle('is-off', !n); b.classList.toggle('is-on', venueFilter === v);
-      b.setAttribute('aria-pressed', venueFilter === v ? 'true' : 'false');
-      b.querySelector('.v1-p-pin-c').textContent = n ? ' ' + n : '';
-      b.setAttribute('aria-label', SHORT[v] + ', ' + plural(n, 'match', 'matches') + (venueFilter === v ? '. Showing only this stadium' : '. Show only this stadium'));
-      b.tabIndex = n ? 0 : -1;
-      if (n) b.removeAttribute('aria-hidden'); else b.setAttribute('aria-hidden', 'true');
-    });
-    placeLabels(on);
-    lastView = { x0: x0, y0: y0, vw: vw, vh: vh, s: s };
-    placeNames(still);
-  }
-  /* Labels: the west pin of a close pair puts its label left and the east pin right; a lone pin puts it where there is room. Then each
-     label is measured against the map and flipped if it would leave it, so nothing is cut off or sits over another label */
-  function placeLabels(on) {
-    var ps = VENUES.filter(function (v) { return !pinEls[v].classList.contains('is-off'); }).map(function (v) { return { v: v, b: pinEls[v], x: parseFloat(pinEls[v].style.left), y: parseFloat(pinEls[v].style.top) }; }).sort(function (a, b) { return a.x - b.x; });
-    ps.forEach(function (p, i) {
-      var side = p.x > 50 ? 'l' : 'r';
-      ps.forEach(function (q, j) { if (j !== i && Math.abs(q.x - p.x) < 34 && Math.abs(q.y - p.y) < 22) side = p.x <= q.x ? 'l' : 'r'; });
-      p.side = side; p.b.classList.remove('is-l', 'is-r'); p.b.classList.add('is-' + side);
-    });
-    var box = mapEl.getBoundingClientRect();
-    ps.forEach(function (p) {
-      var l = p.b.querySelector('.v1-p-pin-l').getBoundingClientRect();
-      if (l.left < box.left + 2 || l.right > box.right - 2) { p.b.classList.remove('is-l', 'is-r'); p.b.classList.add(p.side === 'l' ? 'is-r' : 'is-l'); }
-    });
-  }
-  /* The base map's own names, quiet and never tappable: only those the zoom allows, dropped wherever a pin, its label or another name already is.
-     Placed once the pins have settled (they glide), so what is measured is where things are */
-  function placeNames(still) {
-    if (!namesEl || !lastView) return;
-    clearTimeout(nameTimer);
-    namesEl.classList.add('is-out');
-    nameTimer = setTimeout(draw, still ? 0 : 860);
-    function draw() {
-      var v = lastView, s = v.s, W = mapEl.clientWidth, H = mapEl.clientHeight, box = mapEl.getBoundingClientRect(), placed = [];
-      [].slice.call(mapEl.querySelectorAll('.v1-p-pin:not(.is-off)')).forEach(function (p) {
-        [p.querySelector('.v1-p-pin-i'), p.querySelector('.v1-p-pin-l')].forEach(function (el) { var r = el.getBoundingClientRect(); placed.push([r.left - 6, r.top - 4, r.right + 6, r.bottom + 4]); });
-      });
-      var said = {}; VENUES.forEach(function (v2) { said[SHORT[v2].toLowerCase()] = 1; });
-      var out = '';
-      BM.names.slice().sort(function (a, b) { return (a[5] === 'c' ? 0 : 1) - (b[5] === 'c' ? 0 : 1); }).forEach(function (n) {
-        if (s < n[3] || s >= n[4] || said[n[0].toLowerCase()]) return;
-        var left = (n[1] - v.x0) * s, top = (n[2] - v.y0) * s;
-        if (left < 8 || top < 8 || left > W - 8 || top > H - 8) return;
-        var el = document.createElement('span'); el.className = 'v1-p-nm is-' + n[5]; el.textContent = n[0]; el.style.left = left + 'px'; el.style.top = top + 'px'; namesEl.appendChild(el);
-        var r = el.getBoundingClientRect(), q = [r.left - 3, r.top - 2, r.right + 3, r.bottom + 2];
-        var inside = r.left >= box.left + 4 && r.right <= box.right - 4 && r.top >= box.top + 2 && r.bottom <= box.bottom - 2;
-        var hit = placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; });
-        if (!inside || hit) el.remove(); else placed.push(q);
-      });
-      namesEl.classList.remove('is-out');
-    }
-    namesEl.textContent = '';
-  }
-  filtersEl.addEventListener('click', function (e) {
-    var c = e.target.closest('[data-v1-filter]'); if (!c) return;
-    var f = c.getAttribute('data-v1-filter');
-    if (f === 'venue') venueFilter = null; else filter = f;
-    renderFilters(); renderList(true); fitMap(true);
-    var again = filtersEl.querySelector('[data-v1-filter="' + (f === 'venue' ? filter : f) + '"]'); if (again) again.focus({ preventScroll: true });
-  });
+  /* ---------- 4. The map and the match list: the where-the-matches component (ex-where-the-matches.js, a copy of
+     masters/where-the-matches; 1 Dec 2026). It draws into #ex-wm and redraws itself when the team changes ---------- */
 
   /* ---------- 6. Make more of match day: the venue precincts ---------- */
   var VEN = [
@@ -407,20 +247,16 @@
   function renderAll(animate) {
     var cur = current(), was = shown, changed = was !== cur;
     shown = cur;
-    if (changed) { filter = cur && nswOf(cur).length ? 'team' : 'all'; venueFilter = null; if (!cur) changing = false; }
+    if (changed && !cur) changing = false;
     renderTeam(animate && changed);
-    renderIntro(); renderFilters(); renderList(animate && changed);
     renderVenues(animate && changed);
     renderShare();
     // Drop goal's how-to-play picture wears the team now picked (Australia, the host, before anyone has)
     if (changed) demoFor(cur || 'Australia');
-    // The map fits after the list has taken its place: the pins that stay lit are the ones in it
-    fitMap(animate && changed);
     if (animate && changed) { fade($('v1-p-quiet'), { y: 4, ms: 300 }); }
     if (window.v1Notes) window.v1Notes();
   }
   phone.addEventListener('tp:state', function () { var cur = current(); if (cur !== shown) renderAll(true); else renderShare(); });
-  buildMap();
 
   /* A shared link with ?team=France lands already personalised (a saved pick too: the picker restored it before this ran) */
   (function () {
@@ -432,8 +268,4 @@
     }
   })();
   renderAll(false);
-  // Measured only once the page is showing (hidden, every width reads as zero)
-  phone.addEventListener('tp:view', function () { requestAnimationFrame(function () { fitMap(false); }); });
-  window.addEventListener('resize', function () { fitMap(false); });
-  requestAnimationFrame(function () { fitMap(false); });
 })();

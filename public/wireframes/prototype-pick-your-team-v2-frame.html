@@ -52,6 +52,8 @@
 <link rel="stylesheet" href="v2/v2.css" />
 <link rel="stylesheet" href="v2/v2-social.css" />
 <link rel="stylesheet" href="v2/v2-phase1.css" />
+<link rel="stylesheet" href="v2/v2-where-the-matches.css" />
+<link rel="stylesheet" href="v2/v2-where-the-matches-layers.css" />
 <link rel="stylesheet" href="v2/v2-device.css" />
 <link rel="stylesheet" href="no-focus-ring.css" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->
 </head>
@@ -176,18 +178,10 @@
             <p class="v2-p1-quiet" id="v2-p1-quiet">No team? Everything below works without one.</p>
           </section>
 
-          <!-- The map and the match list (Phase 1): the pins and the list follow the team picked, or every NSW match with none -->
-          <section class="tp-home-sec v2-p1-matches" id="v2-p1-matches" aria-labelledby="v2-p1-matches-title">
-            <h2 class="tp-sec-title" id="v2-p1-matches-title">Where the matches are</h2>
-            <p class="tp-home-intro" id="v2-p1-matches-intro">Two host cities, three stadiums.</p>
-            <div class="v2-p1-map" id="v2-p1-map" role="group" aria-label="Map of the matches in NSW"></div>
-            <div class="v2-p1-list-wrap">
-              <div class="v2-p1-filters" id="v2-p1-filters" role="group" aria-label="Filter the matches"></div>
-              <p class="v2-p1-count" id="v2-p1-count" role="status"></p>
-              <ol class="v2-p1-list" id="v2-p1-list"></ol>
-              <p class="tp-home-ph v2-p1-sample" id="v2-p1-sample">[Sample: kick-off times and venues are checked against the official schedule before release]</p>
-            </div>
-          </section>
+          <!-- Where the matches are (the map and the match list): the where-the-matches component draws into this placeholder and follows
+               the team picked. It is v2/v2-where-the-matches.js and .css, with the layers add-on (v2/v2-where-the-matches-layers.*), copies
+               of masters/where-the-matches made with npm run component:copy (1 Dec 2026). Change the master, not the copies -->
+          <section class="tp-home-sec" id="v2-wm"></section>
 
           <!-- Drop goal (shown as Play on phones; the route is ?view=kick): Play now opens Version 2's own game over the whole screen (#v2-play) -->
           <section class="tp-home-sec" id="tp-home-kick" aria-labelledby="tp-home-kick-title">
@@ -260,7 +254,7 @@
                 <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
                   <h3 class="tp-gl-h">Six weeks. Two host cities.</h3>
                   <p class="tp-gl-p">Matches run from 1 October to 13 November 2027 in Sydney and Newcastle, with <span id="tp-glance-n">9 pool matches</span> and <span id="tp-glance-ko">the knockouts</span> in NSW.</p>
-                  <a class="tp-gl-link" href="#v2-p1-matches-title" data-home-jump="v2-p1-matches">See where the matches are<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
+                  <a class="tp-gl-link" href="#v2-wm-title" data-home-jump="v2-wm">See where the matches are<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
                 </div>
               </li>
               <li class="tp-gl-card tp-gl-card--2">
@@ -787,7 +781,9 @@
 <script src="v2/v2-fanspots.js"></script><!-- Sample fan zones and pubs for the map's Fan zones and pubs layer (30 Nov 2026), Phase 1's own copy -->
 <script src="v2/v2-saved.js"></script>
 <script src="v2/v2-social.js"></script>
-<script src="v2/v2-basemap.js"></script>
+<script src="v2/v2-nsw-basemap.js"></script>
+<script src="v2/v2-where-the-matches-layers.js"></script>
+<script src="v2/v2-where-the-matches.js"></script>
 <script src="v2/v2-phase1.js"></script><!-- Phase 1 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, Your plan) -->
 <script>
 /* Reset prototype and ?reset: clear every key this version saved (v2:, in both stores), leaving the viewer's own
@@ -838,13 +834,14 @@
       'A returning visitor, and anyone arriving from a shared link with a team in it, land on the page already personalised, because asking again would put a picker between them and the page.',
       'Design: the team is the picker\u2019s own, one team on this page, so Drop goal and Your plan read the same pick. Drop goal is the one part that needs a team.'
     ] },
-    { sel: '#v2-p1-matches', title: 'The map and match list', points: [
-      'The map pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium.',
-      'The list answers when and where: date, teams, venue, city and kick-off in Sydney time. Later rounds read teams to be decided, because the teams are not drawn yet.',
-      'Filters: all, their team, Sydney, Newcastle and later rounds. A tap on a pin narrows the list to that stadium, and its chip takes it off again.',
+    { sel: '#v2-wm', title: 'The map and match list', points: [
+      'The map is the drawn NSW base map, the one the Plan tab\u2019s trip map uses. It pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium.',
+      'The list answers when and where: date, teams, venue, city and kick-off in Sydney time. The team\u2019s own matches carry its flag. Later rounds read teams to be decided, because the teams are not drawn yet.',
+      'Filters: all, their team, Sydney, Newcastle and later rounds. A tap on a pin narrows the list to that stadium, and its chip takes it off again. On a phone the filters are one row that scrolls sideways to the screen\u2019s edges, and the one that is on stays in view.',
       'Layers (30 Nov 2026), from Phase 2\u2019s trip map: Ideas, on from the start, and Fan zones and pubs (sample). Each shows where the map is looking, with its name when there is room. A pin opens its details in a sheet, with Add under the picture; what is added goes in Your plan and its pin fills in.',
       'A quiet Tickets on the official site link on every match opens in a new tab, as tickets are only sold there.',
-      'Data: the matches, venues and kick-offs are the prototype\u2019s fixtures, sample until checked against the official schedule. Kick-offs are marked in pink with Annotations on.'
+      'Data: the matches, venues and kick-offs are the prototype\u2019s fixtures, checked against the official schedule on 27 Nov and sample until confirmed again. Kick-offs are marked in pink with Annotations on.',
+      'Built once: this section is the where-the-matches component, a copy of masters/where-the-matches (1 Dec 2026), the same in every prototype that has it. A change goes into the master and is copied to each.'
     ] },
     { sel: '#v2-p1-beyond', title: 'Go beyond the match', points: [
       'Regions within reach of Sydney and Newcastle, each a card linking out to its own page, with road trips in NSW last, so a fan with days between matches has somewhere to go.',

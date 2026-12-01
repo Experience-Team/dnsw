@@ -29,7 +29,8 @@ existing `behaviour.spec.js`, which exercise the flow.
 Version 1 is Phase 2 in the viewer (`?phase=2`). Its Home follows the Phase 1 brief, with this version's planner kept
 underneath (hidden by default): Pick a team (one followed team, planner teams kept), the map and match list with filters
 and a Tickets link per match, Drop goal, Make more of match day, Go beyond the match, six FAQs, and the Share card.
-`v1-phase.js` and `v1-phase.css` hold it (classes `v1-p-*`, global `window.v1P`); the map uses `v1-basemap.js`.
+`v1-phase.js` and `v1-phase.css` hold it (classes `v1-p-*`, global `window.v1P`), except the map and match list, which
+are the where-the-matches component (below).
 The match fixtures are sample data until checked against the official schedule. `experimental/` is a copy of this
 version made on 30 Nov 2026; edit that copy, never this one, for the experimental prototype.
 
@@ -48,3 +49,15 @@ versions.
   press the removed `#tp-home-go`.
 - A one-line safety net in `v1-phase.css` still keeps any Home section with `hidden` out of sight on desktop.
 - `tests/regression/v1-phase2.behaviour.spec.js` checks the sections that actually render, in order, at 390 and 1440 wide.
+
+## Shared components: copies of the masters (1 Dec 2026)
+
+Where the matches are (the map and the match list) and the drawn base map are shared components: one master each in
+`../masters/`, which no page loads, and a copy here made with `npm run component:copy -- <component> phase2` (see
+`../masters/README.md`). Don't edit the copies: change the master and copy it into every prototype that has it.
+
+- `v1-where-the-matches.js`, `.css`: the component, drawn into `#v1-wm` (it was `#v1-p-matches`, with `v1-p-` and `v1-m`
+  classes, until 1 Dec 2026). Phase 2 has no layers add-on (agreed 1 Dec 2026). The team's flag on its rows and the one-row
+  filters on a phone came with the master.
+- `v1-nsw-basemap.js`: the drawn base map (`window.v1BaseMap`), which the trip map (`v1-narrative.js`) reads too. It replaces
+  `v1-basemap.js`.

@@ -13,7 +13,9 @@
     "test:behaviour": "playwright test --project=behaviour",
     "test:report": "playwright show-report",
     "archive:restore": "node scripts/restore-archive.mjs",
-    "archive:snapshot": "node scripts/archive-snapshot.mjs"
+    "archive:snapshot": "node scripts/archive-snapshot.mjs",
+    "component:copy": "node scripts/component.mjs copy",
+    "component:check": "node scripts/component.mjs check"
   },
   "dependencies": {
     "@icons-pack/react-simple-icons": "^13.11.1",

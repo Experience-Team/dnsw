@@ -50,6 +50,15 @@ Home (`shared.css` gave them `display: grid`, which beat `hidden`). The team han
 matches goes to the planner itself (`v1/concepts-home.js`). Nothing on Home is hidden now, so this copy has no safety-net rule.
 `tests/regression/experimental.behaviour.spec.js` checks the sections that render, in order, at 390 and 1440 wide.
 
+### Shared components: copies of the masters (1 Dec 2026)
+
+Where the matches are and the drawn base map are copies of `../masters/` made with `npm run component:copy -- <component>
+experimental` (see `../masters/README.md`), kept in `v1/` like the rest of this folder. Their prefix is `ex-`, Experimental's
+own: `v1/ex-where-the-matches.js` and `.css` draw into `#ex-wm` (it was `#v1-p-matches`), and `v1/ex-nsw-basemap.js` is
+`window.exBaseMap`, which the trip map (`v1/v1-narrative.js`) now reads. The rest of this folder still uses `v1-`. Don't edit the
+copies: change the master and copy it into every prototype that has it. The one-row filters that started here are in the
+master, now running to the screen's edges (they stopped 8px short).
+
 ## For later review
 
 - Adding an idea confirms with one toast (with Undo); the plan bar no longer says "Added to …" (30 Nov 2026). The toast can be annoying on mobile; review it later.

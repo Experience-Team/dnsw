@@ -7,7 +7,10 @@
 - When a brief ends with stop-and-show, do not commit, open a PR, or merge until the person has answered any questions raised. A stop means stop.
 - Each prototype version keeps to its own files. Work on one version never edits another's files or a file they share
   (styles, scripts, data); it copies what it needs into its own folder and changes the copy (see
-  `public/wireframes/v2/README.md`).
+  `public/wireframes/v2/README.md`). A component that several prototypes have is kept once, as a master in
+  `public/wireframes/masters/`, which no page loads: each prototype has its own copy, made with `npm run component:copy`,
+  and a change goes into the master and is copied to every prototype that has it, never made in a copy by hand.
+  `npm run component:check` reports any copy that differs (see `public/wireframes/masters/README.md`).
 - Archive folders are never edited. A snapshot under `public/wireframes/archive/<date>/<version>/` stays exactly as it
   was archived: no fixes, no tidying, no find-and-replace across the repo that reaches into it. Each copy loads only
   files inside its own folder and keeps its saved state under its own storage prefix, and

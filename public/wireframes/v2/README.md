@@ -120,11 +120,11 @@ Added 30 Nov to 1 Dec 2026:
 
 | File | What it holds |
 | --- | --- |
-| `v2-phase1.js` | Draws and runs Pick a team (all 24 teams, the 15 that play in NSW marked, one tap, no confirm; the grid stays once picked, with the team's card under it; a team with no NSW match), the map (fits the pins on show; labels flipped to stay inside) and match list (filters: all, their team, Sydney, Newcastle, later rounds; a quiet Tickets link per match), the regions, and the Share card. The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
-| `v2-phase1.css` | Its styles (`v2-p1-`, `v2-m`). |
+| `v2-phase1.js` | Draws and runs Pick a team (all 24 teams, the 15 that play in NSW marked, one tap, no confirm; the grid stays once picked, with the team's card under it; a team with no NSW match), the regions, and the Share card. The map and match list are the where-the-matches component (below). The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
+| `v2-phase1.css` | Its styles (`v2-p1-`). |
 | `v2-fanspots.js` | Phase 1's own copy of Phase 2's sample fan zones, fan villages and pubs (`v1/v1-fanspots.js`), for the map's Fan zones and pubs layer. Every detail is sample. |
 | `../prototype-pick-your-team-desktop.html` | Phase 1 at 1440 x 900, scaled to fit the window, so the desktop layout shows whatever the window size or zoom. |
-| `v2-basemap.js` | Version 2's own copy of Version 1's drawn base map (`v1/v1-basemap.js`: the coast, harbour, lakes and place names as outlines, in a 2000 x 1000 space with its own `bounds`). The Phase 1 map draws it as an SVG, glides to fit the pins on show, and shows only the names the zoom allows. |
+| `v2-nsw-basemap.js` | Phase 1's copy of `../masters/nsw-basemap/` (1 Dec 2026): the drawn NSW base map (the coast, harbour, lakes and place names as outlines, in a 2000 x 1000 space with its own `bounds`). Where the matches are draws it as an SVG, glides to fit the pins on show, and shows only the names the zoom allows. |
 
 - No team: every section works and shows everything (all 17 NSW matches, every region).
 - A saved pick, and a shared link with `?team=France`, land personalised. Copy link in Share and export options carries the whole plan (`?plan=`).
@@ -133,3 +133,21 @@ Added 30 Nov to 1 Dec 2026:
   `places.js`; a watch party has none) and writes the last place to `v2:dg-last` for the Share card.
 - Data: the NSW matches are `cnFixtures`, read only. Kick-offs and venues are sample until checked against the official
   schedule (Part 2). The regions' one-liners and the Moore Park link are sample.
+
+## Shared components: copies of the masters (1 Dec 2026)
+
+Where the matches are (the map and the match list) is a shared component: one master in `../masters/where-the-matches/`, which
+no page loads, and a copy here made with `npm run component:copy -- where-the-matches phase1` (see `../masters/README.md`).
+
+| File | What it holds |
+| --- | --- |
+| `v2-where-the-matches.js`, `.css` | The component: the heading, the map, the filters and the list, drawn into `#v2-wm`; it follows the team picked. `window.v2Matches`. |
+| `v2-where-the-matches-layers.js`, `.css` | Phase 1's add-on: the Ideas and Fan zones and pubs layers and a pin's details sheet (`window.v2MatchesSheet`); Add puts the idea or fan spot in Your plan (`v2-saved.js`). |
+| `v2-nsw-basemap.js` | The drawn base map (`window.v2BaseMap`). |
+
+- **Don't edit the copies.** Change the master and copy it into every prototype that has it; `npm run component:check` and
+  `tests/regression/components.behaviour.spec.js` report a copy that differs.
+- Ids and classes start `v2-wm-` (they were `v2-p1-` and `v2-m` until 1 Dec 2026: `#v2-p1-matches` is now `#v2-wm`).
+- The page keeps two things of its own around it: the pick moment glides to `#v2-wm` and focuses its heading, and the "For
+  [team]" tag goes on `#v2-wm-title` (`v2-phase1.js`).
+

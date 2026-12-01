@@ -10,14 +10,14 @@ async function home(page, extra = 'reset', size = PHONE) {
   await page.setViewportSize(size);
   await page.goto(url(extra));
   await expect(page.locator('#v1-p-team')).toBeAttached();
-  await expect(page.locator('#v1-p-list > li').first()).toBeAttached();
+  await expect(page.locator('#v1-wm-list > li').first()).toBeAttached();
 }
 const pick = (page, team) => page.locator(`#v1-p-pick [data-v1-team="${team}"]`);
-const rows = (page) => page.locator('#v1-p-list > li.v1-m');
+const rows = (page) => page.locator('#v1-wm-list > li.v1-wm-m');
 const bodyTop = (page) => page.evaluate(() => document.querySelector('.tp-body').scrollTop);
 // The sections that actually render on Home, in order, and the order agreed for Phase 2 (1 Dec 2026)
 const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0).map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
-const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v1-p-team', 'v1-p-matches', 'tp-home-kick', 'v1-p-venues', 'v1-p-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance', 'tp-soc', 'footer'];
+const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v1-p-team', 'v1-wm', 'tp-home-kick', 'v1-p-venues', 'v1-p-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance', 'tp-soc', 'footer'];
 
 test.describe('Version 1, Phase 2: one page that rewrites itself around the team', () => {
   test('the sections run in order, and the retired ones are gone from the page', async ({ page }) => {
@@ -40,8 +40,8 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     await expect(rows(page)).toHaveCount(17);
     await expect(page.locator('#v1-p-venues-list > li')).toHaveCount(3);
     await expect(page.locator('#v1-p-regions > li')).toHaveCount(7);
-    await expect(page.locator('#v1-p-map .v1-p-pin:not(.is-off)')).toHaveCount(3);
-    await expect(page.locator('#v1-p-filters [data-v1-filter]')).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
+    await expect(page.locator('#v1-wm-map .v1-wm-pin:not(.is-off)')).toHaveCount(3);
+    await expect(page.locator('#v1-wm-filters [data-v1-wm-filter]')).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
     // Each row: date, teams, venue and city, kick-off in Sydney time; the later rounds read teams to be decided
     await expect(rows(page).first()).toContainText('Sun 3 Oct');
     await expect(rows(page).first()).toContainText('Japan v Samoa');
@@ -49,7 +49,7 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     await expect(rows(page).first()).toContainText('12:15pm Sydney time');
     await expect(rows(page).nth(9)).toContainText('Teams to be decided');
     // A quiet link to the official site per match, in a new tab
-    const tix = rows(page).first().locator('a.v1-m-tix');
+    const tix = rows(page).first().locator('a.v1-wm-m-tix');
     await expect(tix).toHaveText(/Tickets on the official site/);
     await expect(tix).toHaveAttribute('target', '_blank');
     expect(await tix.getAttribute('rel')).toContain('noopener');
@@ -66,9 +66,9 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     await expect(page.locator('#v1-p-pick .v1-p-pms').first()).toContainText('France v Samoa');
     await expect(page.locator('#v1-p-quiet')).toBeVisible();
     // The map and list follow: their match, their chip, their precinct first, and the picker's own state
-    await expect(page.locator('#v1-p-filters [aria-pressed="true"]')).toHaveText('France (1)');
+    await expect(page.locator('#v1-wm-filters [aria-pressed="true"]')).toHaveText('France (1)');
     await expect(rows(page)).toHaveCount(1);
-    await expect(page.locator('#v1-p-map .v1-p-pin:not(.is-off)')).toHaveCount(1);
+    await expect(page.locator('#v1-wm-map .v1-wm-pin:not(.is-off)')).toHaveCount(1);
     await expect(page.locator('#v1-p-venues-list > li').first()).toContainText('Moore Park');
     await expect(page.locator('#v1-p-venues-list > li').first()).toContainText('France play here');
     expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['France']);
@@ -105,8 +105,8 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     await expect(page.locator('#v1-p-pick [data-v1-p-faq]')).toHaveText('See the fan festivals FAQ');
     // Nothing is blocked: the map and list show every NSW match, and say why
     await expect(rows(page)).toHaveCount(17);
-    await expect(page.locator('#v1-p-count')).toContainText('Argentina have no matches in NSW');
-    await expect(page.locator('#v1-p-map .v1-p-pin:not(.is-off)')).toHaveCount(3);
+    await expect(page.locator('#v1-wm-count')).toContainText('Argentina have no matches in NSW');
+    await expect(page.locator('#v1-wm-map .v1-wm-pin:not(.is-off)')).toHaveCount(3);
     await expect(page.locator('#v1-p-venues-list > li.is-yours')).toHaveCount(0);
     // No invented fan zone venues: the page names none
     await expect(page.locator('#v1-p-pick')).not.toContainText(/fan zone at|fan zone,/i);
@@ -132,25 +132,25 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
 
   test('the filters: all, their team, Sydney, Newcastle and later rounds, and a stadium pin narrows the list', async ({ page }) => {
     await home(page);
-    const f = (name) => page.locator('#v1-p-filters').getByRole('button', { name });
+    const f = (name) => page.locator('#v1-wm-filters').getByRole('button', { name });
     await f('Sydney').click(); await expect(rows(page)).toHaveCount(13);
     await f('Newcastle').click(); await expect(rows(page)).toHaveCount(4);
     await f('Later rounds').click(); await expect(rows(page)).toHaveCount(8);
     await expect(rows(page).first()).toContainText('Teams to be decided');
     await expect(rows(page).first()).toContainText('Round of 16');
     await f(/^All/).click(); await expect(rows(page)).toHaveCount(17);
-    await page.locator('#v1-p-map [data-v1-venue="Newcastle Stadium"]').click();
+    await page.locator('#v1-wm-map [data-v1-wm-venue="Newcastle Stadium"]').click();
     await expect(rows(page)).toHaveCount(4);
-    await expect(page.locator('#v1-p-map [data-v1-venue="Newcastle Stadium"]')).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('#v1-p-filters .is-venue').click();
+    await expect(page.locator('#v1-wm-map [data-v1-wm-venue="Newcastle Stadium"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#v1-wm-filters .is-venue').click();
     await expect(rows(page)).toHaveCount(17);
   });
 
   test('the map fits its pins, and its labels stay inside it and clear of each other', async ({ page }) => {
     const check = async (label) => {
       const r = await page.evaluate(() => {
-        const box = document.getElementById('v1-p-map').getBoundingClientRect();
-        const ls = [...document.querySelectorAll('#v1-p-map .v1-p-pin:not(.is-off)')].map((p) => ({ l: p.querySelector('.v1-p-pin-l').getBoundingClientRect(), d: p.querySelector('.v1-p-pin-i').getBoundingClientRect() }));
+        const box = document.getElementById('v1-wm-map').getBoundingClientRect();
+        const ls = [...document.querySelectorAll('#v1-wm-map .v1-wm-pin:not(.is-off)')].map((p) => ({ l: p.querySelector('.v1-wm-pin-l').getBoundingClientRect(), d: p.querySelector('.v1-wm-pin-i').getBoundingClientRect() }));
         const inside = ls.every(({ l, d }) => l.left >= box.left - 1 && l.right <= box.right + 1 && l.top >= box.top - 1 && l.bottom <= box.bottom + 1 && d.left >= box.left && d.right <= box.right && d.top >= box.top && d.bottom <= box.bottom);
         let overlap = false;
         for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) {
@@ -165,12 +165,12 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     };
     for (const size of [PHONE, { width: 1280, height: 800 }]) {
       await home(page, 'reset', size);
-      await page.locator('#v1-p-map').scrollIntoViewIfNeeded();
+      await page.locator('#v1-wm-map').scrollIntoViewIfNeeded();
       await page.waitForTimeout(900);
       expect(await check('no team')).toBe(3);
-      await page.locator('#v1-p-filters').getByRole('button', { name: 'Sydney' }).click(); await page.waitForTimeout(900);
+      await page.locator('#v1-wm-filters').getByRole('button', { name: 'Sydney' }).click(); await page.waitForTimeout(900);
       expect(await check('Sydney')).toBe(2);
-      await page.locator('#v1-p-filters').getByRole('button', { name: 'Newcastle' }).click(); await page.waitForTimeout(900);
+      await page.locator('#v1-wm-filters').getByRole('button', { name: 'Newcastle' }).click(); await page.waitForTimeout(900);
       expect(await check('Newcastle')).toBe(1);
       for (const team of ['France', 'Italy', 'Ireland']) {
         await page.evaluate((t) => { window.v1P.setTeam(t); }, team); await page.waitForTimeout(900);
@@ -189,13 +189,13 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => window.v1P.setTeam('Japan'));
     await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Japan');
-    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.target && /v1-p|v1-m/.test(a.effect.target.className + a.effect.target.id)).length)).toBe(0);
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.target && /v1-p|v1-wm/.test(a.effect.target.className + a.effect.target.id)).length)).toBe(0);
   });
 
   test('Drop goal keeps needing a team, and everything else on the page does not', async ({ page }) => {
     await home(page);
     // No team: every part of the page is present and working; only the game asks for one
-    await expect(page.locator('#v1-p-matches')).toBeVisible();
+    await expect(page.locator('#v1-wm')).toBeVisible();
     await expect(page.locator('#v1-p-venues-list > li').first()).toBeAttached();
     await expect(page.locator('#tp-home-faq')).toBeAttached();
     // Picking a team dresses Drop goal's how-to-play picture in their kit, and dropping the team goes back to the host's

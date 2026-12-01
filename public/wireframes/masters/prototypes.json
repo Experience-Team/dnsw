@@ -1,0 +1,20 @@
+{
+  "about": "Where each prototype keeps its copies of the masters, and the values that replace each master's tokens. Read by scripts/component.mjs.",
+  "prototypes": {
+    "phase1": { "name": "Phase 1", "page": "prototype-pick-your-team-v2-frame.html", "dir": "v2", "prefix": "v2-", "global": "v2", "picker": "v2Picker", "flow": "v2", "heading": "h2" },
+    "phase2": { "name": "Phase 2", "page": "prototype-pick-your-team-v1-frame.html", "dir": "v1", "prefix": "v1-", "global": "v1", "picker": "tpPicker", "flow": "c", "heading": "h3" },
+    "experimental": { "name": "Experimental", "page": "experimental/frame.html", "dir": "experimental/v1", "prefix": "ex-", "global": "ex", "picker": "tpPicker", "flow": "c", "heading": "h3" }
+  },
+  "components": {
+    "nsw-basemap": {
+      "files": ["nsw-basemap.js"],
+      "in": { "phase1": [], "phase2": [], "experimental": [] }
+    },
+    "where-the-matches": {
+      "files": ["where-the-matches.js", "where-the-matches.css"],
+      "addons": { "layers": ["where-the-matches-layers.js", "where-the-matches-layers.css"] },
+      "needs": ["nsw-basemap"],
+      "in": { "phase1": ["layers"], "phase2": [], "experimental": [] }
+    }
+  }
+}
