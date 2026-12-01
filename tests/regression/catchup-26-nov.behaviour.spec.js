@@ -38,10 +38,12 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     expect(Math.abs(plan.x - reads.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(glance.x - reads.x)).toBeLessThanOrEqual(1);
     const faq = await rect(page, '#tp-home-faq'), news = await rect(page, '#tp-home-news'), share = await rect(page, '#tp-home-share');
-    expect(faq.r).toBeLessThan(share.x);                                   // the FAQ in columns 1 to 7, Share and the sign-up beside it (Phase 1: Share, then the updates)
-    expect(Math.abs(share.y - faq.y)).toBeLessThanOrEqual(1);
-    expect(Math.abs(news.x - share.x)).toBeLessThanOrEqual(1);
+    // The FAQ, then Take your plan with you, then the updates, each a band on the column (1 Dec 2026; Share and the updates used to sit beside the FAQ)
+    for (const r of [share, news]) expect(Math.abs(r.x - faq.x)).toBeLessThanOrEqual(1);
+    expect(share.y).toBeGreaterThan(faq.b);
     expect(news.y).toBeGreaterThan(share.b);
+    // Sections kept in the file but hidden stay hidden on desktop: no second team picker or second Where the matches are above the footer
+    expect(await page.evaluate(() => [...document.querySelectorAll('#tp-home > section[hidden]')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.id))).toEqual([]);
     // 96px after the hero, 48px between the sections that follow
     const gap = (a, b) => page.evaluate(([a, b]) => document.querySelector(b).getBoundingClientRect().top - document.querySelector(a).getBoundingClientRect().bottom, [a, b]);
     expect(Math.round(await gap('.tp-home-hero', '#tp-home-welcome'))).toBe(96);   // the welcome block (30 Nov 2026) is the first section
@@ -84,6 +86,9 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     await page.setViewportSize(WIDE);
     await page.goto(v2url());
     await expect(phone(page)).toBeVisible();
+    // The first planner sections are kept in the file but hidden since Phase 1 (they leaked onto desktop until 1 Dec 2026): shown
+    // here on purpose, so their behaviour stays covered for when they come back
+    await page.evaluate(() => { for (const id of ['tp-home-plan', 'tp-home-where']) document.getElementById(id).hidden = false; window.dispatchEvent(new Event('resize')); });
     await toSection(page, 'tp-home-plan');
     await page.waitForTimeout(1200);
     const pins = () => page.locator('#tp-home-map .tp-home-pin').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.dataset.open.slice(5), e.className.replace('tp-home-pin', '').trim().split(/\s+/).filter((c) => /^is-(lit|grey)$/.test(c)).join('')])));
@@ -105,6 +110,9 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     await page.setViewportSize(WIDE);
     await page.goto(v2url());
     await expect(phone(page)).toBeVisible();
+    // The first planner sections are kept in the file but hidden since Phase 1 (they leaked onto desktop until 1 Dec 2026): shown
+    // here on purpose, so their behaviour stays covered for when they come back
+    await page.evaluate(() => { for (const id of ['tp-home-plan', 'tp-home-where']) document.getElementById(id).hidden = false; window.dispatchEvent(new Event('resize')); });
     await toSection(page, 'tp-home-plan');
     await page.waitForTimeout(1200);
     const c = page.locator('#tp-home-plan .tp-card2[aria-label="Japan"]');
