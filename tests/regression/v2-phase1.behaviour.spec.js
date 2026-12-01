@@ -279,6 +279,20 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await other.close();
   });
 
+  // 1 Dec 2026: on desktop the Share row (the phone's own share options) is left out; Copy link leads the Share group. Phones keep it
+  test('Share and export options has no Share row on desktop, and keeps it on a phone', async ({ page }) => {
+    for (const [size, want] of [[{ width: 1440, height: 900 }, ['link', 'mail', 'copy']], [{ width: 390, height: 844 }, ['share', 'link', 'mail', 'copy']]]) {
+      await home(page, 'reset');
+      await page.setViewportSize(size);
+      await page.locator('#tp-reads button:has-text("Add")').first().click();
+      const btn = page.locator('#v2-p1-share-btn');
+      await btn.scrollIntoViewIfNeeded(); await btn.click();
+      await expect(page.locator('#v2-sv-title')).toHaveText('Share and export options');
+      expect((await page.locator('#v2-sv [data-ss]').evaluateAll((els) => els.map((e) => e.dataset.ss))).slice(0, want.length)).toEqual(want);
+      await page.keyboard.press('Escape');
+    }
+  });
+
   test('Drop goal\'s result card links to the place on sydney.com or visitnsw.com in a new tab, and keeps Add and Kick again', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/wireframes/v2/drop-goal/index.html?theme=hifi&team=Wales');
