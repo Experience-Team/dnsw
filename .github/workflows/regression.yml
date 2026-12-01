@@ -1,6 +1,9 @@
-# Prototype regression checks (tests/regression): screenshots of a fixed list of states compared pixel for pixel with
-# their baselines, and behaviour smoke tests. Runs on every PR. Failures show as annotations, in the job summary and in
-# one PR comment that is updated in place.
+# Prototype regression checks (tests/regression): behaviour smoke tests on every PR, and screenshots of a fixed list of
+# states compared pixel for pixel with their baselines once baselines exist (tests/regression/__screenshots__). Failures
+# show as annotations, in the job summary and in one PR comment that is updated in place.
+#
+# Switched back on 2 Dec 2026 with the behaviour tests only: no baselines are on main (they were approved once, on a branch
+# that had already merged), so the screenshots run only where approved baselines are on the branch.
 #
 # Approving new baselines: add the label approve-baselines to the PR. The approve job remakes every screenshot in the
 # same Docker image, commits them to the PR branch, removes the label (so adding it again approves again) and starts
@@ -28,7 +31,7 @@ concurrency:
 
 jobs:
   check:
-    name: Screenshots and smoke tests
+    name: Smoke tests (and screenshots once approved)
     if: github.event_name == 'workflow_dispatch' || github.event.action != 'labeled'
     runs-on: ubuntu-latest
     # Baselines are only valid from this image (keep its version the same as @playwright/test in package.json): fonts
@@ -49,7 +52,10 @@ jobs:
         env:
           CI: '1'
           HOME: /root
-        run: npx playwright test
+        # The screenshots run only once approved baselines are on the branch; without them every one fails with
+        # "No baseline yet", which says nothing about the change
+        run: |
+          if [ -d tests/regression/__screenshots__ ]; then npx playwright test; else npx playwright test --project=behaviour; fi
         continue-on-error: true
       - name: Keep the report
         id: report

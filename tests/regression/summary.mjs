@@ -12,11 +12,13 @@ try { data = JSON.parse(readFileSync('test-results/results.json', 'utf8')); } ca
 
 const rows = { visual: [], behaviour: [] };
 let passed = 0, failed = 0, flaky = 0, skipped = 0;
+const ran = new Set();   // the projects that ran: the screenshots run only once baselines are on the branch
 function walk(suite, path) {
   const here = suite.title && !suite.title.endsWith('.js') ? [...path, suite.title] : path;
   for (const s of suite.suites || []) walk(s, here);
   for (const spec of suite.specs || []) {
     for (const t of spec.tests || []) {
+      ran.add(t.projectName);
       if (t.status === 'skipped') { skipped++; continue; }
       if (t.status === 'flaky') { flaky++; continue; }
       if (t.status === 'expected') { passed++; continue; }
@@ -37,7 +39,9 @@ for (const s of data.suites || []) walk(s, []);
 const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const out = [MARK, '### Prototype regression checks', ''];
 if (!failed) {
-  out.push(`All ${passed} checks pass: every screenshot matches its baseline and every smoke test passes.`);
+  out.push(ran.has('visual')
+    ? `All ${passed} checks pass: every screenshot matches its baseline and every smoke test passes.`
+    : `All ${passed} smoke tests pass. Screenshots are not compared yet: there are no approved baselines on this branch (add the **approve-baselines** label to make them).`);
 } else {
   const missing = rows.visual.filter(([, w]) => w === 'No baseline yet').length;
   if (missing) {
