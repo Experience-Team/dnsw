@@ -15,6 +15,14 @@
   version back, restore it onto a branch (`npm run archive:restore -- <date>/<version>`, steps on
   `public/wireframes/archive/index.html`). The one file there that changes is `archive/index.html`, when a snapshot is
   added.
+- **Retired parts are removed, not hidden.** When a section, control or feature is retired, delete it, along with the
+  code, styles, data, tests and annotations only it used, in that version's own files. Git history and the archive keep
+  the old version, so nothing is parked "for when it comes back". Hide something only while it waits for a state that
+  will show it, such as a toast, an empty state, a closed sheet or a step not reached yet. A hidden part is still live
+  code, and a layout rule can show it. For example, on desktop the shared stylesheet gave the old team picker and the old
+  "Where the matches are" a grid layout, which overrode `hidden`, so both showed near the foot of Phase 1 and Phase 2.
+  Before removing something, move anything inside it that is still used elsewhere. For example, the team hand had to be
+  rehomed before the old team selector went. Tests check what actually renders, not just what lacks the hidden attribute.
 - The prototypes are for approval, not a development hand-off. Spend the time on what an approver sees: it looks and
   feels polished on a current phone (390 wide) and on desktop. Don't spend time on hardening a developer would do
   later. For example, don't check or fix layouts for a 320px device.
