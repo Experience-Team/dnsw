@@ -7,7 +7,10 @@
 - When a brief ends with stop-and-show, do not commit, open a PR, or merge until the person has answered any questions raised. A stop means stop.
 - Each prototype version keeps to its own files. Work on one version never edits another's files or a file they share
   (styles, scripts, data); it copies what it needs into its own folder and changes the copy (see
-  `public/wireframes/v2/README.md`).
+  `public/wireframes/v2/README.md`). A component that several prototypes have is kept once, as a master in
+  `public/wireframes/masters/`, which no page loads: each prototype has its own copy, made with `npm run component:copy`,
+  and a change goes into the master and is copied to every prototype that has it, never made in a copy by hand.
+  `npm run component:check` reports any copy that differs (see `public/wireframes/masters/README.md`).
 - Archive folders are never edited. A snapshot under `public/wireframes/archive/<date>/<version>/` stays exactly as it
   was archived: no fixes, no tidying, no find-and-replace across the repo that reaches into it. Each copy loads only
   files inside its own folder and keeps its saved state under its own storage prefix, and
@@ -15,6 +18,14 @@
   version back, restore it onto a branch (`npm run archive:restore -- <date>/<version>`, steps on
   `public/wireframes/archive/index.html`). The one file there that changes is `archive/index.html`, when a snapshot is
   added.
+- **Retired parts are removed, not hidden.** When a section, control or feature is retired, delete it, along with the
+  code, styles, data, tests and annotations only it used, in that version's own files. Git history and the archive keep
+  the old version, so nothing is parked "for when it comes back". Hide something only while it waits for a state that
+  will show it, such as a toast, an empty state, a closed sheet or a step not reached yet. A hidden part is still live
+  code, and a layout rule can show it. For example, on desktop the shared stylesheet gave the old team picker and the old
+  "Where the matches are" a grid layout, which overrode `hidden`, so both showed near the foot of Phase 1 and Phase 2.
+  Before removing something, move anything inside it that is still used elsewhere. For example, the team hand had to be
+  rehomed before the old team selector went. Tests check what actually renders, not just what lacks the hidden attribute.
 - The prototypes are for approval, not a development hand-off. Spend the time on what an approver sees: it looks and
   feels polished on a current phone (390 wide) and on desktop. Don't spend time on hardening a developer would do
   later. For example, don't check or fix layouts for a 320px device.

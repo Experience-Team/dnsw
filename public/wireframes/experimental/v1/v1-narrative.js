@@ -1,5 +1,5 @@
 /* The narrative plan page (27 Nov 2026), sandbox only. The trip map was rebuilt the same day: one drawn, interactive map (see
-   "The trip map" below and v1-basemap.js); the full-screen day-by-day map no longer opens from it. Once the three questions are answered, the Plan tab reads the way a
+   "The trip map" below and ex-nsw-basemap.js); the full-screen day-by-day map no longer opens from it. Once the three questions are answered, the Plan tab reads the way a
    NSW travel expert would talk the trip through: two opening sentences (the dates and matches, then where they are staying,
    each bracketed part a control), one trip map under them, then the days in date order. The days are the existing Around
    your matches list (v1-third-half.js, renderThird), every day open; this file supplies the sentences, the map and the match
@@ -11,7 +11,7 @@
   var K = tp.narKit, G = window.cnGeo, esc = tp.esc, body = tp.body, reduce = tp.reduce;
   var third = document.getElementById('tp-third'), pick = document.getElementById('tp-pick');
   if (!third || !pick || !pick.parentNode) return;
-  var B = G.bounds, BM = window.v1BaseMap || { land: '', lakes: '', names: [] }, IW = 2000, IH = 1000, MAP_H = 280;
+  var B = G.bounds, BM = window.exBaseMap || { land: '', lakes: '', names: [] }, IW = 2000, IH = 1000, MAP_H = 280;
   var state = { tab: {}, more: {}, near: {}, lit: '' };
   tp.narState = state;
 
@@ -55,7 +55,7 @@
   function sentences() { TL.refresh(); }
 
   /* ---------- The trip map (27 Nov 2026): one map, the same closed or expanded ----------
-     A drawn base map (v1-basemap.js) under named pins. It pans (drag), zooms (pinch, plus and minus) where it sits, and expanding
+     A drawn base map (ex-nsw-basemap.js) under named pins. It pans (drag), zooms (pinch, plus and minus) where it sits, and expanding
      it only makes it bigger and adds a close cross. Three switches above it add or remove pins: My plan (where they stay, each
      ground or fan zone they are going to, anything they have added), Ideas (what the days below offer) and Fan zones and pubs
      (v1-fanspots.js, sample). Every pin shown has its name beside it; a pin whose name has no clear place waits until they zoom in.

@@ -1,7 +1,6 @@
 /* The narrative plan page (27 Nov 2026), sandbox only: v1/v1-narrative.js */
-/* The old sections it replaces are hidden, not deleted, once the three questions are answered; the Around the matches in NSW map is
-   replaced by the trip map under the sentences */
-#tp-ov { display: none !important; }
+/* The old sections it replaces are hidden once the three questions are answered. (The Around the matches in NSW map it replaced
+   with the trip map under the sentences was removed on 1 Dec 2026.) */
 #tp-phone:not(.v1-nar-on) #v1-nar { display: none; }
 #tp-phone[data-fc] #v1-nar { display: none !important; }
 #tp-phone.v1-nar-on :is(#tp-results, #tp-watch, #tp-plan, .tp-hero, #tp-third-title, #tp-third-note, #tp-third-trip) { display: none !important; }
@@ -179,7 +178,7 @@ button.v1-nc-t { text-decoration: underline; text-underline-offset: 3px; cursor:
 .v1-nar-blk .v1-ao--c { margin: var(--space-4) 0 0; }
 .v1-ao--c .v1-sp-all { margin-top: var(--space-1); font-size: var(--fs-sm); }
 
-/* ---------- The trip map (27 Nov 2026): one drawn, interactive map, the same closed or expanded (v1-narrative.js, v1-basemap.js) ---------- */
+/* ---------- The trip map (27 Nov 2026): one drawn, interactive map, the same closed or expanded (v1-narrative.js, ex-nsw-basemap.js) ---------- */
 /* Three switches above it: each adds or removes its pins */
 .v1-tm-sw { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 0 var(--space-2); }
 .v1-tm-swb { appearance: none; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px 0 8px; border: var(--bw-1, 1px) solid var(--c-line); border-radius: var(--radius-pill, 999px); background: none; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; }

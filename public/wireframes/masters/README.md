@@ -1,0 +1,65 @@
+# Masters: shared components, copied into each prototype
+
+A component that more than one prototype has is kept here once, as a master. No page loads a master. Each prototype has its
+own copy in its own folder, made by a script, so the prototypes stay separate (CLAUDE.md: each prototype version keeps to its
+own files) and a fix made once reaches every copy when it is copied.
+
+| Component | What it is | Phase 1 | Phase 2 | Experimental |
+| --- | --- | --- | --- | --- |
+| `where-the-matches/` | Where the matches are: the map and the match list (`#v2-wm`, `#v1-wm`, `#ex-wm`) | with the layers add-on | yes | yes |
+| `nsw-basemap/` | The drawn NSW base map (coast, harbours, lakes, place names) the map and Phase 2's trip map draw | yes | yes | yes |
+
+Started 1 Dec 2026 with Where the matches are; other components move here one at a time.
+
+## Working with a component
+
+```bash
+npm run component:copy -- where-the-matches phase1
+```
+
+```bash
+npm run component:check
+```
+
+- **Change the master, then copy it** into every prototype that has the component. Never change a copy by hand. The check
+  (also a test, `tests/regression/components.behaviour.spec.js`) says when a copy differs: the master changed since it was
+  copied, or the copy was changed by hand. It also fails if any page loads a file from `masters/`.
+- **What a copy is.** The copy script reads `prototypes.json`, replaces the master's tokens and writes `<prefix><file>` into
+  the prototype's folder (`v2/v2-where-the-matches.js`). Its first line records the master, the date and two fingerprints.
+- **The page wires it once**: a link to the copy's stylesheet, the copy's script before the page's own script (an add-on's
+  script before the component's), and the component's one placeholder. The copy script prints the placeholder.
+- **A difference between prototypes** is either a setting in `prototypes.json` (the heading level, the prefix) or an add-on a
+  prototype includes or leaves out (`in`), never an edited copy.
+
+## Tokens
+
+| Token | Replaced by | Phase 1 | Phase 2 | Experimental |
+| --- | --- | --- | --- | --- |
+| `__P__` | class and id prefix | `v2-` | `v1-` | `ex-` |
+| `__G__` | global prefix | `v2` | `v1` | `ex` |
+| `__PICKER__` | the team picker's global | `v2Picker` | `tpPicker` | `tpPicker` |
+| `__FLOW__` | the page's `data-flow`, which desktop rules need to outrank the page's layout | `v2` | `c` | `c` |
+| `__H__` | the section heading's level | `h2` | `h3` | `h3` |
+
+Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, shared in name with Phase 2.
+
+## Where the matches are
+
+- Draws into `<section class="tp-home-sec" id="__P__wm"></section>` and follows the team picked (the picker's first pick that
+  is a team), redrawing itself on the picker's `tp:state` event. `window.__G__Matches` has `render(animate)`, `fit()` and
+  `team()`.
+- Needs from the page: the picker (`state.picked`, `teams`, `esc`, `flag`, `say`), `cnFixtures` and `cnVenueCity`,
+  `cnGeo.venues`, and the base map (`__G__BaseMap`, from `nsw-basemap`).
+- **The layers add-on** (Phase 1 only, agreed 1 Dec 2026): the Ideas and Fan zones and pubs switches, their pins and a pin's
+  details sheet with Add. It also needs `cnDestinations`, `cnGeo.ideas`, `__G__FanSpots`, `__G__FanKinds`, and a Your plan that
+  reads `data-__P__add` buttons. It queues itself on `window.__G__MatchesAddons` before the component runs, and the component
+  calls its hooks: `build`, `click`, `fit`, `fade`, `place` and `state` (listed in `where-the-matches.js`).
+- From Phase 1's copy, with two things made the same everywhere on 1 Dec 2026: the team's flag on its rows, and on a phone the
+  filters in one row that scrolls sideways to the screen's edges, keeping the filter that is on in view.
+
+## Adding a prototype or a component
+
+- **A prototype**: add it to `prototypes` in `prototypes.json` (its folder and token values), add it to each component's `in`,
+  copy, and wire its page.
+- **A component**: make its folder here from the best copy, put tokens where the prototypes differ, list its files in
+  `prototypes.json`, copy it into each prototype, and remove the old code from each prototype's own files.

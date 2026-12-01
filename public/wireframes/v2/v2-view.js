@@ -1,22 +1,21 @@
 /* Version 2: what shows on the phone (24 Nov 2026). It takes the place of Options A to C's capsule script: Home is
    the page, the planner is not in Version 2 yet, and Drop goal opens over the whole screen.
-   - Home: the planner's hand of cards is lent to Home for good (found by its id), so a pick on Home is the pick.
-   - Menu (to be refined): Home, Plan your 3rd half, Play Drop Goal. A tap outside, Escape or picking anything closes
-     it, and focus goes back to the button.
-   - Play: Play now and the menu open the game (v2/drop-goal/, in a frame) as a full-screen layer. The close cross is
+   - The hand of cards (#tp-picker) lives on Drop goal's team screen (#v2-ob-teams, 1 Dec 2026), the only place it shows
+     in Phase 1; Home's own Pick a team (v2-phase1.js) picks the same team. The Sections menu was removed on 1 Dec 2026.
+   - Play: Play now opens the game (v2/drop-goal/, in a frame) as a full-screen layer. The close cross is
      top right; Escape and the phone's back button close it too; focus goes back to what opened it. ?view=kick opens
      it straight away. The picked teams go to the game in its address (?team=Wales,Japan), so the first kicks and all of
      them choose the places.
    - Saves: the game writes its saves into the same saved state the team cards keep (tp-pick-v1, filed under v2:), so
      they are merged back into the page's copy as they happen and a later pick never drops them.
    window.v2View keeps the shape the copied scripts expect (get, go, reveal, lend); window.v2CapRoom is the room their
-   jumps leave under the menu. */
+   jumps leave under the header's sticky slot. */
 (function () {
   'use strict';
   var phone = document.getElementById('tp-phone');
   if (!phone) return;
   var body = phone.querySelector('.cn-body'), home = document.getElementById('tp-home');
-  var wrap = document.getElementById('v2-menu-wrap'), btn = document.getElementById('v2-menu-btn'), menu = document.getElementById('v2-menu');
+  var wrap = document.getElementById('v2-menu-wrap');
   var layer = document.getElementById('v2-play'), frame = document.getElementById('v2-game'), closeBtn = document.getElementById('v2-play-close');
   var tp = window.v2Picker;
   var still = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
@@ -24,9 +23,9 @@
   // moved Home under the person. The page keeps its own place
   try { history.scrollRestoration = 'manual'; } catch (e) {}
 
-  /* ---------- Home: the hand of cards, lent for good ---------- */
-  var picker = document.getElementById('tp-picker'), homeHand = document.getElementById('tp-home-hand');
-  function lend() { if (picker && homeHand && picker.parentNode !== homeHand && !picker.closest('#tp-at')) homeHand.appendChild(picker); }
+  /* ---------- The hand of cards: its home is Drop goal's team screen ---------- */
+  var picker = document.getElementById('tp-picker'), handHome = document.getElementById('v2-ob-teams');
+  function lend() { if (picker && handHome && picker.parentNode !== handHome && !picker.closest('#tp-at')) handHome.appendChild(picker); }
   lend();
   window.dispatchEvent(new Event('resize'));   // the hand lays itself out again in its new place
 
@@ -43,7 +42,6 @@
     if (focusEl) focusEl.focus({ preventScroll: true });
   }
   function go(v, from) {
-    if (v !== 'kick' && v !== 'play' && window.v2Onboard) window.v2Onboard.release();   // a jump on Home is where they want to be
     if (v === 'kick' || v === 'play') openGame(from);
     else {
       // From an open article: Home comes back first (it goes back through the article's history entry, which puts
@@ -56,38 +54,6 @@
   }
   window.v2View = { get: function () { return 'event'; }, go: function (v) { go(v); }, reveal: function () {}, lend: lend };
   window.v2CapRoom = function () { return wrap ? wrap.offsetHeight + 16 : 16; };
-
-  /* ---------- Menu ---------- */
-  function menuOpen() {
-    menu.hidden = false; btn.setAttribute('aria-expanded', 'true');
-    if (menu.animate) menu.animate(still() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(-4px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: 'ease-out' });
-    menu.querySelector('.v2-menu-i').focus({ preventScroll: true });
-  }
-  function menuClose(back) {
-    if (menu.hidden) return;
-    menu.hidden = true; btn.setAttribute('aria-expanded', 'false');
-    if (back) btn.focus({ preventScroll: true });
-  }
-  if (btn && menu) {
-    btn.addEventListener('click', function () { if (menu.hidden) menuOpen(); else menuClose(true); });
-    menu.addEventListener('click', function (e) {
-      // Reset prototype, for reviewers: the same reset as the viewer's own button
-      if (e.target.closest('#v2-menu-reset')) { menuClose(false); var r = document.getElementById('tp-reset'); if (r) r.click(); return; }
-      var i = e.target.closest('[data-v2-go]'); if (!i) return;
-      menuClose(true);
-      go(i.dataset.v2Go, btn);
-    });
-    // A press outside closes it, and the thing pressed still does what it does (check 10)
-    document.addEventListener('pointerdown', function (e) { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) menuClose(false); }, true);
-    wrap.addEventListener('keydown', function (e) {
-      if (menu.hidden) return;
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); menuClose(true); return; }
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      var its = [].slice.call(menu.querySelectorAll('.v2-menu-i, .v2-menu-r')), i = its.indexOf(document.activeElement);
-      e.preventDefault(); its[(i + (e.key === 'ArrowDown' ? 1 : its.length - 1)) % its.length].focus();
-    });
-    menu.addEventListener('focusout', function (e) { if (!menu.hidden && e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== btn) menuClose(false); });
-  }
 
   /* ---------- Play: Drop goal over the whole screen ---------- */
   var GAME = 'v2/drop-goal/index.html';

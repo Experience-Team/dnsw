@@ -1,0 +1,66 @@
+/* COPY of masters/where-the-matches/where-the-matches.css for Experimental (ex-), made 2026-12-01 by npm run component:copy. Don't edit: change the master and copy again. master:92085c3d0cf5 copy:4af830345d80 */
+/* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
+   with npm run component:copy (where-the-matches.js lists the tokens). ex- is the prototype's prefix and c its page's
+   data-flow, which the desktop rules need to outrank the page's own layout. */
+#tp-phone .ex-wm-map { position: relative; margin-top: var(--space-4); aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--radius-md); background: #c9d9dc; isolation: isolate; --land: var(--c-surface-2, #f1f1f1); --coast: #a3babf; }
+#tp-phone .ex-wm-map-in { position: absolute; inset: 0; overflow: hidden; }
+#tp-phone .ex-wm-map-img { position: absolute; left: 0; top: 0; width: 2000px; height: 1000px; max-width: none; display: block; transform-origin: 0 0; transition: transform .8s cubic-bezier(.16, 1, .3, 1); will-change: transform; }
+#tp-phone .ex-wm-land { fill: var(--land); stroke: var(--coast); stroke-width: var(--sw, 1); stroke-linejoin: round; }
+#tp-phone .ex-wm-lake { fill: #c9d9dc; stroke: var(--coast); stroke-width: var(--sw, 1); stroke-linejoin: round; }
+#tp-phone .ex-wm-names { position: absolute; inset: 0; pointer-events: none; transition: opacity .35s var(--ease-out); }
+#tp-phone .ex-wm-names.is-out { opacity: 0; }
+#tp-phone .ex-wm-nm { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: .75rem; line-height: 14px; color: var(--c-ink-2, #444); opacity: .85; }
+#tp-phone .ex-wm-nm.is-c { font-weight: var(--fw-semi); opacity: .95; }
+#tp-phone .ex-wm-nm.is-a { letter-spacing: .08em; text-transform: uppercase; font-size: .6875rem; opacity: .65; }
+#tp-phone .ex-wm-nm.is-w { font-style: italic; color: #4a6870; opacity: 1; }
+#tp-phone .ex-wm-map.is-still .ex-wm-map-img, #tp-phone .ex-wm-map.is-still .ex-wm-pin { transition: none; }
+#tp-phone .ex-wm-pins { position: absolute; inset: 0; z-index: 1; }
+#tp-phone .ex-wm-pin { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; cursor: pointer; transition: left .8s cubic-bezier(.16, 1, .3, 1), top .8s cubic-bezier(.16, 1, .3, 1), opacity .3s var(--ease-out); }
+#tp-phone .ex-wm-pin-i { position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; background: var(--c-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45); transition: transform .25s var(--ease-out), background-color .25s var(--ease-out); }
+#tp-phone .ex-wm-pin.is-on .ex-wm-pin-i { background: var(--c-ink); transform: scale(1.2); }
+#tp-phone .ex-wm-pin.is-off { opacity: 0; visibility: hidden; pointer-events: none; transition: left .8s cubic-bezier(.16, 1, .3, 1), top .8s cubic-bezier(.16, 1, .3, 1), opacity .3s var(--ease-out), visibility 0s linear .3s; }
+#tp-phone .ex-wm-pin-l { position: absolute; top: 9px; display: inline-flex; align-items: baseline; gap: 2px; padding: 3px 8px; border-radius: var(--radius-pill); background: #fff; color: var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); line-height: 1.3; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+#tp-phone .ex-wm-pin.is-r .ex-wm-pin-l { left: 36px; }
+#tp-phone .ex-wm-pin.is-l .ex-wm-pin-l { right: 36px; }
+#tp-phone .ex-wm-pin-c { font-weight: var(--fw-bold); }
+#tp-phone .ex-wm-pin:focus-visible .ex-wm-pin-l { outline: 2px solid var(--c-ink); outline-offset: 1px; }
+#tp-phone .ex-wm-pin:active .ex-wm-pin-i { transform: scale(.92); }
+
+#tp-phone .ex-wm-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+/* On a phone the filters hold one row and scroll sideways, running to the screen's edges past the 24px margins (check 6), rather
+   than leaving Later rounds alone on a second row. From Experimental (30 Nov 2026), which ran them 16px out and so stopped 8px short */
+@media (max-width: 1023px) {
+  #tp-phone .ex-wm-filters { flex-wrap: nowrap; overflow-x: auto; margin-left: calc(-1 * var(--space-5)); margin-right: calc(-1 * var(--space-5)); padding: 2px var(--space-5); scroll-padding-inline: var(--space-5); scrollbar-width: none; overscroll-behavior-x: contain; }
+  #tp-phone .ex-wm-filters::-webkit-scrollbar { display: none; }
+  #tp-phone .ex-wm-chip { flex: none; white-space: nowrap; }
+}
+#tp-phone .ex-wm-chip { min-height: 36px; padding: 0 var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-pill); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .ex-wm-chip:active { transform: scale(.96); }
+@media (hover: hover) { #tp-phone .ex-wm-chip[aria-pressed="false"]:hover { background: rgba(17, 17, 17, .06); } }
+#tp-phone .ex-wm-chip[aria-pressed="true"], #tp-phone .ex-wm-chip.is-venue { background: var(--c-ink); color: var(--c-paper, #faf7f0); }
+#tp-phone .ex-wm-chip:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+#tp-phone .ex-wm-count { margin: var(--space-3) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
+#tp-phone .ex-wm-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+#tp-phone .ex-wm-m { display: grid; grid-template-columns: 1fr; gap: 2px; padding: var(--space-4) 0; border-top: 1px solid var(--c-line-soft); font-size: var(--fs-base); line-height: 1.35; }
+#tp-phone .ex-wm-m-d { font-weight: var(--fw-semi); }
+#tp-phone .ex-wm-m-t { font-weight: var(--fw-bold); font-size: 1.0625rem; }
+#tp-phone .ex-wm-m-fl { display: inline-block; margin-right: var(--space-2); vertical-align: -1px; }
+#tp-phone .ex-wm-m-fl .tp-fl { display: block; width: 20px; height: 13px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .25); }
+#tp-phone .ex-wm-m-s { display: block; font-weight: var(--fw-normal, 400); font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
+#tp-phone .ex-wm-m-w, #tp-phone .ex-wm-m-k { color: var(--c-ink-soft, #444); }
+#tp-phone .ex-wm-m-tix { justify-self: start; margin-top: var(--space-1); font-size: var(--fs-sm, .875rem); }
+#tp-phone .ex-wm-m-none { padding: var(--space-4) 0; color: var(--c-ink-soft, #444); }
+#tp-phone .ex-wm-sample { margin-top: var(--space-4); }
+
+@media (prefers-reduced-motion: reduce) {
+  #tp-phone .ex-wm-map-img, #tp-phone .ex-wm-pin, #tp-phone .ex-wm-pin-i, #tp-phone .ex-wm-chip, #tp-phone .ex-wm-names { transition: none; }
+}
+
+/* Desktop (the 12-column page): the map on the left, held in view while the list beside it scrolls */
+@media (min-width: 801px) {
+  html[data-flow="c"].pv-device #tp-phone #ex-wm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); grid-template-rows: auto auto 1fr; align-items: start; }
+  html[data-flow="c"].pv-device #tp-phone #ex-wm > :is(.tp-sec-title, .tp-home-intro) { grid-column: 1 / -1; }
+  html[data-flow="c"].pv-device #tp-phone #ex-wm > .ex-wm-map { grid-column: 1; grid-row: 3; position: sticky; top: calc(var(--top-h, 110px) + var(--space-4)); margin-top: var(--space-4); }
+  html[data-flow="c"].pv-device #tp-phone #ex-wm > .ex-wm-list-wrap { grid-column: 2; grid-row: 3; }
+  html[data-flow="c"].pv-device #tp-phone #ex-wm .ex-wm-filters { margin-top: var(--space-4); }
+}

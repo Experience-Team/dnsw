@@ -1,0 +1,171 @@
+// Where the matches are, the shared component (masters/where-the-matches, 1 Dec 2026). One set of tests, run on every prototype that
+// has a copy: the prototypes and their settings come from masters/prototypes.json, so a prototype that gains the component gains
+// these tests. Each prototype's own spec keeps what is about its page around the component (the pick moment, the order of sections).
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const CFG = JSON.parse(readFileSync(new URL('../../public/wireframes/masters/prototypes.json', import.meta.url), 'utf8'));
+const PHONE = { width: 390, height: 844 }, WIDE = { width: 1440, height: 900 };
+
+for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].in)) {
+  const p = CFG.prototypes[key], id = `${p.prefix}wm`;
+  const url = (extra = 'reset') => `/wireframes/${p.page}?${['phone', 'theme=hifi', extra].filter(Boolean).join('&')}`;
+  const $ = (s) => `#${id}${s}`;
+  async function open(page, extra = 'reset', size = PHONE) {
+    await page.setViewportSize(size);
+    await page.goto(url(extra));
+    await expect(page.locator($('-list > li')).first()).toBeAttached();
+  }
+  const rows = (page) => page.locator(`${$('-list')} > li.${id}-m`);
+  const chip = (page, name) => page.locator($('-filters')).getByRole('button', { name });
+  const pin = (page, v) => page.locator(`${$('-map')} [data-${id}-venue="${v}"]`);
+  // The team, through the page's own picker (one team followed)
+  const follow = (page, team) => page.evaluate(([g, t]) => { const tp = window[g]; tp.state.picked.slice().forEach((n) => tp.pickTeam(n)); if (t) tp.pickTeam(t); }, [p.picker, team]);
+
+  test.describe(`Where the matches are, in ${p.name}`, () => {
+    test('with no team: every NSW match, with when, where, kick-off and a Tickets link', async ({ page }) => {
+      await open(page);
+      await expect(page.locator($('-title'))).toHaveText('Where the matches are');
+      expect(await page.locator($('-title')).evaluate((e) => e.tagName.toLowerCase())).toBe(p.heading);
+      await expect(page.locator($('-intro'))).toHaveText('Two host cities, three stadiums. Pins show where the matches are.');
+      await expect(rows(page)).toHaveCount(17);
+      await expect(page.locator($('-count'))).toHaveText('Showing 17 of 17 matches in NSW.');
+      await expect(page.locator(`${$('-filters')} [data-${id}-filter]`)).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
+      await expect(rows(page).first()).toContainText('Sun 3 Oct');
+      await expect(rows(page).first()).toContainText('Japan v Samoa');
+      await expect(rows(page).first()).toContainText('Newcastle Stadium, Newcastle');
+      await expect(rows(page).first()).toContainText('12:15pm Sydney time');
+      await expect(rows(page).nth(9)).toContainText('Teams to be decided');
+      const tix = rows(page).first().locator(`a.${id}-m-tix`);
+      await expect(tix).toHaveText(/Tickets on the official site/);
+      await expect(tix).toHaveAttribute('target', '_blank');
+      expect(await tix.getAttribute('rel')).toContain('noopener');
+      await expect(page.locator(`${$('-map')} .${id}-pin:not(.is-off)`)).toHaveCount(3);
+      await expect(page.locator(`${$('-list')} .${id}-m-fl`)).toHaveCount(0);
+    });
+
+    test('a team: its own matches first, its chip, its flag on its rows, and back to every match when dropped', async ({ page }) => {
+      await open(page);
+      await follow(page, 'France');
+      await expect(page.locator($('-intro'))).toHaveText('France in NSW: 1 match. Pins show where.');
+      await expect(page.locator(`${$('-filters')} [aria-pressed="true"]`)).toHaveText('France (1)');
+      await expect(rows(page)).toHaveCount(1);
+      await expect(rows(page).first()).toHaveClass(/is-yours/);
+      await expect(rows(page).first().locator(`.${id}-m-fl img, .${id}-m-fl .tp-fl`).first()).toBeAttached();
+      await expect(page.locator(`${$('-map')} .${id}-pin:not(.is-off)`)).toHaveCount(1);
+      await chip(page, /^All/).click();
+      await expect(rows(page)).toHaveCount(17);
+      await expect(page.locator(`${$('-list')} li.is-yours`)).toHaveCount(1);
+      await follow(page, null);
+      await expect(page.locator(`${$('-filters')} [aria-pressed="true"]`)).toHaveText('All (17)');
+      await expect(page.locator(`${$('-list')} li.is-yours`)).toHaveCount(0);
+    });
+
+    test('a team with no NSW match: every NSW match, and the line says why', async ({ page }) => {
+      await open(page);
+      await follow(page, 'Argentina');
+      await expect(rows(page)).toHaveCount(17);
+      await expect(page.locator($('-count'))).toHaveText('Argentina have no matches in NSW, so every NSW match is shown. Showing 17 of 17 matches in NSW.');
+      await expect(page.locator($('-intro'))).toHaveText('Two host cities, three stadiums. Pins show where the matches are.');
+      await expect(page.locator(`${$('-filters')} [data-${id}-filter]`)).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
+      await expect(page.locator(`${$('-list')} li.is-yours`)).toHaveCount(0);
+    });
+
+    test('the filters: all, Sydney, Newcastle and later rounds, and a stadium pin narrows the list until its chip is taken off', async ({ page }) => {
+      await open(page);
+      await chip(page, 'Sydney').click(); await expect(rows(page)).toHaveCount(13);
+      await chip(page, 'Newcastle').click(); await expect(rows(page)).toHaveCount(4);
+      await chip(page, 'Later rounds').click(); await expect(rows(page)).toHaveCount(8);
+      await expect(rows(page).first()).toContainText('Teams to be decided');
+      await expect(rows(page).first()).toContainText('Round of 16');
+      await chip(page, /^All/).click(); await expect(rows(page)).toHaveCount(17);
+      await pin(page, 'Newcastle Stadium').click();
+      await expect(rows(page)).toHaveCount(4);
+      await expect(pin(page, 'Newcastle Stadium')).toHaveAttribute('aria-pressed', 'true');
+      await page.locator(`${$('-filters')} .is-venue`).click();
+      await expect(rows(page)).toHaveCount(17);
+      await expect(page.locator(`${$('-filters')} [aria-pressed="true"]`)).toHaveText('All (17)');
+    });
+
+    test('on a phone the filters are one row that runs to the screen\'s edges, and the filter that is on stays in view', async ({ page }) => {
+      await open(page);
+      const g = await page.evaluate((s) => { const f = document.querySelector(s), ph = document.getElementById('tp-phone').getBoundingClientRect(), r = f.getBoundingClientRect();
+        return { rows: new Set([...f.children].map((c) => Math.round(c.getBoundingClientRect().top))).size, left: Math.round(r.left - ph.left), right: Math.round(ph.right - r.right) }; }, $('-filters'));
+      expect(g).toEqual({ rows: 1, left: 0, right: 0 });
+      // A stadium chip at the end scrolls the row; taking it off brings the chosen filter back into view
+      await pin(page, 'Stadium Australia').click();
+      await page.locator(`${$('-filters')} .is-venue`).click();
+      await expect.poll(() => page.locator(`${$('-filters')} [aria-pressed="true"]`).evaluate((b) => { const r = b.getBoundingClientRect(), f = b.parentElement.getBoundingClientRect(); return r.left >= f.left && r.right <= f.right; })).toBe(true);
+    });
+
+    test('on desktop the map sits beside the list', async ({ page }) => {
+      await open(page, 'reset', WIDE);
+      const g = await page.evaluate((s) => { const m = document.querySelector(s + '-map').getBoundingClientRect(), l = document.querySelector(s + '-list').getBoundingClientRect(); return { beside: m.right <= l.left, top: Math.abs(m.top - l.top) < 200 }; }, '#' + id);
+      expect(g.beside).toBe(true);
+    });
+
+    test('the map fits its pins, and its labels stay inside it and clear of each other', async ({ page }) => {
+      const check = async (label) => {
+        const r = await page.evaluate((id) => {
+          const box = document.getElementById(id + '-map').getBoundingClientRect();
+          const ls = [...document.querySelectorAll(`#${id}-map .${id}-pin:not(.is-off)`)].map((p) => ({ l: p.querySelector(`.${id}-pin-l`).getBoundingClientRect(), d: p.querySelector(`.${id}-pin-i`).getBoundingClientRect() }));
+          const inside = ls.every(({ l, d }) => l.left >= box.left - 1 && l.right <= box.right + 1 && l.top >= box.top - 1 && l.bottom <= box.bottom + 1 && d.left >= box.left && d.right <= box.right && d.top >= box.top && d.bottom <= box.bottom);
+          let overlap = false;
+          for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) {
+            const a = ls[i].l, b = ls[j].l;
+            if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap = true;
+          }
+          return { n: ls.length, inside, overlap };
+        }, id);
+        expect(r.inside, label + ': labels and pins inside the map').toBe(true);
+        expect(r.overlap, label + ': no two labels overlap').toBe(false);
+        return r.n;
+      };
+      for (const size of [PHONE, { width: 1280, height: 800 }]) {
+        await open(page, 'reset', size);
+        await page.locator($('-map')).scrollIntoViewIfNeeded();
+        await page.waitForTimeout(900);
+        expect(await check('no team')).toBe(3);
+        await chip(page, 'Sydney').click(); await page.waitForTimeout(900);
+        expect(await check('Sydney')).toBe(2);
+        await chip(page, 'Newcastle').click(); await page.waitForTimeout(900);
+        expect(await check('Newcastle')).toBe(1);
+        for (const team of ['France', 'Italy', 'Ireland']) {
+          await follow(page, team); await page.waitForTimeout(900);
+          await check(team);
+        }
+      }
+    });
+
+    if (addons.includes('layers')) {
+      test('the layers add-on: ideas from the start, fan zones when switched on, and a pin opens its sheet with Add under the picture', async ({ page }) => {
+        await open(page);
+        await page.locator($('-map')).scrollIntoViewIfNeeded();
+        const layer = (k) => page.locator(`[data-${id}-layer="${k}"]`);
+        await expect(layer('ideas')).toHaveAttribute('aria-pressed', 'true');
+        await expect(layer('fans')).toHaveAttribute('aria-pressed', 'false');
+        const shown = (k) => page.locator(`.${id}-dot.is-${k}:not(.is-away):not(.is-under)`);
+        await expect.poll(() => shown('idea').count()).toBeGreaterThan(2);
+        await expect(page.locator(`.${id}-dot.is-spot`)).toHaveCount(0);
+        await layer('fans').click();
+        await expect.poll(() => shown('spot').count()).toBeGreaterThan(0);
+        // the map has settled before a pin is chosen (the names are placed once the pins stop moving)
+        await expect(page.locator(`${$('-map')} .${id}-dots`)).not.toHaveClass(/is-out/);
+        const dot = page.locator(`.${id}-dot.is-idea:not(.is-away):not(.is-under):not(.no-l)`).first();
+        const key = await dot.getAttribute(`data-${id}-dot`);
+        await page.locator(`[data-${id}-dot="${key}"] i`).click();
+        await expect(page.locator(`#${id}-sh-title`)).toBeFocused();
+        const g = await page.evaluate((id) => { const a = document.querySelector(`.${id}-sh-row .${id.split('-')[0]}-add`).getBoundingClientRect(), i = document.querySelector(`.${id}-sh-img`).getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; }, id);
+        expect(g.right).toBe(0);
+        expect(g.below).toBeGreaterThanOrEqual(0);
+        expect(g.below).toBeLessThan(24);
+        const add = page.locator(`.${id}-sh-row .${p.prefix}add`);
+        await add.click();
+        await expect(add).toHaveAttribute('aria-pressed', 'true');
+        await page.keyboard.press('Escape');
+        await expect(page.locator(`[data-${id}-dot="${key}"]`)).toBeFocused();
+        await expect(page.locator(`[data-${id}-dot="${key}"]`)).toHaveClass(/is-added/);
+      });
+    }
+  });
+}

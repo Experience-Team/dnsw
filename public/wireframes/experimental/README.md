@@ -41,6 +41,26 @@ A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own
 - Tests: `tests/regression/experimental.behaviour.spec.js`. The stylesheet link in `frame.html` carries a `?v=` tag; change
   it when `v1/v1-ideas-list.css` changes so a cached copy cannot leave a sheet unstyled.
 
+### Retired parts removed, not hidden (1 Dec 2026)
+
+The same clean-up as Phase 2, made in this folder's own copies: the first planner sections (`#tp-home-plan`, `#tp-home-where`),
+All matches (`#tp-all`), the old Play section (`#tp-kick`) and the old Around the matches in NSW map (`#tp-ov`) are deleted from
+`frame.html` and `v1/`, with the code and styles only they used. On desktop the two planner sections had shown near the foot of
+Home (`shared.css` gave them `display: grid`, which beat `hidden`). The team hand stays in the planner, and Plan around your
+matches goes to the planner itself (`v1/concepts-home.js`). Nothing on Home is hidden now, so this copy has no safety-net rule.
+`tests/regression/experimental.behaviour.spec.js` checks the sections that render, in order, at 390 and 1440 wide.
+
+### Shared components: copies of the masters (1 Dec 2026)
+
+Each component is a copy of a master in `../masters/` (see `../masters/README.md`), made with `npm run component:copy`. Don't edit a copy: change the master and copy it into every prototype that has it. `npm run component:check` and `tests/regression/components.behaviour.spec.js` report any copy that differs; `tests/regression/where-the-matches.behaviour.spec.js` runs the same tests on every prototype that has the component. Why each setting differs is in `../masters/prototypes.json` (`why`).
+
+| Component | Copy in this prototype | Copied from | Copied | Differs by |
+| --- | --- | --- | --- | --- |
+| Where the matches are (the map and match list) | `v1/ex-where-the-matches.js`, `.css`, drawn into `#ex-wm` | `../masters/where-the-matches/` (from Phase 1's section) | 1 Dec 2026 | settings only (prefix `ex-`, heading `h3`); no layers add-on |
+| The drawn NSW base map | `v1/ex-nsw-basemap.js` (`window.exBaseMap`), also read by the trip map | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
+
+Until 1 Dec 2026 the section was `#v1-p-matches` and the base map `v1/v1-basemap.js` (`window.v1BaseMap`). The one-row filters that started here are in the master, now running to the screen's edges (they stopped 8px short). The rest of this folder still uses `v1-`.
+
 ## For later review
 
 - Adding an idea confirms with one toast (with Undo); the plan bar no longer says "Added to …" (30 Nov 2026). The toast can be annoying on mobile; review it later.

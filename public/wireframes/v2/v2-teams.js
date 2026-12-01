@@ -354,7 +354,6 @@
     var W = fan2Wrap.clientWidth || 390, key = W + '|' + document.documentElement.className + '|' + n;
     if (HG && HG_KEY === key) return HG;
     var avail = W - 24 - 20, PAD = 6, OVER = 6, pick = null;
-    if (avail >= 900) return oneRowGeo(n, W, avail, key); // the desktop Home block: one overlapping row (26 Nov 2026)
     wordW(14); // makes the probe
     for (var N = avail >= 700 ? 6 : 5; N >= 3 && !pick; N--) { // six to a row only where the hand is 744px or wider (the desktop Home split, 26 Nov 2026): the cards keep their size and 24 teams make four even rows
       var sp = avail / N, inner = sp - PAD * 2;
@@ -377,9 +376,8 @@
     var rc = R + h / 2, step = pick.sp / rc * 180 / Math.PI;
     var sag = rc * (1 - Math.cos(((pick.N - 1) / 2) * step * Math.PI / 180));
     HG = { N: pick.N, fs: pick.fs, w: w, h: h, R: R, step: step, tops: tops, cx: W / 2, height: Math.ceil(tops[tops.length - 1] + h + sag + 16) };
-    // Measured before the names could be: hidden, every height reads zero; or just lent from the desktop Home's one-row hand,
-    // whose name still sits above the card (a negative top). Either way the rows fold onto each other, as on Drop goal's team
-    // screen on desktop. Keep nothing, and measure again on the next frame (30 Nov 2026; build notes in CLAUDE.md)
+    // Measured before the names could be: hidden, every height reads zero, and the rows fold onto each other (as they did on
+    // Drop goal's team screen on desktop). Keep nothing, and measure again on the next frame (30 Nov 2026; build notes in CLAUDE.md)
     // Only while the hand is on screen, and a few tries at most: hidden, it is measured again when it is shown (lent, or a resize)
     if (!(top0 > 0) || !(rows[0] > top0)) {
       HG_KEY = '';
@@ -387,18 +385,6 @@
       return HG;
     }
     handGeo.tries = 0;
-    HG_KEY = key;
-    return HG;
-  }
-  /* One overlapping row (26 Nov 2026), where the hand is 944px or wider: the whole hand on one row, a gentle arc, each card
-     over the one before so its left edge (code and flag) shows. The full name shows on the card that is hovered or
-     focused, which rises above the others; a picked card lifts. The size is the card's own, set below. */
-  function oneRowGeo(n, W, avail, key) {
-    var w = 124, h = 112, lift = 18, R = 2400, rc = R + h / 2;
-    var sp = n > 1 ? (avail - w) / (n - 1) : 0, step = sp / rc * 180 / Math.PI;
-    var sag = rc * (1 - Math.cos(((n - 1) / 2) * step * Math.PI / 180)), top0 = lift + 10;
-    fan2.style.setProperty('--hand-fs', '14px');
-    HG = { N: Math.max(1, n), one: true, fs: 14, w: w, h: h, R: R, step: step, tops: [top0], cx: W / 2, height: Math.ceil(top0 + h + sag + 24) };
     HG_KEY = key;
     return HG;
   }
@@ -431,12 +417,11 @@
       b.style.width = sl.w.toFixed(1) + 'px'; b.style.height = sl.h.toFixed(1) + 'px';
       b.style.transformOrigin = sl.ox.toFixed(1) + 'px ' + sl.oy.toFixed(1) + 'px';
       b.style.setProperty('--a', sl.a + 'deg');
-      b.style.transform = 'rotate(' + sl.a + 'deg) translateY(' + (on && !grid() ? (HG && HG.one ? -18 : -10) : 0) + 'px)';
+      b.style.transform = 'rotate(' + sl.a + 'deg) translateY(' + (on && !grid() ? -10 : 0) + 'px)';
       b.style.zIndex = sl.z;
       if (!animate) { void b.offsetWidth; b.style.transition = ''; }
     });
     if (!grid() && HG) fan2Wrap.style.height = HG.height + 'px'; // the box follows the hand's real height
-    fan2Wrap.classList.toggle('is-one', !grid() && !!(HG && HG.one));
   }
   function showVariant(animate) {
     if (!fan2) return;
@@ -1241,17 +1226,6 @@
      as this page is not the main source for matches. Once a team is picked it is the All matches tab. Each row opens the
      match's own full-screen page (concepts-third-half.js): add that one match to the plan, or add either team. */
   var allSec = document.getElementById('tp-all');
-  // Option B: All matches moves to Home, after Where the matches are, as a Home section of its own; the planner keeps
-  // only the picked teams' cards. Found by id (it is not lent back), so every handler on it works as before
-  if (NO_TABS && allSec) {
-    var where = document.getElementById('tp-home-where');
-    if (where) {
-      where.parentNode.insertBefore(allSec, where.nextSibling);
-      allSec.classList.add('tp-home-sec', 'is-home');
-      allSec.hidden = false; allSec.classList.remove('is-tabbed'); allSec.removeAttribute('role'); allSec.setAttribute('aria-labelledby', 'tp-all-title');
-      var allT = document.getElementById('tp-all-title'); if (allT) allT.classList.add('tp-sec-title');
-    }
-  }
   function minutes(k) { var m = /^(\d+):(\d+)(am|pm)$/.exec(k || ''); return m ? ((+m[1] % 12) + (m[3] === 'pm' ? 12 : 0)) * 60 + +m[2] : 24 * 60; }
   function side(n) { return FLAG[n] ? '<span class="tp-flag" aria-hidden="true">' + FLAG[n] + '</span> ' + esc(n) : esc(n); }
   // Host venues (cnVenues): nsw drives In NSW, city the city control. A fixture whose venue is not in the list

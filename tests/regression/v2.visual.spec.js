@@ -19,7 +19,6 @@ const play = async (page, team) => {
 };
 const STATES = {
   home: async () => {},
-  menu: async (page) => { await page.locator('#v2-menu-btn').click(); await settle(page); },
   'home-play': async (page) => { await page.locator('#tp-home-kick').scrollIntoViewIfNeeded(); await settle(page); },
   // The team screen, on the pitch (no team is picked on a first visit)
   'team-screen': async (page) => { await page.emulateMedia({ reducedMotion: 'reduce' }); await page.locator('#tp-home-kick button.tp-home-cta').click(); await settle(page); },

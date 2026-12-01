@@ -3,12 +3,10 @@
    the rest); ids and classes keep their tp- names so the shared styles still apply. Saved state is filed under v2:
    by the page's first script. */
 /* Home (19 Nov 2026, Figma 385:649, built in this prototype's own styles): the first tab of the Pick your team
-   prototype. The hand of cards is the planner's own, lent here by the capsule script (prototype-pick-your-team.html),
-   so this file only builds what is Home's alone:
-   - the jumps (Plan your 3rd half to the hand, See all FAQs to the FAQs), which say where they go (check 8);
-   - Plan around your matches, shown once anything is picked: the planner, at Your days;
-   - Where the matches are: a cut-down planner map with the three NSW stadiums (each opens its host city sheet,
-     concepts-third-half.js pmCity) and a few regions within reach, shown lightly; one card per stadium;
+   prototype. This file builds what is Home's alone (Phase 1's own sections are v2-phase1.js; the old Plan your 3rd
+   half, Plan around your matches and Where the matches are sections were removed on 1 Dec 2026):
+   - the jumps (See all FAQs to the FAQs, See where the matches are to the map), which say where they go (check 8);
+   - the At a glance line, from the fixtures;
    - the FAQs (answers supplied 22 Nov), the updates sign-up and Share this page. */
 (function () {
   'use strict';
@@ -31,151 +29,16 @@
   })();
   if (!tp || !home) return;
   var phone = document.getElementById('tp-phone'), esc = tp.esc, state = tp.state;
-  var ARR = '<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
 
   /* ---------- Jumps within Home ---------- */
   home.addEventListener('click', function (e) {
     var j = e.target.closest('[data-home-jump]');
     if (j) { e.preventDefault(); tp.goTo(document.getElementById(j.dataset.homeJump)); return; }
-    if (e.target.closest('#tp-home-go')) {
-      e.preventDefault();
-      // To the planner, at Your days (or the picker's tabs before Your days shows)
-      window.v2View.go('plan');
-      if (window.v2FlowC) { window.v2FlowC.focusStep(); return; } // Option C: the step it was on, or the Your answers card opened
-      var ask = document.getElementById('tp-ask');
-      requestAnimationFrame(function () { tp.goTo(ask && !ask.hidden ? ask : document.getElementById('tp-pick')); });
-    }
   });
-  var go = document.getElementById('tp-home-go');
-  function syncGo() { go.hidden = !state.picked.length; }
-  phone.addEventListener('tp:state', syncGo);
-  syncGo();
 
-  /* ---------- Where the matches are ---------- */
-  var V = window.cnVenues || [], HOSTS = tp.hosts || {};
-  var nsw = ['Sydney Football Stadium', 'Stadium Australia', 'Newcastle Stadium'];
-  function count(v) { return tp.hostMatches ? tp.hostMatches(v).length : 0; }
   // The glance line, from the fixtures
   var pool = (window.cnFixtures || []).filter(function (f) { return !f.a && /^Pool /.test(f.s); }).length;
   var gn = document.getElementById('tp-glance-n'); if (gn && pool) gn.textContent = pool + ' ' + ((window.TP_WORDS || {}).groupMatches || 'pool matches'); var gk = document.getElementById('tp-glance-ko'); if (gk) gk.textContent = (window.TP_WORDS || {}).laterRounds || 'the knockouts'; // A2 (21 Nov)
-  document.getElementById('tp-home-cities').innerHTML = nsw.map(function (v) {
-    var h = HOSTS[v] || { title: v }, n = count(v);
-    return '<li><button type="button" class="tp-city" data-open="city:' + esc(v) + '" aria-haspopup="dialog">' +
-      '<span class="tp-city-t">' + esc(h.title) + '</span>' +
-      '<span class="tp-city-m">' + esc(v) + ' • ' + n + (n === 1 ? ' match' : ' matches') + '</span>' +
-      '<span class="tp-city-go"><span class="tp-u">Match day, where to eat and stay, and day trips</span>' + ARR + '</span></button></li>';
-  }).join('');
-  // The map: the planner's illustration (assets/images/map), cropped to Sydney up to Port Stephens. Stadium pins are
-  // buttons; the regions are labels only, shown lightly
-  var mapEl = document.getElementById('tp-home-map');
-  if (mapEl && GEO) {
-    var B = GEO.bounds, TOP = -32.6, BOT = -34.05;
-    var IW = 2800, IH = 3602, frac = (TOP - BOT) / (B.lat1 - B.lat0);
-    mapEl.style.aspectRatio = IW + ' / ' + Math.round(IH * frac);
-    var xy = function (ll) { return 'left:' + ((ll[1] - B.lon0) / (B.lon1 - B.lon0) * 100).toFixed(2) + '%;top:' + ((TOP - ll[0]) / (TOP - BOT) * 100).toFixed(2) + '%'; };
-    var P = GEO.places || {};
-    var REG = [['Blue Mountains', P.Katoomba, 'r'], ['Central Coast', P.Gosford, 'r'], ['Hunter Valley', P.Pokolbin, 'l'], ['Port Stephens', P['Nelson Bay'], 'l']];
-    // Label sides keep the two Sydney pins apart: Olympic Park to the left, Moore Park to the right
-    var SIDE = { 'Stadium Australia': 'l', 'Sydney Football Stadium': 'r', 'Newcastle Stadium': 'l' };
-    var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
-    mapEl.innerHTML = '<img class="tp-home-map-img" src="assets/images/map/nsw-relief.webp" alt="" draggable="false" style="transform:translateY(' + (-(B.lat1 - TOP) / (B.lat1 - B.lat0) * 100).toFixed(2) + '%)">' +
-      REG.filter(function (r) { return r[1]; }).map(function (r) { return '<span class="tp-home-reg is-' + r[2] + '" style="' + xy(r[1]) + '" aria-hidden="true">' + esc(r[0]) + '</span>'; }).join('') +
-      nsw.map(function (v) {
-        var ll = GEO.venues[v]; if (!ll) return '';
-        return '<button type="button" class="tp-home-pin is-' + SIDE[v] + '" style="' + xy(ll) + '" data-open="city:' + esc(v) + '" aria-haspopup="dialog" aria-label="' + esc((HOSTS[v] || {}).title || v) + ', ' + esc(v) + '"><span class="tp-home-pin-i" aria-hidden="true"></span><span class="tp-home-pin-l" aria-hidden="true">' + esc(SHORT[v]) + '</span></button>';
-      }).join('');
-  }
-
-  /* ---------- The stadium cards as a carousel, linked to the pins (19 Nov) ----------
-     On a phone the cards are one at a time with the next peeking in, as Where to watch and the team cards are; the
-     card in view marks its pin (is-on). A tap on a card or a pin opens that host city sheet, as before; a pin also
-     brings its card into view behind the sheet. Only the carousel moves sideways, never the page (check 8). On the
-     desktop website the cards are a grid and nothing scrolls. */
-  var cityList = document.getElementById('tp-home-cities');
-  if (cityList) {
-    cityList.classList.add('is-car');
-    cityList.setAttribute('aria-label', 'Host stadiums, ' + nsw.length + ' cards, scroll sideways');
-    var cHint = document.createElement('p');
-    cHint.className = 'tp-deck-hint tp-wcs-hint tp-home-cities-hint';
-    cHint.textContent = nsw.length + ' host stadiums. Swipe for the others.';
-    cityList.parentNode.insertBefore(cHint, cityList.nextSibling);
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var cards = function () { return [].slice.call(cityList.querySelectorAll('.tp-city')); };
-    var pins = function () { return [].slice.call(document.querySelectorAll('#tp-home-map .tp-home-pin')); };
-    var curV = null;
-    var mark = function (v) {
-      if (v === curV) return; curV = v;
-      pins().forEach(function (p) { var on = p.dataset.open === 'city:' + v; p.classList.toggle('is-on', on); if (on) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
-    };
-    var scrolls = function () { return cityList.scrollWidth > cityList.clientWidth + 2; };
-    // The card whose left edge is nearest the carousel's own is the one in view
-    var inView = function () {
-      var cs = cards(), x = cityList.getBoundingClientRect().left + parseFloat(getComputedStyle(cityList).paddingLeft || 0), best = cs[0], d = Infinity;
-      cs.forEach(function (c) { var dd = Math.abs(c.getBoundingClientRect().left - x); if (dd < d) { d = dd; best = c; } });
-      return best;
-    };
-    var sync = function () {
-      var sc = scrolls(); cHint.hidden = !sc || cityList.scrollLeft + cityList.clientWidth >= cityList.scrollWidth - 4;
-      if (!sc) { mark(null); return; }
-      var c = inView(); if (c) mark(c.dataset.open.slice(5));
-    };
-    var tick = 0;
-    cityList.addEventListener('scroll', function () { cancelAnimationFrame(tick); tick = requestAnimationFrame(sync); }, { passive: true });
-    window.addEventListener('resize', function () { cancelAnimationFrame(tick); tick = requestAnimationFrame(sync); });
-    var show = function (card, smooth) {
-      if (!card || !scrolls()) return;
-      var li = card.parentNode, left = li.offsetLeft - cityList.firstElementChild.offsetLeft;
-      cityList.scrollTo({ left: left, behavior: smooth && !reduce.matches ? 'smooth' : 'auto' });
-    };
-    // Keyboard: the card that takes focus comes into view and marks its pin
-    cityList.addEventListener('focusin', function (e) { var c = e.target.closest('.tp-city'); if (c) { show(c, true); mark(c.dataset.open.slice(5)); } });
-    // A pin opens its sheet (concepts-third-half.js) and brings its card into view behind it
-    var mapBox = document.getElementById('tp-home-map');
-    if (mapBox) mapBox.addEventListener('click', function (e) {
-      var p = e.target.closest('.tp-home-pin'); if (!p) return;
-      var c = cityList.querySelector('.tp-city[data-open="' + CSS.escape(p.dataset.open) + '"]');
-      show(c, false); mark(p.dataset.open.slice(5));
-    });
-    // Measured only once Home is showing (hidden, every width reads as zero)
-    phone.addEventListener('tp:view', function () { requestAnimationFrame(sync); });
-    requestAnimationFrame(sync);
-  }
-
-  /* ---------- Your team on the map (26 Nov 2026) ----------
-     The stadiums where a picked team plays in NSW stay lit on the map and their cards say how many of your matches are
-     there; the other pins go grey. From the fixtures, group matches only (the later rounds are not drawn yet). No
-     pick, or a team with no NSW match: the map as it was, nothing greyed. Read from the picks on every tp:state */
-  (function () {
-    var fx = window.cnFixtures || [];
-    function lit() {
-      var picked = state.picked || [], out = {}, any = false;
-      fx.forEach(function (f) {
-        if (f.a || !f.t) return;
-        f.t.split(' v ').forEach(function (n) {
-          if (picked.indexOf(n) < 0) return;
-          var o = out[f.v] || (out[f.v] = { n: 0, teams: [] });
-          o.n++; if (o.teams.indexOf(n) < 0) o.teams.push(n); any = true;
-        });
-      });
-      return any ? out : null;
-    }
-    function paint() {
-      var on = lit();
-      [].slice.call(document.querySelectorAll('#tp-home-map .tp-home-pin')).forEach(function (p) {
-        var v = p.dataset.open.slice(5), is = !!(on && on[v]);
-        p.classList.toggle('is-lit', is); p.classList.toggle('is-grey', !!on && !is);
-      });
-      [].slice.call(document.querySelectorAll('#tp-home-cities .tp-city')).forEach(function (c) {
-        var v = c.dataset.open.slice(5), o = on && on[v], y = c.querySelector('.v2-city-yours');
-        c.parentNode.classList.toggle('is-lit', !!o);
-        if (!o) { if (y) y.remove(); return; }
-        if (!y) { y = document.createElement('span'); y.className = 'v2-city-yours'; c.querySelector('.tp-city-m').insertAdjacentElement('afterend', y); }
-        y.textContent = o.teams.join(', ').replace(/, ([^,]*)$/, ' and $1') + ': ' + o.n + (o.n === 1 ? ' match' : ' matches');
-      });
-    }
-    phone.addEventListener('tp:state', paint);
-    paint();
-  })();
 
   /* ---------- Articles: a masonry grid (two columns of cards in their own heights) of dummy articles (22 Nov) ----------
      The articles are in concepts-articles.js. A tile is a link to its article, which opens here, in place of Home's

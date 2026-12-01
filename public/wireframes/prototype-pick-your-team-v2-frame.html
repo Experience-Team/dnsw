@@ -52,6 +52,8 @@
 <link rel="stylesheet" href="v2/v2.css" />
 <link rel="stylesheet" href="v2/v2-social.css" />
 <link rel="stylesheet" href="v2/v2-phase1.css" />
+<link rel="stylesheet" href="v2/v2-where-the-matches.css" />
+<link rel="stylesheet" href="v2/v2-where-the-matches-layers.css" />
 <link rel="stylesheet" href="v2/v2-device.css" />
 <link rel="stylesheet" href="no-focus-ring.css" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->
 </head>
@@ -133,33 +135,14 @@
           <span class="tp-logo" role="img" aria-label="The Third Half"><img src="assets/images/tth-logo.webp" alt="" width="72" height="54"></span>
           <span class="tp-lockup" role="img" aria-label="Host city lockup, reserved space"><span class="tp-lockup-in" aria-hidden="true"><span class="tp-lockup-t">Host city lockup</span><span class="tp-lockup-s">Host city + Feel New + World Rugby</span></span></span>
         </header>
-        <!-- Menu (24 Nov, to be refined): the earlier prototypes' three tabs, as a menu. It keeps the capsule's place and
-             its wrapper (.tp-cap-wrap: sticky under the header), so the page lays out as before. Home goes to the top,
-             Plan your 3rd half to that section of Home (Version 2 has no planner yet), Play opens Drop goal over the whole
-             screen. Script: v2/v2-view.js. Styles: v2/v2.css. -->
+        <!-- The header's right-hand slot: v2/v2-saved.js puts the desktop Your plan button here. The Sections menu that sat
+             here was removed on 1 Dec 2026; it had been hidden since the viewer took over the navigation -->
         <div class="tp-cap-wrap v2-menu-wrap" id="v2-menu-wrap">
-          <button type="button" class="v2-menu-btn" id="v2-menu-btn" aria-expanded="false" aria-controls="v2-menu"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
-          <nav class="v2-menu" id="v2-menu" aria-label="Sections" hidden>
-            <ul class="v2-menu-list">
-              <li><button type="button" class="v2-menu-i" data-v2-go="home">Home</button></li>
-              <li><button type="button" class="v2-menu-i" data-v2-go="plan">Plan your 3rd half</button></li>
-              <li><button type="button" class="v2-menu-i" data-v2-go="play">Play Drop Goal</button></li>
-              <!-- Your plan (24 Nov): shown once something is saved (v2/v2-saved.js) -->
-              <li id="v2-menu-plan-li" hidden><button type="button" class="v2-menu-i" id="v2-menu-plan">Your plan <span class="v2-menu-n" id="v2-menu-plan-n"></span></button></li>
-            </ul>
-            <!-- For whoever is reviewing the prototype, not part of the design: set apart and marked, so it does not read as
-                 something a visitor would get. It does what Reset prototype does everywhere else -->
-            <div class="v2-menu-review" role="group" aria-labelledby="v2-menu-review-l">
-              <p class="v2-menu-review-l" id="v2-menu-review-l">For reviewers &middot; not part of the design</p>
-              <button type="button" class="v2-menu-r" id="v2-menu-reset"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.2 6a3.8 3.8 0 1 0 1.2-2.8M3.4 1v2.4H1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Reset prototype</button>
-            </div>
-          </nav>
         </div>
-        <!-- Home (19 Nov, Figma 385:649, built in this page's own styles, not the Figma file's): the first tab. The hero
-             (a video placeholder and the event line; its Plan your 3rd half button was removed on 19 Nov), the same hand of
-             cards as the planner (lent here while Home shows, so a pick is one pick everywhere), At a glance, Where the
-             matches are (a cut-down map and the three NSW stadiums, each opening its host city sheet), Drop goal, FAQs,
-             updates, share and the footer. Script: "Home" at the end of this file. -->
+        <!-- Home: the Phase 1 page, one scrolling page in this order (each section is described where it starts): the hero,
+             the welcome, Some Post-Match Highlights, Pick a team, the map and match list, Drop goal, Go beyond the match, the
+             FAQs, Take your plan with you, the updates sign-up, At a glance, Sydney on social and the footer. Retired sections
+             are removed, not hidden (1 Dec 2026); git history and the archive keep the old versions. -->
         <div class="tp-home" id="tp-home">
           <section class="tp-home-hero">
             <!-- Video placeholder: grey with a video icon in low fidelity, a still in high fidelity. No controls yet, so
@@ -195,18 +178,10 @@
             <p class="v2-p1-quiet" id="v2-p1-quiet">No team? Everything below works without one.</p>
           </section>
 
-          <!-- The map and the match list (Phase 1): the pins and the list follow the team picked, or every NSW match with none -->
-          <section class="tp-home-sec v2-p1-matches" id="v2-p1-matches" aria-labelledby="v2-p1-matches-title">
-            <h2 class="tp-sec-title" id="v2-p1-matches-title">Where the matches are</h2>
-            <p class="tp-home-intro" id="v2-p1-matches-intro">Two host cities, three stadiums.</p>
-            <div class="v2-p1-map" id="v2-p1-map" role="group" aria-label="Map of the matches in NSW"></div>
-            <div class="v2-p1-list-wrap">
-              <div class="v2-p1-filters" id="v2-p1-filters" role="group" aria-label="Filter the matches"></div>
-              <p class="v2-p1-count" id="v2-p1-count" role="status"></p>
-              <ol class="v2-p1-list" id="v2-p1-list"></ol>
-              <p class="tp-home-ph v2-p1-sample" id="v2-p1-sample">[Sample: kick-off times and venues are checked against the official schedule before release]</p>
-            </div>
-          </section>
+          <!-- Where the matches are (the map and the match list): the where-the-matches component draws into this placeholder and follows
+               the team picked. It is v2/v2-where-the-matches.js and .css, with the layers add-on (v2/v2-where-the-matches-layers.*), copies
+               of masters/where-the-matches made with npm run component:copy (1 Dec 2026). Change the master, not the copies -->
+          <section class="tp-home-sec" id="v2-wm"></section>
 
           <!-- Drop goal (shown as Play on phones; the route is ?view=kick): Play now opens Version 2's own game over the whole screen (#v2-play) -->
           <section class="tp-home-sec" id="tp-home-kick" aria-labelledby="tp-home-kick-title">
@@ -227,13 +202,6 @@
               <button type="button" class="tp-home-cta" data-view="kick">Play now<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
               <button type="button" class="v2-kick-places" id="v2-kick-places">Or see all the places</button>
             </div>
-          </section>
-          <!-- Make more of match day (Phase 1): the venue precincts, a team's first. Hidden on 30 Nov 2026 at the user's ask; kept in
-               the file, still drawn, until the user says to delete it -->
-          <section class="tp-home-sec v2-p1-venues" id="v2-p1-venues" aria-labelledby="v2-p1-venues-title" hidden>
-            <h2 class="tp-sec-title" id="v2-p1-venues-title">Make more of match day</h2>
-            <p class="tp-home-intro" id="v2-p1-venues-intro">Three precincts host the matches. Each has more to do than the game.</p>
-            <ul class="v2-p1-venues-list" id="v2-p1-venues-list"></ul>
           </section>
 
           <!-- Go beyond the match (Phase 1): regions and road trips, each a card linking out to its page, in a row that scrolls
@@ -286,7 +254,7 @@
                 <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
                   <h3 class="tp-gl-h">Six weeks. Two host cities.</h3>
                   <p class="tp-gl-p">Matches run from 1 October to 13 November 2027 in Sydney and Newcastle, with <span id="tp-glance-n">9 pool matches</span> and <span id="tp-glance-ko">the knockouts</span> in NSW.</p>
-                  <a class="tp-gl-link" href="#v2-p1-matches-title" data-home-jump="v2-p1-matches">See where the matches are<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
+                  <a class="tp-gl-link" href="#v2-wm-title" data-home-jump="v2-wm">See where the matches are<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
                 </div>
               </li>
               <li class="tp-gl-card tp-gl-card--2">
@@ -320,26 +288,6 @@
             <ul class="v2-soc-posts" id="v2-soc-posts" aria-label="Recent posts"></ul>
             <div class="v2-soc-visit" id="v2-soc-visit"></div>
             <p class="v2-soc-say" id="v2-soc-say" role="status"></p>
-          </section>
-          <!-- The first planner sections, kept out of sight while Phase 1 is built (not deleted) -->
-          <!-- Plan your 3rd half: the planner's hand of cards and its caption are lent here (#tp-home-hand) while Home shows. Under the articles since 23 Nov -->
-          <section class="tp-home-sec tp-home-plan" id="tp-home-plan" hidden aria-labelledby="tp-home-plan-title">
-            <h2 class="tp-sec-title" id="tp-home-plan-title" tabindex="-1">See where your team plays</h2>
-            <p class="tp-home-intro">Pick a team and the map below shows their matches.</p>
-            <div class="tp-home-hand" id="tp-home-hand"></div>
-            <!-- Shown once anything is picked: the planner, with these picks -->
-            <a class="tp-home-cta" href="#tp-ask" id="tp-home-go" hidden>Plan around your matches<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-            <!-- No team: every NSW match, added in place (the same quiet link as in All matches; hidden once a team is picked) -->
-            <p class="tp-rugby-line tp-home-rugby" id="tp-home-rugby"><span class="tp-home-rugby-q">No team, or no tickets yet?</span><button type="button" class="tp-link tp-rugby-link" data-rugby data-rugby-home aria-describedby="tp-rugby-why-h"><span class="tp-u">I&rsquo;m just here for the rugby</span></button><span class="tp-rugby-why" id="tp-rugby-why-h">This adds every match played in NSW.</span></p>
-          </section>
-          <!-- Where the matches are: a cut-down planner map (stadium pins; a few regions within reach, shown lightly) and
-               one card per NSW stadium. A pin or a card opens that host city sheet over the page. No team picking here -->
-          <section class="tp-home-sec" id="tp-home-where" hidden aria-labelledby="tp-home-where-title">
-            <h2 class="tp-sec-title" id="tp-home-where-title">Where the matches are</h2>
-            <p class="tp-home-intro">Two host cities, and plenty of NSW within reach between matches.</p>
-            <div class="tp-home-map" id="tp-home-map" role="group" aria-label="Map of the NSW host stadiums"></div>
-            <ul class="tp-home-cities" id="tp-home-cities"></ul>
-            <a class="tp-home-cta" href="#tp-home-plan-title" data-home-jump="tp-home-plan">Plan your 3rd half<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
           </section>
 
           <!-- An article from Read before you go (22 Nov): shown in place of Home's sections while #tp-home has .is-reading -->
@@ -689,7 +637,7 @@
           <button type="button" class="tp-pill" id="tp-cc-go">Clear plan</button>
         </div>
       </div>
-      <!-- Drop goal, over the whole screen (24 Nov): opened by Play now and the menu's Play Drop Goal. The game is
+      <!-- Drop goal, over the whole screen (24 Nov): opened by Play now. The game is
            Version 2's own (v2/drop-goal/), in a frame, so its scripts never load in this page; the frame's address carries
            the picked teams (?team=). The close cross sits top right, 16px from the edge (check 7); Escape and the
            phone's back button close it too, and focus goes back to what opened it. Script: v2/v2-view.js. -->
@@ -833,7 +781,9 @@
 <script src="v2/v2-fanspots.js"></script><!-- Sample fan zones and pubs for the map's Fan zones and pubs layer (30 Nov 2026), Phase 1's own copy -->
 <script src="v2/v2-saved.js"></script>
 <script src="v2/v2-social.js"></script>
-<script src="v2/v2-basemap.js"></script>
+<script src="v2/v2-nsw-basemap.js"></script>
+<script src="v2/v2-where-the-matches-layers.js"></script>
+<script src="v2/v2-where-the-matches.js"></script>
 <script src="v2/v2-phase1.js"></script><!-- Phase 1 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, Your plan) -->
 <script>
 /* Reset prototype and ?reset: clear every key this version saved (v2:, in both stores), leaving the viewer's own
@@ -865,13 +815,13 @@
 (function () {
   var NOTES = [
     { sel: '#tp-home', title: 'Home', points: [
-      'Order: the hero, Read before you go, Pick a team, the map and match list, Drop goal, Make more of match day, Go beyond the match, the FAQs, Share and the updates sign-up. The page leads with what helps someone decide, personalises as they commit to a team, and keeps the sign-up for last.',
+      'Order: the hero, Read before you go, Pick a team, the map and match list, Drop goal, Go beyond the match, the FAQs, Share and the updates sign-up. Sections that were retired are removed from the page, not hidden (1 Dec 2026). The page leads with what helps someone decide, personalises as they commit to a team, and keeps the sign-up for last.',
       'Your plan (24 Nov): a simple saved list stands in for the planner. The day-by-day plan, Plan around your matches, and Add to my plan and I have a ticket on a match opened from a host city stay hidden. Picks are still kept.',
       'Design: Every NSW match is not a choice in Version 2 (January brief): the I\u2019m just here for the rugby link is gone from Home, and a saved one counts as no team.',
       'Wording: picking a team adds nothing to Your plan, so the cards say Tap a card to pick your team, then England picked: 3 matches, 2 in NSW.',
-      'Header: the host city lockup is far left, the Third Half logo beside it and the menu far right, on phones and on desktop. Your plan joins the menu in the header on desktop once something is added.',
+      'Header: the host city lockup is far left and the Third Half logo beside it, on phones and on desktop. On desktop, Your plan sits at the far right of the header once something is added.',
       'Add: every article in Read before you go, and the open article, has an Add button. A dot flies to the Your plan button, which bumps as its count goes up. Pressing Added takes it out again.',
-      'Desktop: the page is on 12 columns with 24px gutters (26 Nov 2026) and only the hero picture runs edge to edge. Sections are 48px apart, with 96px after the hero. The team cards are one overlapping row across the page, with the map and the stadium cards under them as one block: a hovered or focused card shows its name above it, and picking a team lights the stadiums where it plays group matches and greys the other pins (from the fixtures; knockouts are not drawn). Phones are as before.',
+      'Desktop: the page is on 12 columns with 24px gutters (26 Nov 2026) and only the hero picture runs edge to edge. Sections are 48px apart, with 96px after the hero. Phones are as before.',
       'Prototype only: the hero picture is a stand-in, a fan-zone crowd 1,024px wide, until a wide, sharp rugby picture is supplied.'
     ] },
     { sel: '#v2-p1-team', title: 'Pick a team', points: [
@@ -884,18 +834,14 @@
       'A returning visitor, and anyone arriving from a shared link with a team in it, land on the page already personalised, because asking again would put a picker between them and the page.',
       'Design: the team is the picker\u2019s own, one team on this page, so Drop goal and Your plan read the same pick. Drop goal is the one part that needs a team.'
     ] },
-    { sel: '#v2-p1-matches', title: 'The map and match list', points: [
-      'The map pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium.',
-      'The list answers when and where: date, teams, venue, city and kick-off in Sydney time. Later rounds read teams to be decided, because the teams are not drawn yet.',
-      'Filters: all, their team, Sydney, Newcastle and later rounds. A tap on a pin narrows the list to that stadium, and its chip takes it off again.',
+    { sel: '#v2-wm', title: 'The map and match list', points: [
+      'The map is the drawn NSW base map, the one the Plan tab\u2019s trip map uses. It pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium.',
+      'The list answers when and where: date, teams, venue, city and kick-off in Sydney time. The team\u2019s own matches carry its flag. Later rounds read teams to be decided, because the teams are not drawn yet.',
+      'Filters: all, their team, Sydney, Newcastle and later rounds. A tap on a pin narrows the list to that stadium, and its chip takes it off again. On a phone the filters are one row that scrolls sideways to the screen\u2019s edges, and the one that is on stays in view.',
       'Layers (30 Nov 2026), from Phase 2\u2019s trip map: Ideas, on from the start, and Fan zones and pubs (sample). Each shows where the map is looking, with its name when there is room. A pin opens its details in a sheet, with Add under the picture; what is added goes in Your plan and its pin fills in.',
       'A quiet Tickets on the official site link on every match opens in a new tab, as tickets are only sold there.',
-      'Data: the matches, venues and kick-offs are the prototype\u2019s fixtures, sample until checked against the official schedule. Kick-offs are marked in pink with Annotations on.'
-    ] },
-    { sel: '#v2-p1-venues', title: 'Make more of match day', points: [
-      'The three venue precincts, Moore Park, Sydney Olympic Park and Newcastle, each with a line on what is nearby, because a match day is more than the match.',
-      'With a team picked, the precinct where they play comes first and says which of their matches are there. With no team the order is the stadiums\u2019 own.',
-      'Data: the lines are from the host highlights; the Moore Park link is a sample until its page is supplied.'
+      'Data: the matches, venues and kick-offs are the prototype\u2019s fixtures, checked against the official schedule on 27 Nov and sample until confirmed again. Kick-offs are marked in pink with Annotations on.',
+      'Built once: this section is the where-the-matches component, a copy of masters/where-the-matches (1 Dec 2026), the same in every prototype that has it. A change goes into the master and is copied to each.'
     ] },
     { sel: '#v2-p1-beyond', title: 'Go beyond the match', points: [
       'Regions within reach of Sydney and Newcastle, each a card linking out to its own page, with road trips in NSW last, so a fan with days between matches has somewhere to go.',
@@ -916,29 +862,23 @@
       'Data: accounts, stories and posts are gap fields (contract section 21), invented sample content here. Empty states: no accounts hides the section, an account with no stories is a plain button with no ring, no posts hides the row.',
       'Reduced motion: a story does not advance by itself and the progress bar is static; tap to move on.'
     ] },
-    { sel: '#v2-menu-wrap', title: 'Menu', points: [
-      'In place of the three tabs, to be refined: Home goes to the top, Plan your 3rd half to that section of Home, and Play Drop Goal opens the game over the whole screen.',
-      'Try it: a tap outside, Escape or picking anything closes it, and focus goes back to the button. Arrow keys move through it.',
-      'Your plan shows here, with its count, once something is added.',
-      'For reviewers: Reset prototype sits in its own box at the foot of the menu, marked as not part of the design. It clears the team, the plan and the practice kick.'
-    ] },
     { sel: '#tp-home-kick', title: 'Play now', points: [
       'How to play: in place of the still, the game plays itself once: a ring marks each of the two taps, the words go Tap to drop, Tap to kick, Kick now, Goal, and a place shows between the posts. The line under it says the same in words. A tap on it opens the game.',
       'Design: it plays once each time the section comes into view, then rests on Tap to drop. With a mouse, moving onto it plays it again. There is no Replay button: after a game it read as replay the game. Reduced motion: it stays still. It saves nothing and uses up no place.',
       'Play now opens Drop goal over the whole screen, where the person is; the page behind does not move, and it is where it was when the game closes.',
-      'Try it: Back at the top left, Escape or the phone\u2019s back button closes the game, and focus goes back to Play now (or to Menu). Closing with a result card open puts the card away, so the game opens again on the pitch.',
+      'Try it: Back at the top left, Escape or the phone\u2019s back button closes the game, and focus goes back to Play now. Closing with a result card open puts the card away, so the game opens again on the pitch.',
       'Or see all the places: a quieter second action beside Play now opens the list of places over the whole screen, without the pitch, the team screen or the practice kick, so nobody has to play to see them. No team is needed. Its cross, Escape and Back return to Home.',
       'Address: ?view=kick opens the game once. It is taken off the address, so refreshing shows Home.'
     ] },
     { sel: '#v2-ob', title: 'Team screen', points: [
       'Teams: a team is compulsory before playing, an agreed exception to asking for as little as possible (CLAUDE.md, experience principle 2), because what a goal lands on depends on the team. With any team picked on Home this screen is not shown, and the first one picked is the kicker. With none, it comes first by every route (Play now, the menu, the how-to-play picture, ?view=kick).',
       'Try it: one tap. Tapping a card picks that team, Kicking for [team] shows for about half a second, and the pitch opens. There is no Continue and nothing to confirm. No team? Pick the one you\u2019d like to follow.',
-      'Design: the cards are Home\u2019s own and sit on the pitch. Here a tap only ever chooses, so the caption and Clear all stay on Home.',
+      'Design: the team cards live on this screen (1 Dec 2026), on the pitch, and pick the same team as Pick a team on Home. Here a tap only ever chooses.',
       'Change: on the pitch, Kicking for [team] \u00b7 Change opens this screen again. A tap makes that team the kicker and keeps any other teams picked on Home.'
     ] },
     { sel: '.v2-pb', title: 'Your plan', points: [
       'A simple saved list (24 Nov): places and watch parties added in Drop goal, and articles added from Read before you go. No days, matches, map or sign-in. Picking a team adds nothing.',
-      'The button appears with the first add and goes when the list is empty. On phones it is pinned bottom right on Home and in articles; on desktop it sits in the header beside Menu. Inside the game it is not shown.',
+      'The button appears with the first add and goes when the list is empty. On phones it is pinned bottom right on Home and in articles; on desktop it sits at the right of the header. Inside the game it is not shown.',
       'Try it: each row has a picture or poster, the name, one line (what it fits around; the match and where for a watch party; category and read time for an article) and Remove. Remove takes the row out at once and offers Undo for 8 seconds. Clear all asks first, and can be undone.',
       'Save & share drills down inside the sheet: Copy plan (plain text, or worded for an AI assistant), Email (the send is pretend), Add to maps, Add to calendar (watch parties only, the one kind with a date), Download table and Copy for a spreadsheet.',
       'Sheet: the cross closes it, Escape and the grabber go back one step, and a tap outside closes it. On the Clear all step a tap outside only cancels.',

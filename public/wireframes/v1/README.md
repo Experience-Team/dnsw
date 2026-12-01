@@ -29,6 +29,34 @@ existing `behaviour.spec.js`, which exercise the flow.
 Version 1 is Phase 2 in the viewer (`?phase=2`). Its Home follows the Phase 1 brief, with this version's planner kept
 underneath (hidden by default): Pick a team (one followed team, planner teams kept), the map and match list with filters
 and a Tickets link per match, Drop goal, Make more of match day, Go beyond the match, six FAQs, and the Share card.
-`v1-phase.js` and `v1-phase.css` hold it (classes `v1-p-*`, global `window.v1P`); the map uses `v1-basemap.js`.
+`v1-phase.js` and `v1-phase.css` hold it (classes `v1-p-*`, global `window.v1P`), except the map and match list, which
+are the where-the-matches component (below).
 The match fixtures are sample data until checked against the official schedule. `experimental/` is a copy of this
 version made on 30 Nov 2026; edit that copy, never this one, for the experimental prototype.
+
+## Retired parts removed, not hidden (1 Dec 2026)
+
+Retired parts of Home are deleted from the page and their code rather than hidden: the first planner sections (`#tp-home-plan`,
+an old team hand, and `#tp-home-where`, an old Where the matches are), All matches (`#tp-all`, an old list of every match that
+showed under Sydney on social), the old Play section (`#tp-kick`, with its game-frame messages in `v1-teams.js`) and the old
+Around the matches in NSW map (`#tp-ov` in `v1-map.js`, always hidden since the narrative plan page). On desktop, `shared.css`
+gave the two planner sections `display: grid`, which beat the `hidden` attribute. Git history and `../archive/` keep the old
+versions.
+
+- The team hand (`#tp-picker`) stays in the planner (`#tp-pick`); Drop goal's team screen, the Add team sheet and the questions
+  borrow it by its id and put it back. The capsule script's `lend()` is empty and kept because they call it.
+- Plan around your matches (Pick a team's button, `data-v1-plan`) goes to the planner itself (`concepts-home.js`); it used to
+  press the removed `#tp-home-go`.
+- A one-line safety net in `v1-phase.css` still keeps any Home section with `hidden` out of sight on desktop.
+- `tests/regression/v1-phase2.behaviour.spec.js` checks the sections that actually render, in order, at 390 and 1440 wide.
+
+## Shared components: copies of the masters (1 Dec 2026)
+
+Each component is a copy of a master in `../masters/` (see `../masters/README.md`), made with `npm run component:copy`. Don't edit a copy: change the master and copy it into every prototype that has it. `npm run component:check` and `tests/regression/components.behaviour.spec.js` report any copy that differs; `tests/regression/where-the-matches.behaviour.spec.js` runs the same tests on every prototype that has the component. Why each setting differs is in `../masters/prototypes.json` (`why`).
+
+| Component | Copy in this prototype | Copied from | Copied | Differs by |
+| --- | --- | --- | --- | --- |
+| Where the matches are (the map and match list) | `v1-where-the-matches.js`, `.css`, drawn into `#v1-wm` | `../masters/where-the-matches/` (from Phase 1's section) | 1 Dec 2026 | settings only (prefix `v1-`, heading `h3`); no layers add-on |
+| The drawn NSW base map | `v1-nsw-basemap.js` (`window.v1BaseMap`), also read by the trip map | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
+
+Until 1 Dec 2026 the section was `#v1-p-matches` (`v1-p-` and `v1-m` classes) and the base map `v1-basemap.js`. The team's flag on its rows and the one-row filters on a phone came with the master.

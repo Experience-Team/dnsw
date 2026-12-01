@@ -2611,7 +2611,7 @@
      it, as the plan does under its stacked sheets, and comes forward again when the sheet closes */
   var pmLayer = null;
   function pmLayerBack(on) {
-    if (on) { pmLayer = phone.querySelector('.tp-ov-map.is-full') || phone.querySelector('.tp-mapfs:not([hidden])'); if (pmLayer) pmLayer.classList.add('tp-layer-back'); }
+    if (on) { pmLayer = phone.querySelector('.tp-mapfs:not([hidden])'); if (pmLayer) pmLayer.classList.add('tp-layer-back'); }
     else if (pmLayer) { pmLayer.classList.remove('tp-layer-back'); pmLayer = null; }
   }
   // Dragging the grabber down over the plan goes back one level when there is one
@@ -2702,7 +2702,7 @@
     pmScrim.hidden = !asSheet && !wideModal(); // a full page is a modal over the dimmed page on desktop too
     // Everything behind waits; remember what was already inert so closing puts it back as it was
     pmLayerBack(true);
-    pmBehind = [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.tp-ov-map.is-full'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')].filter(Boolean).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
+    pmBehind = [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')].filter(Boolean).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
     pm.hidden = false;
     pm.classList.remove('is-open', 'is-closing'); void pm.offsetWidth; pm.classList.add('is-open');
     pm.querySelector('[data-pm-close]').focus({ preventScroll: true });

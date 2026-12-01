@@ -86,10 +86,8 @@
   }
   var btn = mkBtn('v2-pb'), top = mkBtn('v2-menu-btn v2-pb v2-pb--top');
   phone.appendChild(btn);
-  var mwrap = document.getElementById('v2-menu-wrap'), mbtn = document.getElementById('v2-menu-btn');
-  if (mwrap && mbtn) mwrap.insertBefore(top, mbtn);
-  var menuLi = document.getElementById('v2-menu-plan-li'), menuB = document.getElementById('v2-menu-plan'), menuN = document.getElementById('v2-menu-plan-n');
-  if (menuB) menuB.addEventListener('click', function () { if (mbtn && mbtn.getAttribute('aria-expanded') === 'true') mbtn.click(); open(mbtn || btn); });
+  var mwrap = document.getElementById('v2-menu-wrap');
+  if (mwrap) mwrap.appendChild(top);
   function shownBtn() { return [top, btn].filter(function (b) { return !b.hidden && b.offsetParent; })[0] || null; }
   var held = null;   // while a dot is flying in, the badge keeps its old number
   function paintBtn(n) {
@@ -99,7 +97,6 @@
       b.setAttribute('aria-label', 'Your plan, ' + n + ' added');
       if (was && n && !still() && b.animate && b.offsetParent) b.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)' });
     });
-    if (menuLi) { menuLi.hidden = !n; menuN.textContent = n ? '(' + n + ')' : ''; }
   }
   function bump() {
     var b = shownBtn(); if (!b || still() || !b.animate) return;
@@ -242,7 +239,7 @@
       sheet.animate([{ transform: getComputedStyle(sheet).transform === 'none' ? 'none' : getComputedStyle(sheet).transform }, { transform: 'translateY(100%)' }], { duration: 240, easing: 'ease-in' }).onfinish = done;
     } else done();
     var o = opener, f = after; opener = null; after = null;
-    if (f) f(); else { var t = o && o.isConnected && o.offsetParent ? o : (shownBtn() || mbtn); if (t && t.focus) t.focus({ preventScroll: true }); }
+    if (f) f(); else { var t = o && o.isConnected && o.offsetParent ? o : shownBtn(); if (t && t.focus) t.focus({ preventScroll: true }); }
     tp.say('Your plan closed.');
   }
   function stepBack() { if (level === 'share') toLevel('list'); else if (confirming) { confirming = false; draw(true); var c = sheet.querySelector('#v2-sv-clear'); if (c) c.focus({ preventScroll: true }); } else close(); }
