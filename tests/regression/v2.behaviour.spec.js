@@ -862,7 +862,8 @@ test.describe('Version 2', () => {
     window.DG2Result.open(p, [t], () => {});
     return Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
   }, [id, team]);
-  const planBtn = (page, wide) => page.locator(wide ? '.v2-pb--top' : '.v2-pb:not(.v2-pb--top)');
+  // Your plan floats at the bottom right on a phone and on desktop (30 Nov 2026); the header's copy stays hidden
+  const planBtn = (page, where) => page.locator(where === 'header' ? '.v2-pb--top' : '.v2-pb:not(.v2-pb--top)');
   const sheet = (page) => page.locator('#v2-sv');
   // Home with things already in Your plan: articles by their place in the list, places and watch parties by id
   async function homeWithPlan(page, { arts = 0, kicks = [], team = '' } = {}, size = PHONE) {
@@ -1120,7 +1121,7 @@ test.describe('Version 2', () => {
       const wide = size === WIDE;
       await page.setViewportSize(size);
       await page.goto(v2url('hifi'));
-      const btn = planBtn(page, wide), other = planBtn(page, !wide), add = page.locator('#tp-reads [data-v2-add]').first();
+      const btn = planBtn(page), other = planBtn(page, 'header'), add = page.locator('#tp-reads [data-v2-add]').first();
       await expect(btn).toBeHidden(); await expect(other).toBeHidden();
       await expect(add).toHaveText('Add');
       await expect(add).toHaveAttribute('aria-pressed', 'false');
@@ -1130,7 +1131,7 @@ test.describe('Version 2', () => {
       await expect(btn).toBeVisible();
       await expect(btn.locator('.v2-pb-n')).toHaveText('1');   // once the dot has flown in
       await expect(btn).toHaveAccessibleName('Your plan, 1 added');
-      await expect(other).toBeHidden();   // one button: at the bottom of a phone, in the header on desktop
+      await expect(other).toBeHidden();   // one button, at the bottom right on a phone and on desktop
       await page.waitForTimeout(600);
       await add.click();
       await expect(add).toHaveText('Add');

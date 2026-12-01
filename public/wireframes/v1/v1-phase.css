@@ -9,6 +9,11 @@
 
 /* ---------- Pick a team ---------- */
 #tp-phone .v1-p-grid { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+/* Every team card the same height (30 Nov 2026): each row takes the tallest card's height (a two-line name, the NSW tag), so the
+   grid reads as even tiles; the name stays under the flag and the tag at the foot */
+#tp-phone .v1-p-grid { grid-auto-rows: 1fr; }
+#tp-phone .v1-p-grid > li { display: flex; }
+#tp-phone .v1-p-grid .v1-p-t { height: 100%; }
 #tp-phone .v1-p-t { position: relative; width: 100%; min-height: 68px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; align-content: space-between; row-gap: var(--space-2); padding: var(--space-3); box-sizing: border-box; border: 1px solid var(--c-line, #c8c4bb); border-radius: var(--radius-md); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); text-align: left; cursor: pointer; transition: background-color .18s var(--ease-out), border-color .18s var(--ease-out), transform .12s var(--ease-out); }
 #tp-phone .v1-p-t:active { transform: scale(.97); }
 @media (hover: hover) { #tp-phone .v1-p-t:hover { background: rgba(17, 17, 17, .05); } }

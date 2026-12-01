@@ -6090,3 +6090,7 @@ span.tp-map-arrow { display: block; }
 /* While the plan is open the Your plan pill is hidden; the one close cross is in the title row (27 Nov 2026: the dead second cross is gone) */
 .tp-tl.is-open .tp-tl-exp { visibility: hidden; }
 .tc-act > span:not(.visually-hidden) { text-wrap: balance; }
+
+/* One newsletter sign-up (30 Nov 2026): with the footer's two newsletter blocks gone, the acknowledgement opens the footer, so it
+   needs no rule or space above it */
+.tp-home-foot > .tp-foot-ack:first-child { margin-top: 0; padding-top: 0; border-top: 0; }

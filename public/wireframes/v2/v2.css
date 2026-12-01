@@ -182,9 +182,10 @@ html:not(.pv-device) .v2-menu-btn span, .pv-device .v2-menu-btn span { position:
 .v2-pb--top { position: static; display: none; margin-right: var(--space-2); box-shadow: 0 0 0 1px rgba(250, 247, 240, .35); pointer-events: auto; }
 html:not(.pv-device) .v2-pb--top, .pv-device .v2-pb--top { width: auto; padding: 0 var(--space-4) 0 14px; }
 html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+/* Desktop (30 Nov 2026): Your plan floats at the bottom right, as on a phone, 24px in from the corner; it used to sit in the header,
+   over the logo. The header's own copy (.v2-pb--top) stays hidden */
 @media (min-width: 1024px) {
-  .pv-device .v2-pb:not(.v2-pb--top) { display: none; }
-  .pv-device .v2-pb--top:not([hidden]) { display: inline-flex; }
+  .pv-device .v2-pb:not(.v2-pb--top) { right: var(--space-5); bottom: var(--space-5); box-shadow: 0 6px 18px rgba(17, 17, 17, .24); }
 }
 .v2-fly { z-index: 700; background: var(--c-accent, #ff4802); }
 .v2-menu-n { font-weight: 400; opacity: .75; }
@@ -278,7 +279,7 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
   /* Wide: the footer's text starts on the page's left edge, not 24px in from the window */
   .pv-device #tp-phone .tp-home-foot { padding-inline: var(--wide-pad); }
   .pv-device #tp-phone.is-home > .cn-body { padding-bottom: 0; }
-  .pv-device #tp-phone .tp-home-foot { padding-bottom: var(--space-8); } /* wide: Your plan is at the top, so the usual 64px */
+  .pv-device #tp-phone .tp-home-foot { padding-bottom: var(--space-8); } /* wide: the copyright line is short and on the left, clear of Your plan at the bottom right, so the usual 64px */
 }
 /* Viewer panel: the Version 1 block sits in the panel's gutter, set out like the same block in Options A to C */
 .v2-v1link { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-6); border-top: 1px solid #d1d1d1; }
@@ -390,3 +391,7 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 .tp-home-sub { margin: 0; font-size: var(--fs-lg); line-height: 1.45; color: var(--c-ink-2); max-width: 40rem; }
 .tp-home-welcome + .tp-home-sec { border-top: 0; padding-top: 0; margin-top: var(--space-12, 48px); }
 @media (min-width: 1024px) { .pv-device #tp-phone .tp-home-h1 { font-size: var(--fs-hero); max-width: 24ch; } .pv-device #tp-phone .tp-home-sub { font-size: var(--fs-xl); line-height: 1.5; } }
+
+/* One newsletter sign-up (30 Nov 2026): with the footer's two newsletter blocks gone, the acknowledgement opens the footer, so it
+   needs no rule or space above it */
+.tp-home-foot > .tp-foot-ack:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
