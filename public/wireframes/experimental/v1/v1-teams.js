@@ -89,10 +89,10 @@
   var KEY = 'tp-pick-v1';
   // added: things put on the plan (screenings, the village, products); trip: the one optional question's answer
   // tab: which of Your matches and All matches is chosen once a team is picked (kept, like everything else, on reload)
-  // Drop goal's saves (Stage 2): their own line in Saved, not placed yet, and where each route starts (see kickSync)
+  // Drop goal's saves (Stage 2): their own line in Saved, not placed yet, and where each route starts (see kickLine)
   var KICK_NOTE = 'Places from ' + ((window.TP_WORDS || {}).dropGoal || 'Drop goal') + ' stay here; plan a day there yourself.';
   var KICK_FROM = { sydney: 'Sydney', newcastle: 'Newcastle' };
-  var state = { picked: [], tickets: [], tab: 'yours', added: [], trip: null, allFilter: { nsw: true, city: null, v: 2 }, interstate: false, view: 'fan', nswMark: true, notGoing: [] }; // nswMark: the NSW tag shows on team cards always (26 Nov 2026; the Plays in NSW switch is gone)
+  var state = { picked: [], tickets: [], tab: 'yours', added: [], trip: null, interstate: false, view: 'fan', nswMark: true, notGoing: [] }; // nswMark: the NSW tag shows on team cards always (26 Nov 2026; the Plays in NSW switch is gone)
   try {
     if (/[?&]reset\b/.test(location.search)) localStorage.removeItem(KEY);
     var rec = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -101,9 +101,6 @@
       state.tickets = []; // 26 Nov 2026: no tickets are asked for or kept; marks saved before are ignored
       if (rec.tab === 'all') state.tab = 'all';
     }
-    // All matches filter: In NSW (default) or All, then one host city with In NSW (kept on reload)
-    // In NSW is the default (v2); a choice saved before that, when All was the default, is not carried over
-    if (rec && rec.allFilter && rec.allFilter.v === 2) state.allFilter = { nsw: rec.allFilter.nsw !== false, city: rec.allFilter.nsw !== false && typeof rec.allFilter.city === 'string' ? rec.allFilter.city : null, v: 2 };
     // Show interstate matches too (the open plan's switch, with Every NSW match on)
     if (rec && rec.interstate === true) state.interstate = true;
     // The picker: the fan or the grid, and whether cards of teams playing in NSW are marked (kept on reload)
@@ -128,7 +125,7 @@
     o.mode = o.base === 'local' ? 'local' : o.from ? 'visiting' : undefined;
     return Object.keys(o).some(function (k) { return o[k]; }) ? o : null;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} kickSync(); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   // Tells the annotation layer (prototype-pick-your-team.html) that what is on screen has changed
   // Tells the annotation layer that what is on screen has changed
   function notesOnly() { document.getElementById('tp-phone').dispatchEvent(new CustomEvent('tp:state')); }
@@ -145,13 +142,8 @@
     buildDeck();
     var f = keepSel && deck.querySelector(keepSel); if (f) f.focus({ preventScroll: true });
   }
-  function changed() { if (window.tpPicker && window.tpPicker.slotSaved) window.tpPicker.slotSaved(); deckFollow(); if (tlReady) { tlUpdate(); syncBar(); markRows(); } if (tlClearBtn) tlClearSync(); notesOnly(); }
+  function changed() { if (window.tpPicker && window.tpPicker.slotSaved) window.tpPicker.slotSaved(); deckFollow(); if (tlReady) { tlUpdate(); syncBar(); } if (tlClearBtn) tlClearSync(); notesOnly(); }
   // All matches: a row whose match was added on its own says so
-  function markRows() {
-    var on = {};
-    state.added.forEach(function (it) { if (it.kind === 'match') on[it.key] = true; });
-    document.querySelectorAll('#tp-all-scroll .tp-all-m').forEach(function (li) { li.classList.toggle('is-added', !!on[li.dataset.key]); });
-  }
   function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 30); }
   function isPicked(c) { return state.picked.indexOf(c.name) > -1; }
   // A team with no pool match in NSW is not a dead end: its fans can watch in NSW and go to the NSW matches
@@ -347,9 +339,8 @@
     return Math.ceil(m);
   }
   function handGeo(n) {
-    var one = oneRow(), W = fan2Wrap.clientWidth || 390, key = W + '|' + document.documentElement.className + '|' + n + '|' + one;
+    var W = fan2Wrap.clientWidth || 390, key = W + '|' + document.documentElement.className + '|' + n;
     if (HG && HG_KEY === key) return HG;
-    fan2Wrap.classList.toggle('is-onerow', one);
     var avail = W - 12, PAD = 6, OVER = 6, pick = null;
     wordW(14); // makes the probe
     // Six to a row (26 Nov 2026), so all 24 teams are four rows and none need a scroll down. The name takes the largest
@@ -358,10 +349,6 @@
     for (var fs = 13; fs >= 12 && !pick; fs--) if (wordW(fs) + 12 <= avail / 6) pick = { N: 6, sp: avail / 6, fs: fs };
     if (!pick) pick = { N: 6, sp: Math.max(avail / 6, wordW(12) + 12), fs: 12 };
     var w = pick.sp + OVER, R = 900, WF = Math.max(W, Math.ceil(pick.sp * pick.N + 12));
-    /* One row, on Home on desktop (28 Nov 2026, sandbox): all the cards on a single wide arc, each overlapping the one before like a
-       hand of playing cards, so its code and flag show at its left edge. The cards keep their full width; the spacing is whatever
-       spreads them across the section, and the arc turns 36 degrees end to end. */
-    if (one) { w = 124; pick = { N: n, sp: (avail - w - 40) / Math.max(1, n - 1), fs: 13 }; WF = W; R = pick.sp / (36 / Math.max(1, n - 1) * Math.PI / 180); }
     fan2.style.setProperty('--hand-fs', pick.fs + 'px');
     // Each name's height at the card's final width, measured off to the side (the cards may be gliding to a new width),
     // under where the code and flag end; the tallest in each row gives that row its height
@@ -375,14 +362,11 @@
     var strips = rows.map(function (end) { return end + 10 + 1; }), /* 10 more: a picked card sits 10px up, and must not cover the name above it */ h = Math.max.apply(null, strips) + 8, tops = [], t = 8; // six to a row: tighter rows, so the four of them fit one screen (26 Nov 2026)
     strips.forEach(function (st) { tops.push(t); t += st; });
     var rc = R + h / 2, step = pick.sp / rc * 180 / Math.PI;
-    if (one) { h = 206; rc = R + h / 2; step = pick.sp / rc * 180 / Math.PI; }
     var sag = rc * (1 - Math.cos(((pick.N - 1) / 2) * step * Math.PI / 180));
     HG = { N: pick.N, fs: pick.fs, w: w, h: h, R: R, step: step, tops: tops, W: WF, cx: WF / 2, py: tops[0] + h / 2 + R, height: Math.ceil(tops[tops.length - 1] + h + sag + 6) };
     HG_KEY = key;
     return HG;
   }
-  // Home's hand on a desktop-wide screen is one row; everywhere else (phones, the questions) it is rows of six
-  function oneRow() { return !!(fan2 && fan2.closest('#tp-home-hand') && document.documentElement.classList.contains('pv-device') && window.matchMedia('(min-width: 1024px)').matches); }
   function slot2(k, n) {
     var g = handGeo(n), N = g.N, row = Math.floor(k / N), col = k % N, inRow = Math.min(N, n - row * N), a = (col - (inRow - 1) / 2) * g.step;
     return { left: g.cx - g.w / 2, top: g.tops[row], w: g.w, h: g.h, ox: g.w / 2, oy: g.h / 2 + g.R, a: a, z: row * 10 + col };
@@ -1180,7 +1164,6 @@
       tabsOn = false; lastN = 0;
       tabsEl.hidden = true; results.hidden = true; deck.innerHTML = '';
       morePlace();
-      if (allSec && !NO_TABS) { allSec.hidden = false; allSec.classList.remove('is-tabbed'); allSec.removeAttribute('role'); allSec.setAttribute('aria-labelledby', 'tp-all-title'); }
       return;
     }
     if (!tabsOn) { tabsOn = true; if (!restoring) { state.tab = keepTab ? 'all' : 'yours'; save(); } tabsEl.hidden = false; if (!restoring && !reduce.matches && tabsEl.animate) tabsEl.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, .8, .2, 1)' }); }
@@ -1205,7 +1188,6 @@
     tabYours.setAttribute('aria-selected', y ? 'true' : 'false'); tabAll.setAttribute('aria-selected', y ? 'false' : 'true');
     tabYours.tabIndex = y ? 0 : -1; tabAll.tabIndex = y ? -1 : 0;
     results.hidden = !y;
-    if (allSec && !NO_TABS) { allSec.hidden = y; allSec.classList.add('is-tabbed'); allSec.setAttribute('role', 'tabpanel'); allSec.setAttribute('aria-labelledby', 'tp-tab-all'); }
     if (NO_TABS) tabsEl.hidden = true;
     if (focus) (y ? tabYours : tabAll).focus({ preventScroll: true });
     morePlace();
@@ -1216,9 +1198,9 @@
      Its own prototype tab in the viewer. Everything is as on Pick your team except: under the match cards, Add more
      teams (opens the Add team sheet where you are) with Your days in NSW under it, and a pick from the planner's hand
      scrolls down to its match card (flowScroll, called from toggle). #tp-more holds both. No tabs: Your matches is a
-     heading, and All matches is on Home (moved below, once allSec is found). */
+     heading. */
   var FLOW_A = document.documentElement.getAttribute('data-flow') === 'a';
-  // Option C (?flow=c, 24 Nov) shares Option B's no tabs only: Your matches as a heading, All matches on Home. Not the
+  // Option C (?flow=c, 24 Nov) shares Option B's no tabs only: Your matches as a heading. Not the
   // glide to the new card or Add more teams, which stay Option B's (the user's call)
   var NO_TABS = FLOW_A || document.documentElement.getAttribute('data-flow') === 'c';
   // Option B: Your matches is a heading over the cards in place of the tabs (no count: the line under it gives it)
@@ -1282,163 +1264,15 @@
     var to = k === 'Home' ? 'yours' : k === 'End' ? 'all' : state.tab === 'yours' ? 'all' : 'yours';
     setTab(to, true);
   });
-  /* ---------- All matches ----------
-     Below the picker, whether or not anyone has picked: every match in the fixture list, in date order. Kept minimal,
-     as this page is not the main source for matches. Once a team is picked it is the All matches tab. Each row opens the
-     match's own full-screen page (concepts-third-half.js): add that one match to the plan, or add either team. */
-  var allSec = document.getElementById('tp-all');
-  // Option B: All matches moves to Home, after Where the matches are, as a Home section of its own; the planner keeps
-  // only the picked teams' cards. Found by id (it is not lent back), so every handler on it works as before
-  if (NO_TABS && allSec) {
-    var where = document.getElementById('tp-home-where');
-    if (where) {
-      where.parentNode.insertBefore(allSec, where.nextSibling);
-      allSec.classList.add('tp-home-sec', 'is-home');
-      allSec.hidden = false; allSec.classList.remove('is-tabbed'); allSec.removeAttribute('role'); allSec.setAttribute('aria-labelledby', 'tp-all-title');
-      var allT = document.getElementById('tp-all-title'); if (allT) allT.classList.add('tp-sec-title');
-    }
-  }
+  /* ---------- Match helpers ----------
+     All matches (the list of every match, which sat at the foot of Home) was removed on 1 Dec 2026; these helpers stay for
+     the rest of this file. */
   function minutes(k) { var m = /^(\d+):(\d+)(am|pm)$/.exec(k || ''); return m ? ((+m[1] % 12) + (m[3] === 'pm' ? 12 : 0)) * 60 + +m[2] : 24 * 60; }
   function side(n) { return FLAG[n] ? '<span class="tp-flag" aria-hidden="true">' + FLAG[n] + '</span> ' + esc(n) : esc(n); }
   // Host venues (cnVenues): nsw drives In NSW, city the city control. A fixture whose venue is not in the list
   // falls back to the fixture's own marker (a: a city outside NSW)
-  var allReset = null; // set below: back to every match, filter off (the reset needs it from outside the block)
   var VENUES = {}; (window.cnVenues || []).forEach(function (v) { VENUES[v.stadium] = v; });
   function inNsw(f) { var v = VENUES[f.v]; return v ? v.nsw : !f.a; }
-  function cityOf(f) { var v = VENUES[f.v]; return v && v.nsw ? v.city : null; }
-  if (allSec) {
-    var ALL = FIX.slice().sort(function (a, b) { return ord(a.d) - ord(b.d) || minutes(a.k) - minutes(b.k); });
-    function rowHtml(f) {
-      // Every row is three lines, so a column of knockouts is no taller than a column of pool matches (which would
-      // leave an empty band under the others): a knockout's stage joins the date line, "teams to be decided" its name
-      var ko = !/^Pool /.test(f.s);
-      var who = f.t ? f.t.split(' v ').map(side).join(' <span class="tp-all-v">v</span> ') : esc(f.s) + ' <span class="tp-all-v">· teams to be decided</span>';
-      return '<li class="tp-all-m' + (f.a ? ' is-away' : '') + '" data-key="' + esc(f.d + '|' + (f.t || f.s)) + '"><button type="button" class="tp-all-btn" data-open="match:' + esc(f.d + '|' + (f.t || f.s)) + '" aria-haspopup="dialog">' +
-        '<span class="tp-all-when">' + esc(f.d) + ', ' + esc(f.k || TBC_L) + (ko && f.t ? ' · ' + esc(f.s.replace(/ \(\d+\)$/, '')) : '') + '</span><span class="tp-all-teams">' + who + '</span>' +
-        '<span class="tp-all-where">' + esc(f.v + ', ' + f.p) + (f.a ? ' (interstate)' : '<span class="visually-hidden">, in NSW</span> <span class="tp-tag tp-tag--inline" aria-hidden="true">In NSW</span>') + '</span></button></li>';
-    }
-    var allScroll = document.getElementById('tp-all-scroll'), allBtns = [], allAt = 0;
-    var allNote = document.getElementById('tp-all-note'), allHint = document.getElementById('tp-all-hint');
-    var allEmpty = document.getElementById('tp-all-empty'), scopeBox = document.getElementById('tp-all-scope'), cityBox = document.getElementById('tp-all-cities');
-    // In NSW | All: the same segmented control as the cities (no counts, so it and the cities fit one row at 390px;
-    // the line under it gives the count); one is always chosen
-    var scopeThumb = scopeBox.querySelector('.tp-seg-thumb');
-    function placeScope(instant) {
-      var on = scopeBox.querySelector('[aria-pressed="true"]'); if (!on || !scopeBox.offsetWidth) return; // hidden: measured when it shows
-      if (instant) scopeThumb.style.transition = 'none';
-      scopeThumb.style.left = on.offsetLeft + 'px'; scopeThumb.style.width = on.offsetWidth + 'px';
-      if (instant) { void scopeThumb.offsetWidth; scopeThumb.style.transition = ''; }
-    }
-    // The NSW host cities, from the fixtures, each with its count (most matches first, then name)
-    var CITIES = {};
-    ALL.forEach(function (f) { var c = cityOf(f); if (c) CITIES[c] = (CITIES[c] || 0) + 1; });
-    var cityNames = Object.keys(CITIES).sort(function (a, b) { return CITIES[b] - CITIES[a] || a.localeCompare(b); });
-    // A segmented control: the cities side by side in one pill, with a dark thumb that slides to the one chosen
-    cityBox.innerHTML = '<span class="tp-seg-thumb" aria-hidden="true"></span>' + cityNames.map(function (c) { return '<button type="button" class="tp-seg-btn" data-city="' + esc(c) + '" aria-pressed="false">' + esc(c) + '<span class="tp-fchip-n"> · ' + CITIES[c] + '</span></button>'; }).join('');
-    var segThumb = cityBox.querySelector('.tp-seg-thumb');
-    function placeThumb() {
-      var on = cityBox.querySelector('[aria-pressed="true"]'), had = cityBox.classList.contains('has-sel');
-      cityBox.classList.toggle('has-sel', !!on);
-      if (!on) return; // fades out where it was
-      // Appearing (none chosen before): it starts at its place and fades in; moving: it slides from the last one
-      if (!had) { segThumb.style.transition = 'none'; }
-      segThumb.style.left = on.offsetLeft + 'px'; segThumb.style.width = on.offsetWidth + 'px';
-      if (!had) { void segThumb.offsetWidth; segThumb.style.transition = ''; }
-    }
-    // A thumb measured while All matches was hidden (a team picked, Your matches chosen) had no width: placed again,
-    // without sliding, the moment the control has a size
-    if (window.ResizeObserver) new ResizeObserver(function () { if (scopeBox.offsetWidth) { placeScope(true); var on = cityBox.querySelector('[aria-pressed="true"]'); if (on && cityBox.offsetWidth) { segThumb.style.transition = 'none'; segThumb.style.left = on.offsetLeft + 'px'; segThumb.style.width = on.offsetWidth + 'px'; void segThumb.offsetWidth; segThumb.style.transition = ''; } } }).observe(scopeBox);
-    function allShown() {
-      var fl = state.allFilter;
-      return ALL.filter(function (f) { return !fl.nsw || (inNsw(f) && (!fl.city || cityOf(f) === fl.city)); });
-    }
-    function allWhat(n) {
-      var fl = state.allFilter, m = n + (n === 1 ? ' match' : ' matches');
-      return !fl.nsw ? 'Every match of the tournament' : fl.city ? m + ' in ' + fl.city : m + ' in NSW';
-    }
-    // Rebuild the list for the filter: columns of five as before, back at the first column, one tab stop
-    function renderAll(announce) {
-      var shown = allShown(), cols = '';
-      for (var c0 = 0; c0 < shown.length; c0 += 5) {
-        var last = Math.min(c0 + 5, shown.length);
-        cols += '<ol class="tp-all-col" aria-label="Matches ' + (c0 + 1) + ' to ' + last + ' of ' + shown.length + '">' + shown.slice(c0, last).map(rowHtml).join('') + '</ol>';
-      }
-      allScroll.innerHTML = cols;
-      allScroll.scrollLeft = 0;
-      allBtns = Array.prototype.slice.call(allScroll.querySelectorAll('.tp-all-btn')); allAt = 0;
-      allBtns.forEach(function (b, k) { b.tabIndex = k ? -1 : 0; });
-      var fl = state.allFilter, none = !shown.length;
-      allNote.textContent = allWhat(shown.length) + ', by date. Tap one for its details.';
-      allNote.hidden = none; // the empty message below says it instead
-      allScroll.hidden = none; allHint.hidden = none || shown.length <= 5;
-      allEmpty.hidden = !none;
-      if (none) document.getElementById('tp-all-empty-text').textContent = 'No matches ' + (fl.city ? 'in ' + fl.city : 'in NSW') + '.';
-      allScroll.setAttribute('aria-label', (fl.nsw ? allWhat(shown.length) : 'All matches') + ', five to a column. Arrow keys move between matches.');
-      var scopeWas = scopeBox.querySelector('[aria-pressed="true"]');
-      scopeBox.querySelectorAll('[data-scope]').forEach(function (b) { b.setAttribute('aria-pressed', (b.dataset.scope === 'nsw') === fl.nsw ? 'true' : 'false'); });
-      placeScope(!scopeWas || scopeBox.offsetWidth === 0);
-      cityBox.querySelectorAll('[data-city]').forEach(function (b) { b.setAttribute('aria-pressed', fl.city === b.dataset.city ? 'true' : 'false'); });
-      if (!cityBox.hidden) placeThumb();
-      markRows();
-      if (announce) say(none ? 'No matches ' + (fl.city ? 'in ' + fl.city : 'in NSW') + '.' : fl.nsw ? allWhat(shown.length) + '.' : 'All ' + shown.length + ' matches.');
-    }
-    // The city chips slide in from the NSW chip, one after another, so the eye can follow them; out, they slide back
-    var cityAnims = [];
-    function showCities(on, instant) {
-      cityAnims.forEach(function (a) { a.cancel(); }); cityAnims = [];
-      var chips = [cityBox]; // the control slides in as one piece
-      if (on) {
-        cityBox.hidden = false; placeThumb();
-        if (instant || reduce.matches || !cityBox.animate) return;
-        chips.forEach(function (c, k) {
-          cityAnims.push(c.animate([{ opacity: 0, transform: 'translateX(-24px)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: k * 60, easing: 'cubic-bezier(.3, .4, .3, 1)', fill: 'backwards' }));
-        });
-      } else {
-        if (instant || reduce.matches || !cityBox.animate || cityBox.hidden) { cityBox.hidden = true; return; }
-        chips.forEach(function (c, k) {
-          var a = c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-16px)' }], { duration: 180, delay: (chips.length - 1 - k) * 30, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
-          cityAnims.push(a);
-        });
-        var lastA = cityAnims[0];
-        if (lastA) lastA.onfinish = function () { cityBox.hidden = true; cityAnims.forEach(function (a) { a.cancel(); }); cityAnims = []; };
-      }
-    }
-    scopeBox.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-scope]'); if (!b) return;
-      var on = b.dataset.scope === 'nsw';
-      if (on === state.allFilter.nsw) return; // already chosen: nothing changes
-      state.allFilter = { nsw: on, city: null, v: 2 }; // All clears the city too
-      save(); showCities(on); renderAll(true); notesOnly();
-    });
-    cityBox.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-city]'); if (!b) return;
-      // One city at a time; the active one again goes back to every NSW match
-      state.allFilter.city = state.allFilter.city === b.dataset.city ? null : b.dataset.city;
-      save(); renderAll(true); notesOnly();
-    });
-    document.getElementById('tp-all-empty-clear').addEventListener('click', function () {
-      state.allFilter = { nsw: false, city: null, v: 2 };
-      save(); showCities(false, true); renderAll(true); scopeBox.querySelector('[data-scope="all"]').focus({ preventScroll: true }); notesOnly();
-    });
-    showCities(state.allFilter.nsw, true);
-    renderAll(false);
-    // The thumbs are measured from the labels, so measure again once the web fonts are in (high fidelity)
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placeScope(true); if (!cityBox.hidden) placeThumb(); });
-    allReset = function () { showCities(state.allFilter.nsw, true); renderAll(false); };
-    /* One tab stop for the whole list (it was 44): the current row is in the tab order, the arrow keys move between
-       rows (down and right forward, up and left back; Home and End), and the list slides to keep it in view */
-    allScroll.addEventListener('focusin', function (e) { var k = allBtns.indexOf(e.target); if (k > -1 && k !== allAt) { allBtns[allAt].tabIndex = -1; allAt = k; e.target.tabIndex = 0; } });
-    allScroll.addEventListener('keydown', function (e) {
-      var k = allBtns.indexOf(e.target); if (k < 0) return;
-      var to = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? k + 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? k - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? allBtns.length - 1 : null;
-      if (to === null) return;
-      e.preventDefault();
-      to = Math.max(0, Math.min(allBtns.length - 1, to));
-      allBtns[to].focus({ preventScroll: true });
-      var col = allBtns[to].closest('.tp-all-col');
-      allScroll.scrollTo({ left: col.offsetLeft - allScroll.offsetLeft - 16, behavior: reduce.matches ? 'auto' : 'smooth' });
-    });
-  }
   // Every NSW match: the rest of the pool matches, in place (no jump), focus on the same control
   deck.addEventListener('click', function (e) {
     if (!e.target.closest('[data-rugby-more]')) return;
@@ -2050,7 +1884,7 @@
   // Shown once the match cards have come into view and their top has passed the top of the phone (never for the fan)
   function tlRef() {
     if (!results.hidden) return deck;
-    return allSec && !allSec.hidden ? document.getElementById('tp-all-scroll') : null;
+    return null;
   }
   // Go to your plan: the first Tab stop in the phone, so the bar (last in the markup) is two presses away
   var skipEl = document.getElementById('tp-skip');
@@ -2477,80 +2311,15 @@
   caption.textContent = CAPTION_REST; capClear();
   restoring = true; renderMatches(); restoring = false;
   syncBar();
-  /* ---------- Drop goal: the kick game's link to the plan (Stage 2, 21 Nov) ----------
-     The game runs in its own iframe (#tp-kick-frame) and never loads here; the two talk only through postMessage, from
-     and to that frame on this origin. Add to your plan on the game's card sends thk:save (or thk:unsave), and the place
-     goes into Saved, not placed yet as kind 'kick', one save per place name, holding only the §18 fields the game sends
-     (name as the title, distance_km and route). It is never slotted onto a day. After any change to the plan (an add,
-     Remove, Clear plan and its Undo, Reset prototype) and when the game says thk:ready, the page sends thk:saved with
-     every kick place in the plan, so the game's button always matches. No toast: the game's card confirms it where
-     the person is (check 11), and the plan bar is away on that tab. */
+  /* ---------- Drop goal's saves in the plan ----------
+     The game (v1/sb-play.js, over the page) saves places as kind 'kick'. The old Play tab's frame and its messages were
+     removed with that tab (27 Nov and 1 Dec 2026). */
   // The line under a kick save's name: "approx. 140 km from Sydney (West route)"; with no distance_km (its empty
   // state, data contract §18): "From Sydney (West route)"
   function kickLine(it) {
     var k = it.kick || {}, r = k.route || {}, from = KICK_FROM[r.start] || '', route = r.label ? ' (' + r.label + ' route)' : '';
     return (typeof k.distance_km === 'number' ? 'approx. ' + k.distance_km + ' km' + (from ? ' from ' + from : '') : from ? 'From ' + from : '') + route;
   }
-  function kickFrame() { var f = document.getElementById('tp-kick-frame'); return f && f.contentWindow; }
-  function kickSync() {
-    var w = kickFrame(); if (!w) return;
-    var names = state.added.filter(function (it) { return it.kind === 'kick'; }).map(function (it) { return it.title; });
-    try {
-      w.postMessage({ type: 'thk:saved', names: names }, location.origin);
-      // Stage 3: the planner's picks, so the game's kicker wears the first picked team's kit
-      w.postMessage({ type: 'thk:teams', picked: state.picked.slice() }, location.origin);
-    } catch (e) {}
-  }
-  /* Stage 3: the page's theme as values, read from the phone, so the game's controls and card follow low or high
-     fidelity (and the switch) with one source for every value (drop-goal/css/embed.css) */
-  var KICK_TOKENS = ['c-ink', 'c-ink-2', 'c-surface', 'c-surface-2', 'c-btn', 'c-on-dark', 'c-line', 'c-line-soft', 'c-line-ink', 'c-accent', 'c-on-accent', 'c-focus', 'font-body', 'font-display', 'font-label'];
-  function kickTheme() {
-    var w = kickFrame(), ph = document.getElementById('tp-phone'); if (!w || !ph) return;
-    var cs = getComputedStyle(ph), tokens = {};
-    KICK_TOKENS.forEach(function (k) { tokens[k] = cs.getPropertyValue('--' + k).trim(); });
-    try { w.postMessage({ type: 'thk:theme', theme: document.documentElement.getAttribute('data-theme') === 'hifi' ? 'hifi' : 'wireframe', tokens: tokens }, location.origin); } catch (e) {}
-  }
-  if (window.MutationObserver) new MutationObserver(kickTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  function kickItem(d) {
-    var r = d.route, ok = d && typeof d.name === 'string' && d.name.length > 0 && d.name.length <= 80 &&
-      (d.distance_km === null || (typeof d.distance_km === 'number' && isFinite(d.distance_km) && d.distance_km >= 0)) &&
-      r && (r.start === 'sydney' || r.start === 'newcastle') && typeof r.label === 'string' && r.label.length <= 40 &&
-      r.position === Math.round(r.position) && r.position >= 1 && r.position <= 10;
-    return ok ? { id: 'kick:' + d.name, kind: 'kick', title: d.name, day: '', unplaced: true,
-      kick: { distance_km: d.distance_km, route: { start: r.start, label: r.label, position: r.position } } } : null;
-  }
-  window.addEventListener('message', function (e) {
-    var d = e.data;
-    if (e.origin !== location.origin || !kickFrame() || e.source !== kickFrame() || !d || typeof d.type !== 'string') return;
-    if (d.type === 'thk:ready') { kickTheme(); kickSync(); kickCard(false); }
-    else if (d.type === 'thk:card') kickCard(d.open === true);
-    // See your plan (21 Nov): its label names where it goes (checks 8 and 11). The card closes, the planner shows,
-    // and the plan opens with the Drop goal saves (Saved, not placed yet) in view
-    else if (d.type === 'thk:open-plan') {
-      kickClose();
-      if (window.tpView) window.tpView.go('plan');
-      setTimeout(function () {
-        tlSetOpen(true);
-        setTimeout(function () { var w = document.getElementById('tp-tl-wait'); if (w && !w.hidden) w.scrollIntoView({ block: 'nearest' }); var h = document.getElementById('tp-tl-title'); if (h) h.focus({ preventScroll: true, focusVisible: false }); }, reduce.matches ? 80 : 400); // focus leaves the game for the plan, with or without motion (once the plan is showing)
-      }, reduce.matches ? 0 : 320);
-    }
-    else if (d.type === 'thk:save') { var it = kickItem(d); if (it && !addItem(it, true)) kickSync(); }
-    else if (d.type === 'thk:unsave' && typeof d.name === 'string') { var n = state.added.length; removeItem('kick:' + d.name); if (state.added.length === n) kickSync(); }
-  });
-  (function () { var f = document.getElementById('tp-kick-frame'); if (f) f.addEventListener('load', function () { kickTheme(); kickSync(); }); })();
-  /* The game's result card and the page around it (21 Nov, from the critique). The game says when its card opens or
-     closes (thk:card); while it is open the page head dims, and a press anywhere on the page outside the game (the
-     title, the intro, the logo, the capsule) closes it (thk:close), as a backdrop would (check 10). The press is judged
-     where it starts. Leaving the tab closes it too (the capsule script). */
-  var kickPhoneEl = document.getElementById('tp-phone');
-  function kickCard(open) { if (kickPhoneEl) kickPhoneEl.classList.toggle('is-kick-card', open); }
-  function kickClose() { var w = kickFrame(); kickCard(false); if (w) try { w.postMessage({ type: 'thk:close' }, location.origin); } catch (e) {} }
-  window.tpKickClose = kickClose;
-  document.addEventListener('pointerdown', function (e) {
-    if (!kickPhoneEl || !kickPhoneEl.classList.contains('is-kick-card')) return;
-    if (e.target === document.getElementById('tp-kick-frame')) return;
-    kickClose();
-  }, true);
 
   /* ---------- Reset prototype (a reviewer tool in the section header, not part of the design) ----------
      Back to a first visit: nothing picked, no tickets, nothing saved, the picker view, the hand stacked to deal open
@@ -2560,9 +2329,8 @@
     if (stackEl) stackClose(false);
     deck.getAnimations && deck.querySelectorAll('*').forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); });
     if (cards2) cards2.forEach(function (b) { if (b._pull) b._pull.cancel(); });
-    state.picked = []; state.tickets = []; state.allFilter = { nsw: true, city: null, v: 2 };
+    state.picked = []; state.tickets = [];
     try { localStorage.removeItem(KEY); } catch (e) {}
-    if (allReset) allReset();
     deck.innerHTML = '';
     setNsw(false); closeFind(false); clearFind(); f2Dealt = false;
     state.view = 'fan'; state.notGoing = []; showVariant(false); viewLabel(); syncNswMark();
@@ -2574,7 +2342,6 @@
     sync2(false);
     body.scrollTop = 0;
     tlSetOpen(false, false); tlSel = -1; tlSelItem = null; state.added = []; state.trip = null; save(); changed();
-    var kw = kickFrame(); if (kw) try { kw.postMessage({ type: 'thk:reset' }, location.origin); } catch (e) {}   // Drop goal: a new visit, seen stops and random start cleared (22 Nov)
     say('Prototype reset. No teams picked.');
   });
 

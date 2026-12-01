@@ -15,18 +15,17 @@ async function home(page, extra = 'reset', size = PHONE) {
 const pick = (page, team) => page.locator(`#v2-p1-pick [data-v2-team="${team}"]`);
 const rows = (page) => page.locator('#v2-p1-list > li.v2-m');
 const bodyTop = (page) => page.evaluate(() => document.querySelector('.tp-body').scrollTop);
+// The sections that actually render on Home, in order, and the order agreed for Phase 1 (1 Dec 2026)
+const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0).map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
+const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance', 'v2-soc', 'footer'];
 
 test.describe('Version 2, Phase 1: one page that rewrites itself around the team', () => {
-  test('the sections run in order, with the first planner sections kept out of sight', async ({ page }) => {
+  test('the sections run in order, and the retired ones are gone from the page', async ({ page }) => {
     await home(page);
-    const ids = await page.evaluate(() => [...document.querySelectorAll('#tp-home > section')].filter((s) => !s.hidden && s.id).map((s) => s.id));
-    // Make more of match day is hidden (30 Nov 2026), kept in the file
-    expect(ids.slice(0, 9)).toEqual(['tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news']);
-    await expect(page.locator('#v2-p1-venues')).toBeHidden();
-    // At a glance and Sydney on social stay on the page after the sign-up, until they are placed
-    expect(ids.slice(9)).toEqual(expect.arrayContaining(['tp-home-glance']));
-    await expect(page.locator('#tp-home-plan')).toBeHidden();
-    await expect(page.locator('#tp-home-where')).toBeHidden();
+    // What renders, not what lacks the hidden attribute: a layout rule can show a hidden section (1 Dec 2026)
+    expect(await page.evaluate(SHOWN)).toEqual(ORDER);
+    // Removed on 1 Dec 2026, not hidden: the first planner sections and Make more of match day
+    await expect(page.locator('#tp-home-plan, #tp-home-where, #v2-p1-venues')).toHaveCount(0);
     // The hero carries the slogan, the dates and the number of matches in NSW
     await expect(page.locator('#tp-home-h1')).toHaveText('Welcome to The Third Half');   // the one visible h1 is the welcome block's (30 Nov 2026)
     await expect(page.locator('.tp-home-hero .tp-event')).toContainText('1 Oct');
@@ -39,7 +38,6 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-pick .v2-p1-t-nsw')).toHaveCount(15);   // the teams that play in NSW are marked
     await expect(page.locator('#v2-p1-quiet')).toHaveText('No team? Everything below works without one.');
     await expect(rows(page)).toHaveCount(17);
-    await expect(page.locator('#v2-p1-venues-list > li')).toHaveCount(3);
     await expect(page.locator('#v2-p1-regions > li')).toHaveCount(7);
     await expect(page.locator('#v2-p1-map .v2-p1-pin:not(.is-off)')).toHaveCount(3);
     await expect(page.locator('#v2-p1-filters [data-v2-filter]')).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
@@ -76,12 +74,10 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     // The sections that change say so in their heading; Go beyond the match does not change
     for (const id of ['v2-p1-matches-title', 'tp-home-kick-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
     await expect(page.locator('#v2-p1-beyond-title .v2-p1-for')).toHaveCount(0);
-    // The map and list follow: their match, their chip, their precinct first, and the picker's own state
+    // The map and list follow: their match, their chip, and the picker's own state
     await expect(page.locator('#v2-p1-filters [aria-pressed="true"]')).toHaveText('France (1)');
     await expect(rows(page)).toHaveCount(1);
     await expect(page.locator('#v2-p1-map .v2-p1-pin:not(.is-off)')).toHaveCount(1);
-    await expect(page.locator('#v2-p1-venues-list > li').first()).toContainText('Moore Park');
-    await expect(page.locator('#v2-p1-venues-list > li').first()).toContainText('France play here');
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual(['France']);
     // Their matches in one list by date, each tagged In NSW or Interstate (30 Nov 2026)
     expect(await page.locator('#v2-p1-pick .v2-p1-h3').allInnerTexts()).toEqual(['France’s matches']);
@@ -117,7 +113,6 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(rows(page)).toHaveCount(17);
     await expect(page.locator('#v2-p1-count')).toContainText('Argentina have no matches in NSW');
     await expect(page.locator('#v2-p1-map .v2-p1-pin:not(.is-off)')).toHaveCount(3);
-    await expect(page.locator('#v2-p1-venues-list > li.is-yours')).toHaveCount(0);
     // No invented fan zone venues: the page names none
     await expect(page.locator('#v2-p1-pick')).not.toContainText(/fan zone at|fan zone,/i);
   });
@@ -208,7 +203,6 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await home(page);
     // No team: every part of the page is present and working; only the game asks for one
     await expect(page.locator('#v2-p1-matches')).toBeVisible();
-    await expect(page.locator('#v2-p1-venues-list > li').first()).toBeAttached();
     await expect(page.locator('#tp-home-faq')).toBeAttached();
     // Picking a team dresses Drop goal's how-to-play picture in their kit, and dropping the team goes back to the host's
     await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=Australia/);
@@ -381,8 +375,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     const b = page.locator('.v2-pb:not(.v2-pb--top)');
     await expect(b).toBeVisible();
     await expect(page.locator('.v2-pb--top')).toBeHidden();
-    const g = await b.evaluate((e) => { const r = e.getBoundingClientRect(), p = document.getElementById('tp-phone').getBoundingClientRect(); return [Math.round(p.right - r.right), Math.round(p.bottom - r.bottom)]; });
-    expect(g).toEqual([24, 24]);
+    // Measured once it has settled: it slides up 12px as it appears
+    await expect.poll(() => b.evaluate((e) => { const r = e.getBoundingClientRect(), p = document.getElementById('tp-phone').getBoundingClientRect(); return [Math.round(p.right - r.right), Math.round(p.bottom - r.bottom)]; })).toEqual([24, 24]);
   });
 
   test('Drop goal\'s team screen on desktop shows its rows of cards apart, each card full height', async ({ page }) => {
@@ -401,6 +395,17 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     const f = page.frames().find((x) => /v2-frame/.test(x.url()));
     expect(await f.evaluate(() => [innerWidth, getComputedStyle(document.querySelector('.v2-p1-grid')).gridTemplateColumns.split(' ').length])).toEqual([1440, 6]);
   });
+
+  // 1 Dec 2026: the sections that render, in order, on a phone and on desktop, with no team and with one
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`at ${size.width} wide the visible sections are the agreed ones, in order`, async ({ page }) => {
+      await home(page, 'reset', size);
+      expect(await page.evaluate(SHOWN)).toEqual(ORDER);
+      await page.goto(url('team=France'));
+      await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following France');
+      expect(await page.evaluate(SHOWN)).toEqual(ORDER);
+    });
+  }
 
   test('nothing scrolls sideways at 390 wide, with no team and with a team', async ({ page }) => {
     for (const q of ['', 'team=France', 'team=Argentina']) {

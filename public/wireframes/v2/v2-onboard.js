@@ -8,9 +8,8 @@
      There is no Continue and nothing to confirm.
    - Change, on the pitch, opens this screen again. A tap makes that team the kicker (first in the picks) and keeps
      any other teams picked on Home.
-   - The cards are Home's own hand (lent here by its id), so a pick is the same pick everywhere; here a tap never
-     unpicks, and the hand's caption and Clear all are left on Home.
-   - Home holds still while its cards are away (check 8). */
+   - The cards are the planner's hand (#tp-picker), which lives on this screen (1 Dec 2026; v2-view.js puts it here), so
+     a pick is the same pick as Home's Pick a team; here a tap never unpicks. */
 (function () {
   'use strict';
   var ob = document.getElementById('v2-ob'), phone = document.getElementById('tp-phone');
@@ -27,29 +26,10 @@
   function picked() { return tp && tp.state && Array.isArray(tp.state.picked) ? tp.state.picked.slice() : []; }
   function kickers() { return picked().filter(function (n) { return n !== 'Every NSW match'; }); }
 
-  /* ---------- Home holds still while its cards are lent ---------- */
-  var body = phone.querySelector('.cn-body'), homeEl = document.getElementById('tp-home'), anchor = null, settle = 0;
-  function topOf(el) { return el.getBoundingClientRect().top - body.getBoundingClientRect().top; }
-  function hold() { if (anchor && anchor.el.isConnected) { var d = topOf(anchor.el) - anchor.top; if (Math.abs(d) >= 0.5) body.scrollTop += d; } }
-  // The person scrolls, or a control takes them somewhere (the menu's Home): that is where they want to be, so let go
-  function release() { anchor = null; clearTimeout(settle); }
-  ['wheel', 'touchmove'].forEach(function (ev) { body.addEventListener(ev, release, { passive: true }); });
-  body.addEventListener('keydown', function (e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) release(); });
-  if (window.ResizeObserver && homeEl) new ResizeObserver(function () { if (anchor && picker.parentNode !== teamsBox) hold(); }).observe(homeEl);
-  function lendIn() {
-    if (!picker || picker.parentNode === teamsBox || picker.closest('#tp-at')) return;
-    clearTimeout(settle);
-    if (!anchor) {
-      var secs = [].slice.call(document.querySelectorAll('#tp-home .tp-home-sec')), el = secs.filter(function (x) { return x.offsetParent && topOf(x) + x.offsetHeight > 0; })[0];
-      anchor = el ? { el: el, top: topOf(el) } : null;
-    }
-    teamsBox.appendChild(picker); window.dispatchEvent(new Event('resize'));
-  }
-  function lendBack() {
-    if (!picker || picker.parentNode !== teamsBox || !window.v2View) return;
-    window.v2View.lend(); window.dispatchEvent(new Event('resize'));
-    hold();
-    settle = setTimeout(function () { hold(); anchor = null; }, 900);
+  /* ---------- The hand lives here: it lays itself out again each time the screen opens (it measures zero while hidden) ---------- */
+  function measure() {
+    if (picker && picker.parentNode !== teamsBox && !picker.closest('#tp-at')) teamsBox.appendChild(picker);
+    window.dispatchEvent(new Event('resize'));
   }
 
   /* ---------- one tap picks the kicker ---------- */
@@ -85,7 +65,7 @@
     nowEl.hidden = true; ob.classList.remove('is-chosen');
     ob.hidden = false; ob.classList.add('is-pitch'); gameFrame.inert = true; if (howBtn) howBtn.hidden = true;
     phone.classList.add('v2-onboarding');
-    lendIn();
+    measure();
     if (!still() && ob.animate) ob.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
     ob.querySelector('.v2-ob-h').focus({ preventScroll: true });
     if (tp && tp.say) tp.say('Who are you kicking for? Pick a team.');
@@ -95,12 +75,11 @@
   function close(play) {
     if (!open) return;
     clearTimeout(going); going = 0;
-    lendBack();
     open = false;
     ob.hidden = true; gameFrame.inert = false; if (howBtn) howBtn.hidden = false;
     phone.classList.remove('v2-onboarding');
     if (play && window.v2Play) window.v2Play.enter();
   }
 
-  window.v2Onboard = { release: release, start: start, close: function () { close(false); }, isOpen: function () { return open; }, hasTeam: function () { return kickers().length > 0; } };
+  window.v2Onboard = { start: start, close: function () { close(false); }, isOpen: function () { return open; }, hasTeam: function () { return kickers().length > 0; } };
 })();

@@ -137,5 +137,3 @@
   #tp-phone .v1-p-filters::-webkit-scrollbar { display: none; }
   #tp-phone .v1-p-chip { flex: none; white-space: nowrap; }
 }
-/* Home's All matches row sits in a section with 24px sides, so it reaches 24px out to run to the screen's edge (30 Nov 2026) */
-#tp-phone .tp-all.is-home .tp-all-scroll { margin-left: calc(var(--space-5) * -1); margin-right: calc(var(--space-5) * -1); padding: 0 var(--space-5); scroll-padding-inline: var(--space-5); }

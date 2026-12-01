@@ -13,15 +13,6 @@ async function toSection(page, id) {
   await page.evaluate((id) => { const s = document.getElementById(id), b = document.querySelector('.tp-body'); b.scrollTo(0, b.scrollTop + s.getBoundingClientRect().top - b.getBoundingClientRect().top - 60); }, id);
   await page.waitForTimeout(700);
 }
-// A person taps the visible left strip of a card in the one-row hand (the middle of the card is under the next one)
-async function tapStrip(page, name) {
-  const c = page.locator(`#tp-home-plan .tp-card2[aria-label="${name}"]`);
-  const b = await c.boundingBox();
-  await page.mouse.move(b.x + 22, b.y + b.height * 0.45, { steps: 4 });
-  await page.waitForTimeout(150);
-  await page.mouse.down(); await page.mouse.up();
-  await page.waitForTimeout(500);
-}
 
 test.describe('26 Nov: Version 2 on a desktop', () => {
   test('Home sits on 12 columns: the hero is edge to edge, the FAQ and the sign-ups share a row, and the rhythm is 48px with 96px after the hero', async ({ page }) => {
@@ -61,7 +52,7 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     const h1 = phone(page).getByRole('heading', { level: 1 });
     await expect(h1).toHaveCount(1);
     await expect(h1).toHaveText('Welcome to The Third Half');
-    for (const id of ['tp-home-reads-title', 'v2-p1-team-title', 'v2-p1-matches-title', 'tp-home-kick-title', 'v2-p1-venues-title', 'v2-p1-beyond-title', 'tp-home-glance-title', 'v2-soc-title', 'tp-home-faq-title']) {
+    for (const id of ['tp-home-reads-title', 'v2-p1-team-title', 'v2-p1-matches-title', 'tp-home-kick-title', 'v2-p1-beyond-title', 'tp-home-glance-title', 'v2-soc-title', 'tp-home-faq-title']) {
       expect(await page.locator('#' + id).evaluate((e) => e.tagName)).toBe('H2');
     }
   });
@@ -82,55 +73,6 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     expect(await rowsOf()).toEqual({ n: 24, perRow: 3 });
   });
 
-  test('Picking a team lights the stadiums where it plays and greys the others; a team with no NSW match leaves the map alone', async ({ page }) => {
-    await page.setViewportSize(WIDE);
-    await page.goto(v2url());
-    await expect(phone(page)).toBeVisible();
-    // The first planner sections are kept in the file but hidden since Phase 1 (they leaked onto desktop until 1 Dec 2026): shown
-    // here on purpose, so their behaviour stays covered for when they come back
-    await page.evaluate(() => { for (const id of ['tp-home-plan', 'tp-home-where']) document.getElementById(id).hidden = false; window.dispatchEvent(new Event('resize')); });
-    await toSection(page, 'tp-home-plan');
-    await page.waitForTimeout(1200);
-    const pins = () => page.locator('#tp-home-map .tp-home-pin').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.dataset.open.slice(5), e.className.replace('tp-home-pin', '').trim().split(/\s+/).filter((c) => /^is-(lit|grey)$/.test(c)).join('')])));
-    const cards = () => page.locator('#tp-home-cities > li').evaluateAll((els) => els.map((e) => [e.classList.contains('is-lit'), (e.querySelector('.v2-city-yours') || {}).textContent || '']));
-    expect(Object.values(await pins())).toEqual(['', '', '']);
-    await tapStrip(page, 'Japan');                                          // Japan v Samoa, Newcastle
-    expect(await pins()).toEqual({ 'Sydney Football Stadium': 'is-grey', 'Stadium Australia': 'is-grey', 'Newcastle Stadium': 'is-lit' });
-    expect(await cards()).toEqual([[false, ''], [false, ''], [true, 'Japan: 1 match']]);
-    await tapStrip(page, 'Italy');                                          // Italy v Romania, Moore Park; Italy v Georgia, Newcastle
-    expect((await pins())['Sydney Football Stadium']).toBe('is-lit');
-    expect((await cards())[2][1]).toBe('Japan and Italy: 2 matches');
-    await tapStrip(page, 'Japan'); await tapStrip(page, 'Italy');           // both off: the map as it was
-    expect(Object.values(await pins())).toEqual(['', '', '']);
-    await tapStrip(page, 'Argentina');                                      // no NSW match: nothing is greyed
-    expect(Object.values(await pins())).toEqual(['', '', '']);
-  });
-
-  test('A hovered or focused card shows its name above it without covering the next card, and a picked card rises', async ({ page }) => {
-    await page.setViewportSize(WIDE);
-    await page.goto(v2url());
-    await expect(phone(page)).toBeVisible();
-    // The first planner sections are kept in the file but hidden since Phase 1 (they leaked onto desktop until 1 Dec 2026): shown
-    // here on purpose, so their behaviour stays covered for when they come back
-    await page.evaluate(() => { for (const id of ['tp-home-plan', 'tp-home-where']) document.getElementById(id).hidden = false; window.dispatchEvent(new Event('resize')); });
-    await toSection(page, 'tp-home-plan');
-    await page.waitForTimeout(1200);
-    const c = page.locator('#tp-home-plan .tp-card2[aria-label="Japan"]');
-    const b = await c.boundingBox();
-    const name = c.locator('.tp-card2-name');
-    expect(await name.evaluate((e) => getComputedStyle(e).opacity)).toBe('0');
-    await page.mouse.move(b.x + 22, b.y + b.height * 0.45, { steps: 4 });
-    await expect.poll(() => name.evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
-    // the card next to it is still the one under the pointer a little to the right (nothing was raised over it)
-    const next = page.locator('#tp-home-plan .tp-card2[aria-label="New Zealand"]');
-    const nb = await next.boundingBox();
-    await page.mouse.move(nb.x + 22, nb.y + nb.height * 0.45, { steps: 4 });
-    await expect.poll(() => next.locator('.tp-card2-name').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
-    await tapStrip(page, 'Japan');
-    const before = b.y;
-    await page.mouse.move(700, 800);
-    await expect.poll(async () => (await c.boundingBox()).y).toBeLessThan(before - 10);
-  });
 });
 
 test.describe('26 Nov: Version 1’s motion', () => {

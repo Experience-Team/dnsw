@@ -1,18 +1,18 @@
 /* Version 2, Phase 1 (29 Nov 2026): one scrolling page that rewrites itself around the team the person picks.
-   Order: hero, Read before you go, Pick a team, the map and match list, Drop goal, Make more of match day, Go beyond the match,
-   FAQs, Share, updates. This file draws and runs Pick a team, the map and the match list, the venue precincts, the regions and the
-   Share card. The team itself is the picker's own (window.v2Picker.state.picked, one team here), so Drop goal and Your plan read
+   Order: hero, Read before you go, Pick a team, the map and match list, Drop goal, Go beyond the match, FAQs, Share, updates.
+   This file draws and runs Pick a team, the map and the match list, the regions and the Share card (Make more of match day, the
+   venue precincts, was removed on 1 Dec 2026). The team itself is the picker's own (window.v2Picker.state.picked, one team here), so Drop goal and Your plan read
    the same pick. No screens and no steps: picking rewrites the sections where they stand, and the page does not move.
-   - No team: every section still works and shows everything (all 17 NSW matches, every precinct, every region).
+   - No team: every section still works and shows everything (all 17 NSW matches, every region).
    - A saved pick, or a shared link with ?team=France, lands already personalised.
    - Picking or changing a team animates the change; with reduced motion it switches at once.
    Data: the NSW matches are the fixtures (concepts-fixtures.js, read only); kick-off times are shown as Sydney time and are
-   sample until checked against the official schedule. Region lines and the precinct links that are not confirmed are marked sample. */
+   sample until checked against the official schedule. Region lines that are not confirmed are marked sample. */
 (function () {
   'use strict';
   var tp = window.v2Picker, phone = document.getElementById('tp-phone');
   if (!tp || !phone) return;
-  var FX = window.cnFixtures || [], GEO = window.cnGeo, VC = window.cnVenueCity || {}, HL = window.cnHostHighlights || {}, TRIPS = window.cnTrips || [];
+  var FX = window.cnFixtures || [], GEO = window.cnGeo, VC = window.cnVenueCity || {}, TRIPS = window.cnTrips || [];
   var DEST = window.cnDestinations || [];
   var esc = tp.esc, state = tp.state, reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   function $(id) { return document.getElementById(id); }
@@ -525,44 +525,6 @@
     var again = filtersEl.querySelector('[data-v2-filter="' + (f === 'venue' ? filter : f) + '"]'); if (again) again.focus({ preventScroll: true });
   });
 
-  /* ---------- 6. Make more of match day: the venue precincts ---------- */
-  var VEN = [
-    { v: 'Sydney Football Stadium', name: 'Moore Park', city: 'Sydney', line: 'The Sydney Football Stadium, with the cricket ground, the parklands and the Entertainment Quarter beside it.', link: null },
-    { v: 'Stadium Australia', name: 'Sydney Olympic Park', city: 'Sydney', line: 'Stadium Australia and the Olympic precinct: pools, a surf park and 35 km of paths.', link: ['https://www.sydney.com/destinations/sydney/sydney-west/sydney-olympic-park', 'sydney.com'] },
-    { v: 'Newcastle Stadium', name: 'Newcastle', city: 'Newcastle', line: 'Newcastle Stadium at Broadmeadow, a short trip from the harbour, the baths and the beaches.', link: ['https://www.visitnsw.com/destinations/north-coast/newcastle-area', 'visitnsw.com'] }
-  ];
-  var venuesEl = $('v2-p1-venues-list'), venuesIntro = $('v2-p1-venues-intro');
-  function venueHTML(x, cur) {
-    var mine = cur ? nswOf(cur).filter(function (f) { return f.v === x.v; }) : [], hl = (HL[x.v] || []).slice(0, 3);
-    return '<li class="v2-p1-venue' + (mine.length ? ' is-yours' : '') + '" data-v2-ven="' + esc(x.v) + '">' +
-      '<h3 class="v2-p1-venue-t">' + esc(x.name) + '</h3><p class="v2-p1-venue-s">' + esc(x.v) + ', ' + esc(x.city) + '</p>' +
-      (mine.length ? '<p class="v2-p1-venue-y"><strong>' + esc(cur) + ' play here:</strong> ' + mine.map(function (f) { return esc(f.d); }).join(', ') + '</p>' : '') +
-      '<p class="v2-p1-venue-l">' + esc(x.line) + '</p>' +
-      (hl.length ? '<ul class="v2-p1-venue-h">' + hl.map(function (h) { return '<li>' + esc(h.title) + '</li>'; }).join('') + '</ul>' : '') +
-      (x.link ? '<a class="tp-link tp-out" href="' + x.link[0] + '" target="_blank" rel="noopener">More about ' + esc(x.name) + ' on ' + x.link[1] + '<span class="visually-hidden"> (opens in a new tab)</span></a>'
-        : '<p class="tp-home-ph">[Sample: the link to the Moore Park page is to come]</p>') + '</li>';
-  }
-  function renderVenues(animate) {
-    var cur = current(), first = {};
-    if (cur) nswOf(cur).forEach(function (f) { if (first[f.v] == null) first[f.v] = dayOf(f); });
-    var order = VEN.slice().sort(function (a, b) {
-      var ia = first[a.v] == null ? Infinity : first[a.v], ib = first[b.v] == null ? Infinity : first[b.v];
-      return ia - ib || VEN.indexOf(a) - VEN.indexOf(b);
-    });
-    var before = {};
-    [].slice.call(venuesEl.children).forEach(function (li) { before[li.getAttribute('data-v2-ven')] = li.getBoundingClientRect(); });
-    venuesEl.innerHTML = order.map(function (x) { return venueHTML(x, cur); }).join('');
-    venuesIntro.textContent = cur && nswOf(cur).length ? 'Where ' + cur + ' play comes first. Each precinct has more to do than the game.' : 'Three precincts host the matches. Each has more to do than the game.';
-    if (animate && !reduce.matches) {
-      [].slice.call(venuesEl.children).forEach(function (li, i) {
-        var b = before[li.getAttribute('data-v2-ven')]; if (!b || !li.animate) { fade(li, { delay: i * 40 }); return; }
-        var a = li.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;
-        if (dx || dy) li.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 520, easing: EASE });
-        else fade(li, { y: 6, ms: 320, delay: i * 40 });
-      });
-    }
-  }
-
   /* ---------- 7. Go beyond the match: regions ---------- */
   var REGIONS = [
     { n: 'Blue Mountains', url: 'https://www.visitnsw.com/destinations/blue-mountains', host: 'visitnsw.com', dest: 'syd-katoomba' },
@@ -652,9 +614,9 @@
 
   /* ---------- "For France": the sections that change with the team say so in their heading (30 Nov 2026) ----------
      A small tag in the colourway with the flag, at the end of the heading (never above it). Only sections that really change:
-     the map and match list and the precincts when the team plays in NSW, Drop goal (its kit and where a kick lands) and Share.
+     the map and match list when the team plays in NSW, Drop goal (its kit and where a kick lands) and Share.
      After a pick on the page, each tag stamps in once, the first time it comes into view. */
-  var MARKS = [['v2-p1-matches-title', true], ['tp-home-kick-title', false]];   // Make more of match day is hidden, and Take your plan with you has none (30 Nov)
+  var MARKS = [['v2-p1-matches-title', true], ['tp-home-kick-title', false]];   // Take your plan with you has none (30 Nov)
   var markIO = null;
   function renderMarks(cur, animate) {
     if (markIO) { markIO.disconnect(); markIO = null; }
@@ -690,7 +652,6 @@
     if (changed) { filter = cur && nswOf(cur).length ? 'team' : 'all'; venueFilter = null; }
     renderTeam(animate && changed);
     renderIntro(); renderFilters(); renderList(animate && changed);
-    renderVenues(animate && changed);
     renderShare();
     // Drop goal's how-to-play picture wears the team now picked (Australia, the host, before anyone has)
     if (changed) demoFor(cur || 'Australia');

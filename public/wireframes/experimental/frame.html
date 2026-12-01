@@ -394,25 +394,6 @@
             <div class="tp-soc-visit" id="tp-soc-visit"></div>
             <p class="tp-soc-say" id="tp-soc-say" role="status"></p>
           </section>
-          <!-- The first planner sections, kept out of sight while Phase 2 is built (not deleted) -->
-          <!-- Plan your 3rd half: the planner's hand of cards and its caption are lent here (#tp-home-hand) while Home shows. Under the articles since 23 Nov -->
-          <section class="tp-home-sec tp-home-plan" id="tp-home-plan" hidden aria-labelledby="tp-home-plan-title">
-            <h3 class="tp-sec-title" id="tp-home-plan-title" tabindex="-1">Pick a team to plan your third half</h3>
-            <p class="tp-home-intro">Pick your teams, see their matches, and plan your NSW days around game time.</p>
-            <div class="tp-home-hand" id="tp-home-hand"></div>
-            <!-- Shown once anything is picked: the planner, with these picks -->
-            <a class="tp-home-cta" href="#tp-ask" id="tp-home-go" hidden>Plan around your matches<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-            <!-- No team: every NSW match, added in place (the same quiet link as in All matches; hidden once a team is picked) -->
-            <p class="tp-rugby-line tp-home-rugby" id="tp-home-rugby"><span class="tp-home-rugby-q">No team yet?</span><button type="button" class="tp-link tp-rugby-link" data-rugby data-rugby-home aria-describedby="tp-rugby-why-h"><span class="tp-u">I&rsquo;m just here for the rugby</span></button><span class="tp-rugby-why" id="tp-rugby-why-h">The NSW matches inside your days are listed for you to add.</span></p>
-          </section>
-          <!-- Where the matches are: a cut-down planner map (stadium pins; a few regions within reach, shown lightly) and
-               one card per NSW stadium. A pin or a card opens that host city sheet over the page. No team picking here -->
-          <section class="tp-home-sec" id="tp-home-where" hidden aria-labelledby="tp-home-where-title">
-            <h3 class="tp-sec-title" id="tp-home-where-title">Where the matches are</h3>
-            <p class="tp-home-intro">Two host cities, and plenty of NSW within reach between matches.</p>
-            <div class="tp-home-map" id="tp-home-map" role="group" aria-label="Map of the NSW host stadiums"></div>
-            <ul class="tp-home-cities" id="tp-home-cities"></ul>
-          </section>
 
           <!-- An article from Read before you go (22 Nov): shown in place of Home's sections while #tp-home has .is-reading -->
           <div class="tp-art-wrap" id="tp-article" hidden></div>
@@ -521,27 +502,6 @@
           <div class="tp-more" id="tp-more" hidden><button type="button" class="tp-pill tp-more-btn" id="tp-more-teams" aria-haspopup="dialog">Add more teams</button></div>
           <p class="visually-hidden" id="tp-live" role="status" aria-live="polite"></p>
         </section>
-        <!-- All matches: right under the picker and its tabs whether or not anyone has picked a team, so the All matches tab and its list are never split by Your days or the map (17 Nov). Minimal, as this page is not the main
-             source for matches. Built by concepts-teams.js from cnFixtures; the All matches tab once a team is picked.
-             Each row opens that match's own page. -->
-        <section class="tp-all" id="tp-all" aria-labelledby="tp-all-title">
-          <h3 class="tp-all-title" id="tp-all-title">All matches</h3>
-          <!-- Filter: In NSW (the default) or All (interstate matches can be watched at NSW fan zones); with In NSW, one NSW host
-               city at a time. Built by concepts-teams.js; kept on reload. -->
-          <div class="tp-all-filter" id="tp-all-filter">
-            <!-- Which matches: In NSW (the default) or All, one segmented control; the cities show only with In NSW -->
-            <div class="tp-all-scope tp-seg has-sel" id="tp-all-scope" role="group" aria-label="Matches to show"><span class="tp-seg-thumb" aria-hidden="true"></span><button type="button" class="tp-seg-btn" data-scope="nsw" aria-pressed="true">In NSW</button><button type="button" class="tp-seg-btn" data-scope="all" aria-pressed="false">All</button></div>
-            <div class="tp-all-cities tp-seg" id="tp-all-cities" role="group" aria-label="NSW host city" hidden></div>
-          </div>
-          <p class="tp-all-note" id="tp-all-note">Every match of the tournament, by date. Tap one for its details.</p>
-          <!-- Here for the rugby, demoted to a quiet link: with no team picked it adds every NSW match; on, it takes them off.
-               Hidden while teams are picked (picking a team already replaces it). -->
-          <p class="tp-rugby-line"><button type="button" class="tp-link tp-rugby-link" data-rugby aria-describedby="tp-rugby-why-a"><svg class="tp-ico tp-ico-circ" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7"/><path d="M8 4.75v6.5M4.75 8h6.5"/></svg><span class="tp-u">Show every NSW match</span></button><span class="tp-rugby-why" id="tp-rugby-why-a">No team? This adds all the matches played in NSW.</span></p>
-          <!-- Columns of five matches, each a borderless card; swipe sideways (or use the arrow keys) for the next five -->
-          <div class="tp-all-scroll" id="tp-all-scroll" role="group" aria-label="All matches, five to a column. Arrow keys move between matches." aria-describedby="tp-all-hint"></div>
-          <p class="tp-all-empty" id="tp-all-empty" hidden><span id="tp-all-empty-text"></span> <button type="button" class="tp-link" id="tp-all-empty-clear">Show all matches</button></p>
-          <p class="tp-all-hint" id="tp-all-hint">Swipe sideways for the next five matches.</p>
-        </section>
         <!-- Where to watch, Suits your 3rd half and the one question: built by concepts-third-half.js from fixture
              fixtures (cnWatchSpots, cnThirdHalf), following the picks and tickets live. Shown straight away; nothing is
              held back for dates. No venue or product is favoured: spots by type then name, products by distance then
@@ -569,14 +529,6 @@
         </section>
         <!-- The old Play tab (the first Drop goal, in a frame). It never shows since 27 Nov 2026: Play opens Version 2's game over the whole
              screen (#sb-play, v1/sb-play.js). The empty section stays because the tabs script still looks for it. -->
-        <section class="tp-kick" id="tp-kick" aria-labelledby="tp-kick-title" hidden>
-          <!-- Stage 3: the page's own section title and intro (Home's words), in place of the game's heading -->
-          <div class="tp-kick-head">
-            <h2 class="tp-sec-title" id="tp-kick-title"><span class="tp-on-phone">Play Drop Goal</span><span class="tp-on-desk">Drop Goal</span></h2>
-            <p class="tp-kick-intro">Where it lands is your next idea.<span class="tp-kick-more"> Line up your kick, go for goal, and keep kicking to find more places in Sydney and NSW.</span></p>
-          </div>
-          <!-- The old game's frame is gone (27 Nov 2026): the Play tab opens Version 2's game over the whole screen instead (v1/sb-play.js). This section never shows. -->
-        </section>
       </div>
       <!-- Plan bar (Figma: Rugby World Cup, node 213:13100, adapted to 390px). Docked over the bottom of the phone,
            outside the scrolling body, so it never moves the content; the body has 104px of room at the bottom so it never
@@ -1047,28 +999,12 @@
       "The card holds the team, their next NSW match and the last place Drop goal landed on, so what is sent says something specific rather than a bare link.",
       "Share opens the phone\u2019s own share sheet. A shared link opens this page with that team already picked."
     ] },
-    { sel: "#tp-home-hand", title: "Home: pick your teams", points: [
-      "Desktop (28 Nov 2026): the heading and line are centred above, the 24 cards sit on one fanned row, each overlapping the one before like a hand of playing cards with its code, flag, NSW mark and name down its left edge, and the button is centred below. Phones and the first question keep rows of six.",
-      "Home shows the same hand of team cards as the planner. It is the planner’s own picker, moved across while Home shows, so a pick on Home is the same pick in the planner and the plan bar counts it.",
-      "Plan around your matches is always there. It opens the planner at the step it was on, and its label says so. With no team picked it carries on as every NSW match, so nobody has to pick before they can start.",
-      "Desktop: the heading, intro and links sit on the left and the hand on the right, as in the planner.",
-      "Design: Figma 385:649."
-    ] },
     { sel: "#tp-home-glance-title", title: "Home: At a glance", points: [
       "Three cards. Six weeks. Two host cities. links to the map further down Home. Fan zones and fan villages. opens the fan zones article (it replaced Tickets come first on 30 Nov 2026; back returns to the link). Leave the car at home. opens the match day guide article (back returns to the link).",
       "Phones: stacked, each led by a large picture. Desktop: wide cards, picture on the left, text on the right.",
       "The pool match count comes from the fixtures.",
       "Not built yet: the ticket link has no address yet, so it only shows with Annotations on. Pictures are stand-ins.",
       "Design: Figma 388:6855."
-    ] },
-    { sel: "#tp-home-map", title: "Home: Where the matches are", points: [
-      "A simpler version of the trip map (Sydney to Port Stephens, no pan or zoom), drawn in the same style: pins for the three NSW stadiums, and four nearby regions shown as labels only.",
-      "A stadium pin, or its card under the map, opens that host city’s sheet.",
-      "The host city sheet, in order: highlights of the area, the stadium’s matches, places near the stadium, Where to stay, and day trips from that city. Matches and places open inside the sheet with a back arrow. Day trips are listed only; the planner fits them around your matches.",
-      "Empty state: with no highlights there is no heading. Where to stay says no accommodation is linked to a stadium yet.",
-      "Phones: the stadium cards are a carousel, one at a time with the next peeking in, and the card in view highlights its pin. Tapping a pin also brings its card into view. Only the carousel moves sideways, never the page.",
-      "Each stadium card carries a photo of its ground (prototype only): on top of the copy on a phone, to its left on desktop, where the cards are a list. The card\u2019s link reads Learn more.",
-      "Data: highlights are a proposed field (product data contract §16, gap). Match counts come from the fixtures (Moore Park 5, Olympic Park 8, Newcastle 4). Getting there is a placeholder."
     ] },
     { sel: "#tp-soc", title: "Sydney on social", points: [
       "Sydney on social (25 Nov 2026): a section above the FAQs with stories and posts from our Sydney, and a way to visit the accounts. It sits after the practical content, so what helps someone decide comes first.",
@@ -1235,11 +1171,11 @@
       "The match tabs go, and the plan bar sinks away unless something else is in the plan.",
       "Undo: offered for six seconds, with focus on it. It puts the teams and the chosen tab back exactly, and focus returns to Clear all. When Undo goes, focus moves to the middle card."
     ] },
-    { sel: "#tp-all [data-rugby]", title: "Every NSW match", points: [
+    { sel: "[data-rugby]", title: "Every NSW match", points: [
       "For people with no team in mind: ⊕ Add every NSW match adds all 17 matches played in NSW, knockouts included.",
       "While off, a quiet line under it says who it is for and that it adds rather than filters: No team? This adds all 17 matches played in NSW.",
       "While on, it reads ⊖ Remove every NSW match, so it is never one-way. Picking a team turns it off.",
-      "Shows only while no team is picked: here in All matches and in the plan’s empty state.",
+      "Shows only while no team is picked, in the plan’s empty state. (All matches, which also had it, was removed from Home on 1 Dec 2026.)",
       "Feedback is the same as a pick: dots sweep into the plan bar, the match tabs appear, and the caption says Every NSW match added. Focus stays on the link.",
       "Its label says what it will do, so it is a plain button, not an on/off switch. The circled + and − marks are used on every add and remove across the page.",
       "Data: the count comes from the fixtures."
@@ -1388,7 +1324,7 @@
     ] },
     { sel: ".tc-nsw", only: "results", title: "In NSW tag", points: [
       "Every match played in NSW (Sydney or Newcastle) carries the same highlighted In NSW tag, so a list can be scanned for NSW at a glance.",
-      "Used on your teams’ rows, in All matches, in the match sheet, in Where to watch, on the plan’s day cards and on the map’s route cards.",
+      "Used on your teams’ rows, in the match sheet, in Where to watch, on the plan’s day cards and on the map’s route cards.",
       "Interstate matches never carry it."
     ] },
     { sel: ".tp-tag--away", only: "results", title: "Interstate matches", points: [
@@ -1421,25 +1357,11 @@
       "The first four pool matches show, with N more pool matches to see the rest in place, then the knockout line and Plan around your match days (opens the days sheet)."
     ] },
     { sel: ".tp-rcard--added", only: "results", title: "Matches you added", points: [
-      "Single matches added from All matches that none of your teams plays in get a card of their own at the end."
+      "Single matches added from a match sheet that none of your teams plays in get a card of their own at the end."
     ] },
 
-    // Before a team is picked: All matches
-    { sel: "#tp-all-filter", only: "pick", title: "All matches filter", points: [
-      "One control: In NSW or All. In NSW is chosen by default, so the page leads with matches people can get to. All shows every match, as interstate matches can be watched at NSW fan zones.",
-      "With In NSW, the NSW host cities appear beside it with their counts (Sydney · 13, Newcastle · 4). One city at a time; tapping the chosen city again goes back to every NSW match. Choosing All hides the cities.",
-      "The list updates at once and goes back to its first column. The line under the controls says what is shown (17 matches in NSW, 13 matches in Sydney, Every match of the tournament), and screen readers hear the count.",
-      "Empty state: if nothing matches, it says so, with Show all matches.",
-      "Remembered on reload. Reset prototype goes back to In NSW.",
-      "Data: cities and counts come from the fixtures and the host venue list."
-    ] },
-    { sel: ".tp-all-note", only: "pick", title: "All matches list", points: [
-      "With no team picked: every match in date order, in columns of five. Swipe sideways for more.",
-      "Each row is one button that opens the match sheet.",
-      "Keyboard: the list is one Tab stop. Arrow keys, Home and End move between rows, and the list slides to keep the row in view."
-    ] },
-    { sel: ".tp-all-btn", only: "pick", title: "Match sheet", points: [
-      "Opened from a row in All matches, or from a match on a team card. It slides up over a dimmed page.",
+    { sel: "#tp-pm", title: "Match sheet", points: [
+      "Opened from a match on a team card or in the plan. It slides up over a dimmed page.",
       "Shows the date, Sydney kick-off, venue, city, and In NSW or Interstate.",
       "Add adds that one match, even if neither team is picked (for example, a match your team is not in).",
       "Add [team] to my teams does exactly what picking its card does. It is a toggle: pressed it reads ✓ Wales added to my teams, and pressing again takes the team off. Tapping the match row itself never adds a team.",
@@ -1451,32 +1373,6 @@
     ] },
 
     // The map and the route
-    { sel: "#tp-ov", title: "Map: around the matches in NSW", points: [
-      "Background context, never a step: the team cards stay the first thing to do. The map is a fixed box, not sticky.",
-      "It changes in three stages with what people have told us.",
-      "1. Nothing picked: the three NSW stadiums and a fan village, each with a few things nearby as small dots (food and drink, outdoors, culture, attraction), in an order that changes each day so no business is favoured.",
-      "2. A team picked: its NSW matches light up on their stadiums and the other stadiums go quiet. Screening venues (fan zones, pubs, clubs) show as TV pins: strong if they show one of your matches, faint if not. A TV pin’s card names the venue and which of your matches it shows, with See screenings.",
-      "A team that only plays in Newcastle opens on Newcastle. A chip in the corner points to the other city and glides there when tapped.",
-      "3. Days set: the full-screen day-by-day map opens from the plan's Map view (Open full screen, day by day). The page no longer has a Follow day by day button (26 Nov 2026).",
-      "Tapping a place shows its card under the map, with its matches and things nearby, each with Add.",
-      "Saved before days are set, a place goes into Saved, not placed yet. Once days are set it moves onto a day by itself: near a stadium, that stadium’s match day if it is in your days; otherwise the first free day with room, on a day it is open. If nothing fits it stays saved and says so.",
-      "Full screen (the third map button) fills the phone. There one finger moves the map and place cards open over its foot. Escape or Exit full screen puts it back at the same place and zoom.",
-      "Touch: one finger scrolls the page, two move or pinch the map (a hint says so). Mouse: drag, and Ctrl and scroll to zoom. Buttons: + and −. Keyboard: arrow keys, plus and minus.",
-      "The map picture only loads as the map comes near the screen.",
-      "Data: all places, names and opening days are made up, apart from the stadium positions. The fan village is a placeholder at Darling Harbour, and the screening venues are placeholders."
-    ] },
-    { sel: ".tp-ov-rail", title: "Map: your route as cards", points: [
-      "Once a team is picked, the things along its route sit as cards over the foot of the map, stop by stop in day order.",
-      "Near each NSW match’s stadium: places open that day, nearest first so none is ranked. For each interstate match: three NSW screenings (fan zones first), labelled Played in Brisbane. Watch it in NSW.",
-      "With days set: ideas for each free day, and for the arrival and last days (half a day, near your base).",
-      "It opens on the first NSW match’s stadium, so the count can start part way through (4 of 13), with earlier stops a Previous away. A team with no NSW match opens on its first stop.",
-      "With days set, only stops inside your days show. If none fall inside them: Nothing of yours falls in your days, with Change your days (opens the days sheet where you are).",
-      "When picks or days change, the card in view stays if it still exists; otherwise the row opens by the same rule.",
-      "Each card: picture, name (opens its details), type, a time only where the data has one, and Add. Add puts it on that day of your plan, never in Saved, not placed yet.",
-      "Swipe the row or use Previous and Next: the map glides to the card’s place and highlights its pin. Tapping a pin brings up its card. Added pins carry a tick.",
-      "Skip the map moves the page to the next section, and its label says so. It is hidden until a keyboard reaches it, then shows over the map’s top left corner; a finger or mouse scrolls past the map.",
-      "Reduced motion: the map jumps instead of gliding."
-    ] },
 
     // Where to watch, Around your matches, ideas, trips and products
     { sel: "#tp-watch-note", title: "Where to watch", points: [
@@ -1656,8 +1552,8 @@
     { sel: "#tp-tl-clear", title: "Clear plan", points: [
       "A quiet link at the foot of the plan, shown only once something is added.",
       "It asks first, in a small sheet stacked over the plan: Clear your plan?, listing what is taken off (counted by kind) and what stays, and You can undo this straight after. Cancel has focus.",
-      "Taken off: everything you added, and single matches added from All matches.",
-      "Kept: your teams, your trip answer and days, and the All matches filter. Teams are cleared with Clear all on the page.",
+      "Taken off: everything you added, and single matches added from a match sheet.",
+      "Kept: your teams, your trip answer and days. Teams are cleared with Clear all on the page.",
       "Cancel, the cross, Escape, a tap outside or dragging down keeps everything.",
       "Undo: Plan cleared: N things taken off, with Undo for six seconds and focus on it. Undo puts everything back exactly."
     ] },
@@ -1929,27 +1825,20 @@
   if (count && window.MutationObserver) new MutationObserver(fit).observe(count, { childList: true, characterData: true, subtree: true });
 });
 /* Capsule nav (Option B2, step 1). Picking an item moves the light pill to it with an even glide, and the other
-   items slide to their new places (FLIP), so nothing jumps. Home and Drop goal (the kick game, in an iframe)
-   show in place of the planner; Plan your 3rd half brings the planner back at the scroll position it was left at. */
+   items slide to their new places (FLIP), so nothing jumps. Home shows in place of the planner; Plan your 3rd half
+   brings the planner back at the scroll position it was left at. Play opens the game over the page (v1/sb-play.js). */
 (function () {
   var phone = document.getElementById('tp-phone'), cap = document.getElementById('tp-cap');
   if (!phone || !cap) return;
   var body = phone.querySelector('.cn-body'), pill = document.getElementById('tp-cap-pill');
   var items = [].slice.call(cap.querySelectorAll('.tp-cap-i')), wrap = cap.parentNode;
-  var kick = document.getElementById('tp-kick'), kickF = document.getElementById('tp-kick-frame'), baseTitle = document.title;
+  var baseTitle = document.title;
   var home = document.getElementById('tp-home');
-  /* Home (19 Nov) is built and opens first; Drop goal shows the kick game (21 Nov, Stage 1). ?view=plan or ?view=kick opens another tab.
-     The planner's hand of cards (#tp-picker, with its caption and Clear all) is lent to Home while Home shows, so a pick
-     is the same pick on both; a marker keeps its place in the planner. While Add team has it in its sheet, it is left
-     there and comes back to whichever tab is showing when the sheet closes. */
-  var picker = document.getElementById('tp-picker'), homeHand = document.getElementById('tp-home-hand');
-  var pickMark = document.createComment(' the hand of cards lives here when the planner shows ');
-  picker.parentNode.insertBefore(pickMark, picker);
-  function lend() {
-    if (picker.closest('#tp-at')) return; // in the Add team sheet: it comes back on close
-    if (view === 'event') { if (picker.parentNode !== homeHand) homeHand.appendChild(picker); }
-    else if (picker.parentNode === homeHand) pickMark.parentNode.insertBefore(picker, pickMark.nextSibling);
-  }
+  /* Home is built and opens first; ?view=plan opens the planner. Play opens the game over the page (v1/sb-play.js), so it
+     is not a tab. The planner's hand of cards (#tp-picker) stays in the planner (1 Dec 2026: Home's own Pick a team
+     replaced the hand on Home). Drop goal's team screen, the Add team sheet and the questions borrow it by its id and
+     put it back themselves, so lend() has nothing to do; it is kept because they call it. */
+  function lend() {}
   /* Scroll per section: the planner always comes back where it was left. Home and Drop goal open at their
      top the first time, and keep a position of their own only once the person has scrolled them; until then they open
      at their top again. "Top" is where the page starts under the capsule: if the capsule is floating, it stays put and
@@ -1969,44 +1858,11 @@
   keepView();
   Y[view] = 0; touched[view] = true;
   function showView() {
-    phone.classList.toggle('is-kick', view === 'kick');
     phone.classList.toggle('is-home', view === 'event');
-    kick.hidden = view !== 'kick'; home.hidden = view !== 'event';
+    home.hidden = view !== 'event';
     // The browser's page title names the tab showing (21 Nov), from the capsule's own labels so it follows the wording
     var tabOn = cap.querySelector('.tp-cap-i[data-view="' + view + '"]'); if (tabOn) document.title = (tabOn.innerText || tabOn.textContent).trim() + ' \u00b7 ' + baseTitle; // the label showing (Play on phones, Play Drop Goal on the desktop website)
-    lend(); fitKick();
-    // Phones (21 Nov): the tab opens with the logo row scrolled away and the capsule docked, so the game starts about
-    // 150px down instead of 317px; the page scrolls by that much only, and the frame fills the rest of the screen
-    if (view === 'kick' && kickPhone()) requestAnimationFrame(function () { body.scrollTop = kickDock(); });
   }
-  function kickPhone() { return !(document.documentElement.classList.contains('pv-device') && matchMedia('(min-width: 1024px)').matches); }
-  function kickDock() { return phone.querySelector('.tp-top').offsetHeight + parseFloat(getComputedStyle(wrap).marginTop) - 8; }
-  /* Drop goal: the game fills the screen from where it starts to the bottom, so the page has nothing to scroll and the
-     game scrolls inside its own frame. Measured from the scrolling body (the window's size), never from the frame itself */
-  function fitKick() {
-    if (view !== 'kick' || !body.clientHeight) return;
-    // From below the title and intro (offsetTop is from the scrolling body) to the bottom of the screen; on phones, with
-    // the logo row scrolled away, so the page's scroll is exactly the logo row and no more
-    // Short screens (landscape phones, small phones; 21 Nov): the title and intro step aside so the game gets the height.
-    // Decided from the scrolling body's own height (the window), never from the frame's
-    phone.classList.toggle('is-short', kickPhone() && body.clientHeight < 620);
-    var up = kickPhone() ? kickDock() : 0;
-    kickF.style.height = Math.max(0, body.clientHeight - (kickF.offsetTop - up)) + 'px'; // no minimum: the page never scrolls past the logo row
-  }
-  if (window.ResizeObserver) new ResizeObserver(fitKick).observe(body);
-  window.addEventListener('resize', fitKick);
-  // Play on phones (23 Nov): the page stays docked. Kick is pinned to the foot of the frame, and the frame fills the
-  // screen from the docked position, so any page scroll away from it (a swipe or wheel over the title, or one that
-  // chains out of the game) would push Kick below the screen. The game scrolls inside its own frame instead
-  var kickHold = 0;
-  body.addEventListener('scroll', function () {
-    if (view !== 'kick' || !kickPhone() || kickHold) return;
-    kickHold = requestAnimationFrame(function () {
-      kickHold = 0;
-      if (view !== 'kick' || !kickPhone()) return;
-      var d = kickDock(); if (Math.abs(body.scrollTop - d) > 1) body.scrollTop = d;
-    });
-  }, { passive: true });
   items.forEach(function (b) { var on = b.dataset.view === view; b.classList.toggle('is-on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   showView();
   if (view !== 'plan') window.dispatchEvent(new Event('resize')); // the hand lays itself out again in its new place
@@ -2059,16 +1915,12 @@
     });
     place(true);
     var leaving = view; view = v; keepView();
-    if (leaving === 'kick' && window.tpKickClose) window.tpKickClose(); // the game's result card does not wait behind another tab
     var was = body.scrollTop;
     Y[leaving] = was;
     var dock = phone.querySelector('.tp-top').offsetHeight + parseFloat(getComputedStyle(wrap).marginTop) - 8;
     showView();
-    var to = v === 'kick' && kickPhone() ? kickDock() : touched[v] ? Y[v] : Math.min(was, dock);
-    body.scrollTop = to;
-    if (v !== 'kick') {
-      window.dispatchEvent(new Event('resize')); // anything sized while hidden (the map, the hand) measures again
-    }
+    body.scrollTop = touched[v] ? Y[v] : Math.min(was, dock);
+    window.dispatchEvent(new Event('resize')); // anything sized while hidden (the map, the hand) measures again
     // The page swap moved the scroll itself: that is not the person scrolling, so the bar stays full size until they do
     grow();
   }
@@ -2082,7 +1934,7 @@
   window.tpView = {
     get: function () { return view; },
     go: function (v) { if (v === 'kick') { if (window.sbPlay) window.sbPlay.open(); return; } pick(v); },
-    reveal: function (el) { var v = el && el.closest('#tp-home') ? 'event' : el && el.closest('#tp-kick') ? 'kick' : 'plan'; if (v !== view) pick(v); },
+    reveal: function (el) { var v = el && el.closest('#tp-home') ? 'event' : 'plan'; if (v !== view) pick(v); },
     lend: lend
   };
   fitCap(); place(false);

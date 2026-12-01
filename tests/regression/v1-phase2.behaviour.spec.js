@@ -15,16 +15,17 @@ async function home(page, extra = 'reset', size = PHONE) {
 const pick = (page, team) => page.locator(`#v1-p-pick [data-v1-team="${team}"]`);
 const rows = (page) => page.locator('#v1-p-list > li.v1-m');
 const bodyTop = (page) => page.evaluate(() => document.querySelector('.tp-body').scrollTop);
+// The sections that actually render on Home, in order, and the order agreed for Phase 2 (1 Dec 2026)
+const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0).map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
+const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v1-p-team', 'v1-p-matches', 'tp-home-kick', 'v1-p-venues', 'v1-p-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance', 'tp-soc', 'footer'];
 
 test.describe('Version 1, Phase 2: one page that rewrites itself around the team', () => {
-  test('the sections run in order, with the first planner sections kept out of sight', async ({ page }) => {
+  test('the sections run in order, and the retired ones are gone from the page', async ({ page }) => {
     await home(page);
-    const ids = await page.evaluate(() => [...document.querySelectorAll('#tp-home > section')].filter((s) => !s.hidden && s.id).map((s) => s.id));
-    expect(ids.slice(0, 10)).toEqual(['tp-home-welcome', 'tp-home-reads', 'v1-p-team', 'v1-p-matches', 'tp-home-kick', 'v1-p-venues', 'v1-p-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news']);
-    // At a glance and Sydney on social stay on the page after the sign-up, until they are placed
-    expect(ids.slice(10)).toEqual(expect.arrayContaining(['tp-home-glance']));
-    await expect(page.locator('#tp-home-plan')).toBeHidden();
-    await expect(page.locator('#tp-home-where')).toBeHidden();
+    // What renders, not what lacks the hidden attribute: a layout rule can show a hidden section (1 Dec 2026)
+    expect(await page.evaluate(SHOWN)).toEqual(ORDER);
+    // Removed on 1 Dec 2026, not hidden: the first planner sections, All matches and the old Play section
+    await expect(page.locator('#tp-home-plan, #tp-home-where, #tp-all, #tp-kick')).toHaveCount(0);
     // The hero carries the slogan, the dates and the number of matches in NSW
     await expect(page.locator('#tp-home-h1')).toHaveText('Welcome to The Third Half');   // the one visible h1 is the welcome block's (30 Nov 2026)
     await expect(page.locator('.tp-home-hero .tp-event')).toContainText('1 Oct');
@@ -258,12 +259,27 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
       expect(w.sw, q).toBeLessThanOrEqual(w.cw);
     }
   });
-  // 1 Dec 2026: sections kept in the file but hidden (the first planner sections) stay hidden on desktop, where shared.css's layout
-  // gave them display: grid, so a second team picker and a second Where the matches are showed above the footer
-  test('hidden sections stay hidden on desktop', async ({ page }) => {
-    await home(page, 'reset', { width: 1440, height: 900 });
-    expect(await page.evaluate(() => [...document.querySelectorAll('#tp-home > section[hidden]')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.id))).toEqual([]);
-    await expect(page.locator('#tp-home-plan')).toBeHidden();
+  // 1 Dec 2026: the sections that render, in order, on a phone and on desktop, with no team and with one. The retired sections
+  // are removed; on desktop shared.css's layout had shown two of them while they were only hidden
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`at ${size.width} wide the visible sections are the agreed ones, in order`, async ({ page }) => {
+      await home(page, 'reset', size);
+      expect(await page.evaluate(SHOWN)).toEqual(ORDER);
+      await page.goto(url('team=France'));
+      await expect(page.locator('#v1-p-team-title')).toHaveText('You\u2019re following France');
+      expect(await page.evaluate(SHOWN)).toEqual(ORDER);
+    });
+  }
+  // Plan around your matches goes to the planner on its own now (it used to press the removed Plan around your matches link)
+  test('Plan around your matches opens the planner at its first question', async ({ page }) => {
+    await home(page);
+    await pick(page, 'France').click();
+    const go = page.locator('[data-v1-plan]');
+    await go.scrollIntoViewIfNeeded();
+    await go.click();
+    await expect(page.locator('#tp-home')).toBeHidden();
+    await expect(page.locator('#tp-phone')).toHaveAttribute('data-fc', 'teams');
+    await expect(page.locator('#tp-picker')).toBeVisible();
   });
   // Wrap-up 1 Dec 2026
   test('one newsletter sign-up: none in the footer', async ({ page }) => {

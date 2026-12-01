@@ -1,4 +1,4 @@
-/* Version 2, Phase 1 (29 Nov 2026): Pick a team, the map and match list, the venue precincts, the regions and the Share card.
+/* Version 2, Phase 1 (29 Nov 2026): Pick a team, the map and match list, the regions and the Share card.
    Version 2's own styles: nothing here is shared. Classes start v2-p1- (and v2-m for a match row). Drawn by v2/v2-phase1.js. */
 
 /* Hero: the line on what the page does with the match count (the h1 is the welcome block under the hero) */
@@ -99,16 +99,6 @@
 #tp-phone .v2-m-none { padding: var(--space-4) 0; color: var(--c-ink-soft, #444); }
 #tp-phone .v2-p1-sample { margin-top: var(--space-4); }
 
-/* ---------- Make more of match day ---------- */
-#tp-phone .v2-p1-venues-list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); }
-#tp-phone .v2-p1-venue { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--c-line-soft); border-radius: var(--radius-md); }
-#tp-phone .v2-p1-venue.is-yours { border-color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-ink); }
-#tp-phone .v2-p1-venue-t { margin: 0; font-size: 1.25rem; line-height: 1.2; }
-#tp-phone .v2-p1-venue-s { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
-#tp-phone .v2-p1-venue-y { margin: 0; font-size: var(--fs-base); }
-#tp-phone .v2-p1-venue-l { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
-#tp-phone .v2-p1-venue-h { margin: 0; padding-left: 1.1em; font-size: var(--fs-sm, .875rem); line-height: 1.4; }
-
 /* ---------- Go beyond the match: a row of cards that scrolls sideways (30 Nov 2026) ----------
    It runs to the screen's edge (the window's on desktop) past the margins; the first card lines up with the heading and the next
    peeks. Cards are square with a 1px ink line, all one height, the link at the foot */
@@ -198,7 +188,6 @@
   html[data-flow="v2"].pv-device #tp-phone #v2-p1-matches > .v2-p1-map { grid-column: 1; grid-row: 3; position: sticky; top: calc(var(--top-h, 110px) + var(--space-4)); margin-top: var(--space-4); }
   html[data-flow="v2"].pv-device #tp-phone #v2-p1-matches > .v2-p1-list-wrap { grid-column: 2; grid-row: 3; }
   html[data-flow="v2"].pv-device #tp-phone #v2-p1-matches .v2-p1-filters { margin-top: var(--space-4); }
-  html[data-flow="v2"].pv-device #tp-phone .v2-p1-venues-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
   html[data-flow="v2"].pv-device #tp-phone .v2-p1-regions { gap: var(--space-5); }
   html[data-flow="v2"].pv-device #tp-phone .v2-p1-region { flex-basis: 320px; padding: var(--space-5); }
 }

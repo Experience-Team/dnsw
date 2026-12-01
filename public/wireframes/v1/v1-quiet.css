@@ -29,7 +29,6 @@
 #tp-phone .tp-seg:not(.v1-md-sw) .tp-seg-btn::before { display: none; }
 /* The outlined secondary call to action, the venue cards, and the fan map's tabs */
 #tp-phone .tp-home-cta--line { border: 0; background: var(--v1-tint); }
-#tp-phone .tp-city { border-color: var(--c-line-soft); }
 #tp-phone .v1-fm-tab[aria-pressed="false"] { border-color: transparent; background: var(--v1-tint); }
 #tp-phone .v1-fm-tab[aria-pressed="true"] { border-color: var(--c-btn); }
 /* The open plan: the Your answers card is a soft panel, the close cross a soft circle, and the timeline's axis a hairline */
@@ -39,7 +38,7 @@
 #tp-phone .v1z-track::before { background: var(--c-line); }
 
 /* Home takes the planner page's treatment (27 Nov 2026): sections 48px apart, hairline underlines, quiet tags and buttons */
-#tp-phone .tp-home-sec, #tp-phone #tp-all, #tp-phone #tp-soc { margin-top: var(--space-12, 48px); }
+#tp-phone .tp-home-sec, #tp-phone #tp-soc { margin-top: var(--space-12, 48px); }
 #tp-phone .tp-faq-link, #tp-phone .tp-gl-link { text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 /* The In NSW marker on 17 rows: small and even, the same scale as the Sample mark, not a loud block */
 #tp-phone .tp-tag--inline { padding: 0 6px; font-size: .75rem; letter-spacing: .08em; line-height: 1.7; }
@@ -94,50 +93,8 @@
   .pv-device #tp-phone #tp-home-share .tp-home-cta { display: block; margin-inline: auto; }
 }
 
-/* Home's map in the trip map's style (27 Nov 2026): the same drawn base map, colours, pins and name chips (v1-narrative.css) */
-.tp-home-map.v1-hm { --tm-water: #c9d9dc; --tm-land: var(--c-surface-2, #f1f1f1); --tm-coast: #a3babf; background: var(--tm-water); border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); }
-.v1-hm-base { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-.v1-hm .tp-home-reg { font-size: .75rem; line-height: 14px; font-weight: var(--fw-regular, 400); color: var(--c-ink-2); opacity: .85; }
-.v1-hm .tp-home-reg.v1-hm-sea { font-style: italic; color: #4a6870; opacity: 1; }
-.v1-hm .tp-home-pin { gap: 6px; }
-.v1-hm .tp-home-pin-i { box-sizing: border-box; width: 16px; height: 16px; margin: 4px; border: 2px solid #fff; background: var(--c-accent); box-shadow: 0 0 0 1.5px var(--c-ink); transition: transform .2s cubic-bezier(.4, 0, .2, 1); }
-.v1-hm .tp-home-pin.is-l { transform: translateX(calc(-100% + 24px)); }
-.v1-hm .tp-home-pin-l { box-sizing: border-box; padding: 1px 6px; border: 1px solid var(--c-line-soft); border-radius: 4px; background: var(--c-surface); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-surface) 70%, transparent); font-size: .75rem; line-height: 16px; font-weight: var(--fw-semi); }
-.v1-hm .tp-home-pin.is-on .tp-home-pin-i { background: var(--c-accent); transform: scale(1.35); box-shadow: 0 0 0 2px var(--c-ink), 0 0 0 6px color-mix(in srgb, var(--c-accent) 40%, transparent); }
-.v1-hm .tp-home-pin.is-on .tp-home-pin-l { font-weight: var(--fw-semi); border-color: var(--c-ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-surface) 70%, transparent); }
-@media (hover: hover) { .v1-hm .tp-home-pin:hover .tp-home-pin-i { transform: scale(1.2); } }
-@media (min-width: 900px) { .pv-device #tp-phone .tp-home-map.v1-hm { border: 1px solid var(--c-line); } }
-
-/* Stadium photos on Home's host cards (27 Nov 2026): on top of the copy on a phone, to its left on desktop */
-#tp-phone .tp-city.v1-city { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
-.v1-city-img { display: block; flex: none; aspect-ratio: 16 / 9; background: var(--c-surface-2); overflow: hidden; }
-.v1-city-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.v1-city-b { display: grid; gap: 4px; align-content: start; padding: var(--space-4); }
-@media (min-width: 900px) {
-  .pv-device #tp-phone .tp-city.v1-city { flex-direction: row; align-items: stretch; }
-  .pv-device #tp-phone .v1-city-img { width: 200px; aspect-ratio: auto; min-height: 124px; }
-  .pv-device #tp-phone .v1-city-b { flex: 1; min-width: 0; align-content: center; }
-}
-
 /* Show every NSW match, once on (27 Nov 2026): the state in plain words, then Undo as the link */
 .tp-rugby-link .v1-rugby-on { font-weight: var(--fw-regular, 400); text-decoration: none; margin-right: 4px; }
-
-/* Home's Pick a team on desktop (28 Nov 2026): heading and line, then the cards as one fanned row, then the button */
-@media (min-width: 1024px) {
-  .pv-device #tp-phone .tp-home-plan { display: block; }
-  .pv-device #tp-phone .tp-home-plan > .tp-home-hand { margin: 0; }
-  /* Its heading, line, button and the no-team line are centred over and under the fan (28 Nov 2026) */
-  .pv-device #tp-phone .tp-home-plan { text-align: center; }
-  .pv-device #tp-phone .tp-home-plan > .tp-home-intro { margin-inline: auto; }
-  .pv-device #tp-phone .tp-home-plan > .tp-home-cta { display: flex; width: fit-content; margin: var(--space-5) auto 0; }
-  .pv-device #tp-phone .tp-home-plan > .tp-home-rugby { justify-content: center; }
-  .tp-fan2-wrap.is-onerow { margin-inline: 0; overflow: visible; }
-  /* Each card shows its left edge: the code, the flag, the NSW mark, then the country's name reading down the card, so nothing is cut off by the card that overlaps it */
-  .tp-fan2-wrap.is-onerow .tp-card2 { padding: 8px 8px 0; box-shadow: -2px 0 6px rgba(0, 0, 0, .08); }
-  .tp-fan2-wrap.is-onerow .tp-nsw-mark { position: static; order: 3; margin: 2px 0 0; }
-  .tp-fan2-wrap.is-onerow .tp-card2-name { order: 4; align-self: flex-start; margin: 4px 0 0 4px; writing-mode: vertical-rl; white-space: nowrap; font-size: .8125rem; line-height: 1.2; text-wrap: nowrap; }
-  .show-nsw .tp-fan2-wrap.is-onerow:not(.is-grid) .tp-card2 .tp-card-tick, .tp-fan2-wrap.is-onerow .tp-card2 .tp-card-tick { top: 33px; left: 36px; right: auto; } /* beside the flag, inside the edge that stays in view */
-}
 
 /* Welcome (30 Nov 2026): the H1 and the paragraph that introduces the articles now sit under the hero as their own section
    (they were inside the hero). The articles that follow have no rule above them, as the paragraph introduces them */

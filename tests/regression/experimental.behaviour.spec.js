@@ -384,3 +384,24 @@ test.describe('Experimental: second match on a day, and the match day timeline',
     await expect(day).not.toContainText('Italy v Georgia');   // no Also on in NSW line (D removed)
   });
 });
+
+// 1 Dec 2026: the sections that render on Home, in order, on a phone and on desktop. The retired sections (the first planner
+// sections, All matches and the old Play section) are removed; on desktop two of them had shown while they were only hidden
+test.describe('Experimental: Home shows the agreed sections, in order', () => {
+  const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0)
+    .map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
+  const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v1-p-team', 'v1-p-matches', 'tp-home-kick', 'v1-p-venues', 'v1-p-beyond', 'tp-home-faq',
+    'tp-home-share', 'tp-home-news', 'tp-home-glance', 'tp-soc', 'footer'];
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`at ${size.width} wide`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
+      await expect(page.locator('#v1-p-list > li').first()).toBeAttached();
+      expect(await page.evaluate(SHOWN)).toEqual(ORDER);
+      await expect(page.locator('#tp-home-plan, #tp-home-where, #tp-all, #tp-kick')).toHaveCount(0);
+      await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&team=France');
+      await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following France');
+      expect(await page.evaluate(SHOWN)).toEqual(ORDER);
+    });
+  }
+});

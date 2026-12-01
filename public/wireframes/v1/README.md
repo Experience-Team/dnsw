@@ -32,3 +32,19 @@ and a Tickets link per match, Drop goal, Make more of match day, Go beyond the m
 `v1-phase.js` and `v1-phase.css` hold it (classes `v1-p-*`, global `window.v1P`); the map uses `v1-basemap.js`.
 The match fixtures are sample data until checked against the official schedule. `experimental/` is a copy of this
 version made on 30 Nov 2026; edit that copy, never this one, for the experimental prototype.
+
+## Retired parts removed, not hidden (1 Dec 2026)
+
+Retired parts of Home are deleted from the page and their code rather than hidden: the first planner sections (`#tp-home-plan`,
+an old team hand, and `#tp-home-where`, an old Where the matches are), All matches (`#tp-all`, an old list of every match that
+showed under Sydney on social), the old Play section (`#tp-kick`, with its game-frame messages in `v1-teams.js`) and the old
+Around the matches in NSW map (`#tp-ov` in `v1-map.js`, always hidden since the narrative plan page). On desktop, `shared.css`
+gave the two planner sections `display: grid`, which beat the `hidden` attribute. Git history and `../archive/` keep the old
+versions.
+
+- The team hand (`#tp-picker`) stays in the planner (`#tp-pick`); Drop goal's team screen, the Add team sheet and the questions
+  borrow it by its id and put it back. The capsule script's `lend()` is empty and kept because they call it.
+- Plan around your matches (Pick a team's button, `data-v1-plan`) goes to the planner itself (`concepts-home.js`); it used to
+  press the removed `#tp-home-go`.
+- A one-line safety net in `v1-phase.css` still keeps any Home section with `hidden` out of sight on desktop.
+- `tests/regression/v1-phase2.behaviour.spec.js` checks the sections that actually render, in order, at 390 and 1440 wide.

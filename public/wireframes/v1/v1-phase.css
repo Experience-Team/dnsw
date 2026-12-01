@@ -128,6 +128,6 @@
 /* Phase 2: the way into the planner, under a followed team's matches */
 #tp-phone .v1-p-plan { margin: var(--space-5) 0 0; }
 
-/* Sections kept in the file but out of sight stay out of sight on desktop too (1 Dec 2026): the desktop layout in shared.css gives
-   #tp-home-plan and #tp-home-where display: grid, which beat the hidden attribute, so they showed above the footer */
+/* Safety net (1 Dec 2026): a Home section with the hidden attribute stays hidden on desktop, where shared.css's layout can give a
+   section display: grid, which beats the attribute. Retired sections are removed, not hidden; this only catches a mistake */
 #tp-phone #tp-home > section[hidden] { display: none !important; }

@@ -46,9 +46,6 @@
 .v1-also-open { align-self: flex-start; min-height: 24px; text-align: left; }
 .v1-also-go { margin-top: var(--space-3); }
 
-/* The planner's map sits above the match cards (26 Nov 2026): 48px of space before them */
-#tp-pick > .tp-ov { margin-top: var(--space-4); margin-bottom: var(--space-12, 48px); }
-
 /* What is on a marked day, on hover or a long hold (26 Nov 2026). The marked days are not selectable text, so a hold does not start a selection */
 .tp-cal { position: relative; }
 .tp-cal-d.is-match, .tp-cal-d.is-ko { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -101,9 +98,6 @@
    step to under this module, so the gap is the section gap and nothing hides behind the bar */
 #tp-phone[data-fc="days"] #tp-pick:has(+ #v1-also:not([hidden])) { padding-bottom: 0; }
 #tp-phone[data-fc="days"] #v1-also:not([hidden]) { margin-top: 64px; padding-bottom: calc(var(--fc-foot-h, 64px) + var(--space-5)); }
-
-/* Home no longer offers I'm just here for the rugby (27 Nov 2026): with no team picked, every NSW match is assumed when the person goes on */
-#tp-home-rugby { display: none; }
 
 /* Where you're staying asks one thing (28 Nov 2026): the other matches and the Newcastle suggestion belong to the dates step and the plan, not here */
 #tp-phone[data-fc="stay"] #v1-also { display: none !important; }

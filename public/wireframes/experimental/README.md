@@ -41,6 +41,15 @@ A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own
 - Tests: `tests/regression/experimental.behaviour.spec.js`. The stylesheet link in `frame.html` carries a `?v=` tag; change
   it when `v1/v1-ideas-list.css` changes so a cached copy cannot leave a sheet unstyled.
 
+### Retired parts removed, not hidden (1 Dec 2026)
+
+The same clean-up as Phase 2, made in this folder's own copies: the first planner sections (`#tp-home-plan`, `#tp-home-where`),
+All matches (`#tp-all`), the old Play section (`#tp-kick`) and the old Around the matches in NSW map (`#tp-ov`) are deleted from
+`frame.html` and `v1/`, with the code and styles only they used. On desktop the two planner sections had shown near the foot of
+Home (`shared.css` gave them `display: grid`, which beat `hidden`). The team hand stays in the planner, and Plan around your
+matches goes to the planner itself (`v1/concepts-home.js`). Nothing on Home is hidden now, so this copy has no safety-net rule.
+`tests/regression/experimental.behaviour.spec.js` checks the sections that render, in order, at 390 and 1440 wide.
+
 ## For later review
 
 - Adding an idea confirms with one toast (with Undo); the plan bar no longer says "Added to …" (30 Nov 2026). The toast can be annoying on mobile; review it later.

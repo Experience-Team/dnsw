@@ -420,7 +420,7 @@ test.describe('Version 2', () => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
     for (const id of ['tp-home-reads', 'v2-p1-team', 'v2-p1-matches', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance']) await expect(page.locator('#' + id)).toBeVisible();
-    await expect(page.locator('#tp-home-plan')).toBeHidden();   // the first planner sections are kept in the file, out of sight (Phase 1)
+    await expect(page.locator('#tp-home-plan, #tp-home-where, #v2-p1-venues')).toHaveCount(0);   // retired sections are removed, not hidden (1 Dec 2026)
     await expect(page.locator('#tp-fan2 .tp-card2')).toHaveCount(24);   // the picker's own hand is still built, and the page reads its state
     await expect(page.locator('#v2-play')).toBeHidden();
     await page.locator('#v2-p1-pick [data-v2-team="Wales"]').click();
@@ -428,7 +428,7 @@ test.describe('Version 2', () => {
     // no planner yet: the plan bar and the button to the planner never show
     await page.waitForTimeout(1500);
     await expect(page.locator('#tp-tl')).toBeHidden();
-    await expect(page.locator('#tp-home-go')).toBeHidden();
+    await expect(page.locator('#tp-home-go')).toHaveCount(0);
     // a host city opens its sheet; a match in it offers the teams, not the plan
     // the sheet is the picker's own; Phase 1's precinct cards link out instead, so it is opened as its own triggers do (data-open)
     await page.evaluate(() => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-open', 'city:Sydney Football Stadium'); b.setAttribute('aria-haspopup', 'dialog'); document.getElementById('tp-home').appendChild(b); b.click(); b.remove(); });
@@ -439,11 +439,10 @@ test.describe('Version 2', () => {
     await expect(page.locator('#tp-pm .tp-pm-ticket')).toBeHidden();
   });
 
-  test('The menu is out of sight on Phase 1 (30 Nov 2026), and the game is reached from Home without it', async ({ page }) => {
+  test('The Sections menu is gone from Phase 1 (removed 1 Dec 2026), and the game is reached from Home without it', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
-    await expect(page.locator('#v2-menu-btn')).toBeHidden();
-    await expect(page.locator('#v2-menu')).toBeHidden();
+    await expect(page.locator('#v2-menu-btn, #v2-menu')).toHaveCount(0);
     await playNow(page).click();                                   // the game opens from Home's own button
     await expect(page.locator('#v2-play')).toBeVisible();
     await page.locator('#v2-play-close').click();
@@ -558,8 +557,8 @@ test.describe('Version 2', () => {
     await ob.locator('.tp-card2[aria-label="Scotland"]').click();
     await expect(page.locator('#v2-ob-now')).toHaveText('Kicking for Scotland');
     await expect(ob).toBeHidden({ timeout: 3000 });
-    // the cards are back on Home, and the pitch says who is kicking
-    expect(await page.evaluate(() => [document.getElementById('tp-picker').parentNode.id, window.v2Picker.state.picked.join()])).toEqual(['tp-home-hand', 'Scotland']);
+    // the cards live on the team screen (1 Dec 2026), and the pitch says who is kicking
+    expect(await page.evaluate(() => [document.getElementById('tp-picker').parentNode.id, window.v2Picker.state.picked.join()])).toEqual(['v2-ob-teams', 'Scotland']);
     const g = inGame(page);
     await expect(g.locator('#dg-who')).toContainText('Kicking for Scotland');
     await expect.poll(() => game(page).evaluate(() => window.__dg2 && window.__dg2.practice())).toBe('drop');
@@ -652,7 +651,7 @@ test.describe('Version 2', () => {
     await expect(g.locator('#dg-hint')).toHaveText('A goal lands on a Scotland watch party in NSW.');
     // Home shows all three picked
     await page.locator('#v2-play-close').click();
-    await expect(page.locator('#tp-home .tp-card2[aria-pressed="true"]')).toHaveCount(3);
+    await expect(page.locator('#tp-picker .tp-card2[aria-pressed="true"]')).toHaveCount(3);
   });
 
   test('On a touch phone the game and the practice kick say Tap', async ({ browser }) => {
@@ -925,7 +924,7 @@ test.describe('Version 2', () => {
       expect(lockup.x + lockup.width).toBeLessThanOrEqual(logo.x + 1);
       // the logo's letters end about as far from the right edge as the lockup starts from the left: the page's own gutter
       expect(Math.abs((top.x + top.width - (logo.x + logo.width)) - (lockup.x - top.x))).toBeLessThanOrEqual(14);
-      await expect(page.locator('#v2-menu-btn')).toBeHidden();
+      await expect(page.locator('#v2-menu-btn')).toHaveCount(0);
     });
   }
 

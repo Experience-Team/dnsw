@@ -127,7 +127,7 @@
     if (e.target.closest('#v1-p-change')) { changing = true; renderTeam(true); var on = pick.querySelector('.v1-p-t.is-on') || pick.querySelector('.v1-p-t'); if (on) on.focus({ preventScroll: true }); return; }
     if (e.target.closest('[data-v1-keep]')) { changing = false; renderTeam(true); var ch = $('v1-p-change'); if (ch) ch.focus({ preventScroll: true }); return; }
     if (e.target.closest('[data-v1-clear]')) { changing = false; setTeam(null); if (current() === null && shown === null) renderAll(true); return; }
-    if (e.target.closest('[data-v1-plan]')) { var go = $('tp-home-go'); if (go) go.click(); return; }
+    if (e.target.closest('[data-v1-plan]')) return;   // concepts-home.js takes it to the planner
     var fq = e.target.closest('[data-v1-p-faq]');
     if (fq) { e.preventDefault(); openFaq('fan'); }
   });
