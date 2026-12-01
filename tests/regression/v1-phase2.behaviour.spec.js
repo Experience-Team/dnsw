@@ -265,4 +265,20 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     expect(await page.evaluate(() => [...document.querySelectorAll('#tp-home > section[hidden]')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.id))).toEqual([]);
     await expect(page.locator('#tp-home-plan')).toBeHidden();
   });
+  // Wrap-up 1 Dec 2026
+  test('one newsletter sign-up: none in the footer', async ({ page }) => {
+    await home(page);
+    await expect(page.locator('.tp-foot-promo')).toHaveCount(0);
+  });
+
+  test('an idea\'s sheet has Add under the picture, on the right', async ({ page }) => {
+    await home(page);
+    await page.evaluate(() => { const b = document.createElement('button'); b.dataset.open = 'idea:i:syd-terrigal@5'; b.textContent = 'open'; document.getElementById('tp-phone').appendChild(b); b.click(); });
+    const add = page.locator('.tp-pm-typerow .tp-pm-add');
+    await expect(add).toBeVisible();
+    const g = await add.evaluate((a) => { const r = a.getBoundingClientRect(), i = document.querySelector('.tp-idea-img').getBoundingClientRect(); return { right: Math.round(i.right - r.right), below: Math.round(r.top - i.bottom) }; });
+    expect(g.right).toBe(0);
+    expect(g.below).toBeGreaterThanOrEqual(0);
+    await expect(page.locator('.tp-pm-acts .tp-pm-add')).toHaveCount(0);
+  });
 });

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Phase 1 on desktop</title>
+<!-- Phase 1 at a real desktop size (1 Dec 2026). The prototype's desktop layout and behaviour (Your plan at the bottom right, the
+     desktop share options, the 12-column page) only show in a window 1024px or wider, so browser zoom or a smaller window could
+     tip it into the phone layout stretched to the window. Here Phase 1 is laid out at 1440 x 900, always, and scaled down to fit
+     a narrower window (never up). Wider than 1440, it fills the window. Every flag in the address except ?phase goes on to the
+     prototype (?reset, ?team=France and the rest). A page of its own: the viewer and the other prototypes are unchanged. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #232323; overflow: hidden; }
+  .dk-frame { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #faf7f0; }
+</style>
+</head>
+<body>
+<iframe class="dk-frame" id="dk-frame" title="Phase 1: Pick your team, on desktop"></iframe>
+<script>(function () {
+  var W = 1440, f = document.getElementById('dk-frame');
+  // ?phone makes the prototype fill its frame, which at this width is the desktop website layout
+  var rest = location.search.slice(1).split('&').filter(function (x) { return x && !/^(phase|phone|desktop)(=|$)/.test(x); });
+  f.src = 'prototype-pick-your-team-v2-frame.html?' + ['phone'].concat(rest).join('&') + location.hash;
+  function fit() {
+    var vw = window.innerWidth, vh = window.innerHeight, w = Math.max(W, vw), s = Math.min(1, vw / w);
+    f.style.width = w + 'px'; f.style.height = Math.ceil(vh / s) + 'px'; f.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+})();</script>
+</body>
+</html>
