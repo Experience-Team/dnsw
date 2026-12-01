@@ -1862,7 +1862,6 @@
     /* The narrative plan page (27 Nov 2026, sandbox): once the questions are answered the days read in order, every day open, a
        match day as one block (tp.narMatchBody, v1-narrative.js). The other days keep their own bodies. */
     if (tp.narMatchBody && fc() === '') {
-      tp.narBegin();
       var noNswTeams = M.own && !M.nsw.length ? state.picked.filter(function (n) { return tp.teams[n]; }) : [], noNswDone = false;
       bs.forEach(function (b) {
         if (b.kind === 'away') return;

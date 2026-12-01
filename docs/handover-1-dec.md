@@ -70,4 +70,9 @@ PRs 719, 721, 723 and 724, plus this wrap-up.
 
 ## Tests
 
-The full behaviour suite was run once for this wrap-up; the result is below.
+The full behaviour suite was run once for this wrap-up: 266 passed and 4 skipped. That run started before the wrap-up's
+own edits, so the specs those edits touched were run again afterwards (`v2-phase1`, `v1-phase2`, `v2`, `catchup-26-nov`):
+125 passed and 1 failed. The failure was the new test for Your plan's desktop position: it measured the button while it was
+still rising into place. It now waits for the button to settle, and passes three runs out of three.
+
+Not done in this wrap-up: the reduced-motion check across this session's changes.

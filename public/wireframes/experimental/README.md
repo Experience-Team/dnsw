@@ -64,3 +64,17 @@ Until 1 Dec 2026 the section was `#v1-p-matches` and the base map `v1/v1-basemap
 ## For later review
 
 - Adding an idea confirms with one toast (with Undo); the plan bar no longer says "Added to …" (30 Nov 2026). The toast can be annoying on mobile; review it later.
+
+### Added on 30 Nov and 1 Dec 2026 (second session)
+
+- **Another NSW match on their day** (`secondState`, `secondOn` in `v1/v1-third-half.js`): the big screen (B), a match earlier
+  the same day to watch at the fan zone by their ground when it is open at that kick-off; or a day trip (C), a match outside
+  Sydney on a whole free day, offered as a Full day card leading Ideas for your free time (`tp.tripC`, `ilTripCard`). Nothing
+  else is shown: going to both (A) and the plain Also on in NSW line (D) were removed. Fan zone hours are read from the sample
+  `opens` line (`fanHours`).
+- **A match day as a timeline** (`tp.narMatchBody` in `v1/v1-narrative.js`, `.v1-tl` in `v1/v1-narrative.css`): an opening
+  sentence, then moments in time order around kick-off. Missing facts drop their clause; no time is made up.
+- **Where you're staying on a phone**: step 3's search opens a sheet (`#tp-ps` in `frame.html`, `psOpen` in
+  `v1/v1-third-half.js`, styles in `v1/v1-ideas-list.css`). The Your days sheet still uses a drop-down on phones.
+- **The viewer on a phone** (`prototype-pick-your-team.html`, shared by every version) has no tab bar: the prototypes are in
+  each version's Settings menu (the cog, with Reset prototype).

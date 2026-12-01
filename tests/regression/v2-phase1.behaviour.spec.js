@@ -311,7 +311,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     const b = page.locator('.v2-pb:not(.v2-pb--top)');
     await expect(b).toBeVisible();
     await expect(page.locator('.v2-pb--top')).toBeHidden();
-    // Measured once it has settled: it slides up 12px as it appears
+    // the button rises 12px into place when it first shows, so measure once it has settled
     await expect.poll(() => b.evaluate((e) => { const r = e.getBoundingClientRect(), p = document.getElementById('tp-phone').getBoundingClientRect(); return [Math.round(p.right - r.right), Math.round(p.bottom - r.bottom)]; })).toEqual([24, 24]);
   });
 
