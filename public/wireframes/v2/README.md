@@ -136,18 +136,12 @@ Added 30 Nov to 1 Dec 2026:
 
 ## Shared components: copies of the masters (1 Dec 2026)
 
-Where the matches are (the map and the match list) is a shared component: one master in `../masters/where-the-matches/`, which
-no page loads, and a copy here made with `npm run component:copy -- where-the-matches phase1` (see `../masters/README.md`).
+Each component is a copy of a master in `../masters/` (see `../masters/README.md`), made with `npm run component:copy`. Don't edit a copy: change the master and copy it into every prototype that has it. `npm run component:check` and `tests/regression/components.behaviour.spec.js` report any copy that differs; `tests/regression/where-the-matches.behaviour.spec.js` runs the same tests on every prototype that has the component. Why each setting differs is in `../masters/prototypes.json` (`why`).
 
-| File | What it holds |
-| --- | --- |
-| `v2-where-the-matches.js`, `.css` | The component: the heading, the map, the filters and the list, drawn into `#v2-wm`; it follows the team picked. `window.v2Matches`. |
-| `v2-where-the-matches-layers.js`, `.css` | Phase 1's add-on: the Ideas and Fan zones and pubs layers and a pin's details sheet (`window.v2MatchesSheet`); Add puts the idea or fan spot in Your plan (`v2-saved.js`). |
-| `v2-nsw-basemap.js` | The drawn base map (`window.v2BaseMap`). |
+| Component | Copy in this prototype | Copied from | Copied | Differs by |
+| --- | --- | --- | --- | --- |
+| Where the matches are (the map and match list) | `v2-where-the-matches.js`, `.css`, drawn into `#v2-wm` | `../masters/where-the-matches/`, made from this prototype's own section | 1 Dec 2026 | settings only (prefix `v2-`, heading `h2`) |
+| Its layers add-on (Ideas, Fan zones and pubs, a pin's sheet) | `v2-where-the-matches-layers.js`, `.css` | `../masters/where-the-matches/` | 1 Dec 2026 | Phase 1 only (agreed 1 Dec 2026) |
+| The drawn NSW base map | `v2-nsw-basemap.js` (`window.v2BaseMap`) | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
 
-- **Don't edit the copies.** Change the master and copy it into every prototype that has it; `npm run component:check` and
-  `tests/regression/components.behaviour.spec.js` report a copy that differs.
-- Ids and classes start `v2-wm-` (they were `v2-p1-` and `v2-m` until 1 Dec 2026: `#v2-p1-matches` is now `#v2-wm`).
-- The page keeps two things of its own around it: the pick moment glides to `#v2-wm` and focuses its heading, and the "For
-  [team]" tag goes on `#v2-wm-title` (`v2-phase1.js`).
-
+Ids and classes start `v2-wm-` (until 1 Dec 2026 they were `v2-p1-` and `v2-m`: `#v2-p1-matches` is now `#v2-wm`). The page keeps two things of its own around the component: the pick moment glides to `#v2-wm` and focuses its heading, and the "For [team]" tag goes on `#v2-wm-title` (`v2-phase1.js`).

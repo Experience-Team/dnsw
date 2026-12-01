@@ -52,12 +52,11 @@ versions.
 
 ## Shared components: copies of the masters (1 Dec 2026)
 
-Where the matches are (the map and the match list) and the drawn base map are shared components: one master each in
-`../masters/`, which no page loads, and a copy here made with `npm run component:copy -- <component> phase2` (see
-`../masters/README.md`). Don't edit the copies: change the master and copy it into every prototype that has it.
+Each component is a copy of a master in `../masters/` (see `../masters/README.md`), made with `npm run component:copy`. Don't edit a copy: change the master and copy it into every prototype that has it. `npm run component:check` and `tests/regression/components.behaviour.spec.js` report any copy that differs; `tests/regression/where-the-matches.behaviour.spec.js` runs the same tests on every prototype that has the component. Why each setting differs is in `../masters/prototypes.json` (`why`).
 
-- `v1-where-the-matches.js`, `.css`: the component, drawn into `#v1-wm` (it was `#v1-p-matches`, with `v1-p-` and `v1-m`
-  classes, until 1 Dec 2026). Phase 2 has no layers add-on (agreed 1 Dec 2026). The team's flag on its rows and the one-row
-  filters on a phone came with the master.
-- `v1-nsw-basemap.js`: the drawn base map (`window.v1BaseMap`), which the trip map (`v1-narrative.js`) reads too. It replaces
-  `v1-basemap.js`.
+| Component | Copy in this prototype | Copied from | Copied | Differs by |
+| --- | --- | --- | --- | --- |
+| Where the matches are (the map and match list) | `v1-where-the-matches.js`, `.css`, drawn into `#v1-wm` | `../masters/where-the-matches/` (from Phase 1's section) | 1 Dec 2026 | settings only (prefix `v1-`, heading `h3`); no layers add-on |
+| The drawn NSW base map | `v1-nsw-basemap.js` (`window.v1BaseMap`), also read by the trip map | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
+
+Until 1 Dec 2026 the section was `#v1-p-matches` (`v1-p-` and `v1-m` classes) and the base map `v1-basemap.js`. The team's flag on its rows and the one-row filters on a phone came with the master.

@@ -52,12 +52,14 @@ matches goes to the planner itself (`v1/concepts-home.js`). Nothing on Home is h
 
 ### Shared components: copies of the masters (1 Dec 2026)
 
-Where the matches are and the drawn base map are copies of `../masters/` made with `npm run component:copy -- <component>
-experimental` (see `../masters/README.md`), kept in `v1/` like the rest of this folder. Their prefix is `ex-`, Experimental's
-own: `v1/ex-where-the-matches.js` and `.css` draw into `#ex-wm` (it was `#v1-p-matches`), and `v1/ex-nsw-basemap.js` is
-`window.exBaseMap`, which the trip map (`v1/v1-narrative.js`) now reads. The rest of this folder still uses `v1-`. Don't edit the
-copies: change the master and copy it into every prototype that has it. The one-row filters that started here are in the
-master, now running to the screen's edges (they stopped 8px short).
+Each component is a copy of a master in `../masters/` (see `../masters/README.md`), made with `npm run component:copy`. Don't edit a copy: change the master and copy it into every prototype that has it. `npm run component:check` and `tests/regression/components.behaviour.spec.js` report any copy that differs; `tests/regression/where-the-matches.behaviour.spec.js` runs the same tests on every prototype that has the component. Why each setting differs is in `../masters/prototypes.json` (`why`).
+
+| Component | Copy in this prototype | Copied from | Copied | Differs by |
+| --- | --- | --- | --- | --- |
+| Where the matches are (the map and match list) | `v1/ex-where-the-matches.js`, `.css`, drawn into `#ex-wm` | `../masters/where-the-matches/` (from Phase 1's section) | 1 Dec 2026 | settings only (prefix `ex-`, heading `h3`); no layers add-on |
+| The drawn NSW base map | `v1/ex-nsw-basemap.js` (`window.exBaseMap`), also read by the trip map | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
+
+Until 1 Dec 2026 the section was `#v1-p-matches` and the base map `v1/v1-basemap.js` (`window.v1BaseMap`). The one-row filters that started here are in the master, now running to the screen's edges (they stopped 8px short). The rest of this folder still uses `v1-`.
 
 ## For later review
 

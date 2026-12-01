@@ -137,55 +137,6 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-team-title')).toHaveText('Pick a team');
   });
 
-  test('the filters: all, their team, Sydney, Newcastle and later rounds, and a stadium pin narrows the list', async ({ page }) => {
-    await home(page);
-    const f = (name) => page.locator('#v2-wm-filters').getByRole('button', { name });
-    await f('Sydney').click(); await expect(rows(page)).toHaveCount(13);
-    await f('Newcastle').click(); await expect(rows(page)).toHaveCount(4);
-    await f('Later rounds').click(); await expect(rows(page)).toHaveCount(8);
-    await expect(rows(page).first()).toContainText('Teams to be decided');
-    await expect(rows(page).first()).toContainText('Round of 16');
-    await f(/^All/).click(); await expect(rows(page)).toHaveCount(17);
-    await page.locator('#v2-wm-map [data-v2-wm-venue="Newcastle Stadium"]').click();
-    await expect(rows(page)).toHaveCount(4);
-    await expect(page.locator('#v2-wm-map [data-v2-wm-venue="Newcastle Stadium"]')).toHaveAttribute('aria-pressed', 'true');
-    await page.locator('#v2-wm-filters .is-venue').click();
-    await expect(rows(page)).toHaveCount(17);
-  });
-
-  test('the map fits its pins, and its labels stay inside it and clear of each other', async ({ page }) => {
-    const check = async (label) => {
-      const r = await page.evaluate(() => {
-        const box = document.getElementById('v2-wm-map').getBoundingClientRect();
-        const ls = [...document.querySelectorAll('#v2-wm-map .v2-wm-pin:not(.is-off)')].map((p) => ({ l: p.querySelector('.v2-wm-pin-l').getBoundingClientRect(), d: p.querySelector('.v2-wm-pin-i').getBoundingClientRect() }));
-        const inside = ls.every(({ l, d }) => l.left >= box.left - 1 && l.right <= box.right + 1 && l.top >= box.top - 1 && l.bottom <= box.bottom + 1 && d.left >= box.left && d.right <= box.right && d.top >= box.top && d.bottom <= box.bottom);
-        let overlap = false;
-        for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) {
-          const a = ls[i].l, b = ls[j].l;
-          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap = true;
-        }
-        return { n: ls.length, inside, overlap };
-      });
-      expect(r.inside, label + ': labels and pins inside the map').toBe(true);
-      expect(r.overlap, label + ': no two labels overlap').toBe(false);
-      return r.n;
-    };
-    for (const size of [PHONE, { width: 1280, height: 800 }]) {
-      await home(page, 'reset', size);
-      await page.locator('#v2-wm-map').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(900);
-      expect(await check('no team')).toBe(3);
-      await page.locator('#v2-wm-filters').getByRole('button', { name: 'Sydney' }).click(); await page.waitForTimeout(900);
-      expect(await check('Sydney')).toBe(2);
-      await page.locator('#v2-wm-filters').getByRole('button', { name: 'Newcastle' }).click(); await page.waitForTimeout(900);
-      expect(await check('Newcastle')).toBe(1);
-      for (const team of ['France', 'Italy', 'Ireland']) {
-        await page.evaluate((t) => { window.v2P1.setTeam(t); }, team); await page.waitForTimeout(900);
-        await check(team);
-      }
-    }
-  });
-
   test('picking animates the change, and with reduced motion it switches without animation', async ({ page }) => {
     await home(page);
     await pick(page, 'Italy').scrollIntoViewIfNeeded();
@@ -327,30 +278,15 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   });
 
   // The map's layers (30 Nov 2026): Ideas on from the start, Fan zones and pubs off; a pin opens its sheet, with Add under the picture
-  test('the map shows ideas from the start, fan zones when switched on, and a pin opens its sheet with Add under the picture', async ({ page }) => {
+  // The map and its layers are the shared component's (where-the-matches.behaviour.spec.js); this is the page's side: an idea added
+  // from a pin's sheet goes in Your plan, and Take your plan with you counts it
+  test('an idea added from the map counts in Take your plan with you', async ({ page }) => {
     await home(page);
-    await page.locator('#v2-wm-map').scrollIntoViewIfNeeded();
-    await expect(page.locator('[data-v2-wm-layer="ideas"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-v2-wm-layer="fans"]')).toHaveAttribute('aria-pressed', 'false');
-    const shown = (k) => page.locator(`.v2-wm-dot.is-${k}:not(.is-away):not(.is-under)`);
-    await expect.poll(() => shown('idea').count()).toBeGreaterThan(2);
-    await expect(page.locator('.v2-wm-dot.is-spot')).toHaveCount(0);
-    await page.locator('[data-v2-wm-layer="fans"]').click();
-    await expect.poll(() => shown('spot').count()).toBeGreaterThan(0);
-    // a named idea opens its sheet: Add sits on the right, under the picture
-    const dot = page.locator('.v2-wm-dot.is-idea:not(.is-away):not(.is-under):not(.no-l)').first();
-    const key = await dot.getAttribute('data-v2-wm-dot');
-    await dot.locator('i').click();
-    await expect(page.locator('#v2-wm-sh-title')).toBeFocused();
-    const g = await page.evaluate(() => { const a = document.querySelector('.v2-wm-sh-row .v2-add').getBoundingClientRect(), i = document.querySelector('.v2-wm-sh-img').getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; });
-    expect(g.right).toBe(0);
-    expect(g.below).toBeGreaterThanOrEqual(0);
-    expect(g.below).toBeLessThan(24);
+    const id = await page.evaluate(() => (window.cnDestinations || []).filter((d) => window.cnGeo.ideas[d.id])[0].id);
+    await page.evaluate((k) => window.v2MatchesSheet.open('idea:' + k), id);
     await page.locator('.v2-wm-sh-row .v2-add').click();
     await expect(page.locator('.v2-wm-sh-row .v2-add')).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('Escape');
-    await expect(page.locator(`[data-v2-wm-dot="${key}"]`)).toBeFocused();
-    await expect(page.locator(`[data-v2-wm-dot="${key}"]`)).toHaveClass(/is-added/);
     await expect(page.locator('#v2-p1-sharecard')).toContainText('1 thing saved');
   });
 

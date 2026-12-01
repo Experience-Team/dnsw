@@ -1,20 +1,82 @@
 {
-  "about": "Where each prototype keeps its copies of the masters, and the values that replace each master's tokens. Read by scripts/component.mjs.",
+  "about": "Where each prototype keeps its copies of the masters, and the values that replace each master's tokens. Read by scripts/component.mjs. Every difference between copies is a setting here or an add-on in a component's 'in', each with its reason in 'why'; never an edited copy.",
   "prototypes": {
-    "phase1": { "name": "Phase 1", "page": "prototype-pick-your-team-v2-frame.html", "dir": "v2", "prefix": "v2-", "global": "v2", "picker": "v2Picker", "flow": "v2", "heading": "h2" },
-    "phase2": { "name": "Phase 2", "page": "prototype-pick-your-team-v1-frame.html", "dir": "v1", "prefix": "v1-", "global": "v1", "picker": "tpPicker", "flow": "c", "heading": "h3" },
-    "experimental": { "name": "Experimental", "page": "experimental/frame.html", "dir": "experimental/v1", "prefix": "ex-", "global": "ex", "picker": "tpPicker", "flow": "c", "heading": "h3" }
+    "phase1": {
+      "name": "Phase 1",
+      "page": "prototype-pick-your-team-v2-frame.html",
+      "dir": "v2",
+      "prefix": "v2-",
+      "global": "v2",
+      "picker": "v2Picker",
+      "flow": "v2",
+      "heading": "h2"
+    },
+    "phase2": {
+      "name": "Phase 2",
+      "page": "prototype-pick-your-team-v1-frame.html",
+      "dir": "v1",
+      "prefix": "v1-",
+      "global": "v1",
+      "picker": "tpPicker",
+      "flow": "c",
+      "heading": "h3"
+    },
+    "experimental": {
+      "name": "Experimental",
+      "page": "experimental/frame.html",
+      "dir": "experimental/v1",
+      "prefix": "ex-",
+      "global": "ex",
+      "picker": "tpPicker",
+      "flow": "c",
+      "heading": "h3"
+    }
   },
   "components": {
     "nsw-basemap": {
-      "files": ["nsw-basemap.js"],
-      "in": { "phase1": [], "phase2": [], "experimental": [] }
+      "files": [
+        "nsw-basemap.js"
+      ],
+      "in": {
+        "phase1": [],
+        "phase2": [],
+        "experimental": []
+      },
+      "why": {
+        "all": "No differences: every prototype has the same map."
+      }
     },
     "where-the-matches": {
-      "files": ["where-the-matches.js", "where-the-matches.css"],
-      "addons": { "layers": ["where-the-matches-layers.js", "where-the-matches-layers.css"] },
-      "needs": ["nsw-basemap"],
-      "in": { "phase1": ["layers"], "phase2": [], "experimental": [] }
+      "files": [
+        "where-the-matches.js",
+        "where-the-matches.css"
+      ],
+      "addons": {
+        "layers": [
+          "where-the-matches-layers.js",
+          "where-the-matches-layers.css"
+        ]
+      },
+      "needs": [
+        "nsw-basemap"
+      ],
+      "in": {
+        "phase1": [
+          "layers"
+        ],
+        "phase2": [],
+        "experimental": []
+      },
+      "why": {
+        "layers": "The map's Ideas and Fan zones and pubs layers and a pin's details sheet: Phase 1 only, agreed 1 Dec 2026."
+      }
     }
+  },
+  "why": {
+    "prefix": "Each prototype's own class, id and file prefix, so its copies never clash with another's. Experimental has its own (ex-) for components since 1 Dec 2026; the rest of Experimental still shares v1- with Phase 2.",
+    "global": "Each prototype's own global names (v2Matches, v1BaseMap), for the same reason.",
+    "picker": "The team picker each page already has: Phase 1's is its own copy (v2Picker); Phase 2 and Experimental keep the original name (tpPicker).",
+    "flow": "The page's data-flow attribute, which the component's desktop rules repeat so they outrank the page's own desktop layout (shared.css).",
+    "heading": "Each page's heading levels: Phase 1's Home sections are h2 under its one h1; Phase 2's and Experimental's are h3."
   }
 }
