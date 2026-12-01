@@ -94,22 +94,41 @@ overrides rules in `shared.css`; Options A to C and Version 1 do not move.
 
 ## Phase 1: one page that rewrites itself around the team (29 Nov 2026)
 
-Version 2's Home is the Phase 1 single page: one scrolling page, no separate screens and no steps. Picking a team rewrites
-Pick a team, the map and match list, Drop goal and Make more of match day where they stand, and the page does not scroll.
+Version 2's Home is the Phase 1 single page: one scrolling page, no separate screens and no steps. Picking a team on the page
+rewrites the map and match list, Drop goal and Take your plan with you where they stand, keeps the team grid with the team
+marked and their card under it, and then glides down to the map (1 Dec 2026). A pick from a shared link or a saved one lands at
+the top, already personalised.
 
 Order: hero (slogan, dates, number of matches in NSW), Read before you go, Pick a team, the map and match list, Drop goal,
-Make more of match day, Go beyond the match, FAQs, Share, updates. At a glance and Sydney on social follow the updates until
-they are placed; the footer is last. The earlier planner sections (`#tp-home-plan`, `#tp-home-where`) are kept in the file,
-hidden, and are not deleted until the user says so.
+Go beyond the match (a row of cards that scrolls sideways), FAQs, Take your plan with you, updates (the one newsletter sign-up;
+the footer has none since 30 Nov). At a glance and Sydney on social follow the updates until they are placed; the footer is
+last. Make more of match day (`#v2-p1-venues`) is hidden since 30 Nov, and the earlier planner sections (`#tp-home-plan`,
+`#tp-home-where`) are kept in the file, hidden; none are deleted until the user says so. A guard at the end of `v2.css` keeps any
+hidden section of Home hidden on desktop, where `shared.css` gives the planner sections `display: grid` (fixed 1 Dec).
+
+Added 30 Nov to 1 Dec 2026:
+- **The pick:** the team's card in the colourway (flag, a countdown to their next NSW match, their matches by date with In NSW
+  or Interstate tags); For [team] tags on the headings of sections that change; the team's flag on its rows in the match list.
+- **The map:** switches for Ideas (on from the start) and Fan zones and pubs (sample, `v2-fanspots.js`); a pin opens a details
+  sheet in Phase 2's layout with Add under the picture; Add puts the idea or fan spot in Your plan (kinds `v2idea`, `v2spot`).
+- **Take your plan with you:** the card, Share and export options (Phase 2's options; Share is left out on the desktop layout),
+  Copy link (`?plan=`, restored in the page's head), calendar and maps links for each app. Your plan opens at 88% height.
+- **Desktop:** Your plan floats at the bottom right; the FAQs, Take your plan with you and updates are full-width bands.
+  `prototype-pick-your-team-desktop.html` shows Phase 1 at 1440 x 900, scaled to fit, so the desktop layout shows whatever the
+  window size or zoom.
+- **Cards:** the team grid's cards are one height; Drop goal's team screen measures its hand again once it can (its desktop
+  rows had folded onto each other).
 
 | File | What it holds |
 | --- | --- |
-| `v2-phase1.js` | Draws and runs Pick a team (all 24 teams, the 15 that play in NSW marked, one tap, no confirm; Following with Change; a team with no NSW match), the map (fits the pins on show; labels flipped to stay inside) and match list (filters: all, their team, Sydney, Newcastle, later rounds; a quiet Tickets link per match), the venue precincts (a team's first), the regions, and the Share card. The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
+| `v2-phase1.js` | Draws and runs Pick a team (all 24 teams, the 15 that play in NSW marked, one tap, no confirm; the grid stays once picked, with the team's card under it; a team with no NSW match), the map (fits the pins on show; labels flipped to stay inside) and match list (filters: all, their team, Sydney, Newcastle, later rounds; a quiet Tickets link per match), the venue precincts (a team's first), the regions, and the Share card. The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
 | `v2-phase1.css` | Its styles (`v2-p1-`, `v2-m`). |
+| `v2-fanspots.js` | Phase 1's own copy of Phase 2's sample fan zones, fan villages and pubs (`v1/v1-fanspots.js`), for the map's Fan zones and pubs layer. Every detail is sample. |
+| `../prototype-pick-your-team-desktop.html` | Phase 1 at 1440 x 900, scaled to fit the window, so the desktop layout shows whatever the window size or zoom. |
 | `v2-basemap.js` | Version 2's own copy of Version 1's drawn base map (`v1/v1-basemap.js`: the coast, harbour, lakes and place names as outlines, in a 2000 x 1000 space with its own `bounds`). The Phase 1 map draws it as an SVG, glides to fit the pins on show, and shows only the names the zoom allows. |
 
 - No team: every section works and shows everything (all 17 NSW matches, every precinct, every region).
-- A saved pick, and a shared link with `?team=France`, land personalised. The Share button builds that link (the address bar is not rewritten).
+- A saved pick, and a shared link with `?team=France`, land personalised. Copy link in Share and export options carries the whole plan (`?plan=`).
 - Reduced motion: the same changes without animation.
 - Drop goal's result card (`drop-goal/result.js`) links to the place on sydney.com or visitnsw.com in a new tab (`url` on each place in
   `places.js`; a watch party has none) and writes the last place to `v2:dg-last` for the Share card.

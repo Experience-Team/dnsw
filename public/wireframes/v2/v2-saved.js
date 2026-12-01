@@ -405,8 +405,11 @@
      Keep a copy (Email, Copy plan) and Open in your apps (calendar, maps, table, spreadsheet). Every row is always there; one
      with nothing to show yet says so when opened */
   function shareHtml() {
+    // Share (the phone's own share options) is for phones only (1 Dec 2026): on the desktop layout (the page filling a window 1024px or
+    // wider: html.pv-device, as the desktop styles use) it is left out. The viewer's phone frame on a desktop screen is a phone, so keeps it
+    var desk = document.documentElement.classList.contains('pv-device') && matchMedia('(min-width: 1024px)').matches;
     return '<h3 class="v2-ss-h">Share</h3><ul class="v2-ss-list">' +
-      srow('share', 'Share', 'Opens your phone’s own share options.', false) +
+      (desk ? '' : srow('share', 'Share', 'Opens your phone’s own share options.', false)) +
       srow('link', 'Copy link', 'A link that opens this plan as it is now.', false) + '</ul>' +
       '<h3 class="v2-ss-h">Keep a copy</h3><ul class="v2-ss-list">' +
       srow('mail', 'Email', 'Your plan comes as a PDF attachment.', true) +
