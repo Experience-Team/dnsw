@@ -377,6 +377,10 @@
     var rc = R + h / 2, step = pick.sp / rc * 180 / Math.PI;
     var sag = rc * (1 - Math.cos(((pick.N - 1) / 2) * step * Math.PI / 180));
     HG = { N: pick.N, fs: pick.fs, w: w, h: h, R: R, step: step, tops: tops, cx: W / 2, height: Math.ceil(tops[tops.length - 1] + h + sag + 16) };
+    // Measured before the names could be: hidden, every height reads zero; or just lent from the desktop Home's one-row hand,
+    // whose name still sits above the card (a negative top). Either way the rows fold onto each other, as on Drop goal's team
+    // screen on desktop. Keep nothing, and measure again on the next frame (30 Nov 2026; build notes in CLAUDE.md)
+    if (!(top0 > 0) || !(rows[0] > top0)) { HG_KEY = ''; if (!handGeo.again) handGeo.again = requestAnimationFrame(function () { handGeo.again = 0; if (!grid()) { fitHand(); sync2(false); } }); return HG; }
     HG_KEY = key;
     return HG;
   }
