@@ -35,7 +35,15 @@
   section.group > p { margin: 0 0 24px; color: var(--ink-2); line-height: 1.5; max-width: 70ch; }
   .cards { display: grid; gap: 24px; grid-template-columns: 1fr; }
   .desk .cards { grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .phone .cards { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); } }
+  @media (min-width: 900px) { .phone:not(.side) .cards { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); } }
+  @media (max-width: 899px) { .seg.lay { display: none; } }
+  .row { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  .side .row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: start; }
+  .col { min-width: 0; }
+  .col[hidden] { display: none; }
+  .lab { display: none; margin: 0 0 8px; font-size: 13px; font-weight: 600; padding-left: 8px; border-left: 3px solid var(--line); }
+  .side .lab { display: block; } .side .tabs.pick { display: none; }
+  .lab.p1 { border-color: var(--p1); } .lab.p2 { border-color: var(--p2); } .lab.ex { border-color: var(--ex); }
   .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
   .card h3 { font-size: 18px; margin: 0 0 4px; }
   .card .what { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
@@ -62,12 +70,16 @@
   <header class="top">
     <p class="back"><a href="../prototype-pick-your-team.html">← Back to the prototypes</a></p>
     <h1>Components in the RWC prototypes</h1>
-    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. The live views are each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it. Where a component is in more than one prototype, switch between them with the buttons on its card.</p>
+    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. The live views are each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it. Where a component is in more than one prototype, see them side by side, or one at a time with the buttons on its card.</p>
   </header>
   <div class="bar">
     <div class="seg" role="group" aria-label="View">
       <button type="button" data-view="phone" aria-pressed="true">Phone</button>
       <button type="button" data-view="desk" aria-pressed="false">Desktop</button>
+    </div>
+    <div class="seg lay" role="group" aria-label="Prototypes">
+      <button type="button" data-side="on" aria-pressed="true">Side by side</button>
+      <button type="button" data-side="off" aria-pressed="false">One at a time</button>
     </div>
     <nav class="jump" id="jump" aria-label="Groups"></nav>
   </div>
@@ -127,8 +139,10 @@
       ] }
   ];
 
+  // view: phone or desktop width. side: each prototype in its own column (wide windows only), or one at a time with buttons.
   var view = 'phone', W = { phone: 390, desk: 1280 }, H = { phone: 844, desk: 900 };
-  var main = document.getElementById('groups'), jump = document.getElementById('jump'), stages = [];
+  var wide = function () { return innerWidth >= 900; }, side = wide();
+  var main = document.getElementById('groups'), jump = document.getElementById('jump'), cards = [];
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
@@ -146,70 +160,101 @@
       c.appendChild(o);
       return c;
     }
+    var cd = { el: c, it: it, keys: keys, key: keys[0], views: {}, near: false };
     var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', it.name + ': prototype');
-    var stage = el('div', 'stage'), open = el('div', 'open'), link = el('a');
-    link.target = '_blank'; link.rel = 'noopener'; open.appendChild(link);
-    var s = { stage: stage, it: it, key: keys[0], link: link, seen: false };
+    var row = el('div', 'row'); row.style.setProperty('--n', keys.length);
     keys.forEach(function (k, i) {
       var b = el('button', P[k].cls, P[k].name); b.type = 'button'; b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(i === 0));
       b.addEventListener('click', function () {
         tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-        s.key = k; if (s.seen) load(s);
+        cd.key = k; layout(cd);
       });
       tabs.appendChild(b);
+      var col = el('div', 'col'), lab = el('p', 'lab ' + P[k].cls, P[k].name), stage = el('div', 'stage'), open = el('div', 'open'), a = el('a', null, 'Open in ' + P[k].name);
+      a.href = P[k].shell; a.target = '_blank'; a.rel = 'noopener'; open.appendChild(a);
+      col.appendChild(lab); col.appendChild(stage); col.appendChild(open); row.appendChild(col);
+      cd.views[k] = { col: col, stage: stage };
     });
-    meta.appendChild(tabs);
-    c.appendChild(stage); c.appendChild(open);
-    stages.push(s);
+    if (keys.length > 1) { tabs.className += ' pick'; meta.appendChild(tabs); }
+    c.appendChild(row);
+    cards.push(cd); layout(cd);
     return c;
   }
 
+  // Show the columns the layout calls for and size them; the others stay loaded, so switching is instant
+  function layout(cd) {
+    cd.keys.forEach(function (k) { cd.views[k].col.hidden = !side && k !== cd.key; });
+    cd.keys.forEach(function (k) { var v = cd.views[k]; if (!v.col.hidden && v.fit) v.fit(); });
+    ensure(cd);
+  }
+
+  // Load what is on show first, then the rest of the card's prototypes, so a switch never waits for a page
+  function ensure(cd) {
+    if (!cd.near) return;
+    var first = cd.keys.filter(function (k) { return !cd.views[k].col.hidden; }), rest = cd.keys.filter(function (k) { return first.indexOf(k) < 0; });
+    first.forEach(function (k) { load(cd, k); });
+    rest.forEach(function (k, i) { setTimeout(function () { if (cd.near) load(cd, k); }, 800 * (i + 1)); });
+  }
+
+  function unload(cd) {
+    cd.keys.forEach(function (k) { var v = cd.views[k]; v.frame = null; v.fit = null; v.stage.innerHTML = ''; v.stage.style.height = ''; v.stage.style.minHeight = ''; });
+  }
+
   // Frame the prototype's page and hide everything but the component: at each level from the component up to <body>, every
-  // other element gets display: none. Then the frame is clipped to the component and scaled to fit the card.
-  function load(s) {
-    var k = s.key, sel = s.it.live[k], w = W[view];
-    s.link.href = P[k].shell; s.link.textContent = 'Open in ' + P[k].name;
-    s.stage.innerHTML = ''; s.stage.style.minHeight = ''; s.stage.style.height = '';
-    var msg = el('div', 'msg', 'Loading ' + P[k].name + '…'); s.stage.appendChild(msg);
-    var f = document.createElement('iframe'), h = H[view], tries = 0;
-    f.title = s.it.name + ', ' + P[k].name; f.style.width = w + 'px'; f.style.height = h + 'px'; f.tabIndex = 0;
+  // other element gets display: none. Then the frame is clipped to the component and scaled to fit its column.
+  function load(cd, k) {
+    var v = cd.views[k];
+    if (v.frame) return;
+    var sel = cd.it.live[k], w = W[view], h = H[view], tries = 0;
+    var msg = el('div', 'msg', 'Loading ' + P[k].name + '…'); v.stage.appendChild(msg);
+    var f = document.createElement('iframe');
+    f.title = cd.it.name + ', ' + P[k].name; f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.visibility = 'hidden';
     f.src = P[k].page + '?phone';
-    s.stage.appendChild(f); s.frame = f;
-    f.addEventListener('load', function () {
+    v.stage.appendChild(f); v.frame = f;
+    // Start as soon as the page is built rather than waiting for all its pictures (the load event), so a view shows sooner
+    var done = false, poll = setInterval(function () { go(false); }, 150);
+    f.addEventListener('load', function () { go(true); });
+    function go(loaded) {
+      if (done) return;
+      if (v.frame !== f) { clearInterval(poll); return; }
       var d, t;
-      try { d = f.contentDocument; t = d.querySelector(sel); } catch (e) {}
-      if (!t) { msg.textContent = 'Not found on ' + P[k].name + '’s page (' + sel + ').'; return; }
+      try { d = f.contentDocument; if (d && d.readyState !== 'loading' && d.location.href !== 'about:blank') t = d.querySelector(sel); } catch (e) {}
+      if (!t) { if (loaded) { clearInterval(poll); done = true; msg.textContent = 'Not found on ' + P[k].name + '’s page (' + sel + ').'; } return; }
+      done = true; clearInterval(poll);
       var st = d.createElement('style');
-      st.textContent = '.mg-off{display:none!important}html,body{overflow:hidden!important}';
+      st.textContent = '[data-mg-off]{display:none!important}html,body{overflow:hidden!important}';
       d.head.appendChild(st);
       for (var n = t; n && n !== d.body && n.parentElement; n = n.parentElement)
-        Array.prototype.forEach.call(n.parentElement.children, function (x) { if (x !== n && !/^(SCRIPT|STYLE|LINK)$/.test(x.tagName)) x.classList.add('mg-off'); });
+        Array.prototype.forEach.call(n.parentElement.children, function (x) { if (x !== n && !/^(SCRIPT|STYLE|LINK)$/.test(x.tagName)) x.setAttribute('data-mg-off', ''); });
       function fit() {
-        if (s.frame !== f) return;
+        if (v.frame !== f || !v.stage.clientWidth) return;
         var r = t.getBoundingClientRect();
         if (!r.height) { msg.textContent = 'Hidden on ' + P[k].name + '’s page right now.'; return; }
         var need = Math.ceil(r.bottom + 16);
         // grow the frame to hold it; stop after a few goes in case the component sizes itself from the window
         if (need > h && tries++ < 3) { h = need; f.style.height = h + 'px'; return requestAnimationFrame(fit); }
         var top = Math.max(0, r.top - 16), tall = Math.min(h, need) - top;
-        var sc = Math.min(1, s.stage.clientWidth / w);
+        var sc = Math.min(1, v.stage.clientWidth / w);
         f.style.transform = 'scale(' + sc + ') translateY(' + (-top) + 'px)';
-        s.stage.style.height = Math.ceil(tall * sc) + 'px';
-        s.stage.style.minHeight = '0'; msg.remove();
+        v.stage.style.height = Math.ceil(tall * sc) + 'px'; v.stage.style.minHeight = '0';
+        f.style.visibility = ''; if (msg.parentNode) msg.remove();
       }
-      setTimeout(fit, 400); setTimeout(fit, 1500);
+      v.fit = fit;
+      [100, 400, 1500, 3000].forEach(function (ms) { setTimeout(fit, ms); });
       try { new f.contentWindow.ResizeObserver(function () { tries = 0; fit(); }).observe(t); } catch (e) {}
-    });
+      f.addEventListener('load', fit);
+    }
   }
 
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      var s = stages.filter(function (x) { return x.stage === e.target; })[0];
-      if (s && !s.seen) { s.seen = true; load(s); }
-    });
-  }, { rootMargin: '400px 0px' });
+  // Load a card as it comes near, and let go of its pages once it is well out of view, so a long page stays light
+  function find(t) { return cards.filter(function (x) { return x.el === t; })[0]; }
+  var near = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { var cd = find(e.target); if (cd && e.isIntersecting && !cd.near) { cd.near = true; ensure(cd); } });
+  }, { rootMargin: '200px 0px' });
+  var far = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { var cd = find(e.target); if (cd && !e.isIntersecting && cd.near) { cd.near = false; unload(cd); } });
+  }, { rootMargin: '1000px 0px' });
 
   GROUPS.forEach(function (g) {
     var sec = el('section', 'group'); sec.id = g.id;
@@ -231,17 +276,33 @@
     }
     main.appendChild(sec);
   });
-  stages.forEach(function (s) { io.observe(s.stage); });
+  cards.forEach(function (cd) { near.observe(cd.el); far.observe(cd.el); });
 
+  function classes() { document.body.className = view + (side ? ' side' : ''); }
+  function press(attr, val) { document.querySelectorAll('[' + attr + ']').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute(attr) === val)); }); }
   document.querySelectorAll('[data-view]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (view === b.dataset.view) return;
-      view = b.dataset.view; document.body.className = view;
-      document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      stages.forEach(function (s) { if (s.seen) load(s); });
+      view = b.dataset.view; classes(); press('data-view', view);
+      cards.forEach(function (cd) { unload(cd); layout(cd); });
     });
   });
-  var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { stages.forEach(function (s) { if (s.seen && s.frame) s.frame.dispatchEvent(new Event('load')); }); }, 200); });
+  document.querySelectorAll('[data-side]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = b.dataset.side === 'on';
+      if (side === s) return;
+      side = s; classes(); press('data-side', b.dataset.side);
+      cards.forEach(layout);
+    });
+  });
+  classes(); press('data-side', side ? 'on' : 'off');
+  var rt; addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      if (!wide() && side) { side = false; classes(); press('data-side', 'off'); }
+      cards.forEach(layout);
+    }, 200);
+  });
 })();
 </script>
 </body>
