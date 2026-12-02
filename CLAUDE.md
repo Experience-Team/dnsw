@@ -11,6 +11,9 @@
   `public/wireframes/masters/`, which no page loads: each prototype has its own copy, made with `npm run component:copy`,
   and a change goes into the master and is copied to every prototype that has it, never made in a copy by hand.
   `npm run component:check` reports any copy that differs (see `public/wireframes/masters/README.md`).
+  The one folder the prototypes share is `public/wireframes/assets/` (pictures and fonts). Files are only ever added to it,
+  under new names; never changed or removed, as every prototype and the archive use them.
+  `tests/regression/components.behaviour.spec.js` fails if a prototype loads any other file from outside its own folder.
 - Archive folders are never edited. A snapshot under `public/wireframes/archive/<date>/<version>/` stays exactly as it
   was archived: no fixes, no tidying, no find-and-replace across the repo that reaches into it. Each copy loads only
   files inside its own folder and keeps its saved state under its own storage prefix, and
@@ -62,7 +65,14 @@ Keep doing, on every change:
 - Look at it before handing over: screenshots on a phone at 390 wide and on desktop, in high fidelity, in each state
   the change touches.
 - Use the changed flow once, start to finish, with real taps or clicks at a person's pace.
-- Run only the tests that cover what changed, and fix anything that fails.
+- Run only the tests that cover what changed, and fix anything that fails. A test waits for the page to settle
+  (`settled()` in `tests/regression/helpers.js`) before it measures, never a fixed time, unless the test is about time. A
+  test for a component in `masters/` goes in its shared spec, so every prototype runs it.
+- Start from the latest main (merge it in first), and keep a pull request to one piece of work, merged before the next
+  starts, so parallel sessions don't edit the same files.
+- The behaviour tests run on every pull request. Merge only once the check is green; a red check is fixed before
+  merging, not after. For example, on 2 Dec a pull request merged while its check was still running, and main stayed red
+  until the next one fixed it.
 - Say plainly what changed and anything that looks off.
 
 Leave for the catch-up, unless the change is about one of them:
@@ -252,6 +262,17 @@ list as set out in "Adding standing flags" above, and add it once the user has a
     contradict. Do this before building, and add at hand-over anything more that turned up. For example, saving
     without a team changes the plan bar's copy and the Added labels and toasts on first-look saves, and its toast rule
     would silence toasts the page shows today.
+13. **Look, don't only measure.** Check every change by eye from screenshots at 390 wide and on desktop, in each state
+    the change touches. Use `?phone`: without `?phone` the phone frame stays 358 wide at any window size.
+    Measurements back up the look but don't replace it. Optical alignment (centring, padding, indents, even gaps) is
+    judged from the rendered pixels, because fonts and their metrics differ between themes and devices. For example,
+    the Add buttons measured as centred but read low in one font, and the card text measured fine but sat 4px in from
+    its title.
+    A row is checked in the states where it has content, not only at rest: lines that appear after an action (a
+    ticket marked, a team picked, something saved) are opened and looked at too. In any row that pairs an icon with
+    text, the icon's centre sits on the first line's centre, and a link or button inside a sentence takes the
+    sentence's line height, never a standalone button's minimum height. For example, the ticket lines in Where to
+    watch sat 8px below their icons because the match name, a link inside the sentence, kept a button's 36px height.
 
 # Build notes
 
@@ -263,17 +284,6 @@ Implementation lessons that testing caught; they are about the code, not the exp
 - Find an element that can be lent to another part of the page (moved into a sheet or another tab while it shows
   there) by its id, never by the section it usually sits in. For example, Reset broke on Home because it looked for
   the team picker inside the planner while Home had borrowed it.
-9. **Look, don't only measure.** Check every change by eye from screenshots at 390 wide and on desktop, in each state
-   the change touches. Use `?phone`: without `?phone` the phone frame stays 358 wide at any window size.
-   Measurements back up the look but don't replace it. Optical alignment (centring, padding, indents, even gaps) is
-   judged from the rendered pixels, because fonts and their metrics differ between themes and devices. For example,
-   the Add buttons measured as centred but read low in one font, and the card text measured fine but sat 4px in from
-   its title.
-   A row is checked in the states where it has content, not only at rest: lines that appear after an action (a
-   ticket marked, a team picked, something saved) are opened and looked at too. In any row that pairs an icon with
-   text, the icon's centre sits on the first line's centre, and a link or button inside a sentence takes the
-   sentence's line height, never a standalone button's minimum height. For example, the ticket lines in Where to
-   watch sat 8px below their icons because the match name, a link inside the sentence, kept a button's 36px height.
 
 # Experience principles
 
