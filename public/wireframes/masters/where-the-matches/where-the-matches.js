@@ -11,6 +11,8 @@
    (all, the team's, Sydney, Newcastle, later rounds) and the NSW matches as a row of cards that scrolls sideways (date, teams,
    venue and city, kick-off in Sydney time, a quiet Tickets link), with a dot per card underneath (2 Dec 2026). A pin narrows the list to its stadium and its chip takes that off. The map fits the pins on
    show; labels sit on the side with room and stay inside; the base map's own names show only where the zoom and room allow.
+   The map opens full screen from the icon in its corner (2 Dec 2026, the same pattern as Phase 2's trip map): it grows from where
+   it sits to fill the screen, and shrinks back into its place when closed with the cross, Escape or the icon again.
    - The team is the picker's own (the first picked that is a team). A change of team redraws it, animated; with no team or a
      team with no NSW match it shows every NSW match and says why.
    - Needs from the page: window.__PICKER__ (state.picked, teams, esc, flag, say), the fixtures (window.cnFixtures,
@@ -210,14 +212,76 @@
       renderFilters(); renderList(true); fitMap(true);
     });
     if (window.ResizeObserver) new ResizeObserver(function () { if (mapEl.clientWidth) fitMap(false); }).observe(mapEl);
+    buildFull();
+  }
+
+  /* ---------- Full screen ----------
+     The icon in the map's top right corner opens it full screen: the map leaves the page for a layer over the whole screen and grows
+     from where it sat, its view and pins carried with it so nothing jumps, then refits to the bigger size. The cross in the same
+     corner (16px in), Escape or the icon close it, shrinking back into its place, and focus goes back to the icon. While it is open
+     the page behind can't be reached; a sheet opened from a pin stacks over it (check 10). Reduced motion swaps in place */
+  var I_EXP = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9"/></svg>';
+  var I_X = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+  var full = false, moving = false, queued = null, fullBtn = null, holder = null, behind = [], GROW = 420;
+  function buildFull() {
+    fullBtn = document.createElement('button'); fullBtn.type = 'button'; fullBtn.className = '__P__wm-full';
+    fullBtn.setAttribute('aria-label', 'Show the map full screen'); fullBtn.innerHTML = I_EXP;
+    mapEl.appendChild(fullBtn);
+    fullBtn.addEventListener('click', function (e) { e.stopPropagation(); setFull(!full); });
+    document.addEventListener('keydown', function (e) {
+      if (!full || e.key !== 'Escape' || e.defaultPrevented) return;
+      if (phone.querySelector('.__P__wm-sheet:not([hidden])')) return;   // a sheet over it takes Escape first
+      e.preventDefault(); setFull(false);
+    });
+  }
+  // The view of the small map, moved to sit where the small map is inside a box at (dx, dy) on screen, W wide
+  function carried(v, dx, dy, W, H) { return { x0: v.x0 - dx / v.s, y0: v.y0 - dy / v.s, vw: W / v.s, vh: H / v.s, s: v.s }; }
+  function inset(r, pr) { return [r.top - pr.top, pr.right - r.right, pr.bottom - r.bottom, r.left - pr.left].map(function (n) { return Math.max(0, n).toFixed(1) + 'px'; }).join(' '); }
+  function setFull(on) {
+    if (moving) { queued = on; return; }   // pressed again while it moves: done once the move ends
+    if (on === full || !lastView) return;
+    var pr = phone.getBoundingClientRect(), calm = reduce.matches || !mapEl.animate;
+    if (on) {
+      var r0 = mapEl.getBoundingClientRect(), small = lastView;
+      holder = document.createElement('div'); holder.className = '__P__wm-map-hold'; holder.style.height = r0.height + 'px';
+      mapEl.parentNode.insertBefore(holder, mapEl);
+      behind = [].filter.call(phone.children, function (el) { return el !== mapEl && !/__P__wm-(sheet|scrim)/.test(el.className); }).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
+      full = true; phone.appendChild(mapEl); mapEl.classList.add('is-full'); mapEl.setAttribute('aria-label', 'Map of the matches in NSW, full screen');
+      fullBtn.innerHTML = I_X; fullBtn.setAttribute('aria-label', 'Close the full screen map');
+      var W = mapEl.clientWidth, H = mapEl.clientHeight, from = inset(r0, pr);
+      if (calm) { fitMap(false); done(); return; }
+      mapEl.style.clipPath = 'inset(' + from + ')';   // cut to its old place from the first frame, before the grow starts
+      // Start as it was, in the same place, then grow the window and refit the view together
+      moving = true; mapEl.classList.add('is-grow');
+      showView(carried(small, r0.left - pr.left, r0.top - pr.top, W, H), false);
+      requestAnimationFrame(function () {
+        showView(viewFor(W, H), true);
+        mapEl.animate([{ clipPath: 'inset(' + from + ')' }, { clipPath: 'inset(0px 0px 0px 0px)' }], { duration: GROW, easing: 'cubic-bezier(.4, 0, .2, 1)' }).onfinish = done;
+      });
+    } else {
+      var hr = holder.getBoundingClientRect(), W2 = hr.width, H2 = hr.height, Wf = mapEl.clientWidth, Hf = mapEl.clientHeight;
+      if (calm) { back(); return; }
+      moving = true; mapEl.classList.add('is-grow');
+      // Shrink the window to the map's place while the view moves to how the small map will show it there
+      showView(carried(viewFor(W2, H2), hr.left - pr.left, hr.top - pr.top, Wf, Hf), true);
+      var a = mapEl.animate([{ clipPath: 'inset(0px 0px 0px 0px)' }, { clipPath: 'inset(' + inset(hr, pr) + ')' }], { duration: GROW, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+      a.onfinish = function () { back(); a.cancel(); };
+    }
+    function done() { moving = false; mapEl.style.clipPath = ''; mapEl.classList.remove('is-grow'); fitMap(false); fullBtn.focus({ preventScroll: true }); if (tp.say) tp.say('Map full screen.'); next(); }
+    function next() { var q = queued; queued = null; if (q !== null && q !== full) setFull(q); }
+    function back() {
+      moving = false; full = false; mapEl.classList.remove('is-full', 'is-grow'); mapEl.setAttribute('aria-label', 'Map of the matches in NSW');
+      holder.parentNode.insertBefore(mapEl, holder); holder.remove(); holder = null;
+      behind.forEach(function (x) { x[0].inert = x[1]; }); behind = [];
+      fullBtn.innerHTML = I_EXP; fullBtn.setAttribute('aria-label', 'Show the map full screen');
+      fitMap(false); fullBtn.focus({ preventScroll: true }); if (tp.say) tp.say('Map closed.'); next();
+    }
   }
   function px(ll) { var B = BM.bounds; return [(ll[1] - B.lon0) / (B.lon1 - B.lon0) * IW, (B.lat1 - ll[0]) / (B.lat1 - B.lat0) * IH]; }
-  function fitMap(animate) {
-    if (!mapEl || !mapImg) return;
-    var W = mapEl.clientWidth, H = mapEl.clientHeight; if (!W || !H) return;
-    var vs = visible(), counts = {};
-    vs.forEach(function (f) { counts[f.v] = (counts[f.v] || 0) + 1; });
-    var on = VENUES.filter(function (v) { return counts[v]; });
+  function counted() { var counts = {}; visible().forEach(function (f) { counts[f.v] = (counts[f.v] || 0) + 1; }); return counts; }
+  // The view that fits the pins on show into a map W by H: x0 and y0 its top left in the base map's space, vw and vh its size, s its scale
+  function viewFor(W, H) {
+    var counts = counted(), on = VENUES.filter(function (v) { return counts[v]; });
     if (!on.length) on = VENUES.slice();
     var pts = on.map(function (v) { return px(GEO.venues[v]); });
     var minx = Math.min.apply(null, pts.map(function (p) { return p[0]; })), maxx = Math.max.apply(null, pts.map(function (p) { return p[0]; }));
@@ -227,7 +291,15 @@
     vw = Math.min(vw, IW, IH * A);
     var vh = vw / A, cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
     var x0 = Math.max(0, Math.min(IW - vw, cx - vw / 2)), y0 = Math.max(0, Math.min(IH - vh, cy - vh / 2));
-    var s = W / vw;
+    return { x0: x0, y0: y0, vw: vw, vh: vh, s: W / vw };
+  }
+  function fitMap(animate) {
+    if (!mapEl || !mapImg || moving) return;
+    var W = mapEl.clientWidth, H = mapEl.clientHeight; if (!W || !H) return;
+    showView(viewFor(W, H), animate);
+  }
+  function showView(v, animate) {
+    var x0 = v.x0, y0 = v.y0, vw = v.vw, vh = v.vh, s = v.s, counts = counted();
     var still = !animate || reduce.matches || !lastView;
     mapEl.classList.toggle('is-still', still);
     mapImg.style.transform = 'translate(' + (-x0 * s).toFixed(1) + 'px, ' + (-y0 * s).toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
@@ -242,14 +314,14 @@
       b.tabIndex = n ? 0 : -1;
       if (n) b.removeAttribute('aria-hidden'); else b.setAttribute('aria-hidden', 'true');
     });
-    placeLabels(on);
+    placeLabels();
     lastView = { x0: x0, y0: y0, vw: vw, vh: vh, s: s };
     addons.forEach(function (x) { if (x.fit) x.fit(lastView); });
     placeNames(still);
   }
   /* Labels: the west pin of a close pair puts its label left and the east pin right; a lone pin puts it where there is room. Then each
      label is measured against the map and flipped if it would leave it, so nothing is cut off or sits over another label */
-  function placeLabels(on) {
+  function placeLabels() {
     var ps = VENUES.filter(function (v) { return !pinEls[v].classList.contains('is-off'); }).map(function (v) { return { v: v, b: pinEls[v], x: parseFloat(pinEls[v].style.left), y: parseFloat(pinEls[v].style.top) }; }).sort(function (a, b) { return a.x - b.x; });
     ps.forEach(function (p, i) {
       var side = p.x > 50 ? 'l' : 'r';
@@ -320,5 +392,5 @@
   phone.addEventListener('tp:view', function () { requestAnimationFrame(function () { fitMap(false); bleed(); markDot(); }); });
   window.addEventListener('resize', function () { fitMap(false); bleed(); });
   requestAnimationFrame(function () { fitMap(false); });
-  window.__G__Matches = { render: render, fit: function () { fitMap(false); }, team: function () { return shown; } };
+  window.__G__Matches = { render: render, fit: function () { fitMap(false); }, team: function () { return shown; }, full: function (on) { if (on === undefined) return full; setFull(!!on); } };
 })();

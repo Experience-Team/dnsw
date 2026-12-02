@@ -81,6 +81,10 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   `pager` and `pg` because the layers add-on already uses `__P__wm-dot` for its map pins.
 - From Phase 1's copy, with two things made the same everywhere on 1 Dec 2026: the team's flag on its rows, and on a phone the
   filters in one row that scrolls sideways to the screen's edges, keeping the filter that is on in view.
+- The map opens full screen (2 Dec 2026, the pattern of Phase 2's trip map): an icon in its top right corner, then a layer over
+  the whole screen (`.__P__wm-map.is-full`, moved into `#tp-phone` while open) with the cross in the same corner, 16px in. It
+  grows from where it sat and shrinks back; Escape closes it, focus returns to the icon, and the page behind is inert while it
+  is open. `window.__G__Matches.full(on)` opens or closes it.
 - Every pool match card shows both teams' flags, team picked or not (2 Dec 2026); later rounds have none, as their teams are
   not known. The picked team's matches are marked with a heavier line (`is-yours`).
 

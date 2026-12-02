@@ -139,6 +139,40 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(next).toBeEnabled();
     });
 
+    // Full screen (2 Dec 2026): the icon in the map's corner opens it over the whole screen with the page behind out of reach; the cross
+    // or Escape puts it back where it was, focus returns to the icon, and a pin still narrows the list
+    for (const size of [PHONE, WIDE]) {
+      test(`the map opens full screen and closes back into its place (${size.width} wide)`, async ({ page }) => {
+        await open(page, 'reset', size);
+        const map = page.locator($('-map')), btn = map.locator(`.${id}-full`);
+        await map.scrollIntoViewIfNeeded();
+        await settled(page);
+        const before = await map.boundingBox();
+        await expect(btn).toHaveAccessibleName('Show the map full screen');
+        await btn.click();
+        await expect(btn).toHaveAccessibleName('Close the full screen map');
+        await expect(btn).toBeFocused();
+        await settled(page);
+        const box = await map.boundingBox(), phone = await page.locator('#tp-phone').boundingBox();
+        expect([box.x, box.y, box.width, box.height].map(Math.round)).toEqual([phone.x, phone.y, phone.width, phone.height].map(Math.round));
+        expect(await page.locator('#tp-phone .tp-body').evaluate((b) => b.inert)).toBe(true);
+        await pin(page, 'Newcastle Stadium').click();
+        await expect(page.locator($('-count'))).toHaveText('Showing 4 of 17 matches in NSW.');
+        await page.keyboard.press('Escape');
+        await expect(btn).toHaveAccessibleName('Show the map full screen');
+        await expect(btn).toBeFocused();
+        await settled(page);
+        const after = await map.boundingBox();
+        expect(Math.abs(after.y - before.y)).toBeLessThan(2);
+        expect(Math.round(after.height)).toBe(Math.round(before.height));
+        expect(await page.locator('#tp-phone .tp-body').evaluate((b) => b.inert)).toBe(false);
+        await btn.click();
+        await expect(btn).toHaveAccessibleName('Close the full screen map');
+        await btn.click();
+        await expect(btn).toHaveAccessibleName('Show the map full screen');
+      });
+    }
+
     // Agreed 2 Dec 2026: on desktop the map runs across the column, wider than tall, and the cards sit under it, starting at the
     // column and running to the window's edge
     test('on desktop the cards sit under the map, which runs across the column', async ({ page }) => {
