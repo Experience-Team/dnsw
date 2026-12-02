@@ -336,6 +336,47 @@
       "why": {
         "all": "The site header: the host city lockup far left, The Third Half logo far right. From Phase 1's (2 Dec 2026, asked for): Phase 2 and Experimental had the logo on the left and a larger lockup line."
       }
+    },
+    "play-section": {
+      "files": [
+        "play-section.js",
+        "play-section.css"
+      ],
+      "in": {
+        "phase1": [],
+        "phase2": [],
+        "experimental": []
+      },
+      "settings": {
+        "phase1": {
+          "tokens": {
+            "PLAY": "v2Play",
+            "GAME": "v2/drop-goal/index.html"
+          }
+        },
+        "phase2": {
+          "prefix": "sb-",
+          "global": "sb",
+          "tokens": {
+            "PLAY": "sbPlay",
+            "GAME": "v1/drop-goal-v2/index.html"
+          }
+        },
+        "experimental": {
+          "prefix": "sb-",
+          "global": "sb",
+          "tokens": {
+            "PLAY": "sbPlay",
+            "GAME": "v1/drop-goal-v2/index.html"
+          }
+        }
+      },
+      "why": {
+        "all": "Home's Play section: how to play (the game playing itself), Play now and Or see all the places. From Phase 1's (2 Dec 2026, asked for): Phase 2 and Experimental take its intro line and its desktop layout (the words in 4 columns, the picture in 8).",
+        "phase2": "Phase 2 and Experimental keep their sb- ids and classes and sbDemoSync, which their game layer (sb-play.js) and tests use.",
+        "experimental": "As Phase 2.",
+        "tokens": "PLAY is the page's game layer (its isOpen); GAME is the game's page, relative to the prototype's page."
+      }
     }
   },
   "why": {

@@ -1,0 +1,27 @@
+/* COPY of masters/play-section/play-section.css for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:e8c286b72004 copy:0586d392bf07 */
+/* Home's Play section (2 Dec 2026; the master from Phase 1's). Rules with v2 outrank the page's own desktop layout. */
+/* How to play: the game playing itself, in the still's place. It keeps the still's class (.tp-home-kick-img), so it takes the
+   same place and size on phones and on the desktop website */
+.v2-demo { position: relative; overflow: hidden; background: #e2e2e2; }
+:root[data-theme="hifi"] .v2-demo { background: #5f9c50; }
+.v2-demo-frame { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
+.v2-demo-hit { position: absolute; inset: 0; cursor: pointer; }
+.v2-demo:focus { outline: none; }
+.v2-demo-how { margin: var(--space-3) 0 0; font-size: .9375rem; line-height: 1.45; }
+/* Play now, and the quieter way in beside it: the places without the game. Stacked on phones, side by side on desktop */
+.v2-kick-acts { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
+.v2-kick-places { min-height: 36px; padding: 0 var(--space-2); border: 0; background: none; color: var(--c-ink); font: inherit; font-size: .9375rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; white-space: nowrap; }
+.v2-kick-places:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; border-radius: 2px; }
+@media (hover: hover) { .v2-kick-places:hover { text-decoration-thickness: 2px; } }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .v2-kick-acts { flex-direction: row; align-items: center; align-self: start; gap: var(--space-5); justify-content: flex-start; }
+  .pv-device #tp-phone .v2-kick-acts .tp-home-cta { align-self: center; }
+  /* Desktop website: the words in columns 1 to 4 at the vertical middle, the picture in 5 to 12 (16:10, about 500px tall) */
+  html[data-flow="v2"].pv-device #tp-phone #tp-home-kick { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); grid-template-rows: 1fr auto auto auto auto 1fr; }
+  html[data-flow="v2"].pv-device #tp-phone #tp-home-kick > * { grid-column: 1 / span 4; }
+  html[data-flow="v2"].pv-device #tp-phone #tp-home-kick > .tp-sec-title { grid-row: 2; }
+  html[data-flow="v2"].pv-device #tp-phone #tp-home-kick > .tp-home-intro { grid-row: 3; }
+  html[data-flow="v2"].pv-device #tp-phone #tp-home-kick > .v2-demo-how { grid-row: 4; }
+  html[data-flow="v2"].pv-device #tp-phone #tp-home-kick > .v2-kick-acts { grid-row: 5; }
+  html[data-flow="v2"].pv-device #tp-phone #tp-home-kick > .tp-home-kick-img { grid-column: 5 / -1; grid-row: 1 / -1; aspect-ratio: 16 / 10; }
+}

@@ -79,6 +79,7 @@
 
   // The section each component draws into, as Phase 1's page has it
   var HOST = {
+    'play-section': '<section class="tp-home-sec" id="tp-home-kick"></section>',
     'nsw-basemap': '<section class="tp-home-sec" id="v2-bm"><div class="v2-wm-map v2-bm-map"><div class="v2-wm-map-in"></div><div class="v2-wm-names"></div></div></section>',
     'header': '<header class="tp-top" id="v2-top"></header>',
     'where-the-matches': '<section class="tp-home-sec" id="v2-wm"></section>',
@@ -118,6 +119,8 @@
     function opts(name) {
       var c = cfg.components[name], s = (c.settings || {}).phase1 || {}, p = Object.assign({}, base, s);
       p.tokens = Object.assign({}, s.tokens || {});
+      // The Play section's demo plays Drop goal from this test bed; the game reads ?demo and ?team= anywhere in the address
+      if (name === 'play-section') Object.assign(p.tokens, { PLAY: 'mbPlay', GAME: 'masters/bed.html?c=drop-goal&g=' });
       if (name === 'drop-goal') Object.assign(p.tokens, { PLAY: 'mbPlay', SAVED: 'mbSaved', STORE: 'mb:', NAME: 'Test bed', FOCUSRING: on('focus') ? '\n<link rel="stylesheet" href="../../v2/no-focus-ring.css" />' : '' });
       return p;
     }

@@ -253,33 +253,7 @@
     try { frame.contentWindow.sessionStorage.removeItem('flow-c:dg-rotation'); } catch (e) {}
     if (isOpen) shut();
   });
-  /* ---------- How to play: the game playing itself on Home ----------
-     It plays once each time the Play section comes into view (24 Nov: on a loop it was repetitive), then rests. If it
-     is scrolled away or the game is opened before it finishes, it goes back to rest. With a mouse, moving onto it
-     plays it again. There is no Replay button: after a game it read as "replay the game". With reduced motion it
-     never plays (game.js). */
-  (function () {
-    var box = document.getElementById('sb-demo'), fr = document.getElementById('sb-demo-frame');
-    if (!box || !fr) return;
-    var seen = false, done = false;
-    // With a mouse the line says click, as the onboarding does
-    var how = document.getElementById('sb-demo-how');
-    if (how && matchMedia('(hover: hover) and (pointer: fine)').matches) how.innerHTML = '<strong>How to play:</strong> click to drop the ball, then click again as it bounces.';
-    function api() { try { return fr.contentWindow && fr.contentWindow.__dgDemo; } catch (e) { return null; } }
-    function sync() {
-      var a = api(); if (!a) return;
-      a.onDone = function () { done = true; };
-      if (done) return;
-      if (seen && !isOpen) { if (!a.playing()) a.play(); } else if (a.playing()) a.stop();
-    }
-    box.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && done) { done = false; sync(); } });
-    fr.addEventListener('load', sync);
-    // Every kicker has a team (January brief): the picked one, or Australia, the host, before anyone has picked
-    fr.src = GAME + '?demo&team=' + encodeURIComponent(teams().split(',')[0] || 'Australia');
-    if (window.IntersectionObserver) new IntersectionObserver(function (es) { var was = seen; seen = es[es.length - 1].isIntersecting; if (seen && !was) done = false; sync(); }, { root: body, threshold: 0.6 }).observe(box);
-    else seen = true;
-    window.sbDemoSync = sync;
-  })();
+  // How to play, Home's Play section: the play-section master (sb-play-section.js, 2 Dec 2026)
 
   // A reset link that had the game open, or a shared link to it
   /* ?view=kick opens the game once. It is taken off the address first, so refreshing the page shows Home, not the game

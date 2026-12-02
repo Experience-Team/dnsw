@@ -271,6 +271,10 @@
             { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' },
             { k: 'demo', label: 'How to play: the game plays itself once', where: 'all three, the Play section on Home' },
             { k: 'focus', label: 'Focus rings hidden', where: 'Phase 1, for the video' }] } },
+        { name: 'Play section', src: 'play-section/', what: 'Home\u2019s section for Drop goal: the game playing itself once to show how, Play now, and Or see all the places.',
+          quiet: 'Play now and the picture open the Drop goal master (its own card); here they do nothing. Also set per prototype, with nothing to see: the id and class prefix (v2- in Phase 1, sb- in Phase 2 and Experimental), the heading level, and the game page and layer it opens.',
+          bed: { c: 'play-section', sel: '#tp-home-kick', toggles: [
+            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' }] } },
         { name: 'Header', src: 'header/', what: 'The site header: the host city lockup far left, The Third Half logo far right, on phones and on desktop.',
           quiet: 'No setting changes what you see. Set per prototype: the header\u2019s id (v2-top in Phase 1, v1-top in Phase 2, ex-top in Experimental). Phase 2\u2019s and Experimental\u2019s section tabs sit under it on a phone and between the two on desktop; they are each page\u2019s own.',
           bed: { c: 'header', sel: '#v2-top', toggles: [] } },
@@ -294,7 +298,6 @@
     { id: 'own', title: 'Each prototype’s own', short: 'Each prototype’s own',
       intro: 'In all three prototypes, but each keeps its own version. Pick a prototype on a card, or see all three side by side.',
       items: [
-        { name: 'Play section', what: 'Home\u2019s section for Drop goal: the game playing itself once, and Play now. The game itself is the Drop goal master, above.', live: same('#tp-home-kick') },
         { name: 'Hero', what: 'The picture and headline at the top of Home.', live: same('.tp-home-hero') },
         { name: 'Welcome', what: 'Welcome to The Third Half and its intro.', live: same('#tp-home-welcome') },
         { name: 'Some Post-Match Highlights', what: 'Articles in a row.', live: same('#tp-home-reads') },
