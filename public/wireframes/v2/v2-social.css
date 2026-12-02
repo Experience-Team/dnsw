@@ -1,5 +1,6 @@
-/* Sydney on social (25 Nov 2026), Version 2's own copy: the Home section and its full-screen viewer. Script: v2-social.js.
-   Version 1 has its own copy (v1/v1-social.css, classes tp-soc-). Nothing here is shared. */
+/* COPY of masters/social/social.css for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:c481e324eeb0 copy:f8a5774269aa */
+/* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy): the Home section and its full-screen viewer.
+   Script: social.js. */
 .v2-soc[hidden] { display: none; }
 .v2-soc-sample { margin-top: var(--space-1); font-size: var(--fs-sm, .8125rem); line-height: 1.4; }
 

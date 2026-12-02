@@ -250,7 +250,7 @@
   var resetB = document.getElementById('tp-reset');
   if (resetB) resetB.addEventListener('click', function () {
     try { localStorage.removeItem(SEEN); } catch (e) {}
-    try { frame.contentWindow.sessionStorage.removeItem('flow-c:dg-rotation'); } catch (e) {}
+    try { frame.contentWindow.sessionStorage.removeItem('exp:flow-c:dg-rotation'); } catch (e) {}
     if (isOpen) shut();
   });
   /* ---------- How to play: the game playing itself on Home ----------

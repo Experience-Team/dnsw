@@ -146,15 +146,26 @@
   // For the game (v2/drop-goal/): Escape on its kick screen closes it, and its own full-screen list hides the cross
   var howB = document.getElementById('v2-play-how');
   var crossOff = false, cardUp = false;
-  if (howB) howB.addEventListener('click', practise);
+  // How to play (28 Nov 2026, Phase 1 since 2 Dec 2026 with the shared game): the ? opens the game's short how-to card,
+  // which offers the practice kick; it used to start a practice at once, and on a result card that threw the card away
+  function howTo() { var a = null; try { a = frame.contentWindow && frame.contentWindow.__dgHow; } catch (e) {} if (a && isOpen) a.open(); else practise(); }
+  if (howB) howB.addEventListener('click', howTo);
+  var pracOn = false, cardOn = false;
+  function syncHow() { if (howB) howB.hidden = pracOn || cardOn || crossOff; }
+  // a game loaded afresh (a new kicker) starts with no practice and no card
+  if (frame) frame.addEventListener('load', function () { pracOn = false; cardOn = false; });
   var seeB = document.getElementById('v2-kick-places');
   if (seeB) seeB.addEventListener('click', function () { openPlaces(seeB); });
   window.v2Play = { open: openGame, places: openPlaces, close: closeGame, isOpen: function () { return isOpen; }, reload: loadGame, focus: focusGame, enter: enter,
     // During the practice kick How to play is put away; it comes back, fading in, when the game is ready
-    practiceStart: function () { if (howB) howB.hidden = true; },
-    practiceDone: function () { try { localStorage.setItem(SEEN, '1'); } catch (e) {} if (howB && howB.hidden && !crossOff) { howB.hidden = false; if (!still() && howB.animate) howB.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); } },
+    practiceStart: function () { pracOn = true; syncHow(); },
+    howClosed: function () { if (howB && !howB.hidden) howB.focus({ preventScroll: true }); },
+    // A result card is up: How to play steps aside until it has gone
+    card: function (up) { cardOn = !!up; syncHow(); },
+    practiceDone: function () { pracOn = false; try { localStorage.setItem(SEEN, '1'); } catch (e) {} if (howB && howB.hidden && !crossOff && !cardOn) { howB.hidden = false; if (!still() && howB.animate) howB.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); } },
     changeTeam: function () { if (window.v2Onboard) window.v2Onboard.start(); },
-    cross: function (show) { crossOff = !show; if (closeBtn) closeBtn.hidden = crossOff || cardUp; var h = document.getElementById('v2-play-how'); if (h) h.hidden = !show; },
+    cross: function (show) { crossOff = !show; if (closeBtn) closeBtn.hidden = crossOff || cardUp; syncHow(); },
+    syncHow: function () { syncHow(); },
     // A result card on a phone has its own close cross: Back steps aside while the card is up (v2/drop-goal/result.js)
     back: function (show) { cardUp = !show; if (closeBtn) closeBtn.hidden = crossOff || cardUp; } };
 

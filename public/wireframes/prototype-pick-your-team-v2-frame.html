@@ -52,6 +52,7 @@
 <link rel="stylesheet" href="v2/v2.css" />
 <link rel="stylesheet" href="v2/v2-social.css" />
 <link rel="stylesheet" href="v2/v2-phase1.css" />
+<link rel="stylesheet" href="v2/v2-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v2/v2-where-the-matches.css" />
 <link rel="stylesheet" href="v2/v2-where-the-matches-layers.css" />
 <link rel="stylesheet" href="v2/v2-device.css" />
@@ -454,6 +455,7 @@
 <!-- Version 2's own scripts (v2/README.md): the team engine (the saved state, the hand of cards, toasts) and Home itself.
      The old planner's scripts (v2-third-half.js, v2-map.js, v2-plan.js) were removed on 2 Dec 2026. -->
 <script src="v2/v2-teams.js"></script>
+<script src="v2/v2-faqs.js"></script><!-- The FAQs: the shared component (masters/faqs, 2 Dec 2026), this page's own copy -->
 <script src="v2/v2-home.js"></script><script src="v2/v2-onboard.js"></script>
 <script src="v2/v2-view.js"></script>
 <!-- Your plan, the simple saved list (24 Nov): the game's places, watch parties and kit colours are read here too, for the rows -->
@@ -464,6 +466,7 @@
 <script src="v2/v2-nsw-basemap.js"></script>
 <script src="v2/v2-where-the-matches-layers.js"></script>
 <script src="v2/v2-where-the-matches.js"></script>
+<script src="v2/v2-go-beyond.js"></script>
 <script src="v2/v2-phase1.js"></script><!-- Phase 1 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, Your plan) -->
 <script>
 /* Reset prototype and ?reset: clear every key this version saved (v2:, in both stores), leaving the viewer's own
@@ -567,14 +570,15 @@
     ] },
     { sel: '#v2-play', title: 'Drop goal', points: [
       'Design: styled to docs/drop-goal-style.png: the kick screen (right) and the result screen (left). On phones the nation table sits under the logo. After a goal on a phone the card slides up and pushes the field off the top in one movement, leaving Kick again alone at the top; from 700px wide the posts and the framed place sit beside the card.',
-      'Practice kick: the first time the pitch is shown, and from the ? beside the close cross. Tap to drop, the ball drops and stops at the bounce with the bar\u2019s marker in the yellow KICK zone, Tap now to kick, and it goes through at normal speed. Then: You\u2019ve got it. This time it won\u2019t wait: tap as it bounces. It replaces the rules screen and its picture. Nothing in it is timed, it can be skipped, and it does not count: no place, no +3, nothing used from the rotation.',
+      'Shared game (2 Dec 2026): Drop goal is one master for every prototype (masters/drop-goal, from Phase 2\u2019s copy), so Phase 1 has the 28 Nov playtest changes: the flat meter that fills, the landing ring, the Practice panel and Now for real card, How to play, Kicked and Too late, the goal naming the place, and taps taken on release.',
+      'Practice kick: the first time the pitch is shown, and from How to play. A Practice panel says it doesn\u2019t count and the ball waits. Tap to drop, the ball stops at the bounce, Tap now to kick. It ends on Got it (That\u2019s the timing), never a goal, then a Now for real card says the ball won\u2019t wait; a tap starts the game, or it starts itself. It can be skipped and does not count: no place, no +3, nothing used from the rotation.',
       'Try it: tap, click, Space or Enter drops the ball, and again kicks it as it bounces. The call to act follows the taps: Tap to drop, Tap to kick, then Kick now (yellow) while a kick would score, in step with the bar\u2019s KICK zone. Early goes wide, late falls short, and one tap alone says No kick. A miss on the first real kick is the game\u2019s own miss line.',
       'Wording: with a mouse the game says Click wherever it says Tap: the calls to act, the hints, the miss lines and the practice kick.',
-      'Practice kick, quieter (24 Nov): while it is on, the nation table, Kicking for [team] and How to play are hidden, and fade in when the game is ready. A second press before the bounce says Too soon. Wait for the bounce, then tap. Left waiting two seconds it says Too late: in the game it won\u2019t wait. Tap now. The kick still goes through either way.',
-      'Back, not a cross: the game has Back with an arrow at the top left, and How to play at the top right. On phones, while a result card is up, Back steps aside and the card has its own close cross, which does what Kick again does.',
+      'Practice kick, quieter: while it is on, the nation table, Kicking for [team] and How to play are hidden, and fade in when the game is ready. A second press before the bounce says Too soon. Wait for the bounce, then tap. Left waiting it nudges (Still waiting), never a telling-off.',
+      'Back, not a cross: the game has Back with an arrow at the top left, and How to play (?) at the top right, which opens a short card that offers the practice kick. While a result card is up How to play steps aside, and on phones Back does too: the card has its own close cross, which does what Kick again does.',
       'The reveal: a place with no picture shows its name on the team\u2019s colour between the posts, and as a poster in the card\u2019s picture space. Stand-in pictures are marked as stand-ins.',
-      'The caption above the bar is typed out quickly each time it changes, to draw the eye. Reduced motion shows it at once.',
-      'See the places is not offered inside the game: Home has Or see all the places. The buttons say Add and Added, the same word as the articles.',
+      'The caption above the bar is typed out quickly each time it changes, to draw the eye, except a line the next tap is timed against, which shows at once. Reduced motion shows every line at once.',
+      'Or see the places shows on the pitch after three misses in a row, so nobody has to score to see them; Home also has Or see all the places. The buttons say Add and Added, the same word as the articles.',
       'Design: at rest, the line above the bar says what a goal lands on for this team (a place near where they play, or their watch party). It is the one place everyone sees it, now the rules screen is gone.',
       'Design: the kick window opens as the ball lands and stays open for 0.3s (card 10\u2019s was 0.2s, starting just before the bounce, so a tap reacting to the bounce always came up short).',
       'Places: the first picked team, the kicker, decides what a goal lands on. A team that plays in NSW: towns and things to do near where it plays (Sydney, Newcastle, or both, two from the next match\u2019s city for every one from the other), with its next NSW match beside the place (teams, date, kick-off, stadium, from the fixtures). No place repeats until every place in the set has been shown.',

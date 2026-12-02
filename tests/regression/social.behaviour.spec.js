@@ -1,12 +1,18 @@
-// Sydney on social (25 Nov 2026): the module on both homepages (Version 1's tp-soc, Version 2's v2-soc) and its viewer, over
-// the whole phone. Opens each version's own page at 390 wide. Fixtures: public/wireframes/concepts-social.js (gap fields,
-// docs/product-data-contract.md section 21).
+// Sydney on social (25 Nov 2026), the shared component (masters/social, 2 Dec 2026): the module on each homepage that has a copy
+// (Phase 1's v2-soc, Phase 2's and Experimental's tp-soc) and its viewer, over the whole phone. The prototypes and their names come
+// from masters/prototypes.json, so a prototype that gains the component gains these tests. Opens each page at 390 wide. Fixtures:
+// concepts-social.js (gap fields, docs/product-data-contract.md section 21).
 import { test, expect } from './helpers.js';
+import { readFileSync } from 'node:fs';
 
-const VERSIONS = [
-  { name: 'Version 1', page: '/wireframes/prototype-pick-your-team-v1-frame.html', pf: 'tp' },
-  { name: 'Version 2', page: '/wireframes/prototype-pick-your-team-v2-frame.html', pf: 'v2' },
-];
+const CFG = JSON.parse(readFileSync(new URL('../../public/wireframes/masters/prototypes.json', import.meta.url), 'utf8'));
+const SOC = CFG.components.social;
+const VERSIONS = Object.keys(SOC.in).map((k) => {
+  const p = { ...CFG.prototypes[k], ...((SOC.settings || {})[k] || {}) };
+  // Where the viewer (prototype-pick-your-team.html) shows it: its ?phase= and its frame
+  const viewer = { phase1: { phase: '1', frame: 'sh-f2' }, phase2: { phase: '2', frame: 'sh-f1' }, experimental: { phase: 'experimental', frame: 'sh-f3' } }[k];
+  return { name: p.name, page: '/wireframes/' + p.page, pf: p.prefix.replace(/-$/, ''), file: p.page, viewer };
+});
 
 for (const V of VERSIONS) {
   const sel = (s) => `.${V.pf}-soc-${s}`;
@@ -127,16 +133,10 @@ for (const V of VERSIONS) {
       await go(page);
       const url = page.url();
       const link = page.locator(`${sec} ${sel('visit')} a`).first();
-      if (V.pf === 'tp') {
-        // Version 1 (27 Nov 2026): an account with an address opens it in a new tab
-        await expect(link).toHaveAttribute('href', /^https:\/\//);
-        await expect(link).toHaveAttribute('target', '_blank');
-        expect(await link.getAttribute('rel')).toContain('noopener');
-      } else {
-        // Version 2: still placeholders
-        await link.click();
-        await expect(page.locator(`#${V.pf}-soc-say`)).toContainText('Placeholder link');
-      }
+      // An account with an address opens it in a new tab (27 Nov 2026; every prototype since the master, 2 Dec 2026)
+      await expect(link).toHaveAttribute('href', /^https:\/\//);
+      await expect(link).toHaveAttribute('target', '_blank');
+      expect(await link.getAttribute('rel')).toContain('noopener');
       expect(page.url()).toBe(url);
     });
 
@@ -256,11 +256,11 @@ for (const V of VERSIONS) {
     for (const [w, h] of [[1518, 832], [1280, 800]]) {
       test(`stories and a post stay inside the phone at ${w} wide`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: h });
-        await page.goto(`/wireframes/prototype-pick-your-team.html?theme=hifi&phase=${({ 1: '2', 2: '1', 3: 'experimental' })[V.name.slice(-1)]}`);
-        const fr = page.frameLocator(`#sh-f${V.name.slice(-1)}`);
+        await page.goto(`/wireframes/prototype-pick-your-team.html?theme=hifi&phase=${V.viewer.phase}`);
+        const fr = page.frameLocator(`#${V.viewer.frame}`);
         await expect(fr.locator('#tp-phone')).toBeVisible();
         const inside = async (what) => {
-          const m = await page.frame({ url: new RegExp(`v${V.name.slice(-1)}-frame`) }).evaluate((pf) => {
+          const m = await page.frame({ url: (u) => u.href.includes(V.file) }).evaluate((pf) => {
             const ph = document.getElementById('tp-phone').getBoundingClientRect();
             return ['head', 'cap', 'x'].map((k) => document.querySelector(`.${pf}-soc-${k}, #${pf}-soc-${k}`)).filter(Boolean).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left - ph.left, r: ph.right - r.right, t: r.top - ph.top, b: ph.bottom - r.bottom }; });
           }, V.pf);

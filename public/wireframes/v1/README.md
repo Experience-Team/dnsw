@@ -58,5 +58,11 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 | --- | --- | --- | --- | --- |
 | Where the matches are (the map and match list) | `v1-where-the-matches.js`, `.css`, drawn into `#v1-wm` | `../masters/where-the-matches/` (from Phase 1's section) | 1 Dec 2026 | settings only (prefix `v1-`, heading `h3`); no layers add-on |
 | The drawn NSW base map | `v1-nsw-basemap.js` (`window.v1BaseMap`), also read by the trip map | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
+| Fan spots (sample fan zones, villages and pubs) | `v1-fanspots.js` | `../masters/fan-spots/` | 2 Dec 2026 | none |
+| The match fixtures and the data around them | `concepts-fixtures.js` (name kept) | `../masters/fixtures/` (from Phase 2's copy) | 2 Dec 2026 | none |
+| Sydney on social | `v1-social.js` and `.css`, and its data `concepts-social.js` | `../masters/social/` (from Phase 2's copy) | 2 Dec 2026 | classes `tp-soc`, global `tpSocial` (names kept) |
+| Drop goal (the game, in its own frame) | `drop-goal-v2/` (the whole folder) | `../masters/drop-goal/` (from Phase 2's copy) | 2 Dec 2026 | tokens: the page's game and plan objects, storage prefix `flow-c:`, tab title |
+| Go beyond the match | `v1-go-beyond.js`, `.css` | `../masters/go-beyond/` (from Phase 1's copy) | 2 Dec 2026 | ids `v1-p-`, card titles `h4`; the stacked list became the row of cards (agreed 2 Dec 2026) |
+| The FAQs | `v1-faqs.js` | `../masters/faqs/` | 2 Dec 2026 | none |
 
 Until 1 Dec 2026 the section was `#v1-p-matches` (`v1-p-` and `v1-m` classes) and the base map `v1-basemap.js`. The team's flag on its rows and the one-row filters on a phone came with the master.

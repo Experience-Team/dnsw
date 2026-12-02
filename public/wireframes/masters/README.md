@@ -8,8 +8,15 @@ own files) and a fix made once reaches every copy when it is copied.
 | --- | --- | --- | --- | --- |
 | `where-the-matches/` | Where the matches are: the map and the match list (`#v2-wm`, `#v1-wm`, `#ex-wm`) | with the layers add-on | yes | yes |
 | `nsw-basemap/` | The drawn NSW base map (coast, harbours, lakes, place names) the map and Phase 2's trip map draw | yes | yes | yes |
+| `fan-spots/` | Sample fan zones, fan villages, pubs and clubs (`window.__G__FanSpots`) | yes | yes | yes (keeps `v1-`) |
+| `fixtures/` | The match fixtures and the data around them (`concepts-fixtures.js`, name kept) | yes | yes | yes |
+| `social/` | Sydney on social, its viewer and its sample data | yes | yes (keeps `tp-soc`) | yes (keeps `tp-soc`) |
+| `drop-goal/` | Drop goal, the game in its own frame: a whole folder | `v2/drop-goal/` | `v1/drop-goal-v2/` | `v1/drop-goal-v2/` |
+| `go-beyond/` | Go beyond the match: regions and road trips in a row of cards | yes | yes | yes |
+| `faqs/` | The Rugby World Cup 2027 FAQs | yes | yes | yes |
 
-Started 1 Dec 2026 with Where the matches are; other components move here one at a time.
+Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card,
+Pick a team and the picker, Your plan, and the footer and hero (written into each page's HTML).
 
 ## Working with a component
 
@@ -30,6 +37,13 @@ npm run component:check
   script before the component's), and the component's one placeholder. The copy script prints the placeholder.
 - **A difference between prototypes** is either a setting in `prototypes.json` (the heading level, the prefix) or an add-on a
   prototype includes or leaves out (`in`), never an edited copy.
+- **A component's own settings** (`settings`, per prototype) override the prototype's for that component only: a prefix or
+  global a page already used (`tp-soc`, `v1FanSpots`), `filePrefix` where file names and classes differ, `dest` for a
+  folder component, and `tokens`, the component's own tokens (`__PLAY__`, `__STORE__`, `__B__` and the like), each listed with
+  its reason in the component's `why`.
+- **`keepNames`** keeps a file's own name in the copy (`concepts-fixtures.js`, `concepts-social.js`): all of a component's
+  files (`true`) or a list. **`folder`** copies a whole folder under its own names into `<dir>/<dest>/` (Drop goal, whose
+  `index.html` copy starts with an HTML comment as its header line).
 
 ## Tokens
 

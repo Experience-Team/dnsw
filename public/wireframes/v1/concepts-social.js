@@ -1,3 +1,4 @@
+/* COPY of masters/social/concepts-social.js for Phase 2 (tp-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:d25522e4d925 copy:d25522e4d925 */
 /* Sydney on social (25 Nov 2026): fixtures for Version 1 and Version 2's Sydney on social module. Data only, read only
    by both (like concepts-fixtures.js); nothing here runs. Every field is a gap field (docs/product-data-contract.md §21)
    and none exists in live data, so all of it is invented sample content: the accounts, handles, links, pictures,

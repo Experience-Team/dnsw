@@ -184,57 +184,6 @@
   if (startA && artBy(startA[1])) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startArt); else setTimeout(startArt, 0); }
   window.tpArticle = { open: function (s) { openArt(s, { push: true }); }, close: back, get: function () { return reading; } };
 
-  /* ---------- FAQs (answers supplied 22 Nov): each opens and closes on its own ----------
-     The questions and answers as the user gave them, links included. An answer is a list of paragraphs; [text](url)
-     marks a link, which opens in a new tab and says so to screen readers. */
-  var FAQ = [
-    ['How can I buy Rugby World Cup 2027 tickets?', [
-      'Tickets are on sale now, subject to availability, and only through official [Rugby World Cup 2027](https://rwc2027.rugbyworldcup.com/) ticketing channels.']],
-    ['Will there be fan festivals?', [
-      'Fan festivals are planned across the host cities, including Sydney and [Newcastle](https://www.visitnsw.com/destinations/north-coast/newcastle-area). Locations, dates and programming will be announced closer to the tournament on the official website.']],
-    ['What can I do before or after a match?', [
-      'Make match day part of a bigger NSW trip: Sydney’s [harbour](https://www.sydney.com/destinations/sydney/sydney-city/sydney-harbour), [beaches](https://www.sydney.com/things-to-do/beaches-and-water-activities), [dining](https://www.sydney.com/things-to-do/food-and-drink) and [neighbourhoods](https://www.sydney.com/destinations), or Newcastle’s [best beaches](https://www.visitnsw.com/articles/different-ways-to-play-at-newcastles-best-beaches), [hikes](https://www.visitnsw.com/articles/best-hikes-and-walks-in-newcastle) and [food and drink](https://www.visitnsw.com/articles/food-and-drink-experiences-in-newcastle). There is also time for a [day trip](https://www.sydney.com/articles/best-day-trips-from-sydney).']],
-    ['How do I get to Rugby World Cup 2027 matches in NSW?', [
-      'Public transport is the easy way to get to matches in Sydney and Newcastle. Plan your journey to Sydney Football Stadium, Accor Stadium (Stadium Australia) and Newcastle Stadium with the Transport for NSW [Trip Planner](https://transportnsw.info/trip-planner); event transport details come closer to the tournament. Hiring a car? See [car hire and driving in NSW](https://www.sydney.com/travel-information/car-rentals-and-driving).']],
-    ['Can I visit both Sydney and Newcastle during the tournament?', [
-      'Yes. They are around 160km apart, by train or on a road trip through the [Central Coast](https://www.visitnsw.com/destinations/central-coast) and [Hunter Valley](https://www.visitnsw.com/destinations/hunter/hunter-valley).']],
-    ['What else can I see and do in NSW during Rugby World Cup 2027?', [
-      'Plenty beyond the host cities: a coastal [road trip](https://www.visitnsw.com/things-to-do/drives-and-road-trips), the [wineries of the Hunter Valley](https://www.visitnsw.com/articles/sip-through-hunter-valleys-best-wineries-and-cellar-doors), the [Blue Mountains](https://www.visitnsw.com/destinations/blue-mountains) or [regional NSW](https://www.visitnsw.com/destinations/country-nsw). Our [travel inspiration articles](https://www.visitnsw.com/articles) help you start planning.']]
-  ];
-  /* Kept out of the list (29 Nov 2026): the seventh question, How do I get around NSW?, is not one of the six on sydney.com/events/rugbyworldcup27 and its times and tips were made up.
-         ['How do I get around NSW?', [
-           'Plane: Sydney Airport trains reach the city in about 15 minutes, and Newcastle Airport is about 30 minutes by road from the city. See [Visit NSW](https://www.visitnsw.com/) for getting here.',
-           'Public transport: one Opal card covers trains, light rail, buses and ferries. Tap on and tap off. Plan a trip with [Transport for NSW](https://transportnsw.info/).',
-           'Ferry: harbour ferries leave from Circular Quay for Manly, Parramatta and across the water. Times are on [Transport for NSW](https://transportnsw.info/).',
-           'Car hire: hire at the airport or in the city. On match days the train is easier, as parking near the grounds is limited. See [Visit NSW](https://www.visitnsw.com/) for road trips.',
-           'Ride share: available across Sydney and Newcastle. After a match, expect queues and street closures near the ground. See [Transport for NSW](https://transportnsw.info/) for the options.',
-           'Bike: cycleways link the harbour, Centennial Park and Olympic Park. Ask a visitor centre about hire, or see [sydney.com](https://www.sydney.com/).',
-           'Sample details: the times and tips here are made up for this prototype. The links go to the real sites.'
-         ]],
-     
-  */
-  // Plain text with [text](url) links: the text is escaped, each link opens in a new tab and says so
-  function linked(t) {
-    var out = '', re = /\[([^\]]+)\]\((https?:[^)\s]+)\)/g, last = 0, m;
-    while ((m = re.exec(t))) {
-      out += esc(t.slice(last, m.index)) + '<a class="tp-faq-link" href="' + esc(m[2]) + '" target="_blank" rel="noopener">' + esc(m[1]) + '<span class="visually-hidden"> (opens in a new tab)</span></a>';
-      last = re.lastIndex;
-    }
-    return out + esc(t.slice(last));
-  }
-  var faq = document.getElementById('tp-faq');
-  faq.innerHTML = FAQ.map(function (f, i) {
-    return '<div class="tp-faq-i"><h4 class="tp-faq-h"><button type="button" class="tp-faq-q" id="tp-faq-q' + i + '" aria-expanded="false" aria-controls="tp-faq-a' + i + '"><span>' + esc(f[0]) + '</span>' +
-      '<svg class="tp-faq-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button></h4>' +
-      '<div class="tp-faq-a" id="tp-faq-a' + i + '" role="region" aria-labelledby="tp-faq-q' + i + '"><div class="tp-faq-in">' + f[1].map(function (p) { return '<p' + (/^Sample details/.test(p) ? ' class="v1-sample-note"' : '') + '>' + linked(p) + '</p>'; }).join('') + '</div></div></div>';
-  }).join('');
-  faq.addEventListener('click', function (e) {
-    var b = e.target.closest('.tp-faq-q'); if (!b) return;
-    var open = b.getAttribute('aria-expanded') !== 'true';
-    b.setAttribute('aria-expanded', open);
-    b.closest('.tp-faq-i').classList.toggle('is-open', open);
-  });
-
   /* ---------- Updates: an email only; a confirmation in place of a toast, as the change shows where they are ---------- */
   var form = document.getElementById('tp-news'), email = document.getElementById('tp-news-email');
   var err = document.getElementById('tp-news-err'), done = document.getElementById('tp-news-done');

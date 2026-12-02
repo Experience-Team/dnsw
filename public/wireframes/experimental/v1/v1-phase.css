@@ -53,10 +53,6 @@
 #tp-phone .v1-p-venue-h { margin: 0; padding-left: 1.1em; font-size: var(--fs-sm, .875rem); line-height: 1.4; }
 
 /* ---------- Go beyond the match ---------- */
-#tp-phone .v1-p-regions { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); }
-#tp-phone .v1-p-region { display: grid; gap: var(--space-1); padding-bottom: var(--space-4); border-bottom: 1px solid var(--c-line-soft); }
-#tp-phone .v1-p-region-t { margin: 0; font-size: 1.125rem; line-height: 1.2; }
-#tp-phone .v1-p-region-l { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
 #tp-phone .v1-p-roadtrips { margin: var(--space-4) 0 0; }
 
 /* ---------- Share ---------- */
@@ -77,7 +73,6 @@
   html[data-flow="c"].pv-device #tp-phone .v1-p-follow > * { grid-column: 1 / -1; }
   html[data-flow="c"].pv-device #tp-phone .v1-p-follow > .v1-p-pms { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-5); }
   html[data-flow="c"].pv-device #tp-phone .v1-p-venues-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
-  html[data-flow="c"].pv-device #tp-phone .v1-p-regions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
 }
 
 /* Phase 2: the way into the planner, under a followed team's matches */

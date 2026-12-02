@@ -1,6 +1,7 @@
-/* Drop goal, Version 2: which place a goal lands in, the result screen, See the places, and Save.
+/* COPY of masters/drop-goal/result.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:5a6137317909 copy:c160fce61134 */
+/* Drop goal: which place a goal lands in, the result screen, See the places, and Save.
    docs/drop-goal-brief.md (Result screen, Places). Style: docs/drop-goal-style.png (left).
-   - The person's places come from where their picked teams play in NSW (the match fixtures, ../../concepts-fixtures.js):
+   - The person's places come from where their picked teams play in NSW (the match fixtures, ../concepts-fixtures.js):
      Sydney, Newcastle, or both. No team, or Every NSW match: both. No place repeats until every place in the set has
      been shown once (kept for this visit). Within each round of the set, places in the city of their next match come
      two for every one from the other city, so the weight changes the order, never how often a place is shown.
@@ -52,7 +53,7 @@
   }
 
   /* ---------- rotation: every place in the set once before any repeats, kept for this visit ---------- */
-  const ROT = 'v2:dg-rotation';   /* under v2:, so Version 2's Reset clears it */
+  const ROT = 'v2:dg-rotation';   /* under the page's own prefix, so its Reset clears it */
   function rot() { try { return JSON.parse(sessionStorage.getItem(ROT)) || {}; } catch (e) { return {}; } }
   function keep(r) { try { sessionStorage.setItem(ROT, JSON.stringify(r)); } catch (e) {} }
   function next(teams) {
@@ -101,6 +102,9 @@
     const s = readState(), on = !isSaved(p);
     const added = Array.isArray(s.added) ? s.added.filter(x => !(x && x.id === 'kick:' + p.id)) : [];
     if (on) added.push({ id: 'kick:' + p.id, kind: 'kick', title: p.name, day: '', unplaced: true, kick: { place: p.id, host_city: p.host_city } });
+    /* Where the page's planner keeps the saved state: the save goes through it (Phase 2's sb-play.js, v2Play.save), so
+       the plan, its bar and its counts follow at once. On its own the game writes the saved state itself */
+    try { if (parent !== window && parent.v2Play && parent.v2Play.save) { parent.v2Play.save(added[added.length - 1], on, 'kick:' + p.id); return isSaved(p); } } catch (e) {}
     s.added = added;
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
     return on;
@@ -151,9 +155,12 @@
   let shown = null, onAgain = null, openerR = null, push = null;
   const PHONE = matchMedia('(max-width: 699px)');   /* stacked below 700px, side by side from there (game.css) */
   /* On phones the page's Back button steps aside while the card is up (the card has its own close cross) */
+  /* While a result card is up, the page's How to play steps aside: pressed there it used to throw the card away (28 Nov 2026) */
+  function pageCard(up) { try { if (parent !== window && parent.v2Play && parent.v2Play.card) parent.v2Play.card(up); } catch (e) {} }
   function pageBack(show) { try { if (parent !== window && parent.v2Play && parent.v2Play.back) parent.v2Play.back(show); } catch (e) {} }
   function open(p, teams, again) {
     shown = p; onAgain = again;
+    pageCard(true);
     if (PHONE.matches) pageBack(false);
     $('dg-r-frame').innerHTML = api.frameSVG(p);
     $('dg-r-photo').innerHTML = photo(p, 'dg-r-img');
@@ -174,7 +181,7 @@
       out.href = p.url; out.textContent = (p.id === 'cabramatta' ? 'More places on ' : 'More about ' + p.name + ' on ') + host;
       out.insertAdjacentHTML('beforeend', '<span class="dg-sr"> (opens in a new tab)</span>'); out.hidden = false;
     } else out.hidden = true;
-    /* The last place a goal landed on, for the page's Share card (Version 2's own key) */
+    /* The last place a goal landed on, for the page's Share card (the page's own key, under its prefix like the rest of its saved state) */
     try { localStorage.setItem('v2:dg-last', JSON.stringify({ id: p.id, name: p.name, watch: watch })); } catch (e) {}
     const later = $('dg-r-later');
     later.hidden = !watch; later.textContent = watch ? `If ${p.team} get through, the later rounds are in NSW.` : '';
@@ -199,7 +206,7 @@
   }
   function close() {
     if (res.hidden) return;
-    pageBack(true);
+    pageBack(true); pageCard(false);
     const root = document.documentElement, done = () => { res.hidden = true; root.classList.remove('is-result'); };
     stage.inert = false;
     if (push) { push.onfinish = null; push = null; }
@@ -232,7 +239,7 @@
     return `<li class="dg-pl-row">${photo(p, 'dg-pl-img')}<div class="dg-pl-t"><b${p.kind === 'watch' ? ' class="dg-sample"' : ''}>${esc(p.name)}</b>${meta}${tagsHTML(p)}</div>` +
       `<button type="button" class="dg-save" data-id="${p.id}"></button></li>`;
   }
-  /* In the Version 2 page (24 Nov) the count is the whole of Your plan and it is a link: "[n] saved · Your plan" on
+  /* In the page (24 Nov) the count is the whole of Your plan and it is a link: "[n] saved · Your plan" on
      the result card and in the list opens the page's sheet over the game. On its own the game keeps the plain line */
   const planApi = () => { try { return parent !== window && parent.v2Saved ? parent.v2Saved : null; } catch (e) { return null; } };
   function countLine() {
@@ -266,7 +273,7 @@
     $('dg-pl-body').querySelectorAll('.dg-save').forEach(b => saveBtn(b, byId(b.dataset.id)));
     countLine();
   }
-  /* Shown full screen in the Version 2 page, the page's own close cross sits top right, where this layer's cross goes
+  /* Shown full screen in the page, the page's own close cross sits top right, where this layer's cross goes
      (check 7): it steps aside while the places are open, so the cross here closes the places and the game stays */
   function pageSettings(show) { try { if (parent !== window && parent.v2Play) parent.v2Play.cross(show); } catch (e) {} }
   /* ?places: the list on its own, opened from Home without the game (v2-view.js). All of it shows, nothing sits
@@ -278,7 +285,7 @@
     openerP = from; teams0 = teams;
     renderPlaces(ONLY);
     /* On its own there has been no kick, so the heading and line leave the posts and the goal out */
-    if (ONLY) { $('dg-pl-title').innerHTML = 'The places &middot; <span class="dg-sample">Sample</span>'; placesEl.querySelector('.dg-pl-p').firstChild.textContent = 'Add any of them to your plan. '; }
+    if (ONLY) { $('dg-pl-title').innerHTML = 'The places &middot; <span class="dg-sample dg-sample-word">Sample</span>'; placesEl.querySelector('.dg-pl-p').firstChild.textContent = 'Add any of them to your plan. '; }
     inertWas = [stage, res].map(el => [el, el.inert]); stage.inert = true; res.inert = true;
     placesEl.hidden = false; placesEl.scrollTop = 0;
     if (!ONLY && !reduce.matches && placesEl.animate) placesEl.animate([{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
@@ -323,7 +330,7 @@
       placesEl.hidden = true; placesEl.style.pointerEvents = ''; pageSettings(true);
       inertWas.forEach(([el, was]) => { el.inert = was; }); inertWas = []; openerP = null;
     },
-    reset() { pageBack(true); push = null; res.getAnimations().concat(stage.getAnimations()).forEach(a => { a.onfinish = null; a.cancel(); }); res.hidden = true; stage.inert = false; document.documentElement.classList.remove('is-result'); shown = null; onAgain = null; }
+    reset() { pageBack(true); pageCard(false); push = null; res.getAnimations().concat(stage.getAnimations()).forEach(a => { a.onfinish = null; a.cancel(); }); res.hidden = true; stage.inert = false; document.documentElement.classList.remove('is-result'); shown = null; onAgain = null; }
   };
   window.DG2Result = api;
 })();

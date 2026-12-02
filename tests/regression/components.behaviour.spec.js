@@ -38,7 +38,9 @@ for (const [name, page, own] of [['Phase 1', 'prototype-pick-your-team-v2-frame.
       await p.goto(`/wireframes/${page}?${flag}reset`);
       // the whole page, so pictures further down load too
       await p.evaluate(async () => { const b = document.querySelector('.cn-body') || document.scrollingElement; for (let y = 0; y < b.scrollHeight; y += 600) { b.scrollTop = y; await new Promise((r) => setTimeout(r, 40)); } });
-      await p.waitForLoadState('networkidle');
+      // Until nothing new has been asked for over a second (not networkidle: on CI, Phase 2 at desktop width never went quiet)
+      let last = -1, still = 0;
+      await expect.poll(() => { if (loaded.size === last) still++; else { still = 0; last = loaded.size; } return still >= 4; }, { intervals: [250], timeout: 20000 }).toBe(true);
       const outside = [...loaded].filter((u) => u !== page && !u.startsWith(own) && !u.startsWith('assets/'));
       expect(outside, `${name} loads files from outside ${own}`).toEqual([]);
       expect(failed).toEqual([]);

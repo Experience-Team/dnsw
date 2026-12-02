@@ -566,10 +566,13 @@ test.describe('Version 2', () => {
     await expect(g.locator('#dg-who')).toContainText('Kicking for Scotland');
     await expect.poll(() => game(page).evaluate(() => window.__dg2 && window.__dg2.practice())).toBe('drop');
     const f = game(page);
-    expect(await state(f)).toMatchObject({ head: 'Click to drop', hint: 'Practice kick. Click to drop the ball.' });
+    // the shared game (2 Dec 2026, Phase 2's 28 Nov playtest changes): a Practice panel names the mode where the table goes
+    expect(await state(f)).toMatchObject({ head: 'Click to drop', hint: 'Click to drop the ball. It will wait for you at the bounce.' });
+    await expect(g.locator('#dg-prac')).toBeVisible();
+    await expect(g.locator('#dg-prac')).toContainText('This kick doesn’t count.');
     await expect(g.locator('#dg-skip')).toBeVisible();
     await expect(g.locator('#dg-see')).toBeHidden();
-    await expect(g.locator('#dg-say')).toContainText('Practice kick.');
+    await expect(g.locator('#dg-say')).toContainText('Practice kick. It doesn’t count.');
     // the ball drops and waits at the bounce, in the KICK zone, for as long as it takes
     await pitchClick(page);
     await f.waitForFunction(() => window.__dg2.phase() === 'wait', null, { timeout: 4000 });
@@ -577,23 +580,35 @@ test.describe('Version 2', () => {
     await expect(g.locator('#dg-say')).toContainText('Click now to kick.');
     const zone = await f.evaluate(() => { const z = document.getElementById('dg-zone').getBoundingClientRect(), m = document.getElementById('dg-mark').getBoundingClientRect(), c = m.left + m.width / 2; return c > z.left && c < z.right; });
     expect(zone).toBe(true);
-    await page.waitForTimeout(2500);
+    // left waiting, a nudge and never a telling-off: the practice does not say Too late
+    await expect(g.locator('#dg-hint')).toHaveText('Still waiting. Click to kick.', { timeout: 6000 });
     expect((await state(f)).phase).toBe('wait');
-    await expect(g.locator('#dg-hint')).toHaveText('Too late: in the game it won’t wait. Click now.');
-    // the kick is a goal, and it does not count
+    // the kick is the timing, not a goal, and it does not count
     await pitchClick(page);
-    await f.waitForFunction(() => window.__dg2.phase() === 'goal', null, { timeout: 4000 });
-    // left waiting that long, the practice says it would be too late in the game, and why
-    await expect(g.locator('#dg-hint')).toHaveText('That was late. This time, click just as it bounces.');
-    await expect(g.locator('#dg-say')).toContainText('That was late.');
+    await expect(g.locator('#dg-head')).toHaveText('Got it', { timeout: 4000 });
+    await expect(g.locator('#dg-hint')).toHaveText('That’s the timing.');
+    // the handover: one card says the game starts now, and a click starts it
+    await expect(g.locator('#dg-now')).toBeVisible({ timeout: 4000 });
+    await expect(g.locator('#dg-now')).toContainText('Now for real');
+    await expect(g.locator('#dg-head')).toHaveText('Click to start');
+    await expect(g.locator('#dg-prac')).toBeHidden();
+    await page.waitForTimeout(600);   // a click in the card's first half second is never taken
+    await pitchClick(page);
     await f.waitForFunction(() => window.__dg2.phase() === 'hold', null, { timeout: 5000 });
+    await expect(g.locator('#dg-now')).toBeHidden();
     expect(await state(f)).toMatchObject({ practice: null, goals: 0, place: null, rot: null, head: 'Click to drop' });
     await expect(g.locator('#dg-result')).toBeHidden();
     await expect(g.locator('#dg-skip')).toBeHidden();
-    await expect(g.locator('#dg-see')).toBeHidden();   // not offered inside the page's game
-    // the game carries on as normal: a real kick that misses gets the game's own line
-    await pitchClick(page);
-    await expect(g.locator('#dg-say')).toHaveText('No kick. Click once to drop, then again as it bounces.', { timeout: 5000 });
+    await expect(g.locator('#dg-see')).toBeHidden();   // in the page it waits for three misses
+    // the game carries on as normal: a real kick that misses gets the game's own line, and three in a row offer the places
+    for (let k = 0; k < 3; k++) {
+      await pitchClick(page);
+      await expect(g.locator('#dg-say')).toHaveText('No kick. Click once to drop, then again as it bounces.', { timeout: 6000 });
+      await f.waitForFunction(() => window.__dg2.phase() === 'hold', null, { timeout: 6000 });
+      if (k < 2) { await expect(g.locator('#dg-see')).toBeHidden(); await f.evaluate(() => { document.getElementById('dg-say').textContent = ''; }); }
+    }
+    await expect(g.locator('#dg-see')).toBeVisible();
+    await expect(g.locator('#dg-see')).toHaveText('Or see the places');
     // first time only
     await page.locator('#v2-play-close').click();
     await playNow(page).click();
@@ -603,7 +618,7 @@ test.describe('Version 2', () => {
     expect((await state(game(page))).practice).toBeNull();
   });
 
-  test('A team picked on Home: no team screen, the practice kick can be skipped, and ? replays it', async ({ page }) => {
+  test('A team picked on Home: no team screen, the practice kick can be skipped, and ? opens How to play, which offers it again', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
     await page.evaluate(() => { window.v2Picker.pickTeam('Japan'); window.v2Picker.pickTeam('Wales'); });   // two teams, through the picker (the page picks one)
@@ -617,8 +632,15 @@ test.describe('Version 2', () => {
     await g.locator('#dg-skip').click();
     expect(await state(game(page))).toMatchObject({ practice: null, phase: 'hold', hint: 'A goal lands on a place near where Japan play.' });
     expect(await page.evaluate(() => localStorage.getItem('v2ob-seen'))).toBe('1');
-    // ? beside the cross plays it again
+    // ? beside the cross opens How to play (2 Dec 2026, the shared game), which offers the practice kick
     await page.locator('#v2-play-how').click();
+    await expect(g.locator('#dg-how')).toBeVisible();
+    await expect(g.locator('#dg-how-h')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(g.locator('#dg-how')).toBeHidden();
+    await expect(page.locator('#v2-play-how')).toBeFocused();
+    await page.locator('#v2-play-how').click();
+    await g.locator('#dg-how-prac').click();
     await expect.poll(() => game(page).evaluate(() => window.__dg2.practice())).toBe('drop');
     await g.locator('#dg-skip').click();
     // closing with the cross during the practice kick leaves it for next time
@@ -651,7 +673,7 @@ test.describe('Version 2', () => {
     await expect(ob).toBeHidden({ timeout: 3000 });
     expect(await page.evaluate(() => window.v2Picker.state.picked.join())).toBe('Scotland,Wales,Japan');
     await expect.poll(() => game(page).evaluate(() => window.__dg2 && window.__dg2.team())).toBe('Scotland');
-    await expect(g.locator('#dg-hint')).toHaveText('A goal lands on a Scotland watch party in NSW.');
+    await expect(g.locator('#dg-hint')).toHaveText('A goal lands on a watch party for Scotland in NSW.');
     // Home shows all three picked
     await page.locator('#v2-play-close').click();
     await expect(page.locator('#tp-picker .tp-card2[aria-pressed="true"]')).toHaveCount(3);
@@ -667,7 +689,7 @@ test.describe('Version 2', () => {
     await expect.poll(() => frameOf(page) && frameOf(page).evaluate(() => window.__dg2 && window.__dg2.practice())).toBe('drop');
     const g = inGame(page);
     await expect(g.locator('#dg-head')).toHaveText('Tap to drop');
-    await expect(g.locator('#dg-hint')).toHaveText('Practice kick. Tap to drop the ball.');
+    await expect(g.locator('#dg-hint')).toHaveText('Tap to drop the ball. It will wait for you at the bounce.');
     await page.touchscreen.tap(195, 460);
     await frameOf(page).waitForFunction(() => window.__dg2.phase() === 'wait', null, { timeout: 4000 });
     await expect(g.locator('#dg-head')).toHaveText('Tap now to kick');
@@ -732,8 +754,9 @@ test.describe('Version 2', () => {
     await expect(g.locator('#dg-r-frame')).toBeHidden();
     const top = await g.locator('.dg-r-pitch').boundingBox(), again = await g.locator('#dg-r-again').boundingBox();
     expect(top.height).toBeLessThanOrEqual(72);
-    // Kick again holds one line and stops short of How to play and the close cross, top right
-    expect(again.x + again.width).toBeLessThan((await page.locator('#v2-play-how').boundingBox()).x - (await page.locator('#v2-game').boundingBox()).x);
+    // How to play steps aside while the card is up (2 Dec 2026, the shared game); Kick again stops short of the corner where it sits
+    await expect(page.locator('#v2-play-how')).toBeHidden();
+    expect(again.x + again.width).toBeLessThan((await page.locator('#v2-game').boundingBox()).width - 56);
     await g.locator('#dg-r-again').click();
     await f.waitForFunction(() => window.__dg2.phase() === 'hold', null, { timeout: 4000 });
     await expect(g.locator('#dg-result')).toBeHidden();
@@ -1074,19 +1097,28 @@ test.describe('Version 2', () => {
     expect(await page.evaluate(() => { const ob = document.getElementById('v2-ob'); ob.scrollLeft = 50; return ob.scrollLeft; })).toBe(0);
   });
 
-  test('The caption above the bar is typed out, with the whole line there from the start', async ({ page }) => {
+  test('The caption above the bar is typed out, with the whole line there from the start; a line the next tap is timed against shows at once', async ({ page }) => {
     const f = await openGame(page, 'Wales');
     const line = 'Now click again as it bounces.';
-    // the first click to drop changes the line: a moment later it is part typed, and reads in full to code and screen readers
+    // the click to drop: the next click is timed against this line, so it shows in full at once (28 Nov 2026; typed, it
+    // finished after the ball had landed)
     const first = await f.evaluate(() => new Promise((r) => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
-      setTimeout(() => { const h = document.getElementById('dg-hint'), rest = h.querySelector('.dg-hint-rest'); r({ rest: !!rest, left: rest ? rest.textContent.length : 0, text: h.textContent }); }, 40);
+      setTimeout(() => { const h = document.getElementById('dg-hint'); r({ rest: !!h.querySelector('.dg-hint-rest'), text: h.textContent }); }, 40);
     }));
-    expect(first.text).toBe(line);
-    expect(first.rest).toBe(true);
-    expect(first.left).toBeGreaterThan(0);
-    // about half a second later it is all typed, and still the same line
-    await f.waitForFunction((l) => { const h = document.getElementById('dg-hint'); return !h.querySelector('.dg-hint-rest') && h.textContent === l; }, line, { timeout: 900, polling: 'raf' });
+    expect(first).toEqual({ rest: false, text: line });
+    // any other line is typed out, and reads in full to code and screen readers from the start
+    await f.waitForFunction(() => window.__dg2.phase() === 'hold', null, { timeout: 6000 });
+    const typed = await f.evaluate(() => new Promise((r) => {
+      const h = document.getElementById('dg-hint'), full = h.textContent;
+      window.__dgRetype();
+      setTimeout(() => { const rest = h.querySelector('.dg-hint-rest'); r({ full, rest: !!rest, left: rest ? rest.textContent.length : 0, text: h.textContent }); }, 40);
+    }));
+    expect(typed.full.length).toBeGreaterThan(0);
+    expect(typed.rest).toBe(true);
+    expect(typed.left).toBeGreaterThan(0);
+    expect(typed.text).toBe(typed.full);
+    await f.waitForFunction((l) => { const h = document.getElementById('dg-hint'); return !h.querySelector('.dg-hint-rest') && h.textContent === l; }, typed.full, { timeout: 3000, polling: 'raf' });
   });
 
   test('The caption above the bar: with reduced motion it is never typed', async ({ page }) => {
@@ -1105,12 +1137,13 @@ test.describe('Version 2', () => {
   test('Goal reveal: a place with no picture gets a poster with its name in capitals, and one with a picture shows it', async ({ page }) => {
     const f = await openGame(page, 'Wales');
     const g = inGame(page);
-    expect(await f.evaluate(() => ['the-rocks', 'newcastle-baths'].map((id) => !!window.DG2Places.find((p) => p.id === id).image))).toEqual([false, true]);
-    await showCard(f, 'the-rocks', 'Wales');
-    await expect(g.locator('#dg-r-name')).toHaveText('The Rocks');
+    // The Rocks has a supplied photo since the shared game (2 Dec 2026); the Hunter Valley is still to come
+    expect(await f.evaluate(() => ['hunter-valley', 'newcastle-baths'].map((id) => !!window.DG2Places.find((p) => p.id === id).image))).toEqual([false, true]);
+    await showCard(f, 'hunter-valley', 'Wales');
+    await expect(g.locator('#dg-r-name')).toHaveText('Hunter Valley');
     await expect(g.locator('#dg-r-photo .dg-poster')).toBeVisible();
-    await expect(g.locator('#dg-r-photo .dg-poster b')).toHaveText('THE ROCKS');
-    await expect(g.locator('#dg-r-photo .dg-poster')).toHaveAttribute('aria-label', 'The Rocks, picture to come');
+    await expect(g.locator('#dg-r-photo .dg-poster b')).toHaveText(/^HUNTER\s*VALLEY$/);   // a long name breaks onto two lines
+    await expect(g.locator('#dg-r-photo .dg-poster')).toHaveAttribute('aria-label', 'Hunter Valley, picture to come');
     await expect(g.locator('#dg-r-photo img')).toHaveCount(0);
     await showCard(f, 'newcastle-baths', 'Wales');
     await expect(g.locator('#dg-r-photo .dg-poster')).toHaveCount(0);

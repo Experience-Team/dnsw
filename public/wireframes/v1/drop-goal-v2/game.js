@@ -1,4 +1,5 @@
-/* Drop goal, Version 2: the kick screen.
+/* COPY of masters/drop-goal/game.js for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:a563880a1fb3 copy:7893821a83f1 */
+/* Drop goal: the kick screen.
    Mechanic: concept lab card 10 (dnsw-discovery-gallery, concept-lab/cards/5c-dropgoal.html), ported unchanged except
    the kick window (see T): the timings, how a kick is judged (contact), the two miss lines, the next ball arriving with a pass, and a tap at
    any point after a miss taking the next ball at once. Only the drawing is new: the scene is laid out flat in screen
@@ -678,7 +679,7 @@
   if (!DEMO) document.addEventListener('keydown', e => {
     if (howOpen) { if (e.key === 'Escape') { e.preventDefault(); closeHow(); } return; }
     if (R.isOpen()) return;
-    /* Escape on the kick screen leaves the game, when the Version 2 page shows it full screen */
+    /* Escape on the kick screen leaves the game, when the page shows it full screen */
     if (e.key === 'Escape') { try { if (parent !== window && parent.sbPlay) { e.preventDefault(); parent.sbPlay.close(); } } catch (x) {} return; }
     if (e.target && e.target.closest && e.target.closest('button')) return;      /* a button's own Enter and Space */
     if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) tap(); }
@@ -692,7 +693,7 @@
   if (/[?&]places(?:&|$)/.test(location.search)) R.openPlaces(null, teams);
   $('dg-r-see').addEventListener('click', e => R.openPlaces(e.currentTarget, teams));
 
-  /* ---------- the page around it: theme and annotations, when shown in the Version 2 phone ---------- */
+  /* ---------- the page around it: theme and annotations, when shown in the page ---------- */
   (function () {
     let pdoc = null;
     try { if (parent !== window) pdoc = parent.document; } catch (x) {}

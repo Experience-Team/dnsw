@@ -1,4 +1,5 @@
-/* Drop goal, Version 2: which place a goal lands in, the result screen, See the places, and Save.
+/* COPY of masters/drop-goal/result.js for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:5a6137317909 copy:8832e35b753c */
+/* Drop goal: which place a goal lands in, the result screen, See the places, and Save.
    docs/drop-goal-brief.md (Result screen, Places). Style: docs/drop-goal-style.png (left).
    - The person's places come from where their picked teams play in NSW (the match fixtures, ../concepts-fixtures.js):
      Sydney, Newcastle, or both. No team, or Every NSW match: both. No place repeats until every place in the set has
@@ -52,7 +53,7 @@
   }
 
   /* ---------- rotation: every place in the set once before any repeats, kept for this visit ---------- */
-  const ROT = 'flow-c:dg-rotation';   /* under flow-c:, Version 1's own */
+  const ROT = 'exp:flow-c:dg-rotation';   /* under the page's own prefix, so its Reset clears it */
   function rot() { try { return JSON.parse(sessionStorage.getItem(ROT)) || {}; } catch (e) { return {}; } }
   function keep(r) { try { sessionStorage.setItem(ROT, JSON.stringify(r)); } catch (e) {} }
   function next(teams) {
@@ -92,7 +93,7 @@
   }
 
   /* ---------- Save: Version 2's own copy of the planner's saved state ---------- */
-  const KEY = 'flow-c:tp-pick-v1';
+  const KEY = 'exp:flow-c:tp-pick-v1';
   function readState() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; } }
   function saved() { const a = readState().added; return Array.isArray(a) ? a.filter(x => x && x.kind === 'kick') : []; }
   const isSaved = p => saved().some(x => x.id === 'kick:' + p.id);
@@ -101,7 +102,7 @@
     const s = readState(), on = !isSaved(p);
     const added = Array.isArray(s.added) ? s.added.filter(x => !(x && x.id === 'kick:' + p.id)) : [];
     if (on) added.push({ id: 'kick:' + p.id, kind: 'kick', title: p.name, day: '', unplaced: true, kick: { place: p.id, host_city: p.host_city } });
-    /* In the sandbox page the planner keeps the saved state: the save goes through it (v1/sb-play.js, sbPlay.save), so
+    /* Where the page's planner keeps the saved state: the save goes through it (Phase 2's sb-play.js, sbPlay.save), so
        the plan, its bar and its counts follow at once. On its own the game writes the saved state itself */
     try { if (parent !== window && parent.sbPlay && parent.sbPlay.save) { parent.sbPlay.save(added[added.length - 1], on, 'kick:' + p.id); return isSaved(p); } } catch (e) {}
     s.added = added;
@@ -180,8 +181,8 @@
       out.href = p.url; out.textContent = (p.id === 'cabramatta' ? 'More places on ' : 'More about ' + p.name + ' on ') + host;
       out.insertAdjacentHTML('beforeend', '<span class="dg-sr"> (opens in a new tab)</span>'); out.hidden = false;
     } else out.hidden = true;
-    /* The last place a goal landed on, for the page's Share card (Version 1's own key, under flow-c: like the rest of its saved state) */
-    try { localStorage.setItem('flow-c:dg-last', JSON.stringify({ id: p.id, name: p.name, watch: watch })); } catch (e) {}
+    /* The last place a goal landed on, for the page's Share card (the page's own key, under its prefix like the rest of its saved state) */
+    try { localStorage.setItem('exp:flow-c:dg-last', JSON.stringify({ id: p.id, name: p.name, watch: watch })); } catch (e) {}
     const later = $('dg-r-later');
     later.hidden = !watch; later.textContent = watch ? `If ${p.team} get through, the later rounds are in NSW.` : '';
     const b = $('dg-r-save'); b.dataset.id = p.id; saveBtn(b, p); countLine();
@@ -238,12 +239,12 @@
     return `<li class="dg-pl-row">${photo(p, 'dg-pl-img')}<div class="dg-pl-t"><b${p.kind === 'watch' ? ' class="dg-sample"' : ''}>${esc(p.name)}</b>${meta}${tagsHTML(p)}</div>` +
       `<button type="button" class="dg-save" data-id="${p.id}"></button></li>`;
   }
-  /* In the Version 2 page (24 Nov) the count is the whole of Your plan and it is a link: "[n] saved · Your plan" on
+  /* In the page (24 Nov) the count is the whole of Your plan and it is a link: "[n] saved · Your plan" on
      the result card and in the list opens the page's sheet over the game. On its own the game keeps the plain line */
   const planApi = () => { try { return parent !== window && parent.sbSaved ? parent.sbSaved : null; } catch (e) { return null; } };
   function countLine() {
     const pa = planApi(), a = readState().added;
-    const n = pa ? (Array.isArray(a) ? a.filter(x => x && (x.kind === 'kick')).length : 0) : saved().length, el = $('dg-pl-count');
+    const n = pa ? (Array.isArray(a) ? a.filter(x => x && (x.kind === 'kick' || x.kind === 'v2art')).length : 0) : saved().length, el = $('dg-pl-count');
     if (el) { el.textContent = pa && n ? '' : n ? `${n} added to your plan` : 'Nothing added yet'; el.classList.toggle('is-none', !n); }
     ['dg-r-plan', 'dg-pl-plan'].forEach(id => { const b = $(id); if (!b) return; b.hidden = !(pa && n); b.textContent = `${n} added \u00b7 Your plan`; });
   }
@@ -272,7 +273,7 @@
     $('dg-pl-body').querySelectorAll('.dg-save').forEach(b => saveBtn(b, byId(b.dataset.id)));
     countLine();
   }
-  /* Shown full screen in the Version 2 page, the page's own close cross sits top right, where this layer's cross goes
+  /* Shown full screen in the page, the page's own close cross sits top right, where this layer's cross goes
      (check 7): it steps aside while the places are open, so the cross here closes the places and the game stays */
   function pageSettings(show) { try { if (parent !== window && parent.sbPlay) parent.sbPlay.cross(show); } catch (e) {} }
   /* ?places: the list on its own, opened from Home without the game (v2-view.js). All of it shows, nothing sits
