@@ -23,7 +23,7 @@
   /* ---------- The layers ----------
      Two switches over the map: Ideas, on from the start, and Fan zones and pubs. Ideas are the destination pages' places
      (concepts-destinations.js, with their points in concepts-geo.js); fan zones and pubs are sample (window.__G__FanSpots). They show
-     where the map is looking: the map still frames the stadiums on show, and an idea or fan spot inside that view gets a small
+     where the map is looking: the map frames the stadiums on show and, while Ideas is on, their cities' ideas (3 Dec 2026), and an idea or fan spot inside that view gets a small
      pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
      first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
   var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']], layer = { ideas: true, fans: false };
@@ -228,6 +228,7 @@
       if (sw) {
         var k = sw.getAttribute('data-__P__wm-layer'); layer[k] = !layer[k]; sw.setAttribute('aria-pressed', layer[k]);
         drawKey(); drawDots(); core.placeNames(true);
+        if (k === 'ideas') core.refit();   // the view takes the ideas in, or goes back to the stadiums, gliding there
         tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and pubs') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
         return true;
       }
@@ -236,6 +237,13 @@
       return false;
     },
     fit: function () { positionDots(); },
+    // The map's view takes in the ideas of the host cities on show (3 Dec 2026): Newcastle's around Newcastle Stadium, Sydney's
+    // around the other two, so Seal Rocks, Port Stephens and Bowral are on the map, and a stadium picked on its own still zooms in
+    reach: function (on) {
+      if (!layer.ideas || !GEO) return [];
+      var cities = on.map(function (v) { return v === 'Newcastle Stadium' ? 'newcastle' : 'sydney'; });
+      return DEST.filter(function (d) { return GEOI[d.id] && cities.indexOf(d.city) > -1; }).map(function (d) { return GEOI[d.id]; });
+    },
     // The pins' names fade with the base map's names while the map moves
     fade: function (out, still) { if (!dotsEl) return; if (!out) dotsEl.classList.remove('is-out'); else if (!still) dotsEl.classList.add('is-out'); },
     place: function (placed, box) { placeDots(placed, box); },

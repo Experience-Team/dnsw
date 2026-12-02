@@ -70,6 +70,10 @@ build, check, test or fix reduced-motion behaviour, and don't list it as owed in
 mentions reduced motion (checks 4, 10 and 11, the catch-up list), skip that part. Existing reduced-motion code and tests
 stay as they are: don't remove them, and don't spend time on them when they fail.
 
+**Focus rings stay hidden (from 3 Dec 2026, until the user says otherwise).** `no-focus-ring.css` stays loaded because
+the rings get in the way of the videos being made. Don't remove it, don't list visible focus as a gap in critiques,
+audits or handovers, and don't spend time on focus-ring styling.
+
 **During a session**
 
 Keep doing, on every change:
