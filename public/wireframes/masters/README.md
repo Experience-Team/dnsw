@@ -37,9 +37,12 @@ Experimental: a `data-open` element tapped in `#tp-phone`, `tpPicker.openPlan`; 
 **The test bed** (`bed.html`, agreed 2 Dec 2026) is the one page that loads a master. It fills a master's tokens from
 `prototypes.json` with Phase 1's values, as `scripts/component.mjs` does, and draws it on its own in Phase 1's page styles, so the
 components page can switch its settings and scenarios: `?c=` names the component, and `layers`, `team`, `focus`, `demo` and
-`viewer` switch Map layers, a team picked, Drop goal's hidden focus rings and its how-to-play, and Sydney on social's viewer.
+`viewer` switch Map layers, a team picked, Drop goal's hidden focus rings and its how-to-play, and Sydney on social's viewer;
+`drill` and `save` open the Sheet frame's three sample levels one level down and with a change made, so the Save bar shows.
 Everything it saves is filed under `mb:`, so it never reads or changes a prototype's saved state. Prototypes still load only their
-own copies, and `component:check` still skips this folder.
+own copies, and `component:check` still skips this folder. `tests/regression/masters.behaviour.spec.js` checks that each master
+draws on the bed with no errors, loads nothing but masters, Phase 1's base files and `assets/`, and saves only under `mb:`; that
+the components page has a card for every master; and the Sheet frame as a person uses it, on the bed and through its card's switches.
 
 ## Working with a component
 
