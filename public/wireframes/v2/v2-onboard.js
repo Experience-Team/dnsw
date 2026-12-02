@@ -8,7 +8,7 @@
      There is no Continue and nothing to confirm.
    - Change, on the pitch, opens this screen again. A tap makes that team the kicker (first in the picks) and keeps
      any other teams picked on Home.
-   - The cards are the planner's hand (#tp-picker), which lives on this screen (1 Dec 2026; v2-view.js puts it here), so
+   - The cards are the team engine's hand (#tp-picker), which is in this screen's markup (2 Dec 2026), so
      a pick is the same pick as Home's Pick a team; here a tap never unpicks. */
 (function () {
   'use strict';
@@ -16,7 +16,7 @@
   if (!ob || !phone) return;
   var tp = window.v2Picker;
   var teamsBox = document.getElementById('v2-ob-teams'), nowEl = document.getElementById('v2-ob-now');
-  var picker = document.getElementById('tp-picker'), gameFrame = document.getElementById('v2-game'), howBtn = document.getElementById('v2-play-how');
+  var gameFrame = document.getElementById('v2-game'), howBtn = document.getElementById('v2-play-how');
   var still = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var open = false, going = 0;
   // With a mouse it is a click, as in the game
@@ -26,9 +26,8 @@
   function picked() { return tp && tp.state && Array.isArray(tp.state.picked) ? tp.state.picked.slice() : []; }
   function kickers() { return picked().filter(function (n) { return n !== 'Every NSW match'; }); }
 
-  /* ---------- The hand lives here: it lays itself out again each time the screen opens (it measures zero while hidden) ---------- */
+  /* ---------- The hand lays itself out again each time the screen opens (it measures zero while hidden) ---------- */
   function measure() {
-    if (picker && picker.parentNode !== teamsBox && !picker.closest('#tp-at')) teamsBox.appendChild(picker);
     window.dispatchEvent(new Event('resize'));
   }
 

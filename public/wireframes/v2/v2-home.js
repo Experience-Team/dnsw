@@ -152,6 +152,14 @@
     }
     if (e.target.closest('[data-art-back]')) { e.preventDefault(); back(); }
   });
+  // A placeholder link (.tp-out with href="#", such as At a glance's Buy tickets) goes nowhere yet: it says where it will go
+  // (moved here from the old planner's script on 2 Dec 2026)
+  phone.addEventListener('click', function (e) {
+    var out = e.target.closest('.tp-out');
+    if (!out || out.getAttribute('href') !== '#') return;
+    e.preventDefault();
+    tp.say(out.dataset.say || 'Placeholder link: it goes to the listing’s own website once real listings are in.');
+  });
   // A tab picked while an article shows: Home's own tab goes back to the tile; another tab closes it first, quietly
   phone.addEventListener('click', function (e) {
     var v = e.target.closest('[data-view]'); if (!v || !reading || !phone.contains(v)) return;

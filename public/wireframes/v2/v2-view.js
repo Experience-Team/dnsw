@@ -1,14 +1,14 @@
 /* Version 2: what shows on the phone (24 Nov 2026). It takes the place of Options A to C's capsule script: Home is
    the page, the planner is not in Version 2 yet, and Drop goal opens over the whole screen.
-   - The hand of cards (#tp-picker) lives on Drop goal's team screen (#v2-ob-teams, 1 Dec 2026), the only place it shows
-     in Phase 1; Home's own Pick a team (v2-phase1.js) picks the same team. The Sections menu was removed on 1 Dec 2026.
+   - The hand of cards (#tp-picker) is in Drop goal's team screen's markup (#v2-ob-teams, 2 Dec 2026), the only place it
+     shows in Phase 1; Home's own Pick a team (v2-phase1.js) picks the same team. The Sections menu was removed on 1 Dec 2026.
    - Play: Play now opens the game (v2/drop-goal/, in a frame) as a full-screen layer. The close cross is
      top right; Escape and the phone's back button close it too; focus goes back to what opened it. ?view=kick opens
      it straight away. The picked teams go to the game in its address (?team=Wales,Japan), so the first kicks and all of
      them choose the places.
    - Saves: the game writes its saves into the same saved state the team cards keep (tp-pick-v1, filed under v2:), so
      they are merged back into the page's copy as they happen and a later pick never drops them.
-   window.v2View keeps the shape the copied scripts expect (get, go, reveal, lend); window.v2CapRoom is the room their
+   window.v2View keeps the shape the copied scripts expect (get, go, reveal); window.v2CapRoom is the room their
    jumps leave under the header's sticky slot. */
 (function () {
   'use strict';
@@ -23,11 +23,6 @@
   // moved Home under the person. The page keeps its own place
   try { history.scrollRestoration = 'manual'; } catch (e) {}
 
-  /* ---------- The hand of cards: its home is Drop goal's team screen ---------- */
-  var picker = document.getElementById('tp-picker'), handHome = document.getElementById('v2-ob-teams');
-  function lend() { if (picker && handHome && picker.parentNode !== handHome && !picker.closest('#tp-at')) handHome.appendChild(picker); }
-  lend();
-  window.dispatchEvent(new Event('resize'));   // the hand lays itself out again in its new place
 
   // The header's height, for the desktop website's layout (as the capsule script did)
   var topEl = phone.querySelector('.tp-top');
@@ -52,7 +47,7 @@
       if (window.v2Article && window.v2Article.get()) { window.v2Article.close(); setTimeout(then, 120); } else then();
     }
   }
-  window.v2View = { get: function () { return 'event'; }, go: function (v) { go(v); }, reveal: function () {}, lend: lend };
+  window.v2View = { get: function () { return 'event'; }, go: function (v) { go(v); }, reveal: function () {} };
   window.v2CapRoom = function () { return wrap ? wrap.offsetHeight + 16 : 16; };
 
   /* ---------- Play: Drop goal over the whole screen ---------- */

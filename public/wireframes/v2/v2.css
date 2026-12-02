@@ -7,17 +7,6 @@
    no hover */
 .pv-tab.v2-tab-soon { border-style: dashed; border-color: #9aa5b5; color: #5c6675; background: transparent; cursor: default; }
 
-/* ---------- Home, brought in from Options A to C (24 Nov) ----------
-   The planner is not in Version 2 yet: the plan bar, its scrim and skip link, and Home's button to the planner are out
-   of reach until it is. The copied scripts still build them, so nothing they lean on is missing. */
-html[data-flow="v2"] #tp-tl, html[data-flow="v2"] #tp-tl-scrim, html[data-flow="v2"] #tp-skip { display: none !important; }
-/* Every NSW match is not a choice in Version 2 (January brief: every kicker has a team). Its links are out of reach
-   wherever the copied scripts draw them: Home's I'm just here for the rugby, and its row in the team list */
-html[data-flow="v2"] .tp-rugby-line, html[data-flow="v2"] [data-rugby], html[data-flow="v2"] #tp-ts [data-team="Every NSW match"] { display: none !important; }
-/* A match opened from a host city sheet: Add to my plan and I have a ticket (and its line) wait for the planner too.
-   Adding a team stays, as that is the same pick as its card */
-html[data-flow="v2"] #tp-pm .tp-pm-add[data-pm-match], html[data-flow="v2"] #tp-pm .tp-pm-ticket, html[data-flow="v2"] #tp-pm .tp-ticket-why { display: none !important; }
-
 /* Menu, in the capsule's place (to be refined). The wrapper keeps the capsule's height and margins (.tp-cap-wrap), so
    the page lays out as it did; the button sits at its right */
 .v2-menu-wrap { display: flex; justify-content: flex-end; min-height: 44px; pointer-events: none; }
@@ -71,8 +60,6 @@ html[data-flow="v2"] #tp-pm .tp-pm-add[data-pm-match], html[data-flow="v2"] #tp-
 .v2-ob-now { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 200; /* above the cards, which stack up to 24 and more when lifted */ margin: 0; padding: var(--space-4) var(--space-5); border-radius: 16px; background: rgba(0, 32, 16, .92); color: #fff; font-family: var(--font-display, inherit); font-size: 1.5rem; font-weight: 700; line-height: 1.15; text-align: center; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
 .v2-ob-now[hidden] { display: none; }
 .v2-ob.is-chosen .v2-ob-teams { pointer-events: none; }
-/* The hand's own caption and Clear all stay on Home: here a tap only ever chooses */
-#tp-phone .v2-ob .tp-under { display: none; }
 
 /* The team screen sits on the pitch, as the game does (24 Nov): the same green and lines in high fidelity, greys in low.
    Small text on the pitch sits on dark chips, as in the game, so it keeps 4.5:1; the heading is large and cream */
@@ -80,12 +67,9 @@ html[data-flow="v2"] #tp-pm .tp-pm-add[data-pm-match], html[data-flow="v2"] #tp-
 :root[data-theme="hifi"] .v2-ob.is-pitch { background: #5f9c50 url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 390 760%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22390%22 height=%22760%22 fill=%22%235f9c50%22/%3E%3Cline x1=%22-1268%22 y1=%22-690%22 x2=%221732%22 y2=%221043%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%22-1268%22 y1=%22-532%22 x2=%221732%22 y2=%221200%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%22-1268%22 y1=%22-116%22 x2=%221732%22 y2=%221616%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%2267%22 y1=%22239%22 x2=%22-1433%22 y2=%221105%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%220%22 y1=%22277%22 x2=%221500%22 y2=%221143%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22 stroke-dasharray=%2280.6 123.8%22/%3E%3C/svg%3E") center / cover no-repeat; }
 .v2-ob.is-pitch .v2-ob-h { color: #1d1d1d; }
 :root[data-theme="hifi"] .v2-ob.is-pitch .v2-ob-h { color: #f1efe0; }
-.v2-ob.is-pitch :is(.v2-ob-p, .tp-fan-caption) { background: #1d1d1d; color: #fff; }
-:root[data-theme="hifi"] .v2-ob.is-pitch :is(.v2-ob-p, .tp-fan-caption) { background: rgba(0, 32, 16, .78); }
+.v2-ob.is-pitch .v2-ob-p { background: #1d1d1d; color: #fff; }
+:root[data-theme="hifi"] .v2-ob.is-pitch .v2-ob-p { background: rgba(0, 32, 16, .78); }
 .v2-ob.is-pitch .v2-ob-p { align-self: flex-start; padding: var(--space-2) var(--space-3); border-radius: 12px; }
-#tp-phone .v2-ob.is-pitch .tp-fan-caption { display: table; margin-inline: auto; padding: var(--space-2) var(--space-3); border-radius: 12px; max-width: calc(100% - 2 * var(--space-5)); }
-#tp-phone .v2-ob.is-pitch .tp-fan-caption:empty { display: none; }
-#tp-phone .v2-ob.is-pitch .tp-fan-caption * { color: inherit; }
 #tp-phone .v2-ob.is-pitch .tp-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* ---------- Desktop website (a wide window, no phone frame): the onboarding in a centred column ----------
