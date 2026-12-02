@@ -3,99 +3,199 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Components in the RWC prototypes</title>
+<title>Rugby World Cup 2027 components</title>
 <!--
-  Components in the RWC prototypes (2 Dec 2026). One page that shows every component of Phase 1, Phase 2 and Experimental, grouped
-  by where it appears: first the ones in all three, last the ones only one prototype has.
-  The shared masters are drawn from their own files by the test bed (bed.html), one view each, with a switch for each setting
-  or scenario. Every other live view is the prototype's own page in a frame, with everything but that one component hidden, so
-  it always shows what the prototype shows today. Sheets and layers are opened inside the prototype's page the way the page opens them (only looking:
-  nothing is added or saved) and shown as the whole screen. Parts that need something added first are listed with a link.
+  Components in the Rugby World Cup 2027 prototypes (2 Dec 2026; redesigned after the critique the same day). One page that shows
+  every component of Phase 1, Phase 2 and Experimental, grouped by where it appears: first the ones in all three, last the ones
+  only one prototype has. It wears the prototypes' own kit (chalk, ink, square corners, 1px rules, IBM Plex Sans Condensed and
+  Plex Mono from ../assets/fonts) so it reads as their spec sheet.
+  - Finding things: a rail on wide windows lists every component, the one in view marked as you scroll; on narrower ones a Jump to
+    menu. Every card has its own link (#match), and the view and layout are kept in the address (?view=desk&layout=side).
+  - The shared masters are drawn from their own files by the test bed (bed.html), one view each, with a switch for each setting or
+    scenario. Every other live view is the prototype's own page in a frame, with everything but that one component hidden, so it
+    always shows what the prototype shows today. Sheets and layers are opened inside the prototype's page the way the page opens
+    them (only looking: nothing is added or saved) and shown as the whole screen. Parts that need something added first are listed
+    with a link.
+  - Views are for looking: they are inert, so Tab passes them by, and each card's Open link is the way in.
   The list below is kept by hand: when a component is added, moved or retired in a prototype, change it here too.
 -->
 <style>
+  @font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 400; font-display: swap; src: url('../assets/fonts/ibm-plex-sans-condensed-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 600; font-display: swap; src: url('../assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 700; font-display: swap; src: url('../assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Mono'; font-weight: 700; font-display: swap; src: url('../assets/fonts/ibm-plex-mono-latin-700-normal.woff2') format('woff2'); }
+  /* The prototypes' kit (DESIGN.md): chalk and ink, warm neutrals, square corners, 1px rules */
   :root {
-    --ink: #0b1f3a; --ink-2: #4a5a70; --line: #d9dee6; --soft: #f3f5f8; --accent: #0a5cd8; --p1: #0a7b55; --p2: #8a4b00; --ex: #6b3fb5;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff;
+    --chalk: #faf7f0; --ink: #111; --ink-2: #3d3a35; --ink-3: #625d55; --s2: #f1ece1; --s3: #e7e0d2; --fill: #a39d92;
+    --rule: rgba(0, 0, 0, .15); --volt: #ecfe54;
+    --sans: 'IBM Plex Sans Condensed', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --bar-h: 61px; --rail: 232px;
+    font-family: var(--sans); font-size: 16px; line-height: 1.5; color: var(--ink); background: var(--chalk);
+    color-scheme: light; accent-color: var(--ink);
   }
   * { box-sizing: border-box; }
   body { margin: 0; }
-  a { color: var(--accent); }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 16px 96px; }
-  header.top .back { margin: 0 0 16px; font-size: 15px; }
-  header.top h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
-  header.top p { margin: 0 0 16px; color: var(--ink-2); line-height: 1.5; max-width: 70ch; }
-  .bar { position: sticky; top: 0; z-index: 5; background: rgba(255, 255, 255, .95); border-bottom: 1px solid var(--line); margin: 0 -16px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
-  .seg button { font: inherit; font-size: 14px; border: 0; background: none; border-radius: 999px; min-height: 32px; padding: 0 14px; cursor: pointer; color: var(--ink); }
-  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-  .jump { display: flex; gap: 16px; font-size: 14px; white-space: nowrap; overflow-x: auto; min-width: 0; flex: 1 1 0; scrollbar-width: none; }
-  .bar { flex-wrap: nowrap; }
-  section.group { margin-top: 48px; scroll-margin-top: 72px; }
-  section.group > h2 { font-size: 22px; margin: 0 0 4px; }
-  section.group > p { margin: 0 0 24px; color: var(--ink-2); line-height: 1.5; max-width: 70ch; }
-  .cards { display: grid; gap: 24px; grid-template-columns: 1fr; }
-  .desk .cards { grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .phone:not(.side) .cards { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); } }
-  @media (max-width: 899px) { .seg.lay { display: none; } }
-  .row { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  ::selection { background: var(--volt); color: var(--ink); }
+  a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button { font: inherit; color: inherit; }
+  .mono { font-family: var(--mono); font-weight: 700; font-size: 12px; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; }
+
+  /* Masthead */
+  .mast { max-width: 1360px; margin: 0 auto; padding: 24px 24px 32px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; text-decoration: none; }
+  .back svg { width: 16px; height: 16px; flex: none; }
+  .back:hover span { text-decoration: underline; text-underline-offset: 3px; }
+  .mast h1 { margin: 24px 0 8px; font-size: 40px; font-weight: 600; line-height: 1.05; letter-spacing: -.01em; }
+  .mast p { margin: 0; max-width: 62ch; color: var(--ink-2); font-size: 18px; line-height: 1.4; }
+
+  /* The bar: view controls, and Jump to on narrower windows */
+  .bar { position: sticky; top: 0; z-index: 10; background: var(--chalk); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  .bar-in { max-width: 1360px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .ctl-g { display: flex; align-items: center; gap: 12px; }
+  .ctl-g > .mono { color: var(--ink-3); }
+  .seg { display: inline-flex; border: 1px solid var(--ink); }
+  .seg button { border: 0; background: var(--chalk); min-height: 34px; padding: 0 14px; font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--ink); }
+  .seg button:hover { background: var(--s2); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--chalk); }
+  .seg button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+  .jump-w { display: flex; align-items: center; gap: 12px; flex: 1 1 220px; min-width: 0; }
+  .jump-w label { color: var(--ink-3); }
+  .jump-w select { flex: 1; min-width: 0; max-width: 360px; min-height: 36px; padding: 0 36px 0 12px; border: 1px solid var(--ink); border-radius: 0; background: var(--chalk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23111' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center; font: 600 15px var(--sans); color: var(--ink); appearance: none; -webkit-appearance: none; }
+
+  /* Rail and content */
+  .shell { max-width: 1360px; margin: 0 auto; padding: 0 24px 96px; }
+  .rail { display: none; }
+  @media (min-width: 1100px) {
+    .jump-w { display: none; }
+    .shell { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); gap: 48px; }
+    .rail { display: block; position: sticky; top: calc(var(--bar-h) + 24px); align-self: start; max-height: calc(100vh - var(--bar-h) - 48px); overflow-y: auto; padding: 24px 0 32px; scrollbar-width: thin; scrollbar-color: var(--fill) transparent; }
+    .rail-g + .rail-g { margin-top: 24px; }
+    .rail-g > a { display: block; padding: 4px 0 8px; text-decoration: none; color: var(--ink-3); }
+    .rail-g > a[aria-current="true"] { color: var(--ink); }
+    .rail ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); }
+    .rail li a { display: block; margin-left: -1px; padding: 4px 8px 4px 12px; border-left: 1px solid transparent; font-size: 15px; line-height: 1.3; text-decoration: none; color: var(--ink-2); }
+    .rail li a:hover { color: var(--ink); background: var(--s2); }
+    .rail li a[aria-current="true"] { border-left-color: var(--ink); color: var(--ink); font-weight: 600; background: var(--s2); }
+  }
+
+  /* Groups */
+  .group { padding-top: 48px; }
+  .group-h { padding-bottom: 24px; border-bottom: 1px solid var(--ink); }
+  .group-h h2 { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; scroll-margin-top: calc(var(--bar-h) + 24px); }
+  .group-h p { margin: 8px 0 0; max-width: 62ch; color: var(--ink-2); }
+
+  /* A component: one row of the spec sheet. Title and a line, its controls, the view, then build notes. On wide windows in
+     Phone view the view sits on the left and the rest beside it */
+  .card { display: grid; gap: 16px; padding: 32px 0; border-bottom: 1px solid var(--rule); min-width: 0; scroll-margin-top: calc(var(--bar-h) + 8px); }
+  .card:target .head h3 { background: linear-gradient(transparent 62%, var(--volt) 62%); }
+  .head { min-width: 0; }
+  .head-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .head h3 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.25; }
+  .head h3 a { text-decoration: none; }
+  .head h3 a:hover { text-decoration: underline; }
+  .who { display: inline-block; padding: 3px 6px; border: 1px solid var(--ink); }
+  .what { margin: 4px 0 0; max-width: 62ch; color: var(--ink-2); }
+  .view { min-width: 0; }
+  .ctl { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  .notes { margin: 0; max-width: 72ch; color: var(--ink-3); font-size: 14px; line-height: 1.45; }
+  .notes .mono { color: var(--ink-2); margin-right: 6px; }
+  .notes code { font-family: var(--mono); font-weight: 700; font-size: 12px; color: var(--ink-2); }
+
+  /* Spec-sheet layout on wide windows: the phone-width view on the left, everything else beside it */
+  @media (min-width: 900px) {
+    body.phone:not(.side) .card.live, body.phone .card.single { grid-template-columns: 390px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 48px; align-items: start; }
+    body.phone:not(.side) .card.live > .view, body.phone .card.single > .view { grid-column: 1; grid-row: 1 / span 3; }
+    body.phone:not(.side) .card.live > :not(.view), body.phone .card.single > :not(.view) { grid-column: 2; }
+  }
+
+  /* Prototype picker on a card */
+  .pick { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--ink); align-self: start; justify-self: start; }
+  .pick button { border: 0; background: var(--chalk); min-height: 32px; padding: 0 12px; cursor: pointer; }
+  .pick button + button { border-left: 1px solid var(--ink); }
+  .pick button:hover { background: var(--s2); }
+  .pick button[aria-pressed="true"] { background: var(--ink); color: var(--chalk); }
+  .pick button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+  .side .pick { display: none; }
+
+  /* The views */
+  .row { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
   .side .row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: start; }
   .col { min-width: 0; }
   .col[hidden] { display: none; }
   .bedrow { position: relative; }
   .col.pre { position: absolute; left: -99999px; top: 0; visibility: hidden; }
-  .lab { display: none; margin: 0 0 8px; font-size: 13px; font-weight: 600; padding-left: 8px; border-left: 3px solid var(--line); }
-  .side .lab { display: block; } .side .tabs.pick { display: none; }
-  .lab.p1 { border-color: var(--p1); } .lab.p2 { border-color: var(--p2); } .lab.ex { border-color: var(--ex); }
-  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
-  .card h3 { font-size: 18px; margin: 0 0 4px; }
-  .card .what { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
-  .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 13px; }
-  .tag { border-radius: 999px; padding: 4px 10px; background: var(--soft); color: var(--ink-2); }
-  .tag.src { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
-  .tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-  .tabs button, .tabs a { font: inherit; font-size: 13px; min-height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
-  .tabs button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .tabs .p1 { box-shadow: inset 3px 0 0 var(--p1); } .tabs .p2 { box-shadow: inset 3px 0 0 var(--p2); } .tabs .ex { box-shadow: inset 3px 0 0 var(--ex); }
-  .stage { position: relative; overflow: hidden; border-radius: 8px; background: var(--soft); min-height: 120px; }
-  .stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
-  .stage .msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-2); font-size: 14px; padding: 16px; text-align: center; }
+  .lab { display: none; margin: 0 0 8px; color: var(--ink-3); }
+  .side .lab { display: block; }
+  .stage { position: relative; overflow: hidden; background: var(--s3); outline: 1px solid var(--rule); min-height: 160px; }
   .phone .stage { max-width: 390px; }
-  .open { margin-top: 12px; font-size: 14px; display: flex; gap: 4px 16px; flex-wrap: wrap; }
-  .only { display: grid; gap: 24px; grid-template-columns: 1fr; }
-  .only h3.who { font-size: 16px; margin: 0 0 12px; padding-left: 10px; border-left: 4px solid var(--line); }
-  .only h3.who.p1 { border-color: var(--p1); } .only h3.who.p2 { border-color: var(--p2); } .only h3.who.ex { border-color: var(--ex); }
-  .none { color: var(--ink-2); margin: 0; font-size: 14px; }
-  .tgs { display: grid; gap: 8px; margin: 0 0 12px; }
-  .tg { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 20px; cursor: pointer; }
-  .tg input { appearance: none; -webkit-appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; transition: background .16s; }
-  .tg input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .16s; }
+  .stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: var(--chalk); }
+  .stage .msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-2); font-size: 15px; background: repeating-linear-gradient(135deg, transparent 0 11px, rgba(0, 0, 0, .04) 11px 12px); }
+  .open { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .open a, .links a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 15px; }
+  .open svg, .links svg { width: 12px; height: 12px; flex: none; }
+
+  /* Components with nothing to draw here */
+  .card.nolive .note { margin: 0; max-width: 62ch; color: var(--ink-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+
+  /* Switches */
+  .tgs { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+  .tgs legend { padding: 0; margin-bottom: 4px; color: var(--ink-3); }
+  .tg { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; align-items: start; cursor: pointer; }
+  .tg input { grid-row: 1 / span 2; appearance: none; -webkit-appearance: none; width: 40px; height: 22px; margin: 1px 0 0; border: 1px solid var(--ink); border-radius: 11px; background: var(--chalk); position: relative; cursor: pointer; transition: background .16s ease-out; }
+  .tg input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); transition: transform .16s ease-out, background .16s ease-out; }
   .tg input:checked { background: var(--ink); }
-  .tg input:checked::after { transform: translateX(16px); }
-  .tg input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .tg-w { color: var(--ink-2); }
-  .quiet { font-size: 13px; }
+  .tg input:checked::after { transform: translateX(18px); background: var(--chalk); }
+  .tg input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .tg-t { font-weight: 600; line-height: 1.4; }
+  .tg-w { color: var(--ink-3); font-size: 14px; line-height: 1.4; }
   @media (prefers-reduced-motion: reduce) { .tg input, .tg input::after { transition: none; } }
+
+  @media (max-width: 599px) {
+    .mast { padding: 16px 16px 24px; }
+    .mast h1 { font-size: 32px; }
+    .mast p { font-size: 17px; }
+    .bar-in { padding: 12px 16px; gap: 8px; flex-wrap: nowrap; }
+    .jump-w { flex: 1 1 auto; }
+    .jump-w label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .jump-w select { max-width: none; }
+    .seg button { padding: 0 10px; }
+    .ctl-g > .mono { display: none; }
+    .shell { padding: 0 16px 64px; }
+    .group-h h2 { font-size: 24px; }
+    .head h3 { font-size: 20px; }
+  }
+  @media (max-width: 899px) { .lay-g { display: none; } }
 </style>
 </head>
 <body class="phone">
-<div class="wrap">
-  <header class="top">
-    <p class="back"><a href="../prototype-pick-your-team.html">← Back to the prototypes</a></p>
-    <h1>Components in the RWC prototypes</h1>
-    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. Each shared master is drawn once, on its own, from its files here, with a switch for each setting or scenario; the brackets say where you can see it. The other components are live views of each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it; see them one at a time with the buttons on a card, or side by side. Sheets are opened for you and shown over the page; opening one only looks, nothing is added or saved.</p>
-  </header>
-  <div class="bar">
-    <div class="seg" role="group" aria-label="View">
-      <button type="button" data-view="phone" aria-pressed="true">Phone</button>
-      <button type="button" data-view="desk" aria-pressed="false">Desktop</button>
+<header class="mast">
+  <a class="back" href="../prototype-pick-your-team.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>All prototypes</span></a>
+  <h1>Rugby World Cup 2027 components</h1>
+  <p>Every part of Phase 1, Phase 2 and Experimental, live from the prototypes. Switching a setting or opening a sheet only looks: nothing is added or saved.</p>
+</header>
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="jump-w"><label class="mono" for="jump">Jump to</label><select id="jump"></select></div>
+    <div class="ctl-g"><span class="mono" id="view-l">View</span>
+      <div class="seg" role="group" aria-labelledby="view-l">
+        <button type="button" data-view="phone" aria-pressed="true">Phone</button>
+        <button type="button" data-view="desk" aria-pressed="false">Desktop</button>
+      </div>
     </div>
-    <div class="seg lay" role="group" aria-label="Prototypes">
-      <button type="button" data-side="off" aria-pressed="true">One at a time</button>
-      <button type="button" data-side="on" aria-pressed="false">Side by side</button>
+    <div class="ctl-g lay-g"><span class="mono" id="lay-l">Prototypes</span>
+      <div class="seg" role="group" aria-labelledby="lay-l">
+        <button type="button" data-side="off" aria-pressed="true">One at a time</button>
+        <button type="button" data-side="on" aria-pressed="false">Side by side</button>
+      </div>
     </div>
-    <nav class="jump" id="jump" aria-label="Groups"></nav>
   </div>
+</div>
+<div class="shell">
+  <nav class="rail" id="rail" aria-label="Components"></nav>
   <main id="groups"></main>
 </div>
 <script>
@@ -151,8 +251,8 @@
   // Each item: name, what it is, where its code lives (src), and the selector that finds it on each prototype's page (live),
   // or, for parts that only show after a team is picked or a sheet opens, the prototypes it is in (in) and how to reach it.
   var GROUPS = [
-    { id: 'shared', title: 'In all three: one shared master',
-      intro: 'Each master is drawn once, on its own, from its files in this folder (the test bed, bed.html, in Phase 1\u2019s page styles). Switch a setting or a scenario on and off; the brackets say where you can see it. Nothing here reads or changes what you have saved in the prototypes.',
+    { id: 'shared', title: 'Shared masters', short: 'Shared masters',
+      intro: 'In all three prototypes, drawn once from their own files. Switch a setting on to see it; the line under each says where it shows.',
       items: [
         { name: 'Where the matches are', src: 'where-the-matches/', what: 'The map and the match list, with filters. Draws the NSW base map and reads the match fixtures.',
           quiet: 'Also set per prototype, with nothing to see: the class prefix (v2- in Phase 1, v1- in Phase 2, ex- in Experimental) and the heading level (h2 in Phase 1, h3 in Phase 2 and Experimental).',
@@ -182,8 +282,8 @@
         { name: 'Match fixtures', src: 'fixtures/', what: 'The 52-match schedule and the data around it.', in: ALL3, how: 'Data only: read by Where the matches are, Go beyond the match and Drop goal.' },
         { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL3, how: 'Data only: shows on the map when Map layers is on in Where the matches are (Phase 1), and in Phase 2\u2019s and Experimental\u2019s planner.' }
       ] },
-    { id: 'own', title: 'In all three: each prototype’s own version',
-      intro: 'Every prototype has these, but each keeps its own in its page’s files, because they differ on purpose or are written into the page.',
+    { id: 'own', title: 'Each prototype’s own', short: 'Each prototype’s own',
+      intro: 'In all three prototypes, but each keeps its own version. Pick a prototype on a card, or see all three side by side.',
       items: [
         { name: 'Play section', what: 'Home\u2019s section for Drop goal: the game playing itself once, and Play now. The game itself is the Drop goal master, above.', live: same('#tp-home-kick') },
         { name: 'Hero', what: 'The picture and headline at the top of Home.', live: same('.tp-home-hero') },
@@ -197,8 +297,8 @@
         { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, phase2: yourPlan2, experimental: yourPlan2 } },
         { name: 'Drop goal, opened', what: 'The game’s full-screen layer, from Play now. With no team picked it starts on the team screen, Who are you kicking for?', sheet: { phase1: kick('v2Play'), phase2: kick('sbPlay'), experimental: kick('sbPlay') } }
       ] },
-    { id: 'two', title: 'In Phase 2 and Experimental',
-      intro: 'Experimental started as a copy of Phase 2 on 30 Nov 2026, so these are in both and not in Phase 1.',
+    { id: 'two', title: 'Phase 2 and Experimental', short: 'Phase 2 and Experimental',
+      intro: 'Not in Phase 1. Experimental began as a copy of Phase 2, so these are in both.',
       items: [
         { name: 'Section bar', what: 'The row of section links under the top bar.', live: { phase2: '#tp-cap', experimental: '#tp-cap' } },
         { name: 'Make more of match day', what: 'Things to do around the matches.', live: { phase2: '#v1-p-venues', experimental: '#v1-p-venues' } },
@@ -217,7 +317,7 @@
         { name: 'Add team', what: 'Stacked sheet over Your plan: add another team.', sheet: both(inPlan('#tp-tl-addteam')) },
         { name: 'Share and export options, Clear your plan?', what: 'Stacked sheets over Your plan. They only show once something is in the plan.', in: TWO, how: 'Open from Your plan once something is added.' }
       ] },
-    { id: 'only', title: 'Only in one prototype', only: true,
+    { id: 'only', title: 'One prototype only', short: 'One prototype only', intro: 'Phase 2 has nothing of its own: Experimental began as a copy of it.', only: true,
       items: [
         { name: 'Idea near the matches', who: 'phase1', src: 'where-the-matches/ (the layers add-on)', what: 'Sheet. A map pin’s details, with Add. Opens from an Ideas or Fan zones and pubs pin on the map.', sheet: { phase1: function (w) { if (!w.v2MatchesSheet) return false; w.v2MatchesSheet.open('idea:syd-manly-ferry', null); return true; } } },
         { name: 'Waiting list', who: 'experimental', what: 'Ideas that did not fit a day. Its day link opens Your plan at the list, and Add to… opens Choose a day.', in: ['experimental'], how: 'In Your plan, once ideas are added that do not fit.' },
@@ -225,46 +325,71 @@
       ] }
   ];
 
-  // view: phone or desktop width. side: each prototype in its own column (wide windows only), or one at a time with buttons.
-  var view = 'phone', W = { phone: 390, desk: 1280 }, H = { phone: 844, desk: 900 };
-  var wide = function () { return innerWidth >= 900; }, side = false; // one at a time unless Side by side is picked (2 Dec 2026)
-  var main = document.getElementById('groups'), jump = document.getElementById('jump'), cards = [];
+  // view: phone or desktop width. side: each prototype in its own column (wide windows only), or one at a time.
+  // Both are kept in the address (?view=desk&layout=side), so a shared link opens the same way.
+  var Q = new URLSearchParams(location.search);
+  var view = Q.get('view') === 'desk' ? 'desk' : 'phone', W = { phone: 390, desk: 1280 }, H = { phone: 844, desk: 900 };
+  var wide = function () { return innerWidth >= 900; }, side = Q.get('layout') === 'side' && wide(); // one at a time unless Side by side is picked (2 Dec 2026)
+  var main = document.getElementById('groups'), rail = document.getElementById('rail'), jump = document.getElementById('jump'), cards = [];
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var used = {};
+  function slug(s) { var b = s.toLowerCase().replace(/’|'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), x = b, i = 2; while (used[x]) x = b + '-' + i++; used[x] = 1; return x; }
+  var EXT = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2L3 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  function out(a, text) { a.innerHTML = EXT; a.insertBefore(document.createTextNode(text), a.firstChild); a.target = '_blank'; a.rel = 'noopener'; var s = el('span', 'visually-hidden', ' (opens in a new tab)'); s.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)'; a.appendChild(s); return a; }
+
+  // Title, its link, and a line; then the view, controls and build notes follow in the card
+  function head(it, c) {
+    var h = el('div', 'head'), t = el('div', 'head-t'), h3 = el('h3'), a = el('a', null, it.name);
+    a.href = '#' + c.id; h3.appendChild(a); t.appendChild(h3);
+    if (it.who) t.appendChild(el('span', 'who mono', P[it.who].name + ' only'));
+    h.appendChild(t); h.appendChild(el('p', 'what', it.what));
+    return h;
+  }
+  function notes(it) {
+    var p = el('p', 'notes');
+    p.appendChild(el('span', 'mono', 'Build notes'));
+    if (it.src) { p.appendChild(el('code', null, 'masters/' + it.src)); p.appendChild(document.createTextNode('. ')); }
+    else p.appendChild(document.createTextNode('In each prototype’s own files. '));
+    if (it.quiet) p.appendChild(document.createTextNode(it.quiet));
+    return p;
+  }
 
   function card(it) {
     var c = el('article', 'card'), keys = it.bed ? ['bed'] : it.live ? Object.keys(it.live) : it.sheet ? Object.keys(it.sheet) : it.in;
-    c.appendChild(el('h3', null, it.name));
-    var meta = el('div', 'meta');
-    meta.appendChild(el('span', 'tag src', it.src ? 'masters/' + it.src.replace(/^masters\//, '') : 'in each page’s own files'));
-    c.appendChild(meta);
-    c.appendChild(el('p', 'what', it.what));
+    c.id = slug(it.name); it.id = c.id;
+    c.appendChild(head(it, c));
     if (it.bed) return bedCard(it, c);
     if (!it.live && !it.sheet) {
-      c.appendChild(el('p', 'what', it.how + ' Not shown live here.'));
-      var o = el('div', 'open');
-      keys.forEach(function (k) { var a = el('a', null, 'Open ' + P[k].name); a.href = P[k].shell; a.target = '_blank'; a.rel = 'noopener'; o.appendChild(a); });
+      c.classList.add('nolive');
+      c.appendChild(el('p', 'note', it.how + ' Not shown here.'));
+      var o = el('div', 'links');
+      keys.forEach(function (k) { var a = el('a'); a.href = P[k].shell; o.appendChild(out(a, 'Open ' + P[k].name)); });
       c.appendChild(o);
+      if (it.src) c.appendChild(notes(it));
       return c;
     }
+    c.classList.add(keys.length > 1 ? 'live' : 'single');
     var cd = { el: c, it: it, keys: keys, key: keys[0], views: {}, near: false };
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', it.name + ': prototype');
-    var row = el('div', 'row'); row.style.setProperty('--n', keys.length);
+    var vw = el('div', 'view'), row = el('div', 'row'); row.style.setProperty('--n', keys.length); vw.appendChild(row);
+    var ctl = el('div', 'ctl');
+    var pick = el('div', 'pick'); pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', it.name + ': prototype');
     keys.forEach(function (k, i) {
-      var b = el('button', P[k].cls, P[k].name); b.type = 'button'; b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(i === 0));
+      var b = el('button', 'mono', P[k].name); b.type = 'button';
+      b.setAttribute('aria-pressed', String(i === 0));
       b.addEventListener('click', function () {
-        tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+        pick.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         cd.key = k; layout(cd);
       });
-      tabs.appendChild(b);
-      var col = el('div', 'col'), lab = el('p', 'lab ' + P[k].cls, P[k].name), stage = el('div', 'stage'), open = el('div', 'open'), a = el('a', null, 'Open in ' + P[k].name);
-      a.href = P[k].shell; a.target = '_blank'; a.rel = 'noopener'; open.appendChild(a);
+      pick.appendChild(b);
+      var col = el('div', 'col'), lab = el('p', 'lab mono', P[k].name), stage = el('div', 'stage'), open = el('div', 'open'), a = el('a');
+      a.href = P[k].shell; open.appendChild(out(a, 'Open in ' + P[k].name));
       col.appendChild(lab); col.appendChild(stage); col.appendChild(open); row.appendChild(col);
       cd.views[k] = { col: col, stage: stage };
     });
-    if (keys.length > 1) { tabs.className += ' pick'; meta.appendChild(tabs); }
-    c.appendChild(row);
+    if (keys.length > 1) { ctl.appendChild(pick); c.appendChild(ctl); }
+    c.appendChild(vw);
+    c.appendChild(notes(it));
     cards.push(cd); layout(cd);
     return c;
   }
@@ -274,20 +399,25 @@
   // loaded in the background, so flipping a switch swaps to a view that is already drawn; until it is, the old one stays.
   function stKey(st) { return Object.keys(st).sort().filter(function (k) { return st[k]; }).map(function (k) { return k + '=' + encodeURIComponent(st[k]); }).join('&'); }
   function bedCard(it, c) {
+    c.classList.add('single');
     var cd = { el: c, it: it, keys: [], key: '', views: {}, near: false, st: {}, bed: true };
+    var vw = el('div', 'view');
+    cd.row = el('div', 'row bedrow'); cd.row.style.setProperty('--n', 1); vw.appendChild(cd.row);
     if (it.bed.toggles.length) {
-      var box = el('div', 'tgs');
-      it.bed.toggles.forEach(function (t) {
-        var lab = el('label', 'tg'), inp = document.createElement('input');
+      var ctl = el('div', 'ctl'), box = el('fieldset', 'tgs');
+      box.appendChild(el('legend', 'mono', 'Settings'));
+      it.bed.toggles.forEach(function (t, i) {
+        var lab = el('label', 'tg'), inp = document.createElement('input'), w = el('span', 'tg-w', t.where.charAt(0).toUpperCase() + t.where.slice(1));
         inp.type = 'checkbox'; inp.setAttribute('role', 'switch');
+        w.id = c.id + '-w' + i; inp.setAttribute('aria-describedby', w.id);
         inp.addEventListener('change', function () { cd.st[t.k] = inp.checked ? (t.v || '1') : ''; cd.key = stKey(cd.st); around(cd); layout(cd); });
-        lab.appendChild(inp); lab.appendChild(el('span', 'tg-t', t.label + ' ')); lab.appendChild(el('span', 'tg-w', '(' + t.where + ')'));
+        lab.appendChild(inp); lab.appendChild(el('span', 'tg-t', t.label)); lab.appendChild(w);
         box.appendChild(lab);
       });
-      c.appendChild(box);
+      ctl.appendChild(box); c.appendChild(ctl);
     }
-    if (it.quiet) c.appendChild(el('p', 'what quiet', it.quiet));
-    cd.row = el('div', 'row bedrow'); cd.row.style.setProperty('--n', 1); c.appendChild(cd.row);
+    c.appendChild(vw);
+    c.appendChild(notes(it));
     cd.url = function (k) { return P.bed.page + '?phone&c=' + it.bed.c + (k ? '&' + k : ''); };
     around(cd);
     cards.push(cd); layout(cd);
@@ -295,8 +425,8 @@
   }
   function bedView(cd, k) {
     if (cd.views[k]) return;
-    var col = el('div', 'col'), stage = el('div', 'stage'), open = el('div', 'open'), a = el('a', null, 'Open it on its own');
-    a.target = '_blank'; a.rel = 'noopener'; a.href = cd.url(k); open.appendChild(a);
+    var col = el('div', 'col'), stage = el('div', 'stage'), open = el('div', 'open'), a = el('a');
+    a.href = cd.url(k); open.appendChild(out(a, 'Open it on its own'));
     col.appendChild(stage); col.appendChild(open); cd.row.appendChild(col);
     cd.views[k] = { col: col, stage: stage, link: a };
     cd.keys.push(k);
@@ -358,6 +488,8 @@
     var msg = el('div', 'msg', 'Loading ' + pk.name + '…'); v.stage.appendChild(msg);
     var f = document.createElement('iframe');
     f.title = cd.it.name + ', ' + pk.name; f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.visibility = 'hidden';
+    // A view is for looking: Tab and taps pass it by, and its card's Open link is the way in (critique, 2 Dec 2026)
+    f.tabIndex = -1; f.inert = true;
     f.src = cd.url ? cd.url(k) : pk.page + '?phone';
     v.stage.appendChild(f); v.frame = f;
     var screen = cd.it.bed && (typeof cd.it.bed.screen === 'function' ? cd.it.bed.screen(cd.st) : cd.it.bed.screen);
@@ -371,7 +503,7 @@
       var d, t;
       try { d = f.contentDocument; if (d && d.readyState !== 'loading' && d.location.href !== 'about:blank') t = d.querySelector(sel); } catch (e) {}
       // The test bed draws its section after fetching its files, so it gets a while longer than a prototype's page
-      if (!t) { if (cd.it.bed ? Date.now() - t0 > 15000 : loaded) { clearInterval(poll); done = true; msg.textContent = 'Not found on ' + pk.name + '’s page (' + sel + ').'; } return; }
+      if (!t) { if (cd.it.bed ? Date.now() - t0 > 15000 : loaded) { clearInterval(poll); done = true; msg.textContent = 'Not on ' + pk.name + '’s page right now.'; msg.title = sel; } return; }
       done = true; clearInterval(poll);
       var st = d.createElement('style');
       st.textContent = '[data-mg-off]{display:none!important}html,body{overflow:hidden!important}';
@@ -438,34 +570,71 @@
     es.forEach(function (e) { var cd = find(e.target); if (cd && !e.isIntersecting && cd.near) { cd.near = false; unload(cd); } });
   }, { rootMargin: '1000px 0px' });
 
+  // Groups, the rail (wide windows) and Jump to (narrower ones) are built from the same list
   GROUPS.forEach(function (g) {
     var sec = el('section', 'group'); sec.id = g.id;
-    sec.appendChild(el('h2', null, g.title));
-    if (g.intro) sec.appendChild(el('p', null, g.intro));
-    var a = el('a', null, g.title); a.href = '#' + g.id; jump.appendChild(a);
-    if (g.only) {
-      var wrap = el('div', 'only');
-      ALL3.forEach(function (k) {
-        var col = el('div'), hd = el('h3', 'who ' + P[k].cls, 'Only in ' + P[k].name), mine = g.items.filter(function (x) { return x.who === k; });
-        col.appendChild(hd);
-        if (!mine.length) col.appendChild(el('p', 'none', k === 'phase2' ? 'Nothing: everything in Phase 2 is also in Experimental, which started as a copy of it.' : 'Nothing.'));
-        else { var cs = el('div', 'cards'); mine.forEach(function (it) { cs.appendChild(card(it)); }); col.appendChild(cs); }
-        wrap.appendChild(col);
-      });
-      sec.appendChild(wrap);
-    } else {
-      var cs = el('div', 'cards'); g.items.forEach(function (it) { cs.appendChild(card(it)); }); sec.appendChild(cs);
-    }
+    var gh = el('div', 'group-h'), h2 = el('h2', null, g.title); h2.id = g.id + '-h';
+    sec.setAttribute('aria-labelledby', h2.id);
+    gh.appendChild(h2); if (g.intro) gh.appendChild(el('p', null, g.intro)); sec.appendChild(gh);
+    var items = g.only ? g.items.slice().sort(function (a, b) { return ALL3.indexOf(a.who) - ALL3.indexOf(b.who); }) : g.items;
+    items.forEach(function (it) { sec.appendChild(card(it)); });
     main.appendChild(sec);
+
+    var rg = el('div', 'rail-g'), ga = el('a', 'mono', g.short || g.title), ol = el('ol');
+    ga.href = '#' + g.id + '-h'; rg.appendChild(ga);
+    var og = el('optgroup'); og.label = g.short || g.title;
+    items.forEach(function (it) {
+      var li = el('li'), a = el('a', null, it.name); a.href = '#' + it.id; a.dataset.for = it.id; li.appendChild(a); ol.appendChild(li);
+      var o = el('option', null, it.name); o.value = it.id; og.appendChild(o);
+    });
+    rg.appendChild(ol); rail.appendChild(rg); jump.appendChild(og);
+  });
+  var pick0 = el('option', null, 'Choose a component'); pick0.value = ''; jump.insertBefore(pick0, jump.firstChild); jump.value = '';
+  jump.addEventListener('change', function () {
+    if (!jump.value) return;
+    var t = document.getElementById(jump.value);
+    history.replaceState(null, '', location.pathname + location.search + '#' + jump.value);
+    if (t) t.scrollIntoView();
   });
   cards.forEach(function (cd) { near.observe(cd.el); far.observe(cd.el); });
 
+  // The component in view: the last card whose top has passed just under the bar. Marked in the rail and named in Jump to
+  var allCards = [].slice.call(document.querySelectorAll('.card')), cur = null, raf = 0;
+  function spy() {
+    raf = 0;
+    var line = document.getElementById('bar').getBoundingClientRect().bottom + 80, now = allCards[0];
+    for (var i = 0; i < allCards.length; i++) { if (allCards[i].getBoundingClientRect().top <= line) now = allCards[i]; else break; }
+    if (now === cur) return;
+    cur = now;
+    rail.querySelectorAll('a[aria-current]').forEach(function (a) { a.removeAttribute('aria-current'); });
+    var a = rail.querySelector('a[data-for="' + now.id + '"]');
+    if (a) {
+      a.setAttribute('aria-current', 'true');
+      var ga = a.closest('.rail-g').firstChild; ga.setAttribute('aria-current', 'true');
+      // keep the marked one in view in a rail taller than the window
+      var rr = rail.getBoundingClientRect(), ar = a.getBoundingClientRect();
+      if (ar.top < rr.top + 40 || ar.bottom > rr.bottom - 40) rail.scrollTop += ar.top - rr.top - rr.height / 2;
+    }
+    jump.value = now.id;
+  }
+  addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(spy); }, { passive: true });
+
+  // The bar's height, for the rail's place and for scrolling a card to just under it
+  function barH() { document.documentElement.style.setProperty('--bar-h', document.getElementById('bar').offsetHeight + 'px'); }
+
   function classes() { document.body.className = view + (side ? ' side' : ''); }
   function press(attr, val) { document.querySelectorAll('[' + attr + ']').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute(attr) === val)); }); }
+  function keep() {
+    var q = new URLSearchParams(location.search);
+    if (view === 'desk') q.set('view', 'desk'); else q.delete('view');
+    if (side) q.set('layout', 'side'); else q.delete('layout');
+    var s = q.toString();
+    history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
+  }
   document.querySelectorAll('[data-view]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (view === b.dataset.view) return;
-      view = b.dataset.view; classes(); press('data-view', view);
+      view = b.dataset.view; classes(); press('data-view', view); keep();
       cards.forEach(function (cd) { unload(cd); layout(cd); });
     });
   });
@@ -473,18 +642,22 @@
     b.addEventListener('click', function () {
       var s = b.dataset.side === 'on';
       if (side === s) return;
-      side = s; classes(); press('data-side', b.dataset.side);
+      side = s; classes(); press('data-side', b.dataset.side); keep();
       cards.forEach(layout);
     });
   });
-  classes(); press('data-side', side ? 'on' : 'off');
+  classes(); press('data-side', side ? 'on' : 'off'); press('data-view', view); barH();
   var rt; addEventListener('resize', function () {
     clearTimeout(rt);
     rt = setTimeout(function () {
-      if (!wide() && side) { side = false; classes(); press('data-side', 'off'); }
+      barH();
+      if (!wide() && side) { side = false; classes(); press('data-side', 'off'); keep(); }
       cards.forEach(layout);
     }, 200);
   });
+  // A link to one component (#match) opens at that card
+  if (location.hash) { var t0 = document.getElementById(location.hash.slice(1)); if (t0) requestAnimationFrame(function () { t0.scrollIntoView(); }); }
+  spy();
 })();
 </script>
 </body>
