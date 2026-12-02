@@ -70,3 +70,12 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
 ## Fan zones and fan villages in At a glance (2 Dec 2026)
 
 - The fan zones article and its cards moved into the articles component, so Phase 1 and Phase 2 have them too; its own copy (v1/ex-fan-zones-article.js) and the card script (v1/v1-fanzones.js) were removed, and v1-fanzones.css keeps only the Sample tag.
+
+## The home page map zooms out for the outer ideas (3 Dec 2026)
+
+- While Ideas is on, Where the matches are zooms out to take in the ideas around the host cities on show (Seal Rocks, Port Stephens, Nelson Bay and Hawkesbury now sit on the small map); turning Ideas off zooms back in to the stadiums. Kiama, Bowral and Katoomba stay off the base map's edge, and full screen keeps the same limit. Idea pins also step aside from a stadium pin's whole tap area. A change to the master, masters/where-the-matches.
+
+## Seal Rocks and eight more places from the trip planner spreadsheet (3 Dec 2026)
+
+- New day ideas: Seal Rocks, Port Stephens (beside the old Nelson Bay idea), The Entrance, Hawkesbury, Ku-ring-gai Chase, Sydney Zoo and Sydney Action Park (the last three idea cards only). Bowral's wording replaced from the sheet. New longer trips: Seal Rocks (1 night from Newcastle, 2 from Sydney), Port Stephens, The Entrance, Hawkesbury, Byron Bay, Bellingen and Bowral. Pictures from the sheet's links. Data still to confirm: picture rights, Port Stephens and Sydney Zoo bus details, Sydney Action Park's open days and the days the sheet marks Check (noted at the end of concepts-destinations.js).
+- Experimental's sample ideas list has the eight new places, with times from each stay estimated and scaled to the sheet's.
