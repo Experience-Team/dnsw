@@ -1,7 +1,7 @@
 // Things built on 26 Nov 2026 that had no test (docs/handover-26-nov.md): Version 2's desktop Home (the 12-column grid,
 // the hero picture and its h1, the one-row hand of cards, the map that answers a pick) and Version 1's motion (the
 // push between questions, the cards dealing in, Back in the pinned bar).
-import { test, expect, open, goPlan, pick, fcStep, settle, phone, SIZES, chooseStay } from './helpers.js';
+import { test, expect, open, goPlan, pick, fcStep, settle, settled, phone, SIZES, chooseStay } from './helpers.js';
 
 const V2 = '/wireframes/prototype-pick-your-team-v2-frame.html';
 const v2url = (extra = '') => `${V2}?${['phone', 'theme=hifi', extra].filter(Boolean).join('&')}`;
@@ -11,7 +11,7 @@ const home = (page) => page.locator('.tp-body');
 // Brings a Home section's top to the top of the scroller, and waits for the hand to take its places
 async function toSection(page, id) {
   await page.evaluate((id) => { const s = document.getElementById(id), b = document.querySelector('.tp-body'); b.scrollTo(0, b.scrollTop + s.getBoundingClientRect().top - b.getBoundingClientRect().top - 60); }, id);
-  await page.waitForTimeout(700);
+  await settled(page);
 }
 
 test.describe('26 Nov: Version 2 on a desktop', () => {
@@ -19,7 +19,7 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     await page.setViewportSize(WIDE);
     await page.goto(v2url());
     await expect(phone(page)).toBeVisible();
-    await page.waitForTimeout(1500);
+    await settled(page);
     const body = await rect(page, '.tp-body');
     const hero = await rect(page, '.tp-home-video');
     expect(hero.x).toBeLessThanOrEqual(1);                                 // edge to edge, the only element that is
@@ -62,14 +62,12 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     await page.goto(v2url());
     await expect(phone(page)).toBeVisible();
     await toSection(page, 'v2-p1-team');
-    await page.waitForTimeout(600);
     const rowsOf = () => page.locator('#v2-p1-pick .v2-p1-t').evaluateAll((els) => { const ys = els.map((e) => Math.round(e.getBoundingClientRect().top)); return { n: els.length, perRow: ys.filter((y) => y === ys[0]).length }; });
     expect(await rowsOf()).toEqual({ n: 24, perRow: 6 });
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.reload();
     await expect(phone(page)).toBeVisible();
     await toSection(page, 'v2-p1-team');
-    await page.waitForTimeout(600);
     expect(await rowsOf()).toEqual({ n: 24, perRow: 3 });
   });
 

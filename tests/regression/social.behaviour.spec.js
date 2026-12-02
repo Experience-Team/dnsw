@@ -2,7 +2,7 @@
 // (Phase 1's v2-soc, Phase 2's and Experimental's tp-soc) and its viewer, over the whole phone. The prototypes and their names come
 // from masters/prototypes.json, so a prototype that gains the component gains these tests. Opens each page at 390 wide. Fixtures:
 // concepts-social.js (gap fields, docs/product-data-contract.md section 21).
-import { test, expect } from './helpers.js';
+import { test, expect, settled } from './helpers.js';
 import { readFileSync } from 'node:fs';
 
 const CFG = JSON.parse(readFileSync(new URL('../../public/wireframes/masters/prototypes.json', import.meta.url), 'utf8'));
@@ -161,7 +161,7 @@ for (const V of VERSIONS) {
         await page.goto(`${V.page}?phone&theme=hifi`);
         await expect(page.locator('#tp-phone')).toBeVisible();
         await page.locator(sec).scrollIntoViewIfNeeded();
-        await page.waitForTimeout(300);
+        await settled(page);
         const m = await page.evaluate(({ sec, pf }) => {
           const body = document.querySelector('.tp-body'), bw = body.getBoundingClientRect(), s = document.querySelector(sec).getBoundingClientRect();
           return ['posts', 'rings'].map((k) => {

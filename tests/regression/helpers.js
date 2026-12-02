@@ -91,6 +91,31 @@ export async function settle(page) {
   });
 }
 
+// Waits until what is inside `sel` (the phone by default) has stopped moving: the place and size of every landmark and list
+// item, every inline style (scripted motion), every scroll position and every finite animation have held still for `quiet` ms.
+// Use it in place of a fixed wait before measuring layout (2 Dec 2026: fixed waits were too short on a slow CI machine and too
+// long everywhere else). A wait that checks that nothing happens for a while, or that acts at a person's pace, stays fixed.
+export async function settled(page, sel = '#tp-phone', { quiet = 300, timeout = 8000 } = {}) {
+  await page.evaluate(async ({ sel, quiet, timeout }) => {
+    const read = () => {
+      const root = document.querySelector(sel); if (!root) return '';
+      let s = '';
+      const all = [root, ...root.querySelectorAll('[id], section, h2, h3, li, [style]')];
+      for (const el of all) { const r = el.getBoundingClientRect(); s += Math.round(r.left * 2) + ',' + Math.round(r.top * 2) + ',' + Math.round(r.width * 2) + ',' + Math.round(r.height * 2) + (el.getAttribute('style') || '') + '|'; }
+      for (const el of [root, ...root.querySelectorAll('*')]) if (el.scrollTop || el.scrollLeft) s += el.scrollTop + ',' + el.scrollLeft + '|';
+      const moving = document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity);
+      return s + (moving ? Math.random() : '');
+    };
+    const start = performance.now();
+    let last = read(), since = performance.now();
+    while (performance.now() - start < timeout) {
+      await new Promise((r) => setTimeout(r, 50));
+      const now = read();
+      if (now !== last) { last = now; since = performance.now(); } else if (performance.now() - since >= quiet) return;
+    }
+  }, { sel, quiet, timeout });
+}
+
 export async function open(page, { option = 'C', theme = 'hifi', width = 390, extra = '' } = {}) {
   await page.setViewportSize({ width, height: SIZES[width] });
   await page.goto(url(option, theme, extra));
