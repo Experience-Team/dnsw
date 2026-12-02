@@ -42,7 +42,9 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(tix).toHaveAttribute('target', '_blank');
       expect(await tix.getAttribute('rel')).toContain('noopener');
       await expect(page.locator(`${$('-map')} .${id}-pin:not(.is-off)`)).toHaveCount(3);
-      await expect(page.locator(`${$('-list')} .${id}-m-fl`)).toHaveCount(0);
+      // Both teams' flags on every pool match, team picked or not (2 Dec 2026): 9 pool matches, so 18 flags; later rounds have none
+      await expect(page.locator(`${$('-list')} .${id}-m-fl`)).toHaveCount(18);
+      await expect(rows(page).nth(9).locator(`.${id}-m-fl`)).toHaveCount(0);
     });
 
     test('a team: its own matches first, its chip, its flag on its rows, and back to every match when dropped', async ({ page }) => {

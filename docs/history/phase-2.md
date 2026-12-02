@@ -30,3 +30,6 @@ versions.
   (17 tappable dots would not fit on a phone). On desktop Previous and Next sit beside the dots, and the map now runs across
   the column, wider than tall, with the cards under it, where it used to sit beside a long list. A change to the shared
   component (`masters/where-the-matches`), so the same in Phase 1, Phase 2 and Experimental.
+- Every pool match card shows both teams' flags, team picked or not; later rounds have none, as their teams are not known.
+  The picked team's matches are marked with a heavier line. Same in all three, as asked (2 Dec 2026). Phase 1 keeps its map
+  layers.

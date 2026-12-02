@@ -69,12 +69,19 @@
       '<p class="tp-home-ph __P__wm-sample" id="__P__wm-sample">[Sample: kick-off times and venues are checked against the official schedule before release]</p>' +
     '</div>';
 
-  /* ---------- A match row: the team's flag on its own matches ---------- */
+  /* ---------- A match card: both teams' flags, and the team's own matches marked ----------
+     Each side of a pool match carries its flag, team picked or not (2 Dec 2026); later rounds have no flags, as their teams
+     are not known yet. A match of the team picked is marked with a heavier line */
+  function teamsHtml(f) {
+    return sidesOf(f).map(function (n) {
+      var fl = flag(n);
+      return '<span class="__P__wm-m-tm">' + (fl ? '<span class="__P__wm-m-fl" aria-hidden="true">' + fl + '</span>' : '') + esc(n) + '</span>';
+    }).join(' v ');
+  }
   function matchRow(f) {
     var later = !isPool(f), cur = current(), yours = !!cur && sidesOf(f).indexOf(cur) > -1;
-    var teams = later ? 'Teams to be decided' : f.t;
     return '<li class="__P__wm-m' + (yours ? ' is-yours' : '') + '"><span class="__P__wm-m-d">' + esc(f.d) + '</span>' +
-      '<span class="__P__wm-m-t">' + (yours ? '<span class="__P__wm-m-fl" aria-hidden="true">' + flag(cur) + '</span>' : '') + esc(teams) + (later ? '<span class="__P__wm-m-s">' + esc(f.s) + '</span>' : '') + '</span>' +
+      '<span class="__P__wm-m-t">' + (later ? 'Teams to be decided<span class="__P__wm-m-s">' + esc(f.s) + '</span>' : teamsHtml(f)) + '</span>' +
       '<span class="__P__wm-m-w">' + esc(f.v) + ', ' + esc(cityOf(f)) + '</span>' +
       '<span class="__P__wm-m-k provenance-gap">' + esc(kick(f)) + '</span></li>';
   }

@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:bc827b0f9c74 copy:5f13308d9b17 */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:93cc0b9e322b copy:7b0a7cbe3191 */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v2- is the prototype's prefix and v2 its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -49,7 +49,9 @@
 #tp-phone .v2-wm-m > * { max-width: 100%; }
 #tp-phone .v2-wm-m-d { font-weight: var(--fw-semi); }
 #tp-phone .v2-wm-m-t { font-weight: var(--fw-bold); font-size: 1.0625rem; }
-#tp-phone .v2-wm-m-fl { display: inline-block; margin-right: var(--space-2); vertical-align: -1px; }
+#tp-phone .v2-wm-m.is-yours { box-shadow: inset 0 0 0 1px var(--c-ink); }
+#tp-phone .v2-wm-m-tm { white-space: nowrap; }
+#tp-phone .v2-wm-m-fl { display: inline-block; margin-right: 6px; vertical-align: -1px; }
 #tp-phone .v2-wm-m-fl .tp-fl { display: block; width: 20px; height: 13px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .25); }
 #tp-phone .v2-wm-m-s { display: block; font-weight: var(--fw-normal, 400); font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
 #tp-phone .v2-wm-m-w, #tp-phone .v2-wm-m-k { color: var(--c-ink-soft, #444); }
