@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:93cc0b9e322b copy:27562c95ecc4 */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:1f8a6f8c9906 copy:d8f5bc2e2cab */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v1- is the prototype's prefix and c its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -25,6 +25,20 @@
 #tp-phone .v1-wm-pin-c { font-weight: var(--fw-bold); }
 #tp-phone .v1-wm-pin:focus-visible .v1-wm-pin-l { outline: 2px solid var(--c-ink); outline-offset: 1px; }
 #tp-phone .v1-wm-pin:active .v1-wm-pin-i { transform: scale(.92); }
+
+/* Full screen (2 Dec 2026, as Phase 2's trip map): the icon in the map's top right corner; open, the map is a layer over the whole
+   screen with the cross in the same corner, 16px in (check 7). It grows from where it sat (the script animates its clip) */
+#tp-phone .v1-wm-full { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 4; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line, rgba(17, 17, 17, .2)); border-radius: var(--radius-md, 8px); background: var(--c-surface, #faf7f0); color: var(--c-ink); cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: background-color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .v1-wm-full svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#tp-phone .v1-wm-full:active { transform: scale(.94); }
+#tp-phone .v1-wm-full:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+@media (hover: hover) { #tp-phone .v1-wm-full:hover { background: var(--c-surface-2, #f1f1f1); } }
+#tp-phone .v1-wm-map-hold { margin-top: var(--space-4); }
+#tp-phone .v1-wm-map.is-full { position: absolute; inset: 0; z-index: 550; margin: 0; aspect-ratio: auto; border-radius: 0; }
+#tp-phone .v1-wm-map.is-full .v1-wm-full { top: var(--space-4); right: var(--space-4); }
+#tp-phone .v1-wm-map .v1-wm-sw { max-width: calc(100% - 60px); }
+#tp-phone .v1-wm-map.is-full .v1-wm-sw { top: var(--space-4); left: var(--space-4); max-width: calc(100% - 96px); }
+#tp-phone .v1-wm-map.is-grow :is(.v1-wm-map-img, .v1-wm-pin, .v1-wm-dot) { transition-duration: .42s; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
 
 #tp-phone .v1-wm-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
 /* On a phone the filters hold one row and scroll sideways, running to the screen's edges past the 24px margins (check 6), rather
@@ -77,7 +91,7 @@
 #tp-phone .v1-wm-sample { margin-top: var(--space-4); }
 
 @media (prefers-reduced-motion: reduce) {
-  #tp-phone .v1-wm-map-img, #tp-phone .v1-wm-pin, #tp-phone .v1-wm-pin-i, #tp-phone .v1-wm-chip, #tp-phone .v1-wm-names, #tp-phone .v1-wm-pg, #tp-phone .v1-wm-step { transition: none; }
+  #tp-phone .v1-wm-map-img, #tp-phone .v1-wm-pin, #tp-phone .v1-wm-pin-i, #tp-phone .v1-wm-chip, #tp-phone .v1-wm-names, #tp-phone .v1-wm-pg, #tp-phone .v1-wm-step, #tp-phone .v1-wm-full { transition: none; }
 }
 
 /* Desktop (the 12-column page): the same order as a phone, the map across the column, wider than tall, and under it the

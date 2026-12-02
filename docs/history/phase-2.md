@@ -33,3 +33,10 @@ versions.
 - Every pool match card shows both teams' flags, team picked or not; later rounds have none, as their teams are not known.
   The picked team's matches are marked with a heavier line. Same in all three, as asked (2 Dec 2026). Phase 1 keeps its map
   layers.
+
+## Where the matches are: the map full screen (2 Dec 2026)
+
+- The map opens full screen from an icon in its top right corner, the same pattern as Phase 2's trip map. It grows from where
+  it sits to fill the screen and shrinks back into its place; the cross (top right, 16px in), Escape or the icon close it.
+  Pins work as before, and in Phase 1 a layer pin's sheet stacks over it. A change to the shared component, so the same in
+  Phase 1, Phase 2 and Experimental.

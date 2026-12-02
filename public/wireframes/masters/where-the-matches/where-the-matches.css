@@ -25,6 +25,20 @@
 #tp-phone .__P__wm-pin:focus-visible .__P__wm-pin-l { outline: 2px solid var(--c-ink); outline-offset: 1px; }
 #tp-phone .__P__wm-pin:active .__P__wm-pin-i { transform: scale(.92); }
 
+/* Full screen (2 Dec 2026, as Phase 2's trip map): the icon in the map's top right corner; open, the map is a layer over the whole
+   screen with the cross in the same corner, 16px in (check 7). It grows from where it sat (the script animates its clip) */
+#tp-phone .__P__wm-full { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 4; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line, rgba(17, 17, 17, .2)); border-radius: var(--radius-md, 8px); background: var(--c-surface, #faf7f0); color: var(--c-ink); cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: background-color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .__P__wm-full svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#tp-phone .__P__wm-full:active { transform: scale(.94); }
+#tp-phone .__P__wm-full:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+@media (hover: hover) { #tp-phone .__P__wm-full:hover { background: var(--c-surface-2, #f1f1f1); } }
+#tp-phone .__P__wm-map-hold { margin-top: var(--space-4); }
+#tp-phone .__P__wm-map.is-full { position: absolute; inset: 0; z-index: 550; margin: 0; aspect-ratio: auto; border-radius: 0; }
+#tp-phone .__P__wm-map.is-full .__P__wm-full { top: var(--space-4); right: var(--space-4); }
+#tp-phone .__P__wm-map .__P__wm-sw { max-width: calc(100% - 60px); }
+#tp-phone .__P__wm-map.is-full .__P__wm-sw { top: var(--space-4); left: var(--space-4); max-width: calc(100% - 96px); }
+#tp-phone .__P__wm-map.is-grow :is(.__P__wm-map-img, .__P__wm-pin, .__P__wm-dot) { transition-duration: .42s; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
+
 #tp-phone .__P__wm-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
 /* On a phone the filters hold one row and scroll sideways, running to the screen's edges past the 24px margins (check 6), rather
    than leaving Later rounds alone on a second row. From Experimental (30 Nov 2026), which ran them 16px out and so stopped 8px short */
@@ -76,7 +90,7 @@
 #tp-phone .__P__wm-sample { margin-top: var(--space-4); }
 
 @media (prefers-reduced-motion: reduce) {
-  #tp-phone .__P__wm-map-img, #tp-phone .__P__wm-pin, #tp-phone .__P__wm-pin-i, #tp-phone .__P__wm-chip, #tp-phone .__P__wm-names, #tp-phone .__P__wm-pg, #tp-phone .__P__wm-step { transition: none; }
+  #tp-phone .__P__wm-map-img, #tp-phone .__P__wm-pin, #tp-phone .__P__wm-pin-i, #tp-phone .__P__wm-chip, #tp-phone .__P__wm-names, #tp-phone .__P__wm-pg, #tp-phone .__P__wm-step, #tp-phone .__P__wm-full { transition: none; }
 }
 
 /* Desktop (the 12-column page): the same order as a phone, the map across the column, wider than tall, and under it the

@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:5032ed8d1346 copy:7def6b007789 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:259ccd4df65f copy:ce92511039d8 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 has it; Phase 2 and Experimental do not (agreed 1 Dec 2026).
    One master, which no page loads: it is copied with the component (npm run component:copy; where-the-matches.js lists the
@@ -39,7 +39,7 @@
   function drawDots() {
     if (!dotsEl) return;
     dotsEl.innerHTML = dotItems().map(function (x) {
-      return '<button type="button" class="v2-wm-dot is-' + x.kind + (x.s ? (/pub|club/.test(x.s.kind) ? ' is-pub' : ' is-fz') : '') + (addedKey(x.key) ? ' is-added' : '') + '" data-v2-wm-dot="' + esc(x.key) + '" aria-label="' + esc(dotLabel(x)) + '" aria-haspopup="dialog"><i aria-hidden="true"></i><b aria-hidden="true">' + esc(x.label) + '</b></button>';
+      return '<button type="button" class="v2-wm-dot is-' + x.kind + (x.s ? (/pub|club/.test(x.s.kind) ? ' is-pub' : ' is-fz') : '') + (addedKey(x.key) ? ' is-added' : '') + '" data-v2-wm-dot="' + esc(x.key) + '" aria-label="' + esc(dotLabel(x)) + '" aria-haspopup="dialog"><i aria-hidden="true"></i><b aria-hidden="true">' + (x.kind === 'idea' ? '<span class="v2-wm-dot-e">\uD83D\uDCA1</span>' : '') + esc(x.label) + '</b></button>';
     }).join('');
     positionDots();
   }
