@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" class="pv-device" data-flow="v2" data-theme="hifi">
+<head>
+<meta charset="utf-8" />
+<base href="../" /><!-- the data's pictures are written relative to the wireframes folder, as the prototypes' pages are -->
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Test bed · Components in the RWC prototypes</title>
+<!--
+  The test bed (2 Dec 2026): draws one master on its own, from the files in this folder, so the components page (index.html)
+  can switch its settings and scenarios on and off. The one page allowed to load a master (agreed 2 Dec 2026); prototypes
+  still load only their own copies.
+  - ?c= names the component (a folder here). The tokens are filled from prototypes.json as scripts/component.mjs fills them,
+    with Phase 1's values, so the page around it is Phase 1's (its stylesheets in v2/). Settings that change what you see
+    come from the address: layers (the Where the matches are add-on), focus (Drop goal's hidden focus rings), team (a team
+    picked), demo (Drop goal's how-to-play), viewer (Sydney on social's viewer open).
+  - Everything it saves goes under its own mb: prefix, so it never reads or changes what a prototype has saved.
+-->
+<script>
+/* Every key this page or its component saves is filed under mb:, apart from the prototypes' keys */
+(function () {
+  var P = 'mb:';
+  ['getItem', 'setItem', 'removeItem'].forEach(function (fn) {
+    var o = Storage.prototype[fn];
+    Storage.prototype[fn] = function (k) { var a = [].slice.call(arguments); if (String(k).indexOf(P) !== 0) a[0] = P + k; return o.apply(this, a); };
+  });
+})();
+</script>
+<link rel="stylesheet" href="v2/shared.css" />
+<link rel="stylesheet" href="v2/hifi.css" />
+<link rel="stylesheet" href="v2/v2.css" />
+<link rel="stylesheet" href="v2/v2-phase1.css" />
+<link rel="stylesheet" href="v2/v2-device.css" />
+</head>
+<body class="pv-page">
+<main class="pv-stage" id="tp-stage">
+  <div class="pv-phone">
+    <div class="cn-phone is-home" id="tp-phone" role="group" aria-label="Test bed">
+      <div class="cn-body tp-body">
+        <div class="tp-home" id="tp-home"></div>
+      </div>
+      <p class="visually-hidden" id="tp-live" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</main>
+<script src="v2/concepts-destinations.js"></script>
+<script src="v2/concepts-geo.js"></script>
+<script src="v2/concepts-words.js"></script>
+<script>
+(function () {
+  var Q = new URLSearchParams(location.search), C = Q.get('c') || '', on = function (k) { return Q.get(k) === '1'; };
+  var TEAM = Q.get('team') || '';
+  var home = document.getElementById('tp-home'), phone = document.getElementById('tp-phone');
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+  function get(path) { return fetch('masters/' + path, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(path + ' ' + r.status); return r.text(); }); }
+  // As scripts/component.mjs fills a copy: the component's own tokens first, then the prototype's
+  function fill(text, p) {
+    Object.keys(p.tokens || {}).forEach(function (k) { text = text.split('__' + k + '__').join(p.tokens[k]); });
+    return text.split('__PICKER__').join(p.picker).split('__FLOW__').join(p.flow).split('__P__').join(p.prefix)
+      .split('__G__').join(p.global).split('__H__').join(p.heading);
+  }
+  function run(js) { var s = document.createElement('script'); s.textContent = js; document.body.appendChild(s); }
+  function css(text) { var s = document.createElement('style'); s.textContent = text; document.head.appendChild(s); }
+  function say(m) { var l = document.getElementById('tp-live'); if (l) { l.textContent = ''; setTimeout(function () { l.textContent = m; }, 30); } }
+
+  /* The team picker the components read (window.v2Picker): the teams from the fixtures, their flags, and the team picked
+     (?team=), held here and never saved */
+  function picker() {
+    var FIX = window.cnFixtures || [], TEAMS = {};
+    FIX.filter(function (f) { return f.t && /^Pool /.test(f.s); }).forEach(function (f) {
+      f.t.split(' v ').forEach(function (n) { var t = TEAMS[n] = TEAMS[n] || { name: n, pool: f.s, matches: [] }; t.matches.push(f); });
+    });
+    var FILE = { 'Hong Kong China': 'hongkong', 'New Zealand': 'newzealand', 'South Africa': 'southafrica', 'USA': 'unitedstates' };
+    window.v2Picker = {
+      state: { picked: TEAM && TEAMS[TEAM] ? [TEAM] : [], added: [] }, teams: TEAMS, esc: esc, say: say, save: function () {},
+      reduce: matchMedia('(prefers-reduced-motion: reduce)'),
+      flag: function (n) { var f = FILE[n] || String(n).toLowerCase(); return TEAMS[n] ? '<img class="tp-fl" src="v2/flags/' + f + '.svg" alt="" width="25" height="16" decoding="async">' : ''; }
+    };
+  }
+
+  // The section each component draws into, as Phase 1's page has it
+  var HOST = {
+    'where-the-matches': '<section class="tp-home-sec" id="v2-wm"></section>',
+    'go-beyond': '<section class="tp-home-sec v2-p1-beyond" id="v2-p1-beyond" aria-labelledby="v2-p1-beyond-title"><h2 class="tp-sec-title" id="v2-p1-beyond-title">Go beyond the match</h2><p class="tp-home-intro">Between matches there is a lot of NSW within reach of Sydney and Newcastle.</p><ul class="v2-p1-regions" id="v2-p1-regions" aria-label="Regions and road trips"></ul></section>',
+    'faqs': '<section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title"><h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2><div class="tp-faq" id="tp-faq"></div></section>',
+    'social': '<section class="tp-home-sec v2-soc" id="v2-soc" aria-labelledby="v2-soc-title" hidden><h2 class="tp-sec-title" id="v2-soc-title">Sydney on social</h2><p class="tp-home-intro">Stories and posts from our Sydney. Follow along for what&rsquo;s on around the matches.</p><p class="tp-home-ph v2-soc-sample">[Sample stories and posts until the accounts are connected]</p><ul class="v2-soc-rings" id="v2-soc-rings" aria-label="Stories"></ul><ul class="v2-soc-posts" id="v2-soc-posts" aria-label="Recent posts"></ul><div class="v2-soc-visit" id="v2-soc-visit"></div><p class="v2-soc-say" id="v2-soc-say" role="status"></p></section>'
+  };
+
+  get('prototypes.json').then(JSON.parse).then(function (cfg) {
+    var comp = cfg.components[C];
+    if (!comp) { home.innerHTML = '<p class="tp-home-intro">No master called ' + esc(C) + '.</p>'; return; }
+    var base = cfg.prototypes.phase1;
+    function opts(name) {
+      var c = cfg.components[name], s = (c.settings || {}).phase1 || {}, p = Object.assign({}, base, s);
+      p.tokens = Object.assign({}, s.tokens || {});
+      if (name === 'drop-goal') Object.assign(p.tokens, { PLAY: 'mbPlay', SAVED: 'mbSaved', STORE: 'mb:', NAME: 'Test bed', FOCUSRING: on('focus') ? '\n<link rel="stylesheet" href="../../v2/no-focus-ring.css" />' : '' });
+      return p;
+    }
+    // Drop goal is a page of its own: its files are filled and written in here, with its folder as the base for pictures and fonts
+    if (comp.folder) {
+      var p = opts(C), dir = C + '/';
+      return Promise.all(comp.files.map(function (f) { return get(dir + f); }).concat([get('fixtures/concepts-fixtures.js')])).then(function (texts) {
+        var by = {}; comp.files.forEach(function (f, i) { by[f] = fill(texts[i], p); });
+        var html = by['index.html'];
+        html = html.replace(/<link rel="stylesheet" href="([^"]+)" \/>/g, function (m, f) { return by[f] ? '<style>' + by[f] + '</style>' : m; });
+        html = html.replace(/<script src="([^"]+)"><\/script>/g, function (m, f) {
+          var t = f === '../concepts-fixtures.js' ? texts[texts.length - 1] : by[f];
+          return t != null ? '<script>' + t.replace(/<\/script/gi, '<\\/script') + '<\/script>' : m;
+        });
+        html = html.replace(/<head>/i, '<head><base href="' + new URL(dir, location.href).href + '">');
+        document.open(); document.write(html); document.close();
+      });
+    }
+    home.innerHTML = HOST[C] || '';
+    var list = [];
+    (comp.needs || []).forEach(function (n) { cfg.components[n].files.forEach(function (f) { list.push({ name: n, file: f }); }); });
+    if (C === 'where-the-matches') { list.unshift({ name: 'fixtures', file: 'concepts-fixtures.js' }); if (on('layers')) list.push({ name: 'fan-spots', file: 'fanspots.js' }); }
+    if (C === 'go-beyond') list.unshift({ name: 'fixtures', file: 'concepts-fixtures.js' });
+    if (on('layers') && comp.addons && comp.addons.layers) comp.addons.layers.forEach(function (f) { list.push({ name: C, file: f }); });
+    // the component's data files (concepts-*.js) before its script
+    comp.files.slice().sort(function (a, b) { return /^concepts-/.test(b) - /^concepts-/.test(a); }).forEach(function (f) { list.push({ name: C, file: f }); });
+    return Promise.all(list.map(function (x) { return get(x.name + '/' + x.file); })).then(function (texts) {
+      list.forEach(function (x, i) { if (/\.css$/.test(x.file)) css(fill(texts[i], opts(x.name))); });
+      list.forEach(function (x, i) {
+        if (!/\.js$/.test(x.file)) return;
+        run(fill(texts[i], opts(x.name)));
+        if (x.name === 'fixtures') picker();
+      });
+      if (!window.v2Picker) picker();
+      if (C === 'where-the-matches' && window.v2Matches && window.v2Matches.render) window.v2Matches.render(false);
+      // Sydney on social with its viewer open: the first post, as a tap would open it
+      if (C === 'social' && on('viewer')) setTimeout(function () { var b = document.querySelector('#v2-soc-posts button, #v2-soc-posts a'); if (b) b.click(); }, 300);
+    });
+  }).catch(function (e) { home.innerHTML = '<p class="tp-home-intro">The test bed could not draw this: ' + esc(e.message) + '</p>'; });
+})();
+</script>
+</body>
+</html>
