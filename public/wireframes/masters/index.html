@@ -284,7 +284,10 @@
           quiet: 'Also set per prototype, with nothing to see: the class prefix (v2-soc in Phase 1, tp-soc in Phase 2 and Experimental) and file names.',
           bed: { c: 'social', sel: '#v2-soc', screen: function (st) { return !!st.viewer; }, toggles: [
             { k: 'viewer', label: 'Viewer open, on the first post', where: 'all three, after tapping a post or story' }] } },
-        { name: 'NSW base map', src: 'nsw-basemap/', what: 'The drawn map of the coast, harbours, lakes and place names.', in: ALL3, how: 'Drawn inside Where the matches are (and Phase 2\u2019s trip map), so it shows in that card.' },
+        { name: 'NSW base map', src: 'nsw-basemap/', what: 'The drawn map of the coast, harbours, lakes and place names, from Wollongong to Port Stephens. Drawn here in the map\u2019s own styles, without pins.',
+          quiet: 'Data the maps draw: Where the matches are on Home in all three, and Phase 2\u2019s and Experimental\u2019s trip map. A place name shows only between its least and most zoom. Also set per prototype, with nothing to see: its global name (v2BaseMap in Phase 1, v1BaseMap in Phase 2, exBaseMap in Experimental).',
+          bed: { c: 'nsw-basemap', sel: '#v2-bm', toggles: [
+            { k: 'zoom', label: 'Zoomed in on Sydney', where: 'all three, when the map shows a team\u2019s Sydney matches' }] } },
         { name: 'Match fixtures', src: 'fixtures/', what: 'The 52-match schedule and the data around it.', in: ALL3, how: 'Data only: read by Where the matches are, Go beyond the match and Drop goal.' },
         { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL3, how: 'Data only: shows on the map when Map layers is on in Where the matches are (Phase 1), and in Phase 2\u2019s and Experimental\u2019s planner.' }
       ] },
