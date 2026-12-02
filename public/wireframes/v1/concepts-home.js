@@ -56,14 +56,12 @@
   var ARTS = window.TP_ARTICLES || [], W = window.TP_WORDS || {};
   var imgOf = W.imageOf || function (s) { return 'Image of ' + s; };
   function artBy(slug) { for (var i = 0; i < ARTS.length; i++) if (ARTS[i].slug === slug) return ARTS[i]; return null; }
-  function tile(a) {
-    return '<li class="tp-read"><a class="tp-read-a" href="?a=' + esc(a.slug) + '" data-read="' + esc(a.slug) + '">' +
-      '<span class="ph-img tp-read-img" data-img="' + esc(a.img) + '" style="aspect-ratio:' + a.r + '" aria-hidden="true"></span>' +
-      '<span class="tp-read-cat">' + esc(a.cat) + '</span><span class="tp-read-t">' + esc(a.title) + '</span>' +
-      '<span class="tp-read-m">' + a.mins + ' min read</span></a></li>';
-  }
+  // A tile is the articles component's (masters/articles, 2 Dec 2026): the picture, category, title, sell and read time
+  var ART = window.v1Articles;
+  function tile(a) { return ART.tile(a); }
+
   var reads = document.getElementById('tp-reads');
-  reads.innerHTML = ARTS.map(tile).join('');
+  reads.innerHTML = ART.grid().map(tile).join('');
 
   var home = document.getElementById('tp-home'), artEl = document.getElementById('tp-article');
   var pbody = phone.querySelector('.cn-body'), reading = null, pushed = false, backY = 0, backSlug = null, backEl = null, prevTitle = '';
@@ -73,21 +71,26 @@
     h += '<a class="tp-art-back" href="' + esc(urlFor(null)) + '" data-art-back><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Read before you go</a>';
     h += '<p class="tp-art-cat">' + esc(a.cat) + '</p><h2 class="tp-art-h" id="tp-art-title" tabindex="-1">' + esc(a.title) + '</h2>';
     h += '<p class="tp-art-dek">' + esc(a.dek) + '</p>';
-    h += '<p class="tp-art-by">Destination NSW <span aria-hidden="true">·</span> Updated ' + UPDATED + ' <span aria-hidden="true">·</span> ' + a.mins + ' min read</p>';
-    h += '<div class="ph-img tp-art-img" data-img="' + esc(a.img) + '" role="img" aria-label="' + esc(imgOf(a.title)) + '"></div>';
-    h += '<div class="tp-art-body">' + a.body.map(function (b) {
+    h += '<p class="tp-art-by">Destination NSW <span aria-hidden="true">·</span> Updated ' + UPDATED + (a.mins ? ' <span aria-hidden="true">·</span> ' + a.mins + ' min read' : '') + '</p>';
+    h += a.img ? '<div class="ph-img tp-art-img" data-img="' + esc(a.img) + '" role="img" aria-label="' + esc(imgOf(a.title)) + '"></div>'
+      : '<div class="tp-art-img tp-read-img--none" aria-hidden="true"></div>';   // no picture supplied yet: an empty frame
+    // An article still to come (masters/articles: no body yet) shows its title, sell and picture, and says the rest is to come
+    if (ART.tbc(a)) h += '<p class="tp-art-tbc provenance-gap">[The full article is to come.]</p>';
+    else h += '<div class="tp-art-body">' + a.body.map(function (b) {
       if (b[0] === 'h') return '<h3>' + esc(b[1]) + '</h3>';
       // A picture between paragraphs: a stand-in from the library, named for screen readers as the picture it stands for
       if (b[0] === 'i') return '<div class="ph-img tp-art-img tp-art-fig" data-img="' + esc(b[1]) + '" role="img" aria-label="' + esc(imgOf(b[2])) + '"></div>';
       return '<p>' + esc(b[1]) + '</p>';
     }).join('') + '</div>';
     // For reading, search and answer engines: one short answer that stands alone, then facts, questions and places
+    if (!ART.tbc(a)) {
     h += '<section class="tp-art-aeo" aria-labelledby="tp-art-aeo-h"><h3 class="tp-sec-title" id="tp-art-aeo-h">Quick answers</h3>';
     h += '<div class="tp-art-short"><h4>' + esc(a.q) + '</h4><p>' + esc(a.answer) + '</p></div>';
     h += '<h4>Key facts</h4><dl class="tp-art-facts">' + a.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>';
     h += '<h4>Questions people ask</h4><div class="tp-art-faqs">' + a.faqs.map(function (f) { return '<div class="tp-art-faq"><h5>' + esc(f[0]) + '</h5><p>' + esc(f[1]) + '</p></div>'; }).join('') + '</div>';
     h += '<h4>Places in this article</h4><ul class="tp-art-places">' + a.places.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></section>';
-    var more = ARTS.filter(function (x) { return x.slug !== a.slug; }).slice(0, 4);
+    }
+    var more = ART.grid().filter(function (x) { return x.slug !== a.slug; }).slice(0, 4);
     h += '<section class="tp-art-more" aria-labelledby="tp-art-more-h"><h3 class="tp-sec-title" id="tp-art-more-h">More to read</h3><ul class="tp-reads">' + more.map(tile).join('') + '</ul>';
     h += '<button type="button" class="tp-home-cta" data-view="plan">Plan your 3rd half<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></section>';
     return h + '</article>';

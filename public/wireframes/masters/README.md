@@ -15,6 +15,7 @@ own files) and a fix made once reaches every copy when it is copied.
 | `go-beyond/` | Go beyond the match: regions and road trips in a row of cards | yes | yes | yes |
 | `faqs/` | The Rugby World Cup 2027 FAQs | yes | yes | yes |
 | `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan | yes, from the plan |
+| `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes | yes, plus its own fan zones article, out of the grid |
 
 Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card,
 Pick a team and the picker, Your plan, and the footer and hero (written into each page's HTML).
@@ -108,4 +109,14 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 - Settings: `KIND` and `FIT` (tokens) show the kind line and the fit line. Off in Phase 1, which has no days or plan to work them
   out from.
 - The styles are Phase 2's values, so they change nothing in Phase 2 or Experimental (checked pixel for pixel on 2 Dec 2026).
+
+## The article grid
+
+- The articles (`concepts-articles.js`, `window.TP_ARTICLES`) and their tile (`window.__G__Articles.tile(a, after)`, `grid()`,
+  `tbc(a)`). Each page keeps its own article page and calls the tile; Phase 1 passes its Add button as `after`.
+- Heads and sells supplied by the user on 2 Dec 2026. An article with no picture yet has `img: null` and shows an empty frame;
+  one still to come has an empty `body`, no read time, and its page says the full article is to come.
+- Pictures go in `assets/images/` under new names, and in each prototype's own image list (`pv-device.js`, `IMG_FILES`).
+  Experimental keeps its own copies of the pictures, in `experimental/assets/images/`.
+- An article a page keeps for itself sets `grid: false` (Experimental's fan zones article, in `experimental/v1/ex-fan-zones-article.js`).
 
