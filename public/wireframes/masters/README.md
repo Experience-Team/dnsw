@@ -16,6 +16,7 @@ own files) and a fix made once reaches every copy when it is copied.
 | `faqs/` | The Rugby World Cup 2027 FAQs | yes | yes | yes |
 | `header/` | The site header: the host city lockup far left, the logo far right (`#__P__top`) | yes | yes | yes |
 | `play-section/` | Home's Play section: how to play (the game playing itself), Play now, Or see all the places (`#tp-home-kick`) | yes | yes (`sb-`) | yes (`sb-`) |
+| `sheet-frame/` | The sheet frame every planner sheet opens in (`#tp-pm`): the panel, scrim, bar, grabber, Save bar, drilling down and back, the stacked form over the plan, closing. Each page draws what a sheet holds and hands it to the frame (`window.__G__SheetFrame`) | no (no planner sheets) | yes | yes |
 | `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan | yes, from the plan |
 | `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes | yes, plus its own fan zones article, out of the grid |
 

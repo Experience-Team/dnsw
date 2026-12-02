@@ -320,6 +320,11 @@
     { id: 'two', title: 'Phase 2 and Experimental', short: 'Phase 2 and Experimental',
       intro: 'Not in Phase 1. Experimental began as a copy of Phase 2, so these are in both.',
       items: [
+        { name: 'Sheet frame', src: 'sheet-frame/', what: 'The one sheet every planner sheet below opens in: the panel and its dark area, the bar with the cross and back arrow, the grabber, drilling down and back, and the Save bar once something changes. Shown with three sample levels; what each sheet holds is each prototype’s own (the cards below).',
+          quiet: 'Tap Where to watch it to drill down, Make a change for the Save bar; the cross, the dark area, Escape or the grabber close or go back. Stacked over Your plan it takes the plan’s own stacked form, which the test bed has no plan to show: see Pick your teams below. On desktop a sheet is a modal in the middle of the window.',
+          bed: { c: 'sheet-frame', screen: true, toggles: [
+            { k: 'drill', label: 'Drilled down one level', where: 'Phase 2 and Experimental, a link inside a sheet' },
+            { k: 'save', label: 'A change made: the Save bar', where: 'Phase 2 and Experimental, the match sheet and others that change your plan' }] } },
         { name: 'Section bar', what: 'The row of section links under the top bar.', live: { phase2: '#tp-cap', experimental: '#tp-cap' } },
         { name: 'Make more of match day', what: 'Things to do around the matches.', live: { phase2: '#v1-p-venues', experimental: '#v1-p-venues' } },
         { name: 'The planner', what: 'Which teams are you following?, Your trip, Where to watch, Around the NSW matches, Fan zones and fan villages, and the plan’s day by day view and ribbon.', in: TWO, how: 'Opens from Plan around your matches on Pick a team, once a team is picked.' },

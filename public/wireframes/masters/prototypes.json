@@ -377,6 +377,19 @@
         "experimental": "As Phase 2.",
         "tokens": "PLAY is the page's game layer (its isOpen); GAME is the game's page, relative to the prototype's page."
       }
+    },
+    "sheet-frame": {
+      "files": [
+        "sheet-frame.js",
+        "sheet-frame.css"
+      ],
+      "in": {
+        "phase2": [],
+        "experimental": []
+      },
+      "why": {
+        "all": "The sheet frame (2 Dec 2026, asked for): the one sheet element every planner sheet opens in, with its scrim, bar, grabber, Save bar, drilling down and back, the stacked form over the plan, and closing. From Phase 2, where it was the same in Experimental. What each sheet shows (a match, a host city, your days and the rest) stays in each prototype’s own planner file, which draws a level and hands it to the frame. Not in Phase 1, which has no planner sheets."
+      }
     }
   },
   "why": {

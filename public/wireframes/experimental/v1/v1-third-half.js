@@ -1229,7 +1229,7 @@
   phone.addEventListener('tp:freeideas', function (e) {
     tlIdeasDay = e.detail.day;
     // Next free day: the open sheet swaps to that day, from its top
-    if (tlIdeasDay !== null && pmOpen && pmOpen.id.indexOf('ideas:') === 0) { pmOpen.id = 'ideas:' + tlIdeasDay; tlIdeas.style.minHeight = ''; tlIdeasHold = null; pmBody.scrollTop = 0; }
+    if (tlIdeasDay !== null && F.open && F.open.id.indexOf('ideas:') === 0) { F.open.id = 'ideas:' + tlIdeasDay; tlIdeas.style.minHeight = ''; tlIdeasHold = null; pmBody.scrollTop = 0; }
     renderTlIdeas();
   });
   if (tlIdeas) {
@@ -1514,7 +1514,7 @@
     return h;
   }
   function pmPickDraw(focusSel) {
-    var i = pmOpen && IDEAS.filter(function (q) { return 'ideaday:' + q.id === pmOpen.id; })[0]; if (!i) return;
+    var i = F.open && IDEAS.filter(function (q) { return 'ideaday:' + q.id === F.open.id; })[0]; if (!i) return;
     var top = pmBody.scrollTop; pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pick">' + pmPick(i) + '</div>'; pmBody.scrollTop = top;
     var f = focusSel && pmBody.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
   }
@@ -1984,40 +1984,52 @@
     var span = days.length === 7 ? 'Daily' : WD_NAME[days[0]] + ' to ' + WD_NAME[days[days.length - 1]];
     return same ? span + ', ' + clock(o.opens) + ' to ' + clock(o.closes) : span;
   }
-  var pm = document.createElement('div'), pmBody, pmKind, pmOpen = null, pmBehind = [];
-  pm.className = 'cn-pp tp-pm'; pm.id = 'tp-pm'; pm.hidden = true;
-  pm.setAttribute('role', 'dialog'); pm.setAttribute('aria-modal', 'true'); pm.setAttribute('aria-labelledby', 'tp-pm-title');
-  // The bar is the idea-sheet component's (masters/idea-sheet, 2 Dec 2026), the same as on Phase 1's map pins' sheet
+  /* The sheet frame is a master (masters/sheet-frame, 2 Dec 2026): the one sheet element, its scrim, the bar, the grabber,
+     the Save bar, drilling down and back, the stacked form over the plan, and closing. What each sheet shows is drawn here
+     (openPm, which the frame calls to draw a level). The bar is the idea-sheet component's (masters/idea-sheet), the same
+     as on Phase 1's map pins' sheet */
   var IS = window.exIdeaSheet;
-  pm.innerHTML = IS.bar({ back: 'data-pm-back', backCls: 'tp-pm-back', kindId: 'tp-pm-kind', close: 'data-pm-close' }) + '<div class="cn-pp-body" id="tp-pm-body" tabindex="-1"></div>';
-  /* Save (20 Nov; CLAUDE.md check 10, Changes say they're kept): every change in a sheet is applied at once, but on a
-     phone the line saying so sits below the fold, and the cross reads as cancel. Once something changes, a bar pins to
-     the sheet's foot with what changed and Save, which does exactly what the cross does: closes the sheet. It stays
-     while drilling down, and goes when the sheet next opens. Not the days sheet: it holds its dates until Use these
-     dates, its own button */
-  var pmSave = document.createElement('div');
-  pmSave.className = 'tp-pm-save'; pmSave.hidden = true;
-  pmSave.innerHTML = '<p class="tp-pm-save-said" aria-hidden="true"></p><button type="button" class="tp-pill tp-pill--dark" data-pm-save>Save</button>';
-  pm.appendChild(pmSave);
-  var pmRoot = '';
-  function said(t) {
-    pmSaid = t;
-    // A place, product or idea page has one change, and its button says it (Added to your plan): no Save bar (26 Nov 2026)
-    if (!pmOpen || !t || /^days/.test(pmRoot) || /^(poi:|idea:|p:)/.test(pmRoot)) return;
-    pmSave.querySelector('p').textContent = t;
-    if (pmSave.hidden) {
-      pmSave.hidden = false; pm.classList.add('has-save');
-      if (!reduce.matches && pmSave.animate) pmSave.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, 0, 0, 1)' });
+  var F = window.exSheetFrame({
+    tp: tp, phone: phone, reduce: reduce,
+    bar: IS.bar({ back: 'data-pm-back', backCls: 'tp-pm-back', kindId: 'tp-pm-kind', close: 'data-pm-close' }),
+    render: function (id, opener, stacked, swap) { return openPm(id, opener, stacked, swap); },
+    refresh: function () { notesRefresh(); },
+    // A place, product or idea page has one change, and its button says it (Added to your plan): no Save bar (26 Nov
+    // 2026). The days sheet holds its dates until Use these dates, its own button
+    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:)/.test(root); },
+    behind: function () { return [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')]; },
+    layer: '.tp-mapfs:not([hidden])', // a full-screen map (the overview in full screen, Follow day by day)
+    // A day's ideas, lent to the sheet over the plan: when the sheet closes they go home, and what was added settles in
+    // the plan (after the sheet has slid away, so the ring is seen)
+    stackClosing: function () {
+      var wasIdeas = !!F.open && (F.open.id.indexOf('ideas:') === 0 || F.history.some(function (h) { return h.id.indexOf('ideas:') === 0; }));
+      if (!wasIdeas) return null;
+      return function () {
+        var landed = tlIdeasAdded.filter(function (id) { return added(id); }); tlIdeasAdded = [];
+        if (window.tpFreeApi) window.tpFreeApi.close(false);
+        setTimeout(function () { tlIdeasReturn(); if (tp.tlSettle && landed.length) tp.tlSettle(landed); }, reduce.matches ? 0 : 320);
+      };
+    },
+    // A level that could not be drawn: the day's ideas, already sent home, are drawn again
+    redrawOnFail: function (prevId) { return prevId.indexOf('ideas:') === 0; },
+    refocus: function (el, openerEl, back) {
+      // Opened from Where to watch's You're at line, and the ticket was taken off there (21 Nov): the line has gone, so
+      // focus goes to the match's card, back in Where to watch, not to a row elsewhere on the page
+      if (openerEl && !document.contains(openerEl) && openerEl.classList && openerEl.classList.contains('tp-ws-at-m') && back) {
+        var wk = back.replace(/^match:/, ''), wc = watchList.querySelector('.tp-wm[data-key="' + CSS.escape(wk) + '"]') || watchList.querySelector('.tp-ws-at-i[data-key="' + CSS.escape(wk) + '"] .tp-ws-at-m');
+        if (wc) { if (!wc.hasAttribute('tabindex')) wc.setAttribute('tabindex', '-1'); el = wc; }
+      }
+      // The control that opened it was redrawn while the sheet was open (a card showing a new chip): its replacement
+      if (!el && openerEl) {
+        var d = openerEl.dataset || {}, k = ['openWatch', 'watchTeam', 'ko', 'open', 'goingMark'].filter(function (n) { return d[n] !== undefined; })[0];
+        var sel = k ? '[data-' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + '="' + CSS.escape(d[k]) + '"]' : d.planDays !== undefined ? '[data-plan-days]' : null;
+        if (sel) el = phone.querySelector('#tp-deck ' + sel) || phone.querySelector(sel);
+      }
+      return el;
     }
-  }
-  function saveOff() { pmSave.hidden = true; pm.classList.remove('has-save'); }
-  phone.appendChild(pm);
-  // A match opens as a sheet from the bottom, over a scrim; products and places stay full-screen pages
-  var pmScrim = document.createElement('div');
-  pmScrim.className = 'tp-pm-scrim'; pmScrim.hidden = true;
-  phone.insertBefore(pmScrim, pm);
-  pmScrim.addEventListener('click', function () { pmClearHistory(); closePm(); }); // the dark area closes the whole sheet, every level
-  pmBody = pm.querySelector('#tp-pm-body'); pmKind = pm.querySelector('#tp-pm-kind');
+  });
+  var pm = F.el, pmBody = F.body, pmKind = F.kind, pmSave = F.save, pmScrim = F.scrim, pmBack = F.back;
+  var said = F.said, saveOff = F.saveOff, pmPush = F.push, pmPop = F.pop, closePm = F.close, pmClearHistory = F.clearHistory, pmLayerBack = F.layerBack, wideModal = F.wide;
   /* Outbound links on a place sheet (27 Nov 2026, sandbox): one link to the place's page on sydney.com (visitnsw.com outside Sydney),
      and Get directions from where they are staying. Both open in a new tab. The real page where one is known (an idea's own url from
      concepts-destinations.js, and the listings in REAL_PAGE, found by search on 27 Nov 2026); otherwise a sample address (the
@@ -2105,7 +2117,6 @@
      ticket for a match their team is not in). Add [team] to my teams does exactly what picking the card in the fan
      does. I have a ticket shows for any match with known teams; ticking it also puts the match on the plan, as a
      ticket means they are going. Nothing here adds a team without its own button. */
-  var pmSaid = '';
   function matchId(key) { return 'm:' + key; }
   var TICKETS_URL = 'https://www.rugbyworldcup.com/2027/en/tickets'; // the official Rugby World Cup 2027 site's Tickets & Packages page (opened and checked 27 Nov 2026)
   function pmMatch(key) {
@@ -2161,12 +2172,12 @@
         return '<button type="button" class="tp-pm-team" data-pm-team="' + esc(n) + '" aria-pressed="' + on + '">' + addLabel(on, on ? esc(n) + ' added to my teams' : 'Add ' + esc(n) + ' to my teams') + '</button>';
       }).join('') + '</div><p class="tp-pm-note">Adding a team adds all its matches, as picking its card does. Press again to take it off.</p>';
     }
-    h += '<p class="tp-pm-said" aria-hidden="true">' + esc(pmSaid) + '</p></div>';
+    h += '<p class="tp-pm-said" aria-hidden="true">' + esc(F.saidText) + '</p></div>';
     return h;
   }
   function pmRefresh(focusSel) {
-    if (!pmOpen || pmOpen.id.indexOf('match:') !== 0) return;
-    pmBody.innerHTML = pmMatch(pmOpen.id.slice(6));
+    if (!F.open || F.open.id.indexOf('match:') !== 0) return;
+    pmBody.innerHTML = pmMatch(F.open.id.slice(6));
     var el = focusSel && pm.querySelector(focusSel);
     (el || pm.querySelector('[data-pm-team], [data-pm-match], [data-pm-ticket], [data-pm-close]')).focus({ preventScroll: true });
   }
@@ -2479,29 +2490,10 @@
       (it.kind === 'trip' ? '' : '<p class="tp-pm-note">Days it is open<span class="provenance-gap"> (indicative opening hours)</span>' + (stay() ? ', within your days in NSW.' : '.') + '</p>');
     else h += '<p class="tp-pm-note">No other days fit it now. Remove it, or change your days.</p>';
     h += '<div class="tp-pm-acts"><button type="button" class="tp-link" data-pm-remove="' + esc(id) + '">' + window.tpIcons.remove + '<span class="tp-u">Remove from plan</span></button></div>';
-    h += '<p class="tp-pm-said" aria-hidden="true">' + esc(pmSaid) + '</p></div>';
+    h += '<p class="tp-pm-said" aria-hidden="true">' + esc(F.saidText) + '</p></div>';
     return h;
   }
-  // The match sheet doubles as the plan's stacked sheet: grabber, stack closing, focus back to the marker
-  var pmGrab = document.createElement('span'); pmGrab.className = 'cn-grabber tp-pm-grab'; pmGrab.setAttribute('aria-hidden', 'true');
-  pm.insertBefore(pmGrab, pm.firstChild);
-  pm.tabIndex = -1;
-  if (typeof tp.stackRegister === 'function') tp.stackRegister(pm);
-  var pmStacked = false, pmUnstackT = 0;
-  pm.addEventListener('tp:stackclose', function () {
-    var wasIdeas = !!pmOpen && (pmOpen.id.indexOf('ideas:') === 0 || pmHistory.some(function (h) { return h.id.indexOf('ideas:') === 0; }));
-    pmClearHistory();
-    if (!pmStacked) return;
-    pmStacked = false; pmOpen = null;
-    if (wasIdeas) {
-      var landed = tlIdeasAdded.filter(function (id) { return added(id); }); tlIdeasAdded = [];
-      if (window.tpFreeApi) window.tpFreeApi.close(false);
-      // After the sheet has slid away, so the ring is seen
-      setTimeout(function () { tlIdeasReturn(); if (tp.tlSettle && landed.length) tp.tlSettle(landed); }, reduce.matches ? 0 : 320);
-    }
-    clearTimeout(pmUnstackT);
-    pmUnstackT = setTimeout(function () { if (!pmStacked) { pm.hidden = true; pm.classList.remove('tp-stack', 'is-stacked'); } notesRefresh(); }, reduce.matches ? 0 : 340);
-  });
+  // The sheet over the plan (the frame's stacked form)
   tp.openSheet = function (id, opener) { openPm(id, opener, true); };
   tp.moveItem = moveItem; // the plan's hold-and-drag
   // The days a dragged item may land on: a trip only on the start days it runs; anything else on any day it is open in
@@ -2515,110 +2507,7 @@
     var cur = tp.dayOf(it.day); if (out.indexOf(cur) < 0) out.push(cur);
     return out;
   };
-  /* ---------- More detail inside a sheet: drill down (17 Nov, CLAUDE.md check 10) ----------
-     One rule everywhere: a link inside a sheet to more detail (a venue in Where to watch, a place in Also on your plan,
-     an idea in a day's ideas, the next free day, Add where you're staying) never opens a second sheet; the sheet drills
-     down. The new level pushes in from the right over the old one, which eases a little to the left; a back arrow
-     appears top left (only below the first level). The back arrow, Escape and dragging the grabber go back one level:
-     the level slides out to the right and the one before comes back as it is now (an Add made meanwhile shows), at the
-     scroll it had, with focus on the link that opened the level just closed. The cross and the dark area close the
-     whole sheet, and focus goes back to what opened it. Stacking is only for a sheet over a full-screen layer (the
-     plan, a full-screen map). One sheet element does it all; a level is drawn again from its id on the way back.
-     Reduced motion: the levels swap in place. */
-  var pmHistory = [], pmBack = pm.querySelector('[data-pm-back]');
-  function pmBackSync() {
-    var prev = pmHistory[pmHistory.length - 1];
-    pmBack.hidden = !prev;
-    pmBack.setAttribute('aria-label', prev ? 'Back to ' + prev.title : 'Back');
-  }
-  function pmClearHistory() {
-    // Closing the whole sheet: focus goes back to what opened it, not to a link inside one of its levels
-    if (pmHistory.length && pmOpen) { pmOpen.opener = pmHistory[0].opener; pmOpenerEl = pmHistory[0].openerEl; }
-    pmHistory = []; pmBackSync();
-  }
-  function pmTitle() { var t = pm.querySelector('#tp-pm-title'); return (t ? t.textContent : pmKind.textContent).trim(); }
-  // The link's own attribute, to find it again once its level is drawn afresh
-  function pmSel(el) {
-    for (var i = 0; el && i < el.attributes.length; i++) { var a = el.attributes[i]; if (/^data-/.test(a.name)) return '[' + a.name + '="' + CSS.escape(a.value) + '"]'; }
-    return null;
-  }
-  // The level being left, as a still picture over the body while the new one slides in
-  function pmSnap() {
-    if (reduce.matches || !pm.animate) return null;
-    var snap = pmBody.cloneNode(true);
-    snap.removeAttribute('id'); Array.prototype.forEach.call(snap.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
-    snap.classList.add('tp-pm-snap'); snap.setAttribute('aria-hidden', 'true'); snap.inert = true;
-    snap.style.top = pmBody.offsetTop + 'px'; snap.style.height = pmBody.offsetHeight + 'px';
-    pm.appendChild(snap); snap.scrollTop = pmBody.scrollTop;
-    return snap;
-  }
-  // An even glide the eye can follow across (no front-loaded curve)
-  function pmMove(snap, dir) {
-    if (!snap) return;
-    var o = { duration: 320, easing: 'cubic-bezier(.3, .2, .25, 1)' };
-    snap.style.zIndex = dir > 0 ? 0 : 2; // forward: the new level comes over the old; back: the old one leaves over it
-    snap.animate([{ transform: 'none' }, { transform: 'translateX(' + (dir > 0 ? -30 : 100) + '%)' }], o).onfinish = function () { snap.remove(); };
-    pmBody.animate([{ transform: 'translateX(' + (dir > 0 ? 100 : -30) + '%)' }, { transform: 'none' }], o);
-  }
-  function pmPush(id, link) {
-    if (!pmOpen) return;
-    var prev = { id: pmOpen.id, opener: pmOpen.opener, openerEl: pmOpenerEl, scroll: pmBody.scrollTop, sel: pmSel(link), title: pmTitle() };
-    // The sheet holds the height it opened at for every level: only the content moves, never its edge (a taller level
-    // scrolls inside it). Over the plan its top is pinned already. Released when it closes.
-    if (!pmStacked && !pm.style.height) pm.style.height = pm.offsetHeight + 'px';
-    var snap = pmSnap(); // before the ideas list (lent to the sheet) goes home, so the picture shows it
-    if (openPm(id, link, false, true) === false) { if (snap) snap.remove(); if (prev.id.indexOf('ideas:') === 0) openPm(prev.id, null, false, true); return; }
-    pmHistory.push(prev); pmBackSync();
-    pmOpenerEl = link;
-    pmBody.scrollTop = 0;
-    pmMove(snap, 1);
-    pmBack.focus({ preventScroll: true });
-    tp.say(pmTitle() + ', details opened.');
-    notesRefresh();
-  }
-  function pmPop() {
-    var prev = pmHistory.pop(); if (!prev) return;
-    // A drag let go part way down: the sheet springs back up while the level slides away
-    var from = pm.style.transform; pm.style.transform = '';
-    if (from && !reduce.matches && pm.animate) pm.animate([{ transform: from }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' });
-    var snap = pmSnap();
-    openPm(prev.id, null, false, true);
-    pmOpen.opener = prev.opener; pmOpenerEl = prev.openerEl;
-    pmBackSync();
-    pmBody.scrollTop = prev.scroll;
-    pmMove(snap, -1);
-    var l = prev.sel && pmBody.querySelector(prev.sel);
-    (l || (pmHistory.length ? pmBack : pm.querySelector('[data-pm-close]'))).focus({ preventScroll: true });
-    tp.say('Back to ' + prev.title + '.');
-    notesRefresh();
-  }
-  pmBack.addEventListener('click', function () { pmPop(); });
-  /* Dragging the grabber of a sheet over the page: past a third of its height, or a flick, goes back one level, or
-     closes it at the first; earlier it springs back. (Over the plan the stack's own drag does the same.) */
-  (function () {
-    var y0 = null, dy = 0, t0 = 0;
-    pmGrab.addEventListener('pointerdown', function (e) { if (pmStacked || !pmOpen) return; y0 = e.clientY; dy = 0; t0 = e.timeStamp; pmGrab.setPointerCapture(e.pointerId); pm.classList.add('is-dragging'); });
-    pmGrab.addEventListener('pointermove', function (e) { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); pm.style.transform = 'translateY(' + dy + 'px)'; });
-    function letGo(e) {
-      if (y0 == null) return;
-      var v = dy / Math.max(1, e.timeStamp - t0); y0 = null;
-      pm.classList.remove('is-dragging');
-      // A tap on the grabber (no drag) does the same as a full drag
-      if (dy < 6 || dy > pm.offsetHeight / 3 || (v > .6 && dy > 24)) { if (pmHistory.length) pmPop(); else closePm(); return; }
-      var from = pm.style.transform; pm.style.transform = '';
-      if (from && !reduce.matches && pm.animate) pm.animate([{ transform: from }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
-    }
-    pmGrab.addEventListener('pointerup', letGo); pmGrab.addEventListener('pointercancel', letGo);
-  })();
-  /* Over a full-screen map (the overview in full screen, Follow day by day), a sheet stacks: the map steps back behind
-     it, as the plan does under its stacked sheets, and comes forward again when the sheet closes */
-  var pmLayer = null;
-  function pmLayerBack(on) {
-    if (on) { pmLayer = phone.querySelector('.tp-mapfs:not([hidden])'); if (pmLayer) pmLayer.classList.add('tp-layer-back'); }
-    else if (pmLayer) { pmLayer.classList.remove('tp-layer-back'); pmLayer = null; }
-  }
-  // Dragging the grabber down over the plan goes back one level when there is one
-  pm.addEventListener('tp:stackdismiss', function (e) { if (pmHistory.length) { e.preventDefault(); pmPop(); } });
+  // More detail inside a sheet drills down (17 Nov, CLAUDE.md check 10): the frame's push and pop (masters/sheet-frame)
   /* ---------- Host city sheet (Home, 19 Nov, Figma 385:649) ----------
      From a city card or a map pin on Home: one NSW stadium, highlights of its area (19 Nov), its matches (each drills down to the match), places near it
      to eat or see (each drills down to the place), places to stay (no data yet: its empty state says so) and the
@@ -2669,54 +2558,34 @@
     tlIdeasReturn(); // the ideas list is lent to the sheet; take it back before the body is replaced
     var x = isCity ? { type: 'city' } : isPoi ? { type: 'poi' } : isPick ? { type: 'pick' } : isIdea ? { type: 'idea' } : isIdeas ? { type: 'ideas' } : isKo ? { type: 'ko' } : isWt ? { type: 'wt' } : isDays ? { type: 'days' } : isMatch ? { type: 'match', m: tp.match(id.slice(6)) } : isItem ? { type: 'item', it: addedItem(id.slice(5)) } : MODAL[id];
     if (!x || (isMatch && !x.m) || (isItem && !x.it)) return false;
-    pmSaid = '';
-    if (!swap) { pmRoot = id; saveOff(); }
+    F.saidText = '';
+    if (!swap) { F.root = id; saveOff(); }
     // Products, curated trips and watch spots open as sheets too (16 Nov), not full-screen pages: the page stays in view
     // above, and the cross, the scrim or Escape closes them
     var isRoute = x.type === 'route', asSheet = isCity || isMatch || isRoute || isDays || isKo || isWt || isIdeas || x.type === 'product' || x.type === 'trip' || x.type === 'spot' || x.type === 'fanspot' || isPoi || isIdea || isPick || isItem;
-    pmOpenerEl = null;
+    F.openerEl = null;
     if (isPick) { pickSel = null; pickMode = pickAddNext ? 'add' : 'pick'; pickAddNext = false; }
     pmBody.innerHTML = isCity ? pmCity(id.slice(5)) : isPoi ? pmPoi(poiP) : isPick ? '<div class="plan-modal-body tp-pm-pick">' + pmPick(pickI) + '</div>' : isIdea ? '<div class="plan-modal-body tp-pm-idea">' + ideaDetail(ideaI, +ideaK.slice(ideaAt + 1), true) + '</div>' : isIdeas ? '<div class="plan-modal-body tp-pm-ideas"></div>' : isKo ? pmKo(id.slice(3)) : isWt ? pmWt(id.slice(3)) : isDays ? pmDays() : isMatch ? pmMatch(id.slice(6)) : isItem ? pmItem(id.slice(5)) : x.type === 'product' ? pmProduct(id, x) : x.type === 'trip' ? pmTrip(id, x) : isRoute ? pmRoute(id, x) : x.type === 'fanspot' ? pmFanSpot(id, x) : pmSpot(id, x);
     if (isIdeas) { if (!swap) tlIdeasAdded = []; pmBody.firstChild.appendChild(tlIdeas); tlIdeas.hidden = false; tlIdeasDay = +id.slice(6); renderTlIdeas(); }
     pmBody.scrollTop = 0;
     pmKind.textContent = isPick ? 'Choose a day' : isCity ? 'Host city' : isPoi ? (poiP.near === 'village' ? 'Near the fan village' : 'Near the stadium') : isIdea ? 'Idea for a free day' : isIdeas ? 'Ideas for a free day' : isKo ? LR_C + ' in NSW' : isWt ? 'Where to watch in NSW' : isDays ? (dStay ? 'Your trip' : 'Your days') : isMatch ? 'Match' : isItem ? 'On your plan' : x.type === 'product' ? thirdName() : x.type === 'trip' ? (x.t.kind === 'day' ? 'Day trip' : 'Longer trip') : isRoute ? 'Match day' : x.type === 'fanspot' ? 'Where to watch' : (SPOT_TYPE[x.sp.type] || 'Where to watch');
-    pmOpen = { id: id, opener: opener && opener.dataset.open };
+    F.open = { id: id, opener: opener && opener.dataset.open };
     if (swap) return true; // a sheet over a sheet (pmPush, pmPop): the sheet is already open, only its content changes
     if (stacked) {
       // Over the open plan: the stacked-sheet pattern does the motion, scrim, Tab, Escape, drag and focus return
-      clearTimeout(pmUnstackT);
-      pmStacked = true;
-      pm.classList.remove('is-sheet', 'is-open', 'is-closing');
-      pm.classList.add('tp-stack', 'is-stacked');
-      pm.classList.toggle('is-match', isMatch || isDays || isIdeas);
-      pm.hidden = false;
-      void pm.offsetWidth;
-      tp.stackOpen(pm, opener);
-      pm.querySelector('[data-pm-close]').focus({ preventScroll: true });
+      F.showStacked(opener, isMatch || isDays || isIdeas);
       tp.say(isPick ? 'Choose a day for ' + pickI.title + ', opened.' : isPoi || isIdea ? (isPoi ? poiP.title : ideaI.title) + ', details opened.' : isIdeas ? 'Ideas for ' + (freeInfo(tlIdeasDay) || {}).label + ', opened.' : isKo || isWt ? pmKind.textContent + ', opened.' : isDays ? (dStay ? 'Where you\u2019re staying, opened.' : 'Your days, opened. Pick your first day, then your last.') : (isMatch ? matchName(x.m.f) + ', ' + x.m.f.d : x.it ? x.it.title + ', ' + x.it.day : x.p ? x.p.title + (x.f ? ', ' + x.f.d : '') : '') + ', details opened.');
       notesRefresh();
       return;
     }
-    pm.classList.remove('tp-stack', 'is-stacked');
-    // A stacked sheet that closed earlier leaves the element inert and offset; on its own over the page it must take taps
-    pm.inert = false; pm.style.transform = ''; pm.style.height = ''; pm.style.removeProperty('--stack-top');
-    pm.classList.toggle('is-match', isMatch || isDays);
-    pm.classList.toggle('is-sheet', asSheet);
-    pmScrim.hidden = !asSheet && !wideModal(); // a full page is a modal over the dimmed page on desktop too
-    // Everything behind waits; remember what was already inert so closing puts it back as it was
-    pmLayerBack(true);
-    pmBehind = [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')].filter(Boolean).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
-    pm.hidden = false;
-    pm.classList.remove('is-open', 'is-closing'); void pm.offsetWidth; pm.classList.add('is-open');
-    pm.querySelector('[data-pm-close]').focus({ preventScroll: true });
+    F.show(asSheet, isMatch || isDays);
     tp.say(isPick ? 'Choose a day for ' + pickI.title + ', opened.' : isCity ? HOSTS[id.slice(5)].title + ', details opened.' : isPoi || isIdea || isItem ? (isPoi ? poiP.title : isIdea ? ideaI.title : x.it.title) + ', details opened.' : isKo || isWt ? pmKind.textContent + ', opened.' : isDays ? (dStay ? 'Where you\u2019re staying, opened.' : 'Your days, opened. Pick your first day, then your last.') : (isMatch ? matchName(x.m.f) + ', ' + x.m.f.d : x.type === 'product' ? x.p.title : x.type === 'trip' ? x.t.title : isRoute ? 'Getting there and back, ' + matchName(x.m.f) : (x.sp || x.s).name) + (asSheet ? ', details opened.' : ', page opened.'));
     notesRefresh();
   }
-  // Desktop website (the page on its own, 1024px and wider): sheets are modals centred in the window
   // Choose a day: tap a day to select it, a part of the day if there is a choice, and Use this day to keep it
   pmBody.addEventListener('click', function (e) {
-    if (!pmOpen || pmOpen.id.indexOf('ideaday:') !== 0) return;
-    var iid = pmOpen.id.slice(8), i = IDEAS.filter(function (q) { return q.id === iid; })[0], g = stayGrid(); if (!i || !g) return;
+    if (!F.open || F.open.id.indexOf('ideaday:') !== 0) return;
+    var iid = F.open.id.slice(8), i = IDEAS.filter(function (q) { return q.id === iid; })[0], g = stayGrid(); if (!i || !g) return;
     var dBtn = e.target.closest('[data-pc-day]'), bBtn = e.target.closest('[data-pc-blk]'), ok = e.target.closest('[data-pc-ok]');
     if (dBtn) {
       var d = +dBtn.dataset.pcDay, ch = ilChoices(i, g), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
@@ -2740,41 +2609,6 @@
       setTimeout(function () { ilRedraw('[data-open="ideaday:' + CSS.escape(iid) + '"]', 'Suggested: ' + pc.when + (pc.opt ? ' as an option' : '') + '.'); }, 0);
     }
   });
-  function wideModal() { return matchMedia('(min-width: 1024px)').matches && document.documentElement.classList.contains('pv-device'); }
-  function closePm() {
-    if (!pmOpen) return;
-    if (pmHistory.length) { pmPop(); return; } // a sheet opened from inside a sheet closes back to the one under it
-    if (pmStacked) { tp.stackClose(); return; } // the stack closes it, and puts focus back on the marker
-    var back = pmOpen.opener; pmOpen = null;
-    pmBehind.forEach(function (pair) { pair[0].inert = pair[1]; });
-    pmLayerBack(false);
-    var sheet = pm.classList.contains('is-sheet');
-    function done() { pm.hidden = true; pmScrim.hidden = true; pm.style.height = ''; pm.classList.remove('is-open', 'is-closing'); notesRefresh(); }
-    if (reduce.matches || !pm.animate) done();
-    else if (sheet && !wideModal()) {
-      // The sheet slides back down the way it came; the scrim fades with it
-      pm.classList.add('is-closing');
-      pmScrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in' });
-      var from = pm.style.transform || 'none'; pm.style.transform = ''; // a drag let go part way down: on from there
-      pm.animate([{ transform: from }, { transform: 'translateY(100%)' }], { duration: 240, easing: 'cubic-bezier(.4, 0, 1, 1)' }).onfinish = done;
-    }
-    else { pm.classList.add('is-closing'); if (wideModal() && !pmScrim.hidden) pmScrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in' }); pm.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(16px)' }], { duration: 180, easing: 'cubic-bezier(.4, 0, 1, 1)' }).onfinish = done; }
-    // The control that was tapped, if it is still there (the same id can appear twice: a map card and its row on the page)
-    var el = pmOpenerEl && document.contains(pmOpenerEl) && !pmOpenerEl.closest('[inert]') ? pmOpenerEl : back && phone.querySelector('[data-open="' + CSS.escape(back) + '"]');
-    // Opened from Where to watch's You're at line, and the ticket was taken off there (21 Nov): the line has gone, so
-    // focus goes to the match's card, back in Where to watch, not to a row elsewhere on the page
-    if (pmOpenerEl && !document.contains(pmOpenerEl) && pmOpenerEl.classList && pmOpenerEl.classList.contains('tp-ws-at-m') && back) {
-      var wk = back.replace(/^match:/, ''), wc = watchList.querySelector('.tp-wm[data-key="' + CSS.escape(wk) + '"]') || watchList.querySelector('.tp-ws-at-i[data-key="' + CSS.escape(wk) + '"] .tp-ws-at-m');
-      if (wc) { if (!wc.hasAttribute('tabindex')) wc.setAttribute('tabindex', '-1'); el = wc; }
-    }
-    // The control that opened it was redrawn while the sheet was open (a card showing a new chip): its replacement
-    if (!el && pmOpenerEl) {
-      var d = pmOpenerEl.dataset || {}, k = ['openWatch', 'watchTeam', 'ko', 'open', 'goingMark'].filter(function (n) { return d[n] !== undefined; })[0];
-      var sel = k ? '[data-' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + '="' + CSS.escape(d[k]) + '"]' : d.planDays !== undefined ? '[data-plan-days]' : null;
-      if (sel) el = phone.querySelector('#tp-deck ' + sel) || phone.querySelector(sel);
-    }
-    if (el) el.focus({ preventScroll: true });
-  }
   /* ---------- From the team cards (redesigned 16 Nov): small sheets, never a page jump ----------
      The knockout line opens the knockout path in NSW; See where to watch all N opens the screenings for each of the
      team's matches (with Add); Watch in NSW on a row opens that match's sheet at Where to watch it in NSW; Plan around
@@ -2802,7 +2636,7 @@
     return h + '</div>';
   }
   tp.openMatchAt = function (key, opener, where) {
-    openPm('match:' + key, opener); pmOpenerEl = opener || null;
+    openPm('match:' + key, opener); F.openerEl = opener || null;
     var t = pm.querySelector(where === 'ticket' ? '[data-pm-ticket]' : '#tp-pm-watch-h');
     if (!t) return;
     if (where !== 'ticket') { t.tabIndex = -1; pmBody.scrollTop = Math.max(0, t.getBoundingClientRect().top - pmBody.getBoundingClientRect().top + pmBody.scrollTop - 12); }
@@ -2813,9 +2647,9 @@
     var w = e.target.closest('[data-open-watch]');
     if (w) { tp.openMatchAt(w.dataset.openWatch, w, 'watch'); return; }
     var k = e.target.closest('[data-ko]');
-    if (k) { openPm('ko:' + k.dataset.ko, k); pmOpenerEl = k; return; }
+    if (k) { openPm('ko:' + k.dataset.ko, k); F.openerEl = k; return; }
     var wt = e.target.closest('[data-watch-team]');
-    if (wt) { openPm('wt:' + wt.dataset.watchTeam, wt); pmOpenerEl = wt; return; }
+    if (wt) { openPm('wt:' + wt.dataset.watchTeam, wt); F.openerEl = wt; return; }
     var pd = e.target.closest('[data-plan-days]');
     if (pd) { openDays(false, pd); return; } // Every NSW match's Plan around your match days
   });
@@ -2826,7 +2660,7 @@
      Your days: the calendar is inline (October and November 2027, the tournament and two days either side), their NSW
      matches are marked, the first tap sets the first day and the second the last. Add where you're staying opens the
      same sheet on the staying question. Nothing moves behind it, and closing returns focus to what opened it. */
-  var dsel = null, dStay = false, pmOpenerEl = null, pmAnchor = null, sheetQ = '';
+  var dsel = null, dStay = false, pmAnchor = null, sheetQ = '';
   /* Unconfirmed days are kept (21 Nov, check 10's "unconfirmed input"): days picked but not yet confirmed with Use these
      dates survive closing the sheet any way (cross, Escape, grabber, a tap outside) and come back when it reopens, with
      "Not saved yet". The draft is dropped by Use these dates, Remove my days, or the confirmed days changing elsewhere
@@ -3060,13 +2894,13 @@
     dStay = !!stay; sheetQ = ''; adding.s = false; dsel = stay ? dRange() : dStart();
     var tl = document.getElementById('tp-tl'), overTl = !!(tl && tl.classList.contains('is-open'));
     openPm(stay ? 'days:stay' : 'days', opener, overTl);
-    pmOpenerEl = opener || null; pmAnchor = anchorOf(opener);
+    F.openerEl = opener || null; pmAnchor = anchorOf(opener);
     daysPaint();
   }
   // Setting the days rebuilds the sections above the link that opened the sheet; the page is held so that link (now
   // Change) stays exactly where it was on screen, and focus goes back to it
   function holdPlace(fn) {
-    var op = pmOpenerEl, sel = op && op.closest('#tp-third-trip') ? '#tp-third-trip [data-act="trip"]' : op && op.closest('#tp-tl-daysline') ? '#tp-tl-daysline [data-act="days"]' : op && op.closest('#tp-ask') ? '#tp-ask [data-act="change"], #tp-ask .tp-ask-title' : null;
+    var op = F.openerEl, sel = op && op.closest('#tp-third-trip') ? '#tp-third-trip [data-act="trip"]' : op && op.closest('#tp-tl-daysline') ? '#tp-tl-daysline [data-act="days"]' : op && op.closest('#tp-ask') ? '#tp-ask [data-act="change"], #tp-ask .tp-ask-title' : null;
     var an = pmAnchor && document.querySelector(pmAnchor), ref = op && document.contains(op) ? op : an;
     var y0 = ref ? ref.getBoundingClientRect().top : null, inPage = ref && body.contains(ref);
     fn();
@@ -3074,7 +2908,7 @@
     if (!nu && op && document.contains(op)) nu = op;
     if (!nu && pmAnchor) { var an2 = document.querySelector(pmAnchor); nu = an2 && (an2.querySelector('[data-go-stay], .tp-go-btn, button, a[href]') || an2); }
     if (nu && y0 !== null && inPage) body.scrollTop += nu.getBoundingClientRect().top - y0;
-    if (nu) { pmOpenerEl = nu; requestAnimationFrame(function () { nu.focus({ preventScroll: true }); }); }
+    if (nu) { F.openerEl = nu; requestAnimationFrame(function () { nu.focus({ preventScroll: true }); }); }
   }
   function daysRefresh(focusSel) {
     pmBody.innerHTML = pmDays();
@@ -3101,7 +2935,7 @@
     if (dl) { dl.hidden = !unsaved || !dsel; dl.textContent = dsel && dsel.z !== null ? 'Not saved yet. Use these dates to keep them.' : 'Not saved yet. Pick your last day, then Use these dates.'; } // the summary under it names the days
   }
   pm.addEventListener('click', function (e) {
-    if (!pmOpen || pmOpen.id.indexOf('days') !== 0) return;
+    if (!F.open || F.open.id.indexOf('days') !== 0) return;
     var b = e.target.closest('[data-dday], [data-duse], [data-dclear], [data-sbase], [data-sout], [data-sadd], [data-scancel], [data-srm], [data-sparty], [data-dclose]'); if (!b) return;
     var t = trip() || {};
     if (b.dataset.dday !== undefined) {
@@ -3142,23 +2976,20 @@
 
   phone.addEventListener('click', function (e) {
     var o = e.target.closest('[data-open]');
-    if (o && !pm.contains(o) && o.isConnected) { var tlEl = document.getElementById('tp-tl'); if (openPm(o.dataset.open, o, !!(tlEl && tlEl.classList.contains('is-open') && tlEl.contains(o))) !== false) pmOpenerEl = o; return; }
+    if (o && !pm.contains(o) && o.isConnected) { var tlEl = document.getElementById('tp-tl'); if (openPm(o.dataset.open, o, !!(tlEl && tlEl.classList.contains('is-open') && tlEl.contains(o))) !== false) F.openerEl = o; return; }
     var gs = e.target.closest('[data-go-stay]');
     if (gs && !pm.contains(gs) && gs.isConnected) { openStaying(gs); return; } // not one a sheet has just redrawn away
   });
   pm.addEventListener('click', function (e) {
-    // A link inside the sheet to something with details of its own (a venue, a place, a match): the sheet drills down
-    var ol = e.target.closest('[data-open]');
-    if (ol && pmBody.contains(ol)) { e.preventDefault(); pmPush(ol.dataset.open, ol); return; }
-    if (e.target.closest('[data-pm-close]') || e.target.closest('[data-pm-save]')) { pmClearHistory(); closePm(); return; } // the cross, or Save, closes the whole sheet
+    if (F.took(e)) return; // a drill-down link, the cross or Save: the frame has done it
     // From the travel sheet: Where are you staying? as the next level; Done comes back to the route, now their own
     var gst = e.target.closest('[data-go-stay]');
     if (gst) { dStay = true; dsel = dRange(); pmPush('days:stay', gst); return; }
     // An added item's sheet: Move to another day, or Remove
     var mvb = e.target.closest('[data-pm-move]');
-    if (mvb && pmOpen && pmOpen.id.indexOf('item:') === 0) {
-      var nid = moveItem(pmOpen.id.slice(5), +mvb.dataset.pmMove);
-      pmOpen.id = 'item:' + nid;
+    if (mvb && F.open && F.open.id.indexOf('item:') === 0) {
+      var nid = moveItem(F.open.id.slice(5), +mvb.dataset.pmMove);
+      F.open.id = 'item:' + nid;
       var moved = addedItem(nid);
       said(moved ? moved.title + ' moved to ' + (moved.when || moved.day) + '.' : '');
       pmBody.innerHTML = pmItem(nid);
@@ -3184,7 +3015,7 @@
       tp.dropMatch(dk);
       said(matchName(df) + ' is off your plan.');
       pmRefresh('[data-pm-match]'); // the sheet now offers Add, so it can be put back here
-      tp.say(pmSaid);
+      tp.say(F.saidText);
       return;
     }
     var mb = e.target.closest('[data-pm-match]');
@@ -3195,7 +3026,7 @@
       said(on ? matchName(f) + ' is on your plan, ' + f.d + '.' : matchName(f) + ' is off your plan.');
       pmRefresh('[data-pm-match]');
       planToast(id, matchName(f), on);
-      tp.say(pmSaid);
+      tp.say(F.saidText);
       return;
     }
     var tb = e.target.closest('[data-pm-team]');
@@ -3209,7 +3040,7 @@
       var si = ITEMS[sb.dataset.pmSpot];
       // The page redraws on every change and clears its list of items, so after the first Add the rest found nothing
       // (and the first could not be undone): the sheet's own entries are rebuilt first
-      if (!si && pmOpen && pmOpen.id.indexOf('match:') === 0) { pmBody.innerHTML = pmMatch(pmOpen.id.slice(6)); si = ITEMS[sb.dataset.pmSpot]; }
+      if (!si && F.open && F.open.id.indexOf('match:') === 0) { pmBody.innerHTML = pmMatch(F.open.id.slice(6)); si = ITEMS[sb.dataset.pmSpot]; }
       if (!si) return;
       var son = !added(si.id);
       if (son) tp.addItem(Object.assign({}, si)); else tp.removeItem(si.id);
@@ -3217,15 +3048,15 @@
       e.stopPropagation(); // handled here: the page's own Add handler must not toggle it back
       pmRefresh('[data-pm-spot="' + CSS.escape(si.id) + '"]');
       planToast(si.id, si.title, son);
-      tp.say(pmSaid + ' ' + state.added.length + ' added.');
+      tp.say(F.saidText + ' ' + state.added.length + ' added.');
       return;
     }
     // A screening's Add in a match's own sheet (Where to watch it in NSW): adds or takes it off, and the sheet redraws so
     // every Add in it stays live (they did nothing before: the page's handler leaves the sheet alone)
     var vb = e.target.closest('.tp-add[data-item]');
-    if (vb && pmOpen && (pmOpen.id.indexOf('match:') === 0 || pmOpen.id.indexOf('wt:') === 0)) {
-      var vid = vb.dataset.item, vi = ITEMS[vid], isWt = pmOpen.id.indexOf('wt:') === 0;
-      var redraw = function () { pmBody.innerHTML = isWt ? pmWt(pmOpen.id.slice(3)) : pmMatch(pmOpen.id.slice(6)); };
+    if (vb && F.open && (F.open.id.indexOf('match:') === 0 || F.open.id.indexOf('wt:') === 0)) {
+      var vid = vb.dataset.item, vi = ITEMS[vid], isWt = F.open.id.indexOf('wt:') === 0;
+      var redraw = function () { pmBody.innerHTML = isWt ? pmWt(F.open.id.slice(3)) : pmMatch(F.open.id.slice(6)); };
       if (!vi) { redraw(); vi = ITEMS[vid]; } // the page redrew and cleared the list
       if (!vi) return;
       var von = !added(vi.id);
@@ -3235,7 +3066,7 @@
       if (isWt) { var st = pmBody.scrollTop; redraw(); pmBody.scrollTop = st; var fb = pm.querySelector('.tp-add[data-item="' + CSS.escape(vid) + '"]'); if (fb) fb.focus({ preventScroll: true }); }
       else pmRefresh('.tp-add[data-item="' + CSS.escape(vid) + '"]');
       planToast(vi.id, vi.title, von);
-      tp.say(pmSaid + ' ' + state.added.length + ' added.');
+      tp.say(F.saidText + ' ' + state.added.length + ' added.');
       return;
     }
     var pb = e.target.closest('[data-pm-poi]');
@@ -3260,7 +3091,7 @@
     var b = e.target.closest('[data-pm-add]'); if (!b) return;
     var it = ITEMS[b.dataset.pmAdd]; if (!it) return;
     var on = !added(it.id);
-    if (on && pmHistory.some(function (h) { return h.id.indexOf('ideas:') === 0; })) tlIdeasAdded.push(it.id); // from an idea's details: lands on the axis when the sheet closes
+    if (on && F.history.some(function (h) { return h.id.indexOf('ideas:') === 0; })) tlIdeasAdded.push(it.id); // from an idea's details: lands on the axis when the sheet closes
     if (on) tp.addItem(Object.assign({}, it)); else tp.removeItem(it.id);
     // The page stays open; its button follows (the card behind updates with the page)
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -3275,14 +3106,6 @@
     var list = pm.querySelector('#tp-splace-list');
     list.innerHTML = placeList('s', sheetQ); list.hidden = !sheetQ.trim();
     e.target.setAttribute('aria-expanded', sheetQ.trim() ? 'true' : 'false');
-  });
-  pm.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePm(); return; }
-    if (e.key !== 'Tab') return;
-    var f = Array.prototype.filter.call(pm.querySelectorAll('button, [href], input'), function (n) { return n.offsetParent !== null; });
-    var a = f[0], z = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
-    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
   });
 
   /* ---------- Add and remove (both sections) ---------- */
@@ -3374,13 +3197,13 @@
   // Something put on, or taken off, the plan: says which day it landed on; the link opens the plan (not over a sheet)
   function planToast(id, title, on) {
     // In a sheet the Save bar says it, where they acted (check 11): no toast as well
-    if (pmOpen && !/^days/.test(pmRoot)) {
+    if (F.open && !/^days/.test(F.root)) {
       var si0 = addedItem(id);
       said(!on ? title + ' removed from your plan.' : si0 && si0.unplaced ? title + ' saved to your plan' + (si0.fixed ? '. It goes on ' + si0.fixed + ' once you set your days.' : ', not placed yet.') : title + ' added to your plan' + (si0 && si0.day ? ' on ' + si0.day : '') + '.');
       return;
     }
     // An add is undone from its own toast (28 Nov 2026), where it used to point at the plan
-    var it = addedItem(id), act = pmOpen ? null : { label: 'Undo', fn: function () { if (!addedItem(id)) return; tp.removeItem(id); tp.say(title + ' removed from your plan.'); } };
+    var it = addedItem(id), act = F.open ? null : { label: 'Undo', fn: function () { if (!addedItem(id)) return; tp.removeItem(id); tp.say(title + ' removed from your plan.'); } };
     if (!on) { tp.toast(title + ' removed from your plan.'); return; }
     if (!it) return;
     if (it.unplaced) tp.toast(title + ' saved. It goes ' + (it.fixed ? 'on ' + it.fixed + ' once you set your days.' : 'into a free day once ' + (stay() ? 'one fits it.' : 'you set your days.')), act);

@@ -85,6 +85,7 @@
     'where-the-matches': '<section class="tp-home-sec" id="v2-wm"></section>',
     'go-beyond': '<section class="tp-home-sec v2-p1-beyond" id="v2-p1-beyond" aria-labelledby="v2-p1-beyond-title"><h2 class="tp-sec-title" id="v2-p1-beyond-title">Go beyond the match</h2><p class="tp-home-intro">Between matches there is a lot of NSW within reach of Sydney and Newcastle.</p><ul class="v2-p1-regions" id="v2-p1-regions" aria-label="Regions and road trips"></ul></section>',
     'faqs': '<section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title"><h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2><div class="tp-faq" id="tp-faq"></div></section>',
+    'sheet-frame': '<section class="tp-home-sec" id="mb-sf"><h2 class="tp-sec-title">A page under the sheet</h2><p class="tp-home-intro">The sheet frame on its own, with three sample levels: Open a sheet, follow its link to drill down, and mark a change to see the Save bar.</p><p style="margin-top: 16px"><button type="button" class="tp-pill tp-pill--dark" data-mb-open="one">Open a sheet</button></p></section>',
     'social': '<section class="tp-home-sec v2-soc" id="v2-soc" aria-labelledby="v2-soc-title" hidden><h2 class="tp-sec-title" id="v2-soc-title">Sydney on social</h2><p class="tp-home-intro">Stories and posts from our Sydney. Follow along for what&rsquo;s on around the matches.</p><p class="tp-home-ph v2-soc-sample">[Sample stories and posts until the accounts are connected]</p><ul class="v2-soc-rings" id="v2-soc-rings" aria-label="Stories"></ul><ul class="v2-soc-posts" id="v2-soc-posts" aria-label="Recent posts"></ul><div class="v2-soc-visit" id="v2-soc-visit"></div><p class="v2-soc-say" id="v2-soc-say" role="status"></p></section>'
   };
 
@@ -110,6 +111,47 @@
       var hit = placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; });
       if (!inside || hit) el.remove(); else placed.push(q);
     });
+  }
+
+  /* The sheet frame on its own: three sample levels drawn here as a planner draws a sheet's content, and handed to the frame.
+     ?drill=1 opens it drilled down one level; ?save=1 with a change made, so the Save bar shows */
+  var SF_LEVELS = {
+    one: { kind: 'Match', title: 'Japan v Samoa', p: 'Sun 3 Oct, 7:45pm at Sydney Football Stadium. A sample level: what a sheet holds is each prototype’s own.', link: ['two', 'Where to watch it in NSW'], change: 'Tickets marked for Japan v Samoa.' },
+    two: { kind: 'Where to watch in NSW', title: 'Japan v Samoa', p: 'Fan zones, pubs and clubs showing the match. The level slid in from the right, with a back arrow top left.', link: ['three', 'Sample pub, Surry Hills'], change: 'Sample pub added to your plan.' },
+    three: { kind: 'Pub or club', title: 'Sample pub, Surry Hills', p: 'The deepest sample level. Back, Escape or the grabber go back one level; the cross or the dark area close the whole sheet.' }
+  };
+  function sheetDemo() {
+    var tp = window.v2Picker, IS = window.v2IdeaSheet, F;
+    function draw(id) {
+      var L = SF_LEVELS[id]; if (!L) return false;
+      F.body.innerHTML = '<div class="plan-modal-body"><h2 class="cn-pp-title" id="tp-pm-title">' + esc(L.title) + '</h2><p>' + esc(L.p) + '</p>' +
+        (L.link ? '<p><button type="button" class="tp-link" data-open="' + L.link[0] + '">' + esc(L.link[1]) + '</button></p>' : '') +
+        (L.change ? '<p><button type="button" class="tp-pill" data-mb-change="' + id + '">Make a change</button></p>' : '') + '</div>';
+      F.kind.textContent = L.kind;
+      return true;
+    }
+    function open(id, opener, swap) {
+      if (!swap) F.clearHistory();
+      if (!draw(id)) return false;
+      if (!swap) { F.saidText = ''; F.root = id; F.saveOff(); }
+      F.open = { id: id, opener: opener && opener.dataset.mbOpen };
+      if (swap) return true;
+      F.openerEl = opener || null;
+      F.show(true, id === 'one');
+      say(SF_LEVELS[id].title + ', details opened.');
+      return true;
+    }
+    F = window.v2SheetFrame({
+      tp: tp, phone: phone, reduce: tp.reduce,
+      bar: IS.bar({ back: 'data-pm-back', backCls: 'tp-pm-back', kindId: 'tp-pm-kind', close: 'data-pm-close' }),
+      render: function (id, opener, stacked, swap) { return open(id, opener, swap); },
+      behind: function () { return [document.querySelector('.tp-body')]; }
+    });
+    F.el.addEventListener('click', function (e) { var b = e.target.closest('[data-mb-change]'); if (b) F.said(SF_LEVELS[b.dataset.mbChange].change); });
+    phone.addEventListener('click', function (e) { var b = e.target.closest('[data-mb-open]'); if (b) open(b.dataset.mbOpen, b); });
+    open('one', document.querySelector('[data-mb-open]'));
+    if (on('drill')) F.push('two', F.body.querySelector('[data-open]'));
+    if (on('save')) F.said(SF_LEVELS[on('drill') ? 'two' : 'one'].change);
   }
 
   get('prototypes.json').then(JSON.parse).then(function (cfg) {
@@ -146,6 +188,8 @@
     if (C === 'go-beyond') list.unshift({ name: 'fixtures', file: 'concepts-fixtures.js' });
     // The base map is data the map draws: draw it here in the map's own styles
     if (C === 'nsw-basemap') list.push({ name: 'where-the-matches', file: 'where-the-matches.css' });
+    // The sheet frame's bar is the idea sheet's, which the page hands it
+    if (C === 'sheet-frame') { list.push({ name: 'idea-sheet', file: 'idea-sheet.css' }); list.push({ name: 'idea-sheet', file: 'idea-sheet.js' }); }
     if (on('layers') && comp.addons && comp.addons.layers) comp.addons.layers.forEach(function (f) { list.push({ name: C, file: f }); });
     // the component's data files (concepts-*.js) before its script
     comp.files.slice().sort(function (a, b) { return /^concepts-/.test(b) - /^concepts-/.test(a); }).forEach(function (f) { list.push({ name: C, file: f }); });
@@ -159,6 +203,7 @@
       if (!window.v2Picker) picker();
       if (C === 'where-the-matches' && window.v2Matches && window.v2Matches.render) window.v2Matches.render(false);
       if (C === 'nsw-basemap') baseMap();
+      if (C === 'sheet-frame') sheetDemo();
       // The map full screen, as its expand button opens it
       if (C === 'where-the-matches' && on('full')) setTimeout(function () { var b = document.querySelector('#v2-wm .v2-wm-full'); if (b) b.click(); }, 300);
       // Sydney on social with its viewer open: the first post, as a tap would open it
