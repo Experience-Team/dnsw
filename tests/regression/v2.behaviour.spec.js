@@ -416,7 +416,7 @@ test.describe('Version 2', () => {
   });
 
   // Home, the menu and the full-screen game (24 Nov)
-  test('Home is brought in: its sections show, and the planner\'s parts stay out of reach', async ({ page }) => {
+  test('Home is brought in: its sections show, and the old planner is gone (removed 2 Dec 2026)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
     for (const id of ['tp-home-reads', 'v2-p1-team', 'v2-wm', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance']) await expect(page.locator('#' + id)).toBeVisible();
@@ -425,18 +425,19 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-play')).toBeHidden();
     await page.locator('#v2-p1-pick [data-v2-team="Wales"]').click();
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following Wales');
-    // no planner yet: the plan bar and the button to the planner never show
-    await page.waitForTimeout(1500);
-    await expect(page.locator('#tp-tl')).toBeHidden();
-    await expect(page.locator('#tp-home-go')).toHaveCount(0);
-    // a host city opens its sheet; a match in it offers the teams, not the plan
-    // the sheet is the picker's own; Phase 1's precinct cards link out instead, so it is opened as its own triggers do (data-open)
-    await page.evaluate(() => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-open', 'city:Sydney Football Stadium'); b.setAttribute('aria-haspopup', 'dialog'); document.getElementById('tp-home').appendChild(b); b.click(); b.remove(); });
-    await expect(page.locator('#tp-pm')).toBeVisible();
-    await page.locator('#tp-pm button', { hasText: 'Ireland v Portugal' }).first().click();
-    await expect(page.locator('#tp-pm button', { hasText: 'Add Ireland to my teams' })).toBeVisible();
-    await expect(page.locator('#tp-pm .tp-pm-add[data-pm-match]')).toBeHidden();
-    await expect(page.locator('#tp-pm .tp-pm-ticket')).toBeHidden();
+    // the old planner is removed, not hidden: its bar, sheets and scripts are not on the page
+    await expect(page.locator('#tp-tl, #tp-pick, #tp-all, #tp-watch, #tp-third, #tp-plan, #tp-ss, #tp-ts, #tp-at, #tp-cc, #tp-ph, #tp-kbd, #tp-skip, #tp-home-go')).toHaveCount(0);
+    expect(await page.evaluate(() => [...document.scripts].map((x) => x.src).filter((u) => /v2-(third-half|map|plan)\.js/.test(u)))).toEqual([]);
+  });
+
+  test('Screen readers hear a pick: the live region is outside anything hidden (2 Dec 2026)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: SIZES[390] });
+    await page.goto(v2url('hifi'));
+    // it sat inside the hidden planner, so nothing was heard; now it is the phone's own
+    expect(await page.locator('#tp-live').evaluate((e) => e.parentElement.id)).toBe('tp-phone');
+    await page.locator('#v2-p1-pick [data-v2-team="France"]').click();
+    await expect(page.locator('#tp-live')).toHaveText(/^France picked/);
+    await expect(page.locator('#tp-live')).toMatchAriaSnapshot('- status: /France picked/');
   });
 
   test('The Sections menu is gone from Phase 1 (removed 1 Dec 2026), and the game is reached from Home without it', async ({ page }) => {

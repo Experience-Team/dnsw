@@ -121,8 +121,9 @@
   <div class="pv-phone">
     <!-- The phone keeps the id tp-phone, so components copied from Options A to C pick up their styles unchanged -->
     <div class="cn-phone is-home" id="tp-phone" role="group" aria-label="Pick your team, version 2, phone screen">
-      <!-- Skip link: the bar is last in the markup, so keyboard users get there from the first Tab (only while the bar is up) -->
-      <a class="tp-skip" id="tp-skip" href="#tp-tl-toggle" hidden>Go to your plan</a>
+      <!-- Screen readers hear picks and changes here (v2Picker.say). A direct child of the phone so it is never inside
+           something hidden (2 Dec 2026: it sat in the hidden planner, so nothing was heard) -->
+      <p class="visually-hidden" id="tp-live" role="status" aria-live="polite"></p>
       <div class="cn-body tp-body">
         <!-- Hero, from Figma node 309:644 (Option A / Lockup in header): the logo and a reserved host city lockup slot,
              the event strip, a picture, the headline, one line on what the page does, the countdown and the one note
@@ -309,333 +310,6 @@
             <p class="tp-foot-copy">Sydney.com is the official tourism site for Destination NSW. &copy; Copyright 2026 Destination NSW. All rights reserved</p>
           </footer>
         </div>
-        <!-- Hero (Option B2): the photo row, then the slogan, the event line, one line on what the page does, and the
-             button. The row swipes sideways and never moves on its own (low fidelity: no auto-scroll, marquee or timer);
-             each tile opens its photo details panel. The stadium and ocean photos first, then two more so there is
-             something to swipe (hifi: the closest pictures in assets; wireframe: grey with an image icon). -->
-        <section class="tp-hero" aria-labelledby="tp-hero-title">
-          <div class="tp-photos" role="group" aria-label="Photos">
-            <button type="button" class="tp-photo" data-photo="stadium" aria-label="Stadium photo, see details"><span class="ph-img tp-photo-img" data-img="hero-stadium" aria-hidden="true"><svg class="tp-hero-icon" width="24" height="22" viewBox="0 0 12 11" aria-hidden="true"><path fill="currentColor" d="M3.58594 2.0625C4.19531 2.0625 4.71094 2.57812 4.71094 3.1875C4.71094 3.82031 4.19531 4.3125 3.58594 4.3125C2.95312 4.3125 2.46094 3.82031 2.46094 3.1875C2.46094 2.57812 2.95312 2.0625 3.58594 2.0625ZM10.5 0C11.3438 0 12 0.679688 12 1.5V9C12 9.84375 11.3203 10.5 10.5 10.5H1.5C0.679688 10.5 0 9.84375 0 9V1.5C0 0.679688 0.679688 0 1.5 0H10.5ZM10.875 8.85938V1.5C10.875 1.3125 10.7109 1.125 10.5 1.125H1.5C1.3125 1.125 1.125 1.3125 1.125 1.5L1.14844 9L2.90625 6.79688C3 6.70312 3.11719 6.63281 3.25781 6.63281C3.39844 6.63281 3.51562 6.70312 3.60938 6.79688L4.47656 7.875L6.96094 4.5C7.05469 4.38281 7.17188 4.3125 7.33594 4.3125C7.47656 4.3125 7.59375 4.38281 7.66406 4.5L10.875 8.85938Z"/></svg></span></button>
-            <button type="button" class="tp-photo" data-photo="coast" aria-label="Ocean photo, see details"><span class="ph-img tp-photo-img" data-img="hero-coast" aria-hidden="true"><svg class="tp-hero-icon" width="24" height="22" viewBox="0 0 12 11" aria-hidden="true"><path fill="currentColor" d="M3.58594 2.0625C4.19531 2.0625 4.71094 2.57812 4.71094 3.1875C4.71094 3.82031 4.19531 4.3125 3.58594 4.3125C2.95312 4.3125 2.46094 3.82031 2.46094 3.1875C2.46094 2.57812 2.95312 2.0625 3.58594 2.0625ZM10.5 0C11.3438 0 12 0.679688 12 1.5V9C12 9.84375 11.3203 10.5 10.5 10.5H1.5C0.679688 10.5 0 9.84375 0 9V1.5C0 0.679688 0.679688 0 1.5 0H10.5ZM10.875 8.85938V1.5C10.875 1.3125 10.7109 1.125 10.5 1.125H1.5C1.3125 1.125 1.125 1.3125 1.125 1.5L1.14844 9L2.90625 6.79688C3 6.70312 3.11719 6.63281 3.25781 6.63281C3.39844 6.63281 3.51562 6.70312 3.60938 6.79688L4.47656 7.875L6.96094 4.5C7.05469 4.38281 7.17188 4.3125 7.33594 4.3125C7.47656 4.3125 7.59375 4.38281 7.66406 4.5L10.875 8.85938Z"/></svg></span></button>
-            <button type="button" class="tp-photo" data-photo="photo3" aria-label="Photo 3, see details"><span class="ph-img tp-photo-img" data-img="coast-aerial" aria-hidden="true"><svg class="tp-hero-icon" width="24" height="22" viewBox="0 0 12 11" aria-hidden="true"><path fill="currentColor" d="M3.58594 2.0625C4.19531 2.0625 4.71094 2.57812 4.71094 3.1875C4.71094 3.82031 4.19531 4.3125 3.58594 4.3125C2.95312 4.3125 2.46094 3.82031 2.46094 3.1875C2.46094 2.57812 2.95312 2.0625 3.58594 2.0625ZM10.5 0C11.3438 0 12 0.679688 12 1.5V9C12 9.84375 11.3203 10.5 10.5 10.5H1.5C0.679688 10.5 0 9.84375 0 9V1.5C0 0.679688 0.679688 0 1.5 0H10.5ZM10.875 8.85938V1.5C10.875 1.3125 10.7109 1.125 10.5 1.125H1.5C1.3125 1.125 1.125 1.3125 1.125 1.5L1.14844 9L2.90625 6.79688C3 6.70312 3.11719 6.63281 3.25781 6.63281C3.39844 6.63281 3.51562 6.70312 3.60938 6.79688L4.47656 7.875L6.96094 4.5C7.05469 4.38281 7.17188 4.3125 7.33594 4.3125C7.47656 4.3125 7.59375 4.38281 7.66406 4.5L10.875 8.85938Z"/></svg></span></button>
-            <button type="button" class="tp-photo" data-photo="photo4" aria-label="Photo 4, see details"><span class="ph-img tp-photo-img" data-img="village" aria-hidden="true"><svg class="tp-hero-icon" width="24" height="22" viewBox="0 0 12 11" aria-hidden="true"><path fill="currentColor" d="M3.58594 2.0625C4.19531 2.0625 4.71094 2.57812 4.71094 3.1875C4.71094 3.82031 4.19531 4.3125 3.58594 4.3125C2.95312 4.3125 2.46094 3.82031 2.46094 3.1875C2.46094 2.57812 2.95312 2.0625 3.58594 2.0625ZM10.5 0C11.3438 0 12 0.679688 12 1.5V9C12 9.84375 11.3203 10.5 10.5 10.5H1.5C0.679688 10.5 0 9.84375 0 9V1.5C0 0.679688 0.679688 0 1.5 0H10.5ZM10.875 8.85938V1.5C10.875 1.3125 10.7109 1.125 10.5 1.125H1.5C1.3125 1.125 1.125 1.3125 1.125 1.5L1.14844 9L2.90625 6.79688C3 6.70312 3.11719 6.63281 3.25781 6.63281C3.39844 6.63281 3.51562 6.70312 3.60938 6.79688L4.47656 7.875L6.96094 4.5C7.05469 4.38281 7.17188 4.3125 7.33594 4.3125C7.47656 4.3125 7.59375 4.38281 7.66406 4.5L10.875 8.85938Z"/></svg></span></button>
-          </div>
-          <div class="tp-hero-copy">
-            <!-- The slogan, A by default; ?slogan=b shows B (set on <html> by the script in <head>) to test both -->
-            <h2 class="tp-hero-title" id="tp-hero-title"><span class="tp-slogan tp-slogan--a"><span class="tp-slogan-1">The Third Half</span> <span class="tp-slogan-2">belongs in NSW.</span></span><span class="tp-slogan tp-slogan--b"><span class="tp-slogan-1">Your team&rsquo;s matches.</span> <span class="tp-slogan-2">Your days in NSW.</span></span></h2>
-            <!-- Event line, under the slogan (B2): the event, then its dates (day then month) and the countdown, two
-                 lines. The countdown script below fills .tp-count. -->
-            <p class="tp-event"><span class="tp-event-l">Men&rsquo;s Rugby World Cup</span><span class="visually-hidden">, </span><span class="tp-event-l"><span class="tp-nowrap"><span aria-hidden="true">1 Oct&ndash;13 Nov &rsquo;27</span><span class="visually-hidden">1 October to 13 November 2027</span></span><span class="tp-sep" aria-hidden="true"> &bull; </span><span class="visually-hidden">, </span><span class="tp-nowrap tp-count" role="timer" aria-live="off" data-start="2027-10-01T20:45:00+10:00" data-end="2027-11-13T23:59:59+11:00">Counting down</span></span></p>
-          </div>
-        </section>
-
-        <!-- Team picker: a fanned hand of 24 team cards plus "Here for the rugby", built by concepts-teams.js from
-             cnFixtures. Pick one or more, then the picked cards fly out of the fan and flip to show their matches.
-             Choices follow the jobs to be done (docs/jtbd-itinerary.md, T1 to T16). -->
-        <section class="tp-pick" id="tp-pick" aria-labelledby="tp-pick-title">
-          <!-- The section's heading (17 Nov): the line that used to close the hero, so it reads as the hero's last line and
-               says what the cards are for. The old Pick your teams heading and its intro line are gone. Only the utility row
-               below still rises from behind the cards as the page scrolls. -->
-          <h3 class="tp-pick-title tp-pick-lead" id="tp-pick-title">Pick your teams, see their matches, and plan your NSW days around game time.</h3>
-          <!-- Utility row above the hand: Find (the search field slides across this row from its button, over the other
-               controls, so nothing below moves), Grid / Fan (the same cards as a grid, or back to the hand) and Plays in NSW
-               (marks the cards of teams with a match in NSW; nothing is hidden). Built by concepts-teams.js. -->
-          <div class="tp-util" id="tp-util">
-            <button type="button" class="tp-util-btn" id="tp-find-open" aria-expanded="false" aria-controls="tp-find"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 10.5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Find<span class="visually-hidden"> your team</span></button>
-            <button type="button" class="tp-util-btn" id="tp-view"><svg class="tp-ico tp-ico-grid" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg><span class="tp-view-l">Grid</span><span class="visually-hidden"> view of the teams</span></button>
-            <button type="button" class="cn-switch tp-switch tp-nsw-sw" id="tp-nswmark" role="switch" aria-checked="false"><span class="cn-switch-track" aria-hidden="true"></span>Plays in NSW</button>
-            <div class="tp-find" id="tp-find" hidden>
-              <div class="tp-find-row">
-                <label class="visually-hidden" for="tp-find-in">Find your team</label>
-                <input type="search" id="tp-find-in" enterkeyhint="search" class="tp-find-in" placeholder="Find your team, for example Wales" autocomplete="off" spellcheck="false" aria-controls="tp-find-list" aria-expanded="false" aria-describedby="tp-find-help">
-                <button type="button" class="tp-find-close" id="tp-find-close" aria-label="Close search"><svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-                <!-- In NSW: kept wired but hidden for now -->
-                <button type="button" class="tp-chip tp-nsw" id="tp-nsw" aria-pressed="false" hidden>In NSW</button>
-              </div>
-              <p class="visually-hidden" id="tp-find-help">Suggestions appear below as you type. Enter picks the first one; down arrow moves through them. Escape closes the search.</p>
-              <ul class="tp-find-list" id="tp-find-list" aria-label="Matching teams" hidden></ul>
-            </div>
-          </div>
-          <div class="tp-picker" id="tp-picker">
-            <!-- The hand of cards, from Figma node 282:26254: all 24 teams at once on overlapping arcs, or as a grid
-                 (concepts-teams.js, "the hand of cards") -->
-            <div class="tp-fan2-wrap" id="tp-fan2-wrap" hidden>
-              <div class="tp-fan2" id="tp-fan2" role="group" aria-label="Teams" aria-describedby="tp-fan2-help"></div>
-            </div>
-            <p class="visually-hidden" id="tp-fan2-help">Arrow keys move between the teams, up and down between the rows; type a letter to jump to teams starting with it. Space or Enter picks one. You can pick more than one.</p>
-            <!-- The feedback line: what the last pick did (its text is read out by the live region; Undo, when offered, is a
-                 real button here) -->
-            <div class="tp-under">
-            <p class="tp-fan-caption" id="tp-fan-caption"></p>
-            <!-- Here for the rugby is no longer under the fan: it is a quiet link (data-rugby) where it is relevant, in
-                 All matches and in the plan's empty state -->
-            <!-- Clear all ends the caption's sentence (18 Nov), so it takes no row of its own; concepts-teams.js moves it in -->
-            <button type="button" class="tp-link tp-clear" id="tp-clear" hidden>Clear all</button>
-            </div>
-            <p class="visually-hidden" id="tp-chosen">No teams picked yet.</p>
-          </div>
-          <!-- Your days in NSW (18 Nov, Figma 372:3060): right under the team picker's Clear all, above the match tabs,
-               appearing once a team is picked (or every NSW match). Your days and Refine your plan (where you are staying,
-               who is coming), both optional. Built by concepts-third-half.js (renderAsk). Nothing is guessed: the days
-               start empty. The map (concepts-map.js) now follows All matches. -->
-          <!-- Option C only (?flow=c): an Add every NSW match link that goes with the hand into the Your answers card once
-               the flow is finished (24 Nov). Step 1 no longer shows it: its foot's Show every NSW match does the same.
-               Same link as the others (data-rugby): it reads Remove every NSW match while on, and hides while a team is picked. -->
-          <p class="tp-rugby-line tp-fc-rugby" id="tp-fc-rugby"><button type="button" class="tp-link tp-rugby-link" data-rugby aria-describedby="tp-rugby-why-c"></button><span class="tp-rugby-why" id="tp-rugby-why-c"></span></p>
-          <section class="tp-ask" id="tp-ask" aria-labelledby="tp-ask-title" tabindex="-1" hidden></section>
-          <!-- Once a team is picked: two tabs over the match area. Your matches (the picked teams' cards) and All matches
-               (the list below). No team picked: no tabs, and All matches stands alone. -->
-          <div class="tp-tabs" id="tp-tabs" role="tablist" aria-label="Matches" hidden>
-            <button type="button" class="tp-tab" id="tp-tab-yours" role="tab" aria-selected="true" aria-controls="tp-results">Your matches</button>
-            <button type="button" class="tp-tab" id="tp-tab-all" role="tab" aria-selected="false" aria-controls="tp-all" tabindex="-1">All matches</button>
-          </div>
-          <div class="tp-results" id="tp-results" role="tabpanel" aria-labelledby="tp-tab-yours" hidden>
-            <!-- Option B only (?flow=a): Your matches as a heading in place of the tabs, as All matches is on Home -->
-            <h3 class="tp-sec-title tp-yours-title" id="tp-yours-title" tabindex="-1" hidden>Your matches</h3>
-            <p class="tp-results-sum" id="tp-results-sum"></p>
-            <!-- Only for teams with no pool match in NSW (filled by concepts-teams.js): the way on, not a dead end -->
-            <div class="tp-deck" id="tp-deck" role="group" aria-label="Your matches"></div>
-            <p class="tp-deck-hint" id="tp-deck-hint" hidden>Swipe for your other cards.</p>
-          </div>
-          <!-- Option B only (?flow=a, 23 Nov): under the match cards, Add more teams opens the Add team sheet where you are,
-               and Your days in NSW (#tp-ask) moves under it. concepts-teams.js fills the icon and shows it once a team is
-               picked; on the All matches tab both follow the All matches list. -->
-          <div class="tp-more" id="tp-more" hidden><button type="button" class="tp-pill tp-more-btn" id="tp-more-teams" aria-haspopup="dialog">Add more teams</button></div>
-          <p class="visually-hidden" id="tp-live" role="status" aria-live="polite"></p>
-        </section>
-        <!-- All matches: right under the picker and its tabs whether or not anyone has picked a team, so the All matches tab and its list are never split by Your days or the map (17 Nov). Minimal, as this page is not the main
-             source for matches. Built by concepts-teams.js from cnFixtures; the All matches tab once a team is picked.
-             Each row opens that match's own page. -->
-        <section class="tp-all" id="tp-all" aria-labelledby="tp-all-title">
-          <h3 class="tp-all-title" id="tp-all-title">All matches</h3>
-          <!-- Filter: In NSW (the default) or All (interstate matches can be watched at NSW fan zones); with In NSW, one NSW host
-               city at a time. Built by concepts-teams.js; kept on reload. -->
-          <div class="tp-all-filter" id="tp-all-filter">
-            <!-- Which matches: In NSW (the default) or All, one segmented control; the cities show only with In NSW -->
-            <div class="tp-all-scope tp-seg has-sel" id="tp-all-scope" role="group" aria-label="Matches to show"><span class="tp-seg-thumb" aria-hidden="true"></span><button type="button" class="tp-seg-btn" data-scope="nsw" aria-pressed="true">In NSW</button><button type="button" class="tp-seg-btn" data-scope="all" aria-pressed="false">All</button></div>
-            <div class="tp-all-cities tp-seg" id="tp-all-cities" role="group" aria-label="NSW host city" hidden></div>
-          </div>
-          <p class="tp-all-note" id="tp-all-note">Every match of the tournament, by date. Tap one for its details.</p>
-          <!-- Here for the rugby, demoted to a quiet link: with no team picked it adds every NSW match; on, it takes them off.
-               Hidden while teams are picked (picking a team already replaces it). -->
-          <p class="tp-rugby-line"><button type="button" class="tp-link tp-rugby-link" data-rugby aria-describedby="tp-rugby-why-a"><svg class="tp-ico tp-ico-circ" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7"/><path d="M8 4.75v6.5M4.75 8h6.5"/></svg><span class="tp-u">Add every NSW match</span></button><span class="tp-rugby-why" id="tp-rugby-why-a">No team? This adds all the matches played in NSW.</span></p>
-          <!-- Columns of five matches, each a borderless card; swipe sideways (or use the arrow keys) for the next five -->
-          <div class="tp-all-scroll" id="tp-all-scroll" role="group" aria-label="All matches, five to a column. Arrow keys move between matches." aria-describedby="tp-all-hint"></div>
-          <p class="tp-all-empty" id="tp-all-empty" hidden><span id="tp-all-empty-text"></span> <button type="button" class="tp-link" id="tp-all-empty-clear">Show all matches</button></p>
-          <p class="tp-all-hint" id="tp-all-hint">Swipe sideways for the next five matches.</p>
-        </section>
-        <!-- Where to watch, Suits your 3rd half and the one question: built by concepts-third-half.js from fixture
-             fixtures (cnWatchSpots, cnThirdHalf), following the picks and tickets live. Shown straight away; nothing is
-             held back for dates. No venue or product is favoured: spots by type then name, products by distance then
-             name. Links go out only; nothing is booked here. -->
-        <section class="tp-sec" id="tp-watch" aria-labelledby="tp-watch-title">
-          <h3 class="tp-sec-title" id="tp-watch-title" tabindex="-1">Where to watch</h3>
-          <p class="tp-sec-note" id="tp-watch-note">Screenings for your matches, at pubs, the village and a fan zone.</p>
-          <div class="tp-watch-list" id="tp-watch-list"></div>
-          <button type="button" class="tp-link tp-watch-more" id="tp-watch-more" aria-expanded="false" hidden></button>
-        </section>
-        <section class="tp-sec" id="tp-third" aria-labelledby="tp-third-title">
-          <h3 class="tp-sec-title" id="tp-third-title">Around your matches</h3>
-          <p class="tp-sec-note" id="tp-third-note">Around your match days in NSW. Each links out; nothing is booked here.</p>
-          <!-- The link to the trip question, which lives in the open plan: a prompt until it is answered, then the answer -->
-          <p class="tp-third-trip" id="tp-third-trip"></p>
-          <div class="tp-third-list" id="tp-third-list"></div>
-        </section>
-        <!-- The end of the page: the plan so far, which the matches, screenings and suggestions above have been building.
-             Open your plan, or copy it as plain text for notes or a message (people keep plans outside the site). -->
-        <section class="tp-plan" id="tp-plan" aria-labelledby="tp-plan-title">
-          <h3 class="tp-plan-title" id="tp-plan-title">Your plan so far</h3>
-          <div id="tp-plan-body"></div>
-        </section>
-      </div>
-      <!-- Plan bar (Figma: Rugby World Cup, node 213:13100, adapted to 390px). Docked over the bottom of the phone,
-           outside the scrolling body, so it never moves the content; the body has 104px of room at the bottom so it never
-           covers the last match. Hidden until the match cards have scrolled past the top of the phone. The bar is one
-           button that opens the sheet upward; matches only for now. Built by concepts-teams.js. -->
-      <div class="tp-tl-scrim" id="tp-tl-scrim"></div>
-      <section class="tp-tl" id="tp-tl" aria-label="Your plan" inert>
-        <button type="button" class="tp-tl-bar" id="tp-tl-toggle" aria-expanded="false" aria-controls="tp-tl-panel">
-          <span class="tp-tl-grab" aria-hidden="true"></span>
-          <span class="tp-tl-sum"><span class="tp-tl-label" id="tp-tl-label"></span><span class="tp-tl-value" id="tp-tl-value"></span></span>
-          <span class="tp-tl-exp" aria-hidden="true"><span class="tp-tl-word" id="tp-tl-word">Your plan</span><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.5 10l4.5-4.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tp-tl-badge" id="tp-tl-badge" hidden></span></span>
-          <span class="tp-tl-strip" aria-hidden="true"><span class="tp-tl-strip-stay" hidden></span><span class="tp-tl-strip-axis"></span><span class="tp-tl-dots" id="tp-tl-dots"></span></span>
-          <span class="tp-tl-end tp-tl-end--start" aria-hidden="true">1 Oct</span><span class="visually-hidden" id="tp-tl-days"></span><span class="tp-tl-end tp-tl-end--end" aria-hidden="true">13 Nov</span>
-        </button>
-        <!-- No team (18 Nov): Add team on the bar, beside No matches yet or the count of saves; opens the team sheet.
-             Outside the bar's button, so it is a control of its own -->
-        <button type="button" class="tp-link tp-tl-addteam" id="tp-tl-addteam" hidden>Add team</button>
-        <div class="tp-tl-panel" id="tp-tl-panel" inert>
-          <div class="tp-tl-head">
-            <h3 class="tp-tl-title" id="tp-tl-title" tabindex="-1">Your plan</h3>
-            <!-- 16 Nov polish: the way to add or change teams sits on the title row (it had a line of its own), opening the team sheet stacked over the plan -->
-            <p class="tp-tl-teams" id="tp-tl-teams" hidden><button type="button" class="tp-link" id="tp-tl-teams-btn"><svg class="tp-ico tp-ico-fan" viewBox="0 0 36 33" aria-hidden="true" focusable="false"><path d="M31.313 0.355164L20.0081 0.482213C19.2242 0.491107 18.4682 0.721491 17.819 1.13186L12.5913 2.55355C12.5718 2.55905 12.5524 2.56498 12.5333 2.57176L10.7483 3.19176L10.7474 3.19007L10.7381 3.19515L10.5327 3.2663C10.0258 3.44247 9.56374 3.71224 9.16565 4.05697L7.62792 4.89973L6.57341 5.48713L6.55647 5.46426L6.38876 5.59004L5.87337 5.87674C5.41768 6.13084 5.0179 6.46583 4.69011 6.86138L2.0208 8.85903C2.01317 8.86453 2.0064 8.87004 1.9992 8.87596C1.12594 9.57389 0.577511 10.57 0.453849 11.68C0.331882 12.7785 0.639766 13.8593 1.32245 14.7266L12.1623 30.7315C12.1746 30.7497 12.1886 30.7679 12.2026 30.7857C13.0525 31.8491 14.3192 32.3865 15.5846 32.3535C16.4587 32.3302 17.3324 32.035 18.068 31.451L21.0723 29.2365L24.4654 28.5962L26.1967 28.2714L26.1878 28.4069L31.6632 28.5585C31.6852 28.5577 31.7064 28.5572 31.7284 28.5568C33.9988 28.4971 35.8194 26.3864 35.794 24.1139L35.5462 4.5982C35.5204 2.2914 33.6198 0.329754 31.313 0.355164ZM9.74076 6.02793C9.85637 5.81661 10.0021 5.62603 10.1706 5.46002L11.436 4.76633L12.0675 4.54696C11.7337 5.3101 11.63 6.16345 11.7854 6.99309L15.0993 26.0844L9.5811 8.05946C9.57814 8.04929 9.57475 8.03955 9.57136 8.02897C9.34225 7.37 9.40408 6.64074 9.74076 6.02793ZM15.8713 4.71339L16.0865 21.7563L13.4718 6.69452C13.4709 6.69029 13.4701 6.68605 13.4692 6.68182C13.3413 6.00295 13.5057 5.29613 13.9203 4.74219C14.2908 4.24712 14.8304 3.91086 15.4389 3.79609L15.9836 3.69361C15.9052 4.02394 15.8671 4.36528 15.8713 4.71339ZM7.74523 6.79574C7.68425 7.39075 7.74989 7.99848 7.94809 8.57528L13.4883 26.6727L5.77342 10.7775C5.76622 10.7631 5.7586 10.7487 5.75097 10.7347C5.40582 10.1147 5.34399 9.37442 5.58285 8.70402C5.66077 8.48507 5.76834 8.28052 5.90132 8.09503L7.32258 7.0312L7.74523 6.79574ZM2.6823 13.6852C2.26981 13.1698 2.08347 12.5253 2.15674 11.8697C2.22873 11.2183 2.54975 10.6339 3.05922 10.2218L3.73258 9.7183C3.76011 10.3523 3.9312 10.9782 4.24247 11.5453L11.8447 27.2084L2.72253 13.7399C2.70941 13.7212 2.69628 13.703 2.6823 13.6852ZM34.0754 23.9225C34.0903 25.2641 33.0125 26.3843 31.6721 26.4194L20.3274 26.5482C18.965 26.563 17.8444 25.467 17.8292 24.1041L17.5844 4.69349C17.578 4.1476 17.7474 3.62796 18.0731 3.19134C18.1167 3.13162 18.1616 3.07657 18.2052 3.02744C18.6647 2.5095 19.2979 2.21432 19.9882 2.19611L31.3324 2.06822C32.6948 2.05297 33.8158 3.14899 33.8307 4.51223L34.0754 23.9225Z"/></svg>Change teams</button></p>
-          </div>
-          <!-- Days set: one line that says what is set, with Change. No days yet: the date slider itself, until the plan
-               closes (concepts-third-half.js, renderDaysLine) -->
-          <p class="tp-tl-daysline" id="tp-tl-daysline"></p>
-          <div class="tp-tl-prompt" id="tp-tl-prompt">
-            <p class="tp-tl-prompt-text"><strong>Which team are you here for?</strong> Pick one to see only their matches.</p>
-            <button type="button" class="tp-tl-pick" id="tp-tl-pick"><svg class="tp-ico tp-ico-fan" viewBox="0 0 36 33" aria-hidden="true" focusable="false"><path d="M31.313 0.355164L20.0081 0.482213C19.2242 0.491107 18.4682 0.721491 17.819 1.13186L12.5913 2.55355C12.5718 2.55905 12.5524 2.56498 12.5333 2.57176L10.7483 3.19176L10.7474 3.19007L10.7381 3.19515L10.5327 3.2663C10.0258 3.44247 9.56374 3.71224 9.16565 4.05697L7.62792 4.89973L6.57341 5.48713L6.55647 5.46426L6.38876 5.59004L5.87337 5.87674C5.41768 6.13084 5.0179 6.46583 4.69011 6.86138L2.0208 8.85903C2.01317 8.86453 2.0064 8.87004 1.9992 8.87596C1.12594 9.57389 0.577511 10.57 0.453849 11.68C0.331882 12.7785 0.639766 13.8593 1.32245 14.7266L12.1623 30.7315C12.1746 30.7497 12.1886 30.7679 12.2026 30.7857C13.0525 31.8491 14.3192 32.3865 15.5846 32.3535C16.4587 32.3302 17.3324 32.035 18.068 31.451L21.0723 29.2365L24.4654 28.5962L26.1967 28.2714L26.1878 28.4069L31.6632 28.5585C31.6852 28.5577 31.7064 28.5572 31.7284 28.5568C33.9988 28.4971 35.8194 26.3864 35.794 24.1139L35.5462 4.5982C35.5204 2.2914 33.6198 0.329754 31.313 0.355164ZM9.74076 6.02793C9.85637 5.81661 10.0021 5.62603 10.1706 5.46002L11.436 4.76633L12.0675 4.54696C11.7337 5.3101 11.63 6.16345 11.7854 6.99309L15.0993 26.0844L9.5811 8.05946C9.57814 8.04929 9.57475 8.03955 9.57136 8.02897C9.34225 7.37 9.40408 6.64074 9.74076 6.02793ZM15.8713 4.71339L16.0865 21.7563L13.4718 6.69452C13.4709 6.69029 13.4701 6.68605 13.4692 6.68182C13.3413 6.00295 13.5057 5.29613 13.9203 4.74219C14.2908 4.24712 14.8304 3.91086 15.4389 3.79609L15.9836 3.69361C15.9052 4.02394 15.8671 4.36528 15.8713 4.71339ZM7.74523 6.79574C7.68425 7.39075 7.74989 7.99848 7.94809 8.57528L13.4883 26.6727L5.77342 10.7775C5.76622 10.7631 5.7586 10.7487 5.75097 10.7347C5.40582 10.1147 5.34399 9.37442 5.58285 8.70402C5.66077 8.48507 5.76834 8.28052 5.90132 8.09503L7.32258 7.0312L7.74523 6.79574ZM2.6823 13.6852C2.26981 13.1698 2.08347 12.5253 2.15674 11.8697C2.22873 11.2183 2.54975 10.6339 3.05922 10.2218L3.73258 9.7183C3.76011 10.3523 3.9312 10.9782 4.24247 11.5453L11.8447 27.2084L2.72253 13.7399C2.70941 13.7212 2.69628 13.703 2.6823 13.6852ZM34.0754 23.9225C34.0903 25.2641 33.0125 26.3843 31.6721 26.4194L20.3274 26.5482C18.965 26.563 17.8444 25.467 17.8292 24.1041L17.5844 4.69349C17.578 4.1476 17.7474 3.62796 18.0731 3.19134C18.1167 3.13162 18.1616 3.07657 18.2052 3.02744C18.6647 2.5095 19.2979 2.21432 19.9882 2.19611L31.3324 2.06822C32.6948 2.05297 33.8158 3.14899 33.8307 4.51223L34.0754 23.9225Z"/></svg>Pick your teams</button>
-          </div>
-          <p class="tp-rugby-line tp-tl-rugby" id="tp-tl-rugby"><button type="button" class="tp-link tp-rugby-link" data-rugby aria-describedby="tp-rugby-why-b"><svg class="tp-ico tp-ico-circ" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7"/><path d="M8 4.75v6.5M4.75 8h6.5"/></svg><span class="tp-u">Add every NSW match</span></button><span class="tp-rugby-why" id="tp-rugby-why-b">No team? This adds all the matches played in NSW.</span></p>
-          <!-- Show interstate matches too: only with Every NSW match on. Every interstate match joins the axis as the dashed
-               marker, to watch in NSW; none of them is counted or exported (concepts-teams.js, tlExtra) -->
-          <div class="tp-tl-inter" id="tp-tl-inter" hidden>
-            <button type="button" class="cn-switch tp-switch" id="tp-inter" role="switch" aria-checked="false" aria-describedby="tp-inter-help"><span class="cn-switch-track" aria-hidden="true"></span>Show interstate matches too</button>
-            <p class="tp-inter-help" id="tp-inter-help">To watch in NSW. They aren&rsquo;t added to your plan.</p>
-          </div>
-          <!-- The old tournament axis (16 Nov): kept only as hidden state for the match markers' code; the day strip and cards below replace it -->
-          <div class="tp-tl-scroll" id="tp-tl-scroll" hidden><div class="tp-tl-canvas" id="tp-tl-canvas" role="group" aria-label="Matches by date. Arrow keys move between matches."></div></div>
-          <!-- Saved from the map before your days were set: waiting for a free day (concepts-teams.js, tlUpdate) -->
-          <section class="tp-tl-wait" id="tp-tl-wait" aria-labelledby="tp-tl-wait-h" hidden></section>
-          <!-- Your plan, day by day (16 Nov, concepts-plan.js): a strip of your days as an index, then one card per day with
-               names, times and pictures, stacked. -->
-          <section class="tp-dc" id="tp-dc" aria-label="Your plan, day by day"></section>
-          <!-- A free day's ideas: lent to the stacked sheet (#tp-pm) when its + on the axis is tapped, and put back here
-               hidden when it closes; drawn by concepts-third-half.js (renderTlIdeas) -->
-          <section class="tp-tl-ideas" id="tp-tl-ideas" aria-labelledby="tp-tl-ideas-h" hidden></section>
-          <div class="tp-tl-detail" id="tp-tl-detail" aria-live="polite"></div>
-          <!-- Clear plan: takes off what was added (screenings, places, trips, single matches); teams, tickets on
-               their matches and the trip answer stay. Undo for six seconds, as Clear all. -->
-          <div class="tp-tl-clear">
-            <button type="button" class="tp-link" id="tp-tl-clear" hidden>Clear plan</button>
-            <p class="tp-tl-cleared" id="tp-tl-cleared" hidden><span id="tp-tl-cleared-text"></span> <button type="button" class="tp-link" id="tp-tl-undo">Undo</button></p>
-          </div>
-          <!-- Save & share: a prominent button pinned to the foot of the plan sheet (sticky as the sheet scrolls); opens the
-               Save & share sheet stacked over this one (#tp-ss). Shown once there is a plan to keep. -->
-          <div class="tp-tl-foot" id="tp-tl-foot"><p class="tp-tl-device" id="tp-tl-device">Your plan is currently saved to this device only. Your teams are only used to show their matches.</p><button type="button" class="tp-tl-share" id="tp-tl-share" aria-haspopup="dialog" aria-controls="tp-ss" aria-describedby="tp-tl-device" hidden>Save &amp; share</button></div>
-        </div>
-      </section>
-      <!-- Save & share: a second sheet stacked over the open plan, with the save and share options from the
-           Share/edit itinerary prototype (its sheet only: none of its other screens). Everything it keeps or sends is
-           this plan: the matches, tickets, days in NSW and what was added. Wired by concepts-third-half.js. -->
-      <!-- Stacked sheets: any sheet opened from the plan is a .tp-stack, opened with v2Picker.stackOpen(). This scrim
-           sits over the moved-back plan and the page; a tap on it closes the top sheet. -->
-      <!-- Indicative keyboard: a static grey picture of a phone keyboard, shown while Find your team is open so the
-           prototype reads like a phone. Not functional; on a real phone it is the native keyboard. Never over the
-           suggestions, which float just under the heading. -->
-      <div class="tp-kbd" id="tp-kbd" aria-hidden="true" hidden>
-        <div class="tp-kbd-row"><span class="tp-kbd-k">q</span><span class="tp-kbd-k">w</span><span class="tp-kbd-k">e</span><span class="tp-kbd-k">r</span><span class="tp-kbd-k">t</span><span class="tp-kbd-k">y</span><span class="tp-kbd-k">u</span><span class="tp-kbd-k">i</span><span class="tp-kbd-k">o</span><span class="tp-kbd-k">p</span></div>
-        <div class="tp-kbd-row tp-kbd-row--mid"><span class="tp-kbd-k">a</span><span class="tp-kbd-k">s</span><span class="tp-kbd-k">d</span><span class="tp-kbd-k">f</span><span class="tp-kbd-k">g</span><span class="tp-kbd-k">h</span><span class="tp-kbd-k">j</span><span class="tp-kbd-k">k</span><span class="tp-kbd-k">l</span></div>
-        <div class="tp-kbd-row"><span class="tp-kbd-k tp-kbd-k--fn">&#8679;</span><span class="tp-kbd-k">z</span><span class="tp-kbd-k">x</span><span class="tp-kbd-k">c</span><span class="tp-kbd-k">v</span><span class="tp-kbd-k">b</span><span class="tp-kbd-k">n</span><span class="tp-kbd-k">m</span><span class="tp-kbd-k tp-kbd-k--fn">&#9003;</span></div>
-        <div class="tp-kbd-row"><span class="tp-kbd-k tp-kbd-k--fn tp-kbd-k--wide">123</span><span class="tp-kbd-k tp-kbd-k--space">space</span><span class="tp-kbd-k tp-kbd-k--fn tp-kbd-k--wide">search</span></div>
-        <span class="tp-kbd-note">Indicative keyboard</span>
-      </div>
-      <!-- Photo details (B2 step 5): opened by a tile in the hero's photo row. Slides up from the bottom over a dark layer
-           (#111 at 50%). Place label and close, the photo (342 x 192), a title, a line or two and one outlined button. All
-           copy is placeholder in square brackets until it is decided. Closes by the close button, the dark layer or
-           Escape, and focus goes back to the tile. Filled by the script at the end of this file. -->
-      <div class="tp-ph-scrim" id="tp-ph-scrim" hidden></div>
-      <div class="tp-ph" id="tp-ph" role="dialog" aria-modal="true" aria-labelledby="tp-ph-title" hidden>
-        <div class="tp-ph-top">
-          <p class="tp-ph-where" id="tp-ph-where"></p>
-          <button type="button" class="tp-ph-close" data-ph-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
-        </div>
-        <span class="ph-img tp-ph-img" id="tp-ph-img" role="img"></span>
-        <h2 class="tp-ph-title" id="tp-ph-title"></h2>
-        <p class="tp-ph-p" id="tp-ph-p"></p>
-        <div class="tp-ph-acts"><button type="button" class="tp-ph-go" id="tp-ph-go" aria-disabled="true" aria-describedby="tp-ph-soon"></button><span class="tp-ph-soon" id="tp-ph-soon">Not linked yet</span></div>
-      </div>
-      <div class="tp-stack-scrim" id="tp-stack-scrim"></div>
-      <div class="cn-sheet tp-stack tp-ss" id="tp-ss" role="dialog" aria-modal="true" aria-labelledby="tp-ss-title" tabindex="-1" inert>
-        <span class="cn-grabber" aria-hidden="true"></span>
-        <div class="cn-sheet-head">
-          <h3 class="cn-sheet-title" id="tp-ss-title">Save &amp; share</h3>
-          <button type="button" class="cn-close" id="tp-ss-close" data-stack-close aria-label="Close Save &amp; share"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-        </div>
-        <div class="cn-view">
-          <div class="cn-note" role="status"><span class="cn-note-dot" aria-hidden="true"></span><span id="tp-ss-note"></span></div>
-          <!-- Save & share as a list (22 Nov): two groups, the same order on every device. Each row is one button: its icon,
-               its name and a caption. Email and the rows with a peek open in place under themselves (concepts-third-half.js) -->
-          <h4 class="cn-sub cn-sub--copy">Keep a copy</h4>
-          <ul class="tp-ss-list" id="tp-ss-keep">
-            <li><button type="button" class="tp-ss-row" id="tp-ss-mailrow" aria-expanded="false" aria-controls="tp-ss-mail"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M2 4l6 5 6-5"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Email</span><span class="tp-ss-row-cap">Your plan comes as a PDF attachment.</span></span><svg class="tp-ss-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button></li>
-            <li class="tp-ss-mail-li"><div class="tp-ss-mail" id="tp-ss-mail" hidden>
-              <label class="visually-hidden" for="tp-ss-email">Email address</label>
-              <input class="cn-field" id="tp-ss-email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="tp-ss-email-error" />
-              <p class="cn-error" id="tp-ss-email-error" role="alert" hidden>Enter an email like name@example.com</p>
-              <button type="button" class="cn-pill cn-pill--dark" id="tp-ss-send">Send my plan</button>
-              <button type="button" class="cn-pill cn-pill--sent" id="tp-ss-sent" tabindex="-1" aria-disabled="true"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="cn-sent-text" id="tp-ss-sent-text">Sent</span></button>
-              <button type="button" class="cn-again" id="tp-ss-again">Send again</button>
-              <p class="cn-legal">We will use your email only to send this plan. <a href="#" class="cn-legal-link">Privacy policy</a></p>
-              <label class="cn-check cn-check--optin"><input type="checkbox" id="tp-ss-news" /><span>Optional: also send me travel ideas and news from Destination NSW</span></label>
-            </div></li>
-            <li><button type="button" class="tp-ss-row" id="tp-ss-copy" aria-expanded="false" aria-controls="tp-ss-peek"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 5.5v-3h-8v8h3"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Copy plan</span><span class="tp-ss-row-cap">Copy text for an AI assistant or your notes app.</span></span><svg class="cn-tile-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="tp-ss-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button></li>
-          </ul>
-          <h4 class="cn-sub cn-sub--copy">Open in your apps</h4>
-          <ul class="tp-ss-list" id="tp-ss-apps">
-            <li><button type="button" class="tp-ss-row" id="tp-ss-cal" aria-expanded="false" aria-controls="tp-ss-peek"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><rect x="1.5" y="3" width="13" height="11.5" rx="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Add to calendar</span><span class="tp-ss-row-cap">Google Calendar or Outlook</span></span><svg class="tp-ss-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button></li>
-            <li><button type="button" class="tp-ss-row" id="tp-ss-maps" aria-expanded="false" aria-controls="tp-ss-peek"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M8 14.5s-5-4.3-5-8a5 5 0 0 1 10 0c0 3.7-5 8-5 8z"/><circle cx="8" cy="6.5" r="1.8"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Add to maps</span><span class="tp-ss-row-cap">Google Maps or Apple Maps</span></span><svg class="tp-ss-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button></li>
-            <li><button type="button" class="tp-ss-row" id="tp-ss-csv"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M6 2.5v11M10.5 8.5v3.5M9 10.5l1.5 1.5 1.5-1.5"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Download table</span><span class="tp-ss-row-cap">A .csv for Excel, Sheets or Numbers</span></span><svg class="cn-tile-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></li>
-            <li><button type="button" class="tp-ss-row" id="tp-ss-sheet"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M1.5 10h13M6 2.5v11"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Copy for a spreadsheet</span><span class="tp-ss-row-cap">Paste straight into cells</span></span><svg class="cn-tile-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></li>
-          </ul>
-          <!-- The peek (22 Nov): one panel, moved under whichever row opened it. Copy plan has a choice of three formats;
-               Add to calendar and Add to maps list one line per event or place, each with its own links -->
-          <div class="tp-ss-peek" id="tp-ss-peek" hidden>
-            <div class="tp-ss-fmt" id="tp-ss-fmt" role="group" aria-label="Format"><button type="button" class="tp-chip" data-fmt="detailed" aria-pressed="true">Detailed</button><button type="button" class="tp-chip" data-fmt="compact" aria-pressed="false">Compact</button><button type="button" class="tp-chip" data-fmt="ai" aria-pressed="false">For AI assistant</button></div>
-            <div class="tp-ss-peek-head"><span class="tp-ss-peek-label" id="tp-ss-peek-label"></span><button type="button" class="tp-ss-mini" id="tp-ss-peek-copy"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 5.5v-3h-8v8h3"/></svg><span class="tp-ss-peek-copy-l">Copy</span></button></div>
-            <pre class="tp-ss-peek-text" id="tp-ss-peek-text" tabindex="0" role="region" aria-labelledby="tp-ss-peek-label"></pre>
-            <p class="tp-ss-route" id="tp-ss-route" hidden><a href="#" target="_blank" rel="noopener">Open the whole route in Google Maps</a></p>
-            <ul class="tp-ss-cal" id="tp-ss-cal-list" aria-labelledby="tp-ss-peek-label"></ul>
-          </div>
-          <div class="cn-fallback" id="tp-ss-fallback" hidden><label for="tp-ss-fallback-text" class="cn-fallback-label">This browser blocked copying. The text below is selected: choose Copy to keep it.</label><textarea id="tp-ss-fallback-text" class="cn-fallback-text" readonly rows="8"></textarea></div>
-        </div>
-        <p class="cn-toast" id="tp-ss-toast" role="status" hidden></p>
-      </div>
-      <!-- Add team (18 Nov): opened by Add team on the plan bar and in the saves' box. It lends the page's own picker
-           (Find, Grid / Fan, Plays in NSW, the hand and its caption) and gives it back on close, so there is one team
-           picker, not two (concepts-teams.js, atOpen). Over the open plan it stacks; from the page it opens on its own. -->
-      <div class="cn-sheet tp-stack tp-ts tp-at" id="tp-at" role="dialog" aria-modal="true" aria-labelledby="tp-at-title" tabindex="-1" inert>
-        <span class="cn-grabber" aria-hidden="true"></span>
-        <div class="cn-sheet-head">
-          <h3 class="cn-sheet-title" id="tp-at-title">Add team</h3>
-          <button type="button" class="cn-close" data-stack-close aria-label="Close"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-        </div>
-        <p class="tp-at-note">Pick the teams you follow. What you saved is planned around their matches.</p>
-        <div class="tp-at-body" id="tp-at-body"></div>
-        <div class="tp-ts-acts"><button type="button" class="tp-pill" data-stack-close>Done</button></div>
-      </div>
-      <!-- Your teams: a list editor stacked over the plan (no fan here; the fan is on the page). Pinned at the top: your
-           picks as removable chips, the count of their matches, the last change (with Undo where offered) and a search
-           field; only the list scrolls; Done is pinned at the foot. Every pick goes through the same state as the fan. -->
-      <div class="cn-sheet tp-stack tp-ts" id="tp-ts" role="dialog" aria-modal="true" aria-labelledby="tp-ts-title" tabindex="-1" inert>
-        <span class="cn-grabber" aria-hidden="true"></span>
-        <div class="cn-sheet-head">
-          <h3 class="cn-sheet-title" id="tp-ts-title">Pick your teams</h3>
-          <button type="button" class="cn-close" data-stack-close aria-label="Close"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-        </div>
-        <div class="tp-ts-top">
-          <p class="tp-ts-empty" id="tp-ts-empty">Pick the teams you follow.</p>
-          <ul class="tp-ts-chips" id="tp-ts-chips" aria-label="Your picks"></ul>
-          <p class="tp-ts-count" id="tp-ts-count"><span id="tp-ts-count-text"></span> <button type="button" class="tp-link" id="tp-ts-clear" hidden>Clear all</button></p>
-          <p class="tp-ts-note" id="tp-ts-note"></p>
-          <label class="visually-hidden" for="tp-ts-find">Find a team</label>
-          <input class="cn-field tp-ts-find" id="tp-ts-find" enterkeyhint="search" type="search" placeholder="Find a team" autocomplete="off" aria-controls="tp-ts-list" aria-describedby="tp-ts-find-help" />
-          <span class="visually-hidden" id="tp-ts-find-help">Type a team’s name or code; the list below narrows as you type. Escape clears it.</span>
-        </div>
-        <div class="tp-ts-body" id="tp-ts-body">
-          <ul class="tp-team-list tp-ts-list" id="tp-ts-list" aria-label="Teams"></ul>
-          <p class="tp-ts-none" id="tp-ts-none" hidden></p>
-        </div>
-        <div class="tp-ts-acts"><button type="button" class="tp-pill" data-stack-close>Done</button></div>
-      </div>
-      <div class="cn-sheet tp-stack tp-stack--fit tp-cc" id="tp-cc" role="alertdialog" aria-modal="true" aria-labelledby="tp-cc-title" aria-describedby="tp-cc-what" tabindex="-1" inert>
-        <span class="cn-grabber" aria-hidden="true"></span>
-        <div class="cn-sheet-head">
-          <h3 class="cn-sheet-title" id="tp-cc-title">Clear your plan?</h3>
-          <button type="button" class="cn-close" data-stack-close aria-label="Keep my plan"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-        </div>
-        <div id="tp-cc-what">
-          <h4 class="tp-cc-h">Taken off</h4>
-          <ul class="tp-cc-list" id="tp-cc-off"></ul>
-          <h4 class="tp-cc-h">Stays</h4>
-          <ul class="tp-cc-list tp-cc-list--keep" id="tp-cc-keep"></ul>
-          <p class="tp-cc-note">You can undo this straight after.</p>
-        </div>
-        <div class="tp-cc-acts">
-          <button type="button" class="tp-plan-btn" data-stack-close>Cancel</button>
-          <button type="button" class="tp-pill" id="tp-cc-go">Clear plan</button>
-        </div>
       </div>
       <!-- Drop goal, over the whole screen (24 Nov): opened by Play now. The game is
            Version 2's own (v2/drop-goal/), in a frame, so its scripts never load in this page; the frame's address carries
@@ -650,7 +324,16 @@
           <div class="v2-ob-panel v2-ob-panel--team" data-step="team">
             <h2 class="v2-ob-h" tabindex="-1">Who are you kicking for?</h2>
             <p class="v2-ob-p"><span id="v2-ob-tap">Tap</span> a team. Your kicker wears their kit, and what a goal lands on depends on where they play. <b>No team? Pick the one you&rsquo;d like to follow.</b></p>
-            <div class="v2-ob-teams" id="v2-ob-teams"></div>
+            <div class="v2-ob-teams" id="v2-ob-teams">
+              <!-- The hand of cards (Figma node 282:26254): all 24 teams on overlapping arcs, built by v2/v2-teams.js. Its home
+                   is this team screen (2 Dec 2026: the planner it came from was removed) -->
+              <div class="tp-picker" id="tp-picker">
+                <div class="tp-fan2-wrap" id="tp-fan2-wrap" hidden>
+                  <div class="tp-fan2" id="tp-fan2" role="group" aria-label="Teams" aria-describedby="tp-fan2-help"></div>
+                </div>
+                <p class="visually-hidden" id="tp-fan2-help">Arrow keys move between the teams, up and down between the rows; type a letter to jump to teams starting with it. Space or Enter picks one. You can pick more than one.</p>
+              </div>
+            </div>
           </div>
           <p class="v2-ob-now" id="v2-ob-now" hidden></p>
         </section>
@@ -734,7 +417,7 @@
    then that the tournament is under way, then that it has finished. Updates on the minute, lined up to the clock, and
    stops while the tab is hidden. */
 (function () {
-  var boxes = [].slice.call(document.querySelectorAll('#tp-phone .tp-count')), box = boxes[0]; // Home's and the planner's
+  var boxes = [].slice.call(document.querySelectorAll('#tp-phone .tp-count')), box = boxes[0];
   if (!box) return;
   var start = Date.parse(box.dataset.start), end = Date.parse(box.dataset.end);
   // For review: ?tp-now=<ISO date> shows the screen at that moment, and the clock runs on from there
@@ -768,12 +451,9 @@
 <script src="concepts-articles.js"></script>
 <script src="concepts-social.js"></script>
 
-<!-- Version 2's own copies of the behaviour scripts Home needs (v2/README.md): the team cards, the host city sheets,
-     the map, the plan parts they lean on (kept out of reach for now) and Home itself. Never the concepts-*.js originals. -->
+<!-- Version 2's own scripts (v2/README.md): the team engine (the saved state, the hand of cards, toasts) and Home itself.
+     The old planner's scripts (v2-third-half.js, v2-map.js, v2-plan.js) were removed on 2 Dec 2026. -->
 <script src="v2/v2-teams.js"></script>
-<script src="v2/v2-third-half.js"></script>
-<script src="v2/v2-map.js"></script>
-<script src="v2/v2-plan.js"></script>
 <script src="v2/v2-home.js"></script><script src="v2/v2-onboard.js"></script>
 <script src="v2/v2-view.js"></script>
 <!-- Your plan, the simple saved list (24 Nov): the game's places, watch parties and kit colours are read here too, for the rows -->
@@ -816,7 +496,7 @@
   var NOTES = [
     { sel: '#tp-home', title: 'Home', points: [
       'Order: the hero, Read before you go, Pick a team, the map and match list, Drop goal, Go beyond the match, the FAQs, Share and the updates sign-up. Sections that were retired are removed from the page, not hidden (1 Dec 2026). The page leads with what helps someone decide, personalises as they commit to a team, and keeps the sign-up for last.',
-      'Your plan (24 Nov): a simple saved list stands in for the planner. The day-by-day plan, Plan around your matches, and Add to my plan and I have a ticket on a match opened from a host city stay hidden. Picks are still kept.',
+      'Your plan (24 Nov): a simple saved list. The old day-by-day planner was removed on 2 Dec 2026 (it never showed in Phase 1); picks and saves are kept as before.',
       'Design: Every NSW match is not a choice in Version 2 (January brief): the I\u2019m just here for the rugby link is gone from Home, and a saved one counts as no team.',
       'Wording: picking a team adds nothing to Your plan, so the cards say Tap a card to pick your team, then England picked: 3 matches, 2 in NSW.',
       'Header: the host city lockup is far left and the Third Half logo beside it, on phones and on desktop. On desktop, Your plan sits at the far right of the header once something is added.',
@@ -954,17 +634,14 @@
 })();
 </script>
 <script>
-/* One line each: the slogan's two sentences and the event line's two lines never wrap. Each starts at its own size
-   (slogan 31px, event line 14px, the B2 brief) and steps down just enough when its widest line would not fit the copy
-   column, so it holds at 360px, at 320px, and with whatever system font the wireframe falls back to. This breaks the
-   type scale on purpose. Runs again when the width changes, whenever a font finishes loading, and when the countdown's
-   text changes (Under way, final Sat 13 Nov is longer than 319 days to go). */
-// The planner's hero and Home's event line (19 Nov) each fit their own column
-[].forEach.call(document.querySelectorAll('#tp-phone .tp-hero-copy, #tp-phone .tp-home-hero-copy'), function (col) {
-  var SETS = [['#tp-hero-title', '.tp-slogan-1, .tp-slogan-2'], ['.tp-event', '.tp-event-l']];
+/* One line each: the event line's two lines under Home's hero never wrap. They start at 14px and step down just enough
+   when the widest would not fit the copy column. This breaks the type scale on purpose. Runs again when the width
+   changes and whenever a font finishes loading. (The planner's slogan, fitted here too, went with the planner on 2 Dec 2026.) */
+[].forEach.call(document.querySelectorAll('#tp-phone .tp-home-hero-copy'), function (col) {
+  var SETS = [['.tp-event', '.tp-event-l']];
   var stale = false; // a fit was asked for while the column was hidden: do it when the column shows again
   function fit() {
-    if (!col.clientWidth) { stale = true; return; } // the planner is hidden (another section is showing)
+    if (!col.clientWidth) { stale = true; return; } // hidden (an article is open)
     stale = false;
     var cs = getComputedStyle(col), room = col.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     SETS.forEach(function (set) {
@@ -984,154 +661,16 @@
   fit();
   // Only a change of width can make a line wrap; refitting on height changes (its own) would loop and nudge the page
   var lastW = col.clientWidth;
-  // 0 while the planner is hidden: nothing to fit then. On return it refits only if a fit was skipped while it was
-  // hidden (the fonts loaded meanwhile), so it does not shift the page on every return
+  // 0 while hidden: nothing to fit then. On return it refits only if a fit was skipped while it was hidden
   if (window.ResizeObserver) new ResizeObserver(function () { var w = col.clientWidth; if (w && (w !== lastW || stale)) { lastW = w; fit(); } }).observe(col);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   // A font used only on a hidden tab starts loading when that tab first shows, after fonts.ready has settled, so the
   // line could stay fitted to the fallback font: refit whenever a font finishes loading too
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fit);
-  var count = col.querySelector('.tp-count');
-  if (count && window.MutationObserver) new MutationObserver(fit).observe(count, { childList: true, characterData: true, subtree: true });
 });
-</script>
-<script>
-/* Photo details (B2 step 5). Each tile in the hero's photo row opens the panel with its own picture and placeholder copy.
-   The panel slides up (and back down) with an even curve; everything behind waits (inert) while it is open; Tab stays
-   inside; the dark layer, the close button and Escape close it, and focus goes back to the tile that opened it. */
-(function () {
-  var phone = document.getElementById('tp-phone'), ph = document.getElementById('tp-ph'), scrim = document.getElementById('tp-ph-scrim');
-  if (!phone || !ph) return;
-  var PHOTOS = {
-    stadium: { where: '[Suburb, Sydney]', img: 'hero-stadium', alt: 'Stadium photo', title: '[Stadium name]' },
-    coast: { where: '[Town, NSW region]', img: 'hero-coast', alt: 'Ocean photo', title: '[Place name]' },
-    photo3: { where: '[Town, NSW region]', img: 'coast-aerial', alt: 'Photo 3', title: '[Place name]' },
-    photo4: { where: '[Town, NSW region]', img: 'village', alt: 'Photo 4', title: '[Place name]' }
-  };
-  var TEXT = '[One or two lines about this place and how it fits around a match day.]', GO = '[See this place]';
-  var opener = null, behind = [], img = document.getElementById('tp-ph-img');
-  var still = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
-  function open(key, from) {
-    var d = PHOTOS[key]; if (!d) return;
-    opener = from;
-    document.getElementById('tp-ph-where').textContent = d.where;
-    document.getElementById('tp-ph-title').textContent = d.title;
-    document.getElementById('tp-ph-p').textContent = TEXT;
-    document.getElementById('tp-ph-go').textContent = GO;
-    // A fresh element each time, so the high fidelity theme paints the new picture (it paints elements as they arrive)
-    var fresh = img.cloneNode(false);
-    fresh.setAttribute('aria-label', d.alt); fresh.setAttribute('data-img', d.img); fresh.style.backgroundImage = '';
-    fresh.innerHTML = from.querySelector('svg') ? from.querySelector('svg').outerHTML : '';
-    img.replaceWith(fresh); img = fresh;
-    behind = [phone.querySelector('.cn-body'), document.getElementById('tp-tl'), document.getElementById('tp-skip')].filter(Boolean).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
-    scrim.hidden = false; ph.hidden = false;
-    if (!still() && ph.animate) {
-      scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
-      ph.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.4, 0, .2, 1)' });
-    }
-    ph.querySelector('[data-ph-close]').focus({ preventScroll: true });
-  }
-  function close() {
-    if (ph.hidden) return;
-    behind.forEach(function (p) { p[0].inert = p[1]; }); behind = [];
-    function done() { ph.hidden = true; scrim.hidden = true; }
-    if (!still() && ph.animate) {
-      scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in' });
-      ph.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 240, easing: 'cubic-bezier(.4, 0, 1, 1)' }).onfinish = done;
-    } else done();
-    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
-    opener = null;
-  }
-  phone.addEventListener('click', function (e) {
-    var t = e.target.closest('.tp-photo[data-photo]');
-    if (t) { open(t.dataset.photo, t); return; }
-    if (e.target.closest('[data-ph-close]')) close();
-  });
-  scrim.addEventListener('click', close);
-  ph.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-    if (e.key !== 'Tab') return;
-    var f = [].slice.call(ph.querySelectorAll('button')), i = f.indexOf(document.activeElement);
-    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
-    else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
-  });
-})();
-</script>
-<script>
-/* Peek and reveal (Figma 337:40429). The real layout is the finished one: heading, its line and the Find / Grid / Plays
-   in NSW row, then the cards, so reading and Tab order never change. At the top of the page the cards are drawn up by
-   D to peek PEEK px under the hero's last line (there is no hero button: the cards are the way in), and the intro is
-   faded out behind them. Over the first D pixels of scroll, p goes from 0 to 1: the cards come down exactly as fast as the page goes up,
-   so they hold still on screen, while the intro fades in and rises 16px into place from behind them. Scrolling back
-   reverses it. On load at the top, the peek glides up into view once. Reduced motion: the finished layout, no peek.
-   Focus landing in the intro before it is out (Tab, Find) scrolls the page just far enough to show it whole. */
-(function () {
-  var phone = document.getElementById('tp-phone'); if (!phone) return;
-  var body = phone.querySelector('.cn-body'), pick = document.getElementById('tp-pick'), picker = document.getElementById('tp-picker');
-  // Only the utility row rises from behind the cards now; the heading above them stays in view (17 Nov)
-  var intro = [document.getElementById('tp-util')].filter(Boolean);
-  if (!body || !picker || !intro.length) return;
-  // PEEK: the gap between the hero's last line and the cards at the top of the page (Figma 344:42858, on the 4px
-  // scale). It is set apart from the heading's own 44px break, so the cards sit close under the hero while the heading,
-  // once out, still has room above it.
-  var heroCopy = document.getElementById('tp-pick-title'), PEEK = 16; // the cards rest 16px under the heading
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)'), D = 0, raf = 0;
-  function measure() { D = Math.max(0, picker.offsetTop - (heroCopy ? heroCopy.offsetTop + heroCopy.offsetHeight + PEEK : intro[0].offsetTop)); }
-  function apply() {
-    raf = 0;
-    // Option C has no peek: a step's question, or the Your answers card, sits above the cards
-    var p = reduce.matches || !D || pick.offsetParent === null || document.documentElement.getAttribute('data-flow') === 'c' ? 1 : Math.max(0, Math.min(1, body.scrollTop / D));
-    picker.style.transform = p < 1 ? 'translateY(' + (-(1 - p) * D).toFixed(1) + 'px)' : '';
-    intro.forEach(function (el) {
-      el.style.opacity = p < 1 ? p.toFixed(3) : '';
-      el.style.transform = p < 1 ? 'translateY(' + ((1 - p) * 16).toFixed(1) + 'px)' : '';
-    });
-    pick.classList.toggle('is-peek', p < 1);
-    pick.classList.toggle('is-hidden-intro', p < 0.5);
-  }
-  function soon() { if (!raf) raf = requestAnimationFrame(apply); }
-  measure(); apply();
-  body.addEventListener('scroll', soon, { passive: true });
-  reduce.addEventListener('change', apply);
-  if (window.ResizeObserver) new ResizeObserver(function () { measure(); soon(); }).observe(pick);
-  if (window.MutationObserver) new MutationObserver(function () { measure(); soon(); }).observe(phone, { attributes: true, attributeFilter: ['data-fc'] });
-  // Focus in the intro while it is still behind the cards: bring it fully out
-  intro.forEach(function (el) { el.addEventListener('focusin', function () { measure(); if (body.scrollTop < D) { body.scrollTop = D; apply(); } }); });
-  // The peek glides up into view once, on arrival at the top of the page
-  if (!reduce.matches && body.scrollTop < 4 && picker.animate && document.documentElement.getAttribute('data-flow') !== 'c') picker.animate([{ translate: '0 48px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 600, delay: 150, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' });
-})();
 </script>
 <script src="vendor/qrcode.js"></script>
 <script src="pv-device.js"></script>
-<script>
-/* Marker tooltips (22 Nov), desktop only (a mouse that can hover): hovering a marker on the Your days slider, the plan
-   bar's strip or the open plan's axis shows what it marks. The text is the marker's data-tip (set where it is drawn),
-   or for the axis markers their own label. Touch screens never see it; screen readers already hear the labels. */
-(function () {
-  var mq = matchMedia('(hover: hover) and (pointer: fine)'), phone = document.getElementById('tp-phone');
-  if (!phone) return;
-  var tip = document.createElement('div'), on = null;
-  tip.className = 'tp-hovertip'; tip.setAttribute('aria-hidden', 'true'); tip.hidden = true;
-  document.body.appendChild(tip);
-  function textOf(el) { return el.getAttribute('data-tip') || (el.classList.contains('tp-tl-mk') ? el.getAttribute('aria-label') : '') || ''; }
-  function hide() { on = null; tip.hidden = true; }
-  function show(el) {
-    var t = textOf(el); if (!t) { hide(); return; }
-    on = el; tip.textContent = t; tip.hidden = false;
-    var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
-    var x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), y = r.top - h - 8;
-    if (y < 8) y = r.bottom + 8; // no room above: below the marker
-    tip.style.left = Math.round(x) + 'px'; tip.style.top = Math.round(y) + 'px';
-  }
-  phone.addEventListener('pointerover', function (e) {
-    if (!mq.matches || e.pointerType === 'touch') return;
-    var el = e.target.closest('[data-tip], .tp-tl-mk'); if (!el || !phone.contains(el)) { if (on) hide(); return; }
-    if (el !== on) show(el);
-  });
-  phone.addEventListener('pointerout', function (e) { if (on && (!e.relatedTarget || !on.contains(e.relatedTarget))) hide(); });
-  ['pointerdown', 'scroll', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (on) hide(); }, true); });
-})();
-</script>
 <!-- Desktop website only, low fidelity theme only: a tab in the window's top left corner saying what this is -->
 <div class="pv-fidelity-tab" aria-hidden="true">Low fidelity prototype</div>
 </body>
