@@ -108,6 +108,7 @@
 <link rel="stylesheet" href="v1/v1-phase.css" />
 <link rel="stylesheet" href="v1/ex-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v1/ex-where-the-matches.css" />
+<link rel="stylesheet" href="v1/ex-header.css" />
 <link rel="stylesheet" href="v1/ex-where-the-matches-layers.css" />
 <link rel="stylesheet" href="v1/ex-idea-sheet.css" />
 <link rel="stylesheet" href="v1/ex-articles.css" /><!-- the article grid: a copy of masters/articles --><!-- an idea's details sheet: a copy of masters/idea-sheet -->
@@ -224,10 +225,8 @@
              left then right, as in Figma. The dates are the tournament's (1 Oct to 13 Nov), not Figma's 11 Oct to 3 Nov.
              The countdown runs to Australia v Hong Kong China, Perth Stadium, Fri 1 Oct 2027, 8:45pm Sydney time (AEST,
              UTC+10: daylight saving starts on 3 Oct). Add ?tp-now=2027-10-05T12:00:00%2B11:00 to see another moment. -->
-        <header class="tp-top">
-          <span class="tp-logo" role="img" aria-label="The Third Half"><img src="assets/images/tth-logo.webp" alt="" width="72" height="54"></span>
-          <span class="tp-lockup" role="img" aria-label="Host city lockup, reserved space"><span class="tp-lockup-in" aria-hidden="true"><span class="tp-lockup-t">Host city lockup</span><span class="tp-lockup-s">Host city + Feel New + World Rugby</span></span></span>
-        </header>
+        <header class="tp-top" id="ex-top"></header><!-- The site header, drawn by v1/ex-header.js (the master in masters/header/, 2 Dec 2026) -->
+        <script src="v1/ex-header.js"></script>
         <!-- Capsule nav (Option B2, step 1): the page's three sections in a dark capsule under the header. Items are
              36px tall in a 44px capsule, per the page's WCAG 2.2 AA sizing (the brief's 44px items, 52px capsule, were
              changed with the user's go-ahead). The selected item is a light pill that glides to whichever is picked.

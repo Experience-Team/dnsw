@@ -83,7 +83,7 @@
   <header class="top">
     <p class="back"><a href="../prototype-pick-your-team.html">← Back to the prototypes</a></p>
     <h1>Components in the RWC prototypes</h1>
-    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. Each shared master is drawn once, on its own, from its files here, with a switch for each setting or scenario; the brackets say where you can see it. The other components are live views of each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it; see them side by side, or one at a time with the buttons on a card. Sheets are opened for you and shown over the page; opening one only looks, nothing is added or saved.</p>
+    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. Each shared master is drawn once, on its own, from its files here, with a switch for each setting or scenario; the brackets say where you can see it. The other components are live views of each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it; see them one at a time with the buttons on a card, or side by side. Sheets are opened for you and shown over the page; opening one only looks, nothing is added or saved.</p>
   </header>
   <div class="bar">
     <div class="seg" role="group" aria-label="View">
@@ -91,8 +91,8 @@
       <button type="button" data-view="desk" aria-pressed="false">Desktop</button>
     </div>
     <div class="seg lay" role="group" aria-label="Prototypes">
-      <button type="button" data-side="on" aria-pressed="true">Side by side</button>
-      <button type="button" data-side="off" aria-pressed="false">One at a time</button>
+      <button type="button" data-side="off" aria-pressed="true">One at a time</button>
+      <button type="button" data-side="on" aria-pressed="false">Side by side</button>
     </div>
     <nav class="jump" id="jump" aria-label="Groups"></nav>
   </div>
@@ -165,6 +165,9 @@
             { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' },
             { k: 'demo', label: 'How to play: the game plays itself once', where: 'all three, the Play section on Home' },
             { k: 'focus', label: 'Focus rings hidden', where: 'Phase 1, for the video' }] } },
+        { name: 'Header', src: 'header/', what: 'The site header: the host city lockup far left, The Third Half logo far right, on phones and on desktop.',
+          quiet: 'No setting changes what you see. Set per prototype: the header\u2019s id (v2-top in Phase 1, v1-top in Phase 2, ex-top in Experimental). Phase 2\u2019s and Experimental\u2019s section tabs sit under it on a phone and between the two on desktop; they are each page\u2019s own.',
+          bed: { c: 'header', sel: '#v2-top', toggles: [] } },
         { name: 'Go beyond the match', src: 'go-beyond/', what: 'Regions and road trips in a row of cards that runs to the screen edge.',
           quiet: 'No setting changes what you see. Set per prototype: the section\u2019s id stem (v2-p1 in Phase 1, v1-p in Phase 2 and Experimental) and the card title\u2019s heading level.',
           bed: { c: 'go-beyond', sel: '#v2-p1-beyond', toggles: [] } },
@@ -182,7 +185,6 @@
     { id: 'own', title: 'In all three: each prototype’s own version',
       intro: 'Every prototype has these, but each keeps its own in its page’s files, because they differ on purpose or are written into the page.',
       items: [
-        { name: 'Top bar', what: 'The site bar at the top of the page.', live: same('header.tp-top') },
         { name: 'Play section', what: 'Home\u2019s section for Drop goal: the game playing itself once, and Play now. The game itself is the Drop goal master, above.', live: same('#tp-home-kick') },
         { name: 'Hero', what: 'The picture and headline at the top of Home.', live: same('.tp-home-hero') },
         { name: 'Welcome', what: 'Welcome to The Third Half and its intro.', live: same('#tp-home-welcome') },
@@ -225,7 +227,7 @@
 
   // view: phone or desktop width. side: each prototype in its own column (wide windows only), or one at a time with buttons.
   var view = 'phone', W = { phone: 390, desk: 1280 }, H = { phone: 844, desk: 900 };
-  var wide = function () { return innerWidth >= 900; }, side = wide();
+  var wide = function () { return innerWidth >= 900; }, side = false; // one at a time unless Side by side is picked (2 Dec 2026)
   var main = document.getElementById('groups'), jump = document.getElementById('jump'), cards = [];
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

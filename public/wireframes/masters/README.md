@@ -14,6 +14,7 @@ own files) and a fix made once reaches every copy when it is copied.
 | `drop-goal/` | Drop goal, the game in its own frame: a whole folder | `v2/drop-goal/` | `v1/drop-goal-v2/` | `v1/drop-goal-v2/` |
 | `go-beyond/` | Go beyond the match: regions and road trips in a row of cards | yes | yes | yes |
 | `faqs/` | The Rugby World Cup 2027 FAQs | yes | yes | yes |
+| `header/` | The site header: the host city lockup far left, the logo far right (`#__P__top`) | yes | yes | yes |
 | `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan | yes, from the plan |
 | `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes | yes, plus its own fan zones article, out of the grid |
 
