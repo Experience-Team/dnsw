@@ -125,6 +125,12 @@
     }, 500);
     return true;
   }
+  // The plan only opens once the planner's three questions are answered (v1-teams.js), so until then the card says so
+  function yourPlan2(w) {
+    if (!w.tpFlowC || !w.tpPicker) return false;
+    if (w.tpFlowC.step()) return 'Your plan opens once the three questions in Plan your 3rd half are answered. Answer them in the prototype, then reload this page.';
+    return plan2(w);
+  }
   function inPlan(sel) { return function (w, d) { if (!plan2(w)) return false; setTimeout(function () { var b = d.querySelector(sel); if (b) b.click(); }, 1300); return true; }; }
   function kick(api) { return function (w, d) { var b = d.querySelector('#tp-home-kick button[data-view="kick"], #tp-home-kick .tp-home-cta'); if (!w[api] || !b) return false; w[api].open(b); return true; }; }
 
@@ -153,7 +159,7 @@
         { name: 'Get Rugby World Cup updates', what: 'The newsletter sign-up.', live: same('#tp-home-news') },
         { name: 'Rugby World Cup 2027 at a glance', what: 'Three short facts: the dates and cities, tickets and transport.', live: same('#tp-home-glance') },
         { name: 'Footer', what: 'Sydney.com’s links and the acknowledgement.', live: same('footer.tp-home-foot') },
-        { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, phase2: plan2, experimental: plan2 } },
+        { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, phase2: yourPlan2, experimental: yourPlan2 } },
         { name: 'Drop goal, opened', what: 'The game’s full-screen layer, from Play now. With no team picked it starts on the team screen, Who are you kicking for?', sheet: { phase1: kick('v2Play'), phase2: kick('sbPlay'), experimental: kick('sbPlay') } }
       ] },
     { id: 'two', title: 'In Phase 2 and Experimental',
@@ -306,8 +312,9 @@
       if (!d || d.readyState === 'loading' || d.location.href === 'about:blank') return;
       if (!at) at = Date.now();
       if (Date.now() - at < 600) return; // let the page's own scripts finish setting up
-      var ok = false;
-      try { ok = open(cw, d) !== false; } catch (e) { ok = false; }
+      var ok = false, r;
+      try { r = open(cw, d); ok = r !== false; } catch (e) { ok = false; }
+      if (typeof r === 'string') { clearInterval(poll); msg.textContent = r; return; } // it can't open in this state; say why
       if (!ok) return;
       clearInterval(poll);
       v.fit = function () {
