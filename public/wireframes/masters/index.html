@@ -16,7 +16,8 @@
     always shows what the prototype shows today. Sheets and layers are opened inside the prototype's page the way the page opens
     them (only looking: nothing is added or saved) and shown as the whole screen. Parts that need something added first are listed
     with a link.
-  - Views are for looking: they are inert, so Tab passes them by, and each card's Open link is the way in.
+  - Views come alive while a pointer or finger is over them (a sheet can be dragged, a map panned), and are inert otherwise,
+    so Tab passes them by and each card's Open link is the keyboard's way in.
   The list below is kept by hand: when a component is added, moved or retired in a prototype, change it here too.
 -->
 <style>
@@ -245,6 +246,13 @@
     if (w.tpFlowC.step()) return 'Your plan opens once the three questions in Plan your 3rd half are answered. Answer them in the prototype, then reload this page.';
     return plan2(w);
   }
+  // Ideas for a free day lists the ideas for one free day in the trip, so it opens on the first one. Free days come from
+  // Your days in Plan your 3rd half; with none set yet, the card says so rather than showing an empty sheet
+  function ideasDay(w, d) {
+    if (!w.tpPlan || !w.tpPlan.addButton || !w.tpPicker || !w.tpPicker.openSheet) return false;
+    for (var i = 0; i < 80; i++) if (w.tpPlan.addButton(i)) return dataOpen('ideas:' + i)(w, d);
+    return 'Ideas for a free day shows the ideas for one free day in your trip. Set Your days in Plan your 3rd half in the prototype, then reload this page.';
+  }
   function inPlan(sel) { return function (w, d) { if (!plan2(w)) return false; setTimeout(function () { var b = d.querySelector(sel); if (b) b.click(); }, 1300); return true; }; }
   function kick(api) { return function (w, d) { var b = d.querySelector('#tp-home-kick button[data-view="kick"], #tp-home-kick .tp-home-cta'); if (!w[api] || !b) return false; w[api].open(b); return true; }; }
 
@@ -316,7 +324,7 @@
         { name: 'Make more of match day', what: 'Things to do around the matches.', live: { phase2: '#v1-p-venues', experimental: '#v1-p-venues' } },
         { name: 'The planner', what: 'Which teams are you following?, Your trip, Where to watch, Around the NSW matches, Fan zones and fan villages, and the plan’s day by day view and ribbon.', in: TWO, how: 'Opens from Plan around your matches on Pick a team, once a team is picked.' },
         { name: 'Idea for a free day', what: 'Sheet. An idea’s details, with Add. Opens from an idea in the planner, Your plan or the map.', sheet: both(dataOpen(function (w) { return 'idea:i:' + w.cnFreeIdeas[0].id + '@0'; })) },
-        { name: 'Ideas for a free day', what: 'Sheet. The ideas that fit a free day, from Your plan.', sheet: both(dataOpen('ideas:0')) },
+        { name: 'Ideas for a free day', what: 'Sheet. The ideas that fit a free day, from Your plan.', sheet: both(ideasDay) },
         { name: 'Match', what: 'Sheet. A match’s details: tickets, where to watch and what is around it.', sheet: both(dataOpen('match:Sun 3 Oct|Japan v Samoa')) },
         { name: 'Host city', what: 'Sheet. A stadium’s host city, from the map.', sheet: both(dataOpen('city:Sydney Football Stadium')) },
         { name: 'Near the stadium', what: 'Sheet. A place near a stadium or fan village.', sheet: both(dataOpen('poi:poi-sa-1')) },
@@ -500,8 +508,11 @@
     var msg = el('div', 'msg', 'Loading ' + pk.name + '…'); v.stage.appendChild(msg);
     var f = document.createElement('iframe');
     f.title = cd.it.name + ', ' + pk.name; f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.visibility = 'hidden';
-    // A view is for looking: Tab and taps pass it by, and its card's Open link is the way in (critique, 2 Dec 2026)
+    // A view is inert, so Tab passes it by (its card's Open link is the keyboard's way in); it comes alive under a pointer
     f.tabIndex = -1; f.inert = true;
+    // Live while a pointer or finger is over it, so a sheet can be dragged or a map panned; Tab still passes it by
+    v.stage.onpointerenter = function () { if (v.frame) v.frame.inert = false; };
+    v.stage.onpointerleave = function () { if (v.frame) v.frame.inert = true; };
     f.src = cd.url ? cd.url(k) : pk.page + '?phone';
     v.stage.appendChild(f); v.frame = f;
     // whole screen or not is the view's own setting, read from its key, not from the switches on show now
