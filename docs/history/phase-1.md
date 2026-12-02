@@ -92,3 +92,13 @@ never ran.
   the goal's +3 and the points line screen readers heard ("3 points for Wales, 5th on the table"). A goal now says the place
   only ("The Rocks."). Goals are still counted for the line at rest after a few goals. The components page's Drop goal card has
   a Nation table switch.
+
+## Drop goal: Share the game (3 Dec 2026)
+
+- Asked for: a Share button in the game, top right (beside How to play when the game is open over the page), in all three
+  prototypes through the master (`masters/drop-goal`). It shares a link to the game on its own, in the kicker's team
+  (`index.html?team=Wales`), with a line to send with it that follows the goals ("I just slotted 2 drop goals for Wales. The
+  last one landed on The Rocks. Think you can beat that? 🏉"). On a phone it opens the phone's share options; with a mouse
+  the line and link are copied (Link copied), or shown selected if copying is blocked. The game's page has og tags, so the
+  link shows a preview card with `assets/images/drop-goal-share-preview.png`, loaded from dnsw-phi.vercel.app (agreed). It
+  replaced Share the table in Phase 2 and Experimental (agreed). Hidden for the practice kick, the result card and the demo.

@@ -84,3 +84,13 @@ versions.
 
 - New day ideas: Seal Rocks, Port Stephens (beside the old Nelson Bay idea), The Entrance, Hawkesbury, Ku-ring-gai Chase, Sydney Zoo and Sydney Action Park (the last three idea cards only). Bowral's wording replaced from the sheet. New longer trips: Seal Rocks (1 night from Newcastle, 2 from Sydney), Port Stephens, The Entrance, Hawkesbury, Byron Bay, Bellingen and Bowral. Pictures from the sheet's links. Data still to confirm: picture rights, Port Stephens and Sydney Zoo bus details, Sydney Action Park's open days and the days the sheet marks Check (noted at the end of concepts-destinations.js).
 - Longer trips still lead a stretch only when the stay has 3 to 5 free nights; trips not yet shown come first.
+
+## Drop goal: Share the game (3 Dec 2026)
+
+- Asked for: a Share button in the game, top right (beside How to play when the game is open over the page), in all three
+  prototypes through the master (`masters/drop-goal`). It shares a link to the game on its own, in the kicker's team
+  (`index.html?team=Wales`), with a line to send with it that follows the goals ("I just slotted 2 drop goals for Wales. The
+  last one landed on The Rocks. Think you can beat that? 🏉"). On a phone it opens the phone's share options; with a mouse
+  the line and link are copied (Link copied), or shown selected if copying is blocked. The game's page has og tags, so the
+  link shows a preview card with `assets/images/drop-goal-share-preview.png`, loaded from dnsw-phi.vercel.app (agreed). It
+  replaced Share the table in Phase 2 and Experimental (agreed). Hidden for the practice kick, the result card and the demo.

@@ -167,7 +167,8 @@ test.describe('Version 2', () => {
     await expect(g.locator('#dg')).toHaveAttribute('aria-label', /Space or Enter.*then again to kick it as it bounces/);
     await g.locator('#dg').focus();
     await page.keyboard.press('Tab'); await expect(g.locator('#dg-change')).toBeFocused();   // Kicking for Wales · Change comes first
-    await expect(g.locator('#dg-table, #dg-share')).toHaveCount(0);
+    await page.keyboard.press('Tab'); await expect(g.locator('#dg-share')).toBeFocused();   // Share the game (3 Dec 2026)
+    await expect(g.locator('#dg-table')).toHaveCount(0);
     await kickAt(f, 0.76);
     await expect(g.locator('#dg-say')).toHaveText(/^Goal\. The ball landed in [^.]+\.$/, { timeout: 4000 });
     await expect(g.locator('#dg-hint')).not.toContainText('+3');
