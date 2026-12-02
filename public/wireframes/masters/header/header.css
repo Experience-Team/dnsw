@@ -1,0 +1,11 @@
+/* The site header (2 Dec 2026; the master from Phase 1's): the host city lockup far left, the Third Half logo far right.
+   Rules carry the page's data-flow (__FLOW__) so they outrank the page's own header rules (shared.css). */
+html[data-flow="__FLOW__"] #tp-phone .tp-top { justify-content: space-between; gap: var(--space-3); padding-right: var(--space-5); }
+/* The logo file has 12px of clear space on its right (glyph ends at 225 of 270): pull it out so the letters, not the file, sit on
+   the 24px margin the lockup keeps on the left */
+html[data-flow="__FLOW__"] #tp-phone .tp-top .tp-logo { margin-right: -12px; }
+html[data-flow="__FLOW__"] #tp-phone .tp-top .tp-lockup-s { font-size: .625rem; }
+@media (min-width: 1024px) {
+  /* Desktop website: the logo sits on the same gutter as the lockup */
+  html[data-flow="__FLOW__"].pv-device #tp-phone .tp-top { padding-right: var(--wide-pad); gap: var(--space-5); }
+}

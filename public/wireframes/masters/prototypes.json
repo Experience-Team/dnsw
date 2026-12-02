@@ -322,6 +322,20 @@
       "why": {
         "all": "The article grid, Some Post-Match Highlights on Home: the articles (heads and sells supplied by the user on 2 Dec 2026) and their tile. Each page keeps its own article page around it (Phase 1 adds Add; Experimental keeps its fan zones article, opened from its own card and left out of the grid with grid: false)."
       }
+    },
+    "header": {
+      "files": [
+        "header.js",
+        "header.css"
+      ],
+      "in": {
+        "phase1": [],
+        "phase2": [],
+        "experimental": []
+      },
+      "why": {
+        "all": "The site header: the host city lockup far left, The Third Half logo far right. From Phase 1's (2 Dec 2026, asked for): Phase 2 and Experimental had the logo on the left and a larger lockup line."
+      }
     }
   },
   "why": {
