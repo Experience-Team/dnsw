@@ -8,9 +8,11 @@
 - Each prototype version keeps to its own files. Work on one version never edits another's files or a file they share
   (styles, scripts, data); it copies what it needs into its own folder and changes the copy (see
   `public/wireframes/v2/README.md`). A component that several prototypes have is kept once, as a master in
-  `public/wireframes/masters/`, which no page loads: each prototype has its own copy, made with `npm run component:copy`,
+  `public/wireframes/masters/`, which no prototype loads: each prototype has its own copy, made with `npm run component:copy`,
   and a change goes into the master and is copied to every prototype that has it, never made in a copy by hand.
-  `npm run component:check` reports any copy that differs (see `public/wireframes/masters/README.md`).
+  `npm run component:check` reports any copy that differs (see `public/wireframes/masters/README.md`). The one page that
+  loads masters is the components page's test bed (`masters/bed.html`), which draws a master on its own to show its
+  settings and saves only under its own `mb:` prefix (agreed 2 Dec 2026).
   The one folder the prototypes share is `public/wireframes/assets/` (pictures and fonts). Files are only ever added to it,
   under new names; never changed or removed, as every prototype and the archive use them.
   `tests/regression/components.behaviour.spec.js` fails if a prototype loads any other file from outside its own folder.
@@ -59,6 +61,11 @@ When the user gives a new standing flag, a correction, or a "you missed X" as a 
 
 # How to work
 
+**Reduced motion is on hold (from 2 Dec 2026, until the user says otherwise).** The prototypes are for approval, so don't
+build, check, test or fix reduced-motion behaviour, and don't list it as owed in catch-ups or handovers. Where a rule below
+mentions reduced motion (checks 4, 10 and 11, the catch-up list), skip that part. Existing reduced-motion code and tests
+stay as they are: don't remove them, and don't spend time on them when they fail.
+
 **During a session**
 
 Keep doing, on every change:
@@ -92,7 +99,7 @@ Keep it short:
 When the user asks for a handoff or a handover, or says "wrap up", do this first:
 1. Run the full behaviour suite once and fix what it finds.
 2. Add tests for anything built this session that has none.
-3. Check reduced motion once across what changed.
+3. Check reduced motion once across what changed (on hold, see above).
 4. Update the annotations and README.
 5. Remove unused styles and code left behind.
 
