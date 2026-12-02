@@ -56,5 +56,6 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 | Idea sheet (an idea's details, and every sheet's top bar) | `v1-idea-sheet.js`, `.css` | `../masters/idea-sheet/` (from this prototype's sheet) | 2 Dec 2026 | kind and fit lines shown; the planner passes its own text and Add |
 | Some Post-Match Highlights (the article grid) and the fan zones article | `concepts-articles.js` (name kept), `v1-articles.js`, `.css` | `../masters/articles/` | 2 Dec 2026 | global `v1Articles`; fan spots `v1FanSpots` (`SPOTG`) |
 | The FAQs | `v1-faqs.js` | `../masters/faqs/` | 2 Dec 2026 | none |
+| Sheet frame (the panel every planner sheet opens in: scrim, bar, grabber, Save bar, drill-down and stacking over the plan) | `v1-sheet-frame.js` (`window.v1SheetFrame`), `.css` loaded before `shared.css`; `v1-third-half.js` draws each sheet's content into it | `../masters/sheet-frame/` (from this prototype's sheet) | 2 Dec 2026 | none (Phase 2 and Experimental only) |
 
 Until 1 Dec 2026 the section was `#v1-p-matches` (`v1-p-` and `v1-m` classes) and the base map `v1-basemap.js`. The team's flag on its rows and the one-row filters on a phone came with the master.
