@@ -67,3 +67,7 @@ versions.
 ## Drop goal: no nation table in the homepage demo (2 Dec 2026)
 
 - The homepage demo showed the nation table (and the game's other full-game parts) once a team was picked, because the page then wrote its address as ?demo= and the game only knew ?demo. The game now reads both (masters/drop-goal), so the table only shows in the full-screen game.
+
+## Take your plan with you and updates, above the footer (2 Dec 2026)
+
+- The share section (Take your plan with you, or Going with friends? while nothing is planned) and Get Rugby World Cup updates moved from under the FAQs to below Sydney on social, just above the footer.

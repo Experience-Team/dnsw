@@ -17,7 +17,7 @@ const rows = (page) => page.locator('#v2-wm-list > li.v2-wm-m');
 const bodyTop = (page) => page.evaluate(() => document.querySelector('.tp-body').scrollTop);
 // The sections that actually render on Home, in order, and the order agreed for Phase 1 (1 Dec 2026)
 const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0).map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
-const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-wm', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'tp-home-glance', 'v2-soc', 'footer'];
+const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-wm', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-glance', 'v2-soc', 'tp-home-share', 'tp-home-news', 'footer'];
 
 test.describe('Version 2, Phase 1: one page that rewrites itself around the team', () => {
   test('the sections run in order, and the retired ones are gone from the page', async ({ page }) => {
