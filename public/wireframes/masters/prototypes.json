@@ -276,6 +276,24 @@
         "all": "An idea’s details sheet: its top bar and what it holds, from Phase 2’s sheet (2 Dec 2026, agreed). Phase 2 and Experimental open it from their plan; Phase 1 from an idea pin on the map. Each page passes its own text and its own Add button, as each plan works its own way.",
         "tokens": "KIND and FIT: whether the kind line (Half-day idea · Sydney) and the fit line (Fits Sat 2 Oct: …) show. Off in Phase 1, which has no days or plan to work them out from (agreed 2 Dec 2026)."
       }
+    },
+    "articles": {
+      "files": [
+        "concepts-articles.js",
+        "articles.js",
+        "articles.css"
+      ],
+      "keepNames": [
+        "concepts-articles.js"
+      ],
+      "in": {
+        "phase1": [],
+        "phase2": [],
+        "experimental": []
+      },
+      "why": {
+        "all": "The article grid, Some Post-Match Highlights on Home: the articles (heads and sells supplied by the user on 2 Dec 2026) and their tile. Each page keeps its own article page around it (Phase 1 adds Add; Experimental keeps its fan zones article, opened from its own card and left out of the grid with grid: false)."
+      }
     }
   },
   "why": {

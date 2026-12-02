@@ -60,7 +60,7 @@
     }
     if (it.kind === 'v2art') {
       var a = ARTS.filter(function (x) { return x.slug === it.art; })[0]; if (!a) return null;
-      return { id: it.id, type: 'Article', name: a.title, line: a.cat + ' · ' + a.mins + ' min read', art: a, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(a.img) + '" aria-hidden="true"></span>' };
+      return { id: it.id, type: 'Article', name: a.title, line: a.cat + (a.mins ? ' · ' + a.mins + ' min read' : ''), art: a, pic: !a.img ? '<span class="v2-sv-pic tp-read-img--none" aria-hidden="true"></span>' : '<span class="ph-img v2-sv-pic" data-img="' + esc(a.img) + '" aria-hidden="true"></span>' };
     }
     var pid = it.kick && it.kick.place, p = PLACES.concat(PARTIES).filter(function (x) { return x.id === pid; })[0]; if (!p) return null;
     var c = colours();

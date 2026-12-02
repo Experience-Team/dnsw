@@ -109,3 +109,31 @@ for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
     });
   });
 }
+
+// The article grid (masters/articles, 2 Dec 2026): the same articles in every prototype, each tile with its title and sell; an article
+// with no picture yet shows an empty frame (never a stand-in picture), and one still to come has no read time and says so when opened
+for (const key of Object.keys(CFG.components.articles.in)) {
+  const p = settings('articles', key);
+  test.describe(`Article grid, in ${p.name}`, () => {
+    test('the articles show with their sells, empty frames where no picture is supplied, and the article page says it is to come', async ({ page }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto(`/wireframes/${p.page}?phone&reset`);
+      const want = await page.evaluate(() => window.TP_ARTICLES.filter((a) => a.grid !== false).map((a) => [a.title, a.dek, !!a.img]));
+      expect(want.length).toBe(9);
+      const tiles = page.locator('#tp-reads > .tp-read');
+      await expect(tiles).toHaveCount(want.length);
+      for (const [i, [title, dek, img]] of want.entries()) {
+        await expect(tiles.nth(i).locator('.tp-read-t')).toHaveText(title);
+        await expect(tiles.nth(i).locator('.tp-read-s')).toHaveText(dek);
+        await expect(tiles.nth(i).locator('.tp-read-img--none')).toHaveCount(img ? 0 : 1);
+        await expect(tiles.nth(i).locator('.tp-read-m')).toHaveCount(0);   // every article is still to come
+      }
+      // no picture supplied: nothing paints a stand-in into the empty frame
+      expect(await page.locator('#tp-reads .tp-read-img--none').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage))).toEqual(['none', 'none']);
+      await tiles.first().locator('.tp-read-a').click();
+      await expect(page.locator('#tp-article .tp-art-h')).toHaveText(want[0][0]);
+      await expect(page.locator('#tp-article .tp-art-tbc')).toHaveText('[The full article is to come.]');
+      await expect(page.locator('#tp-article .tp-art-aeo')).toHaveCount(0);
+    });
+  });
+}

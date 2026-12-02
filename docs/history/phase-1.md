@@ -45,3 +45,9 @@ never ran.
 
 - An idea's details sheet is now one master component, `masters/idea-sheet`, made from Phase 2's sheet: its top bar and what it
   holds (picture, Add on the right, name, Practical details, description, See more and Get directions). Phase 1 opens it from an idea pin on the map, without the kind line or the fit line, as it has no days or plan to work them out from. Its fan zone sheets share the new top bar.
+
+## Some Post-Match Highlights: the new articles (2 Dec 2026)
+
+- The article grid is a master component, `masters/articles`, the same in all three prototypes: the nine heads and sells
+  supplied on 2 Dec 2026, each tile with its sell under the title, and the seven pictures supplied so far (Newcastle pubs and
+  Roy and HG show an empty frame until theirs come). The full articles are to come, and each says so when opened. Add stays on each tile.
