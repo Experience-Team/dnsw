@@ -71,3 +71,7 @@ never ran.
 ## Take your plan with you and updates, above the footer (2 Dec 2026)
 
 - The share section (Take your plan with you, or Going with friends? while nothing is planned) and Get Rugby World Cup updates moved from under the FAQs to below Sydney on social, just above the footer.
+
+## Fan zones and fan villages in At a glance (2 Dec 2026)
+
+- At a glance's second card, Tickets come first., is now Fan zones and fan villages., as in Experimental, opening the fan zones article (now in the articles component).

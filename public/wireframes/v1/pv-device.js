@@ -23,7 +23,7 @@
   // the same list while the kind has pictures left (see assets/images/README.md for which still share)
   var IMG_ALIAS = {
     // Home: At a glance
-    'glance-cities': 'sydneycom_secret-beaches-in-sydney_1', 'glance-tickets': 'rugby-match-1', 'glance-transport': 'sydneycom_sydney-markets-guide_1',
+    'glance-cities': 'sydneycom_secret-beaches-in-sydney_1', 'glance-transport': 'sydneycom_sydney-markets-guide_1',
     // Around your matches
     'armory-wharf-cafe': 'sydneycom_guide-to-western-sydney-nightlife_2', 'brickpit-ring-walk': 'sydneycom_things-to-do-in-penrith-with-kids_2',
     'waterview-in-bicentennial-park': 'sydneycom_best-new-restaurants-in-sydney_3',

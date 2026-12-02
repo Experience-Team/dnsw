@@ -78,6 +78,8 @@
     if (ART.tbc(a)) h += '<p class="tp-art-tbc provenance-gap">[The full article is to come.]</p>';
     else h += '<div class="tp-art-body">' + a.body.map(function (b) {
       if (b[0] === 'h') return '<h3>' + esc(b[1]) + '</h3>';
+      // Fan zone and fan village cards for a city (the fan zones article; the articles component, 2 Dec 2026)
+      if (b[0] === 'fz') return ART.fanCards(b[1]);
       // A picture between paragraphs: a stand-in from the library, named for screen readers as the picture it stands for
       if (b[0] === 'i') return '<div class="ph-img tp-art-img tp-art-fig" data-img="' + esc(b[1]) + '" role="img" aria-label="' + esc(imgOf(b[2])) + '"></div>';
       return '<p>' + esc(b[1]) + '</p>';

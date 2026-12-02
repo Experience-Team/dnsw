@@ -320,7 +320,25 @@
         "experimental": []
       },
       "why": {
-        "all": "The article grid, Some Post-Match Highlights on Home: the articles (heads and sells supplied by the user on 2 Dec 2026) and their tile. Each page keeps its own article page around it (Phase 1 adds Add; Experimental keeps its fan zones article, opened from its own card and left out of the grid with grid: false)."
+        "all": "The article grid, Some Post-Match Highlights on Home: the articles (heads and sells supplied by the user on 2 Dec 2026) and their tile. Each page keeps its own article page around it (Phase 1 adds Add; the fan zones article, opened from At a glance's card and left out of the grid with grid: false, is in every prototype since 2 Dec 2026).",
+        "tokens": "SPOTG is the fan-spots component's global, for the fan zones article's cards (Experimental keeps Phase 2's v1FanSpots)."
+      },
+      "settings": {
+        "phase1": {
+          "tokens": {
+            "SPOTG": "v2"
+          }
+        },
+        "phase2": {
+          "tokens": {
+            "SPOTG": "v1"
+          }
+        },
+        "experimental": {
+          "tokens": {
+            "SPOTG": "v1"
+          }
+        }
       }
     },
     "header": {

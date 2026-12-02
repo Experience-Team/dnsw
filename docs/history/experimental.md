@@ -66,3 +66,7 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
 ## Take your plan with you and updates, above the footer (2 Dec 2026)
 
 - The share section (Take your plan with you, or Going with friends? while nothing is planned) and Get Rugby World Cup updates moved from under the FAQs to below Sydney on social, just above the footer.
+
+## Fan zones and fan villages in At a glance (2 Dec 2026)
+
+- The fan zones article and its cards moved into the articles component, so Phase 1 and Phase 2 have them too; its own copy (v1/ex-fan-zones-article.js) and the card script (v1/v1-fanzones.js) were removed, and v1-fanzones.css keeps only the Sample tag.

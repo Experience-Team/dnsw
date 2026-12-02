@@ -17,7 +17,7 @@ own files) and a fix made once reaches every copy when it is copied.
 | `header/` | The site header: the host city lockup far left, the logo far right (`#__P__top`) | yes | yes | yes |
 | `play-section/` | Home's Play section: how to play (the game playing itself), Play now, Or see all the places (`#tp-home-kick`) | yes | yes (`sb-`) | yes (`sb-`) |
 | `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan | yes, from the plan |
-| `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes | yes, plus its own fan zones article, out of the grid |
+| `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes | yes |
 
 Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card,
 Pick a team and the picker, Your plan, and the footer and hero (written into each page's HTML).
@@ -127,7 +127,9 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   one still to come has an empty `body`, no read time, and its page says the full article is to come.
 - Pictures go in `assets/images/` under new names, and in each prototype's own image list (`pv-device.js`, `IMG_FILES`).
   Experimental keeps its own copies of the pictures, in `experimental/assets/images/`.
-- An article a page keeps for itself sets `grid: false` (Experimental's fan zones article, in `experimental/v1/ex-fan-zones-article.js`).
+- An article out of the grid sets `grid: false`: the fan zones article (in every prototype since 2 Dec 2026), opened from At a
+  glance's Fan zones and fan villages card. Its `['fz', city]` blocks are drawn by `__G__Articles.fanCards(city)` from the
+  fan-spots component (the token `SPOTG` names its global).
 
 ## Go beyond the match
 

@@ -1,4 +1,4 @@
-/* COPY of masters/articles/concepts-articles.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:bc6c1393553a copy:bc6c1393553a */
+/* COPY of masters/articles/concepts-articles.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:c7bfe71af586 copy:2e9af57e9938 */
 /* ARTICLES for Some Post-Match Highlights on Home (the article grid). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
 
@@ -38,7 +38,40 @@ window.TP_ARTICLES = [
     dek: 'Pair natural wines with this Aussie takeaway classic at a locals-favourite spot or perch on the edge of a dock, your family feast wrapped in newspaper and take in golden hour.' },
   { slug: '10-questions-roy-and-hg', cat: 'Interview', img: null, r: '1 / 1',
     title: '10 questions with Roy and HG',
-    dek: 'Turning the mic on the minds behind Bludging on the Blindside.' }
+    dek: 'Turning the mic on the minds behind Bludging on the Blindside.' },
+  // Fan zones and fan villages (30 Nov 2026 in Experimental; in every prototype since 2 Dec 2026): opened from At a glance's card
+  // (?a=fan-zones), not in the grid (grid: false). Its ['fz', city] blocks are the fan zone and fan village cards of that city,
+  // drawn by the articles component (window.v2Articles.fanCards) from the sample fan spots
+  {
+    slug: 'fan-zones', grid: false, cat: 'Fan zones', img: 'fan-zone', r: '4 / 5',
+    title: 'Fan zones and fan villages',
+    dek: 'Every fan zone and fan village in Sydney and Newcastle, whichever team you follow: how to get there, when each is open and what is there.',
+    body: [
+      ['p', 'You do not need a ticket, or a team, to be part of the tournament. Fan zones and fan villages show the matches on big screens, with food, music and other fans, and they are open to everyone. Match days draw the biggest crowds, but the villages open every day of the tournament.'],
+      ['p', 'Sample details: the names, places, transport, opening times and what is there are made up for this prototype.'],
+      ['h', 'Sydney'],
+      ['fz', 'sydney'],
+      ['h', 'Newcastle'],
+      ['fz', 'newcastle'],
+      ['h', 'Before you go'],
+      ['p', 'Fan zones near a stadium open on match days only, so check the day before you set out. The villages open daily across the tournament. Opening times and what is on can change, so check the official tournament website for the latest.']
+    ],
+    q: 'Where can I watch the Rugby World Cup with other fans in NSW?',
+    answer: 'Rugby World Cup 2027 fan zones and fan villages in Sydney and Newcastle show the matches on big screens with food, music and other fans, whichever team you follow. The villages open daily from 1 October to 13 November, and the fan zones near each stadium open on match days.',
+    facts: [
+      ['Where', 'Sydney and Newcastle'],
+      ['Villages', 'Darling Harbour in Sydney and Broadmeadow in Newcastle, open daily'],
+      ['Fan zones', 'Circular Quay, Sydney Olympic Park, Moore Park and Newcastle East'],
+      ['Cost', 'Free entry'],
+      ['Who for', 'Everyone, whichever team you follow']
+    ],
+    faqs: [
+      ['Do I need a ticket to go to a fan zone?', 'No. Fan zones and fan villages are free to enter, and you do not need a match ticket.'],
+      ['Which fan zone is nearest each stadium?', 'Sydney Olympic Park has a fan zone for Stadium Australia and Moore Park has one for Sydney Football Stadium. In Newcastle, the village is at Broadmeadow.'],
+      ['Can I take children?', 'Yes. The fan zones are family friendly, and the villages have food, music and events for all ages.']
+    ],
+    places: ['Sydney', 'Circular Quay', 'Darling Harbour', 'Sydney Olympic Park', 'Moore Park', 'Newcastle East', 'Broadmeadow']
+  }
 ];
 
 /* Every article has the same fields: the full article's parts start empty (its page says it is to come) */
