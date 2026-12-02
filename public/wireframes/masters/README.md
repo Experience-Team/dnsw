@@ -1,6 +1,6 @@
 # Masters: shared components, copied into each prototype
 
-A component that more than one prototype has is kept here once, as a master. No page loads a master. Each prototype has its
+A component that more than one prototype has is kept here once, as a master. No prototype loads a master (the test bed, below, is the one page that does). Each prototype has its
 own copy in its own folder, made by a script, so the prototypes stay separate (CLAUDE.md: each prototype version keeps to its
 own files) and a fix made once reaches every copy when it is copied.
 
@@ -29,6 +29,13 @@ time keeps the other prototypes loaded behind the buttons, so switching is insta
 their pages once well out of view. Sheets and layers are opened inside the page the way the page opens them itself (Phase 2 and
 Experimental: a `data-open` element tapped in `#tp-phone`, `tpPicker.openPlan`; Phase 1: `v2Saved.open`, `v2MatchesSheet.open`,
 `v2Play.open`) and shown as the whole screen. Opening only looks; nothing is added or saved. Its list is kept by hand, so change it when a component is added, moved or retired.
+
+**The test bed** (`bed.html`, agreed 2 Dec 2026) is the one page that loads a master. It fills a master's tokens from
+`prototypes.json` with Phase 1's values, as `scripts/component.mjs` does, and draws it on its own in Phase 1's page styles, so the
+components page can switch its settings and scenarios: `?c=` names the component, and `layers`, `team`, `focus`, `demo` and
+`viewer` switch Map layers, a team picked, Drop goal's hidden focus rings and its how-to-play, and Sydney on social's viewer.
+Everything it saves is filed under `mb:`, so it never reads or changes a prototype's saved state. Prototypes still load only their
+own copies, and `component:check` still skips this folder.
 
 ## Working with a component
 

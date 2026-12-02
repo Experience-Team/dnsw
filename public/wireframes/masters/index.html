@@ -7,9 +7,9 @@
 <!--
   Components in the RWC prototypes (2 Dec 2026). One page that shows every component of Phase 1, Phase 2 and Experimental, grouped
   by where it appears: first the ones in all three, last the ones only one prototype has.
-  Each live view is the prototype's own page in a frame, with everything but that one component hidden, so it always shows what
-  the prototype shows today. This page loads nothing from masters/ (the masters have tokens and are never loaded); it only frames
-  the prototype pages. Sheets and layers are opened inside the prototype's page the way the page opens them (only looking:
+  The shared masters are drawn from their own files by the test bed (bed.html), one view each, with a switch for each setting
+  or scenario. Every other live view is the prototype's own page in a frame, with everything but that one component hidden, so
+  it always shows what the prototype shows today. Sheets and layers are opened inside the prototype's page the way the page opens them (only looking:
   nothing is added or saved) and shown as the whole screen. Parts that need something added first are listed with a link.
   The list below is kept by hand: when a component is added, moved or retired in a prototype, change it here too.
 -->
@@ -64,6 +64,16 @@
   .only h3.who { font-size: 16px; margin: 0 0 12px; padding-left: 10px; border-left: 4px solid var(--line); }
   .only h3.who.p1 { border-color: var(--p1); } .only h3.who.p2 { border-color: var(--p2); } .only h3.who.ex { border-color: var(--ex); }
   .none { color: var(--ink-2); margin: 0; font-size: 14px; }
+  .tgs { display: grid; gap: 8px; margin: 0 0 12px; }
+  .tg { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 20px; cursor: pointer; }
+  .tg input { appearance: none; -webkit-appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; transition: background .16s; }
+  .tg input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .16s; }
+  .tg input:checked { background: var(--ink); }
+  .tg input:checked::after { transform: translateX(16px); }
+  .tg input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tg-w { color: var(--ink-2); }
+  .quiet { font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { .tg input, .tg input::after { transition: none; } }
 </style>
 </head>
 <body class="phone">
@@ -71,7 +81,7 @@
   <header class="top">
     <p class="back"><a href="../prototype-pick-your-team.html">← Back to the prototypes</a></p>
     <h1>Components in the RWC prototypes</h1>
-    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. The live views are each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it. Sheets are opened for you and shown over the page; opening one only looks, nothing is added or saved. Where a component is in more than one prototype, see them side by side, or one at a time with the buttons on its card.</p>
+    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. Each shared master is drawn once, on its own, from its files here, with a switch for each setting or scenario; the brackets say where you can see it. The other components are live views of each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it; see them side by side, or one at a time with the buttons on a card. Sheets are opened for you and shown over the page; opening one only looks, nothing is added or saved.</p>
   </header>
   <div class="bar">
     <div class="seg" role="group" aria-label="View">
@@ -91,7 +101,9 @@
   var P = {
     phase1: { name: 'Phase 1', cls: 'p1', page: '../prototype-pick-your-team-v2-frame.html', shell: '../prototype-pick-your-team.html?phase=1' },
     phase2: { name: 'Phase 2', cls: 'p2', page: '../prototype-pick-your-team-v1-frame.html', shell: '../prototype-pick-your-team.html?phase=2' },
-    experimental: { name: 'Experimental', cls: 'ex', page: '../experimental/frame.html', shell: '../prototype-pick-your-team.html?phase=experimental' }
+    experimental: { name: 'Experimental', cls: 'ex', page: '../experimental/frame.html', shell: '../prototype-pick-your-team.html?phase=experimental' },
+    // The test bed (bed.html) draws a master on its own, with the settings and scenarios switched on in its card
+    bed: { name: 'the test bed', cls: '', page: 'bed.html' }
   };
   var ALL3 = ['phase1', 'phase2', 'experimental'], TWO = ['phase2', 'experimental'];
   function same(sel) { return { phase1: sel, phase2: sel, experimental: sel }; }
@@ -125,6 +137,12 @@
     }, 500);
     return true;
   }
+  // The plan only opens once the planner's three questions are answered (v1-teams.js), so until then the card says so
+  function yourPlan2(w) {
+    if (!w.tpFlowC || !w.tpPicker) return false;
+    if (w.tpFlowC.step()) return 'Your plan opens once the three questions in Plan your 3rd half are answered. Answer them in the prototype, then reload this page.';
+    return plan2(w);
+  }
   function inPlan(sel) { return function (w, d) { if (!plan2(w)) return false; setTimeout(function () { var b = d.querySelector(sel); if (b) b.click(); }, 1300); return true; }; }
   function kick(api) { return function (w, d) { var b = d.querySelector('#tp-home-kick button[data-view="kick"], #tp-home-kick .tp-home-cta'); if (!w[api] || !b) return false; w[api].open(b); return true; }; }
 
@@ -132,19 +150,38 @@
   // or, for parts that only show after a team is picked or a sheet opens, the prototypes it is in (in) and how to reach it.
   var GROUPS = [
     { id: 'shared', title: 'In all three: one shared master',
-      intro: 'Kept once in this folder and copied into each prototype with npm run component:copy, so the three are the same apart from their settings in prototypes.json.',
+      intro: 'Each master is drawn once, on its own, from its files in this folder (the test bed, bed.html, in Phase 1\u2019s page styles). Switch a setting or a scenario on and off; the brackets say where you can see it. Nothing here reads or changes what you have saved in the prototypes.',
       items: [
-        { name: 'Where the matches are', src: 'where-the-matches/', what: 'The map and the match list, with filters. Draws the NSW base map (nsw-basemap/) and reads the match fixtures (fixtures/). Phase 1 adds the map layers (see Only in Phase 1).', live: { phase1: '#v2-wm', phase2: '#v1-wm', experimental: '#ex-wm' } },
-        { name: 'Drop goal', src: 'drop-goal/', what: 'The game, played in its own frame from the Play section. Its team screen, Who are you kicking for?, opens over the page.', live: same('#tp-home-kick') },
-        { name: 'Go beyond the match', src: 'go-beyond/', what: 'Regions and road trips in a row of cards that runs to the screen edge.', live: { phase1: '#v2-p1-beyond', phase2: '#v1-p-beyond', experimental: '#v1-p-beyond' } },
-        { name: 'Rugby World Cup 2027 FAQs', src: 'faqs/', what: 'The six questions and answers.', live: same('#tp-home-faq') },
-        { name: 'Sydney on social', src: 'social/', what: 'Instagram and TikTok posts in a row, with a viewer that opens over the page.', live: { phase1: '#v2-soc', phase2: '#tp-soc', experimental: '#tp-soc' } },
-        { name: 'Fan zones, fan villages, pubs and clubs (data)', src: 'fan-spots/', what: 'Sample data, not drawn on its own: Phase 1 shows it as a map layer, Phase 2 and Experimental in their planner.', in: ALL3, how: 'Data only, used by the map layers and the planner.' }
+        { name: 'Where the matches are', src: 'where-the-matches/', what: 'The map and the match list, with filters. Draws the NSW base map and reads the match fixtures.',
+          quiet: 'Also set per prototype, with nothing to see: the class prefix (v2- in Phase 1, v1- in Phase 2, ex- in Experimental) and the heading level (h2 in Phase 1, h3 in Phase 2 and Experimental).',
+          bed: { c: 'where-the-matches', sel: '#v2-wm', toggles: [
+            { k: 'layers', label: 'Map layers: Ideas, and Fan zones and pubs', where: 'Phase 1' },
+            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' }] } },
+        { name: 'Drop goal', src: 'drop-goal/', what: 'The game, in its own frame. With no team picked it opens on the team screen, Who are you kicking for?',
+          quiet: 'Also set per prototype, with nothing to see: where it saves (v2: in Phase 1, flow-c: in Phase 2, exp:flow-c: in Experimental), its tab title and the page it talks to.',
+          bed: { c: 'drop-goal', screen: true, toggles: [
+            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' },
+            { k: 'demo', label: 'How to play: the game plays itself once', where: 'all three, the Play section on Home' },
+            { k: 'focus', label: 'Focus rings hidden', where: 'Phase 1, for the video' }] } },
+        { name: 'Go beyond the match', src: 'go-beyond/', what: 'Regions and road trips in a row of cards that runs to the screen edge.',
+          quiet: 'No setting changes what you see. Set per prototype: the section\u2019s id stem (v2-p1 in Phase 1, v1-p in Phase 2 and Experimental) and the card title\u2019s heading level.',
+          bed: { c: 'go-beyond', sel: '#v2-p1-beyond', toggles: [] } },
+        { name: 'Rugby World Cup 2027 FAQs', src: 'faqs/', what: 'The six questions and answers, each opening on its own.',
+          quiet: 'No settings: the same in all three.',
+          bed: { c: 'faqs', sel: '#tp-home-faq', toggles: [] } },
+        { name: 'Sydney on social', src: 'social/', what: 'Stories and posts in a row, and the viewer that opens over the page.',
+          quiet: 'Also set per prototype, with nothing to see: the class prefix (v2-soc in Phase 1, tp-soc in Phase 2 and Experimental) and file names.',
+          bed: { c: 'social', sel: '#v2-soc', screen: function (st) { return !!st.viewer; }, toggles: [
+            { k: 'viewer', label: 'Viewer open, on the first post', where: 'all three, after tapping a post or story' }] } },
+        { name: 'NSW base map', src: 'nsw-basemap/', what: 'The drawn map of the coast, harbours, lakes and place names.', in: ALL3, how: 'Drawn inside Where the matches are (and Phase 2\u2019s trip map), so it shows in that card.' },
+        { name: 'Match fixtures', src: 'fixtures/', what: 'The 52-match schedule and the data around it.', in: ALL3, how: 'Data only: read by Where the matches are, Go beyond the match and Drop goal.' },
+        { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL3, how: 'Data only: shows on the map when Map layers is on in Where the matches are (Phase 1), and in Phase 2\u2019s and Experimental\u2019s planner.' }
       ] },
     { id: 'own', title: 'In all three: each prototype’s own version',
       intro: 'Every prototype has these, but each keeps its own in its page’s files, because they differ on purpose or are written into the page.',
       items: [
         { name: 'Top bar', what: 'The site bar at the top of the page.', live: same('header.tp-top') },
+        { name: 'Play section', what: 'Home\u2019s section for Drop goal: the game playing itself once, and Play now. The game itself is the Drop goal master, above.', live: same('#tp-home-kick') },
         { name: 'Hero', what: 'The picture and headline at the top of Home.', live: same('.tp-home-hero') },
         { name: 'Welcome', what: 'Welcome to The Third Half and its intro.', live: same('#tp-home-welcome') },
         { name: 'Some Post-Match Highlights', what: 'Articles in a row.', live: same('#tp-home-reads') },
@@ -153,7 +190,7 @@
         { name: 'Get Rugby World Cup updates', what: 'The newsletter sign-up.', live: same('#tp-home-news') },
         { name: 'Rugby World Cup 2027 at a glance', what: 'Three short facts: the dates and cities, tickets and transport.', live: same('#tp-home-glance') },
         { name: 'Footer', what: 'Sydney.com’s links and the acknowledgement.', live: same('footer.tp-home-foot') },
-        { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, phase2: plan2, experimental: plan2 } },
+        { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, phase2: yourPlan2, experimental: yourPlan2 } },
         { name: 'Drop goal, opened', what: 'The game’s full-screen layer, from Play now. With no team picked it starts on the team screen, Who are you kicking for?', sheet: { phase1: kick('v2Play'), phase2: kick('sbPlay'), experimental: kick('sbPlay') } }
       ] },
     { id: 'two', title: 'In Phase 2 and Experimental',
@@ -179,7 +216,6 @@
     { id: 'only', title: 'Only in one prototype', only: true,
       items: [
         { name: 'Idea near the matches', who: 'phase1', src: 'where-the-matches/ (the layers add-on)', what: 'Sheet. A map pin’s details, with Add. Opens from an Ideas or Fan zones and pubs pin on the map.', sheet: { phase1: function (w) { if (!w.v2MatchesSheet) return false; w.v2MatchesSheet.open('idea:syd-manly-ferry', null); return true; } } },
-        { name: 'Map layers', who: 'phase1', src: 'where-the-matches/ (the layers add-on)', what: 'The Ideas and Fan zones and pubs switches on the map, their pins and a pin’s details sheet with Add. Agreed for Phase 1 only on 1 Dec 2026.', live: { phase1: '#v2-wm' } },
         { name: 'Waiting list', who: 'experimental', what: 'Ideas that did not fit a day. Its day link opens Your plan at the list, and Add to… opens Choose a day.', in: ['experimental'], how: 'In Your plan, once ideas are added that do not fit.' },
         { name: 'Find a place in NSW', who: 'experimental', what: 'The sheet that searches for where you are staying, on a phone.', in: ['experimental'], how: 'Opens from the planner’s question about where you are staying.' }
       ] }
@@ -193,12 +229,13 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   function card(it) {
-    var c = el('article', 'card'), keys = it.live ? Object.keys(it.live) : it.sheet ? Object.keys(it.sheet) : it.in;
+    var c = el('article', 'card'), keys = it.bed ? ['bed'] : it.live ? Object.keys(it.live) : it.sheet ? Object.keys(it.sheet) : it.in;
     c.appendChild(el('h3', null, it.name));
     var meta = el('div', 'meta');
     meta.appendChild(el('span', 'tag src', it.src ? 'masters/' + it.src.replace(/^masters\//, '') : 'in each page’s own files'));
     c.appendChild(meta);
     c.appendChild(el('p', 'what', it.what));
+    if (it.bed) return bedCard(it, c);
     if (!it.live && !it.sheet) {
       c.appendChild(el('p', 'what', it.how + ' Not shown live here.'));
       var o = el('div', 'open');
@@ -228,6 +265,36 @@
     return c;
   }
 
+  // A master from the test bed: one view, and a switch for each setting or scenario, saying where it can be seen
+  function bedCard(it, c) {
+    var cd = { el: c, it: it, keys: ['bed'], key: 'bed', views: {}, near: false, st: {} };
+    if (it.bed.toggles.length) {
+      var box = el('div', 'tgs');
+      it.bed.toggles.forEach(function (t) {
+        var lab = el('label', 'tg'), inp = document.createElement('input');
+        inp.type = 'checkbox'; inp.setAttribute('role', 'switch');
+        inp.addEventListener('change', function () { cd.st[t.k] = inp.checked ? (t.v || '1') : ''; unload(cd); layout(cd); });
+        lab.appendChild(inp); lab.appendChild(el('span', 'tg-t', t.label + ' ')); lab.appendChild(el('span', 'tg-w', '(' + t.where + ')'));
+        box.appendChild(lab);
+      });
+      c.appendChild(box);
+    }
+    if (it.quiet) c.appendChild(el('p', 'what quiet', it.quiet));
+    var row = el('div', 'row'), col = el('div', 'col'), stage = el('div', 'stage'), open = el('div', 'open'), a = el('a', null, 'Open it on its own');
+    row.style.setProperty('--n', 1);
+    a.target = '_blank'; a.rel = 'noopener'; open.appendChild(a);
+    col.appendChild(stage); col.appendChild(open); row.appendChild(col); c.appendChild(row);
+    cd.views.bed = { col: col, stage: stage, link: a };
+    cd.url = function () {
+      var q = ['phone', 'c=' + it.bed.c];
+      Object.keys(cd.st).forEach(function (k) { if (cd.st[k]) q.push(k + '=' + encodeURIComponent(cd.st[k])); });
+      return P.bed.page + '?' + q.join('&');
+    };
+    a.href = cd.url();
+    cards.push(cd); layout(cd);
+    return c;
+  }
+
   // Show the columns the layout calls for and size them; the others stay loaded, so switching is instant
   function layout(cd) {
     cd.keys.forEach(function (k) { cd.views[k].col.hidden = !side && k !== cd.key; });
@@ -252,22 +319,25 @@
   function load(cd, k) {
     var v = cd.views[k];
     if (v.frame) return;
-    var sel = cd.it.live ? cd.it.live[k] : null, w = W[view], h = H[view], tries = 0;
+    var sel = cd.it.bed ? cd.it.bed.sel : cd.it.live ? cd.it.live[k] : null, w = W[view], h = H[view], tries = 0;
+    if (v.link && cd.url) v.link.href = cd.url();
     var msg = el('div', 'msg', 'Loading ' + P[k].name + '…'); v.stage.appendChild(msg);
     var f = document.createElement('iframe');
     f.title = cd.it.name + ', ' + P[k].name; f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.visibility = 'hidden';
-    f.src = P[k].page + '?phone';
+    f.src = cd.url ? cd.url() : P[k].page + '?phone';
     v.stage.appendChild(f); v.frame = f;
-    if (cd.it.sheet) return sheet(cd, k, v, f, msg, w, h);
+    var screen = cd.it.bed && (typeof cd.it.bed.screen === 'function' ? cd.it.bed.screen(cd.st) : cd.it.bed.screen);
+    if (cd.it.sheet || screen) return sheet(cd, k, v, f, msg, w, h);
     // Start as soon as the page is built rather than waiting for all its pictures (the load event), so a view shows sooner
-    var done = false, poll = setInterval(function () { go(false); }, 150);
+    var done = false, t0 = Date.now(), poll = setInterval(function () { go(false); }, 150);
     f.addEventListener('load', function () { go(true); });
     function go(loaded) {
       if (done) return;
       if (v.frame !== f) { clearInterval(poll); return; }
       var d, t;
       try { d = f.contentDocument; if (d && d.readyState !== 'loading' && d.location.href !== 'about:blank') t = d.querySelector(sel); } catch (e) {}
-      if (!t) { if (loaded) { clearInterval(poll); done = true; msg.textContent = 'Not found on ' + P[k].name + '’s page (' + sel + ').'; } return; }
+      // The test bed draws its section after fetching its files, so it gets a while longer than a prototype's page
+      if (!t) { if (cd.it.bed ? Date.now() - t0 > 15000 : loaded) { clearInterval(poll); done = true; msg.textContent = 'Not found on ' + P[k].name + '’s page (' + sel + ').'; } return; }
       done = true; clearInterval(poll);
       var st = d.createElement('style');
       st.textContent = '[data-mg-off]{display:none!important}html,body{overflow:hidden!important}';
@@ -296,7 +366,7 @@
 
   // A sheet: once the page's scripts are ready, open it, then show the whole screen with the sheet over the page
   function sheet(cd, k, v, f, msg, w, h) {
-    var open = cd.it.sheet[k], at = 0;
+    var open = cd.it.sheet ? cd.it.sheet[k] : function () { return true; }, at = 0;
     var poll = setInterval(function () {
       if (v.frame !== f) return clearInterval(poll);
       var d, cw;
@@ -306,8 +376,9 @@
       if (!d || d.readyState === 'loading' || d.location.href === 'about:blank') return;
       if (!at) at = Date.now();
       if (Date.now() - at < 600) return; // let the page's own scripts finish setting up
-      var ok = false;
-      try { ok = open(cw, d) !== false; } catch (e) { ok = false; }
+      var ok = false, r;
+      try { r = open(cw, d); ok = r !== false; } catch (e) { ok = false; }
+      if (typeof r === 'string') { clearInterval(poll); msg.textContent = r; return; } // it can't open in this state; say why
       if (!ok) return;
       clearInterval(poll);
       v.fit = function () {
