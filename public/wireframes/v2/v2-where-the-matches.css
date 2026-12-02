@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:d9eb4f7cf899 copy:403a3b7ac716 */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:bc827b0f9c74 copy:5f13308d9b17 */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v2- is the prototype's prefix and v2 its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -78,12 +78,9 @@
   #tp-phone .v2-wm-map-img, #tp-phone .v2-wm-pin, #tp-phone .v2-wm-pin-i, #tp-phone .v2-wm-chip, #tp-phone .v2-wm-names, #tp-phone .v2-wm-pg, #tp-phone .v2-wm-step { transition: none; }
 }
 
-/* Desktop (the 12-column page): the map on the left, held in view while the list beside it scrolls */
+/* Desktop (the 12-column page): the same order as a phone, the map across the column, wider than tall, and under it the
+   filters and the row of cards, which runs to the window's edge (agreed 2 Dec 2026; the map used to sit beside a long list) */
 @media (min-width: 801px) {
-  html[data-flow="v2"].pv-device #tp-phone #v2-wm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); grid-template-rows: auto auto 1fr; align-items: start; }
-  html[data-flow="v2"].pv-device #tp-phone #v2-wm > :is(.tp-sec-title, .tp-home-intro) { grid-column: 1 / -1; }
-  html[data-flow="v2"].pv-device #tp-phone #v2-wm > .v2-wm-map { grid-column: 1; grid-row: 3; position: sticky; top: calc(var(--top-h, 110px) + var(--space-4)); margin-top: var(--space-4); }
-  html[data-flow="v2"].pv-device #tp-phone #v2-wm > .v2-wm-list-wrap { grid-column: 2; grid-row: 3; }
-  html[data-flow="v2"].pv-device #tp-phone #v2-wm .v2-wm-filters { margin-top: var(--space-4); }
+  html[data-flow="v2"].pv-device #tp-phone #v2-wm > .v2-wm-map { aspect-ratio: 12 / 5; }
   html[data-flow="v2"].pv-device #tp-phone #v2-wm .v2-wm-m { flex-basis: 280px; padding: var(--space-5); }
 }

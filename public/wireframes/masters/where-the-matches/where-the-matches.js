@@ -140,7 +140,7 @@
 
   /* ---------- The match cards: a row that scrolls sideways, with a dot per card ----------
      The row runs to the screen's edge on a phone (the window's on desktop) past the margins, and the first card lines up with
-     them while the next one peeks (CLAUDE.md check 6). On desktop the row sits beside the map, so it starts at its column. The
+     them while the next one peeks (CLAUDE.md check 6). The
      dot for the card at the row's start is marked as it scrolls (the last once the row is at its end). The dots only show
      where you are; on desktop, where a mouse can't swipe, Previous and Next beside them move the row a card at a time */
   var navEl = $('__P__wm-nav'), dotsEl = $('__P__wm-pager'), wrapEl = root.querySelector('.__P__wm-list-wrap');
@@ -148,9 +148,8 @@
   function cards() { return [].slice.call(listEl.querySelectorAll('.__P__wm-m')); }
   function bleed() {
     var sc = root.closest('.tp-body') || phone; if (!wrapEl.offsetParent) return;
-    var s = sc.getBoundingClientRect(), w = wrapEl.getBoundingClientRect(), m = mapEl && mapEl.getBoundingClientRect();
-    var right = Math.max(0, s.left + sc.clientLeft + sc.clientWidth - w.right);
-    var left = m && m.width && m.right <= w.left ? 0 : Math.max(0, w.left - s.left - sc.clientLeft);   // beside the map: start at the column
+    var s = sc.getBoundingClientRect(), w = wrapEl.getBoundingClientRect();
+    var right = Math.max(0, s.left + sc.clientLeft + sc.clientWidth - w.right), left = Math.max(0, w.left - s.left - sc.clientLeft);
     listEl.style.setProperty('--__P__wm-bl', left.toFixed(2) + 'px'); listEl.style.setProperty('--__P__wm-br', right.toFixed(2) + 'px');
   }
   function step() { var c = cards(); return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : (c[0] ? c[0].offsetWidth : 1); }

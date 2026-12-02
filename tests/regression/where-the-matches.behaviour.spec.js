@@ -137,10 +137,13 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(next).toBeEnabled();
     });
 
-    test('on desktop the map sits beside the list', async ({ page }) => {
+    // Agreed 2 Dec 2026: on desktop the map runs across the column, wider than tall, and the cards sit under it, starting at the
+    // column and running to the window's edge
+    test('on desktop the cards sit under the map, which runs across the column', async ({ page }) => {
       await open(page, 'reset', WIDE);
-      const g = await page.evaluate((s) => { const m = document.querySelector(s + '-map').getBoundingClientRect(), l = document.querySelector(s + '-list').getBoundingClientRect(); return { beside: m.right <= l.left, top: Math.abs(m.top - l.top) < 200 }; }, '#' + id);
-      expect(g.beside).toBe(true);
+      const g = await page.evaluate((s) => { const m = document.querySelector(s + '-map').getBoundingClientRect(), l = document.querySelector(s + '-list'), c = l.querySelector('li').getBoundingClientRect(), w = document.querySelector(s).getBoundingClientRect();
+        return { under: m.bottom <= c.top, full: Math.abs(m.width - w.width) < 1, wide: m.width > m.height * 2, first: Math.abs(c.left - w.left) < 1 }; }, '#' + id);
+      expect(g).toEqual({ under: true, full: true, wide: true, first: true });
     });
 
     test('the map fits its pins, and its labels stay inside it and clear of each other', async ({ page }) => {
