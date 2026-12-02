@@ -96,16 +96,17 @@
   }
   function slugImg(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  /* An idea's details are the idea-sheet component's (masters/idea-sheet, 2 Dec 2026), the same as Phase 2's sheet for an idea:
+     the picture, Add, the name, Practical details, the description and the links out. Phase 1 shows no kind or fit line (its
+     settings), as it has no days or plan to work them out from; Add is Phase 1's own (Your plan reads data-__P__add) */
   function ideaHTML(d) {
-    var n = nearest(GEOI[d.id]), CITYN = { sydney: 'Sydney', newcastle: 'Newcastle' };
-    var why = (d.kind === 'half' ? 'It takes about half a day.' : 'It takes the whole day.') + (n ? ' About ' + n.km + ' km from ' + n.name + (n.mine ? ', where ' + n.team + ' play' : '') + '.' : '');
-    return '<div class="ph-img __P__wm-sh-img" data-img="' + esc(slugImg(d.title)) + '" role="img" aria-label="Picture: ' + esc(d.title) + '"></div>' +
-      '<div class="__P__wm-sh-row"><p class="__P__wm-sh-type">' + (d.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITYN[d.city] + '</p><button type="button" class="__P__add" data-__P__add="idea:' + esc(d.id) + '"></button></div>' +
-      '<h2 class="__P__wm-sh-t" id="__P__wm-sh-title" tabindex="-1">' + esc(d.title) + '</h2>' +
-      '<p class="__P__wm-sh-why provenance-gap">' + esc(why) + '</p>' +
-      '<h3 class="__P__wm-sh-h">Practical details</h3><dl class="__P__wm-sh-facts"><div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap __P__wm-sh-get">' + esc(d.getting) + '</span>' : '') + '</dd></div></dl>' +
-      '<p class="__P__wm-sh-desc provenance-gap">' + esc(d.summary) + '</p>' +
-      (d.url ? '<p class="__P__wm-sh-out"><a class="tp-link tp-out" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + ' on ' + esc(hostOf(d.url)) + '<span class="visually-hidden"> (opens in a new tab)</span></a></p>' : '');
+    return '<div class="plan-modal-body tp-pm-idea">' + IS.body({
+      img: d.title, imgLabel: 'Picture: ' + d.title, title: d.title, titleId: '__P__wm-sh-title',
+      add: '<button type="button" class="__P__add" data-__P__add="idea:' + esc(d.id) + '"></button>',
+      getting: '<span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap tp-idea-get">' + esc(d.getting) + '</span>' : ''),
+      desc: d.summary,
+      out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day' }
+    }) + '</div>';
   }
   function spotHTML(s) {
     var k = SKIND[s.kind] || 'Fan zone';
@@ -118,16 +119,17 @@
       '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(s.opens) + '</span></dd></div>' +
       '<div><dt>What&rsquo;s on</dt><dd><span class="provenance-gap">' + esc((s.has || []).join(', ')) + '</span></dd></div></dl>';
   }
+  var IS = window.__G__IdeaSheet;
   var sh = null, shScrim = null, shOpener = null, shWas = [], shOpen = false;
   function buildSheet() {
     shScrim = document.createElement('div'); shScrim.className = '__P__wm-scrim'; shScrim.hidden = true;
     sh = document.createElement('div'); sh.className = '__P__wm-sheet'; sh.hidden = true;
     sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', '__P__wm-sh-title');
     sh.innerHTML = '<button type="button" class="__P__wm-sh-grab" aria-label="Close"><i></i></button>' +
-      '<div class="__P__wm-sh-head"><p class="__P__wm-sh-k" id="__P__wm-sh-k"></p><button type="button" class="__P__wm-sh-x" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
+      IS.bar({ kindId: '__P__wm-sh-k', close: 'data-__P__wm-sh-x' }) +   // the top bar of Phase 2's sheets (masters/idea-sheet)
       '<div class="__P__wm-sh-body" id="__P__wm-sh-body"></div>';
     phone.appendChild(shScrim); phone.appendChild(sh);
-    sh.querySelector('.__P__wm-sh-x').addEventListener('click', function () { closeSheet(); });
+    sh.querySelector('[data-__P__wm-sh-x]').addEventListener('click', function () { closeSheet(); });
     shScrim.addEventListener('click', function () { closeSheet(); });   // a tap outside closes it (check 10)
     sh.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); return; }

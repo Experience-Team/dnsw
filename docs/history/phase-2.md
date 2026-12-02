@@ -40,3 +40,8 @@ versions.
   it sits to fill the screen and shrinks back into its place; the cross (top right, 16px in), Escape or the icon close it.
   Pins work as before, and in Phase 1 a layer pin's sheet stacks over it. A change to the shared component, so the same in
   Phase 1, Phase 2 and Experimental.
+
+## An idea's details sheet, shared (2 Dec 2026)
+
+- An idea's details sheet is now one master component, `masters/idea-sheet`, made from Phase 2's sheet: its top bar and what it
+  holds (picture, Add on the right, name, Practical details, description, See more and Get directions). Phase 2's sheet looks exactly as before (checked pixel for pixel); its sheets' top bar comes from the master too.

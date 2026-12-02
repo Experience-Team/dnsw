@@ -40,3 +40,8 @@ never ran.
   Pins work as before, and in Phase 1 a layer pin's sheet stacks over it. A change to the shared component, so the same in
   Phase 1, Phase 2 and Experimental.
 - The map's idea pins (the layers add-on) carry a lightbulb before their name, so they read as ideas at a glance (2 Dec 2026).
+
+## An idea's details sheet, shared (2 Dec 2026)
+
+- An idea's details sheet is now one master component, `masters/idea-sheet`, made from Phase 2's sheet: its top bar and what it
+  holds (picture, Add on the right, name, Practical details, description, See more and Get directions). Phase 1 opens it from an idea pin on the map, without the kind line or the fit line, as it has no days or plan to work them out from. Its fan zone sheets share the new top bar.

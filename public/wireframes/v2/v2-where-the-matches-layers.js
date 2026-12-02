@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:259ccd4df65f copy:ce92511039d8 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:633c625a43b6 copy:3291ff5a6efe */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 has it; Phase 2 and Experimental do not (agreed 1 Dec 2026).
    One master, which no page loads: it is copied with the component (npm run component:copy; where-the-matches.js lists the
@@ -97,16 +97,17 @@
   }
   function slugImg(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  /* An idea's details are the idea-sheet component's (masters/idea-sheet, 2 Dec 2026), the same as Phase 2's sheet for an idea:
+     the picture, Add, the name, Practical details, the description and the links out. Phase 1 shows no kind or fit line (its
+     settings), as it has no days or plan to work them out from; Add is Phase 1's own (Your plan reads data-v2-add) */
   function ideaHTML(d) {
-    var n = nearest(GEOI[d.id]), CITYN = { sydney: 'Sydney', newcastle: 'Newcastle' };
-    var why = (d.kind === 'half' ? 'It takes about half a day.' : 'It takes the whole day.') + (n ? ' About ' + n.km + ' km from ' + n.name + (n.mine ? ', where ' + n.team + ' play' : '') + '.' : '');
-    return '<div class="ph-img v2-wm-sh-img" data-img="' + esc(slugImg(d.title)) + '" role="img" aria-label="Picture: ' + esc(d.title) + '"></div>' +
-      '<div class="v2-wm-sh-row"><p class="v2-wm-sh-type">' + (d.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITYN[d.city] + '</p><button type="button" class="v2-add" data-v2-add="idea:' + esc(d.id) + '"></button></div>' +
-      '<h2 class="v2-wm-sh-t" id="v2-wm-sh-title" tabindex="-1">' + esc(d.title) + '</h2>' +
-      '<p class="v2-wm-sh-why provenance-gap">' + esc(why) + '</p>' +
-      '<h3 class="v2-wm-sh-h">Practical details</h3><dl class="v2-wm-sh-facts"><div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap v2-wm-sh-get">' + esc(d.getting) + '</span>' : '') + '</dd></div></dl>' +
-      '<p class="v2-wm-sh-desc provenance-gap">' + esc(d.summary) + '</p>' +
-      (d.url ? '<p class="v2-wm-sh-out"><a class="tp-link tp-out" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + ' on ' + esc(hostOf(d.url)) + '<span class="visually-hidden"> (opens in a new tab)</span></a></p>' : '');
+    return '<div class="plan-modal-body tp-pm-idea">' + IS.body({
+      img: d.title, imgLabel: 'Picture: ' + d.title, title: d.title, titleId: 'v2-wm-sh-title',
+      add: '<button type="button" class="v2-add" data-v2-add="idea:' + esc(d.id) + '"></button>',
+      getting: '<span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap tp-idea-get">' + esc(d.getting) + '</span>' : ''),
+      desc: d.summary,
+      out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day' }
+    }) + '</div>';
   }
   function spotHTML(s) {
     var k = SKIND[s.kind] || 'Fan zone';
@@ -119,16 +120,17 @@
       '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(s.opens) + '</span></dd></div>' +
       '<div><dt>What&rsquo;s on</dt><dd><span class="provenance-gap">' + esc((s.has || []).join(', ')) + '</span></dd></div></dl>';
   }
+  var IS = window.v2IdeaSheet;
   var sh = null, shScrim = null, shOpener = null, shWas = [], shOpen = false;
   function buildSheet() {
     shScrim = document.createElement('div'); shScrim.className = 'v2-wm-scrim'; shScrim.hidden = true;
     sh = document.createElement('div'); sh.className = 'v2-wm-sheet'; sh.hidden = true;
     sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'v2-wm-sh-title');
     sh.innerHTML = '<button type="button" class="v2-wm-sh-grab" aria-label="Close"><i></i></button>' +
-      '<div class="v2-wm-sh-head"><p class="v2-wm-sh-k" id="v2-wm-sh-k"></p><button type="button" class="v2-wm-sh-x" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
+      IS.bar({ kindId: 'v2-wm-sh-k', close: 'data-v2-wm-sh-x' }) +   // the top bar of Phase 2's sheets (masters/idea-sheet)
       '<div class="v2-wm-sh-body" id="v2-wm-sh-body"></div>';
     phone.appendChild(shScrim); phone.appendChild(sh);
-    sh.querySelector('.v2-wm-sh-x').addEventListener('click', function () { closeSheet(); });
+    sh.querySelector('[data-v2-wm-sh-x]').addEventListener('click', function () { closeSheet(); });
     shScrim.addEventListener('click', function () { closeSheet(); });   // a tap outside closes it (check 10)
     sh.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); return; }

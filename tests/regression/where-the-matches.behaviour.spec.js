@@ -233,11 +233,11 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         const key = await dot.getAttribute(`data-${id}-dot`);
         await page.locator(`[data-${id}-dot="${key}"] i`).click();
         await expect(page.locator(`#${id}-sh-title`)).toBeFocused();
-        const g = await page.evaluate((id) => { const a = document.querySelector(`.${id}-sh-row .${id.split('-')[0]}-add`).getBoundingClientRect(), i = document.querySelector(`.${id}-sh-img`).getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; }, id);
+        const g = await page.evaluate((id) => { const a = document.querySelector(`.${id.split('-')[0]}-is-row .${id.split('-')[0]}-add`).getBoundingClientRect(), i = document.querySelector(`.${id.split('-')[0]}-is-img`).getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; }, id);
         expect(g.right).toBe(0);
         expect(g.below).toBeGreaterThanOrEqual(0);
         expect(g.below).toBeLessThan(24);
-        const add = page.locator(`.${id}-sh-row .${p.prefix}add`);
+        const add = page.locator(`.${p.prefix}is-row .${p.prefix}add`);
         await add.click();
         await expect(add).toHaveAttribute('aria-pressed', 'true');
         await page.keyboard.press('Escape');
