@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-01 by npm run component:copy. Don't edit: change the master and copy again. master:92085c3d0cf5 copy:f06bd0952d8f */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:d9eb4f7cf899 copy:c7e34b697e6d */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v1- is the prototype's prefix and c its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -40,20 +40,42 @@
 #tp-phone .v1-wm-chip[aria-pressed="true"], #tp-phone .v1-wm-chip.is-venue { background: var(--c-ink); color: var(--c-paper, #faf7f0); }
 #tp-phone .v1-wm-chip:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
 #tp-phone .v1-wm-count { margin: var(--space-3) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
-#tp-phone .v1-wm-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
-#tp-phone .v1-wm-m { display: grid; grid-template-columns: 1fr; gap: 2px; padding: var(--space-4) 0; border-top: 1px solid var(--c-line-soft); font-size: var(--fs-base); line-height: 1.35; }
+/* The matches: a row of cards that scrolls sideways (2 Dec 2026). It runs past the margins to the screen's edge, the window's on
+   desktop (--v1-wm-bl and -br, set by the script); the first card lines up with the margin and the next one peeks. Cards are
+   square with a 1px ink line like Go beyond's, all one height, the Tickets link at the foot */
+#tp-phone .v1-wm-list { display: flex; gap: var(--space-3); list-style: none; margin: var(--space-4) calc(-1 * var(--v1-wm-br, var(--space-5))) 0 calc(-1 * var(--v1-wm-bl, var(--space-5))); padding: 0 var(--v1-wm-br, var(--space-5)) 0 var(--v1-wm-bl, var(--space-5)); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--v1-wm-bl, var(--space-5)) var(--v1-wm-br, var(--space-5)); scrollbar-width: none; }
+#tp-phone .v1-wm-list::-webkit-scrollbar { display: none; }
+#tp-phone .v1-wm-m { flex: 0 0 min(280px, 76%); scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; box-sizing: border-box; padding: var(--space-4); border: 1px solid var(--c-ink); background: var(--c-paper, #faf7f0); font-size: var(--fs-base); line-height: 1.35; }
+#tp-phone .v1-wm-m > * { max-width: 100%; }
 #tp-phone .v1-wm-m-d { font-weight: var(--fw-semi); }
 #tp-phone .v1-wm-m-t { font-weight: var(--fw-bold); font-size: 1.0625rem; }
 #tp-phone .v1-wm-m-fl { display: inline-block; margin-right: var(--space-2); vertical-align: -1px; }
 #tp-phone .v1-wm-m-fl .tp-fl { display: block; width: 20px; height: 13px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .25); }
 #tp-phone .v1-wm-m-s { display: block; font-weight: var(--fw-normal, 400); font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
 #tp-phone .v1-wm-m-w, #tp-phone .v1-wm-m-k { color: var(--c-ink-soft, #444); }
-#tp-phone .v1-wm-m-tix { justify-self: start; margin-top: var(--space-1); font-size: var(--fs-sm, .875rem); }
+#tp-phone .v1-wm-m-tix { margin-top: auto; padding-top: var(--space-3); font-size: var(--fs-sm, .875rem); }
 #tp-phone .v1-wm-m-none { padding: var(--space-4) 0; color: var(--c-ink-soft, #444); }
+/* The dots: one per card, the card at the row's start marked. They show where you are and how many there are; Previous and
+   Next beside them show only where there's a mouse and no swipe (desktop) */
+#tp-phone .v1-wm-nav { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
+#tp-phone .v1-wm-nav[hidden] { display: none; }
+#tp-phone .v1-wm-pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#tp-phone .v1-wm-pg { width: 8px; height: 8px; border-radius: 50%; background: var(--c-ink); opacity: .22; transition: opacity .2s var(--ease-out), transform .2s var(--ease-out); }
+#tp-phone .v1-wm-pg.is-on { opacity: 1; transform: scale(1.25); }
+#tp-phone .v1-wm-step { display: none; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-ink); border-radius: 50%; background: transparent; color: var(--c-ink); cursor: pointer; transition: background-color .18s var(--ease-out), opacity .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .v1-wm-step svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+#tp-phone .v1-wm-step:disabled { opacity: .3; cursor: default; }
+#tp-phone .v1-wm-step:not(:disabled):active { transform: scale(.94); }
+#tp-phone .v1-wm-step:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  #tp-phone .v1-wm-step { display: grid; }
+  #tp-phone .v1-wm-pager { margin: 0 var(--space-2); }
+  #tp-phone .v1-wm-step:not(:disabled):hover { background: rgba(17, 17, 17, .06); }
+}
 #tp-phone .v1-wm-sample { margin-top: var(--space-4); }
 
 @media (prefers-reduced-motion: reduce) {
-  #tp-phone .v1-wm-map-img, #tp-phone .v1-wm-pin, #tp-phone .v1-wm-pin-i, #tp-phone .v1-wm-chip, #tp-phone .v1-wm-names { transition: none; }
+  #tp-phone .v1-wm-map-img, #tp-phone .v1-wm-pin, #tp-phone .v1-wm-pin-i, #tp-phone .v1-wm-chip, #tp-phone .v1-wm-names, #tp-phone .v1-wm-pg, #tp-phone .v1-wm-step { transition: none; }
 }
 
 /* Desktop (the 12-column page): the map on the left, held in view while the list beside it scrolls */
@@ -63,4 +85,5 @@
   html[data-flow="c"].pv-device #tp-phone #v1-wm > .v1-wm-map { grid-column: 1; grid-row: 3; position: sticky; top: calc(var(--top-h, 110px) + var(--space-4)); margin-top: var(--space-4); }
   html[data-flow="c"].pv-device #tp-phone #v1-wm > .v1-wm-list-wrap { grid-column: 2; grid-row: 3; }
   html[data-flow="c"].pv-device #tp-phone #v1-wm .v1-wm-filters { margin-top: var(--space-4); }
+  html[data-flow="c"].pv-device #tp-phone #v1-wm .v1-wm-m { flex-basis: 280px; padding: var(--space-5); }
 }
