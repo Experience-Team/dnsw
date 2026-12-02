@@ -101,7 +101,7 @@
      after the map has moved, fade(out, still) as the base map's names fade out and back, place(placed, box) to take room on the
      settled map (placed: screen boxes already used), state() after any change to the picker's state */
   var addons = (window.__G__MatchesAddons || []).slice();
-  var api = { map: null, pinsBox: null, px: function (ll) { return px(ll); }, view: function () { return lastView; }, placeNames: function (still) { placeNames(still); },
+  var api = { map: null, pinsBox: null, px: function (ll) { return px(ll); }, view: function () { return lastView; }, placeNames: function (still) { placeNames(still); }, refit: function () { fitMap(true); },
     current: current, nswOf: nswOf, venues: function () { return VENUES.slice(); }, geo: GEO, tp: tp, esc: esc, reduce: reduce, phone: phone };
   function chips() {
     var cur = current(), list = [['all', 'All (' + NSW.length + ')']];
@@ -280,6 +280,7 @@
   function px(ll) { var B = BM.bounds; return [(ll[1] - B.lon0) / (B.lon1 - B.lon0) * IW, (B.lat1 - ll[0]) / (B.lat1 - B.lat0) * IH]; }
   function counted() { var counts = {}; visible().forEach(function (f) { counts[f.v] = (counts[f.v] || 0) + 1; }); return counts; }
   // The view that fits the pins on show into a map W by H: x0 and y0 its top left in the base map's space, vw and vh its size, s its scale
+  var REACH_PAD = 0.07;
   function viewFor(W, H) {
     var counts = counted(), on = VENUES.filter(function (v) { return counts[v]; });
     if (!on.length) on = VENUES.slice();
@@ -291,6 +292,16 @@
     vw = Math.min(vw, IW, IH * A);
     var vh = vw / A, cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
     var x0 = Math.max(0, Math.min(IW - vw, cx - vw / 2)), y0 = Math.max(0, Math.min(IH - vh, cy - vh / 2));
+    /* Add-ons can widen the view to take in places of their own (the layers: the ideas around the host cities on show, 3 Dec 2026).
+       The view grows, keeping its shape, until each sits inside it with a margin; a place off the base map counts at its edge */
+    var more = []; addons.forEach(function (x) { if (x.reach) more = more.concat(x.reach(on)); });
+    if (more.length) {
+      var ex = more.map(function (ll) { var q = px(ll); return [Math.max(0, Math.min(IW, q[0])), Math.max(0, Math.min(IH, q[1]))]; });
+      var L = Math.min(x0, Math.min.apply(null, ex.map(function (q) { return q[0]; })) - vw * REACH_PAD), R = Math.max(x0 + vw, Math.max.apply(null, ex.map(function (q) { return q[0]; })) + vw * REACH_PAD);
+      var T = Math.min(y0, Math.min.apply(null, ex.map(function (q) { return q[1]; })) - vh * REACH_PAD), Bm = Math.max(y0 + vh, Math.max.apply(null, ex.map(function (q) { return q[1]; })) + vh * REACH_PAD);
+      vw = Math.min(Math.max(R - L, (Bm - T) * A), IW, IH * A); vh = vw / A;
+      x0 = Math.max(0, Math.min(IW - vw, (L + R) / 2 - vw / 2)); y0 = Math.max(0, Math.min(IH - vh, (T + Bm) / 2 - vh / 2));
+    }
     return { x0: x0, y0: y0, vw: vw, vh: vh, s: W / vw };
   }
   function fitMap(animate) {
@@ -345,6 +356,7 @@
       var v = lastView, s = v.s, W = mapEl.clientWidth, H = mapEl.clientHeight, box = mapEl.getBoundingClientRect(), placed = [];
       [].slice.call(mapEl.querySelectorAll('.__P__wm-pin:not(.is-off)')).forEach(function (p) {
         [p.querySelector('.__P__wm-pin-i'), p.querySelector('.__P__wm-pin-l')].forEach(function (el) { var r = el.getBoundingClientRect(); placed.push([r.left - 6, r.top - 4, r.right + 6, r.bottom + 4]); });
+        var t = p.getBoundingClientRect(); placed.push([t.left, t.top, t.right, t.bottom]);   // its whole tap area, so no idea sits where a tap would reach the stadium
       });
       addons.forEach(function (x) { if (x.place) x.place(placed, box); });
       var said = {}; VENUES.forEach(function (x) { said[SHORT[x].toLowerCase()] = 1; });
