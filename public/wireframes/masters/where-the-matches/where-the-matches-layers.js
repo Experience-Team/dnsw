@@ -195,6 +195,15 @@
   window.__G__MatchesSheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };
 
   /* ---------- Hooked into the component (where-the-matches.js) ---------- */
+  var keyEl = null;
+  function drawKey() {
+    if (!keyEl) return;
+    var rows = [['stadium', 'Stadium and its matches']];
+    if (layer.ideas) rows.push(['idea', 'Idea']);
+    if (layer.fans) rows.push(['fz', 'Fan zone'], ['pub', 'Pub or club']);
+    if (ADD && (layer.ideas || layer.fans)) rows.push(['added', 'In your plan']);
+    keyEl.innerHTML = rows.map(function (r) { return '<li class="__P__wm-key-i"><i class="__P__wm-key-m is-' + r[0] + '" aria-hidden="true"></i>' + r[1] + '</li>'; }).join('');
+  }
   var addon = {
     // Switches over the map's top left, and the idea and fan spot pins under the stadium pins
     build: function (api) {
@@ -203,13 +212,17 @@
       swEl = document.createElement('div'); swEl.className = '__P__wm-sw'; swEl.setAttribute('role', 'group'); swEl.setAttribute('aria-label', 'Show on the map');
       swEl.innerHTML = LAYERS.map(function (x) { return '<button type="button" class="__P__wm-swb" data-__P__wm-layer="' + x[0] + '" aria-pressed="' + layer[x[0]] + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('');
       mapEl.appendChild(swEl);
-      drawDots();
+      // The key, under the map (2 Dec 2026): what each mark means, for the layers that are showing. Outside the map, so it stays put
+      // when the map goes full screen
+      keyEl = document.createElement('ul'); keyEl.className = '__P__wm-key'; keyEl.setAttribute('aria-label', 'Map key');
+      mapEl.parentNode.insertBefore(keyEl, mapEl.nextSibling);
+      drawKey(); drawDots();
     },
     click: function (e) {
       var sw = e.target.closest('[data-__P__wm-layer]');
       if (sw) {
         var k = sw.getAttribute('data-__P__wm-layer'); layer[k] = !layer[k]; sw.setAttribute('aria-pressed', layer[k]);
-        drawDots(); core.placeNames(true);
+        drawKey(); drawDots(); core.placeNames(true);
         tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and pubs') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
         return true;
       }

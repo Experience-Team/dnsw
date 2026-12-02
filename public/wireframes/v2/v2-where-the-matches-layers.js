@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:557cd80e57aa copy:00d9cb283c60 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:2fb7e45a3d66 copy:b39434679f52 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -196,6 +196,15 @@
   window.v2MatchesSheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };
 
   /* ---------- Hooked into the component (where-the-matches.js) ---------- */
+  var keyEl = null;
+  function drawKey() {
+    if (!keyEl) return;
+    var rows = [['stadium', 'Stadium and its matches']];
+    if (layer.ideas) rows.push(['idea', 'Idea']);
+    if (layer.fans) rows.push(['fz', 'Fan zone'], ['pub', 'Pub or club']);
+    if (ADD && (layer.ideas || layer.fans)) rows.push(['added', 'In your plan']);
+    keyEl.innerHTML = rows.map(function (r) { return '<li class="v2-wm-key-i"><i class="v2-wm-key-m is-' + r[0] + '" aria-hidden="true"></i>' + r[1] + '</li>'; }).join('');
+  }
   var addon = {
     // Switches over the map's top left, and the idea and fan spot pins under the stadium pins
     build: function (api) {
@@ -204,13 +213,17 @@
       swEl = document.createElement('div'); swEl.className = 'v2-wm-sw'; swEl.setAttribute('role', 'group'); swEl.setAttribute('aria-label', 'Show on the map');
       swEl.innerHTML = LAYERS.map(function (x) { return '<button type="button" class="v2-wm-swb" data-v2-wm-layer="' + x[0] + '" aria-pressed="' + layer[x[0]] + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('');
       mapEl.appendChild(swEl);
-      drawDots();
+      // The key, under the map (2 Dec 2026): what each mark means, for the layers that are showing. Outside the map, so it stays put
+      // when the map goes full screen
+      keyEl = document.createElement('ul'); keyEl.className = 'v2-wm-key'; keyEl.setAttribute('aria-label', 'Map key');
+      mapEl.parentNode.insertBefore(keyEl, mapEl.nextSibling);
+      drawKey(); drawDots();
     },
     click: function (e) {
       var sw = e.target.closest('[data-v2-wm-layer]');
       if (sw) {
         var k = sw.getAttribute('data-v2-wm-layer'); layer[k] = !layer[k]; sw.setAttribute('aria-pressed', layer[k]);
-        drawDots(); core.placeNames(true);
+        drawKey(); drawDots(); core.placeNames(true);
         tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and pubs') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
         return true;
       }

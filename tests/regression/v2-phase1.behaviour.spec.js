@@ -32,6 +32,29 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-nsw')).toHaveCount(0);   // the hero's match count line, removed 2 Dec 2026
   });
 
+  // The page loads once (2 Dec 2026): the Drop goal demo read its empty src as this page's address and began loading a second
+  // copy of the whole page, cut off a moment later. Its own page is the only other one that loads.
+  test('the page loads once: no second copy of it starts in the Drop goal demo', async ({ page }) => {
+    const pages = [], failed = [];
+    page.on('request', (r) => { if (r.resourceType() === 'document') pages.push(new URL(r.url()).pathname); });
+    page.on('requestfailed', (r) => failed.push(r.url()));
+    await home(page);
+    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /\?demo&team=Australia$/);
+    await expect.poll(() => pages.filter((x) => /v2\/drop-goal\/index\.html$/.test(x)).length).toBe(1);
+    expect(pages.filter((x) => /prototype-pick-your-team-v2-frame\.html$/.test(x))).toHaveLength(1);
+    expect(failed).toEqual([]);
+  });
+
+  test('Some Post-Match Highlights comes first after the welcome, says what Add is for, and is the same whichever team is picked', async ({ page }) => {
+    await home(page);
+    await expect(page.locator('#tp-home-reads .tp-home-intro')).toHaveText('Ideas for your trip. Tap Add on any you\'d like to keep in your plan.');
+    const titles = () => page.locator('#tp-reads .tp-read-t').allInnerTexts();
+    const before = await titles();
+    await pick(page, 'France').click();
+    await expect(page.locator('#v2-p1-team')).toContainText('France');
+    expect(await titles()).toEqual(before);
+  });
+
   test('with no team every section still works and shows everything', async ({ page }) => {
     await home(page);
     await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);

@@ -31,6 +31,10 @@
   "Where the matches are" a grid layout, which overrode `hidden`, so both showed near the foot of Phase 1 and Phase 2.
   Before removing something, move anything inside it that is still used elsewhere. For example, the team hand had to be
   rehomed before the old team selector went. Tests check what actually renders, not just what lacks the hidden attribute.
+- **Phase 1 is a January release with little logic.** The articles come first below the hero and intro, and they are
+  the same for everyone: a team pick never changes them. The team picker only filters the matches and sets the team in
+  Drop goal. Don't propose moving or personalising the articles, or features Phase 1 has no data for (where to watch
+  for teams with no NSW match, tickets); record them in the annotations as later phases instead.
 - The prototypes are for approval, not a development hand-off. Spend the time on what an approver sees: it looks and
   feels polished on a current phone (390 wide) and on desktop. Don't spend time on hardening a developer would do
   later. For example, don't check or fix layouts for a 320px device.
