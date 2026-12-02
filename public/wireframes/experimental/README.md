@@ -54,13 +54,15 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 
 | Component | Copy in this prototype | Copied from | Copied | Differs by |
 | --- | --- | --- | --- | --- |
-| Where the matches are (the map and match list) | `v1/ex-where-the-matches.js`, `.css`, drawn into `#ex-wm` | `../masters/where-the-matches/` (from Phase 1's section) | 1 Dec 2026 | settings only (prefix `ex-`, heading `h3`); no layers add-on |
+| Where the matches are (the map and match list) | `v1/ex-where-the-matches.js`, `.css`, drawn into `#ex-wm` | `../masters/where-the-matches/` (from Phase 1's section) | 1 Dec 2026 | settings only (prefix `ex-`, heading `h3`); the layers add-on since 2 Dec 2026, without Add on a pin's sheet (`WMADD` false) |
 | The drawn NSW base map | `v1/ex-nsw-basemap.js` (`window.exBaseMap`), also read by the trip map | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
 | Fan spots (sample fan zones, villages and pubs) | `v1/v1-fanspots.js` | `../masters/fan-spots/` | 2 Dec 2026 | file and global keep `v1-` / `v1FanSpots` |
 | The match fixtures and the data around them | `concepts-fixtures.js` (name kept) | `../masters/fixtures/` (from Phase 2's copy) | 2 Dec 2026 | none |
 | Sydney on social | `v1/v1-social.js` and `.css`, and its data `concepts-social.js` | `../masters/social/` (from Phase 2's copy) | 2 Dec 2026 | classes `tp-soc`, global `tpSocial`, file `v1-` (names kept) |
 | Drop goal (the game, in its own frame) | `v1/drop-goal-v2/` (the whole folder) | `../masters/drop-goal/` (from Phase 2's copy) | 2 Dec 2026 | tokens: the page's game and plan objects, storage prefix `exp:flow-c:`, tab title |
 | Go beyond the match | `v1/ex-go-beyond.js`, `.css` | `../masters/go-beyond/` (from Phase 1's copy) | 2 Dec 2026 | ids `v1-p-`, card titles `h4`; the stacked list became the row of cards (agreed 2 Dec 2026) |
+| Idea sheet (an idea's details, and every sheet's top bar) | `v1/ex-idea-sheet.js`, `.css` | `../masters/idea-sheet/` (from Phase 2's sheet) | 2 Dec 2026 | kind and fit lines shown; the planner passes its own text and Add |
+| Some Post-Match Highlights (the article grid) and the fan zones article | `v1/concepts-articles.js` (name kept), `v1/ex-articles.js`, `.css` | `../masters/articles/` | 2 Dec 2026 | global `exArticles`; fan spots `v1FanSpots` (`SPOTG`); the fan zones article was this prototype's own until 2 Dec 2026 |
 | The FAQs | `v1/ex-faqs.js` | `../masters/faqs/` | 2 Dec 2026 | none |
 
 Since 2 Dec 2026 the game keeps its keys under `exp:flow-c:`, the prefix this page really uses: it used `flow-c:`, so it never found the page's plan (Add counted 0) and its last place never reached the Share card.

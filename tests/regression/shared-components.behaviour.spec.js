@@ -35,6 +35,25 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   });
 }
 
+// The fan zones article (masters/articles, in every prototype since 2 Dec 2026): At a glance's Fan zones and fan villages card opens
+// it, with the fan zone and fan village cards of each host city; it is not in the article grid
+for (const key of Object.keys(CFG.components.articles.in)) {
+  const p = settings('articles', key), P = p.prefix.replace(/-$/, '');
+  test(`Fan zones article, in ${p.name}: opened from At a glance, with every fan zone and fan village, and kept out of the grid`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(`/wireframes/${p.page}?phone&reset`);
+    await expect(page.locator('#tp-reads [data-read="fan-zones"]')).toHaveCount(0);
+    const card = page.locator('#tp-home-glance .tp-gl-card', { hasText: 'Fan zones and fan villages.' });
+    await expect(card).toHaveCount(1);
+    await card.locator('a[data-read="fan-zones"]').scrollIntoViewIfNeeded();
+    await card.locator('a[data-read="fan-zones"]').click();
+    await expect(page.locator('#tp-article .tp-art-h')).toHaveText('Fan zones and fan villages');
+    const n = await page.evaluate((g) => (window[g + 'FanSpots'] || []).filter((s) => s.kind === 'fan_zone' || s.kind === 'fan_village').length, p.tokens.SPOTG);
+    expect(n).toBeGreaterThan(0);
+    await expect(page.locator(`#tp-article .${P}-art-fz-card`)).toHaveCount(n);
+  });
+}
+
 // Drop goal's homepage demo hides the nation table, whichever way the page writes ?demo (2 Dec 2026: after a team change the page
 // rewrote it as ?demo=, and the demo showed the table); the full game shows it
 for (const key of Object.keys(CFG.components['drop-goal'].in)) {

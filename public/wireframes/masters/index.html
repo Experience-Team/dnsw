@@ -301,18 +301,19 @@
           bed: { c: 'nsw-basemap', sel: '#v2-bm', toggles: [
             { k: 'zoom', label: 'Zoomed in on Sydney', where: 'all three, when the map shows a team\u2019s Sydney matches' }] } },
         { name: 'Match fixtures', src: 'fixtures/', what: 'The 52-match schedule and the data around it.', in: ALL3, how: 'Data only: read by Where the matches are, Go beyond the match and Drop goal.' },
-        { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL3, how: 'Data only: shows on the map when Map layers is on in Where the matches are (Phase 1), and in Phase 2\u2019s and Experimental\u2019s planner.' }
+        { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL3, how: 'Data only: shows on the map when Fan zones and pubs is on in Where the matches are (all three since 2 Dec 2026), in the fan zones article, and in Phase 2\u2019s and Experimental\u2019s planner.' },
+        { name: 'Some Post-Match Highlights', src: 'articles/', what: 'The article grid: nine articles, each tile with its picture (an empty frame until one is supplied), title and sell. Also the fan zones article, opened from At a glance and kept out of the grid.', live: same('#tp-home-reads') },
+        { name: 'Idea sheet', src: 'idea-sheet/', what: 'An idea\u2019s details: the picture, Add, the name, Practical details, the description and the links out, in the sheet\u2019s top bar. Phase 1 shows no kind line or fit line (it has no days to work them out from), and its Add is its own.', in: ALL3, how: 'Opens from an idea pin on the map in Where the matches are (all three), and from an idea in the planner (Phase 2 and Experimental: see Idea for a free day below).' }
       ] },
     { id: 'own', title: 'Each prototype’s own', short: 'Each prototype’s own',
       intro: 'In all three prototypes, but each keeps its own version. Pick a prototype on a card, or see all three side by side.',
       items: [
         { name: 'Hero', what: 'The picture and headline at the top of Home.', live: same('.tp-home-hero') },
         { name: 'Welcome', what: 'Welcome to The Third Half and its intro.', live: same('#tp-home-welcome') },
-        { name: 'Some Post-Match Highlights', what: 'Articles in a row.', live: same('#tp-home-reads') },
         { name: 'Pick a team', what: 'Pick the team to follow. Phase 1 rewrites the page around it; Phase 2 and Experimental also keep their planner teams.', live: { phase1: '#v2-p1-team', phase2: '#v1-p-team', experimental: '#v1-p-team' } },
         { name: 'Share card', what: 'Phase 1: Take your plan with you. Phase 2 and Experimental: Going with friends?', live: same('#tp-home-share') },
         { name: 'Get Rugby World Cup updates', what: 'The newsletter sign-up.', live: same('#tp-home-news') },
-        { name: 'Rugby World Cup 2027 at a glance', what: 'Three short facts: the dates and cities, tickets and transport.', live: same('#tp-home-glance') },
+        { name: 'Rugby World Cup 2027 at a glance', what: 'Three short facts: the dates and cities, fan zones and fan villages, and transport.', live: same('#tp-home-glance') },
         { name: 'Footer', what: 'Sydney.com’s links and the acknowledgement.', live: same('footer.tp-home-foot') },
         { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, phase2: yourPlan2, experimental: yourPlan2 } },
         { name: 'Drop goal, opened', what: 'The game’s full-screen layer, from Play now. With no team picked it starts on the team screen, Who are you kicking for?', sheet: { phase1: kick('v2Play'), phase2: kick('sbPlay'), experimental: kick('sbPlay') } }

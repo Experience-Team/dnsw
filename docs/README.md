@@ -31,6 +31,7 @@ this folder as `handover-<what>-<date>.md` and gets a line here.
 
 | Handover | Covers |
 | --- | --- |
+| `handovers/handover-home-components-2-dec.md` | Home's shared components in all three prototypes, 2 Dec 2026 |
 | `handovers/handover-viewer-experimental-1-dec.md` | The viewer and Experimental, 1 Dec 2026 (session started 30 Nov) |
 | `handovers/handover-1-dec.md` | 1 Dec 2026 |
 | `handovers/handover-30-nov.md` | 30 Nov 2026 |

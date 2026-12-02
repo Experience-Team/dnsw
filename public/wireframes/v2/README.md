@@ -141,6 +141,8 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 | Sydney on social | `v2-social.js` and `.css`, and its data `concepts-social.js` | `../masters/social/` (from Phase 2's copy) | 2 Dec 2026 | classes `v2-soc`, global `v2Social` |
 | Drop goal (the game, in its own frame) | `drop-goal/` (the whole folder) | `../masters/drop-goal/` (from Phase 2's copy) | 2 Dec 2026 | tokens: the page's game and plan objects, storage prefix `v2:`, tab title, and the temporary focus-ring sheet |
 | Go beyond the match | `v2-go-beyond.js`, `.css` | `../masters/go-beyond/` (from Phase 1's copy) | 2 Dec 2026 | ids `v2-p1-`, card titles `h3` |
+| Idea sheet (an idea's details, from a map pin) | `v2-idea-sheet.js`, `.css` | `../masters/idea-sheet/` (from Phase 2's sheet) | 2 Dec 2026 | no kind or fit line (`KIND`, `FIT` false); Add is Phase 1's own |
+| Some Post-Match Highlights (the article grid) and the fan zones article | `concepts-articles.js` (name kept), `v2-articles.js`, `.css` | `../masters/articles/` | 2 Dec 2026 | global `v2Articles`; fan spots `v2FanSpots` (`SPOTG`); Add on each tile is this page's |
 | The FAQs | `v2-faqs.js` | `../masters/faqs/` | 2 Dec 2026 | none |
 
 Ids and classes start `v2-wm-` (until 1 Dec 2026 they were `v2-p1-` and `v2-m`: `#v2-p1-matches` is now `#v2-wm`). The page keeps two things of its own around the component: the pick moment glides to `#v2-wm` and focuses its heading, and the "For [team]" tag goes on `#v2-wm-title` (`v2-phase1.js`).
