@@ -83,7 +83,7 @@
   <header class="top">
     <p class="back"><a href="../prototype-pick-your-team.html">← Back to the prototypes</a></p>
     <h1>Components in the RWC prototypes</h1>
-    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. Each shared master is drawn once, on its own, from its files here, with a switch for each setting or scenario; the brackets say where you can see it. The other components are live views of each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it; see them side by side, or one at a time with the buttons on a card. Sheets are opened for you and shown over the page; opening one only looks, nothing is added or saved.</p>
+    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. Each shared master is drawn once, on its own, from its files here, with a switch for each setting or scenario; the brackets say where you can see it. The other components are live views of each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it; see them one at a time with the buttons on a card, or side by side. Sheets are opened for you and shown over the page; opening one only looks, nothing is added or saved.</p>
   </header>
   <div class="bar">
     <div class="seg" role="group" aria-label="View">
@@ -91,8 +91,8 @@
       <button type="button" data-view="desk" aria-pressed="false">Desktop</button>
     </div>
     <div class="seg lay" role="group" aria-label="Prototypes">
-      <button type="button" data-side="on" aria-pressed="true">Side by side</button>
-      <button type="button" data-side="off" aria-pressed="false">One at a time</button>
+      <button type="button" data-side="off" aria-pressed="true">One at a time</button>
+      <button type="button" data-side="on" aria-pressed="false">Side by side</button>
     </div>
     <nav class="jump" id="jump" aria-label="Groups"></nav>
   </div>
@@ -227,7 +227,7 @@
 
   // view: phone or desktop width. side: each prototype in its own column (wide windows only), or one at a time with buttons.
   var view = 'phone', W = { phone: 390, desk: 1280 }, H = { phone: 844, desk: 900 };
-  var wide = function () { return innerWidth >= 900; }, side = wide();
+  var wide = function () { return innerWidth >= 900; }, side = false; // one at a time unless Side by side is picked (2 Dec 2026)
   var main = document.getElementById('groups'), jump = document.getElementById('jump'), cards = [];
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
