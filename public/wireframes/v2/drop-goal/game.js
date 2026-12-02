@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:bff30815ff59 copy:8b11bcccae72 */
+/* COPY of masters/drop-goal/game.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:cb1e214d0206 copy:56962906d0de */
 /* Drop goal: the kick screen.
    Mechanic: concept lab card 10 (dnsw-discovery-gallery, concept-lab/cards/5c-dropgoal.html), ported unchanged except
    the kick window (see T): the timings, how a kick is judged (contact), the two miss lines, the next ball arriving with a pass, and a tap at
@@ -215,7 +215,11 @@
     spot.classList.toggle('is-now', hot);
   }
 
-  /* ---------- the nation table (sample) ---------- */
+  /* ---------- the nation table (sample) ----------
+     A setting (TABLE, prototypes.json; 2 Dec 2026): off in Phase 1, where the table, Share the table and the goal's +3 and
+     points are taken out of the page, not hidden. Goals are still counted, for the line at rest after a few goals. */
+  const TABLE = false;
+  if (!TABLE) $('dg-table').remove();
   const SEEDS = [['Ireland', 63], ['France', 54], ['Fiji', 48], ['Japan', 45], ['Samoa', 39], ['South Africa', 36]];
   const MINE0 = 41;                                          /* your nation's sample score before your kicks */
   let goals = 0;
@@ -227,6 +231,7 @@
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function renderTable() {
+    if (!TABLE) return;
     /* Screen readers hear "1, Ireland, 63 points" and which row is the kicker's team */
     $('dg-rows').innerHTML = rows().map((r, i) => `<li class="${r.me ? 'is-mine' : ''}"><span>${i + 1}<span class="dg-vh">,</span></span><span>${esc(r.n)}${r.me ? '<span class="dg-vh"> (your team)</span>' : ''}<span class="dg-vh">,</span></span><span>${r.p}<span class="dg-vh"> points</span></span></li>`).join('');
     const mine = $('dg-rows').querySelector('.is-mine'); if (mine) mine.appendChild(plus);
@@ -240,7 +245,7 @@
   }
   const shareBtn = $('dg-share');
   let shareT = 0;
-  shareBtn.addEventListener('click', () => {
+  if (TABLE) shareBtn.addEventListener('click', () => {
     const line = shareLine();
     const done = ok => {
       clearTimeout(shareT);
@@ -262,7 +267,7 @@
     else done(false);
   });
   /* The table is not the pitch: a press on it never kicks */
-  $('dg-table').addEventListener('pointerdown', e => e.stopPropagation());
+  if (TABLE) $('dg-table').addEventListener('pointerdown', e => e.stopPropagation());
 
   /* ---------- words ---------- */
   const hint = $('dg-hint'), head = $('dg-head'), sayEl = $('dg-say');
@@ -573,11 +578,11 @@
     setHead(true);
     const p = R.next(teams); D.place = p;
     /* the place is named in words too: between the posts it is too small to read on a phone (28 Nov 2026) */
-    setHint(`${p.name}.` + (team ? ` +3 for ${team}.` : ''), true);
-    if (team) { plus.classList.remove('is-on'); void plus.offsetWidth; plus.classList.add('is-on'); }
+    setHint(`${p.name}.` + (team && TABLE ? ` +3 for ${team}.` : ''), true);
+    if (team && TABLE) { plus.classList.remove('is-on'); void plus.offsetWidth; plus.classList.add('is-on'); }
     showFrame(p); zoomPosts();
-    const rank = team ? rows().findIndex(x => x.me) + 1 : 0;
-    say(`Goal. The ball landed in ${p.name}.` + (team ? ` 3 points for ${team}, ${ord(rank)} on the table.` : ''));
+    const rank = team && TABLE ? rows().findIndex(x => x.me) + 1 : 0;
+    say(`Goal. The ball landed in ${p.name}.` + (rank ? ` 3 points for ${team}, ${ord(rank)} on the table.` : ''));
     after(reduce.matches ? 0 : 2, result);   /* 2s, or a tap: at 1.2s the place had barely landed (28 Nov 2026) */
   }
   /* The goal is the moment: the pitch moves in on the posts while the place shows (game.css scales the scene about

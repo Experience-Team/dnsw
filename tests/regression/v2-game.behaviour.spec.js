@@ -12,11 +12,11 @@ test.describe('Version 2', () => {
     expect(await page.locator('#v2-game').getAttribute('src')).toBeNull();
     const f = await openGame(page, 'Wales');
     expect(await f.evaluate(() => window.__dg2.team())).toBe('Wales');
-    await expect(page.frameLocator('#v2-game').locator('#dg-rows .is-mine')).toContainText('Wales');
+    await expect(page.frameLocator('#v2-game').locator('#dg-table')).toHaveCount(0);   // Phase 1 has no nation table (TABLE, 2 Dec 2026)
   });
 
   for (const [what, sec, phases, line] of [
-    ['on the bounce is a goal', 0.76, ['goal'], /3 points for Wales/],
+    ['on the bounce is a goal', 0.76, ['goal'], /^Goal\. The ball landed in [^.]+\.$/],   // no points: Phase 1 has no table
     ['early goes wide', 0.5, ['miss', 'pass', 'hold'], /Wide, a touch early/],
     ['late falls short', 1.1, ['miss', 'pass', 'hold'], /Short, a touch late/],
   ]) {
@@ -159,19 +159,18 @@ test.describe('Version 2', () => {
     });
   }
 
-  // Accessibility (docs/drop-goal-brief.md): keys, what screen readers hear, the table and Share the table
-  test('Drop goal accessibility: keyboard order, the label, and the table read as words', async ({ page }) => {
+  // Accessibility (docs/drop-goal-brief.md): keys and what screen readers hear. Phase 1 has no nation table (TABLE, 2 Dec 2026),
+  // so no Share the table and no points; Phase 2's and Experimental's are tested in shared-components.behaviour.spec.js
+  test('Drop goal accessibility: keyboard order, the label, and no table or points', async ({ page }) => {
     const f = await openGame(page, 'Portugal');
     const g = inGame(page);
     await expect(g.locator('#dg')).toHaveAttribute('aria-label', /Space or Enter.*then again to kick it as it bounces/);
     await g.locator('#dg').focus();
     await page.keyboard.press('Tab'); await expect(g.locator('#dg-change')).toBeFocused();   // Kicking for Wales · Change comes first
-    await page.keyboard.press('Tab'); await expect(g.locator('#dg-share')).toBeFocused();
-    const mine = await f.evaluate(() => document.querySelector('#dg-rows .is-mine').textContent);
-    expect(mine).toMatch(/Portugal \(your team\),41 points/);
+    await expect(g.locator('#dg-table, #dg-share')).toHaveCount(0);
     await kickAt(f, 0.76);
-    await expect(g.locator('#dg-say')).toHaveText(/3 points for Portugal, 5th on the table/, { timeout: 4000 });
-    await expect(g.locator('#dg-rows .is-mine')).toContainText('44');
+    await expect(g.locator('#dg-say')).toHaveText(/^Goal\. The ball landed in [^.]+\.$/, { timeout: 4000 });
+    await expect(g.locator('#dg-hint')).not.toContainText('+3');
   });
 
   test('Drop goal accessibility: Enter plays too', async ({ page }) => {
@@ -181,19 +180,6 @@ test.describe('Version 2', () => {
       k(); setTimeout(k, 760);
     });
     await expect(inGame(page).locator('#dg-say')).toHaveText(/Goal/, { timeout: 4000 });
-  });
-
-  test('Drop goal: Share the table copies its line, or shows it selected when copying is blocked', async ({ page }) => {
-    const f = await openGame(page, 'Wales');
-    await f.evaluate(() => { window.__clip = false; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => (window.__clip ? Promise.resolve() : Promise.reject(new Error('blocked'))) } }); });
-    await inGame(page).locator('#dg-share').click();
-    await expect(inGame(page).locator('#dg-share')).toHaveText('Copy the line below');
-    await expect(inGame(page).locator('#dg-share-line')).toHaveText(/Wales 5th of 5 on the Third Half drop goal table/);
-    await expect(inGame(page).locator('#dg-say')).toHaveText(/Copying was blocked/);
-    await f.evaluate(() => { window.__clip = true; });
-    await inGame(page).locator('#dg-share').click();
-    await expect(inGame(page).locator('#dg-share')).toHaveText('Line copied');
-    await expect(inGame(page).locator('#dg-share-line')).toHaveCount(0);
   });
 
   // Real clicks at a person's pace: a tap that reacts to the bounce (about 0.2s after the ball lands) scores
@@ -457,7 +443,7 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-play-close')).toBeVisible();
   });
 
-  test('Practice kick: the table, the team line and How to play wait until it is over, and a click before the bounce says Too soon', async ({ page }) => {
+  test('Practice kick: the team line and How to play wait until it is over, and a click before the bounce says Too soon', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
     await page.evaluate(() => localStorage.setItem('tp-pick-v1', JSON.stringify({ picked: ['Wales'] })));
@@ -466,7 +452,7 @@ test.describe('Version 2', () => {
     await expect.poll(() => game(page) && game(page).evaluate(() => window.__dg2 && window.__dg2.practice())).toBe('drop');
     const g = inGame(page), f = game(page);
     await expect(g.locator('#dg-skip')).toBeVisible();
-    await expect(g.locator('#dg-table')).toBeHidden();
+    await expect(g.locator('#dg-table')).toHaveCount(0);
     await expect(g.locator('#dg-who')).toBeHidden();
     await expect(page.locator('#v2-play-how')).toBeHidden();
     // a second click while the ball is still falling
@@ -479,7 +465,7 @@ test.describe('Version 2', () => {
     await expect(g.locator('#dg-say')).toHaveText('Too soon. Wait for the bounce, then click.');
     expect(await f.evaluate(() => window.__dg2.practice())).toBe('falling');   // it is not a kick
     await g.locator('#dg-skip').click();
-    await expect(g.locator('#dg-table')).toBeVisible();
+    await expect(g.locator('#dg-table')).toHaveCount(0);
     await expect(g.locator('#dg-who')).toBeVisible();
     await expect(page.locator('#v2-play-how')).toBeVisible();
     await expect(g.locator('#dg-skip')).toBeHidden();

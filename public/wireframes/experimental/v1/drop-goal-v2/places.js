@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/places.js for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:0d0d0b8f4184 copy:0d0d0b8f4184 */
+/* COPY of masters/drop-goal/places.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:0d0d0b8f4184 copy:0d0d0b8f4184 */
 /* Drop goal: the places a goal can land in (24 Nov 2026). Edit this list freely.
    Data contract §19 (destinations), every field `gap`: fixtures only. Places are precincts, areas and standalone
    attractions, never a business: DNSW does not favour one product over another.

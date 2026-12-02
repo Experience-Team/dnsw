@@ -55,16 +55,37 @@ for (const key of Object.keys(CFG.components.articles.in)) {
 }
 
 // Drop goal's homepage demo hides the nation table, whichever way the page writes ?demo (2 Dec 2026: after a team change the page
-// rewrote it as ?demo=, and the demo showed the table); the full game shows it
+// rewrote it as ?demo=, and the demo showed the table); the full game shows it where TABLE is on. Where it is off (Phase 1,
+// 2 Dec 2026) the table, Share the table and a goal's points are not in the game at all
 for (const key of Object.keys(CFG.components['drop-goal'].in)) {
-  const p = settings('drop-goal', key);
-  test(`Drop goal, in ${p.name}: the nation table only in the full game, never in the homepage demo`, async ({ page }) => {
+  const p = settings('drop-goal', key), TABLE = p.tokens.TABLE === 'true';
+  test(`Drop goal, in ${p.name}: the nation table ${TABLE ? 'only in the full game, never in the homepage demo' : 'is not there'}`, async ({ page }) => {
     await page.setViewportSize(PHONE);
-    for (const [q, shown] of [['?demo&team=Chile', false], ['?demo=&team=Chile', false], ['?team=Chile', true]]) {
+    for (const [q, full] of [['?demo&team=Chile', false], ['?demo=&team=Chile', false], ['?team=Chile', true]]) {
       await page.goto(`/wireframes/${p.dir}/${p.dest}/index.html${q}`);
       await expect(page.locator('#dg-head')).toBeVisible();
-      expect(await page.locator('#dg-table').evaluate((t) => getComputedStyle(t).display !== 'none'), q).toBe(shown);
+      if (!TABLE) { await expect(page.locator('#dg-table, #dg-share')).toHaveCount(0); continue; }
+      expect(await page.locator('#dg-table').evaluate((t) => getComputedStyle(t).display !== 'none'), q).toBe(full);
     }
+    // a goal: points for the team only where there is a table
+    await page.evaluate(() => { const k = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); k(); setTimeout(k, 760); });
+    await expect(page.locator('#dg-say')).toHaveText(TABLE ? /3 points for Chile, \d+(st|nd|rd|th) on the table/ : /^Goal\. The ball landed in [^.]+\.$/, { timeout: 4000 });
+    if (TABLE) await expect(page.locator('#dg-rows .is-mine')).toContainText('44');
+  });
+  // Share the table (moved here from Phase 1's spec on 2 Dec 2026, when Phase 1's table went)
+  if (TABLE) test(`Drop goal, in ${p.name}: Share the table copies its line, or shows it selected when copying is blocked`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(`/wireframes/${p.dir}/${p.dest}/index.html?team=Wales`);
+    await expect(page.locator('#dg-head')).toBeVisible();
+    await page.evaluate(() => { window.__clip = false; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => (window.__clip ? Promise.resolve() : Promise.reject(new Error('blocked'))) } }); });
+    await page.locator('#dg-share').click();
+    await expect(page.locator('#dg-share')).toHaveText('Copy the line below');
+    await expect(page.locator('#dg-share-line')).toHaveText(/Wales 5th of 5 on the Third Half drop goal table/);
+    await expect(page.locator('#dg-say')).toHaveText(/Copying was blocked/);
+    await page.evaluate(() => { window.__clip = true; });
+    await page.locator('#dg-share').click();
+    await expect(page.locator('#dg-share')).toHaveText('Line copied');
+    await expect(page.locator('#dg-share-line')).toHaveCount(0);
   });
 }
 

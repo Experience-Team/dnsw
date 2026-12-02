@@ -75,3 +75,11 @@ never ran.
 ## Fan zones and fan villages in At a glance (2 Dec 2026)
 
 - At a glance's second card, Tickets come first., is now Fan zones and fan villages., as in Experimental, opening the fan zones article (now in the articles component).
+
+## Drop goal: no nation table (2 Dec 2026)
+
+- Asked for: Phase 1's game has no nation table. It is a setting on the master (`TABLE` in `masters/prototypes.json`), off in
+  Phase 1 and on in Phase 2 and Experimental. Where it is off, `game.js` takes the table out of the page, with Share the table,
+  the goal's +3 and the points line screen readers heard ("3 points for Wales, 5th on the table"). A goal now says the place
+  only ("The Rocks."). Goals are still counted for the line at rest after a few goals. The components page's Drop goal card has
+  a Nation table switch.

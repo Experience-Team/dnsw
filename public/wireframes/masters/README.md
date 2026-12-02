@@ -11,7 +11,7 @@ own files) and a fix made once reaches every copy when it is copied.
 | `fan-spots/` | Sample fan zones, fan villages, pubs and clubs (`window.__G__FanSpots`) | yes | yes | yes (keeps `v1-`) |
 | `fixtures/` | The match fixtures and the data around them (`concepts-fixtures.js`, name kept) | yes | yes | yes |
 | `social/` | Sydney on social, its viewer and its sample data | yes | yes (keeps `tp-soc`) | yes (keeps `tp-soc`) |
-| `drop-goal/` | Drop goal, the game in its own frame: a whole folder | `v2/drop-goal/` | `v1/drop-goal-v2/` | `v1/drop-goal-v2/` |
+| `drop-goal/` | Drop goal, the game in its own frame: a whole folder. `TABLE` sets the nation table | `v2/drop-goal/`, no nation table | `v1/drop-goal-v2/` | `v1/drop-goal-v2/` |
 | `go-beyond/` | Go beyond the match: regions and road trips in a row of cards | yes | yes | yes |
 | `faqs/` | The Rugby World Cup 2027 FAQs | yes | yes | yes |
 | `header/` | The site header: the host city lockup far left, the logo far right (`#__P__top`) | yes | yes | yes |
@@ -36,8 +36,8 @@ Experimental: a `data-open` element tapped in `#tp-phone`, `tpPicker.openPlan`; 
 
 **The test bed** (`bed.html`, agreed 2 Dec 2026) is the one page that loads a master. It fills a master's tokens from
 `prototypes.json` with Phase 1's values, as `scripts/component.mjs` does, and draws it on its own in Phase 1's page styles, so the
-components page can switch its settings and scenarios: `?c=` names the component, and `layers`, `team`, `focus`, `demo` and
-`viewer` switch Map layers, a team picked, Drop goal's hidden focus rings and its how-to-play, and Sydney on social's viewer;
+components page can switch its settings and scenarios: `?c=` names the component, and `layers`, `team`, `focus`, `table`, `demo` and
+`viewer` switch Map layers, a team picked, Drop goal's hidden focus rings, its nation table and its how-to-play, and Sydney on social's viewer;
 `drill` and `save` open the Sheet frame's three sample levels one level down and with a change made, so the Save bar shows.
 Everything it saves is filed under `mb:`, so it never reads or changes a prototype's saved state. Prototypes still load only their
 own copies, and `component:check` still skips this folder. `tests/regression/masters.behaviour.spec.js` checks that each master
