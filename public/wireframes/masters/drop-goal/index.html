@@ -15,7 +15,7 @@
   d.setAttribute('data-theme', t);
   // ?demo: Home's snippet, the game playing itself and taking no input. With a mouse the words say Click, not Tap
   // (is-click), here and in the game itself
-  if (/[?&]demo(?:&|$)/.test(q)) d.classList.add('is-demo');
+  if (/[?&]demo(?:=[^&]*)?(?:&|$)/.test(q)) d.classList.add('is-demo');   // ?demo or ?demo= (the page's rewrite after a team change)
   // In the page's layer, its Back button sits top left: the logo, the kicker's line and Kick again make room
   else try { if (parent !== window && parent.__PLAY__) d.classList.add('in-page'); } catch (e) {}
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) d.classList.add('is-click');

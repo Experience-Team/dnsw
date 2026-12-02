@@ -63,3 +63,7 @@ versions.
 ## The home page map: Ideas and Fan zones layers everywhere (2 Dec 2026)
 
 - The home page map now has Phase 1's layers: the Ideas and Fan zones and pubs switches, their pins (ideas with a lightbulb) and a pin's details sheet (the idea-sheet component). No Add on a pin's sheet: Phase 2's plan keeps ideas against days.
+
+## Drop goal: no nation table in the homepage demo (2 Dec 2026)
+
+- The homepage demo showed the nation table (and the game's other full-game parts) once a team was picked, because the page then wrote its address as ?demo= and the game only knew ?demo. The game now reads both (masters/drop-goal), so the table only shows in the full-screen game.

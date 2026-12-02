@@ -58,3 +58,7 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
 ## The home page map: Ideas and Fan zones layers everywhere (2 Dec 2026)
 
 - The home page map now has Phase 1's layers: the Ideas and Fan zones and pubs switches, their pins and a pin's details sheet. No Add on a pin's sheet. Its sample ideas' points are now added to the destinations' points (v1-ideas-sample.js) rather than replacing them, so the map has the same idea pins as the others.
+
+## Drop goal: no nation table in the homepage demo (2 Dec 2026)
+
+- The homepage demo showed the nation table (and the game's other full-game parts) once a team was picked, because the page then wrote its address as ?demo= and the game only knew ?demo. The game now reads both (masters/drop-goal), so the table only shows in the full-screen game.

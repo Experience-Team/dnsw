@@ -35,6 +35,20 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   });
 }
 
+// Drop goal's homepage demo hides the nation table, whichever way the page writes ?demo (2 Dec 2026: after a team change the page
+// rewrote it as ?demo=, and the demo showed the table); the full game shows it
+for (const key of Object.keys(CFG.components['drop-goal'].in)) {
+  const p = settings('drop-goal', key);
+  test(`Drop goal, in ${p.name}: the nation table only in the full game, never in the homepage demo`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    for (const [q, shown] of [['?demo&team=Chile', false], ['?demo=&team=Chile', false], ['?team=Chile', true]]) {
+      await page.goto(`/wireframes/${p.dir}/${p.dest}/index.html${q}`);
+      await expect(page.locator('#dg-head')).toBeVisible();
+      expect(await page.locator('#dg-table').evaluate((t) => getComputedStyle(t).display !== 'none'), q).toBe(shown);
+    }
+  });
+}
+
 // Go beyond the match: a row of cards that runs to the screen's edges, the first lined up with the heading
 for (const key of Object.keys(CFG.components['go-beyond'].in)) {
   const p = settings('go-beyond', key), B = p.tokens.B;

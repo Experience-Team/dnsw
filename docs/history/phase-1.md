@@ -63,3 +63,7 @@ never ran.
 ## The home page map: Ideas and Fan zones layers everywhere (2 Dec 2026)
 
 - The map's layers (Ideas, Fan zones and pubs) are now in every prototype, the same component; Phase 1 alone keeps Add on a pin's sheet.
+
+## Drop goal: no nation table in the homepage demo (2 Dec 2026)
+
+- The homepage demo showed the nation table (and the game's other full-game parts) once a team was picked, because the page then wrote its address as ?demo= and the game only knew ?demo. The game now reads both (masters/drop-goal), so the table only shows in the full-screen game.
