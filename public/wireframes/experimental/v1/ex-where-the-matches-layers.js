@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:78eea2dad80d copy:5ed91e15a405 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:0151509f0954 copy:295219de52f2 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -69,6 +69,7 @@
     if (!dotsEl) return;
     var hit = function (q) { return placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; }); };
     if (swEl) { var s = swEl.getBoundingClientRect(); placed.push([s.left - 4, s.top - 4, s.right + 4, s.bottom + 4]); }
+    if (keyIn && keyIn.offsetParent) { var k = keyIn.getBoundingClientRect(); placed.push([k.left - 4, k.top - 4, k.right + 4, k.bottom + 4]); }   // the key, full screen
     var on = [];
     [].forEach.call(dotsEl.children, function (b) {
       b.classList.remove('is-l', 'no-l', 'is-under');
@@ -196,6 +197,16 @@
   window.exMatchesSheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };
 
   /* ---------- Hooked into the component (where-the-matches.js) ---------- */
+  var keyEl = null, keyIn = null;
+  function drawKey() {
+    if (!keyEl) return;
+    var rows = [['stadium', 'Stadium and its matches']];
+    if (layer.ideas) rows.push(['idea', 'Idea']);
+    if (layer.fans) rows.push(['fz', 'Fan zone'], ['pub', 'Pub or club']);
+    if (ADD && (layer.ideas || layer.fans)) rows.push(['added', 'In your plan']);
+    var h = rows.map(function (r) { return '<li class="ex-wm-key-i"><i class="ex-wm-key-m is-' + r[0] + '" aria-hidden="true"></i>' + r[1] + '</li>'; }).join('');
+    keyEl.innerHTML = h; if (keyIn) keyIn.innerHTML = h;
+  }
   var addon = {
     // Switches over the map's top left, and the idea and fan spot pins under the stadium pins
     build: function (api) {
@@ -204,13 +215,20 @@
       swEl = document.createElement('div'); swEl.className = 'ex-wm-sw'; swEl.setAttribute('role', 'group'); swEl.setAttribute('aria-label', 'Show on the map');
       swEl.innerHTML = LAYERS.map(function (x) { return '<button type="button" class="ex-wm-swb" data-ex-wm-layer="' + x[0] + '" aria-pressed="' + layer[x[0]] + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('');
       mapEl.appendChild(swEl);
-      drawDots();
+      // The key, under the map (2 Dec 2026): what each mark means, for the layers that are showing. Outside the map, so it stays put
+      // when the map goes full screen
+      keyEl = document.createElement('ul'); keyEl.className = 'ex-wm-key'; keyEl.setAttribute('aria-label', 'Map key');
+      mapEl.parentNode.insertBefore(keyEl, mapEl.nextSibling);
+      // and a copy inside the map, shown only while the map is full screen, where the one underneath is out of sight
+      keyIn = document.createElement('ul'); keyIn.className = 'ex-wm-key is-in'; keyIn.setAttribute('aria-label', 'Map key');
+      mapEl.appendChild(keyIn);
+      drawKey(); drawDots();
     },
     click: function (e) {
       var sw = e.target.closest('[data-ex-wm-layer]');
       if (sw) {
         var k = sw.getAttribute('data-ex-wm-layer'); layer[k] = !layer[k]; sw.setAttribute('aria-pressed', layer[k]);
-        drawDots(); core.placeNames(true);
+        drawKey(); drawDots(); core.placeNames(true);
         if (k === 'ideas') core.refit();   // the view takes the ideas in, or goes back to the stadiums, gliding there
         tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and pubs') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
         return true;

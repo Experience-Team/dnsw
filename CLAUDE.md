@@ -31,6 +31,10 @@
   "Where the matches are" a grid layout, which overrode `hidden`, so both showed near the foot of Phase 1 and Phase 2.
   Before removing something, move anything inside it that is still used elsewhere. For example, the team hand had to be
   rehomed before the old team selector went. Tests check what actually renders, not just what lacks the hidden attribute.
+- **Phase 1 is a January release with little logic.** The articles come first below the hero and intro, and they are
+  the same for everyone: a team pick never changes them. The team picker only filters the matches and sets the team in
+  Drop goal. Don't propose moving or personalising the articles, or features Phase 1 has no data for (where to watch
+  for teams with no NSW match, tickets); record them in the annotations as later phases instead.
 - The prototypes are for approval, not a development hand-off. Spend the time on what an approver sees: it looks and
   feels polished on a current phone (390 wide) and on desktop. Don't spend time on hardening a developer would do
   later. For example, don't check or fix layouts for a 320px device.
@@ -65,6 +69,10 @@ When the user gives a new standing flag, a correction, or a "you missed X" as a 
 build, check, test or fix reduced-motion behaviour, and don't list it as owed in catch-ups or handovers. Where a rule below
 mentions reduced motion (checks 4, 10 and 11, the catch-up list), skip that part. Existing reduced-motion code and tests
 stay as they are: don't remove them, and don't spend time on them when they fail.
+
+**Focus rings stay hidden (from 3 Dec 2026, until the user says otherwise).** `no-focus-ring.css` stays loaded because
+the rings get in the way of the videos being made. Don't remove it, don't list visible focus as a gap in critiques,
+audits or handovers, and don't spend time on focus-ring styling.
 
 **During a session**
 

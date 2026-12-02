@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:faa46430e230 copy:02eda50a3955 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:ff6719d2c00c copy:9fd48d2fa68f */
 /* Where the matches are, add-on styles: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's
    v2/v2-phase1.css). Copied with the add-on (where-the-matches-layers.js). */
 /* ---------- The map's layers (30 Nov 2026): switches over the map, and idea and fan spot pins ---------- */
@@ -17,17 +17,28 @@
 #tp-phone .v2-wm-dot.is-fz i { border-radius: 2px; transform: rotate(45deg); }
 #tp-phone .v2-wm-dot.is-pub i { border-radius: 2px; }
 #tp-phone .v2-wm-dot.is-added i { background: var(--c-ink); }   /* in Your plan */
-#tp-phone .v2-wm-dot b { position: absolute; left: 10px; top: -10px; padding: 1px 6px; border-radius: 3px; background: color-mix(in srgb, var(--c-surface, #faf7f0) 92%, transparent); color: var(--c-ink); font-size: .75rem; font-weight: 400; line-height: 18px; white-space: nowrap; pointer-events: none; transition: opacity .35s var(--ease-out); }
+#tp-phone .v2-wm-dot b { position: absolute; left: 10px; top: -10px; padding: 1px 6px; border-radius: 3px; background: color-mix(in srgb, var(--c-surface, #faf7f0) 92%, transparent); color: var(--c-ink); font-size: .75rem; font-weight: 400; line-height: 18px; white-space: nowrap; transition: opacity .35s var(--ease-out); }   /* the name is part of the pin's button: a tap on it opens the pin, as a tap on the mark does (2 Dec 2026) */
 #tp-phone .v2-wm-dot-e { margin-right: 4px; font-size: .6875rem; transition: none; }   /* the idea pins' lightbulb, before the name (2 Dec 2026); it shows and hides with its label, never animating on its own (a page-wide reduced-motion rule otherwise gave it a 1ms visibility transition) */
 #tp-phone .v2-wm-dot.is-l b { left: auto; right: 10px; }
 #tp-phone .v2-wm-dot.no-l b { display: none; }
-#tp-phone .v2-wm-dots.is-out b { opacity: 0; }
+#tp-phone .v2-wm-dots.is-out b { opacity: 0; pointer-events: none; }   /* names fading out while the map moves take no taps */
 #tp-phone .v2-wm-dot.is-away, #tp-phone .v2-wm-dot.is-under { visibility: hidden; pointer-events: none; }
 #tp-phone .v2-wm-dot:focus-visible { outline: none; }
 #tp-phone .v2-wm-dot:focus-visible i { outline: 2px solid var(--c-ink); outline-offset: 3px; }
 #tp-phone .v2-wm-dot:active i { transform: scale(.88); }
 #tp-phone .v2-wm-dot.is-fz:active i { transform: rotate(45deg) scale(.88); }
 #tp-phone .v2-wm-map.is-still .v2-wm-dot { transition: none; }
+/* The key under the map (2 Dec 2026): each mark drawn as it is on the map, at the same size, then its name */
+#tp-phone .v2-wm-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: .75rem; line-height: 18px; color: var(--c-ink-2, #3d3a35); }
+#tp-phone .v2-wm-key-i { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#tp-phone .v2-wm-key-m { flex: none; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--c-ink); }
+#tp-phone .v2-wm-key-m.is-stadium { width: 14px; height: 14px; border: 2px solid #fff; background: var(--c-accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+#tp-phone .v2-wm-key-m.is-fz { margin: 0 2px; border-radius: 2px; transform: rotate(45deg); }
+#tp-phone .v2-wm-key-m.is-pub { border-radius: 2px; }
+#tp-phone .v2-wm-key-m.is-added { background: var(--c-ink); }
+/* Full screen, the key sits inside the map at its foot, on a panel like the switches; the one under the map is out of sight then */
+#tp-phone .v2-wm-key.is-in { display: none; }
+#tp-phone .v2-wm-map.is-full .v2-wm-key.is-in { display: flex; position: absolute; left: var(--space-4); bottom: var(--space-4); z-index: 3; max-width: calc(100% - 32px); margin: 0; padding: 6px 12px; border-radius: var(--radius-md, 8px); background: color-mix(in srgb, var(--c-surface, #faf7f0) 94%, transparent); box-shadow: 0 1px 4px rgba(17, 17, 17, .18); }
 
 /* ---------- A pin's details sheet (30 Nov 2026): Phase 2's layout, with Add under the picture on the right ---------- */
 #tp-phone .v2-wm-scrim { position: absolute; inset: 0; z-index: 590; background: rgba(17, 17, 17, .5); }

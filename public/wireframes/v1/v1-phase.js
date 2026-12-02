@@ -204,7 +204,10 @@
     var layer = $('sb-play');
     if (layer && !layer.hidden) return;
     var demo = $('sb-demo-frame'); if (!demo || !demoWant) return;
-    try { var du = new URL(demo.src, location.href); if (du.searchParams.get('team') !== demoWant) { du.searchParams.set('team', demoWant); demo.src = du.toString(); } } catch (e) {}
+    /* No src yet: the play section sets it, with the picked team, once the page has loaded. Reading an empty src as a URL gave this
+       page's own address, so the demo started loading a second copy of the whole page, cut off a moment later (2 Dec 2026) */
+    var s = demo.getAttribute('src');
+    if (s) { var m = /[?&]team=([^&#]*)/.exec(s); if (!m || decodeURIComponent(m[1]) !== demoWant) demo.src = s.replace(/([?&]team=)[^&#]*/, '$1' + encodeURIComponent(demoWant)); }
     demoWant = null;
   }
   (function () {
