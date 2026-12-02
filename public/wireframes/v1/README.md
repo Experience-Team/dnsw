@@ -1,10 +1,10 @@
 # Version 1
 
 Version 1 (was Option C until 25 Nov) is `../prototype-pick-your-team-v1-frame.html`, shown in the viewer as the first tab
-(`../prototype-pick-your-team.html?phase=2`). It runs on the shared scripts and styles (`../shared.css`, `../concepts-*.js`,
-`../pv-device.js`), which Version 2 and a few other pages also load, so **nothing for Version 1 goes into a shared file**.
-New behaviour is a file here, linked from Version 1's own page, that reads what the shared scripts draw and adds to it.
-The same rule as `../v2/README.md`, the other way round.
+(`../prototype-pick-your-team.html?phase=2`). Since 2 Dec 2026 it loads only files in this folder, plus the shared picture and font library `../assets/`, which is add-only
+(new files under new names; never change or remove one). The last shared files became copies here then: `pv-device.js`,
+`vendor/qrcode.js`, `flags/`, `concepts-destinations.js`, `concepts-words.js` and `concepts-articles.js`. Change the copy here;
+never point the page at a file outside this folder (`tests/regression/components.behaviour.spec.js` fails if it loads one).
 
 > **29 Nov 2026: Version 1 is the sandbox's work, in its own files.** The sandbox's version replaced Version 1, and the earlier
 > Version 1 is archived at `../archive/2026-11-29/v1/`. Version 1 now loads its own copies of what it used to share:

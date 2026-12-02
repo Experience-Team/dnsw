@@ -61,6 +61,8 @@ test.describe('Version 2', () => {
     for (const s of ['concepts-teams.js', 'concepts-third-half.js', 'concepts-map.js', 'concepts-plan.js', 'concepts-home.js', 'concepts-flow-c.js']) {
       expect(got.scripts, `Version 2 must not load ${s}`).not.toContain(s);
     }
+    // and every script is its own copy (2 Dec 2026): none from the folder the other prototypes share
+    expect(got.scripts.filter((s) => !s.startsWith('v2/'))).toEqual([]);
   });
 
   test('its saved state is its own, and Reset clears only that', async ({ page }) => {

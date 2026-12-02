@@ -46,8 +46,8 @@
   d.setAttribute('data-theme', 'hifi'); // high fidelity only (low fidelity is no longer kept, 29 Nov 2026); ?theme= is ignored
 })();</script>
 <title>Pick your team, version 2 · RWC prototypes</title>
-<link rel="stylesheet" href="shared.css" />
-<link rel="stylesheet" href="themes/hifi.css" />
+<link rel="stylesheet" href="v2/shared.css" />
+<link rel="stylesheet" href="v2/hifi.css" />
 <!-- Version 2's own styles, after the shared ones: v2-prefixed classes only, never a change to a shared class -->
 <link rel="stylesheet" href="v2/v2.css" />
 <link rel="stylesheet" href="v2/v2-social.css" />
@@ -55,7 +55,7 @@
 <link rel="stylesheet" href="v2/v2-where-the-matches.css" />
 <link rel="stylesheet" href="v2/v2-where-the-matches-layers.css" />
 <link rel="stylesheet" href="v2/v2-device.css" />
-<link rel="stylesheet" href="no-focus-ring.css" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->
+<link rel="stylesheet" href="v2/no-focus-ring.css" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->
 </head>
 <body class="pv-page">
 <!-- Prototype viewer, as on the other options: the left panel (title, tabs, the concept, its controls and annotations)
@@ -444,12 +444,12 @@
 <!-- Shared data, the same files as Options A to C (read only: nothing here changes them). cnFixtures and the rest
      (concepts-fixtures.js), cnDestinations, cnGeo and cnMapPoi, TP_WORDS (it also renames Pool to Group on the phone),
      TP_ARTICLES. -->
-<script src="concepts-destinations.js"></script>
+<script src="v2/concepts-destinations.js"></script>
 <script src="v2/concepts-fixtures.js"></script>
-<script src="concepts-geo.js"></script>
-<script src="concepts-words.js"></script>
-<script src="concepts-articles.js"></script>
-<script src="concepts-social.js"></script>
+<script src="v2/concepts-geo.js"></script>
+<script src="v2/concepts-words.js"></script>
+<script src="v2/concepts-articles.js"></script>
+<script src="v2/concepts-social.js"></script>
 
 <!-- Version 2's own scripts (v2/README.md): the team engine (the saved state, the hand of cards, toasts) and Home itself.
      The old planner's scripts (v2-third-half.js, v2-map.js, v2-plan.js) were removed on 2 Dec 2026. -->
@@ -669,8 +669,8 @@
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fit);
 });
 </script>
-<script src="vendor/qrcode.js"></script>
-<script src="pv-device.js"></script>
+<script src="v2/vendor/qrcode.js"></script>
+<script src="v2/pv-device.js"></script>
 <!-- Desktop website only, low fidelity theme only: a tab in the window's top left corner saying what this is -->
 <div class="pv-fidelity-tab" aria-hidden="true">Low fidelity prototype</div>
 </body>
