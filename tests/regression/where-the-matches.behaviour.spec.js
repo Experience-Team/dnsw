@@ -10,6 +10,7 @@ const PHONE = { width: 390, height: 844 }, WIDE = { width: 1440, height: 900 };
 
 for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].in)) {
   const p = CFG.prototypes[key], id = `${p.prefix}wm`;
+  const WMADD = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.WMADD === 'true';   // Add on a pin's sheet
   const url = (extra = 'reset') => `/wireframes/${p.page}?${['phone', 'theme=hifi', extra].filter(Boolean).join('&')}`;
   const $ = (s) => `#${id}${s}`;
   async function open(page, extra = 'reset', size = PHONE) {
@@ -216,7 +217,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
     });
 
     if (addons.includes('layers')) {
-      test('the layers add-on: ideas from the start, fan zones when switched on, and a pin opens its sheet with Add under the picture', async ({ page }) => {
+      test('the layers add-on: ideas from the start, fan zones when switched on, and a pin opens its sheet (with Add under the picture where the plan keeps it)', async ({ page }) => {
         await open(page);
         await page.locator($('-map')).scrollIntoViewIfNeeded();
         const layer = (k) => page.locator(`[data-${id}-layer="${k}"]`);
@@ -233,6 +234,14 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         const key = await dot.getAttribute(`data-${id}-dot`);
         await page.locator(`[data-${id}-dot="${key}"] i`).click();
         await expect(page.locator(`#${id}-sh-title`)).toBeFocused();
+        // Add under the picture, on the right, only where the page's plan keeps what a pin adds (the token WMADD: Phase 1, since
+        // 2 Dec 2026); in Phase 2 and Experimental the sheet shows the details, and Escape still goes back to the pin
+        if (!WMADD) {
+          await expect(page.locator(`.${p.prefix}is-row .${p.prefix}add`)).toHaveCount(0);
+          await page.keyboard.press('Escape');
+          await expect(page.locator(`[data-${id}-dot="${key}"]`)).toBeFocused();
+          return;
+        }
         const g = await page.evaluate((id) => { const a = document.querySelector(`.${id.split('-')[0]}-is-row .${id.split('-')[0]}-add`).getBoundingClientRect(), i = document.querySelector(`.${id.split('-')[0]}-is-img`).getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; }, id);
         expect(g.right).toBe(0);
         expect(g.below).toBeGreaterThanOrEqual(0);

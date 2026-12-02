@@ -188,7 +188,7 @@ window.cnSampleIdeas = [{ "id": "syd-opera-house", "name": "Sydney Opera House a
 ];
 
 /* The ideas list reads cnFreeIdeas (kind half or day, city, dest) and the idea coordinates in cnGeo.ideas. This sample set replaces
-   both for Experimental: Half day is a half, Full day and Two days or more are days, and dur keeps the label the cards show. */
+   cnFreeIdeas and adds its points to cnGeo.ideas for Experimental: Half day is a half, Full day and Two days or more are days, and dur keeps the label the cards show. */
 (function () {
   var G = window.cnGeo, ALL = ['solo', 'couple', 'friends', 'family'], coords = {};
   window.cnFreeIdeas = window.cnSampleIdeas.map(function (x) {
@@ -196,5 +196,7 @@ window.cnSampleIdeas = [{ "id": "syd-opera-house", "name": "Sydney Opera House a
     return { id: x.id, title: x.name, area: x.area, kind: x.duration === 'Half day' ? 'half' : 'day', dur: x.duration, city: x.city, img: x.id, sample: true,
       ll: x.ll, times: x.times, dest: { summary: x.blurb, travel: null, getting: null, place: x.name }, how: { mode: '', from: '', mins: null }, party: ALL };
   });
-  if (G) G.ideas = coords;
+  // The sample ideas' points are added to the destinations' ones, never in their place (2 Dec 2026): the home page map's Ideas layer
+  // (the where-the-matches component, the same in every prototype) pins the destinations, and everything here looks a point up by id
+  if (G) { var all = {}, k; for (k in G.ideas || {}) all[k] = G.ideas[k]; for (k in coords) all[k] = coords[k]; G.ideas = all; }
 })();

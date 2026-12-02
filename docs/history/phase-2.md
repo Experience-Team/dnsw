@@ -59,3 +59,7 @@ versions.
 ## The hero's match count line removed (2 Dec 2026)
 
 - "17 matches in NSW, in Sydney and Newcastle" under the hero's dates is gone, with its code, style and test check.
+
+## The home page map: Ideas and Fan zones layers everywhere (2 Dec 2026)
+
+- The home page map now has Phase 1's layers: the Ideas and Fan zones and pubs switches, their pins (ideas with a lightbulb) and a pin's details sheet (the idea-sheet component). No Add on a pin's sheet: Phase 2's plan keeps ideas against days.

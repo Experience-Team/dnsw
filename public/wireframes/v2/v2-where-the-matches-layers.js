@@ -1,11 +1,14 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:633c625a43b6 copy:3291ff5a6efe */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:557cd80e57aa copy:00d9cb283c60 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
-   30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 has it; Phase 2 and Experimental do not (agreed 1 Dec 2026).
+   30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
+   has it, so the home page map is the same everywhere.
    One master, which no page loads: it is copied with the component (npm run component:copy; where-the-matches.js lists the
    tokens). Load the copy BEFORE the component's own script, which picks it up from window.v2MatchesAddons.
    Needs from the page, besides what the component needs: window.cnDestinations (the ideas), window.v2FanSpots and
-   window.v2FanKinds (sample fan zones and pubs), and a Your plan that reads data-v2-add buttons (idea:<id>, spot:<id>)
-   and keeps what is added in the picker's state.added as v2idea:<id> and v2spot:<id>. */
+   window.v2FanKinds (sample fan zones and pubs; the token SPOTG is the fan-spots component's global, v1 in Experimental),
+   the idea-sheet component (window.v2IdeaSheet), and, where the token WMADD is true (Phase 1), a Your plan that reads
+   data-v2-add buttons (idea:<id>, spot:<id>) and keeps what is added in the picker's state.added as v2idea:<id> and
+   v2spot:<id>. Where WMADD is false (Phase 2, Experimental: their plans keep ideas against days) a pin's sheet has no Add. */
 (function () {
   'use strict';
   var tp = window.v2Picker;
@@ -26,6 +29,7 @@
      first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
   var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']], layer = { ideas: true, fans: false };
   var GEO = window.cnGeo, GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.v2FanSpots || [], SKIND = window.v2FanKinds || {};
+  var ADD = true;   // Add on a pin's sheet: only where the page's plan keeps what a pin adds (prototypes.json)
   var dotsEl = null, swEl = null;
   function dotItems() {
     var out = [];
@@ -103,7 +107,8 @@
   function ideaHTML(d) {
     return '<div class="plan-modal-body tp-pm-idea">' + IS.body({
       img: d.title, imgLabel: 'Picture: ' + d.title, title: d.title, titleId: 'v2-wm-sh-title',
-      add: '<button type="button" class="v2-add" data-v2-add="idea:' + esc(d.id) + '"></button>',
+      kind: (d.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + ({ sydney: 'Sydney', newcastle: 'Newcastle' }[d.city] || ''),   // shown where the idea sheet's KIND is on
+      add: ADD ? '<button type="button" class="v2-add" data-v2-add="idea:' + esc(d.id) + '"></button>' : '',
       getting: '<span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap tp-idea-get">' + esc(d.getting) + '</span>' : ''),
       desc: d.summary,
       out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day' }
@@ -112,7 +117,7 @@
   function spotHTML(s) {
     var k = SKIND[s.kind] || 'Fan zone';
     return '<div class="ph-img v2-wm-sh-img" data-img="' + esc(slugImg(s.name)) + '" role="img" aria-label="Picture: ' + esc(s.name) + '"></div>' +
-      '<div class="v2-wm-sh-row"><p class="v2-wm-sh-type">' + esc(k) + ' · Sample</p><button type="button" class="v2-add" data-v2-add="spot:' + esc(s.id) + '"></button></div>' +
+      '<div class="v2-wm-sh-row"><p class="v2-wm-sh-type">' + esc(k) + ' · Sample</p>' + (ADD ? '<button type="button" class="v2-add" data-v2-add="spot:' + esc(s.id) + '"></button>' : '') + '</div>' +
       '<h2 class="v2-wm-sh-t provenance-gap" id="v2-wm-sh-title" tabindex="-1">' + esc(s.name) + '</h2>' +
       '<p class="v2-wm-sh-why provenance-gap">' + esc(s.suburb + (s.addr ? ' · ' + s.addr : '')) + '</p>' +
       '<h3 class="v2-wm-sh-h">Practical details</h3><dl class="v2-wm-sh-facts">' +

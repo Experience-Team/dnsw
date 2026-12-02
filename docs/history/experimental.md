@@ -54,3 +54,7 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
 ## The hero's match count line removed (2 Dec 2026)
 
 - "17 matches in NSW, in Sydney and Newcastle" under the hero's dates is gone, with its code, style and test check.
+
+## The home page map: Ideas and Fan zones layers everywhere (2 Dec 2026)
+
+- The home page map now has Phase 1's layers: the Ideas and Fan zones and pubs switches, their pins and a pin's details sheet. No Add on a pin's sheet. Its sample ideas' points are now added to the destinations' points (v1-ideas-sample.js) rather than replacing them, so the map has the same idea pins as the others.

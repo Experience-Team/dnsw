@@ -6,7 +6,7 @@ own files) and a fix made once reaches every copy when it is copied.
 
 | Component | What it is | Phase 1 | Phase 2 | Experimental |
 | --- | --- | --- | --- | --- |
-| `where-the-matches/` | Where the matches are: the map and the match list (`#v2-wm`, `#v1-wm`, `#ex-wm`) | with the layers add-on | yes | yes |
+| `where-the-matches/` | Where the matches are: the map and the match list (`#v2-wm`, `#v1-wm`, `#ex-wm`) | with the layers add-on and Add | with the layers add-on | with the layers add-on |
 | `nsw-basemap/` | The drawn NSW base map (coast, harbours, lakes, place names) the map and Phase 2's trip map draw | yes | yes | yes |
 | `fan-spots/` | Sample fan zones, fan villages, pubs and clubs (`window.__G__FanSpots`) | yes | yes | yes (keeps `v1-`) |
 | `fixtures/` | The match fixtures and the data around them (`concepts-fixtures.js`, name kept) | yes | yes | yes |
@@ -84,7 +84,7 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   `team()`.
 - Needs from the page: the picker (`state.picked`, `teams`, `esc`, `flag`, `say`), `cnFixtures` and `cnVenueCity`,
   `cnGeo.venues`, and the base map (`__G__BaseMap`, from `nsw-basemap`).
-- **The layers add-on** (Phase 1 only, agreed 1 Dec 2026): the Ideas and Fan zones and pubs switches, their pins (an idea's name has a lightbulb before it, 2 Dec 2026) and a pin's
+- **The layers add-on** (Phase 1 only from 1 Dec 2026; every prototype since 2 Dec 2026, with Add on a pin's sheet only where `WMADD` is true, Phase 1): the Ideas and Fan zones and pubs switches, their pins (an idea's name has a lightbulb before it, 2 Dec 2026) and a pin's
   details sheet with Add. It also needs `cnDestinations`, `cnGeo.ideas`, `__G__FanSpots`, `__G__FanKinds`, and a Your plan that
   reads `data-__P__add` buttons. It queues itself on `window.__G__MatchesAddons` before the component runs, and the component
   calls its hooks: `build`, `click`, `fit`, `fade`, `place` and `state` (listed in `where-the-matches.js`).
