@@ -23,7 +23,9 @@ Pick a team and the picker, Your plan, and the footer and hero (written into eac
 `index.html` here (`/wireframes/masters/`) shows every component of Phase 1, Phase 2 and Experimental, grouped: the ones in all
 three first (shared masters, then each prototype's own), then Phase 2 and Experimental, then the ones only one prototype has.
 Each live view frames the prototype's own page with everything else hidden, so it shows what the prototype shows today; it loads
-nothing from this folder. Its list is kept by hand, so change it when a component is added, moved or retired.
+nothing from this folder. Side by side (the default on a wide window) shows each prototype's version in its own column; One at a
+time keeps the other prototypes loaded behind the buttons, so switching is instant. Cards load as they come near and let go of
+their pages once well out of view. Its list is kept by hand, so change it when a component is added, moved or retired.
 
 ## Working with a component
 
