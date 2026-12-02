@@ -189,6 +189,8 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       }
       // no picture supplied: nothing paints a stand-in into the empty frame
       expect(await page.locator('#tp-reads .tp-read-img--none').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage))).toEqual(['none', 'none']);
+      // and the frame says the picture is still to come, so it isn't read as a broken image (2 Dec 2026)
+      expect(await page.locator('#tp-reads .tp-read-img--none').evaluateAll((els) => els.map((e) => getComputedStyle(e, '::after').content))).toEqual(['"To be sourced"', '"To be sourced"']);
       await tiles.first().locator('.tp-read-a').click();
       await expect(page.locator('#tp-article .tp-art-h')).toHaveText(want[0][0]);
       await expect(page.locator('#tp-article .tp-art-tbc')).toHaveText('[The full article is to come.]');

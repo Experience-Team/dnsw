@@ -76,6 +76,15 @@ never ran.
 
 - At a glance's second card, Tickets come first., is now Fan zones and fan villages., as in Experimental, opening the fan zones article (now in the articles component).
 
+## The home page map zooms out for the outer ideas (3 Dec 2026)
+
+- While Ideas is on, Where the matches are zooms out to take in the ideas around the host cities on show (Seal Rocks, Port Stephens, Nelson Bay and Hawkesbury now sit on the small map); turning Ideas off zooms back in to the stadiums. Kiama, Bowral and Katoomba stay off the base map's edge, and full screen keeps the same limit. Idea pins also step aside from a stadium pin's whole tap area. A change to the master, masters/where-the-matches.
+
+## Seal Rocks and eight more places from the trip planner spreadsheet (3 Dec 2026)
+
+- New day ideas: Seal Rocks, Port Stephens (beside the old Nelson Bay idea), The Entrance, Hawkesbury, Ku-ring-gai Chase, Sydney Zoo and Sydney Action Park (the last three idea cards only). Bowral's wording replaced from the sheet. New longer trips: Seal Rocks (1 night from Newcastle, 2 from Sydney), Port Stephens, The Entrance, Hawkesbury, Byron Bay, Bellingen and Bowral. Pictures from the sheet's links. Data still to confirm: picture rights, Port Stephens and Sydney Zoo bus details, Sydney Action Park's open days and the days the sheet marks Check (noted at the end of concepts-destinations.js).
+- Phase 1 has the ideas and their map pins; it lists no trips, but carries the trip data from the shared fixtures.
+
 ## Drop goal: no nation table (2 Dec 2026)
 
 - Asked for: Phase 1's game has no nation table. It is a setting on the master (`TABLE` in `masters/prototypes.json`), off in

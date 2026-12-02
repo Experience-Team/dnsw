@@ -198,3 +198,45 @@ The thumbnails in the itinerary list, and the sheet each one opens.
 | `newcastle-ocean-baths` | Newcastle Ocean Baths |
 | `nz-v-australia` | New Zealand v Australia |
 | `patonga-beach` | Patonga Beach |
+
+## Places from the trip planner spreadsheet (3 Dec 2026)
+
+Downloaded from the links in `RWC_trip_planner_places.xlsx` (mostly ATDW pictures; usage rights still to confirm) for the
+new day ideas (Seal Rocks, Port Stephens, The Entrance, Hawkesbury, Ku-ring-gai Chase, Sydney Zoo, Sydney Action Park),
+Bowral, the new longer trips and their stops. Experimental has its own copies in `experimental/assets/images/`.
+
+| Name (.webp) | Shows |
+|---|---|
+| `aboriginal-heritage-walk` | Aboriginal heritage walk |
+| `bellingen-canoe-adventures` | Bellingen canoe adventures |
+| `bellingen` | Bellingen |
+| `bilpin-cider-co` | Bilpin cider co |
+| `bowral` | Bowral |
+| `bradman-museum` | Bradman museum |
+| `centennial-vineyards` | Centennial vineyards |
+| `cottage-point-inn` | Cottage point inn |
+| `fitzroy-falls` | Fitzroy falls |
+| `go-sea-kayak-byron-bay` | Go sea kayak byron bay |
+| `hawkesbury` | Hawkesbury |
+| `imagine-cruises-dolphin-watch` | Imagine cruises dolphin watch |
+| `kembali-cafe` | Kembali cafe |
+| `ku-ring-gai-chase-national-park` | Ku ring gai chase national park |
+| `lighthouse-beach` | Lighthouse beach |
+| `little-beach-boathouse` | Little beach boathouse |
+| `norah-head-lighthouse` | Norah head lighthouse |
+| `old-butter-factory-cafe` | Old butter factory cafe |
+| `port-stephens` | Port stephens |
+| `seal-rocks` | Seal rocks |
+| `skywalk-lookout-dorrigo-rainforest-centre` | Skywalk lookout dorrigo rainforest centre |
+| `sugarloaf-point-lighthouse` | Sugarloaf point lighthouse |
+| `sydney-action-park` | Sydney action park |
+| `sydney-zoo` | Sydney zoo |
+| `the-entrance` | The entrance |
+| `the-grant-mcbride-baths` | The grant mcbride baths |
+| `the-savoy` | The savoy |
+| `three-blue-ducks-at-the-farm` | Three blue ducks at the farm |
+| `tomaree-head-summit-walk` | Tomaree head summit walk |
+| `vale-of-avoca-lookout` | Vale of avoca lookout |
+| `walgun-cape-byron-walking-track` | Walgun cape byron walking track |
+| `west-head-lookout` | West head lookout |
+| `windsor-heritage-highlights-walk` | Windsor heritage highlights walk |

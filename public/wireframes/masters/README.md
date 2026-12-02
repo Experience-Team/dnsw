@@ -93,7 +93,12 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 - **The layers add-on** (Phase 1 only from 1 Dec 2026; every prototype since 2 Dec 2026, with Add on a pin's sheet only where `WMADD` is true, Phase 1): the Ideas and Fan zones and pubs switches, their pins (an idea's name has a lightbulb before it, 2 Dec 2026) and a pin's
   details sheet with Add. It also needs `cnDestinations`, `cnGeo.ideas`, `__G__FanSpots`, `__G__FanKinds`, and a Your plan that
   reads `data-__P__add` buttons. It queues itself on `window.__G__MatchesAddons` before the component runs, and the component
-  calls its hooks: `build`, `click`, `fit`, `fade`, `place` and `state` (listed in `where-the-matches.js`).
+  calls its hooks: `build`, `click`, `fit`, `fade`, `place`, `reach` and `state` (listed in `where-the-matches.js`).
+- **The frame.** `viewFor` fits the stadiums with matches on show. An add-on's `reach(on)` hook can return more places (the
+  layers add-on returns the ideas around the host cities on show, while Ideas is on), and the frame then grows, keeping its
+  shape, to take them in with a 7% margin (`REACH_PAD`, 3 Dec 2026). It never runs past the base map, so a place beyond it
+  stays off (Kiama), and a tall frame (full screen on a phone) can't reach as far sideways. `api.refit()` glides to the new
+  frame; the Ideas switch calls it. Idea pins step aside from a stadium pin's whole tap area, not only the pin drawn.
 - The matches are a row of cards that scrolls sideways (2 Dec 2026), running past the margins to the screen's edge (the
   window's on desktop, where the map runs across the column above it, wider than tall), with a dot per card under it (`#__P__wm-pager`,
   the card at the row's start marked) and, where there's a mouse, Previous and Next beside the dots. The dots are named

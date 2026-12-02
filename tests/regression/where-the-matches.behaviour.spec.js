@@ -217,6 +217,36 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
     });
 
     if (addons.includes('layers')) {
+      test('with Ideas on, the map zooms out to take in the outer ideas, and back in with Ideas off; no idea sits in a stadium pin\'s tap area', async ({ page }) => {
+        await open(page);
+        await page.locator($('-map')).scrollIntoViewIfNeeded();
+        await settled(page);
+        const dot = (k) => page.locator(`[data-${id}-dot="idea:${k}"]`);
+        // How big the base map is drawn: larger means zoomed in
+        const scale = () => page.evaluate((id) => document.querySelector(`#${id}-map .${id}-map-img`).getBoundingClientRect().width, id);
+        // Seal Rocks, Port Stephens and Hawkesbury, beyond the stadiums, are inside the frame
+        for (const k of ['ncl-seal-rocks', 'ncl-port-stephens', 'syd-hawkesbury']) await expect(dot(k), k).not.toHaveClass(/is-away/);
+        const wide = await scale();
+        await page.locator(`[data-${id}-layer="ideas"]`).click(); await settled(page);
+        expect(await scale(), 'Ideas off zooms in').toBeGreaterThan(wide);
+        await page.locator(`[data-${id}-layer="ideas"]`).click(); await settled(page);
+        expect(await scale(), 'Ideas on zooms back out').toBeCloseTo(wide, 0);
+        // Picking Newcastle still zooms in to that city
+        await pin(page, 'Newcastle Stadium').click(); await settled(page);
+        expect(await scale()).toBeGreaterThan(wide);
+        await pin(page, 'Newcastle Stadium').click(); await settled(page);
+        // Every idea shown can be tapped: none sits inside a stadium pin's tap area
+        await expect(page.locator(`${$('-map')} .${id}-dots`)).not.toHaveClass(/is-out/);
+        const clash = await page.evaluate((id) => {
+          const pins = [...document.querySelectorAll(`#${id}-map .${id}-pin:not(.is-off)`)].map((e) => e.getBoundingClientRect());
+          return [...document.querySelectorAll(`.${id}-dot.is-idea:not(.is-away):not(.is-under) i`)].filter((i) => {
+            const r = i.getBoundingClientRect();
+            return pins.some((q) => r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom);
+          }).map((i) => i.parentElement.getAttribute(`data-${id}-dot`));
+        }, id);
+        expect(clash).toEqual([]);
+      });
+
       test('the layers add-on: ideas from the start, fan zones when switched on, and a pin opens its sheet (with Add under the picture where the plan keeps it)', async ({ page }) => {
         await open(page);
         await page.locator($('-map')).scrollIntoViewIfNeeded();
@@ -252,6 +282,46 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         await page.keyboard.press('Escape');
         await expect(page.locator(`[data-${id}-dot="${key}"]`)).toBeFocused();
         await expect(page.locator(`[data-${id}-dot="${key}"]`)).toHaveClass(/is-added/);
+      });
+
+      // The key under the map (2 Dec 2026) names the marks for the layers on show, and a pin's name opens it as its mark does
+      test('the key follows the layers, and a tap on a pin\'s name opens its sheet', async ({ page }) => {
+        await open(page);
+        await page.locator($('-map')).scrollIntoViewIfNeeded();
+        const layer = (k) => page.locator(`[data-${id}-layer="${k}"]`);
+        // a pin's name opens it as its mark does: tap the far end of a name that is showing, once the names are placed
+        await expect(page.locator(`${$('-map')} .${id}-dots`)).not.toHaveClass(/is-out/);
+        const name = page.locator(`.${id}-dot.is-idea:not(.is-away):not(.is-under):not(.no-l) b`).first();
+        await expect(name).toBeVisible();
+        const box = await name.boundingBox();
+        await name.click({ position: { x: box.width - 6, y: box.height / 2 } });
+        await expect(page.locator(`#${id}-sh-title`)).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(page.locator(`#${id}-sh-title`)).not.toBeVisible();
+        // the key, under the map, names the marks for the layers on show
+        const plan = WMADD ? ['In your plan'] : [];
+        const items = async () => (await page.locator(`.${id}-key:not(.is-in) .${id}-key-i`).allInnerTexts()).map((s) => s.trim());
+        await expect.poll(items).toEqual(['Stadium and its matches', 'Idea', ...plan]);
+        const keyBox = await page.locator(`.${id}-key:not(.is-in)`).boundingBox(), mapBox = await page.locator($('-map')).boundingBox();
+        expect(keyBox.y).toBeGreaterThanOrEqual(mapBox.y + mapBox.height);
+        await layer('fans').click();
+        await expect.poll(items).toEqual(['Stadium and its matches', 'Idea', 'Fan zone', 'Pub or club', ...plan]);
+        await layer('ideas').click();
+        await layer('fans').click();
+        await expect.poll(items).toEqual(['Stadium and its matches']);
+        // full screen, the same key sits inside the map at its foot, and goes again when the map closes
+        await layer('ideas').click();
+        const inside = page.locator(`${$('-map')} .${id}-key.is-in`);
+        await expect(inside).toBeHidden();
+        await page.locator(`${$('-map')} .${id}-full`).click();
+        await expect(page.locator($('-map'))).toHaveClass(/is-full/);
+        await expect(inside).toBeVisible();
+        expect((await inside.locator(`.${id}-key-i`).allInnerTexts()).map((s) => s.trim())).toEqual(await items());
+        const k = await inside.boundingBox(), m = await page.locator($('-map')).boundingBox();
+        expect(Math.round(m.y + m.height - (k.y + k.height))).toBe(16);   // 16px off the foot, as the switches are off the top
+        await page.keyboard.press('Escape');
+        await expect(page.locator($('-map'))).not.toHaveClass(/is-full/);
+        await expect(inside).toBeHidden();
       });
     }
   });
