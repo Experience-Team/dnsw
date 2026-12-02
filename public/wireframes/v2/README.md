@@ -92,9 +92,8 @@ marked and their card under it, and then glides down to the map (1 Dec 2026). A 
 the top, already personalised.
 
 Order: hero (slogan, dates), Read before you go, Pick a team, the map and match list, Drop goal,
-Go beyond the match (a row of cards that scrolls sideways), FAQs, Take your plan with you, updates (the one newsletter sign-up;
-the footer has none since 30 Nov). At a glance and Sydney on social follow the updates until they are placed; the footer is
-last.
+Go beyond the match (a row of cards that scrolls sideways), FAQs, At a glance, Sydney on social, then Take your plan with you
+and updates (the one newsletter sign-up; the footer has none since 30 Nov), just above the footer (moved there 2 Dec 2026).
 
 Retired parts are removed, not hidden (CLAUDE.md); what went and when is in `../../docs/history/phase-1.md`. A one-line safety net at the end of `v2.css` keeps any Home section with `hidden` out of sight on desktop.
 `tests/regression/v2-phase1.behaviour.spec.js` checks the sections that actually render, in order, at 390 and 1440 wide.

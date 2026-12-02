@@ -202,29 +202,6 @@
             <h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2>
             <div class="tp-faq" id="tp-faq"></div>
           </section>
-          <!-- Take your plan with you (30 Nov 2026, from the wireframe): a card saying what the plan holds, then Share and export
-               options, which opens Your plan at its share step (v2/v2-saved.js), and where the plan is kept. The card is drawn by
-               v2/v2-phase1.js. Phase 1's plan has no days and no place to stay, so the card has neither -->
-          <section class="tp-home-sec" id="tp-home-share" aria-labelledby="tp-home-share-title">
-            <h2 class="tp-sec-title" id="tp-home-share-title">Take your plan with you</h2>
-            <p class="tp-home-intro">Send it to whoever you&rsquo;re travelling with, put the matches in your calendar, or keep a copy for the trip.</p>
-            <div class="v2-p1-sharecard" id="v2-p1-sharecard"></div>
-            <button type="button" class="tp-home-cta tp-home-cta--line" id="v2-p1-share-btn" aria-haspopup="dialog">Share and export options</button>
-            <p class="v2-p1-device">Your plan is saved on this device only.</p>
-          </section>
-          <!-- Updates: email only (principle 2); consent wording to come -->
-          <section class="tp-home-sec" id="tp-home-news" aria-labelledby="tp-home-news-title">
-            <h2 class="tp-sec-title" id="tp-home-news-title">Get Rugby World Cup updates</h2>
-            <p class="tp-home-intro">Match-day tips, things to do around the matches and offers in Sydney and NSW, sent to your inbox.</p>
-            <form class="tp-news" id="tp-news" novalidate>
-              <label class="visually-hidden" for="tp-news-email">Email address</label>
-              <input class="tp-news-in" id="tp-news-email" type="email" name="email" placeholder="Email address" autocomplete="email" aria-describedby="tp-news-err" required>
-              <p class="tp-news-err" id="tp-news-err" hidden></p>
-              <label class="tp-ticket tp-news-ok tp-placeholder"><input type="checkbox" id="tp-news-consent"><span class="tp-home-ph">[Consent and privacy wording]</span></label>
-              <button type="submit" class="tp-home-cta">Sign up</button>
-              <p class="tp-news-done" id="tp-news-done" tabindex="-1" hidden></p>
-            </form>
-          </section>
           <!-- At a glance: three cards of high-level facts. Version 2 (24 Nov): moved from under the team cards to just
                above the FAQs (the map now follows the team cards), and a carousel on phones: one card at a time with the
                next one peeking, and dots under it (v2/v2.css, v2/v2-view.js). See all FAQs is hidden here, as the FAQs
@@ -244,11 +221,11 @@
                 </div>
               </li>
               <li class="tp-gl-card tp-gl-card--2">
-                <span class="ph-img tp-gl-img" data-img="glance-tickets" aria-hidden="true"></span>
+                <span class="ph-img tp-gl-img" data-img="fan-zone" aria-hidden="true"></span>
                 <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
-                  <h3 class="tp-gl-h">Tickets come first.</h3>
-                  <p class="tp-gl-p">Tickets are only sold through the official Rugby World Cup website. Once you know your matches, come back and plan your days around them.</p>
-                  <a class="tp-gl-link tp-out" href="#" rel="noopener" data-say="Placeholder link: it goes to the official Rugby World Cup ticketing site once the address is supplied.">Buy tickets on the official site<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 11L11 5M6 5h5v5"/></svg><span class="visually-hidden"> (opens the Rugby World Cup website)</span></a>
+                  <h3 class="tp-gl-h">Fan zones and fan villages.</h3>
+                  <p class="tp-gl-p">Watch the matches with a crowd, whichever team you follow. See every fan zone and fan village in Sydney and Newcastle, how to get there and when they are open.</p>
+                  <a class="tp-gl-link" href="?a=fan-zones" data-read="fan-zones">See the fan zones<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
                 </div>
               </li>
               <li class="tp-gl-card tp-gl-card--3">
@@ -274,6 +251,30 @@
             <ul class="v2-soc-posts" id="v2-soc-posts" aria-label="Recent posts"></ul>
             <div class="v2-soc-visit" id="v2-soc-visit"></div>
             <p class="v2-soc-say" id="v2-soc-say" role="status"></p>
+          </section>
+          <!-- Moved below Sydney on social, above the footer, with the updates sign-up (2 Dec 2026).
+               Take your plan with you (30 Nov 2026, from the wireframe): a card saying what the plan holds, then Share and export
+               options, which opens Your plan at its share step (v2/v2-saved.js), and where the plan is kept. The card is drawn by
+               v2/v2-phase1.js. Phase 1's plan has no days and no place to stay, so the card has neither -->
+          <section class="tp-home-sec" id="tp-home-share" aria-labelledby="tp-home-share-title">
+            <h2 class="tp-sec-title" id="tp-home-share-title">Take your plan with you</h2>
+            <p class="tp-home-intro">Send it to whoever you&rsquo;re travelling with, put the matches in your calendar, or keep a copy for the trip.</p>
+            <div class="v2-p1-sharecard" id="v2-p1-sharecard"></div>
+            <button type="button" class="tp-home-cta tp-home-cta--line" id="v2-p1-share-btn" aria-haspopup="dialog">Share and export options</button>
+            <p class="v2-p1-device">Your plan is saved on this device only.</p>
+          </section>
+          <!-- Updates: email only (principle 2); consent wording to come -->
+          <section class="tp-home-sec" id="tp-home-news" aria-labelledby="tp-home-news-title">
+            <h2 class="tp-sec-title" id="tp-home-news-title">Get Rugby World Cup updates</h2>
+            <p class="tp-home-intro">Match-day tips, things to do around the matches and offers in Sydney and NSW, sent to your inbox.</p>
+            <form class="tp-news" id="tp-news" novalidate>
+              <label class="visually-hidden" for="tp-news-email">Email address</label>
+              <input class="tp-news-in" id="tp-news-email" type="email" name="email" placeholder="Email address" autocomplete="email" aria-describedby="tp-news-err" required>
+              <p class="tp-news-err" id="tp-news-err" hidden></p>
+              <label class="tp-ticket tp-news-ok tp-placeholder"><input type="checkbox" id="tp-news-consent"><span class="tp-home-ph">[Consent and privacy wording]</span></label>
+              <button type="submit" class="tp-home-cta">Sign up</button>
+              <p class="tp-news-done" id="tp-news-done" tabindex="-1" hidden></p>
+            </form>
           </section>
 
           <!-- An article from Read before you go (22 Nov): shown in place of Home's sections while #tp-home has .is-reading -->

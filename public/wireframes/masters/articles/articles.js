@@ -1,6 +1,7 @@
 /* The article grid, Some Post-Match Highlights on Home (2 Dec 2026). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
-   Tokens: __G__ the prototype's global prefix.
+   Tokens: __G__ the prototype's global prefix, __P__ its class prefix, and this component's own SPOTG (prototypes.json): the
+   fan-spots component's global.
 
    window.__G__Articles:
    - tile(a, after): one tile, a link to its article (?a=<slug>): the picture (an empty frame where none is supplied yet), the
@@ -8,6 +9,7 @@
      after the link, in the tile (Phase 1's Add).
    - grid(): the articles in the grid, in order. An article a page keeps for itself (grid: false, such as Experimental's fan
      zones page, opened from its own card) is left out, so the grid is the same in every prototype.
+   - fanCards(city): the fan zone and fan village cards of a city, for an article's ['fz', city] block (the fan zones article).
    - tbc(a): true while an article is to come (no body yet); its page shows the title, the sell and the picture, and says so. */
 (function () {
   'use strict';
@@ -23,5 +25,18 @@
       (a.mins ? '<span class="tp-read-m">' + a.mins + ' min read</span>' : '') + '</a>' + (after || '') + '</li>';
   }
   function grid() { return ARTS.filter(function (a) { return a.grid !== false; }); }
-  window.__G__Articles = { tile: tile, grid: grid, tbc: tbc };
+  /* The fan zone and fan village cards of one city, for an article's ['fz', city] block (the fan zones article). Sample data, from
+     the fan-spots component (window.__SPOTG__FanSpots; the token SPOTG is its global, v1 in Experimental), marked in pink */
+  function fanCards(city) {
+    var SPOTS = window.__SPOTG__FanSpots || [], KIND = window.__SPOTG__FanKinds || {};
+    var ms = SPOTS.filter(function (s) { return (s.kind === 'fan_zone' || s.kind === 'fan_village') && s.city === city; });
+    return ms.length ? '<div class="__P__art-fz-list">' + ms.map(function (s) {
+      return '<article class="__P__art-fz-card"><h4 class="__P__art-fz-name">' + esc(s.name) + '</h4>' +
+        '<p class="__P__art-fz-meta"><span class="__P__art-fz-kind">' + esc(KIND[s.kind] || '') + '</span><span>' + esc(s.suburb) + '</span></p>' +
+        '<dl class="__P__art-fz-dl"><div><dt>Getting there</dt><dd class="provenance-gap">' + esc(s.transport) + '</dd></div>' +
+        '<div><dt>Open</dt><dd class="provenance-gap">' + esc(s.opens) + '</dd></div>' +
+        '<div><dt>What is there</dt><dd class="provenance-gap"><ul class="__P__art-fz-has">' + (s.has || []).map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul></dd></div></dl></article>';
+    }).join('') + '</div>' : '';
+  }
+  window.__G__Articles = { tile: tile, grid: grid, tbc: tbc, fanCards: fanCards };
 })();

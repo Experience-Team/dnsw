@@ -131,10 +131,10 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /\?demo&team=Japan$/);
   });
 
-  test('Home runs hero, welcome, reads, Pick a team, map, Play, precincts, regions, questions, share, updates, then At a glance; on a phone At a glance is a carousel with a dot per card', async ({ page }) => {
+  test('Home runs hero, welcome, reads, Pick a team, map, Play, regions, questions, At a glance, social, then share and updates above the footer (2 Dec 2026); on a phone At a glance is a carousel with a dot per card', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-welcome', '#tp-home-reads', '#v2-p1-team', '#v2-wm', '#tp-home-kick', '#v2-p1-beyond', '#tp-home-faq', '#tp-home-share', '#tp-home-news', '#tp-home-glance']
+    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-welcome', '#tp-home-reads', '#v2-p1-team', '#v2-wm', '#tp-home-kick', '#v2-p1-beyond', '#tp-home-faq', '#tp-home-glance', '#v2-soc', '#tp-home-share', '#tp-home-news', '.tp-home-foot']
       .map((s) => Math.round(document.querySelector('#tp-home ' + s).getBoundingClientRect().top)));
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     expect(new Set(tops).size).toBe(tops.length);

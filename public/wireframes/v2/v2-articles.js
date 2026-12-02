@@ -1,7 +1,8 @@
-/* COPY of masters/articles/articles.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:59dfe99dd5c4 copy:40368af51451 */
+/* COPY of masters/articles/articles.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:5271e0b44b25 copy:fbf17ac12e23 */
 /* The article grid, Some Post-Match Highlights on Home (2 Dec 2026). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
-   Tokens: v2 the prototype's global prefix.
+   Tokens: v2 the prototype's global prefix, v2- its class prefix, and this component's own SPOTG (prototypes.json): the
+   fan-spots component's global.
 
    window.v2Articles:
    - tile(a, after): one tile, a link to its article (?a=<slug>): the picture (an empty frame where none is supplied yet), the
@@ -9,6 +10,7 @@
      after the link, in the tile (Phase 1's Add).
    - grid(): the articles in the grid, in order. An article a page keeps for itself (grid: false, such as Experimental's fan
      zones page, opened from its own card) is left out, so the grid is the same in every prototype.
+   - fanCards(city): the fan zone and fan village cards of a city, for an article's ['fz', city] block (the fan zones article).
    - tbc(a): true while an article is to come (no body yet); its page shows the title, the sell and the picture, and says so. */
 (function () {
   'use strict';
@@ -24,5 +26,18 @@
       (a.mins ? '<span class="tp-read-m">' + a.mins + ' min read</span>' : '') + '</a>' + (after || '') + '</li>';
   }
   function grid() { return ARTS.filter(function (a) { return a.grid !== false; }); }
-  window.v2Articles = { tile: tile, grid: grid, tbc: tbc };
+  /* The fan zone and fan village cards of one city, for an article's ['fz', city] block (the fan zones article). Sample data, from
+     the fan-spots component (window.v2FanSpots; the token SPOTG is its global, v1 in Experimental), marked in pink */
+  function fanCards(city) {
+    var SPOTS = window.v2FanSpots || [], KIND = window.v2FanKinds || {};
+    var ms = SPOTS.filter(function (s) { return (s.kind === 'fan_zone' || s.kind === 'fan_village') && s.city === city; });
+    return ms.length ? '<div class="v2-art-fz-list">' + ms.map(function (s) {
+      return '<article class="v2-art-fz-card"><h4 class="v2-art-fz-name">' + esc(s.name) + '</h4>' +
+        '<p class="v2-art-fz-meta"><span class="v2-art-fz-kind">' + esc(KIND[s.kind] || '') + '</span><span>' + esc(s.suburb) + '</span></p>' +
+        '<dl class="v2-art-fz-dl"><div><dt>Getting there</dt><dd class="provenance-gap">' + esc(s.transport) + '</dd></div>' +
+        '<div><dt>Open</dt><dd class="provenance-gap">' + esc(s.opens) + '</dd></div>' +
+        '<div><dt>What is there</dt><dd class="provenance-gap"><ul class="v2-art-fz-has">' + (s.has || []).map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul></dd></div></dl></article>';
+    }).join('') + '</div>' : '';
+  }
+  window.v2Articles = { tile: tile, grid: grid, tbc: tbc, fanCards: fanCards };
 })();

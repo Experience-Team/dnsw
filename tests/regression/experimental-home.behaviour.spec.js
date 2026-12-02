@@ -10,7 +10,7 @@ test.describe('Experimental: Home shows the agreed sections, in order', () => {
   const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0)
     .map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
   const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v1-p-team', 'ex-wm', 'tp-home-kick', 'v1-p-venues', 'v1-p-beyond', 'tp-home-faq',
-    'tp-home-share', 'tp-home-news', 'tp-home-glance', 'tp-soc', 'footer'];
+    'tp-home-glance', 'tp-soc', 'tp-home-share', 'tp-home-news', 'footer'];
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     test(`at ${size.width} wide`, async ({ page }) => {
       await page.setViewportSize(size);

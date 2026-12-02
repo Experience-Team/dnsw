@@ -308,27 +308,6 @@
             <h3 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h3>
             <div class="tp-faq" id="tp-faq"></div>
           </section>
-          <!-- Share: the device's share sheet where there is one, otherwise the link is copied (with a toast) -->
-          <section class="tp-home-sec" id="tp-home-share" aria-labelledby="tp-home-share-title">
-            <h3 class="tp-sec-title" id="tp-home-share-title">Going with friends?</h3>
-            <p class="tp-home-intro">Send them this page so everyone can plan their 3rd half.</p>
-            <div class="v1-p-sharecard" id="v1-p-sharecard"></div>
-            <button type="button" class="tp-home-cta tp-home-cta--line" id="tp-home-share-btn">Share this page</button>
-            <p class="tp-home-share-said" id="tp-home-share-said" role="status"></p>
-          </section>
-          <!-- Updates: email only (principle 2); consent wording to come -->
-          <section class="tp-home-sec" id="tp-home-news" aria-labelledby="tp-home-news-title">
-            <h3 class="tp-sec-title" id="tp-home-news-title">Get Rugby World Cup updates</h3>
-            <p class="tp-home-intro">Match-day tips, things to do around the matches and offers in Sydney and NSW, sent to your inbox.</p>
-            <form class="tp-news" id="tp-news" novalidate>
-              <label class="visually-hidden" for="tp-news-email">Email address</label>
-              <input class="tp-news-in" id="tp-news-email" type="email" name="email" placeholder="Email address" autocomplete="email" aria-describedby="tp-news-err" required>
-              <p class="tp-news-err" id="tp-news-err" hidden></p>
-              <label class="tp-ticket tp-news-ok tp-placeholder"><input type="checkbox" id="tp-news-consent"><span class="tp-home-ph">[Consent and privacy wording]</span></label>
-              <button type="submit" class="tp-home-cta">Sign up</button>
-              <p class="tp-news-done" id="tp-news-done" tabindex="-1" hidden></p>
-            </form>
-          </section>
           <!-- At a glance: three cards of high-level facts; See all FAQs jumps to the FAQs on this page -->
           <section class="tp-home-sec" id="tp-home-glance" aria-labelledby="tp-home-glance-title">
             <h3 class="tp-sec-title" id="tp-home-glance-title">Rugby World Cup 2027 at a glance</h3>
@@ -374,6 +353,27 @@
             <ul class="tp-soc-posts" id="tp-soc-posts" aria-label="Recent posts"></ul>
             <div class="tp-soc-visit" id="tp-soc-visit"></div>
             <p class="tp-soc-say" id="tp-soc-say" role="status"></p>
+          </section>
+          <!-- Share: the device's share sheet where there is one, otherwise the link is copied (with a toast) -->
+          <section class="tp-home-sec" id="tp-home-share" aria-labelledby="tp-home-share-title">
+            <h3 class="tp-sec-title" id="tp-home-share-title">Going with friends?</h3>
+            <p class="tp-home-intro">Send them this page so everyone can plan their 3rd half.</p>
+            <div class="v1-p-sharecard" id="v1-p-sharecard"></div>
+            <button type="button" class="tp-home-cta tp-home-cta--line" id="tp-home-share-btn">Share this page</button>
+            <p class="tp-home-share-said" id="tp-home-share-said" role="status"></p>
+          </section>
+          <!-- Updates: email only (principle 2); consent wording to come -->
+          <section class="tp-home-sec" id="tp-home-news" aria-labelledby="tp-home-news-title">
+            <h3 class="tp-sec-title" id="tp-home-news-title">Get Rugby World Cup updates</h3>
+            <p class="tp-home-intro">Match-day tips, things to do around the matches and offers in Sydney and NSW, sent to your inbox.</p>
+            <form class="tp-news" id="tp-news" novalidate>
+              <label class="visually-hidden" for="tp-news-email">Email address</label>
+              <input class="tp-news-in" id="tp-news-email" type="email" name="email" placeholder="Email address" autocomplete="email" aria-describedby="tp-news-err" required>
+              <p class="tp-news-err" id="tp-news-err" hidden></p>
+              <label class="tp-ticket tp-news-ok tp-placeholder"><input type="checkbox" id="tp-news-consent"><span class="tp-home-ph">[Consent and privacy wording]</span></label>
+              <button type="submit" class="tp-home-cta">Sign up</button>
+              <p class="tp-news-done" id="tp-news-done" tabindex="-1" hidden></p>
+            </form>
           </section>
 
           <!-- An article from Read before you go (22 Nov): shown in place of Home's sections while #tp-home has .is-reading -->
@@ -875,13 +875,12 @@
 <script src="v1/v1-map.js"></script>
 <script src="v1/v1-trip-lines.js"></script><!-- the two opening sentences, one component for the plan page and the Your plan sheet (28 Nov 2026) -->
 <script src="v1/v1-plan.js"></script>
-<script src="v1/concepts-articles.js"></script><script src="v1/ex-fan-zones-article.js"></script><script src="v1/ex-articles.js"></script><!-- the article grid: copies of masters/articles, then Experimental's own fan zones article -->
+<script src="v1/concepts-articles.js"></script><script src="v1/ex-articles.js"></script><!-- the article grid and the fan zones article: copies of masters/articles -->
 <script src="v1/ex-nsw-basemap.js"></script><!-- the drawn base map (a copy of masters/nsw-basemap): the trip map and Where the matches are -->
 <script src="v1/ex-faqs.js"></script><!-- The FAQs: the shared component (masters/faqs, 2 Dec 2026), this page's own copy -->
 <script src="v1/concepts-home.js"></script>
 <script src="v1/v1-flow-c.js"></script>
 <script src="v1/v1-narrative.js"></script><!-- the narrative plan page (27 Nov 2026) -->
-<script src="v1/v1-fanzones.js"></script>
 <script src="v1/concepts-social.js"></script><script src="v1/v1-social.js"></script>
 <script src="v1/v1-flow-motion.js"></script>
 <script src="v1/v1-flow-foot.js"></script>
