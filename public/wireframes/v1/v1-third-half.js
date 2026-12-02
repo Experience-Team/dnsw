@@ -758,7 +758,7 @@
      ideas (or a longer trip covers it): it then shows what is in it, and its ideas move on to the next free day. First-
      time visitors (not a local and not staying in Sydney, or not said) see Sydney's half days first; who is coming puts
      the ideas that suit them first. */
-  var IDEAS = Array.isArray(window.cnFreeIdeas) ? window.cnFreeIdeas : [], SUGG = {}, FREE_LEFT = 0, FREEINFO = [];
+  var IDEAS = Array.isArray(window.cnFreeIdeas) ? window.cnFreeIdeas : [], SUGG = {}, FREE_LEFT = 0, FREEINFO = [], LONGS = {};
   function firstTimer() { var b = baseOf(); return b !== 'local' && baseCity() !== 'sydney'; }
   function ideaAdded(i) { return added('i:' + i.id); }
   function dayItems(d) {
@@ -951,10 +951,14 @@
   /* The spare-time sentence and its first card are one idea (28 Nov 2026). A night or two away leads with the curated trip, when
      one fits the stretch; otherwise the first card is the first day trip (a stay of two nights or more) or half day idea, and the
      sentence names that card. So the sentence never names a place that has no card, nor a kind of idea its first card is not. */
+  /* Longer trips not yet shown in an earlier stretch come first (3 Dec 2026), so a trip with several stretches of free days
+     shows more of them, the way free-day ideas are never suggested twice; once every one has been shown they come round again */
+  function freshFirst(list) { return list.filter(function (t) { return !LONGS[t.id]; }).concat(list.filter(function (t) { return LONGS[t.id]; })); }
   function spareWant(b, M) {
     if (b.kind !== 'free' || !M || !M.range) return null;
     var n = b.z - b.a + 1, nights = M.range.z - M.range.a;
     var longs = nights >= 3 && n >= 2 && !(nights > 5 && n >= 3) ? TRIPS.filter(function (t) { return t.kind === 'long' && t.nights <= 2 && starts(t, b).length && (t.bases.indexOf(b.base) > -1 || (b.between && t.on_the_way)); }) : [];
+    longs = freshFirst(longs);
     if (longs.length) return { trip: longs[0] };
     return { kind: nights >= 2 ? 'day' : 'half' };
   }
@@ -986,7 +990,8 @@
     }
     // Three or more free days: the curated longer trips, as before
     var longs = n >= 3 ? TRIPS.filter(function (t) { return t.kind === 'long' && t !== b._lead && starts(t, b).length && (t.bases.indexOf(b.base) > -1 || (b.between && t.on_the_way)); }) : [];
-    if (longs.length) h += '<h5 class="tp-grp">Or make it a longer trip</h5><div class="tp-pcs">' + longs.slice(0, 2).map(function (t) { return tripCard(t, b); }).join('') + '</div>';
+    longs = freshFirst(longs).slice(0, 2); if (b._lead) LONGS[b._lead.id] = true; longs.forEach(function (t) { LONGS[t.id] = true; });
+    if (longs.length) h += '<h5 class="tp-grp">Or make it a longer trip</h5><div class="tp-pcs">' + longs.map(function (t) { return tripCard(t, b); }).join('') + '</div>';
     if (!narOn()) return h;
     /* The narrative plan page (28 Nov 2026): a stretch of free days is one block, not a list a day. Under the spare-time sentence,
        one list of up to three ideas for the whole stretch (More ideas shows three more, in the block), the other NSW matches
@@ -1304,7 +1309,7 @@
     head.focus({ preventScroll: true });
   };
   function renderThird() {
-    SUGG = {}; FREEINFO = [];
+    SUGG = {}; FREEINFO = []; LONGS = {};
     // With no team but their days set (T16), the days still lead: free stretches with day trips and longer trips
     var M = model(), bs = blocks(M), first = teaser() && !M.range;
     LASTM = M; LASTBS = bs;
