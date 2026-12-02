@@ -1,3 +1,4 @@
+/* COPY of masters/social/concepts-social.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:d25522e4d925 copy:d25522e4d925 */
 /* Sydney on social (25 Nov 2026): fixtures for Version 1 and Version 2's Sydney on social module. Data only, read only
    by both (like concepts-fixtures.js); nothing here runs. Every field is a gap field (docs/product-data-contract.md §21)
    and none exists in live data, so all of it is invented sample content: the accounts, handles, links, pictures,
@@ -5,8 +6,9 @@
    confirmed. Empty states (no accounts, no stories, no posts) are in each version's module script. */
 window.cnSocial = {
   accounts: [
-    { id: 'ig', platform: 'instagram', name: 'Sydney', handle: '@sydney', url: null },
-    { id: 'tt', platform: 'tiktok', name: 'Sydney', handle: '@sydney', url: null }
+    // 27 Nov 2026 (sandbox): the same addresses as the footer's Instagram and TikTok links
+    { id: 'ig', platform: 'instagram', name: 'Sydney', handle: '@sydney', url: 'https://instagram.com/sydney' },
+    { id: 'tt', platform: 'tiktok', name: 'Sydney', handle: '@sydney', url: 'https://tiktok.com/@sydney' }
   ],
   stories: [
     { id: 's-ig-1', account: 'ig', image: 'assets/images/coast-aerial.webp', caption: 'Ocean pools at sunrise: the best way to start a match day.' },

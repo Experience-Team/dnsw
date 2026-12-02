@@ -106,6 +106,7 @@
 <link rel="stylesheet" href="v1/v1-flow-desk.css" /><!-- after the quiet styles: it moves the days answer into the right column (28 Nov 2026) -->
 <link rel="stylesheet" href="v1/v1-picker.css" />
 <link rel="stylesheet" href="v1/v1-phase.css" />
+<link rel="stylesheet" href="v1/ex-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v1/ex-where-the-matches.css" />
 <link rel="stylesheet" href="v1/v1-narrative.css" />
 <link rel="stylesheet" href="v1/v1-ideas-list.css?v=1dec-a" /><!-- Ideas for your free time (30 Nov 2026) -->
@@ -309,7 +310,8 @@
             <ul class="v1-p-venues-list" id="v1-p-venues-list"></ul>
           </section>
 
-          <!-- Go beyond the match (Phase 2): regions and road trips, each linking out to its page -->
+          <!-- Go beyond the match: regions and road trips, each a card linking out to its page, in a row that scrolls sideways
+               to the screen's edge. The shared component (masters/go-beyond, 2 Dec 2026) draws it into #v1-p-regions -->
           <section class="tp-home-sec v1-p-beyond" id="v1-p-beyond" aria-labelledby="v1-p-beyond-title">
             <h3 class="tp-sec-title" id="v1-p-beyond-title">Go beyond the match</h3>
             <p class="tp-home-intro">Between matches there is a lot of NSW within reach of Sydney and Newcastle.</p>
@@ -887,6 +889,7 @@
 <script src="v1/v1-plan.js"></script>
 <script src="concepts-articles.js"></script>
 <script src="v1/ex-nsw-basemap.js"></script><!-- the drawn base map (a copy of masters/nsw-basemap): the trip map and Where the matches are -->
+<script src="v1/ex-faqs.js"></script><!-- The FAQs: the shared component (masters/faqs, 2 Dec 2026), this page's own copy -->
 <script src="v1/concepts-home.js"></script>
 <script src="v1/v1-flow-c.js"></script>
 <script src="v1/v1-narrative.js"></script><!-- the narrative plan page (27 Nov 2026) -->
@@ -895,6 +898,7 @@
 <script src="v1/v1-flow-motion.js"></script>
 <script src="v1/v1-flow-foot.js"></script>
 <script src="v1/ex-where-the-matches.js"></script>
+<script src="v1/ex-go-beyond.js"></script>
 <script src="v1/v1-phase.js"></script><!-- Phase 2 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, the planner) -->
 <script>
 /* Pick your team: annotation layer. Same switch, numbered badges and list as the itinerary prototype. Switch it on to
@@ -988,6 +992,7 @@
     ] },
     { sel: "#v1-p-beyond", title: "Home: Go beyond the match", points: [
       "Regions within reach of Sydney and Newcastle, each linking out to its own page, with a link to road trips in NSW, so a fan with days between matches has somewhere to go.",
+      "Design (2 Dec 2026, the shared component): a row of cards that scrolls sideways, running to the screen\u2019s edge, each with how far it is (a gap field, so pink with Annotations on). It was a stacked list until then.",
       "Data: the one-line descriptions are the prototype\u2019s own and sample until the content team confirms them."
     ] },
     { sel: "#tp-home-share", title: "Home: Share", points: [

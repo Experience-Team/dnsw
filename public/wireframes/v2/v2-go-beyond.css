@@ -1,0 +1,17 @@
+/* COPY of masters/go-beyond/go-beyond.css for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:fbc961da6503 copy:528976163bbe */
+/* Go beyond the match (30 Nov 2026; the master since 2 Dec 2026, from Phase 1's copy): a row of cards that scrolls sideways.
+   It runs to the screen's edge (the window's on desktop) past the margins; the first card lines up with the heading and the next
+   peeks. Cards are square with a 1px ink line, all one height, the link at the foot */
+#tp-phone .v2-p1-regions { display: flex; gap: var(--space-3); margin: var(--space-4) calc(-1 * var(--v2-p1-bleed, var(--space-5))) 0; padding: 0 var(--v2-p1-bleed, var(--space-5)) var(--space-1); list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--v2-p1-bleed, var(--space-5)); scrollbar-width: none; }
+#tp-phone .v2-p1-regions::-webkit-scrollbar { display: none; }
+#tp-phone .v2-p1-region { flex: 0 0 min(280px, 76%); scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--space-2); box-sizing: border-box; padding: var(--space-4); border: 1px solid var(--c-ink); background: var(--c-paper, #faf7f0); }
+#tp-phone .v2-p1-region-t { margin: 0; font-size: 1.25rem; font-weight: var(--fw-semi); line-height: 1.2; }
+#tp-phone .v2-p1-region-g { margin: 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
+#tp-phone .v2-p1-region-l { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
+#tp-phone .v2-p1-region .tp-link { margin-top: auto; align-self: flex-start; }
+
+/* Desktop (the 12-column page) */
+@media (min-width: 801px) {
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-regions { gap: var(--space-5); }
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-region { flex-basis: 320px; padding: var(--space-5); }
+}

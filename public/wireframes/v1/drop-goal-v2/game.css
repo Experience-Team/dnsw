@@ -1,4 +1,5 @@
-/* Drop goal, Version 2: the kick screen. High fidelity follows docs/drop-goal-style.png (right) and the reference
+/* COPY of masters/drop-goal/game.css for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:4f8490eb579a copy:4f8490eb579a */
+/* Drop goal: the kick screen. High fidelity follows docs/drop-goal-style.png (right) and the reference
    picture of 25 Nov 2026 (the pitch, posts, bar and call to kick); the wireframe keeps the same layout in greys.
    Every colour is a token here, set per theme. The pitch is a shade deeper than the reference's #67a356, so the
    white call to kick keeps 3:1 against it. */
@@ -328,7 +329,7 @@ html:is([data-phase="goal"], [data-phase="result"]):not(.is-practice):not(.is-de
 #dg-r-save[aria-pressed="true"], :root[data-theme="wireframe"] #dg-r-save[aria-pressed="true"] { background: transparent; color: var(--ink); }
 @media (hover: hover) { #dg-r-save[aria-pressed="false"]:hover { background: #2b2b2b; } }
 
-/* ---------- In the Version 2 page (html.in-page): room for the page's Back button, top left ---------- */
+/* ---------- In the page (html.in-page): room for the page's Back button, top left ---------- */
 .in-page .dg-top { left: 108px; }
 .in-page .dg-who { top: 64px; left: var(--pad-x); max-width: calc(100% - 2 * var(--pad-x)); }
 .in-page .dg-table { top: 108px; }
@@ -339,13 +340,13 @@ html:is([data-phase="goal"], [data-phase="result"]):not(.is-practice):not(.is-de
 @media (max-width: 699px) { .dg-r-card { position: relative; } .dg-r-close { display: grid; top: 16px; right: 16px; width: 36px; height: 36px; z-index: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); } }
 @media (min-width: 700px) { .in-page .dg-who { top: 20px; left: 180px; max-width: calc(100% - 180px - 64px); } .in-page .dg-table { top: 84px; } .in-page .dg-prac { top: 84px; } }
 
-/* The result card's links: See the places, and after a save in the Version 2 page, the count and the way to Your plan */
+/* The result card's links: See the places, and after a save in the page, the count and the way to Your plan */
 .dg-r-links { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 0; }
 .dg-plan { font-weight: 700; }
 .dg-plan[hidden] { display: none; }
 /* in the places list it takes the count line's place exactly, so the first save moves nothing */
 #dg-pl-count:empty { display: none; }
-.dg-pl-p .dg-plan { display: block; width: fit-content; min-height: 0; margin-top: 4px; font: 700 14px/1.4 var(--ui); color: var(--ink); }
+.dg-pl-p .dg-plan { display: block; width: fit-content; min-height: 0; margin-top: 4px; font: 700 16px/1.4 var(--ui); color: var(--ink); }   /* the paragraph's size, so swapping the count for this link moves nothing (2 Dec 2026) */
 .dg-pl-p .dg-plan[hidden] { display: none; }
 
 /* The practice kick is the pitch and the kick alone: the table and the kicker's line wait until the game is ready,
@@ -354,7 +355,7 @@ html:is([data-phase="goal"], [data-phase="result"]):not(.is-practice):not(.is-de
 .is-practice .dg-table, .is-practice .dg-who { opacity: 0; visibility: hidden; transition: none; }
 @media (prefers-reduced-motion: reduce) { .dg-table, .dg-who { transition: none; } }
 
-/* In the Version 2 page the places have their own way in on Home (Or see all the places), so the game itself does not
+/* In the page the places have their own way in on Home (Or see all the places), so the game itself does not
    offer See the places, on the pitch or on a result card (24 Nov) */
 /* 28 Nov 2026: after three misses in a row the pitch offers them (game.js, is-struggling), so nobody has to score to
    see the places. Its place is kept either way */

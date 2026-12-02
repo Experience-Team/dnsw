@@ -1,4 +1,5 @@
-/* Drop goal, Version 2: the kicker, one rigged SVG figure in four poses (ready, drop, kick, follow-through).
+/* COPY of masters/drop-goal/kicker.js for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:28785a32c1b4 copy:28785a32c1b4 */
+/* Drop goal: the kicker, one rigged SVG figure in four poses (ready, drop, kick, follow-through).
    Copied from ../drop-goal/js/rig.js (Options A to C's game, 24 Nov 2026), so a change there never moves this one:
    the same skeleton, joints and part drawings. Poses are joint angles only, so the figure never changes shape; the
    game tweens between them. Drawn side-on, facing right, ground at y = 0. Angles in degrees, + is clockwise: backwards

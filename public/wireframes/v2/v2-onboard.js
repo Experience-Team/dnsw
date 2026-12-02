@@ -75,7 +75,7 @@
     if (!open) return;
     clearTimeout(going); going = 0;
     open = false;
-    ob.hidden = true; gameFrame.inert = false; if (howBtn) howBtn.hidden = false;
+    ob.hidden = true; gameFrame.inert = false; if (window.v2Play && window.v2Play.syncHow) window.v2Play.syncHow(); else if (howBtn) howBtn.hidden = false;
     phone.classList.remove('v2-onboarding');
     if (play && window.v2Play) window.v2Play.enter();
   }

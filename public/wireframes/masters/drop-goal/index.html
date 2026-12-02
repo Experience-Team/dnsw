@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Drop goal: the kick screen (24 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy, masters/drop-goal/). Each
+     prototype shows its own copy in a frame (Phase 1: v2/drop-goal/, Phase 2 and Experimental: v1/drop-goal-v2/), and it
+     works opened on its own. Style: docs/drop-goal-style.png (right). Mechanic: concept lab card 10, ported unchanged
+     (game.js). ?team=<name> dresses the kicker and the ball in that team's colours (default kit without); always high
+     fidelity (low fidelity was removed on 29 Nov 2026). It talks to its page through window.__PLAY__ and window.__SAVED__,
+     keeps its own keys under __STORE__, and reads the prototype's match fixtures (../concepts-fixtures.js) only. -->
+<script>(function () {
+  var d = document.documentElement, q = location.search, t = 'hifi';
+  try { if (parent !== window && parent.document) t = parent.document.documentElement.getAttribute('data-theme') === 'hifi' ? 'hifi' : 'wireframe'; } catch (e) {}
+  d.setAttribute('data-theme', t);
+  // ?demo: Home's snippet, the game playing itself and taking no input. With a mouse the words say Click, not Tap
+  // (is-click), here and in the game itself
+  if (/[?&]demo(?:&|$)/.test(q)) d.classList.add('is-demo');
+  // In the page's layer, its Back button sits top left: the logo, the kicker's line and Kick again make room
+  else try { if (parent !== window && parent.__PLAY__) d.classList.add('in-page'); } catch (e) {}
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) d.classList.add('is-click');
+})();</script>
+<title>Drop goal · __NAME__</title>
+<link rel="stylesheet" href="game.css" />__FOCUSRING__
+</head>
+<body>
+<main class="dg" id="dg" tabindex="0" role="button"
+  aria-label="Drop goal. Press Space or Enter, or tap, to drop the ball, then again to kick it as it bounces up off the ground, about a second later, to put it through the posts.">
+  <svg class="dg-scene" id="dg-scene" viewBox="0 0 390 520" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    <g id="dg-lines"></g>
+    <g id="dg-frame"></g>
+    <g id="dg-posts"></g>
+    <!-- Where the ball lands (28 Nov 2026): a ring on the ground that closes as the ball falls and fills yellow while a kick would score, so the timing is read where the ball is -->
+    <g id="dg-spot"><ellipse class="dg-spot" id="dg-spot-e" rx="0" ry="0" opacity="0"/></g>
+    <g id="dg-kicker"></g>
+    <g id="dg-ball"></g>
+  </svg>
+  <!-- Who is kicking, and the way to change it (the page's team screen). Shown when the page shows the game -->
+  <p class="dg-who" id="dg-who" hidden><span id="dg-who-t"></span><span aria-hidden="true"> &middot; </span><button type="button" class="dg-link" id="dg-change">Change<span class="dg-vh"> team</span></button></p>
+  <!-- The practice kick (28 Nov 2026): a panel where the nation table goes, up for the whole practice, so the mode is named at a size people read. The table takes its place when the game starts -->
+  <div class="dg-prac" id="dg-prac">
+    <p class="dg-prac-h">Practice</p>
+    <p class="dg-prac-p">This kick doesn&rsquo;t count. The ball waits for you.</p>
+    <button type="button" class="dg-link" id="dg-skip">Skip practice</button>
+  </div>
+  <!-- The handover (28 Nov 2026): after the practice kick, one card says the game starts now, and a tap starts it -->
+  <div class="dg-now" id="dg-now" hidden><p class="dg-now-h">Now for real</p><p class="dg-now-p" id="dg-now-p"></p></div>
+  <header class="dg-top">
+    <img class="dg-logo" src="../../assets/images/tth-logo.webp" alt="The Third Half" width="72" height="54" />
+  </header>
+  <!-- Nation table (sample scores, out of scope to make real). A goal adds 3 to the kicker's nation. -->
+  <aside class="dg-table" id="dg-table" aria-labelledby="dg-table-h">
+    <h2 class="dg-table-h" id="dg-table-h">Nation table · <span class="dg-sample dg-sample-word">Sample</span></h2>
+    <ol class="dg-rows" id="dg-rows"></ol>
+    <button type="button" class="dg-share" id="dg-share">Share the table</button>
+  </aside>
+  <div class="dg-foot">
+    <p class="dg-hint" id="dg-hint">Then tap again as it bounces.</p>
+    <!-- The timing meter (28 Nov 2026; it was a pill with the ball riding it, which read as a slider to drag): a flat track that
+         fills from the left, with the KICK block named above it; a tick stays where the kick was taken. Empty and dimmed at rest -->
+    <div class="dg-bar" id="dg-bar" aria-hidden="true">
+      <div class="dg-track"><i class="dg-fill" id="dg-fill"></i><i class="dg-zone" id="dg-zone"><b class="dg-zone-l" id="dg-zone-l">Kick</b></i><i class="dg-mark" id="dg-mark"></i></div>
+    </div>
+    <p class="dg-head" id="dg-head" aria-hidden="true">Tap to drop</p>
+    <button type="button" class="dg-link dg-link--pitch" id="dg-see">See the places</button>
+  </div>
+  <!-- Demo only (?demo): where each of the two presses lands, marked and named. A ring and "Tap 1", "Tap 2" on touch
+       screens; with a mouse, a pointer on the ring and "Click 1", "Click 2" -->
+  <i class="dg-tap" id="dg-tap" aria-hidden="true"><span class="dg-tap-ring" id="dg-tap-ring"></span><svg class="dg-tap-cur" width="22" height="26" viewBox="0 0 22 26" focusable="false"><path d="M2 2v19l5-4.6 3.4 7.6 3.2-1.5-3.3-7.4H18z" fill="#fff" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/></svg><b class="dg-tap-l" id="dg-tap-l"></b></i>
+</main>
+<!-- Result screen (docs/drop-goal-style.png, left): the pitch with the place framed in the posts and Kick again, then the
+     place card inside the coloured borders. Stacked on phones, side by side from 700px wide. -->
+<section class="dg-result" id="dg-result" hidden aria-labelledby="dg-r-name">
+  <div class="dg-r-pitch">
+    <svg class="dg-r-posts" id="dg-r-frame" viewBox="196 16 176 300" aria-hidden="true" focusable="false"></svg>
+    <button type="button" class="dg-again" id="dg-r-again"><svg class="dg-again-ball" id="dg-r-ball" viewBox="-19 -14 38 28" width="52" height="38" aria-hidden="true" focusable="false"></svg><span>Kick again</span></button>
+  </div>
+  <div class="dg-r-frame-wrap">
+    <article class="dg-r-card" id="dg-r-card">
+      <!-- Phones only (24 Nov): the card closes with its own cross, top right, and the page's Back steps aside while the
+           card is up, so nothing beside the card reads as closing it. It does what Kick again does -->
+      <button type="button" class="dg-close dg-r-close" id="dg-r-close" aria-label="Close this card"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="dg-r-photo" id="dg-r-photo"></div>
+      <div class="dg-r-body">
+        <p class="dg-r-kicker">The ball landed in &hellip;</p>
+        <div class="dg-r-titlerow">
+          <h2 class="dg-r-name" id="dg-r-name" tabindex="-1"></h2>
+          <button type="button" class="dg-save" id="dg-r-save"></button>
+        </div>
+        <div id="dg-r-tags"></div>
+        <p class="dg-r-desc" id="dg-r-desc"></p>
+        <dl class="dg-r-rows">
+          <!-- The team's next NSW match, beside the place (January brief): from the fixtures. Not shown for a watch party,
+               whose FITS row is the match itself -->
+          <div id="dg-r-match-row"><dt>Match</dt><dd id="dg-r-match"></dd></div>
+          <div><dt>Fits</dt><dd id="dg-r-fits"></dd></div>
+          <div><dt>Travel</dt><dd class="dg-sample" id="dg-r-travel"></dd></div>
+        </dl>
+        <!-- A place: its page on sydney.com or visitnsw.com, in a new tab (29 Nov 2026). Not shown for a watch party, which has no page -->
+        <p class="dg-r-more"><a class="dg-link dg-r-out" id="dg-r-out" href="#" target="_blank" rel="noopener" hidden></a></p>
+        <!-- A watch party only: the later rounds are in NSW if the team gets through -->
+        <p class="dg-r-later" id="dg-r-later" hidden></p>
+        <p class="dg-r-links"><button type="button" class="dg-link" id="dg-r-see">See the places</button><!-- In the page, after a save: the count, and the way to the list (Your plan) --><button type="button" class="dg-link dg-plan" id="dg-r-plan" hidden></button></p>
+      </div>
+    </article>
+  </div>
+</section>
+<!-- See the places: every place, the person's first, each with Save. Open from the kick screen and the result, so
+     nobody has to score to see them. -->
+<section class="dg-places" id="dg-places" hidden role="dialog" aria-modal="true" aria-labelledby="dg-pl-title">
+  <button type="button" class="dg-close" id="dg-pl-close" aria-label="Close the places"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <h2 class="dg-pl-title" id="dg-pl-title" tabindex="-1">The places through the posts &middot; <span class="dg-sample dg-sample-word">Sample</span></h2>
+  <p class="dg-pl-p">No goal needed. Add any of them to your plan. <span id="dg-pl-count"></span><button type="button" class="dg-link dg-plan" id="dg-pl-plan" hidden></button></p>
+  <div id="dg-pl-body"></div>
+</section>
+<!-- How to play (28 Nov 2026): the page's ? opens this, not a practice kick straight away. A tap outside, the cross or Escape closes it -->
+<div class="dg-how-wrap" id="dg-how" hidden>
+  <section class="dg-how" role="dialog" aria-modal="true" aria-labelledby="dg-how-h">
+    <button type="button" class="dg-close" id="dg-how-x" aria-label="Close how to play"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <h2 class="dg-how-h" id="dg-how-h" tabindex="-1">How to play</h2>
+    <ol class="dg-how-l">
+      <li><b><span class="dg-w">Tap</span></b> to drop the ball.</li>
+      <li><b><span class="dg-w">Tap</span> again</b> as it bounces.</li>
+      <li>A goal lands on a place. Add the ones you like to your plan.</li>
+    </ol>
+    <button type="button" class="dg-how-go" id="dg-how-prac">Try a practice kick</button>
+  </section>
+</div>
+<p class="dg-sr" id="dg-say" aria-live="polite"></p>
+<script src="../concepts-fixtures.js"></script>
+<script src="places.js"></script>
+<script src="watch-parties.js"></script>
+<script src="kit.js"></script>
+<script src="kicker.js"></script>
+<script src="result.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

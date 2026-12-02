@@ -1,11 +1,12 @@
-/* Drop goal, Version 2: watch parties (24 Nov 2026, the January brief). Edit this list freely.
+/* COPY of masters/drop-goal/watch-parties.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:5e7a98ec1e4b copy:5e7a98ec1e4b */
+/* Drop goal: watch parties (24 Nov 2026, the January brief). Edit this list freely.
    For a team with no match in NSW, a goal lands on one of that team's watch parties, on the same card as a place.
    SAMPLE DATA, ALL OF IT: no watch party data exists, so every record here is invented for the prototype and shows in
    pink with Annotations on. Data contract §20 (watch parties), every field `gap`.
    - Precincts, public venues and fan sites only, never an individual business. The sites are real public places; that
      anything is screened there is invented.
    - team: who it is for. In real data this is worked out from the match (§20); it is held here to keep the file readable.
-   - match: the fixture being screened, by its date and teams as in ../../concepts-fixtures.js (§17).
+   - match: the fixture being screened, by its date and teams as in ../concepts-fixtures.js (§17).
    - Every team with no NSW match has one in Sydney and one in Newcastle.
    Known gap, not solved: a watch party is tied to one match, so its card goes stale once that match has passed. */
 window.DG2Parties = [

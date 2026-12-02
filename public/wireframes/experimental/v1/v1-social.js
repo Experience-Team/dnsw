@@ -1,7 +1,8 @@
-/* Sydney on social (25 Nov 2026), Version 1's own copy. The Home section (#tp-soc): a ring for each account that has
+/* COPY of masters/social/social.js for Experimental (tp-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:ee9d88176b3c copy:cb7fbacff740 */
+/* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy). The Home section (#tp-soc): a ring for each account that has
    stories, a row of recent posts and a Visit button for each account; and the viewer, over the whole phone, which plays an
    account's stories or shows one post. Data: window.cnSocial (concepts-social.js, all gap fields, invented sample content;
-   docs/product-data-contract.md §21). Styles: v1-social.css. Version 2 has its own copy (v2/v2-social.js).
+   docs/product-data-contract.md §21). Styles: social.css.
    Empty states: no accounts hides the section; an account with no stories is a plain button (no ring); no posts hides the
    row. Links are placeholders until the accounts are confirmed: they announce that and go nowhere. Seen rings are kept
    in tp-soc-v1. In the viewer: tap right or Next for the next story, tap left or Previous for the one before, hold to

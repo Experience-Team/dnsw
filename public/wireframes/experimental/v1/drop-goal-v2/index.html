@@ -1,15 +1,15 @@
+<!-- COPY of masters/drop-goal/index.html for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:fcd44df68525 copy:20b317fe5ac3 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<!-- SANDBOX copy (27 Nov 2026) of Version 2's Drop goal (v2/drop-goal/), shown by the sandbox page (../index.html, v1/sb-play.js). It loads only files in the sandbox, and keeps its state under sb:.
-     Drop goal, Version 2: the kick screen (24 Nov 2026). Shown in the Version 2 phone (../prototype-pick-your-team-v2.html)
-     in a frame, and it works opened on its own. Style: docs/drop-goal-style.png (right). Mechanic: concept lab card 10,
-     ported unchanged (game.js). ?team=<name> dresses the kicker and the ball in that team's colours (default kit
-     without); always high fidelity (low fidelity was removed on 29 Nov 2026). Nothing here is
-     shared with Options A to C's game (../drop-goal/): kit.js and kicker.js are copies. Reads the shared match
-     fixtures (../concepts-fixtures.js) only. -->
+<!-- Drop goal: the kick screen (24 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy, masters/drop-goal/). Each
+     prototype shows its own copy in a frame (Phase 1: v2/drop-goal/, Phase 2 and Experimental: v1/drop-goal-v2/), and it
+     works opened on its own. Style: docs/drop-goal-style.png (right). Mechanic: concept lab card 10, ported unchanged
+     (game.js). ?team=<name> dresses the kicker and the ball in that team's colours (default kit without); always high
+     fidelity (low fidelity was removed on 29 Nov 2026). It talks to its page through window.sbPlay and window.sbSaved,
+     keeps its own keys under exp:flow-c:, and reads the prototype's match fixtures (../concepts-fixtures.js) only. -->
 <script>(function () {
   var d = document.documentElement, q = location.search, t = 'hifi';
   try { if (parent !== window && parent.document) t = parent.document.documentElement.getAttribute('data-theme') === 'hifi' ? 'hifi' : 'wireframe'; } catch (e) {}
@@ -17,11 +17,11 @@
   // ?demo: Home's snippet, the game playing itself and taking no input. With a mouse the words say Click, not Tap
   // (is-click), here and in the game itself
   if (/[?&]demo(?:&|$)/.test(q)) d.classList.add('is-demo');
-  // In the Version 2 page's layer, its Back button sits top left: the logo, the kicker's line and Kick again make room
+  // In the page's layer, its Back button sits top left: the logo, the kicker's line and Kick again make room
   else try { if (parent !== window && parent.sbPlay) d.classList.add('in-page'); } catch (e) {}
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) d.classList.add('is-click');
 })();</script>
-<title>Drop goal · Sandbox</title>
+<title>Drop goal · Experimental</title>
 <link rel="stylesheet" href="game.css" />
 </head>
 <body>
@@ -36,7 +36,7 @@
     <g id="dg-kicker"></g>
     <g id="dg-ball"></g>
   </svg>
-  <!-- Who is kicking, and the way to change it (the Version 2 page's team screen). Shown when the page shows the game -->
+  <!-- Who is kicking, and the way to change it (the page's team screen). Shown when the page shows the game -->
   <p class="dg-who" id="dg-who" hidden><span id="dg-who-t"></span><span aria-hidden="true"> &middot; </span><button type="button" class="dg-link" id="dg-change">Change<span class="dg-vh"> team</span></button></p>
   <!-- The practice kick (28 Nov 2026): a panel where the nation table goes, up for the whole practice, so the mode is named at a size people read. The table takes its place when the game starts -->
   <div class="dg-prac" id="dg-prac">
@@ -101,7 +101,7 @@
         <p class="dg-r-more"><a class="dg-link dg-r-out" id="dg-r-out" href="#" target="_blank" rel="noopener" hidden></a></p>
         <!-- A watch party only: the later rounds are in NSW if the team gets through -->
         <p class="dg-r-later" id="dg-r-later" hidden></p>
-        <p class="dg-r-links"><button type="button" class="dg-link" id="dg-r-see">See the places</button><!-- In the Version 2 page, after a save: the count, and the way to the list (Your plan) --><button type="button" class="dg-link dg-plan" id="dg-r-plan" hidden></button></p>
+        <p class="dg-r-links"><button type="button" class="dg-link" id="dg-r-see">See the places</button><!-- In the page, after a save: the count, and the way to the list (Your plan) --><button type="button" class="dg-link dg-plan" id="dg-r-plan" hidden></button></p>
       </div>
     </article>
   </div>

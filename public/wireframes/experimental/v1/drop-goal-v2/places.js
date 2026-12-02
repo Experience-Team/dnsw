@@ -1,4 +1,5 @@
-/* Drop goal, Version 2: the places a goal can land in (24 Nov 2026). Edit this list freely.
+/* COPY of masters/drop-goal/places.js for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:0d0d0b8f4184 copy:0d0d0b8f4184 */
+/* Drop goal: the places a goal can land in (24 Nov 2026). Edit this list freely.
    Data contract §19 (destinations), every field `gap`: fixtures only. Places are precincts, areas and standalone
    attractions, never a business: DNSW does not favour one product over another.
    - summary: the destination page's direct answer, from concepts-destinations.js (sydney.com and visitnsw.com, read
@@ -8,7 +9,7 @@
    - image: a file in ../assets/images/, or null for the drawn placeholder. stand_in: true when the picture is a
      closest match, not the place itself (pink with Annotations on). Pictures of businesses are never used.
    - tags: up to three, sample until the content team sets them. */
-// 28 Nov 2026 (sandbox): Cabramatta, Bondi to Coogee walk, Parramatta and The Rocks use photos supplied by the user, for the prototype only (not for public use)
+// 28 Nov 2026: Cabramatta, Bondi to Coogee walk, Parramatta and The Rocks use photos supplied by the user, for the prototype only (not for public use)
 window.DG2Places = [
   { id: 'cabramatta', url: 'https://www.sydney.com/destinations', name: 'Cabramatta', host_city: 'sydney', ground: 'Stadium Australia',
     tags: ['Food', 'Culture', 'Western Sydney'],

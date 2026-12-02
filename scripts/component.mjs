@@ -22,11 +22,21 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydn
 
 // The tokens, longest first so no token is read as part of another
 export function fill(text, p) {
+  // A component's own tokens first (settings "tokens": __PLAY__, __STORE__ and the like, for the names a page already gives
+  // what the component talks to), then the shared ones
+  for (const [k, v] of Object.entries(p.tokens || {})) text = text.replaceAll(`__${k}__`, v);
   return text.replaceAll('__PICKER__', p.picker).replaceAll('__FLOW__', p.flow).replaceAll('__P__', p.prefix)
     .replaceAll('__G__', p.global).replaceAll('__H__', p.heading);
 }
-function comment(file, s) { return file.endsWith('.css') ? `/* ${s} */` : `/* ${s} */`; }
-const HEAD = /^\/\* COPY of (\S+) for (.+?) \((\S+)\), made (\S+) by npm run component:copy\. Don't edit: change the master and copy again\. master:([0-9a-f]{12}) copy:([0-9a-f]{12}) \*\/\n/;
+function comment(file, s) { return file.endsWith('.html') ? `<!-- ${s} -->` : `/* ${s} */`; }
+const HEAD = /^(?:\/\*|<!--) COPY of (\S+) for (.+?) \((\S+)\), made (\S+) by npm run component:copy\. Don't edit: change the master and copy again\. master:([0-9a-f]{12}) copy:([0-9a-f]{12}) (?:\*\/|-->)\n/;
+
+// A prototype's settings for one component: its own, with any the component overrides for it ("settings" in the component, for
+// names a prototype already had before the master, such as Experimental's v1FanSpots)
+export function settingsFor(name, key, cfg = config()) {
+  const c = cfg.components[name];
+  return { ...cfg.prototypes[key], ...((c.settings || {})[key] || {}) };
+}
 
 // The files a component puts into a prototype: its own, then the add-ons that prototype uses
 export function filesFor(name, key, cfg = config()) {
@@ -35,18 +45,28 @@ export function filesFor(name, key, cfg = config()) {
   const addons = (c.in[key] || []).flatMap((a) => c.addons[a] || []);
   return [...c.files, ...addons];
 }
-export function copyPath(file, p) { return join(WF, p.dir, p.prefix + file); }
+// A copy is named <prefix><file> (or <filePrefix><file> where a prototype's files and classes have different prefixes, as Phase 2's
+// v1-social.js with its tp-soc classes), unless the component keeps its files' names ("keepNames": true for all of them, or a list:
+// data files the pages already load by name, such as concepts-fixtures.js)
+// A component that is a folder ("folder": true, such as Drop goal, which runs in its own frame) is copied whole, under its own
+// file names, into the folder each prototype names in its settings ("dest")
+export function copyPath(file, p, c = {}) {
+  if (c.folder) return join(WF, p.dir, p.dest, file);
+  const keep = c.keepNames === true || (Array.isArray(c.keepNames) && c.keepNames.includes(file));
+  return join(WF, p.dir, (keep ? '' : p.filePrefix ?? p.prefix) + file);
+}
 
 export function copy(name, key) {
-  const cfg = config(), p = cfg.prototypes[key];
-  if (!p) throw new Error(`No prototype called ${key}: use ${Object.keys(cfg.prototypes).join(', ')}`);
+  const cfg = config();
+  if (!cfg.prototypes[key]) throw new Error(`No prototype called ${key}: use ${Object.keys(cfg.prototypes).join(', ')}`);
+  if (!cfg.components[name]) throw new Error(`No component called ${name} in masters/prototypes.json`);
   if (!(key in cfg.components[name].in)) throw new Error(`${name} is not set up for ${key} in masters/prototypes.json ("in")`);
-  const out = [];
+  const p = settingsFor(name, key, cfg), out = [];
   for (const f of filesFor(name, key, cfg)) {
     const master = readFileSync(join(MASTERS, name, f), 'utf8'), body = fill(master, p);
     const head = comment(f, `COPY of masters/${name}/${f} for ${p.name} (${p.prefix}), made ${today()} by npm run component:copy. Don't edit: change the master and copy again. master:${fp(master)} copy:${fp(body)}`) + '\n';
-    writeFileSync(copyPath(f, p), head + body);
-    out.push(relative(WF, copyPath(f, p)));
+    writeFileSync(copyPath(f, p, cfg.components[name]), head + body);
+    out.push(relative(WF, copyPath(f, p, cfg.components[name])));
   }
   return out;
 }
@@ -56,9 +76,9 @@ export function check() {
   const cfg = config(), rows = [];
   for (const [name, c] of Object.entries(cfg.components)) {
     for (const key of Object.keys(c.in)) {
-      const p = cfg.prototypes[key];
+      const p = settingsFor(name, key, cfg);
       for (const f of filesFor(name, key, cfg)) {
-        const at = copyPath(f, p), where = relative(WF, at);
+        const at = copyPath(f, p, c), where = relative(WF, at);
         if (!existsSync(at)) { rows.push({ name, key, file: where, state: 'missing', ok: false }); continue; }
         const text = readFileSync(at, 'utf8'), m = HEAD.exec(text);
         if (!m) { rows.push({ name, key, file: where, state: 'no copy header', ok: false }); continue; }
@@ -98,7 +118,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const done = copy(a, b);
       console.log(`Copied ${a} into ${b}:\n  ${done.join('\n  ')}`);
       const p = config().prototypes[b];
-      console.log(`\nThe page (${p.page}) loads each copy itself. Add-ons load before the component's script. Where the matches are draws into\n  <section class="tp-home-sec" id="${p.prefix}wm"></section>`);
+      console.log(`\nThe page (${p.page}) loads each copy itself, from its own folder. Add-ons load before the component's script.`);
     } else if (cmd === 'check') {
       const r = check();
       for (const x of r.rows) console.log(`${x.ok ? 'ok  ' : 'DIFF'}  ${x.name} in ${x.key}: ${x.file}: ${x.state}${x.lines && x.lines.length ? ` (${x.lines.join(', ')})` : ''}`);

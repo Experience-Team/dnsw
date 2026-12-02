@@ -1,0 +1,80 @@
+// Shared components made masters on 2 Dec 2026 (masters/drop-goal, masters/go-beyond, masters/faqs). One set of tests, run on every
+// prototype that has a copy: the prototypes and their settings come from masters/prototypes.json, so a prototype that gains a
+// component gains its tests. Each prototype's own spec keeps what is about its page around the component.
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const CFG = JSON.parse(readFileSync(new URL('../../public/wireframes/masters/prototypes.json', import.meta.url), 'utf8'));
+const PHONE = { width: 390, height: 844 };
+const settings = (name, key) => ({ ...CFG.prototypes[key], ...((CFG.components[name].settings || {})[key] || {}) });
+const STORES = Object.keys(CFG.components['drop-goal'].in).map((k) => settings('drop-goal', k).tokens.STORE);
+
+// Drop goal: each copy keeps its keys under its own page's prefix (Experimental's used Phase 2's until 2 Dec 2026)
+for (const key of Object.keys(CFG.components['drop-goal'].in)) {
+  const p = settings('drop-goal', key), T = p.tokens;
+  test.describe(`Drop goal, in ${p.name}`, () => {
+    test('How to play opens its card, and a goal is kept under the page\'s own prefix and no other', async ({ page }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto(`/wireframes/${p.dir}/${p.dest}/index.html?team=Wales`);
+      await expect(page).toHaveTitle(`Drop goal · ${T.NAME}`);
+      await expect(page.locator('#dg-head')).toHaveText(/(tap|click) to drop/i);
+      await page.evaluate(() => localStorage.clear());
+      // How to play: a short card that offers the practice kick
+      await page.evaluate(() => window.__dgHow.open());
+      await expect(page.locator('#dg-how')).toBeVisible();
+      await expect(page.locator('#dg-how-prac')).toHaveText('Try a practice kick');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#dg-how')).toBeHidden();
+      // a drop, then a kick as it bounces
+      await page.evaluate(() => { const k = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); k(); setTimeout(k, 760); });
+      await page.waitForFunction(() => window.__dg2.phase() === 'result', null, { timeout: 8000 });
+      const keys = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]);
+      expect(keys).toContain(`${T.STORE}dg-last`);
+      for (const other of STORES.filter((s) => s !== T.STORE)) expect(keys.filter((k) => k.startsWith(other)), `nothing under ${other}`).toEqual([]);
+    });
+  });
+}
+
+// Go beyond the match: a row of cards that runs to the screen's edges, the first lined up with the heading
+for (const key of Object.keys(CFG.components['go-beyond'].in)) {
+  const p = settings('go-beyond', key), B = p.tokens.B;
+  test(`Go beyond the match, in ${p.name}: seven cards in a row to the screen's edges, each linking out`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(`/wireframes/${p.page}?phone&reset`);
+    const row = page.locator(`#${B}-regions`);
+    await expect(row.locator('li')).toHaveCount(7);
+    await expect(row).toHaveAttribute('aria-label', 'Regions and road trips');
+    await page.locator(`#${B}-beyond`).scrollIntoViewIfNeeded();
+    const g = await page.evaluate((B) => {
+      const ph = document.getElementById('tp-phone').getBoundingClientRect(), ul = document.getElementById(`${B}-regions`), r = ul.getBoundingClientRect();
+      const first = ul.querySelector('li').getBoundingClientRect(), title = document.querySelector(`#${B}-beyond .tp-sec-title`).getBoundingClientRect();
+      return { left: Math.round(r.left - ph.left), right: Math.round(ph.right - r.right), lined: Math.round(first.left - title.left), scrolls: ul.scrollWidth > ul.clientWidth, h: ul.querySelector('li > :first-child').tagName.toLowerCase() };
+    }, B);
+    expect(g).toEqual({ left: 0, right: 0, lined: 0, scrolls: true, h: p.tokens.H2 });
+    const links = row.locator('a');
+    await expect(links).toHaveCount(7);
+    for (const a of await links.all()) await expect(a).toHaveAttribute('target', '_blank');
+    // how far each place is (a gap field), except the road trips card
+    await expect(row.locator(`.${B}-region-g`)).toHaveCount(6);
+  });
+}
+
+// The FAQs: six questions, each opening and closing on its own
+for (const key of Object.keys(CFG.components.faqs.in)) {
+  const p = settings('faqs', key);
+  test(`The FAQs, in ${p.name}: six questions, each opens and closes on its own`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(`/wireframes/${p.page}?phone&reset`);
+    const qs = page.locator('#tp-faq .tp-faq-q');
+    await expect(qs).toHaveCount(6);
+    await expect(qs.first()).toHaveText('How can I buy Rugby World Cup 2027 tickets?');
+    await qs.first().scrollIntoViewIfNeeded();
+    await qs.first().click();
+    await expect(qs.first()).toHaveAttribute('aria-expanded', 'true');
+    await expect(qs.nth(1)).toHaveAttribute('aria-expanded', 'false');
+    const link = page.locator('#tp-faq-a0 a.tp-faq-link').first();
+    await expect(link).toHaveAttribute('target', '_blank');
+    await qs.first().click();
+    await expect(qs.first()).toHaveAttribute('aria-expanded', 'false');
+  });
+}

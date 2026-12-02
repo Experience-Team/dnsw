@@ -1,4 +1,5 @@
-/* Drop goal, Version 2: the kicker's kit and skin, and the ball's stripes, from a team's palette.
+/* COPY of masters/drop-goal/kit.js for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:5b24c32bceb5 copy:5b24c32bceb5 */
+/* Drop goal: the kicker's kit and skin, and the ball's stripes, from a team's palette.
    Copied from ../drop-goal/js/teams.js (Options A to C's game, 24 Nov 2026) so a change there never moves this
    game: the 24 teams' flag colours (Figma node 395:531) and the skin rule, trimmed to what the kick screen needs.
    Skin (25 Nov 2026): brown for every kicker, as the reference picture has it. The earlier rule (a blue or green from

@@ -35,7 +35,7 @@ one version that moves the other's screenshots or fails its smoke tests is a reg
 | `v2-onboard.js` | Drop goal's team screen (24 Nov 2026), over the game when no team is picked and from Change on the pitch: the hand of cards (`#tp-picker`, built by `v2-teams.js`), which is in this screen's markup since 2 Dec 2026, on the pitch. One tap picks the kicker, shows "Kicking for [team]" for half a second and opens the pitch. The rules screen that followed it is gone; the game has a practice kick instead (`drop-goal/game.js`, started by `v2-view.js` the first time and from the ?). Seen is kept as `v2:v2ob-seen`. |
 | `v2-teams.js` | The team engine (2 Dec 2026), what is left of Version 2's copy of `concepts-teams.js` once the old planner was removed: the saved state (`v2:tp-pick-v1`: the team picked and what is in Your plan; `?reset` clears it), the hand of 24 team cards on Drop goal's team screen, `say()` for screen readers (`#tp-live`, a direct child of the phone), toasts and `goTo()`. `window.v2Picker` has `state`, `save`, `say`, `esc`, `teams`, `flag`, `reduce`, `pickTeam`, `toast`, `toastHide` and `goTo`; a pick fires `tp:state` on `#tp-phone`. |
 | `v2-home.js` | Version 2's own copy of `concepts-home.js` (24 Nov 2026): the jumps, At a glance, the FAQs, the updates sign-up, articles, and the placeholder links that say where they will go (`.tp-out` with `href="#"`, shown only with annotations on). Ids and classes keep their `tp-` names so the shared styles apply. |
-| `drop-goal/` | Drop goal's kick screen (24 Nov 2026, `docs/drop-goal-brief.md`, Kick screen), shown in the phone in a frame. `kit.js` and `kicker.js` are copies of Options A to C's `drop-goal/js/teams.js` and `rig.js`, trimmed; `game.js` ports concept lab card 10's two-tap timing unchanged. `places.js` holds the places (§19 destinations, fixtures only) and `watch-parties.js` the watch parties (§20, invented sample data) for teams with no NSW match; `result.js` picks the place, and draws the result card and See the places. Save writes Version 2's own copy of the planner's saved state (`v2:tp-pick-v1`). `?demo` is Home's how-to-play snippet: the game plays itself once when the page asks, takes no input, and says and saves nothing. The practice kick (`window.__dgPractice`) is one untimed kick that does not count. With a mouse the game says Click where it says Tap. `?team=<names>` dresses the kicker; the page sets it from the teams picked on Home (`v2-view.js`). |
+| `drop-goal/` | A copy of the shared game, `../masters/drop-goal/` (2 Dec 2026, from Phase 2's copy: change the master, never this folder). Drop goal's kick screen (24 Nov 2026, `docs/drop-goal-brief.md`, Kick screen), shown in the phone in a frame. `kit.js` and `kicker.js` are copies of Options A to C's `drop-goal/js/teams.js` and `rig.js`, trimmed; `game.js` ports concept lab card 10's two-tap timing unchanged. `places.js` holds the places (§19 destinations, fixtures only) and `watch-parties.js` the watch parties (§20, invented sample data) for teams with no NSW match; `result.js` picks the place, and draws the result card and See the places. Save writes Version 2's own copy of the planner's saved state (`v2:tp-pick-v1`). `?demo` is Home's how-to-play snippet: the game plays itself once when the page asks, takes no input, and says and saves nothing. The practice kick (`window.__dgPractice`) is one untimed kick that does not count. With a mouse the game says Click where it says Tap. `?team=<names>` dresses the kicker; the page sets it from the teams picked on Home (`v2-view.js`). |
 
 Since the table above was written (all 24 Nov 2026, see `docs/handover-version-2.md`):
 
@@ -43,9 +43,10 @@ Since the table above was written (all 24 Nov 2026, see `docs/handover-version-2
   away when the layer closes, hides Back while a phone result card is up (`v2Play.back`), and takes `view=kick` off the
   address after opening the game.
 - The game layer has **Back** at the top left, not a close cross; How to play stays top right.
-- In the page, the game adds `html.in-page`: it makes room for Back, and See the places is not offered there.
-- `drop-goal/` buttons say Add and Added. A place with no picture shows a team-colour poster. The practice kick hides
-  the table, the kicker's line and How to play, and says Too soon or Too late. The caption above the bar types itself.
+- In the page, the game adds `html.in-page`: it makes room for Back, and Or see the places shows only after three misses.
+- `drop-goal/` buttons say Add and Added. A place with no picture shows a team-colour poster. The practice kick has its own
+  panel, ends on Got it and hands over with a Now for real card; ? opens How to play (`v2-view.js` calls `__dgHow`). The
+  caption above the bar types itself, except a line the next tap is timed against.
 
 ## Iterations
 
@@ -61,9 +62,9 @@ A saved iteration is frozen: later work goes into Version 2, never into a saved 
 
 ## Sydney on social (25 Nov 2026)
 
-`v2-social.js` and `v2-social.css` are Version 2's own copy of the Sydney on social module (Home, above the FAQs, and its
+`v2-social.js` and `v2-social.css` are Phase 1's copy of the shared Sydney on social module (`../masters/social/`, 2 Dec 2026; its Visit links open the real accounts since then) (Home, above the FAQs, and its
 full-screen viewer): classes, ids and globals start `v2-soc` / `v2Social`, and seen rings are kept in `v2:v2-soc-v1`.
-Version 1 has its own copy in `../v1/`. The fixtures, `../concepts-social.js`, are a shared data file, read only here.
+Its sample data is this folder's copy of `concepts-social.js`, from the same master.
 Fields are in `docs/product-data-contract.md` section 21.
 
 ## The desktop Home (26 Nov 2026)
@@ -124,9 +125,9 @@ Added 30 Nov to 1 Dec 2026:
 
 | File | What it holds |
 | --- | --- |
-| `v2-phase1.js` | Draws and runs Pick a team (all 24 teams, the 15 that play in NSW marked, one tap, no confirm; the grid stays once picked, with the team's card under it; a team with no NSW match), the regions, and the Share card. The map and match list are the where-the-matches component (below). The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
+| `v2-phase1.js` | Draws and runs Pick a team (all 24 teams, the 15 that play in NSW marked, one tap, no confirm; the grid stays once picked, with the team's card under it; a team with no NSW match), and the Share card. The map and match list, the regions (Go beyond the match) and the FAQs are shared components (below). The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
 | `v2-phase1.css` | Its styles (`v2-p1-`). |
-| `v2-fanspots.js` | Phase 1's own copy of Phase 2's sample fan zones, fan villages and pubs (`v1/v1-fanspots.js`), for the map's Fan zones and pubs layer. Every detail is sample. |
+| `v2-fanspots.js` | Sample fan zones, fan villages and pubs for the map's Fan zones and pubs layer, a copy of `../masters/fan-spots/`. Every detail is sample. |
 | `../prototype-pick-your-team-desktop.html` | Phase 1 at 1440 x 900, scaled to fit the window, so the desktop layout shows whatever the window size or zoom. |
 | `v2-nsw-basemap.js` | Phase 1's copy of `../masters/nsw-basemap/` (1 Dec 2026): the drawn NSW base map (the coast, harbour, lakes and place names as outlines, in a 2000 x 1000 space with its own `bounds`). Where the matches are draws it as an SVG, glides to fit the pins on show, and shows only the names the zoom allows. |
 
@@ -147,5 +148,11 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 | Where the matches are (the map and match list) | `v2-where-the-matches.js`, `.css`, drawn into `#v2-wm` | `../masters/where-the-matches/`, made from this prototype's own section | 1 Dec 2026 | settings only (prefix `v2-`, heading `h2`) |
 | Its layers add-on (Ideas, Fan zones and pubs, a pin's sheet) | `v2-where-the-matches-layers.js`, `.css` | `../masters/where-the-matches/` | 1 Dec 2026 | Phase 1 only (agreed 1 Dec 2026) |
 | The drawn NSW base map | `v2-nsw-basemap.js` (`window.v2BaseMap`) | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
+| Fan spots (sample fan zones, villages and pubs) | `v2-fanspots.js` | `../masters/fan-spots/` | 2 Dec 2026 | none |
+| The match fixtures and the data around them | `concepts-fixtures.js` (name kept) | `../masters/fixtures/` (from Phase 2's copy) | 2 Dec 2026 | none |
+| Sydney on social | `v2-social.js` and `.css`, and its data `concepts-social.js` | `../masters/social/` (from Phase 2's copy) | 2 Dec 2026 | classes `v2-soc`, global `v2Social` |
+| Drop goal (the game, in its own frame) | `drop-goal/` (the whole folder) | `../masters/drop-goal/` (from Phase 2's copy) | 2 Dec 2026 | tokens: the page's game and plan objects, storage prefix `v2:`, tab title, and the temporary focus-ring sheet |
+| Go beyond the match | `v2-go-beyond.js`, `.css` | `../masters/go-beyond/` (from Phase 1's copy) | 2 Dec 2026 | ids `v2-p1-`, card titles `h3` |
+| The FAQs | `v2-faqs.js` | `../masters/faqs/` | 2 Dec 2026 | none |
 
 Ids and classes start `v2-wm-` (until 1 Dec 2026 they were `v2-p1-` and `v2-m`: `#v2-p1-matches` is now `#v2-wm`). The page keeps two things of its own around the component: the pick moment glides to `#v2-wm` and focuses its heading, and the "For [team]" tag goes on `#v2-wm-title` (`v2-phase1.js`).
