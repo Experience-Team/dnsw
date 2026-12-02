@@ -38,7 +38,7 @@
   function drawDots() {
     if (!dotsEl) return;
     dotsEl.innerHTML = dotItems().map(function (x) {
-      return '<button type="button" class="__P__wm-dot is-' + x.kind + (x.s ? (/pub|club/.test(x.s.kind) ? ' is-pub' : ' is-fz') : '') + (addedKey(x.key) ? ' is-added' : '') + '" data-__P__wm-dot="' + esc(x.key) + '" aria-label="' + esc(dotLabel(x)) + '" aria-haspopup="dialog"><i aria-hidden="true"></i><b aria-hidden="true">' + esc(x.label) + '</b></button>';
+      return '<button type="button" class="__P__wm-dot is-' + x.kind + (x.s ? (/pub|club/.test(x.s.kind) ? ' is-pub' : ' is-fz') : '') + (addedKey(x.key) ? ' is-added' : '') + '" data-__P__wm-dot="' + esc(x.key) + '" aria-label="' + esc(dotLabel(x)) + '" aria-haspopup="dialog"><i aria-hidden="true"></i><b aria-hidden="true">' + (x.kind === 'idea' ? '<span class="__P__wm-dot-e">\uD83D\uDCA1</span>' : '') + esc(x.label) + '</b></button>';
     }).join('');
     positionDots();
   }

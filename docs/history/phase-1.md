@@ -39,3 +39,4 @@ never ran.
   it sits to fill the screen and shrinks back into its place; the cross (top right, 16px in), Escape or the icon close it.
   Pins work as before, and in Phase 1 a layer pin's sheet stacks over it. A change to the shared component, so the same in
   Phase 1, Phase 2 and Experimental.
+- The map's idea pins (the layers add-on) carry a lightbulb before their name, so they read as ideas at a glance (2 Dec 2026).
