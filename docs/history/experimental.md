@@ -46,3 +46,7 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
 - The article grid is a master component, `masters/articles`, the same in all three prototypes: the nine heads and sells
   supplied on 2 Dec 2026, each tile with its sell under the title, and the seven pictures supplied so far (Newcastle pubs and
   Roy and HG show an empty frame until theirs come). The full articles are to come, and each says so when opened. Experimental's fan zones article stays, opened from its own card, and is no longer in the grid.
+
+## Go beyond the match: pictures (2 Dec 2026)
+
+- Each Go beyond the match card leads with a picture of the place (the master component; no Add, as Experimental's plan keeps days and ideas).

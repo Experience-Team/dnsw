@@ -46,7 +46,7 @@
     var k = window.DG2Kit && window.DG2Kit.kitFor(team()), b = k && k.ball;
     return b ? { bg: b.stripe, band: b.stripe2 } : { bg: '#256a3e', band: '#fdce01' };
   }
-  function isMine(x) { return x && (x.kind === 'kick' || x.kind === 'v2art' || x.kind === 'v2idea' || x.kind === 'v2spot'); }
+  function isMine(x) { return x && (x.kind === 'kick' || x.kind === 'v2art' || x.kind === 'v2idea' || x.kind === 'v2spot' || x.kind === 'v2region'); }
   function mine() { return (state.added || []).filter(isMine); }
   function rowOf(it) {
     // An idea or a fan zone or pub added from the map's sheet (30 Nov 2026, v2-phase1.js)
@@ -57,6 +57,11 @@
     if (it.kind === 'v2spot') {
       var sp = SPOTS.filter(function (x) { return x.id === it.ref; })[0]; if (!sp) return null;
       return { id: it.id, type: 'Fan zone or pub', name: sp.name, line: (SPOT_KIND[sp.kind] || 'Fan zone') + ' · ' + sp.suburb + ' (sample)', place: { kind: 'spot', host_city: sp.city, location: sp.name + ', ' + sp.suburb }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(sp.name)) + '" aria-hidden="true"></span>' };
+    }
+    // A region from Go beyond the match (2 Dec 2026): its picture, and how far it is
+    if (it.kind === 'v2region') {
+      var rg = REGIONS().filter(function (x) { return x.id === it.ref; })[0]; if (!rg) return null;
+      return { id: it.id, type: 'Region', name: rg.n, line: 'Go beyond the match', place: { kind: 'region' }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(rg.img) + '" aria-hidden="true"></span>' };
     }
     if (it.kind === 'v2art') {
       var a = ARTS.filter(function (x) { return x.slug === it.art; })[0]; if (!a) return null;
@@ -117,12 +122,15 @@
   }
 
   /* ---------- Add on the page: articles (v2-home.js draws the empty buttons) ---------- */
-  /* data-v2-add: "art:<slug>" an article, "idea:<id>" an idea and "spot:<id>" a fan zone or pub from the map's sheet (30 Nov 2026) */
+  /* data-v2-add: "art:<slug>" an article, "idea:<id>" an idea and "spot:<id>" a fan zone or pub from the map's sheet (30 Nov 2026),
+     and "region:<id>" a region from Go beyond the match (2 Dec 2026; window.v2Regions, the go-beyond component) */
+  function REGIONS() { return window.v2Regions || []; }
   function artId(slug) { return 'v2art:' + slug; }
   function addOf(v) {
     var k = v.slice(0, v.indexOf(':')), ref = v.slice(v.indexOf(':') + 1), x;
     if (k === 'art') { x = ARTS.filter(function (a) { return a.slug === ref; })[0]; return x && { id: artId(ref), title: x.title, rec: { kind: 'v2art', art: ref } }; }
     if (k === 'idea') { x = DESTS.filter(function (a) { return a.id === ref; })[0]; return x && { id: 'v2idea:' + ref, title: x.title, rec: { kind: 'v2idea', ref: ref } }; }
+    if (k === 'region') { x = REGIONS().filter(function (a) { return a.id === ref; })[0]; return x && { id: 'v2region:' + ref, title: x.n, rec: { kind: 'v2region', ref: ref } }; }
     if (k === 'spot') { x = SPOTS.filter(function (a) { return a.id === ref; })[0]; return x && { id: 'v2spot:' + ref, title: x.name, rec: { kind: 'v2spot', ref: ref } }; }
     return null;
   }

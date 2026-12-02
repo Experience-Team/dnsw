@@ -280,6 +280,21 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   // The map's layers (30 Nov 2026): Ideas on from the start, Fan zones and pubs off; a pin opens its sheet, with Add under the picture
   // The map and its layers are the shared component's (where-the-matches.behaviour.spec.js); this is the page's side: an idea added
   // from a pin's sheet goes in Your plan, and Take your plan with you counts it
+  // Go beyond the match (2 Dec 2026): a region's Add puts it in Your plan, as a region, and it is kept after a reload
+  test('a region added from Go beyond the match is in Your plan, and kept after a reload', async ({ page }) => {
+    await home(page);
+    const add = page.locator('#v2-p1-beyond [data-v2-add="region:blue-mountains"]');
+    await add.scrollIntoViewIfNeeded();
+    await add.click();
+    await expect(add).toHaveAttribute('aria-pressed', 'true');
+    await expect(add).toHaveAccessibleName('Added to your plan: Blue Mountains. Press to remove it');
+    await expect(page.locator('#v2-p1-sharecard')).toContainText('1 thing saved');
+    await page.reload();
+    await expect(page.locator('#v2-p1-beyond [data-v2-add="region:blue-mountains"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#v2-p1-beyond [data-v2-add="region:blue-mountains"]').click();
+    await expect(page.locator('#v2-p1-beyond [data-v2-add="region:blue-mountains"]')).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('an idea added from the map counts in Take your plan with you', async ({ page }) => {
     await home(page);
     const id = await page.evaluate(() => (window.cnDestinations || []).filter((d) => window.cnGeo.ideas[d.id])[0].id);

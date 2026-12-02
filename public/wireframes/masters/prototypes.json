@@ -208,25 +208,28 @@
         "phase1": {
           "tokens": {
             "B": "v2-p1",
-            "H2": "h3"
+            "H2": "h3",
+            "ADD": "<button type=\"button\" class=\"v2-add\" data-v2-add=\"region:{id}\"></button>"
           }
         },
         "phase2": {
           "tokens": {
             "B": "v1-p",
-            "H2": "h4"
+            "H2": "h4",
+            "ADD": ""
           }
         },
         "experimental": {
           "tokens": {
             "B": "v1-p",
-            "H2": "h4"
+            "H2": "h4",
+            "ADD": ""
           }
         }
       },
       "why": {
         "all": "Go beyond the match: regions and road trips. From Phase 1's copy (2 Dec 2026, agreed): every prototype has the travel line and the row that runs edge to edge.",
-        "tokens": "B is the id and class stem each page already uses for its Home sections (v2-p1, v1-p); H2 is the card title's heading level, one under the section's."
+        "tokens": "B is the id and class stem each page already uses for its Home sections (v2-p1, v1-p); H2 is the card title's heading level, one under the section's. ADD is the page's Add button for a region (2 Dec 2026): Phase 1's, which its Your plan reads; empty in Phase 2 and Experimental, whose plans keep days and ideas, not regions."
       }
     },
     "faqs": {
