@@ -14,7 +14,7 @@
      top: the title and one row for each prototype (Phase 2 is Version 1, Phase 1 is Version 2, Experimental is to be
      confirmed and not yet a link), each with a line on what it has. The rest of the panel is each version's own: when a
      frame loads, this page restyles that panel (a style it adds to the frame, sh-panel-style), moves the version's
-     description into its annotations (an About block at the top), and puts View archive beside the Annotations switch.
+     description into its annotations (an About block at the top), and puts View archive and View components beside the Annotations switch.
      With Annotations on, only the shown prototype's row stays above the annotations, as in the design. -->
 <link rel="stylesheet" href="shared.css" />
 <link rel="stylesheet" href="themes/hifi.css" />
@@ -201,6 +201,11 @@
     // View archive sits beside the Annotations switch (it was a quiet link at the foot of the panel)
     var arc = d.querySelector('.pv-arc a, .v2-arc a');
     if (arc && sw && !sw.contains(arc)) { arc.textContent = 'View archive'; arc.classList.add('sh-archive'); sw.appendChild(arc); }
+    // View components (2 Dec 2026) sits beside it and opens the components page in masters/, which links back here
+    if (arc && sw && !d.getElementById('sh-components')) {
+      var cmp = d.createElement('a'); cmp.id = 'sh-components'; cmp.className = 'sh-archive'; cmp.target = '_top'; cmp.textContent = 'View components';
+      cmp.href = new URL('masters/', location.href).href; sw.insertBefore(cmp, arc.nextSibling);
+    }
     // Which rows show above the panel depends on whether its annotations are on
     var tg = d.getElementById('cn-notes-toggle');
     if (tg) {
