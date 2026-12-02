@@ -109,6 +109,7 @@
 <link rel="stylesheet" href="v1/ex-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v1/ex-where-the-matches.css" />
 <link rel="stylesheet" href="v1/ex-header.css" />
+<link rel="stylesheet" href="v1/sb-play-section.css" />
 <link rel="stylesheet" href="v1/ex-where-the-matches-layers.css" />
 <link rel="stylesheet" href="v1/ex-idea-sheet.css" />
 <link rel="stylesheet" href="v1/ex-articles.css" /><!-- the article grid: a copy of masters/articles --><!-- an idea's details sheet: a copy of masters/idea-sheet -->
@@ -285,25 +286,8 @@
           <section class="tp-home-sec" id="ex-wm"></section>
 
           <!-- Drop goal (shown as Play on phones; the route is ?view=kick): Play now opens the game over the whole screen (#sb-play), brought over from Version 2 on 27 Nov 2026 -->
-          <section class="tp-home-sec" id="tp-home-kick" aria-labelledby="tp-home-kick-title">
-            <h3 class="tp-sec-title" id="tp-home-kick-title"><span class="tp-on-phone">Play</span><span class="tp-on-desk">Drop Goal</span></h3>
-            <p class="tp-home-intro">Drop the ball and kick it through the posts. Wherever it lands is your next idea for somewhere to go in Sydney or NSW. Keep kicking to find more.</p>
-            <!-- How to play (24 Nov): the game playing itself in a small frame (drop-goal-v2/index.html?demo), in place of
-                 the still. It plays once each time the section comes into view, then rests; with a mouse, moving onto it plays it again. With
-                 reduced motion it stays still. The line under it says the same in words; a tap on the picture opens the
-                 game, as Play now does. Script: v1/sb-play.js. -->
-            <div class="tp-home-kick-img sb-demo" id="sb-demo" tabindex="-1">
-              <iframe class="sb-demo-frame" id="sb-demo-frame" title="Drop goal playing itself, to show how" aria-hidden="true" tabindex="-1"></iframe>
-              <span class="sb-demo-hit" id="sb-demo-hit" data-view="kick" aria-hidden="true"></span>
-            </div>
-            <p class="sb-demo-how" id="sb-demo-how"><strong>How to play:</strong> tap to drop the ball, then tap again as it bounces.</p>
-            <!-- Two ways in (24 Nov): the game, or straight to its list of places, so nobody has to play to see them.
-                 The list is the game's own See the places, opened over the whole screen without the pitch (v1/sb-play.js) -->
-            <div class="sb-kick-acts">
-              <button type="button" class="tp-home-cta" data-view="kick">Play now<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-              <button type="button" class="sb-kick-places" id="sb-kick-places">Or see all the places</button>
-            </div>
-          </section>
+          <section class="tp-home-sec" id="tp-home-kick"></section><!-- Play: drawn by v1/sb-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
+          <script src="v1/sb-play-section.js"></script>
           <!-- Make more of match day (Phase 2): the venue precincts, a team's first -->
           <section class="tp-home-sec v1-p-venues" id="v1-p-venues" aria-labelledby="v1-p-venues-title">
             <h3 class="tp-sec-title" id="v1-p-venues-title">Make more of match day</h3>

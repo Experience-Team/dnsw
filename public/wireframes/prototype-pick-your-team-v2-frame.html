@@ -55,6 +55,7 @@
 <link rel="stylesheet" href="v2/v2-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v2/v2-where-the-matches.css" />
 <link rel="stylesheet" href="v2/v2-header.css" />
+<link rel="stylesheet" href="v2/v2-play-section.css" />
 <link rel="stylesheet" href="v2/v2-where-the-matches-layers.css" />
 <link rel="stylesheet" href="v2/v2-idea-sheet.css" />
 <link rel="stylesheet" href="v2/v2-articles.css" /><!-- the article grid: a copy of masters/articles --><!-- an idea's details sheet: a copy of masters/idea-sheet -->
@@ -186,25 +187,8 @@
           <section class="tp-home-sec" id="v2-wm"></section>
 
           <!-- Drop goal (shown as Play on phones; the route is ?view=kick): Play now opens Version 2's own game over the whole screen (#v2-play) -->
-          <section class="tp-home-sec" id="tp-home-kick" aria-labelledby="tp-home-kick-title">
-            <h2 class="tp-sec-title" id="tp-home-kick-title"><span class="tp-on-phone">Play</span><span class="tp-on-desk">Drop Goal</span></h2>
-            <p class="tp-home-intro">Line up your kick and go for goal. Wherever the ball lands is your next idea for somewhere to go in Sydney or NSW. Keep kicking to find more.</p>
-            <!-- How to play (24 Nov): the game playing itself in a small frame (v2/drop-goal/index.html?demo), in place of
-                 the still. It plays once each time the section comes into view, then rests; with a mouse, moving onto it plays it again. With
-                 reduced motion it stays still. The line under it says the same in words; a tap on the picture opens the
-                 game, as Play now does. Script: v2/v2-view.js. -->
-            <div class="tp-home-kick-img v2-demo" id="v2-demo" tabindex="-1">
-              <iframe class="v2-demo-frame" id="v2-demo-frame" title="Drop goal playing itself, to show how" aria-hidden="true" tabindex="-1"></iframe>
-              <span class="v2-demo-hit" id="v2-demo-hit" data-view="kick" aria-hidden="true"></span>
-            </div>
-            <p class="v2-demo-how" id="v2-demo-how"><strong>How to play:</strong> tap to drop the ball, then tap again as it bounces.</p>
-            <!-- Two ways in (24 Nov): the game, or straight to its list of places, so nobody has to play to see them.
-                 The list is the game's own See the places, opened over the whole screen without the pitch (v2/v2-view.js) -->
-            <div class="v2-kick-acts">
-              <button type="button" class="tp-home-cta" data-view="kick">Play now<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
-              <button type="button" class="v2-kick-places" id="v2-kick-places">Or see all the places</button>
-            </div>
-          </section>
+          <section class="tp-home-sec" id="tp-home-kick"></section><!-- Play: drawn by v2/v2-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
+          <script src="v2/v2-play-section.js"></script>
 
           <!-- Go beyond the match (Phase 1): regions and road trips, each a card linking out to its page, in a row that scrolls
                sideways (30 Nov 2026). It runs to the screen's edge on a phone and the window's edge on desktop -->

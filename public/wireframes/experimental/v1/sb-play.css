@@ -12,20 +12,7 @@
 .sb-play-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #111; }
 @media (prefers-reduced-motion: reduce) { .sb-play-close { transition: none; } .sb-play-close:active { transform: none; } }
 
-/* How to play, in Home's Play section: the game playing itself, in the still's place */
-/* It keeps the still's class (.tp-home-kick-img), so it takes the same place and size on phones and on the desktop website */
-.sb-demo { position: relative; overflow: hidden; background: #e2e2e2; }
-:root[data-theme="hifi"] .sb-demo { background: #5f9c50; }
-.sb-demo-frame { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
-.sb-demo-hit { position: absolute; inset: 0; cursor: pointer; }
-.sb-demo:focus { outline: none; }
-.sb-demo-how { margin: var(--space-3) 0 0; font-size: .9375rem; line-height: 1.45; }
-/* Play now, and the quieter way in beside it: the places without the game. Stacked on phones, side by side on desktop */
-.sb-kick-acts { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
-.sb-kick-places { min-height: 36px; padding: 0 var(--space-2); border: 0; background: none; color: var(--c-ink); font: inherit; font-size: .9375rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; cursor: pointer; white-space: nowrap; }
-.sb-kick-places:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; border-radius: 2px; }
-@media (hover: hover) { .sb-kick-places:hover { text-decoration-thickness: 2px; } }
-@media (min-width: 1024px) { .pv-device #tp-phone .sb-kick-acts { flex-direction: row; align-items: center; align-self: start; gap: var(--space-5); justify-content: flex-start; } .pv-device #tp-phone .sb-kick-acts .tp-home-cta { align-self: center; } }
+/* Home's Play section: the play-section master (sb-play-section.css, 2 Dec 2026) */
 
 /* ---------- Drop goal's onboarding (sb-onboard.js): over the game, inside the full-screen layer ---------- */
 /* Back, top left, in place of a close cross top right (24 Nov): beside a result card the cross read as closing the
