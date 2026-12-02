@@ -55,3 +55,7 @@ never ran.
 ## Go beyond the match: pictures, and Add (2 Dec 2026)
 
 - Each Go beyond the match card leads with a picture of the place, and has Add: a region added goes in Your plan (shown as Region) and counts in Take your plan with you.
+
+## The hero's match count line removed (2 Dec 2026)
+
+- "17 matches in NSW, in Sydney and Newcastle" under the hero's dates is gone, with its code, style and test check.

@@ -49,13 +49,6 @@
   }
 
 
-  /* ---------- Hero: the match count ---------- */
-  (function () {
-    var el = $('v1-p-nsw'); if (!el) return;
-    var cities = {}; NSW.forEach(function (f) { cities[cityOf(f)] = (cities[cityOf(f)] || 0) + 1; });
-    el.textContent = plural(NSW.length, 'match', 'matches') + ' in NSW, in Sydney and Newcastle';
-  })();
-
   /* ---------- 3. Pick a team ---------- */
   var pick = $('v1-p-pick'), teamTitle = $('v1-p-team-title'), teamIntro = $('v1-p-team-intro');
   var changing = false, shown = undefined;   // shown: the team the sections were last drawn for (null: none)

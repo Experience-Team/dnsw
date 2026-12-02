@@ -50,3 +50,7 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
 ## Go beyond the match: pictures (2 Dec 2026)
 
 - Each Go beyond the match card leads with a picture of the place (the master component; no Add, as Experimental's plan keeps days and ideas).
+
+## The hero's match count line removed (2 Dec 2026)
+
+- "17 matches in NSW, in Sydney and Newcastle" under the hero's dates is gone, with its code, style and test check.

@@ -3,7 +3,6 @@
 
 /* Hero: the slogan, then the line on what the page does with the match count */
 #tp-phone .v1-p-h1 { margin: var(--space-4) 0 0; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.1; font-weight: var(--fw-bold); letter-spacing: -.01em; text-wrap: balance; }
-#tp-phone .v1-p-nsw { margin: var(--space-2) 0 0; font-size: var(--fs-base); line-height: 1.4; color: var(--c-ink-soft, #333); }
 
 /* A section's quiet line */
 #tp-phone .v1-p-quiet { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
