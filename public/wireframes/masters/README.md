@@ -127,3 +127,11 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   Experimental keeps its own copies of the pictures, in `experimental/assets/images/`.
 - An article a page keeps for itself sets `grid: false` (Experimental's fan zones article, in `experimental/v1/ex-fan-zones-article.js`).
 
+## Go beyond the match
+
+- Each card leads with a picture of the place (2 Dec 2026), from the picture library (`img` in the component's REGIONS),
+  edge to edge across the top of the card.
+- Add on each card where the prototype's plan keeps places: the token `ADD`, the page's own Add button with `{id}` for the
+  region's id (Phase 1: `data-v2-add="region:<id>"`, which `v2/v2-saved.js` keeps as `v2region:<id>`); empty in Phase 2 and
+  Experimental. The regions are `window.__G__Regions`, for the plan to name what was added.
+

@@ -48,7 +48,7 @@ for (const key of Object.keys(CFG.components['go-beyond'].in)) {
     const g = await page.evaluate((B) => {
       const ph = document.getElementById('tp-phone').getBoundingClientRect(), ul = document.getElementById(`${B}-regions`), r = ul.getBoundingClientRect();
       const first = ul.querySelector('li').getBoundingClientRect(), title = document.querySelector(`#${B}-beyond .tp-sec-title`).getBoundingClientRect();
-      return { left: Math.round(r.left - ph.left), right: Math.round(ph.right - r.right), lined: Math.round(first.left - title.left), scrolls: ul.scrollWidth > ul.clientWidth, h: ul.querySelector('li > :first-child').tagName.toLowerCase() };
+      return { left: Math.round(r.left - ph.left), right: Math.round(ph.right - r.right), lined: Math.round(first.left - title.left), scrolls: ul.scrollWidth > ul.clientWidth, h: ul.querySelector(`li .${B}-region-t`).tagName.toLowerCase() };
     }, B);
     expect(g).toEqual({ left: 0, right: 0, lined: 0, scrolls: true, h: p.tokens.H2 });
     const links = row.locator('a');
@@ -56,6 +56,11 @@ for (const key of Object.keys(CFG.components['go-beyond'].in)) {
     for (const a of await links.all()) await expect(a).toHaveAttribute('target', '_blank');
     // how far each place is (a gap field), except the road trips card
     await expect(row.locator(`.${B}-region-g`)).toHaveCount(6);
+    // a picture at the top of every card, edge to edge inside its line (2 Dec 2026)
+    const pics = await row.locator(`.${B}-region-img`).evaluateAll((els) => els.map((e) => { const c = e.closest('li').getBoundingClientRect(), r = e.getBoundingClientRect(); return { top: Math.round(r.top - c.top), w: Math.round(c.width - r.width), painted: getComputedStyle(e).backgroundImage !== 'none' }; }));
+    expect(pics).toEqual(Array(7).fill({ top: 1, w: 2, painted: true }));
+    // Add on each card only where the prototype's plan keeps places (the token ADD: Phase 1)
+    await expect(row.locator('li [data-v2-add]')).toHaveCount(p.tokens.ADD ? 7 : 0);
   });
 }
 

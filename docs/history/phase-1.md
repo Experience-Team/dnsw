@@ -51,3 +51,7 @@ never ran.
 - The article grid is a master component, `masters/articles`, the same in all three prototypes: the nine heads and sells
   supplied on 2 Dec 2026, each tile with its sell under the title, and the seven pictures supplied so far (Newcastle pubs and
   Roy and HG show an empty frame until theirs come). The full articles are to come, and each says so when opened. Add stays on each tile.
+
+## Go beyond the match: pictures, and Add (2 Dec 2026)
+
+- Each Go beyond the match card leads with a picture of the place, and has Add: a region added goes in Your plan (shown as Region) and counts in Take your plan with you.
