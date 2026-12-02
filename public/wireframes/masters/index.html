@@ -259,6 +259,12 @@
           bed: { c: 'where-the-matches', sel: '#v2-wm', toggles: [
             { k: 'layers', label: 'Map layers: Ideas, and Fan zones and pubs', where: 'Phase 1' },
             { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' }] } },
+        { name: 'Homepage map', src: 'where-the-matches/', what: 'The map from Where the matches are, on its own: the drawn NSW map with a pin for each stadium, and its button to go full screen. The match list under it is in the card above.',
+          quiet: 'Part of the Where the matches are master, so the same in all three apart from Map layers (Phase 1). Also set per prototype, with nothing to see: the class prefix (v2- in Phase 1, v1- in Phase 2, ex- in Experimental).',
+          bed: { c: 'where-the-matches', sel: '#v2-wm .v2-wm-map', screen: function (st) { return !!st.full; }, toggles: [
+            { k: 'layers', label: 'Map layers: Ideas, and Fan zones and pubs', where: 'Phase 1' },
+            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' },
+            { k: 'full', label: 'Map full screen', where: 'all three, after tapping the expand button' }] } },
         { name: 'Drop goal', src: 'drop-goal/', what: 'The game, in its own frame. With no team picked it opens on the team screen, Who are you kicking for?',
           quiet: 'Also set per prototype, with nothing to see: where it saves (v2: in Phase 1, flow-c: in Phase 2, exp:flow-c: in Experimental), its tab title and the page it talks to.',
           bed: { c: 'drop-goal', screen: true, toggles: [
@@ -482,7 +488,7 @@
   function load(cd, k) {
     var pk = cd.bed ? P.bed : P[k];
     var v = cd.views[k];
-    if (v.frame) return;
+    if (!v || v.frame) return; // a view let go before its turn to load
     var sel = cd.it.bed ? cd.it.bed.sel : cd.it.live ? cd.it.live[k] : null, w = W[view], h = H[view], tries = 0;
     if (v.link && cd.url) v.link.href = cd.url(k);
     var msg = el('div', 'msg', 'Loading ' + pk.name + '…'); v.stage.appendChild(msg);
@@ -492,7 +498,8 @@
     f.tabIndex = -1; f.inert = true;
     f.src = cd.url ? cd.url(k) : pk.page + '?phone';
     v.stage.appendChild(f); v.frame = f;
-    var screen = cd.it.bed && (typeof cd.it.bed.screen === 'function' ? cd.it.bed.screen(cd.st) : cd.it.bed.screen);
+    // whole screen or not is the view's own setting, read from its key, not from the switches on show now
+    var screen = cd.it.bed && (typeof cd.it.bed.screen === 'function' ? cd.it.bed.screen(Object.fromEntries(new URLSearchParams(k))) : cd.it.bed.screen);
     if (cd.it.sheet || screen) return sheet(cd, k, v, f, msg, w, h);
     // Start as soon as the page is built rather than waiting for all its pictures (the load event), so a view shows sooner
     var done = false, t0 = Date.now(), poll = setInterval(function () { go(false); }, 150);

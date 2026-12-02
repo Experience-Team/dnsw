@@ -11,7 +11,7 @@
   still load only their own copies.
   - ?c= names the component (a folder here). The tokens are filled from prototypes.json as scripts/component.mjs fills them,
     with Phase 1's values, so the page around it is Phase 1's (its stylesheets in v2/). Settings that change what you see
-    come from the address: layers (the Where the matches are add-on), focus (Drop goal's hidden focus rings), team (a team
+    come from the address: layers (the Where the matches are add-on), full (its map full screen), focus (Drop goal's hidden focus rings), team (a team
     picked), demo (Drop goal's how-to-play), viewer (Sydney on social's viewer open).
   - Everything it saves goes under its own mb: prefix, so it never reads or changes what a prototype has saved.
 -->
@@ -128,6 +128,8 @@
       });
       if (!window.v2Picker) picker();
       if (C === 'where-the-matches' && window.v2Matches && window.v2Matches.render) window.v2Matches.render(false);
+      // The map full screen, as its expand button opens it
+      if (C === 'where-the-matches' && on('full')) setTimeout(function () { var b = document.querySelector('#v2-wm .v2-wm-full'); if (b) b.click(); }, 300);
       // Sydney on social with its viewer open: the first post, as a tap would open it
       if (C === 'social' && on('viewer')) setTimeout(function () { var b = document.querySelector('#v2-soc-posts button, #v2-soc-posts a'); if (b) b.click(); }, 300);
     });
