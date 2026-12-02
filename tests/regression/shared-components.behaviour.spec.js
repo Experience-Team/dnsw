@@ -78,3 +78,34 @@ for (const key of Object.keys(CFG.components.faqs.in)) {
     await expect(qs.first()).toHaveAttribute('aria-expanded', 'false');
   });
 }
+
+// An idea's details sheet (masters/idea-sheet, 2 Dec 2026, from Phase 2's): the same bar and contents in every prototype, the kind
+// and fit lines only where the prototype has days and a plan to work them out from (settings KIND and FIT; off in Phase 1)
+for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
+  const p = settings('idea-sheet', key), T = p.tokens, P = p.prefix.replace(/-$/, '');
+  test.describe(`Idea sheet, in ${p.name}`, () => {
+    test('an idea opens with the picture, Add on the right, the name, Practical details, the description and the links out', async ({ page }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto(`/wireframes/${p.page}?phone&reset`);
+      await page.waitForFunction((g) => !!window[g + 'IdeaSheet'], p.global);
+      // Phase 1 opens it from an idea pin on the map; Phase 2 and Experimental from their plan
+      if (key === 'phase1') await page.evaluate(() => window.v2MatchesSheet.open('idea:syd-manly-ferry'));
+      else await page.evaluate(() => { const i = window.cnFreeIdeas[0], b = document.createElement('button'); b.dataset.open = 'idea:i:' + i.id + '@2'; document.getElementById('tp-phone').appendChild(b); b.click(); });
+      const sheet = page.locator('.tp-pm-idea');
+      await expect(sheet).toBeVisible();
+      await expect(page.locator(`.${P}-is-bar .${P}-is-kind`)).not.toBeEmpty();
+      await expect(page.locator(`.${P}-is-bar .${P}-is-x`)).toHaveAccessibleName('Close');
+      await expect(sheet.locator(`.${P}-is-img`)).toBeVisible();
+      await expect(sheet.locator('.cn-pp-title')).not.toBeEmpty();
+      await expect(sheet.locator('.cn-pp-h')).toHaveText('Practical details');
+      await expect(sheet.locator('.tp-pm-out .tp-link')).toHaveText([/^See more on (sydney|visitnsw)\.com/, /^Get directions/]);
+      // Add on the right, under the picture
+      const g = await sheet.evaluate((s, P) => { const a = s.querySelector(`.${P}-is-row`).lastElementChild.getBoundingClientRect(), i = s.querySelector(`.${P}-is-img`).getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; }, P);
+      expect(g.right).toBe(0);
+      expect(g.below).toBeGreaterThanOrEqual(0);
+      await expect(sheet.locator('.tp-pm-type')).toHaveCount(T.KIND === 'true' ? 1 : 0);
+      await expect(sheet.locator('.tp-pm-why')).toHaveCount(T.FIT === 'true' ? 1 : 0);
+      if (T.FIT === 'true') await expect(sheet.locator('.tp-pm-why')).toHaveText(/^Fits /);
+    });
+  });
+}

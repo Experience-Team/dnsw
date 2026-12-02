@@ -284,8 +284,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await home(page);
     const id = await page.evaluate(() => (window.cnDestinations || []).filter((d) => window.cnGeo.ideas[d.id])[0].id);
     await page.evaluate((k) => window.v2MatchesSheet.open('idea:' + k), id);
-    await page.locator('.v2-wm-sh-row .v2-add').click();
-    await expect(page.locator('.v2-wm-sh-row .v2-add')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.v2-is-row .v2-add').click();
+    await expect(page.locator('.v2-is-row .v2-add')).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('Escape');
     await expect(page.locator('#v2-p1-sharecard')).toContainText('1 thing saved');
   });

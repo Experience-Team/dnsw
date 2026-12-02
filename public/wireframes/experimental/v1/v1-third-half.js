@@ -888,20 +888,21 @@
     var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), tt = ideaTT(i);
     // An Add from the details keeps the placement its card registered (30 Nov 2026: it used to lose the block)
     if (!(ITEMS[key] && ITEMS[key].slots)) ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
-    var h = ''; // its way back is the sheet's back arrow
-    h += '<div class="plan-modal-img ph-img tp-idea-img"' + imgKey(i.img || i.title) + ' role="img" aria-label="' + esc(IMG(i.title)) + '"></div>';
-    // The kind and Add in one row under the picture, Add on the right (30 Nov 2026), so Add is in view without scrolling
-    h += '<div class="tp-pm-typerow"><p class="tp-pm-type">' + esc(i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city]) + '</p>' + pmAddBtn(key, i.title + ' on ' + dl) + '</div>';
-    h += '<h2 class="cn-pp-title' + (i.placeholder ? ' provenance-gap' : '') + '" id="tp-pm-title" tabindex="-1">' + esc(i.title) + '</h2>';
-    h += '<p class="tp-pm-why provenance-gap">Fits ' + esc(dl) + (i.dur ? ': ' + esc(i.dur.toLowerCase()) : i.kind === 'half' ? ': it takes about half the day' : ': it takes the whole day') + (tt ? ', ' + esc(tt) : '') + '.</p>';
-    h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
-      '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(howLine(i)) + '</span>' + (i.dest && i.dest.getting ? '<span class="provenance-gap tp-idea-get">' + esc(i.dest.getting) + '</span>' : '') + (i.car ? '<br><span class="provenance-gap">No car? Ridgeline Tours runs a guided day from ' + esc(i.how.from) + '.</span>' : '') + '</dd></div>' +
+    // The sheet's contents are the idea-sheet component's (masters/idea-sheet, 2 Dec 2026): this page gives it the text and its Add
+    var title = i.dest && i.dest.place || i.title;
+    return IS.body({
+      img: i.img || i.title, imgLabel: IMG(i.title), title: i.title, titleGap: !!i.placeholder,
+      kind: i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city],
+      add: pmAddBtn(key, i.title + ' on ' + dl),
+      fit: 'Fits ' + dl + (i.dur ? ': ' + i.dur.toLowerCase() : i.kind === 'half' ? ': it takes about half the day' : ': it takes the whole day') + (tt ? ', ' + tt : '') + '.',
+      getting: '<span class="provenance-gap">' + esc(howLine(i)) + '</span>' + (i.dest && i.dest.getting ? '<span class="provenance-gap tp-idea-get">' + esc(i.dest.getting) + '</span>' : '') + (i.car ? '<br><span class="provenance-gap">No car? Ridgeline Tours runs a guided day from ' + esc(i.how.from) + '.</span>' : ''),
       // A town or suburb has no opening hours or price: the rows are left out (§19 empty state); other ideas keep them
-      (i.dest ? '' : '<div class="tp-placeholder"><dt>Opening hours</dt><dd><span class="provenance-gap">[Opening hours to come]</span></dd></div>' +
-      '<div class="tp-placeholder"><dt>Price</dt><dd><span class="provenance-gap">[Price to come]</span></dd></div>') + '</dl>';
-    h += i.dest ? '<p class="cn-pp-text provenance-gap tp-idea-desc">' + esc(i.dest.summary) + '</p>'
-      : '<p class="cn-pp-text provenance-gap tp-idea-desc tp-placeholder">[A short description of ' + esc(i.title) + ' to come: what it is and why it is worth the time.]</p>';
-    return h + pmActions(key, i.title + ' on ' + dl, { title: i.dest && i.dest.place || i.title, where: '', url: i.dest && i.dest.url, outside: i.city !== 'sydney' || i.kind === 'day' }, true);
+      facts: i.dest ? '' : '<div class="tp-placeholder"><dt>Opening hours</dt><dd><span class="provenance-gap">[Opening hours to come]</span></dd></div>' +
+        '<div class="tp-placeholder"><dt>Price</dt><dd><span class="provenance-gap">[Price to come]</span></dd></div>',
+      desc: i.dest ? i.dest.summary : '[A short description of ' + i.title + ' to come: what it is and why it is worth the time.]', descTbc: !i.dest,
+      acts: pmActions(key, i.title + ' on ' + dl, null, true),
+      out: { title: title, where: '', url: i.dest && i.dest.url || REAL_PAGE[title], outside: i.city !== 'sydney' || i.kind === 'day', from: basePlace(), sample: SAMPLE_TAG }
+    });
   }
   /* ---------- Stage 2 of the narrative plan page (27 Nov 2026): spare days, and other matches folded into their days ----------
      Sample: the road trip, the stops on the way to Newcastle and the journey times are made up for this prototype. */
@@ -1986,7 +1987,9 @@
   var pm = document.createElement('div'), pmBody, pmKind, pmOpen = null, pmBehind = [];
   pm.className = 'cn-pp tp-pm'; pm.id = 'tp-pm'; pm.hidden = true;
   pm.setAttribute('role', 'dialog'); pm.setAttribute('aria-modal', 'true'); pm.setAttribute('aria-labelledby', 'tp-pm-title');
-  pm.innerHTML = '<div class="cn-bar"><button type="button" class="cn-close tp-pm-back" data-pm-back aria-label="Back" hidden><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2L4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="cn-bar-title" id="tp-pm-kind"></p><button type="button" class="cn-close" data-pm-close aria-label="Close"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div class="cn-pp-body" id="tp-pm-body" tabindex="-1"></div>';
+  // The bar is the idea-sheet component's (masters/idea-sheet, 2 Dec 2026), the same as on Phase 1's map pins' sheet
+  var IS = window.exIdeaSheet;
+  pm.innerHTML = IS.bar({ back: 'data-pm-back', backCls: 'tp-pm-back', kindId: 'tp-pm-kind', close: 'data-pm-close' }) + '<div class="cn-pp-body" id="tp-pm-body" tabindex="-1"></div>';
   /* Save (20 Nov; CLAUDE.md check 10, Changes say they're kept): every change in a sheet is applied at once, but on a
      phone the line saying so sits below the fold, and the cross reads as cancel. Once something changes, a bar pins to
      the sheet's foot with what changed and Save, which does exactly what the cross does: closes the sheet. It stays

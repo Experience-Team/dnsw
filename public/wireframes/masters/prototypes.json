@@ -241,6 +241,41 @@
       "why": {
         "all": "Rugby World Cup 2027 FAQs: the six questions and answers supplied on 22 Nov 2026, the same everywhere. The footer and hero stay in each page's HTML (agreed 2 Dec 2026)."
       }
+    },
+    "idea-sheet": {
+      "files": [
+        "idea-sheet.js",
+        "idea-sheet.css"
+      ],
+      "in": {
+        "phase1": [],
+        "phase2": [],
+        "experimental": []
+      },
+      "settings": {
+        "phase1": {
+          "tokens": {
+            "KIND": "false",
+            "FIT": "false"
+          }
+        },
+        "phase2": {
+          "tokens": {
+            "KIND": "true",
+            "FIT": "true"
+          }
+        },
+        "experimental": {
+          "tokens": {
+            "KIND": "true",
+            "FIT": "true"
+          }
+        }
+      },
+      "why": {
+        "all": "An idea’s details sheet: its top bar and what it holds, from Phase 2’s sheet (2 Dec 2026, agreed). Phase 2 and Experimental open it from their plan; Phase 1 from an idea pin on the map. Each page passes its own text and its own Add button, as each plan works its own way.",
+        "tokens": "KIND and FIT: whether the kind line (Half-day idea · Sydney) and the fit line (Fits Sat 2 Oct: …) show. Off in Phase 1, which has no days or plan to work them out from (agreed 2 Dec 2026)."
+      }
     }
   },
   "why": {

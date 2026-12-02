@@ -14,6 +14,7 @@ own files) and a fix made once reaches every copy when it is copied.
 | `drop-goal/` | Drop goal, the game in its own frame: a whole folder | `v2/drop-goal/` | `v1/drop-goal-v2/` | `v1/drop-goal-v2/` |
 | `go-beyond/` | Go beyond the match: regions and road trips in a row of cards | yes | yes | yes |
 | `faqs/` | The Rugby World Cup 2027 FAQs | yes | yes | yes |
+| `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan | yes, from the plan |
 
 Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card,
 Pick a team and the picker, Your plan, and the footer and hero (written into each page's HTML).
@@ -98,3 +99,13 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   copy, and wire its page.
 - **A component**: make its folder here from the best copy, put tokens where the prototypes differ, list its files in
   `prototypes.json`, copy it into each prototype, and remove the old code from each prototype's own files.
+
+## An idea's details sheet
+
+- From Phase 2's sheet for an idea (2 Dec 2026). `window.__G__IdeaSheet.bar(o)` draws the sheet's top bar (Phase 2's and
+  Experimental's every sheet, `#tp-pm`, and Phase 1's map pins' sheet); `body(o)` what an idea's sheet holds; `out(o)` the
+  links out. Each page passes the text and its own Add button, as each plan works its own way; `idea-sheet.js` lists the fields.
+- Settings: `KIND` and `FIT` (tokens) show the kind line and the fit line. Off in Phase 1, which has no days or plan to work them
+  out from.
+- The styles are Phase 2's values, so they change nothing in Phase 2 or Experimental (checked pixel for pixel on 2 Dec 2026).
+
