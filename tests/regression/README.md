@@ -7,7 +7,8 @@ Checks that a change to Version 1 (`public/wireframes/prototype-pick-your-team.h
   picked, one team card picked, two cards picked, the Tickets and Your days steps, the page once done and its Your answers level (Change in the open plan), the open plan, a match
   sheet and the Settings menu. Page states are captured at their full height; sheets and menus at the screen's size.
   Files are named `<option>-<theme>-<width>-<state>.png`.
-- **Version 2** (`v2.visual.spec.js`, `v2.behaviour.spec.js`): `prototype-pick-your-team-v2.html`, a separate
+- **Version 2** (`v2.visual.spec.js`, and the behaviour tests by area: `v2.behaviour.spec.js` for setup, `v2-home`, `v2-team-screen`,
+  `v2-game`, `v2-plan` and `v2-phase1`, sharing `v2-helpers.js`): `prototype-pick-your-team-v2.html`, a separate
   prototype. Screenshots of each state built so far (`v2-<theme>-<width>-<state>.png`), and smoke tests that it keeps
   apart from Version 1: only its own tabs, none of their behaviour scripts, its own saved state, and no links
   between the two. Drop goal's kick screen: the team's kit, a goal, a wide and a short kick and what each announces,
@@ -50,6 +51,19 @@ before the approval commit landed. Until baselines are approved again, the check
   `regression-report` artifact has the trace and screenshots.
 - **To add the screenshot baselines**: add the `approve-baselines` label to a PR, wait for the checks to rerun green on
   the commit CI adds, and only then merge. Merging before that commit lands loses the baselines again.
+
+## Writing a test that stays steady (2 Dec 2026)
+
+- **Wait for what you measure, not for a time.** Before measuring layout, `await settled(page)` (helpers.js): it returns once
+  everything in the phone (landmarks, list items, inline styles, scroll positions, animations) has held still for 300ms. A
+  fixed `waitForTimeout` is too short on a slow CI machine and too long everywhere else. Keep a fixed wait only where the
+  test is about time: that nothing happens for a while, a person's pace (a drag, two presses), or a timed feature (a story
+  that moves on after five seconds).
+- **One file per area.** The big specs are split so parallel sessions rarely edit the same file: Version 2 by area (above),
+  Experimental into its questions, `-plan` and `-home`. Add a test to the file for its area; shared set-up goes in
+  `v2-helpers.js` or `experimental-helpers.js`.
+- **A component shared between prototypes is tested once**, in a spec that reads `public/wireframes/masters/prototypes.json`
+  (`where-the-matches`, `social`, `shared-components`), so every prototype with a copy runs it.
 
 ## When a screenshot differs
 

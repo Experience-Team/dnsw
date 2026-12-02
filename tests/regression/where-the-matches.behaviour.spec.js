@@ -2,6 +2,7 @@
 // has a copy: the prototypes and their settings come from masters/prototypes.json, so a prototype that gains the component gains
 // these tests. Each prototype's own spec keeps what is about its page around the component (the pick moment, the order of sections).
 import { test, expect } from '@playwright/test';
+import { settled } from './helpers.js';
 import { readFileSync } from 'node:fs';
 
 const CFG = JSON.parse(readFileSync(new URL('../../public/wireframes/masters/prototypes.json', import.meta.url), 'utf8'));
@@ -124,14 +125,14 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       for (const size of [PHONE, { width: 1280, height: 800 }]) {
         await open(page, 'reset', size);
         await page.locator($('-map')).scrollIntoViewIfNeeded();
-        await page.waitForTimeout(900);
+        await settled(page);
         expect(await check('no team')).toBe(3);
-        await chip(page, 'Sydney').click(); await page.waitForTimeout(900);
+        await chip(page, 'Sydney').click(); await settled(page);
         expect(await check('Sydney')).toBe(2);
-        await chip(page, 'Newcastle').click(); await page.waitForTimeout(900);
+        await chip(page, 'Newcastle').click(); await settled(page);
         expect(await check('Newcastle')).toBe(1);
         for (const team of ['France', 'Italy', 'Ireland']) {
-          await follow(page, team); await page.waitForTimeout(900);
+          await follow(page, team); await settled(page);
           await check(team);
         }
       }

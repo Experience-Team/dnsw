@@ -1,0 +1,212 @@
+// Version 2 (Phase 1), Your plan: adding, the sheet, Save & share and the game's saves.
+// Split from v2.behaviour.spec.js on 2 Dec 2026; every test keeps its name. Every test also fails on a console error (helpers.js).
+import { test, expect, SIZES, PAGE, settled } from './helpers.js';
+import { V2, v2url, frameOf, openGame, kickAt, inGame, seePlaces, score, demoOf, playNow, game, state, pitchClick, WIDE, PHONE, openGameAt, showCard, planBtn, sheet, homeWithPlan } from './v2-helpers.js';
+
+test.describe('Version 2', () => {
+  for (const [name, size] of [['a phone', PHONE], ['desktop', WIDE]]) {
+    test(`Your plan on ${name}: adding an article brings in the button with its count, and pressing Added takes it out again`, async ({ page }) => {
+      const wide = size === WIDE;
+      await page.setViewportSize(size);
+      await page.goto(v2url('hifi'));
+      const btn = planBtn(page), other = planBtn(page, 'header'), add = page.locator('#tp-reads [data-v2-add]').first();
+      await expect(btn).toBeHidden(); await expect(other).toBeHidden();
+      await expect(add).toHaveText('Add');
+      await expect(add).toHaveAttribute('aria-pressed', 'false');
+      await add.click();
+      await expect(add).toHaveText('Added');
+      await expect(add).toHaveAttribute('aria-pressed', 'true');
+      await expect(btn).toBeVisible();
+      await expect(btn.locator('.v2-pb-n')).toHaveText('1');   // once the dot has flown in
+      await expect(btn).toHaveAccessibleName('Your plan, 1 added');
+      await expect(other).toBeHidden();   // one button, at the bottom right on a phone and on desktop
+      await settled(page);
+      await add.click();
+      await expect(add).toHaveText('Add');
+      await expect(add).toHaveAttribute('aria-pressed', 'false');
+      await expect(btn).toBeHidden(); await expect(other).toBeHidden();
+      expect(await page.evaluate(() => window.v2Saved.count())).toBe(0);
+    });
+  }
+
+  test('Your plan, the sheet: Remove and Clear all can each be undone, Clear all asks first, and Escape goes back to what opened it', async ({ page }) => {
+    await homeWithPlan(page, { arts: 2 });
+    const sv = sheet(page), rows = sv.locator('.v2-sv-row'), btn = planBtn(page);
+    await expect(btn.locator('.v2-pb-n')).toHaveText('2');
+    await btn.click();
+    await expect(sv).toBeVisible();
+    await expect(sv.locator('#v2-sv-title')).toHaveText('Your plan');
+    await expect(rows).toHaveCount(2);
+    await expect(sv.locator('.v2-sv-kind')).toHaveText(['Article', 'Article']);
+    // Escape closes it, back to the button
+    await page.keyboard.press('Escape');
+    await expect(sv).toBeHidden();
+    await expect(btn).toBeFocused();
+    await btn.click();
+    // Remove, then Undo
+    const firstName = await rows.first().locator('b').textContent();
+    await rows.first().locator('.v2-sv-rm').click();
+    await expect(rows).toHaveCount(1);
+    await expect(sv.locator('#v2-sv-undo')).toBeVisible();
+    await expect(sv.locator('.v2-sv-undo')).toContainText(`Removed ${firstName}.`);
+    await sv.locator('#v2-sv-undo').click();
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first().locator('b')).toHaveText(firstName);   // back where it was
+    await expect(sv.locator('#v2-sv-undo')).toHaveCount(0);
+    // Clear all asks first, and Cancel keeps both
+    await sv.locator('#v2-sv-clear').click();
+    await expect(sv.locator('#v2-sv-cno')).toBeVisible();
+    await expect(sv.locator('#v2-sv-cyes')).toBeVisible();
+    await expect(sv.locator('#v2-sv-cq')).toContainText('Clear all 2 from your plan?');
+    await sv.locator('#v2-sv-cno').click();
+    await expect(sv.locator('#v2-sv-cyes')).toHaveCount(0);
+    await expect(rows).toHaveCount(2);
+    await sv.locator('#v2-sv-clear').click();
+    await sv.locator('#v2-sv-cyes').click();
+    await expect(rows).toHaveCount(0);
+    await expect(sv.locator('.v2-sv-empty')).toBeVisible();
+    await expect(sv.locator('.v2-sv-empty button')).toHaveText(['Play now', 'Or see all the places']);
+    await expect(sv.locator('#v2-sv-undo')).toBeVisible();
+    await expect(sv.locator('#v2-sv-share')).toHaveCount(0);
+    // Undo brings both back; cleared again, Escape closes, and with the plan button gone (and the menu out of sight) nothing is left to take focus
+    await sv.locator('#v2-sv-undo').click();
+    await expect(rows).toHaveCount(2);
+    await sv.locator('#v2-sv-clear').click();
+    await sv.locator('#v2-sv-cyes').click();
+    await expect(sv.locator('.v2-sv-empty')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sv).toBeHidden();
+    await expect(btn).toBeHidden();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tp-pick-v1')).added)).toEqual([]);
+  });
+
+  // Share and export options (30 Nov 2026): the same options as Phase 2, in its three groups, always all there; Add to calendar and
+  // Add to maps list each match, watch party or place with a link for each app, or say there is nothing yet
+  test('Your plan, Share and export options: Phase 2\'s options in its groups, with calendar and maps links for each app', async ({ page }) => {
+    const ids = () => sheet(page).locator('[data-ss]').evaluateAll((els) => els.map((e) => e.dataset.ss));
+    const toShare = async () => { await planBtn(page).click(); await sheet(page).locator('#v2-sv-share').click(); await expect(sheet(page).locator('#v2-sv-title')).toHaveText('Share and export options'); };
+    // an article alone: every option is there, and calendar and maps say there is nothing yet
+    await homeWithPlan(page, { arts: 1 });
+    await toShare();
+    expect(await sheet(page).locator('.v2-ss-h').allInnerTexts()).toEqual(['SHARE', 'KEEP A COPY', 'OPEN IN YOUR APPS']);
+    expect(await ids()).toEqual(['share', 'link', 'mail', 'copy', 'cal', 'maps', 'csv', 'tsv']);
+    await sheet(page).locator('[data-ss="cal"]').click();
+    await expect(sheet(page).locator('.v2-ss-none')).toHaveText('Nothing with a date yet. Pick a team and their matches show here.');
+    await sheet(page).locator('[data-ss="maps"]').click();
+    await expect(sheet(page).locator('.v2-ss-none')).toHaveText('Nothing to map yet. Places you add from Drop goal show here.');
+    // a watch party and a team: the team's matches and the watch party, each in Google Calendar and Outlook; the place in both maps
+    await homeWithPlan(page, { kicks: ['wp-scotland-the-rocks'], team: 'Scotland' });
+    await toShare();
+    await sheet(page).locator('[data-ss="cal"]').click();
+    const cal = sheet(page).locator('.v2-ss-apps li');
+    await expect(cal.filter({ hasText: 'Watch Ireland v Scotland' })).toHaveCount(1);
+    await expect(cal.first().locator('a')).toHaveText(['Google Calendar', 'Outlook']);
+    await expect(cal.filter({ hasText: 'Watch Ireland v Scotland' }).locator('a').first()).toHaveAttribute('href', /calendar\.google\.com.*dates=20271010/);
+    await sheet(page).locator('[data-ss="maps"]').click();
+    await expect(sheet(page).locator('.v2-ss-apps li').first().locator('a')).toHaveText(['Google Maps', 'Apple Maps']);
+  });
+
+
+  test('Your plan, Save & share: it drills down with a back arrow, Copy plan shows the text, Email checks the address, and Escape goes back a step', async ({ page }) => {
+    await homeWithPlan(page, { arts: 1, kicks: ['the-rocks'], team: 'Wales' });
+    const sv = sheet(page), btn = planBtn(page);
+    await btn.click();
+    await expect(sv.locator('#v2-sv-back')).toBeHidden();
+    const names = await sv.locator('.v2-sv-row b').allTextContents();
+    expect(names).toHaveLength(2);
+    const h = (await sv.boundingBox()).height;
+    await sv.locator('#v2-sv-share').click();
+    await expect(sv.locator('#v2-sv-title')).toHaveText('Share and export options');
+    await expect(sv.locator('#v2-sv-back')).toBeVisible();
+    await expect(sv.locator('.v2-sv-row')).toHaveCount(0);
+    expect(Math.abs((await sv.boundingBox()).height - h)).toBeLessThan(1);   // the sheet holds its height (check 10)
+    // Copy plan: the text names what is saved, and the AI wording is different
+    await sv.locator('[data-ss="copy"]').click();
+    await expect(sv.locator('[data-ss="copy"]')).toHaveAttribute('aria-expanded', 'true');
+    const pre = sv.locator('#v2-ss-pre');
+    for (const n of names) await expect(pre).toContainText(n);
+    await expect(pre).toContainText('Your plan: Rugby World Cup 2027 in NSW (following Wales)');
+    const plain = await pre.textContent();
+    await sv.locator('.tp-chip', { hasText: 'For AI assistant' }).click();
+    await expect(sv.locator('.tp-chip', { hasText: 'For AI assistant' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(pre).toContainText('I am planning a trip to New South Wales');
+    expect(await pre.textContent()).not.toBe(plain);
+    for (const n of names) await expect(pre).toContainText(n);
+    // Email: a bad address is caught, a good one is sent (pretend)
+    await sv.locator('[data-ss="mail"]').click();
+    await expect(sv.locator('#v2-ss-email')).toBeFocused();
+    await expect(sv.locator('#v2-ss-pre')).toHaveCount(0);   // one row open at a time
+    await sv.locator('#v2-ss-email').fill('not an address');
+    await sv.locator('[data-ss-do="send"]').click();
+    await expect(sv.locator('#v2-ss-err')).toBeVisible();
+    await expect(sv.locator('#v2-ss-email')).toHaveAttribute('aria-invalid', 'true');
+    await sv.locator('#v2-ss-email').fill('sam@example.com');
+    await sv.locator('[data-ss-do="send"]').click();
+    await expect(sv.locator('[data-ss-state="mail"]')).toHaveText('Sent to sam@example.com');
+    await expect(sv.locator('#v2-ss-email')).toHaveCount(0);
+    // the back arrow and Escape both go back to the list; a second Escape closes
+    await sv.locator('#v2-sv-back').click();
+    await expect(sv.locator('#v2-sv-title')).toHaveText('Your plan');
+    await expect(sv.locator('.v2-sv-row')).toHaveCount(2);
+    await sv.locator('#v2-sv-share').click();
+    await expect(sv.locator('#v2-sv-title')).toHaveText('Share and export options');
+    await page.keyboard.press('Escape');
+    await expect(sv).toBeVisible();
+    await expect(sv.locator('#v2-sv-title')).toHaveText('Your plan');
+    await expect(sv.locator('#v2-sv-back')).toBeHidden();
+    await expect(sv.locator('.v2-sv-row')).toHaveCount(2);
+    await page.keyboard.press('Escape');
+    await expect(sv).toBeHidden();
+    await expect(btn).toBeFocused();
+  });
+
+  test('Your plan from the game: Add on a card counts on the card, the count opens the list over the game, and Remove there flips the card back', async ({ page }) => {
+    const f = await openGame(page, 'Scotland');   // no NSW match: a goal lands on a watch party
+    await score(page, f);
+    const g = inGame(page), sv = sheet(page), save = g.locator('#dg-r-save'), plan = g.locator('#dg-r-plan');
+    await expect(save).toHaveText('Add');
+    await expect(plan).toBeHidden();
+    await save.click();
+    await expect(save).toHaveText('Added');
+    await expect(plan).toHaveText('1 added · Your plan');
+    // the page's own button is not shown inside the game
+    await expect(planBtn(page)).toBeHidden();
+    await plan.click();
+    await expect(sv).toBeVisible();
+    await expect(page.locator('#v2-play')).toBeVisible();
+    await expect(sv.locator('.v2-sv-row')).toHaveCount(1);
+    await expect(sv.locator('.v2-sv-kind')).toHaveText('Watch party');
+    await expect(sv.locator('.v2-sv-row b')).toHaveText(await g.locator('#dg-r-name').textContent());
+    await sv.locator('.v2-sv-rm').click();
+    await expect(sv.locator('.v2-sv-row')).toHaveCount(0);
+    await expect(save).toHaveText('Add');
+    await expect(save).toHaveAttribute('aria-pressed', 'false');
+    await expect(plan).toBeHidden();
+    // over the game the empty list offers the way back, not Play now
+    await expect(sv.locator('.v2-sv-empty button')).toHaveText(['Back to the game']);
+    await sv.locator('#v2-sv-x').click();
+    await expect(sv).toBeHidden();
+    await g.locator('#dg-r-close').click();
+    await page.locator('#v2-play-close').click();
+    await expect(page.locator('#v2-play')).toBeHidden();
+    await page.waitForTimeout(600);   // Home catches up as the game leaves
+    await expect(planBtn(page)).toBeHidden();
+  });
+
+  test('Your plan from the game: one thing added shows on Home\'s button once the game is closed, and the button opens the list', async ({ page }) => {
+    const f = await openGame(page, 'Scotland');
+    await score(page, f);
+    const g = inGame(page);
+    await g.locator('#dg-r-save').click();
+    await expect(g.locator('#dg-r-plan')).toHaveText('1 added · Your plan');
+    await g.locator('#dg-r-close').click();
+    await page.locator('#v2-play-close').click();
+    await expect(page.locator('#v2-play')).toBeHidden();
+    const btn = planBtn(page);
+    await expect(btn).toBeVisible();
+    await expect(btn.locator('.v2-pb-n')).toHaveText('1');
+    await btn.click();
+    await expect(sheet(page)).toBeVisible();
+    await expect(sheet(page).locator('.v2-sv-kind')).toHaveText('Watch party');
+  });
+});

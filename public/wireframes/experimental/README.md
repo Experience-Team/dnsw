@@ -41,7 +41,7 @@ A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own
   questions are answered, with the desktop columns centred (`v1/v1-flow-desk.css`). The team grid lays itself out again
   when its width arrives (a ResizeObserver in `v1/v1-teams.js`).
 - Match days keep one travel time; Home's filters scroll in one row; desktop ideas sit two to a row.
-- Tests: `tests/regression/experimental.behaviour.spec.js`. The stylesheet link in `frame.html` carries a `?v=` tag; change
+- Tests: `tests/regression/experimental*.behaviour.spec.js` (by area since 2 Dec 2026: the questions, `-plan` and `-home`, with shared helpers in `experimental-helpers.js`). The stylesheet link in `frame.html` carries a `?v=` tag; change
   it when `v1/v1-ideas-list.css` changes so a cached copy cannot leave a sheet unstyled.
 
 ### Retired parts removed, not hidden (1 Dec 2026)
@@ -51,7 +51,7 @@ All matches (`#tp-all`), the old Play section (`#tp-kick`) and the old Around th
 `frame.html` and `v1/`, with the code and styles only they used. On desktop the two planner sections had shown near the foot of
 Home (`shared.css` gave them `display: grid`, which beat `hidden`). The team hand stays in the planner, and Plan around your
 matches goes to the planner itself (`v1/concepts-home.js`). Nothing on Home is hidden now, so this copy has no safety-net rule.
-`tests/regression/experimental.behaviour.spec.js` checks the sections that render, in order, at 390 and 1440 wide.
+`tests/regression/experimental-home.behaviour.spec.js` checks the sections that render, in order, at 390 and 1440 wide.
 
 ### Shared components: copies of the masters (1 Dec 2026)
 

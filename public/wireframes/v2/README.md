@@ -21,7 +21,7 @@
 | The phone keeps the id `tp-phone`, so components copied across keep their shared styles. Version 2 sets `data-flow="v2"` on `<html>` for anything that must differ. | Copied components look right without restyling. |
 | Version 2's tabs show only Version 2 and its iterations. The two versions link to each other once each, from the left panel above View on your phone (Open Version 2 there, Open Version 1 here; 24 Nov, the user's ask), and nowhere else: not in either's tabs or phone Settings menu. | The two are reviewed separately, and Version 2 stays a fresh start. |
 
-The regression suite checks both directions on every PR: `tests/regression/v2.behaviour.spec.js` and
+The regression suite checks both directions on every PR: `tests/regression/v2*.behaviour.spec.js` (by area since 2 Dec 2026: setup in `v2.behaviour`, then `v2-home`, `v2-team-screen`, `v2-game`, `v2-plan` and `v2-phase1`, with shared helpers in `v2-helpers.js`) and
 `tests/regression/v2.visual.spec.js` cover Version 2, and the existing specs cover Options A to C. A change meant for
 one version that moves the other's screenshots or fails its smoke tests is a regression.
 
@@ -56,7 +56,7 @@ The Iterations tab is a placeholder until the first iteration is saved. To save 
    copy's links at them (shared files stay shared, with `../` paths).
 2. Give the copy its own storage prefix (`v2-i<n>:` in place of `v2:`), and set its `data-flow` to `v2-i<n>`.
 3. Replace the Iterations placeholder with a tab per saved iteration, in every Version 2 page's tab row.
-4. Add the iteration to `tests/regression/v2.visual.spec.js` and `v2.behaviour.spec.js`, and approve its baselines.
+4. Add the iteration to `tests/regression/v2.visual.spec.js` and the `v2*.behaviour.spec.js` file for its area, and approve its baselines.
 
 A saved iteration is frozen: later work goes into Version 2, never into a saved iteration.
 
