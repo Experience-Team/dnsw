@@ -111,8 +111,21 @@
       return true;
     };
   }
-  function plan2(w) { if (!w.tpPicker || !w.tpPicker.openPlan) return false; w.tpPicker.openPlan(); return true; }
-  function inPlan(sel) { return function (w, d) { if (!plan2(w)) return false; setTimeout(function () { var b = d.querySelector(sel); if (b) b.click(); }, 700); return true; }; }
+  // Your plan in Phase 2 and Experimental belongs to the Plan your 3rd half tab. The page remembers its tab for the browser
+  // tab (sessionStorage, which the frames share with this page), so the tab kept before is put back straight after, and the
+  // other frames still open on Home.
+  function plan2(w) {
+    if (!w.tpPicker || !w.tpPicker.openPlan || !w.tpView) return false;
+    var keep = {};
+    try { for (var i = 0; i < sessionStorage.length; i++) { var key = sessionStorage.key(i); keep[key] = sessionStorage.getItem(key); } } catch (e) {}
+    w.tpView.go('plan');
+    setTimeout(function () {
+      w.tpPicker.openPlan();
+      try { sessionStorage.clear(); Object.keys(keep).forEach(function (key) { sessionStorage.setItem(key, keep[key]); }); } catch (e) {}
+    }, 500);
+    return true;
+  }
+  function inPlan(sel) { return function (w, d) { if (!plan2(w)) return false; setTimeout(function () { var b = d.querySelector(sel); if (b) b.click(); }, 1300); return true; }; }
   function kick(api) { return function (w, d) { var b = d.querySelector('#tp-home-kick button[data-view="kick"], #tp-home-kick .tp-home-cta'); if (!w[api] || !b) return false; w[api].open(b); return true; }; }
 
   // Each item: name, what it is, where its code lives (src), and the selector that finds it on each prototype's page (live),
@@ -304,7 +317,7 @@
         v.stage.style.height = Math.ceil(h * sc) + 'px'; v.stage.style.minHeight = '0';
         f.style.visibility = ''; if (msg.parentNode) msg.remove();
       };
-      setTimeout(v.fit, 1300); // after the sheet's opening motion
+      setTimeout(v.fit, 2200); // after the sheet's opening motion (a stacked sheet opens after its plan)
     }, 200);
   }
 
