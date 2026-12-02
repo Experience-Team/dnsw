@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.js for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:a563880a1fb3 copy:7893821a83f1 */
+/* COPY of masters/drop-goal/game.js for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:bff30815ff59 copy:95667e321213 */
 /* Drop goal: the kick screen.
    Mechanic: concept lab card 10 (dnsw-discovery-gallery, concept-lab/cards/5c-dropgoal.html), ported unchanged except
    the kick window (see T): the timings, how a kick is judged (contact), the two miss lines, the next ball arriving with a pass, and a tap at
@@ -20,7 +20,9 @@
   /* Demo (?demo): Home's how-to-play snippet. The game plays itself through one goal when the page asks
      (window.__dgDemo.play), then rests with the ball in the hands and tells the page (onDone). It takes no input, says
      nothing to screen readers, saves nothing and never opens the result. */
-  const DEMO = /[?&]demo(?:&|$)/.test(location.search);
+  // ?demo, or ?demo= (2 Dec 2026: the page rewrites the address with URLSearchParams when the team changes, which writes demo=, and
+  // the demo then showed the nation table and the other parts only the full game has)
+  const DEMO = /[?&]demo(?:=[^&]*)?(?:&|$)/.test(location.search);
   /* With a mouse the game says Click where it says Tap on a touch screen: the calls to act, the hints and the miss lines */
   const CLICK = document.documentElement.classList.contains('is-click'), Wd = CLICK ? 'Click' : 'Tap', wd = CLICK ? 'click' : 'tap';
   let demoGo = false, demoRan = false;

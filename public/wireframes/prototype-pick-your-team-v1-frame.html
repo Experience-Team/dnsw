@@ -82,6 +82,7 @@
 <link rel="stylesheet" href="v1/v1-phase.css" />
 <link rel="stylesheet" href="v1/v1-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v1/v1-where-the-matches.css" />
+<link rel="stylesheet" href="v1/v1-where-the-matches-layers.css" />
 <link rel="stylesheet" href="v1/v1-idea-sheet.css" />
 <link rel="stylesheet" href="v1/v1-articles.css" /><!-- the article grid: a copy of masters/articles --><!-- an idea's details sheet: a copy of masters/idea-sheet -->
 <link rel="stylesheet" href="v1/v1-narrative.css" />
@@ -225,7 +226,6 @@
             <div class="ph-img tp-home-video" data-img="hero-stadium" role="img" aria-label="Video placeholder: the hero video is to come"><span class="tp-home-video-tag" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 7l4-2.5v7l-4-2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Video</span></div>
             <div class="tp-home-hero-copy">
               <p class="tp-event"><span class="tp-event-l">Men&rsquo;s Rugby World Cup</span><span class="visually-hidden">, </span><span class="tp-event-l"><span class="tp-nowrap"><span aria-hidden="true">1 Oct&ndash;13 Nov &rsquo;27</span><span class="visually-hidden">1 October to 13 November 2027</span></span><span class="tp-sep" aria-hidden="true"> &bull; </span><span class="visually-hidden">, </span><span class="tp-nowrap tp-count" role="timer" aria-live="off" data-start="2027-10-01T20:45:00+10:00" data-end="2027-11-13T23:59:59+11:00">Counting down</span></span></p>
-              <p class="v1-p-nsw" id="v1-p-nsw"></p>
             </div>
           </section>
 
@@ -851,6 +851,7 @@
 <script src="v1/concepts-social.js"></script><script src="v1/v1-social.js"></script>
 <script src="v1/v1-flow-motion.js"></script>
 <script src="v1/v1-flow-foot.js"></script>
+<script src="v1/v1-where-the-matches-layers.js"></script>
 <script src="v1/v1-where-the-matches.js"></script>
 <script src="v1/v1-go-beyond.js"></script>
 <script src="v1/v1-phase.js"></script><!-- Phase 2 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, the planner) -->
@@ -932,7 +933,7 @@
       "Design: the team followed is the first of the planner\u2019s picks. Choosing a team here changes that one and leaves any other teams picked in the planner, which takes several."
     ] },
     { sel: "#v1-wm", title: "Home: The map and match list", points: [
-      "The map is the drawn NSW base map, the one the Plan tab\u2019s trip map uses. It pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium. The map opens full screen from the icon in its corner, growing from where it sits; the cross, Escape or the icon close it, back into its place (2 Dec 2026).",
+      "The map is the drawn NSW base map, the one the Plan tab\u2019s trip map uses. It pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium. The map opens full screen from the icon in its corner, growing from where it sits; the cross, Escape or the icon close it, back into its place (2 Dec 2026). Layers (2 Dec 2026, as in Phase 1): Ideas, on from the start, and Fan zones and pubs (sample), each pin opening its details in a sheet; no Add there, as this plan keeps ideas against days.",
       "The list answers when and where: date, teams, venue, city and kick-off in Sydney time. The team\u2019s own matches carry its flag. Later rounds read teams to be decided, because the teams are not drawn yet. On a phone the matches are a row of cards that scrolls sideways to the screen\u2019s edge, the next card peeking, with a dot per card underneath so people can see how many there are and where they are; on desktop Previous and Next sit beside the dots (2 Dec 2026).",
       "Filters: all, their team, Sydney, Newcastle and later rounds. A tap on a pin narrows the list to that stadium, and its chip takes it off again. On a phone the filters are one row that scrolls sideways to the screen\u2019s edges, and the one that is on stays in view.",
       "A quiet Tickets on the official site link on every match opens in a new tab, as tickets are only sold there.",

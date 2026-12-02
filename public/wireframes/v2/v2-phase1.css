@@ -2,7 +2,6 @@
    Version 2's own styles: nothing here is shared. Classes start v2-p1-. Drawn by v2/v2-phase1.js. */
 
 /* Hero: the line on what the page does with the match count (the h1 is the welcome block under the hero) */
-#tp-phone .v2-p1-nsw { margin: var(--space-2) 0 0; font-size: var(--fs-base); line-height: 1.4; color: var(--c-ink-soft, #333); }
 
 /* A section's quiet line */
 #tp-phone .v2-p1-quiet { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }

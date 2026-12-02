@@ -1,0 +1,228 @@
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:557cd80e57aa copy:21d9fe362998 */
+/* Where the matches are, add-on: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
+   30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
+   has it, so the home page map is the same everywhere.
+   One master, which no page loads: it is copied with the component (npm run component:copy; where-the-matches.js lists the
+   tokens). Load the copy BEFORE the component's own script, which picks it up from window.v1MatchesAddons.
+   Needs from the page, besides what the component needs: window.cnDestinations (the ideas), window.v1FanSpots and
+   window.v1FanKinds (sample fan zones and pubs; the token SPOTG is the fan-spots component's global, v1 in Experimental),
+   the idea-sheet component (window.v1IdeaSheet), and, where the token WMADD is true (Phase 1), a Your plan that reads
+   data-v1-add buttons (idea:<id>, spot:<id>) and keeps what is added in the picker's state.added as v1idea:<id> and
+   v1spot:<id>. Where WMADD is false (Phase 2, Experimental: their plans keep ideas against days) a pin's sheet has no Add. */
+(function () {
+  'use strict';
+  var tp = window.tpPicker;
+  if (!tp) return;
+  var core = null, phone = null, mapEl = null;
+  var DEST = window.cnDestinations || [], esc = tp.esc, state = tp.state, reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var EASE = 'cubic-bezier(.16, 1, .3, 1)';
+  var VENUES = ['Sydney Football Stadium', 'Stadium Australia', 'Newcastle Stadium'];
+  function current() { return core.current(); }
+  function nswOf(n) { return core.nswOf(n); }
+  function px(ll) { return core.px(ll); }
+
+  /* ---------- The layers ----------
+     Two switches over the map: Ideas, on from the start, and Fan zones and pubs. Ideas are the destination pages' places
+     (concepts-destinations.js, with their points in concepts-geo.js); fan zones and pubs are sample (window.v1FanSpots). They show
+     where the map is looking: the map still frames the stadiums on show, and an idea or fan spot inside that view gets a small
+     pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
+     first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
+  var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']], layer = { ideas: true, fans: false };
+  var GEO = window.cnGeo, GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.v1FanSpots || [], SKIND = window.v1FanKinds || {};
+  var ADD = false;   // Add on a pin's sheet: only where the page's plan keeps what a pin adds (prototypes.json)
+  var dotsEl = null, swEl = null;
+  function dotItems() {
+    var out = [];
+    // Fan spots first: there are fewer, and someone who switches them on wants to see them, so where they crowd an idea they win
+    if (layer.fans) SPOTS.forEach(function (s) { out.push({ key: 'spot:' + s.id, kind: 'spot', label: s.name, ll: s.ll, s: s }); });
+    if (layer.ideas) DEST.forEach(function (d) { var ll = GEOI[d.id]; if (ll) out.push({ key: 'idea:' + d.id, kind: 'idea', label: d.title, ll: ll, d: d }); });
+    return out;
+  }
+  function addedKey(key) { var id = (key.indexOf('idea:') === 0 ? 'v1idea:' : 'v1spot:') + key.slice(key.indexOf(':') + 1); return (state.added || []).some(function (x) { return x.id === id; }); }
+  function dotLabel(x) { return x.label + (x.kind === 'idea' ? ', idea' : ', ' + (SKIND[x.s.kind] || 'Fan zone').toLowerCase() + ', sample') + (addedKey(x.key) ? ', in your plan' : '') + '. Details'; }
+  function drawDots() {
+    if (!dotsEl) return;
+    dotsEl.innerHTML = dotItems().map(function (x) {
+      return '<button type="button" class="v1-wm-dot is-' + x.kind + (x.s ? (/pub|club/.test(x.s.kind) ? ' is-pub' : ' is-fz') : '') + (addedKey(x.key) ? ' is-added' : '') + '" data-v1-wm-dot="' + esc(x.key) + '" aria-label="' + esc(dotLabel(x)) + '" aria-haspopup="dialog"><i aria-hidden="true"></i><b aria-hidden="true">' + (x.kind === 'idea' ? '<span class="v1-wm-dot-e">\uD83D\uDCA1</span>' : '') + esc(x.label) + '</b></button>';
+    }).join('');
+    positionDots();
+  }
+  // In place, so a focused pin keeps focus: which are in the plan (filled)
+  function markDots() {
+    if (!dotsEl) return;
+    var map = {}; dotItems().forEach(function (x) { map[x.key] = x; });
+    [].forEach.call(dotsEl.children, function (b) { var x = map[b.getAttribute('data-v1-wm-dot')]; if (!x) return; b.classList.toggle('is-added', addedKey(x.key)); b.setAttribute('aria-label', dotLabel(x)); });
+  }
+  function positionDots() {
+    if (!dotsEl || !core.view()) return;
+    var v = core.view(), map = {}; dotItems().forEach(function (x) { map[x.key] = x; });
+    [].forEach.call(dotsEl.children, function (b) {
+      var x = map[b.getAttribute('data-v1-wm-dot')]; if (!x) return;
+      var p = px(x.ll), l = (p[0] - v.x0) / v.vw * 100, t = (p[1] - v.y0) / v.vh * 100, inside = l > 3 && l < 97 && t > 3 && t < 97;
+      b.style.left = l.toFixed(2) + '%'; b.style.top = t.toFixed(2) + '%';
+      b.classList.toggle('is-away', !inside); b.tabIndex = inside ? 0 : -1;
+    });
+  }
+  /* Once the map has settled: a pin under the switches or a stadium pin steps aside (hidden), then each name goes right of its pin,
+     or left, or is left off when neither has room. placed: the stadium pins and their labels, in screen boxes; this adds to it */
+  function placeDots(placed, box) {
+    if (!dotsEl) return;
+    var hit = function (q) { return placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; }); };
+    if (swEl) { var s = swEl.getBoundingClientRect(); placed.push([s.left - 4, s.top - 4, s.right + 4, s.bottom + 4]); }
+    var on = [];
+    [].forEach.call(dotsEl.children, function (b) {
+      b.classList.remove('is-l', 'no-l', 'is-under');
+      if (b.classList.contains('is-away')) return;
+      var r = b.querySelector('i').getBoundingClientRect(), q = [r.left - 1, r.top - 1, r.right + 1, r.bottom + 1];
+      if (hit(q)) { b.classList.add('is-under'); b.tabIndex = -1; return; }
+      b.tabIndex = 0; placed.push(q); on.push(b);
+    });
+    on.forEach(function (b) {
+      var lb = b.querySelector('b');
+      var fits = function () { var r = lb.getBoundingClientRect(), q = [r.left - 2, r.top - 1, r.right + 2, r.bottom + 1]; return r.left >= box.left + 4 && r.right <= box.right - 4 && r.top >= box.top + 2 && r.bottom <= box.bottom - 2 && !hit(q) ? q : null; };
+      var q = fits();
+      if (!q) { b.classList.add('is-l'); q = fits(); }
+      if (!q) { b.classList.remove('is-l'); b.classList.add('no-l'); return; }
+      placed.push(q);
+    });
+  }
+
+  /* ---------- A pin's details, in a sheet (30 Nov 2026) ----------
+     The layout of Phase 2's sheet for an idea or a fan spot: the picture, then its kind with Add on the right, the name, why it is
+     worth it, Practical details and a link out. One level, so the close cross, Escape, a tap outside, a tap on the grabber or a
+     drag down past a third close it, and focus goes back to the pin. Add puts it in Your plan (the page's Your plan reads data-v1-add). */
+  var VEN_NAME = { 'Sydney Football Stadium': 'Moore Park', 'Stadium Australia': 'Sydney Olympic Park', 'Newcastle Stadium': 'Newcastle Stadium' };
+  function km(a, b) { var R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r, h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
+  // The nearest stadium: of the team's NSW matches when there are some, otherwise of all three
+  function nearest(ll) {
+    var cur = current(), vs = cur && nswOf(cur).length ? nswOf(cur).map(function (f) { return f.v; }) : VENUES.slice(), best = null;
+    vs.forEach(function (v) { var d = km(ll, GEO.venues[v]); if (!best || d < best.d) best = { v: v, d: d }; });
+    return best && { name: VEN_NAME[best.v] || best.v, km: Math.round(best.d), mine: !!(cur && nswOf(cur).length), team: cur };
+  }
+  function slugImg(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  /* An idea's details are the idea-sheet component's (masters/idea-sheet, 2 Dec 2026), the same as Phase 2's sheet for an idea:
+     the picture, Add, the name, Practical details, the description and the links out. Phase 1 shows no kind or fit line (its
+     settings), as it has no days or plan to work them out from; Add is Phase 1's own (Your plan reads data-v1-add) */
+  function ideaHTML(d) {
+    return '<div class="plan-modal-body tp-pm-idea">' + IS.body({
+      img: d.title, imgLabel: 'Picture: ' + d.title, title: d.title, titleId: 'v1-wm-sh-title',
+      kind: (d.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + ({ sydney: 'Sydney', newcastle: 'Newcastle' }[d.city] || ''),   // shown where the idea sheet's KIND is on
+      add: ADD ? '<button type="button" class="v1-add" data-v1-add="idea:' + esc(d.id) + '"></button>' : '',
+      getting: '<span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap tp-idea-get">' + esc(d.getting) + '</span>' : ''),
+      desc: d.summary,
+      out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day' }
+    }) + '</div>';
+  }
+  function spotHTML(s) {
+    var k = SKIND[s.kind] || 'Fan zone';
+    return '<div class="ph-img v1-wm-sh-img" data-img="' + esc(slugImg(s.name)) + '" role="img" aria-label="Picture: ' + esc(s.name) + '"></div>' +
+      '<div class="v1-wm-sh-row"><p class="v1-wm-sh-type">' + esc(k) + ' · Sample</p>' + (ADD ? '<button type="button" class="v1-add" data-v1-add="spot:' + esc(s.id) + '"></button>' : '') + '</div>' +
+      '<h2 class="v1-wm-sh-t provenance-gap" id="v1-wm-sh-title" tabindex="-1">' + esc(s.name) + '</h2>' +
+      '<p class="v1-wm-sh-why provenance-gap">' + esc(s.suburb + (s.addr ? ' · ' + s.addr : '')) + '</p>' +
+      '<h3 class="v1-wm-sh-h">Practical details</h3><dl class="v1-wm-sh-facts">' +
+      '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + esc(s.transport) + '</span></dd></div>' +
+      '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(s.opens) + '</span></dd></div>' +
+      '<div><dt>What&rsquo;s on</dt><dd><span class="provenance-gap">' + esc((s.has || []).join(', ')) + '</span></dd></div></dl>';
+  }
+  var IS = window.v1IdeaSheet;
+  var sh = null, shScrim = null, shOpener = null, shWas = [], shOpen = false;
+  function buildSheet() {
+    shScrim = document.createElement('div'); shScrim.className = 'v1-wm-scrim'; shScrim.hidden = true;
+    sh = document.createElement('div'); sh.className = 'v1-wm-sheet'; sh.hidden = true;
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'v1-wm-sh-title');
+    sh.innerHTML = '<button type="button" class="v1-wm-sh-grab" aria-label="Close"><i></i></button>' +
+      IS.bar({ kindId: 'v1-wm-sh-k', close: 'data-v1-wm-sh-x' }) +   // the top bar of Phase 2's sheets (masters/idea-sheet)
+      '<div class="v1-wm-sh-body" id="v1-wm-sh-body"></div>';
+    phone.appendChild(shScrim); phone.appendChild(sh);
+    sh.querySelector('[data-v1-wm-sh-x]').addEventListener('click', function () { closeSheet(); });
+    shScrim.addEventListener('click', function () { closeSheet(); });   // a tap outside closes it (check 10)
+    sh.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); return; }
+      if (e.key !== 'Tab') return;   // Tab stays in the sheet
+      var fs = [].filter.call(sh.querySelectorAll('button, a[href], [tabindex="0"]'), function (el) { return el.getClientRects().length; });
+      if (!fs.length) return; var a = fs[0], z = fs[fs.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    // The grabber: a tap, a drag past a third of the height or a flick closes it; a shorter drag springs back
+    var grab = sh.querySelector('.v1-wm-sh-grab'), y0 = null, t0 = 0, dy = 0, moved = false;
+    grab.addEventListener('pointerdown', function (e) { y0 = e.clientY; t0 = e.timeStamp; dy = 0; moved = false; try { grab.setPointerCapture(e.pointerId); } catch (x) {} });
+    grab.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); if (dy > 4) moved = true; if (moved) sh.style.transform = 'translateY(' + dy + 'px)'; });
+    function end(e) {
+      if (y0 === null) return; var h = sh.getBoundingClientRect().height, fast = dy > 24 && dy / Math.max(1, e.timeStamp - t0) > .6; y0 = null;
+      if (!moved) return;
+      if (dy > h / 3 || fast) closeSheet();
+      else if (sh.animate && !reduce.matches) { var from = sh.style.transform; sh.style.transform = ''; sh.animate([{ transform: from }, { transform: 'none' }], { duration: 220, easing: EASE }); }
+      else sh.style.transform = '';
+    }
+    grab.addEventListener('pointerup', end); grab.addEventListener('pointercancel', end);
+    grab.addEventListener('click', function () { if (!moved) closeSheet(); moved = false; });
+  }
+  function openSheet(key, opener) {
+    if (!sh) buildSheet();
+    if (shOpen) return;
+    var k = key.slice(0, key.indexOf(':')), id = key.slice(key.indexOf(':') + 1), d, s;
+    if (k === 'idea') { d = DEST.filter(function (x) { return x.id === id; })[0]; if (!d) return; }
+    else { s = SPOTS.filter(function (x) { return x.id === id; })[0]; if (!s) return; }
+    sh.querySelector('#v1-wm-sh-k').textContent = d ? 'Idea near the matches' : (SKIND[s.kind] || 'Fan zone');
+    sh.querySelector('#v1-wm-sh-body').innerHTML = d ? ideaHTML(d) : spotHTML(s);
+    sh.querySelector('#v1-wm-sh-body').scrollTop = 0;
+    shOpen = true; shOpener = opener || document.activeElement;
+    shWas = [].filter.call(phone.children, function (el) { return el !== sh && el !== shScrim; }).map(function (el) { var w = el.inert; el.inert = true; return [el, w]; });
+    sh.style.transform = ''; shScrim.hidden = false; sh.hidden = false;
+    if (!reduce.matches && sh.animate) {
+      shScrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+      sh.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    } else if (sh.animate) sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+    if (tp.toastHide) tp.toastHide(true);   // a toast belongs to the screen it appeared on (check 11)
+    sh.querySelector('#v1-wm-sh-title').focus({ preventScroll: true });
+    tp.say((d ? d.title : s.name) + ', details opened.');
+  }
+  function closeSheet() {
+    if (!shOpen) return;
+    shOpen = false;
+    shWas.forEach(function (p) { p[0].inert = p[1]; }); shWas = [];
+    var done = function () { sh.hidden = true; shScrim.hidden = true; sh.style.transform = ''; };
+    if (!reduce.matches && sh.animate) {
+      shScrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { this.cancel(); };
+      sh.animate([{ transform: getComputedStyle(sh).transform === 'none' ? 'none' : getComputedStyle(sh).transform }, { transform: 'translateY(100%)' }], { duration: 240, easing: 'ease-in' }).onfinish = done;
+    } else done();
+    var o = shOpener; shOpener = null;
+    var key = o && o.getAttribute && o.getAttribute('data-v1-wm-dot'), again = key && dotsEl && dotsEl.querySelector('[data-v1-wm-dot="' + CSS.escape(key) + '"]');
+    var t = again && again.tabIndex === 0 ? again : (o && o.isConnected ? o : mapEl);
+    if (t && t.focus) t.focus({ preventScroll: true });
+    tp.say('Details closed.');
+  }
+  window.v1MatchesSheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };
+
+  /* ---------- Hooked into the component (where-the-matches.js) ---------- */
+  var addon = {
+    // Switches over the map's top left, and the idea and fan spot pins under the stadium pins
+    build: function (api) {
+      core = api; phone = api.phone; mapEl = api.map;
+      dotsEl = document.createElement('div'); dotsEl.className = 'v1-wm-dots'; mapEl.insertBefore(dotsEl, api.pinsBox);
+      swEl = document.createElement('div'); swEl.className = 'v1-wm-sw'; swEl.setAttribute('role', 'group'); swEl.setAttribute('aria-label', 'Show on the map');
+      swEl.innerHTML = LAYERS.map(function (x) { return '<button type="button" class="v1-wm-swb" data-v1-wm-layer="' + x[0] + '" aria-pressed="' + layer[x[0]] + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('');
+      mapEl.appendChild(swEl);
+      drawDots();
+    },
+    click: function (e) {
+      var sw = e.target.closest('[data-v1-wm-layer]');
+      if (sw) {
+        var k = sw.getAttribute('data-v1-wm-layer'); layer[k] = !layer[k]; sw.setAttribute('aria-pressed', layer[k]);
+        drawDots(); core.placeNames(true);
+        tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and pubs') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
+        return true;
+      }
+      var dot = e.target.closest('[data-v1-wm-dot]');
+      if (dot) { openSheet(dot.getAttribute('data-v1-wm-dot'), dot); return true; }
+      return false;
+    },
+    fit: function () { positionDots(); },
+    // The pins' names fade with the base map's names while the map moves
+    fade: function (out, still) { if (!dotsEl) return; if (!out) dotsEl.classList.remove('is-out'); else if (!still) dotsEl.classList.add('is-out'); },
+    place: function (placed, box) { placeDots(placed, box); },
+    state: function () { markDots(); }
+  };
+  (window.v1MatchesAddons = window.v1MatchesAddons || []).push(addon);
+})();

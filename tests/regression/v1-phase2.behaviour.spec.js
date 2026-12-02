@@ -26,10 +26,10 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     expect(await page.evaluate(SHOWN)).toEqual(ORDER);
     // Removed on 1 Dec 2026, not hidden: the first planner sections, All matches and the old Play section
     await expect(page.locator('#tp-home-plan, #tp-home-where, #tp-all, #tp-kick')).toHaveCount(0);
-    // The hero carries the slogan, the dates and the number of matches in NSW
+    // The hero carries the slogan and the dates
     await expect(page.locator('#tp-home-h1')).toHaveText('Welcome to The Third Half');   // the one visible h1 is the welcome block's (30 Nov 2026)
     await expect(page.locator('.tp-home-hero .tp-event')).toContainText('1 Oct');
-    await expect(page.locator('#v1-p-nsw')).toHaveText('17 matches in NSW, in Sydney and Newcastle');
+    await expect(page.locator('#v1-p-nsw')).toHaveCount(0);   // the hero's match count line, removed 2 Dec 2026
   });
 
   test('with no team every section still works and shows everything', async ({ page }) => {

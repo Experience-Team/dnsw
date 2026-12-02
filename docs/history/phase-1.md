@@ -55,3 +55,15 @@ never ran.
 ## Go beyond the match: pictures, and Add (2 Dec 2026)
 
 - Each Go beyond the match card leads with a picture of the place, and has Add: a region added goes in Your plan (shown as Region) and counts in Take your plan with you.
+
+## The hero's match count line removed (2 Dec 2026)
+
+- "17 matches in NSW, in Sydney and Newcastle" under the hero's dates is gone, with its code, style and test check.
+
+## The home page map: Ideas and Fan zones layers everywhere (2 Dec 2026)
+
+- The map's layers (Ideas, Fan zones and pubs) are now in every prototype, the same component; Phase 1 alone keeps Add on a pin's sheet.
+
+## Drop goal: no nation table in the homepage demo (2 Dec 2026)
+
+- The homepage demo showed the nation table (and the game's other full-game parts) once a team was picked, because the page then wrote its address as ?demo= and the game only knew ?demo. The game now reads both (masters/drop-goal), so the table only shows in the full-screen game.

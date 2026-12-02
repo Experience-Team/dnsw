@@ -91,7 +91,7 @@ rewrites the map and match list, Drop goal and Take your plan with you where the
 marked and their card under it, and then glides down to the map (1 Dec 2026). A pick from a shared link or a saved one lands at
 the top, already personalised.
 
-Order: hero (slogan, dates, number of matches in NSW), Read before you go, Pick a team, the map and match list, Drop goal,
+Order: hero (slogan, dates), Read before you go, Pick a team, the map and match list, Drop goal,
 Go beyond the match (a row of cards that scrolls sideways), FAQs, Take your plan with you, updates (the one newsletter sign-up;
 the footer has none since 30 Nov). At a glance and Sydney on social follow the updates until they are placed; the footer is
 last.

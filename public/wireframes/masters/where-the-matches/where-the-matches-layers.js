@@ -1,10 +1,13 @@
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
-   30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 has it; Phase 2 and Experimental do not (agreed 1 Dec 2026).
+   30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
+   has it, so the home page map is the same everywhere.
    One master, which no page loads: it is copied with the component (npm run component:copy; where-the-matches.js lists the
    tokens). Load the copy BEFORE the component's own script, which picks it up from window.__G__MatchesAddons.
-   Needs from the page, besides what the component needs: window.cnDestinations (the ideas), window.__G__FanSpots and
-   window.__G__FanKinds (sample fan zones and pubs), and a Your plan that reads data-__P__add buttons (idea:<id>, spot:<id>)
-   and keeps what is added in the picker's state.added as __G__idea:<id> and __G__spot:<id>. */
+   Needs from the page, besides what the component needs: window.cnDestinations (the ideas), window.__SPOTG__FanSpots and
+   window.__SPOTG__FanKinds (sample fan zones and pubs; the token SPOTG is the fan-spots component's global, v1 in Experimental),
+   the idea-sheet component (window.__G__IdeaSheet), and, where the token WMADD is true (Phase 1), a Your plan that reads
+   data-__P__add buttons (idea:<id>, spot:<id>) and keeps what is added in the picker's state.added as __G__idea:<id> and
+   __G__spot:<id>. Where WMADD is false (Phase 2, Experimental: their plans keep ideas against days) a pin's sheet has no Add. */
 (function () {
   'use strict';
   var tp = window.__PICKER__;
@@ -24,7 +27,8 @@
      pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
      first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
   var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']], layer = { ideas: true, fans: false };
-  var GEO = window.cnGeo, GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.__G__FanSpots || [], SKIND = window.__G__FanKinds || {};
+  var GEO = window.cnGeo, GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.__SPOTG__FanSpots || [], SKIND = window.__SPOTG__FanKinds || {};
+  var ADD = __WMADD__;   // Add on a pin's sheet: only where the page's plan keeps what a pin adds (prototypes.json)
   var dotsEl = null, swEl = null;
   function dotItems() {
     var out = [];
@@ -102,7 +106,8 @@
   function ideaHTML(d) {
     return '<div class="plan-modal-body tp-pm-idea">' + IS.body({
       img: d.title, imgLabel: 'Picture: ' + d.title, title: d.title, titleId: '__P__wm-sh-title',
-      add: '<button type="button" class="__P__add" data-__P__add="idea:' + esc(d.id) + '"></button>',
+      kind: (d.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + ({ sydney: 'Sydney', newcastle: 'Newcastle' }[d.city] || ''),   // shown where the idea sheet's KIND is on
+      add: ADD ? '<button type="button" class="__P__add" data-__P__add="idea:' + esc(d.id) + '"></button>' : '',
       getting: '<span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap tp-idea-get">' + esc(d.getting) + '</span>' : ''),
       desc: d.summary,
       out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day' }
@@ -111,7 +116,7 @@
   function spotHTML(s) {
     var k = SKIND[s.kind] || 'Fan zone';
     return '<div class="ph-img __P__wm-sh-img" data-img="' + esc(slugImg(s.name)) + '" role="img" aria-label="Picture: ' + esc(s.name) + '"></div>' +
-      '<div class="__P__wm-sh-row"><p class="__P__wm-sh-type">' + esc(k) + ' · Sample</p><button type="button" class="__P__add" data-__P__add="spot:' + esc(s.id) + '"></button></div>' +
+      '<div class="__P__wm-sh-row"><p class="__P__wm-sh-type">' + esc(k) + ' · Sample</p>' + (ADD ? '<button type="button" class="__P__add" data-__P__add="spot:' + esc(s.id) + '"></button>' : '') + '</div>' +
       '<h2 class="__P__wm-sh-t provenance-gap" id="__P__wm-sh-title" tabindex="-1">' + esc(s.name) + '</h2>' +
       '<p class="__P__wm-sh-why provenance-gap">' + esc(s.suburb + (s.addr ? ' · ' + s.addr : '')) + '</p>' +
       '<h3 class="__P__wm-sh-h">Practical details</h3><dl class="__P__wm-sh-facts">' +

@@ -64,11 +64,36 @@
         "phase1": [
           "layers"
         ],
-        "phase2": [],
-        "experimental": []
+        "phase2": [
+          "layers"
+        ],
+        "experimental": [
+          "layers"
+        ]
       },
       "why": {
-        "layers": "The map's Ideas and Fan zones and pubs layers and a pin's details sheet: Phase 1 only, agreed 1 Dec 2026."
+        "layers": "The map's Ideas and Fan zones and pubs layers and a pin's details sheet: Phase 1 only from 1 Dec 2026; in every prototype since 2 Dec 2026 (asked for), so the home page map is the same everywhere.",
+        "tokens": "SPOTG is the fan-spots component's global (Experimental keeps Phase 2's v1FanSpots). WMADD: Add on a pin's sheet, only in Phase 1, whose Your plan keeps ideas and fan spots; Phase 2's and Experimental's plans keep ideas against days, so their pin sheets show the details without Add."
+      },
+      "settings": {
+        "phase1": {
+          "tokens": {
+            "SPOTG": "v2",
+            "WMADD": "true"
+          }
+        },
+        "phase2": {
+          "tokens": {
+            "SPOTG": "v1",
+            "WMADD": "false"
+          }
+        },
+        "experimental": {
+          "tokens": {
+            "SPOTG": "v1",
+            "WMADD": "false"
+          }
+        }
       }
     },
     "fan-spots": {

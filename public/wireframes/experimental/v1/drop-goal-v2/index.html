@@ -1,4 +1,4 @@
-<!-- COPY of masters/drop-goal/index.html for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:fcd44df68525 copy:20b317fe5ac3 -->
+<!-- COPY of masters/drop-goal/index.html for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:552247cb2d19 copy:86bb0f0902d2 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +16,7 @@
   d.setAttribute('data-theme', t);
   // ?demo: Home's snippet, the game playing itself and taking no input. With a mouse the words say Click, not Tap
   // (is-click), here and in the game itself
-  if (/[?&]demo(?:&|$)/.test(q)) d.classList.add('is-demo');
+  if (/[?&]demo(?:=[^&]*)?(?:&|$)/.test(q)) d.classList.add('is-demo');   // ?demo or ?demo= (the page's rewrite after a team change)
   // In the page's layer, its Back button sits top left: the logo, the kicker's line and Kick again make room
   else try { if (parent !== window && parent.sbPlay) d.classList.add('in-page'); } catch (e) {}
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) d.classList.add('is-click');

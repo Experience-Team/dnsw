@@ -2,7 +2,6 @@
    Version 1's own styles (a copy of v2/v2-phase1.css): nothing here is shared. Classes start v1-p-; the map and match list are v1-where-the-matches.css. Drawn by v1/v1-phase.js. */
 
 /* Hero: the line on what the page does with the match count (the h1 is the welcome block under the hero) */
-#tp-phone .v1-p-nsw { margin: var(--space-2) 0 0; font-size: var(--fs-base); line-height: 1.4; color: var(--c-ink-soft, #333); }
 
 /* A section's quiet line */
 #tp-phone .v1-p-quiet { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
