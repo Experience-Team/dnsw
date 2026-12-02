@@ -25,7 +25,9 @@ three first (shared masters, then each prototype's own), then Phase 2 and Experi
 Each live view frames the prototype's own page with everything else hidden, so it shows what the prototype shows today; it loads
 nothing from this folder. Side by side (the default on a wide window) shows each prototype's version in its own column; One at a
 time keeps the other prototypes loaded behind the buttons, so switching is instant. Cards load as they come near and let go of
-their pages once well out of view. Its list is kept by hand, so change it when a component is added, moved or retired.
+their pages once well out of view. Sheets and layers are opened inside the page the way the page opens them itself (Phase 2 and
+Experimental: a `data-open` element tapped in `#tp-phone`, `tpPicker.openPlan`; Phase 1: `v2Saved.open`, `v2MatchesSheet.open`,
+`v2Play.open`) and shown as the whole screen. Opening only looks; nothing is added or saved. Its list is kept by hand, so change it when a component is added, moved or retired.
 
 ## Working with a component
 

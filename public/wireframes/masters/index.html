@@ -9,7 +9,8 @@
   by where it appears: first the ones in all three, last the ones only one prototype has.
   Each live view is the prototype's own page in a frame, with everything but that one component hidden, so it always shows what
   the prototype shows today. This page loads nothing from masters/ (the masters have tokens and are never loaded); it only frames
-  the prototype pages. Parts that only show after a team is picked or a sheet is opened are listed with a link to open them.
+  the prototype pages. Sheets and layers are opened inside the prototype's page the way the page opens them (only looking:
+  nothing is added or saved) and shown as the whole screen. Parts that need something added first are listed with a link.
   The list below is kept by hand: when a component is added, moved or retired in a prototype, change it here too.
 -->
 <style>
@@ -70,7 +71,7 @@
   <header class="top">
     <p class="back"><a href="../prototype-pick-your-team.html">← Back to the prototypes</a></p>
     <h1>Components in the RWC prototypes</h1>
-    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. The live views are each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it. Where a component is in more than one prototype, see them side by side, or one at a time with the buttons on its card.</p>
+    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. The live views are each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it. Sheets are opened for you and shown over the page; opening one only looks, nothing is added or saved. Where a component is in more than one prototype, see them side by side, or one at a time with the buttons on its card.</p>
   </header>
   <div class="bar">
     <div class="seg" role="group" aria-label="View">
@@ -94,6 +95,25 @@
   };
   var ALL3 = ['phase1', 'phase2', 'experimental'], TWO = ['phase2', 'experimental'];
   function same(sel) { return { phase1: sel, phase2: sel, experimental: sel }; }
+  function both(fn) { return { phase2: fn, experimental: fn }; }
+
+  // Sheets are opened inside the prototype's page the way the page opens them itself, and shown as the whole screen, over the
+  // page. Opening a sheet only looks: nothing is added and nothing saved. Each opener returns false until the page is ready.
+  // Phase 2 and Experimental open a detail sheet from any element with data-open in the phone (v1-third-half.js), so the
+  // gallery adds one for a moment and taps it.
+  function dataOpen(id) {
+    return function (w, d) {
+      var ph = d.getElementById('tp-phone');
+      if (!ph || !w.tpPicker || !w.tpPicker.openSheet) return false;
+      var b = d.createElement('button'); b.type = 'button'; b.dataset.open = typeof id === 'function' ? id(w) : id;
+      b.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+      ph.appendChild(b); b.click(); b.remove();
+      return true;
+    };
+  }
+  function plan2(w) { if (!w.tpPicker || !w.tpPicker.openPlan) return false; w.tpPicker.openPlan(); return true; }
+  function inPlan(sel) { return function (w, d) { if (!plan2(w)) return false; setTimeout(function () { var b = d.querySelector(sel); if (b) b.click(); }, 700); return true; }; }
+  function kick(api) { return function (w, d) { var b = d.querySelector('#tp-home-kick button[data-view="kick"], #tp-home-kick .tp-home-cta'); if (!w[api] || !b) return false; w[api].open(b); return true; }; }
 
   // Each item: name, what it is, where its code lives (src), and the selector that finds it on each prototype's page (live),
   // or, for parts that only show after a team is picked or a sheet opens, the prototypes it is in (in) and how to reach it.
@@ -120,8 +140,8 @@
         { name: 'Get Rugby World Cup updates', what: 'The newsletter sign-up.', live: same('#tp-home-news') },
         { name: 'Rugby World Cup 2027 at a glance', what: 'Three short facts: the dates and cities, tickets and transport.', live: same('#tp-home-glance') },
         { name: 'Footer', what: 'Sydney.com’s links and the acknowledgement.', live: same('footer.tp-home-foot') },
-        { name: 'Your plan', what: 'What has been added, in a sheet (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline.', in: ALL3, how: 'Opens from the Your plan bar once something is added.' },
-        { name: 'Who are you kicking for?', what: 'The team screen before Drop goal is played.', in: ALL3, how: 'Opens from Play on Drop goal.' }
+        { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, phase2: plan2, experimental: plan2 } },
+        { name: 'Drop goal, opened', what: 'The game’s full-screen layer, from Play now. With no team picked it starts on the team screen, Who are you kicking for?', sheet: { phase1: kick('v2Play'), phase2: kick('sbPlay'), experimental: kick('sbPlay') } }
       ] },
     { id: 'two', title: 'In Phase 2 and Experimental',
       intro: 'Experimental started as a copy of Phase 2 on 30 Nov 2026, so these are in both and not in Phase 1.',
@@ -129,10 +149,23 @@
         { name: 'Section bar', what: 'The row of section links under the top bar.', live: { phase2: '#tp-cap', experimental: '#tp-cap' } },
         { name: 'Make more of match day', what: 'Things to do around the matches.', live: { phase2: '#v1-p-venues', experimental: '#v1-p-venues' } },
         { name: 'The planner', what: 'Which teams are you following?, Your trip, Where to watch, Around the NSW matches, Fan zones and fan villages, and the plan’s day by day view and ribbon.', in: TWO, how: 'Opens from Plan around your matches on Pick a team, once a team is picked.' },
-        { name: 'Planner sheets', what: 'Share and export options, Add team, Pick your teams and Clear your plan?', in: TWO, how: 'Open from the planner and Your plan.' }
+        { name: 'Idea for a free day', what: 'Sheet. An idea’s details, with Add. Opens from an idea in the planner, Your plan or the map.', sheet: both(dataOpen(function (w) { return 'idea:i:' + w.cnFreeIdeas[0].id + '@0'; })) },
+        { name: 'Ideas for a free day', what: 'Sheet. The ideas that fit a free day, from Your plan.', sheet: both(dataOpen('ideas:0')) },
+        { name: 'Match', what: 'Sheet. A match’s details: tickets, where to watch and what is around it.', sheet: both(dataOpen('match:Sun 3 Oct|Japan v Samoa')) },
+        { name: 'Host city', what: 'Sheet. A stadium’s host city, from the map.', sheet: both(dataOpen('city:Sydney Football Stadium')) },
+        { name: 'Near the stadium', what: 'Sheet. A place near a stadium or fan village.', sheet: both(dataOpen('poi:poi-sa-1')) },
+        { name: 'Your days', what: 'Sheet. The calendar for the days in NSW, with Use these dates.', sheet: both(dataOpen('days')) },
+        { name: 'Where to watch in NSW', what: 'Sheet. The fan zones and pubs showing a team’s matches.', sheet: both(dataOpen('wt:Australia')) },
+        { name: 'Around the NSW matches', what: 'Sheet. A place to eat, drink or visit on a match day.', sheet: both(dataOpen('p:ph-ncl-cafe:Sun 3 Oct')) },
+        { name: 'Pub or club', what: 'Sheet. A place showing the match, from Where to watch.', sheet: both(dataOpen('w:3:Fri 1 Oct|Australia v Hong Kong China')) },
+        { name: 'Getting there and back', what: 'Sheet. Match day transport to and from the stadium.', sheet: both(dataOpen('go:Sun 3 Oct|Japan v Samoa')) },
+        { name: 'Pick your teams', what: 'Stacked sheet over Your plan: the teams the planner follows.', sheet: both(inPlan('#tp-tl-pick')) },
+        { name: 'Add team', what: 'Stacked sheet over Your plan: add another team.', sheet: both(inPlan('#tp-tl-addteam')) },
+        { name: 'Share and export options, Clear your plan?', what: 'Stacked sheets over Your plan. They only show once something is in the plan.', in: TWO, how: 'Open from Your plan once something is added.' }
       ] },
     { id: 'only', title: 'Only in one prototype', only: true,
       items: [
+        { name: 'Idea near the matches', who: 'phase1', src: 'where-the-matches/ (the layers add-on)', what: 'Sheet. A map pin’s details, with Add. Opens from an Ideas or Fan zones and pubs pin on the map.', sheet: { phase1: function (w) { if (!w.v2MatchesSheet) return false; w.v2MatchesSheet.open('idea:syd-manly-ferry', null); return true; } } },
         { name: 'Map layers', who: 'phase1', src: 'where-the-matches/ (the layers add-on)', what: 'The Ideas and Fan zones and pubs switches on the map, their pins and a pin’s details sheet with Add. Agreed for Phase 1 only on 1 Dec 2026.', live: { phase1: '#v2-wm' } },
         { name: 'Waiting list', who: 'experimental', what: 'Ideas that did not fit a day. Its day link opens Your plan at the list, and Add to… opens Choose a day.', in: ['experimental'], how: 'In Your plan, once ideas are added that do not fit.' },
         { name: 'Find a place in NSW', who: 'experimental', what: 'The sheet that searches for where you are staying, on a phone.', in: ['experimental'], how: 'Opens from the planner’s question about where you are staying.' }
@@ -147,13 +180,13 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   function card(it) {
-    var c = el('article', 'card'), keys = it.live ? Object.keys(it.live) : it.in;
+    var c = el('article', 'card'), keys = it.live ? Object.keys(it.live) : it.sheet ? Object.keys(it.sheet) : it.in;
     c.appendChild(el('h3', null, it.name));
     var meta = el('div', 'meta');
     meta.appendChild(el('span', 'tag src', it.src ? 'masters/' + it.src.replace(/^masters\//, '') : 'in each page’s own files'));
     c.appendChild(meta);
     c.appendChild(el('p', 'what', it.what));
-    if (!it.live) {
+    if (!it.live && !it.sheet) {
       c.appendChild(el('p', 'what', it.how + ' Not shown live here.'));
       var o = el('div', 'open');
       keys.forEach(function (k) { var a = el('a', null, 'Open ' + P[k].name); a.href = P[k].shell; a.target = '_blank'; a.rel = 'noopener'; o.appendChild(a); });
@@ -206,12 +239,13 @@
   function load(cd, k) {
     var v = cd.views[k];
     if (v.frame) return;
-    var sel = cd.it.live[k], w = W[view], h = H[view], tries = 0;
+    var sel = cd.it.live ? cd.it.live[k] : null, w = W[view], h = H[view], tries = 0;
     var msg = el('div', 'msg', 'Loading ' + P[k].name + '…'); v.stage.appendChild(msg);
     var f = document.createElement('iframe');
     f.title = cd.it.name + ', ' + P[k].name; f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.visibility = 'hidden';
     f.src = P[k].page + '?phone';
     v.stage.appendChild(f); v.frame = f;
+    if (cd.it.sheet) return sheet(cd, k, v, f, msg, w, h);
     // Start as soon as the page is built rather than waiting for all its pictures (the load event), so a view shows sooner
     var done = false, poll = setInterval(function () { go(false); }, 150);
     f.addEventListener('load', function () { go(true); });
@@ -245,6 +279,33 @@
       try { new f.contentWindow.ResizeObserver(function () { tries = 0; fit(); }).observe(t); } catch (e) {}
       f.addEventListener('load', fit);
     }
+  }
+
+  // A sheet: once the page's scripts are ready, open it, then show the whole screen with the sheet over the page
+  function sheet(cd, k, v, f, msg, w, h) {
+    var open = cd.it.sheet[k], at = 0;
+    var poll = setInterval(function () {
+      if (v.frame !== f) return clearInterval(poll);
+      var d, cw;
+      try { cw = f.contentWindow; d = f.contentDocument; } catch (e) {}
+      // give up only once the page has loaded and its opener still cannot run
+      if (at && Date.now() - at > 15000) { clearInterval(poll); msg.textContent = 'Could not open it on ' + P[k].name + '’s page.'; return; }
+      if (!d || d.readyState === 'loading' || d.location.href === 'about:blank') return;
+      if (!at) at = Date.now();
+      if (Date.now() - at < 600) return; // let the page's own scripts finish setting up
+      var ok = false;
+      try { ok = open(cw, d) !== false; } catch (e) { ok = false; }
+      if (!ok) return;
+      clearInterval(poll);
+      v.fit = function () {
+        if (v.frame !== f || !v.stage.clientWidth) return;
+        var sc = Math.min(1, v.stage.clientWidth / w);
+        f.style.transform = 'scale(' + sc + ')';
+        v.stage.style.height = Math.ceil(h * sc) + 'px'; v.stage.style.minHeight = '0';
+        f.style.visibility = ''; if (msg.parentNode) msg.remove();
+      };
+      setTimeout(v.fit, 1300); // after the sheet's opening motion
+    }, 200);
   }
 
   // Load a card as it comes near, and let go of its pages once it is well out of view, so a long page stays light
