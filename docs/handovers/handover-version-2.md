@@ -4,7 +4,7 @@
 #627 to #640. Open at hand-over: #641 (see "Open at hand-over" below). Pull main before starting
 (`git fetch origin main`) and compare against `origin/main`. Branch used: `claude/exciting-feynman-ozw38w`.
 
-This covers Version 2 only. Options A to C have their own handover, `docs/session-handover.md`, from another session.
+This covers Version 2 only. Options A to C have their own handover, `docs/handovers/session-handover.md`, from another session.
 
 **Read this first.** The section "This session" below is the newest. Where an older section further down says
 something different (a close cross top right, Save and Saved, See the places on the pitch, Replay on Home, "Version 2

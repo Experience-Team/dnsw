@@ -1,4 +1,4 @@
-// Things built on 26 Nov 2026 that had no test (docs/handover-26-nov.md): Version 2's desktop Home (the 12-column grid,
+// Things built on 26 Nov 2026 that had no test (docs/handovers/handover-26-nov.md): Version 2's desktop Home (the 12-column grid,
 // the hero picture and its h1, the one-row hand of cards, the map that answers a pick) and Version 1's motion (the
 // push between questions, the cards dealing in, Back in the pinned bar).
 import { test, expect, open, goPlan, pick, fcStep, settle, settled, phone, SIZES, chooseStay } from './helpers.js';

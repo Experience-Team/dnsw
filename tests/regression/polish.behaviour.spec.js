@@ -1,4 +1,4 @@
-// Things changed on 25 Nov 2026 that had no test (docs/handover-25-nov.md): the one-line toast, the Where to watch
+// Things changed on 25 Nov 2026 that had no test (docs/handovers/handover-25-nov.md): the one-line toast, the Where to watch
 // ticket lines, the saved-on-this-device line that was removed, Home's pictures, the hidden focus rings and the end of
 // Version 2's page. Version 1 is the page Option C became; Version 2 is its own page.
 import { test, expect, open, goPlan, pick, fcNext, fcStep, settle, phone, SIZES, chooseStay } from './helpers.js';

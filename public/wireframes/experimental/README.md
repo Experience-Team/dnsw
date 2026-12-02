@@ -5,8 +5,7 @@ A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own
 
 - Everything it loads is inside this folder (copied, not shared), so editing it never changes Phase 1, Phase 2 or the
   sandbox, and their changes never reach it. Edit the copies here; do not point it at a file outside the folder.
-  It has its own `assets/` too. Four Drop goal photos it was missing were copied in on 2 Dec 2026, its links to the viewer were fixed (`../`), and the unused
-  `drop-goal/` folder (an old game; the page uses `v1/drop-goal-v2/`) was deleted. `tests/regression/components.behaviour.spec.js`
+  It has its own `assets/` too. `tests/regression/components.behaviour.spec.js`
   fails if it loads a file from outside this folder.
 - Its saved state is filed under `exp:` in the browser's storage (the block at the top of `frame.html`), apart from
   Phase 1 (`v2:`) and Phase 2 (`flow-c:`). Reset clears only its own keys.
@@ -23,7 +22,7 @@ A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own
 - **Questions on a phone** are full screen, with Back top left and the teams as a grid (`.fc-full` on `#tp-phone`).
 - **Fan zones** are an article page (`?a=fan-zones`) linked from Home.
 
-### Added later on 30 Nov 2026 (after the critique)
+### The plan and the questions
 
 - **One ideas engine** (`v1/v1-third-half.js`: `ilAssign`, `ideasForDay`, `ilAllCands`). The page list and the Your plan
   sheet's Suggest ideas read one placement: free blocks shared out across the cards, dated suggestions ("Thu 14 Oct
@@ -44,13 +43,9 @@ A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own
 - Tests: `tests/regression/experimental*.behaviour.spec.js` (by area since 2 Dec 2026: the questions, `-plan` and `-home`, with shared helpers in `experimental-helpers.js`). The stylesheet link in `frame.html` carries a `?v=` tag; change
   it when `v1/v1-ideas-list.css` changes so a cached copy cannot leave a sheet unstyled.
 
-### Retired parts removed, not hidden (1 Dec 2026)
+### Retired parts
 
-The same clean-up as Phase 2, made in this folder's own copies: the first planner sections (`#tp-home-plan`, `#tp-home-where`),
-All matches (`#tp-all`), the old Play section (`#tp-kick`) and the old Around the matches in NSW map (`#tp-ov`) are deleted from
-`frame.html` and `v1/`, with the code and styles only they used. On desktop the two planner sections had shown near the foot of
-Home (`shared.css` gave them `display: grid`, which beat `hidden`). The team hand stays in the planner, and Plan around your
-matches goes to the planner itself (`v1/concepts-home.js`). Nothing on Home is hidden now, so this copy has no safety-net rule.
+Retired parts are removed, not hidden (CLAUDE.md); what went and when is in `../../docs/history/experimental.md`.
 `tests/regression/experimental-home.behaviour.spec.js` checks the sections that render, in order, at 390 and 1440 wide.
 
 ### Shared components: copies of the masters (1 Dec 2026)
@@ -76,7 +71,7 @@ Until 1 Dec 2026 the section was `#v1-p-matches` and the base map `v1/v1-basemap
 
 - Adding an idea confirms with one toast (with Undo); the plan bar no longer says "Added to …" (30 Nov 2026). The toast can be annoying on mobile; review it later.
 
-### Added on 30 Nov and 1 Dec 2026 (second session)
+### Match days, places to stay and the viewer
 
 - **Another NSW match on their day** (`secondState`, `secondOn` in `v1/v1-third-half.js`): the big screen (B), a match earlier
   the same day to watch at the fan zone by their ground when it is open at that kick-off; or a day trip (C), a match outside

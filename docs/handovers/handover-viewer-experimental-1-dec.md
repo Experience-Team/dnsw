@@ -39,4 +39,4 @@ and the archive are untouched. Merged: Experience-Team/dnsw#716, #717, #718, #72
   exists, so it does nothing. Harmless; remove it with the next edit to those frames (Phase 1 and Phase 2 belong to their
   own versions, so it was left).
 - **Keyboard-only walk** of the timeline and the place sheet was not done by hand (focus return is tested).
-- Items from `docs/handover-experimental-30-nov.md` under Still not done remain open.
+- Items from `docs/handovers/handover-experimental-30-nov.md` under Still not done remain open.

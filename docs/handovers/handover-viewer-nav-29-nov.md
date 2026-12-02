@@ -1,7 +1,7 @@
 # Handover: viewer nav and default tab (29 Nov 2026)
 
 Short note on the prototype viewer (`public/wireframes/prototype-pick-your-team.html`) after two changes. The older
-`docs/session-handover.md` still describes Options A to C and is out of date for the viewer.
+`docs/handovers/session-handover.md` still describes Options A to C and is out of date for the viewer.
 
 ## What changed
 - **Nav order and names (#702, merged):** Phase 1, Phase 2, Experimental. "Future state" is now "Phase 2".

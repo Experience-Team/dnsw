@@ -1,0 +1,24 @@
+# Phase 2 (public/wireframes/v1/): history
+
+What changed and when, moved out of `public/wireframes/v1/README.md` on 2 Dec 2026 so the README says how things are now and
+sessions add their dated notes here, at the end, instead of to the README. Newest last. Paths are as the README wrote them,
+from the prototype's folder.
+
+## Version 1 became the sandbox's work (29 Nov 2026)
+
+**29 Nov 2026: Version 1 is the sandbox's work, in its own files.** The sandbox's version replaced Version 1, and the earlier
+Version 1 is archived at `../archive/2026-11-29/v1/`. Version 1 now loads its own copies of what it used to share:
+`shared.css`, `hifi.css` (was `themes/hifi.css`), `concepts-fixtures.js`, `concepts-geo.js`, `concepts-home.js` and
+`concepts-social.js`, all in this folder, and its Drop goal game in `drop-goal-v2/` (from Version 2's, trimmed in the
+sandbox). Version 2 and Options A to C still use the shared ones, unchanged. Seven new pictures were added to `../assets/images/`
+and `../assets/images/map/` (new names only). Saved state is still filed under `flow-c:`, and the game saves to the same keys.
+The sandbox (`../sandbox/`) is kept as it was.
+
+## Retired parts removed, not hidden (1 Dec 2026)
+
+Retired parts of Home are deleted from the page and their code rather than hidden: the first planner sections (`#tp-home-plan`,
+an old team hand, and `#tp-home-where`, an old Where the matches are), All matches (`#tp-all`, an old list of every match that
+showed under Sydney on social), the old Play section (`#tp-kick`, with its game-frame messages in `v1-teams.js`) and the old
+Around the matches in NSW map (`#tp-ov` in `v1-map.js`, always hidden since the narrative plan page). On desktop, `shared.css`
+gave the two planner sections `display: grid`, which beat the `hidden` attribute. Git history and `../archive/` keep the old
+versions.
