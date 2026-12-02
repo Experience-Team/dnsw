@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (v1-), made 2026-12-01 by npm run component:copy. Don't edit: change the master and copy again. master:76f38b4f1303 copy:9e016a21364b */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:9ce1821bc494 copy:9b1454d9d587 */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -9,8 +9,8 @@
 
    What it draws, into its one placeholder on the page, <section class="tp-home-sec" id="v1-wm"></section>: the heading and a
    line that follows the team, a drawn map of the three NSW stadiums with a pin each (the count of matches in the list), filters
-   (all, the team's, Sydney, Newcastle, later rounds) and the list of NSW matches (date, teams, venue and city, kick-off in
-   Sydney time, a quiet Tickets link). A pin narrows the list to its stadium and its chip takes that off. The map fits the pins on
+   (all, the team's, Sydney, Newcastle, later rounds) and the NSW matches as a row of cards that scrolls sideways (date, teams,
+   venue and city, kick-off in Sydney time, a quiet Tickets link), with a dot per card underneath (2 Dec 2026). A pin narrows the list to its stadium and its chip takes that off. The map fits the pins on
    show; labels sit on the side with room and stay inside; the base map's own names show only where the zoom and room allow.
    - The team is the picker's own (the first picked that is a team). A change of team redraws it, animated; with no team or a
      team with no NSW match it shows every NSW match and says why.
@@ -59,7 +59,14 @@
     '<div class="v1-wm-list-wrap">' +
       '<div class="v1-wm-filters" id="v1-wm-filters" role="group" aria-label="Filter the matches"></div>' +
       '<p class="v1-wm-count" id="v1-wm-count" role="status"></p>' +
-      '<ol class="v1-wm-list" id="v1-wm-list"></ol>' +
+      '<div class="v1-wm-car">' +
+        '<ol class="v1-wm-list" id="v1-wm-list" aria-label="Matches"></ol>' +
+        '<div class="v1-wm-nav" id="v1-wm-nav">' +
+          '<button type="button" class="v1-wm-step" data-v1-wm-step="-1" aria-label="Previous matches"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5L5.5 8 10 12.5"/></svg></button>' +
+          '<span class="v1-wm-pager" id="v1-wm-pager" aria-hidden="true"></span>' +
+          '<button type="button" class="v1-wm-step" data-v1-wm-step="1" aria-label="Next matches"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>' +
+        '</div>' +
+      '</div>' +
       '<p class="tp-home-ph v1-wm-sample" id="v1-wm-sample">[Sample: kick-off times and venues are checked against the official schedule before release]</p>' +
     '</div>';
 
@@ -129,7 +136,48 @@
     listEl.innerHTML = vs.map(function (f) { return matchRow(f).replace(/<\/li>$/, '<a class="v1-wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }).join('') ||
       '<li class="v1-wm-m-none">No matches for this filter.</li>';
     if (animate) stagger([].slice.call(listEl.children), 28, 220);
+    carousel();
   }
+
+  /* ---------- The match cards: a row that scrolls sideways, with a dot per card ----------
+     The row runs to the screen's edge on a phone (the window's on desktop) past the margins, and the first card lines up with
+     them while the next one peeks (CLAUDE.md check 6). On desktop the row sits beside the map, so it starts at its column. The
+     dot for the card at the row's start is marked as it scrolls (the last once the row is at its end). The dots only show
+     where you are; on desktop, where a mouse can't swipe, Previous and Next beside them move the row a card at a time */
+  var navEl = $('v1-wm-nav'), dotsEl = $('v1-wm-pager'), wrapEl = root.querySelector('.v1-wm-list-wrap');
+  var stepEls = [].slice.call(navEl.querySelectorAll('[data-v1-wm-step]')), dotAt = -1, dotRaf = 0;
+  function cards() { return [].slice.call(listEl.querySelectorAll('.v1-wm-m')); }
+  function bleed() {
+    var sc = root.closest('.tp-body') || phone; if (!wrapEl.offsetParent) return;
+    var s = sc.getBoundingClientRect(), w = wrapEl.getBoundingClientRect(), m = mapEl && mapEl.getBoundingClientRect();
+    var right = Math.max(0, s.left + sc.clientLeft + sc.clientWidth - w.right);
+    var left = m && m.width && m.right <= w.left ? 0 : Math.max(0, w.left - s.left - sc.clientLeft);   // beside the map: start at the column
+    listEl.style.setProperty('--v1-wm-bl', left.toFixed(2) + 'px'); listEl.style.setProperty('--v1-wm-br', right.toFixed(2) + 'px');
+  }
+  function step() { var c = cards(); return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : (c[0] ? c[0].offsetWidth : 1); }
+  function markDot() {
+    dotRaf = 0;
+    var c = cards(), max = listEl.scrollWidth - listEl.clientWidth;
+    var i = !c.length ? -1 : listEl.scrollLeft >= max - 2 ? c.length - 1 : Math.max(0, Math.min(c.length - 1, Math.round(listEl.scrollLeft / step())));
+    stepEls[0].disabled = listEl.scrollLeft <= 2; stepEls[1].disabled = listEl.scrollLeft >= max - 2;
+    if (i === dotAt) return;
+    dotAt = i;
+    [].forEach.call(dotsEl.children, function (d, j) { d.classList.toggle('is-on', j === i); });
+  }
+  function carousel() {
+    var n = cards().length;
+    bleed();
+    listEl.scrollLeft = 0; dotAt = -1;
+    dotsEl.innerHTML = new Array(n + 1).join('<span class="v1-wm-pg"></span>');
+    navEl.hidden = n < 2;
+    markDot();
+  }
+  listEl.addEventListener('scroll', function () { if (!dotRaf) dotRaf = requestAnimationFrame(markDot); }, { passive: true });
+  navEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-v1-wm-step]'); if (!b || b.disabled) return;
+    listEl.scrollBy({ left: +b.getAttribute('data-v1-wm-step') * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () { bleed(); markDot(); }).observe(wrapEl);
   function renderIntro() {
     var cur = current();
     matchesIntro.textContent = cur && nswOf(cur).length ? cur + ' in NSW: ' + plural(nswOf(cur).length, 'match', 'matches') + '. Pins show where.' : 'Two host cities, three stadiums. Pins show where the matches are.';
@@ -264,8 +312,8 @@
     addons.forEach(function (x) { if (x.state) x.state(); });
   });
   // Measured only once the page is showing (hidden, every width reads as zero)
-  phone.addEventListener('tp:view', function () { requestAnimationFrame(function () { fitMap(false); }); });
-  window.addEventListener('resize', function () { fitMap(false); });
+  phone.addEventListener('tp:view', function () { requestAnimationFrame(function () { fitMap(false); bleed(); markDot(); }); });
+  window.addEventListener('resize', function () { fitMap(false); bleed(); });
   requestAnimationFrame(function () { fitMap(false); });
   window.v1Matches = { render: render, fit: function () { fitMap(false); }, team: function () { return shown; } };
 })();

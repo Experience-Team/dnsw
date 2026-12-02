@@ -8,8 +8,8 @@
 
    What it draws, into its one placeholder on the page, <section class="tp-home-sec" id="__P__wm"></section>: the heading and a
    line that follows the team, a drawn map of the three NSW stadiums with a pin each (the count of matches in the list), filters
-   (all, the team's, Sydney, Newcastle, later rounds) and the list of NSW matches (date, teams, venue and city, kick-off in
-   Sydney time, a quiet Tickets link). A pin narrows the list to its stadium and its chip takes that off. The map fits the pins on
+   (all, the team's, Sydney, Newcastle, later rounds) and the NSW matches as a row of cards that scrolls sideways (date, teams,
+   venue and city, kick-off in Sydney time, a quiet Tickets link), with a dot per card underneath (2 Dec 2026). A pin narrows the list to its stadium and its chip takes that off. The map fits the pins on
    show; labels sit on the side with room and stay inside; the base map's own names show only where the zoom and room allow.
    - The team is the picker's own (the first picked that is a team). A change of team redraws it, animated; with no team or a
      team with no NSW match it shows every NSW match and says why.
@@ -58,7 +58,14 @@
     '<div class="__P__wm-list-wrap">' +
       '<div class="__P__wm-filters" id="__P__wm-filters" role="group" aria-label="Filter the matches"></div>' +
       '<p class="__P__wm-count" id="__P__wm-count" role="status"></p>' +
-      '<ol class="__P__wm-list" id="__P__wm-list"></ol>' +
+      '<div class="__P__wm-car">' +
+        '<ol class="__P__wm-list" id="__P__wm-list" aria-label="Matches"></ol>' +
+        '<div class="__P__wm-nav" id="__P__wm-nav">' +
+          '<button type="button" class="__P__wm-step" data-__P__wm-step="-1" aria-label="Previous matches"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5L5.5 8 10 12.5"/></svg></button>' +
+          '<span class="__P__wm-pager" id="__P__wm-pager" aria-hidden="true"></span>' +
+          '<button type="button" class="__P__wm-step" data-__P__wm-step="1" aria-label="Next matches"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>' +
+        '</div>' +
+      '</div>' +
       '<p class="tp-home-ph __P__wm-sample" id="__P__wm-sample">[Sample: kick-off times and venues are checked against the official schedule before release]</p>' +
     '</div>';
 
@@ -128,7 +135,48 @@
     listEl.innerHTML = vs.map(function (f) { return matchRow(f).replace(/<\/li>$/, '<a class="__P__wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }).join('') ||
       '<li class="__P__wm-m-none">No matches for this filter.</li>';
     if (animate) stagger([].slice.call(listEl.children), 28, 220);
+    carousel();
   }
+
+  /* ---------- The match cards: a row that scrolls sideways, with a dot per card ----------
+     The row runs to the screen's edge on a phone (the window's on desktop) past the margins, and the first card lines up with
+     them while the next one peeks (CLAUDE.md check 6). On desktop the row sits beside the map, so it starts at its column. The
+     dot for the card at the row's start is marked as it scrolls (the last once the row is at its end). The dots only show
+     where you are; on desktop, where a mouse can't swipe, Previous and Next beside them move the row a card at a time */
+  var navEl = $('__P__wm-nav'), dotsEl = $('__P__wm-pager'), wrapEl = root.querySelector('.__P__wm-list-wrap');
+  var stepEls = [].slice.call(navEl.querySelectorAll('[data-__P__wm-step]')), dotAt = -1, dotRaf = 0;
+  function cards() { return [].slice.call(listEl.querySelectorAll('.__P__wm-m')); }
+  function bleed() {
+    var sc = root.closest('.tp-body') || phone; if (!wrapEl.offsetParent) return;
+    var s = sc.getBoundingClientRect(), w = wrapEl.getBoundingClientRect(), m = mapEl && mapEl.getBoundingClientRect();
+    var right = Math.max(0, s.left + sc.clientLeft + sc.clientWidth - w.right);
+    var left = m && m.width && m.right <= w.left ? 0 : Math.max(0, w.left - s.left - sc.clientLeft);   // beside the map: start at the column
+    listEl.style.setProperty('--__P__wm-bl', left.toFixed(2) + 'px'); listEl.style.setProperty('--__P__wm-br', right.toFixed(2) + 'px');
+  }
+  function step() { var c = cards(); return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : (c[0] ? c[0].offsetWidth : 1); }
+  function markDot() {
+    dotRaf = 0;
+    var c = cards(), max = listEl.scrollWidth - listEl.clientWidth;
+    var i = !c.length ? -1 : listEl.scrollLeft >= max - 2 ? c.length - 1 : Math.max(0, Math.min(c.length - 1, Math.round(listEl.scrollLeft / step())));
+    stepEls[0].disabled = listEl.scrollLeft <= 2; stepEls[1].disabled = listEl.scrollLeft >= max - 2;
+    if (i === dotAt) return;
+    dotAt = i;
+    [].forEach.call(dotsEl.children, function (d, j) { d.classList.toggle('is-on', j === i); });
+  }
+  function carousel() {
+    var n = cards().length;
+    bleed();
+    listEl.scrollLeft = 0; dotAt = -1;
+    dotsEl.innerHTML = new Array(n + 1).join('<span class="__P__wm-pg"></span>');
+    navEl.hidden = n < 2;
+    markDot();
+  }
+  listEl.addEventListener('scroll', function () { if (!dotRaf) dotRaf = requestAnimationFrame(markDot); }, { passive: true });
+  navEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-__P__wm-step]'); if (!b || b.disabled) return;
+    listEl.scrollBy({ left: +b.getAttribute('data-__P__wm-step') * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () { bleed(); markDot(); }).observe(wrapEl);
   function renderIntro() {
     var cur = current();
     matchesIntro.textContent = cur && nswOf(cur).length ? cur + ' in NSW: ' + plural(nswOf(cur).length, 'match', 'matches') + '. Pins show where.' : 'Two host cities, three stadiums. Pins show where the matches are.';
@@ -263,8 +311,8 @@
     addons.forEach(function (x) { if (x.state) x.state(); });
   });
   // Measured only once the page is showing (hidden, every width reads as zero)
-  phone.addEventListener('tp:view', function () { requestAnimationFrame(function () { fitMap(false); }); });
-  window.addEventListener('resize', function () { fitMap(false); });
+  phone.addEventListener('tp:view', function () { requestAnimationFrame(function () { fitMap(false); bleed(); markDot(); }); });
+  window.addEventListener('resize', function () { fitMap(false); bleed(); });
   requestAnimationFrame(function () { fitMap(false); });
   window.__G__Matches = { render: render, fit: function () { fitMap(false); }, team: function () { return shown; } };
 })();

@@ -99,6 +99,44 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect.poll(() => page.locator(`${$('-filters')} [aria-pressed="true"]`).evaluate((b) => { const r = b.getBoundingClientRect(), f = b.parentElement.getBoundingClientRect(); return r.left >= f.left && r.right <= f.right; })).toBe(true);
     });
 
+    // The matches as a row of cards with a dot per card (2 Dec 2026): the row runs to the screen's edge, the first card lines up
+    // with the margin, the dot follows the card at the row's start, and a filter starts the row again with a dot per card
+    test('the matches are a row of cards that scrolls sideways, with a dot per card', async ({ page }) => {
+      await open(page);
+      const pager = page.locator(`${$('-pager')} > span`), on = () => page.locator(`${$('-pager')} > .is-on`).evaluate((d) => [...d.parentNode.children].indexOf(d));
+      await expect(pager).toHaveCount(17);
+      await page.locator($('-list')).scrollIntoViewIfNeeded();
+      await settled(page);
+      const g = await page.evaluate((s) => { const l = document.querySelector(s + '-list'), c = l.querySelector('li').getBoundingClientRect(), w = document.querySelector(s + '-count').getBoundingClientRect(), sc = l.closest('.tp-body');
+        return { first: Math.round(c.left - w.left), right: Math.round(l.getBoundingClientRect().right), edge: sc.getBoundingClientRect().left + sc.clientWidth, sideways: sc.scrollWidth - sc.clientWidth }; }, '#' + id);
+      expect(g.first).toBe(0);
+      expect(g.right).toBe(Math.round(g.edge));
+      expect(g.sideways).toBe(0);
+      expect(await on()).toBe(0);
+      await page.locator($('-list')).evaluate((l) => l.scrollBy({ left: (l.children[1].offsetLeft - l.children[0].offsetLeft) * 3 }));
+      await expect.poll(on).toBe(3);
+      await chip(page, 'Newcastle').click();
+      await expect(pager).toHaveCount(4);
+      await expect.poll(on).toBe(0);
+      expect(await page.locator($('-list')).evaluate((l) => l.scrollLeft)).toBe(0);
+    });
+
+    test('on desktop, Previous and Next move the row a card at a time and stop at either end', async ({ page }) => {
+      await open(page, 'reset', WIDE);
+      const prev = page.getByRole('button', { name: 'Previous matches' }), next = page.getByRole('button', { name: 'Next matches' });
+      const on = () => page.locator(`${$('-pager')} > .is-on`).evaluate((d) => [...d.parentNode.children].indexOf(d));
+      await next.scrollIntoViewIfNeeded();
+      await expect(prev).toBeDisabled();
+      await next.click();
+      await expect.poll(on).toBe(1);
+      await expect(prev).toBeEnabled();
+      await page.locator($('-list')).evaluate((l) => { l.scrollLeft = l.scrollWidth; });
+      await expect(next).toBeDisabled();
+      await expect.poll(on).toBe(16);
+      await prev.click();
+      await expect(next).toBeEnabled();
+    });
+
     test('on desktop the map sits beside the list', async ({ page }) => {
       await open(page, 'reset', WIDE);
       const g = await page.evaluate((s) => { const m = document.querySelector(s + '-map').getBoundingClientRect(), l = document.querySelector(s + '-list').getBoundingClientRect(); return { beside: m.right <= l.left, top: Math.abs(m.top - l.top) < 200 }; }, '#' + id);
