@@ -24,3 +24,24 @@ for (const [name, page, id] of [['Phase 1', 'prototype-pick-your-team-v2-frame.h
     expect(loaded.some((u) => /where-the-matches\.js$/.test(u))).toBe(true);
   });
 }
+
+// Each prototype loads only its own folder and the shared assets/ library (2 Dec 2026). A file another page also loads (shared.css,
+// a concepts-*.js, flags/) is copied into the prototype's folder instead, so a change made for one page can't move another.
+// assets/ stays one shared library that files are only ever added to.
+for (const [name, page, own] of [['Phase 1', 'prototype-pick-your-team-v2-frame.html', 'v2/'], ['Phase 2', 'prototype-pick-your-team-v1-frame.html', 'v1/'], ['Experimental', 'experimental/frame.html', 'experimental/']]) {
+  for (const [size, flag] of [[{ width: 390, height: 844 }, 'phone&'], [{ width: 1440, height: 900 }, '']]) {
+    test(`${name} at ${size.width}: loads only its own files and assets/`, async ({ page: p }) => {
+      await p.setViewportSize(size);
+      const loaded = new Set(), failed = [];
+      p.on('request', (r) => { const u = new URL(r.url()); if (u.pathname.startsWith('/wireframes/')) loaded.add(u.pathname.slice('/wireframes/'.length)); });
+      p.on('response', (r) => { if (r.status() >= 400) failed.push(new URL(r.url()).pathname); });
+      await p.goto(`/wireframes/${page}?${flag}reset`);
+      // the whole page, so pictures further down load too
+      await p.evaluate(async () => { const b = document.querySelector('.cn-body') || document.scrollingElement; for (let y = 0; y < b.scrollHeight; y += 600) { b.scrollTop = y; await new Promise((r) => setTimeout(r, 40)); } });
+      await p.waitForLoadState('networkidle');
+      const outside = [...loaded].filter((u) => u !== page && !u.startsWith(own) && !u.startsWith('assets/'));
+      expect(outside, `${name} loads files from outside ${own}`).toEqual([]);
+      expect(failed).toEqual([]);
+    });
+  }
+}

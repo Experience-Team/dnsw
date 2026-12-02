@@ -57,14 +57,14 @@
       t.matches.push(f);
     });
   });
-  /* Team flags from the Rugby World Cup Figma Flag Pack (node 170:129), one SVG per team in flags/ (25 x 16). England,
+  /* Team flags from the Rugby World Cup Figma Flag Pack (node 170:129), one SVG per team in v1/flags/ (25 x 16). England,
      Scotland and Wales use their own flags. Decorative everywhere: the team name is always said alongside. */
   var FLAG_FILE = { 'Argentina': 'argentina', 'Australia': 'australia', 'Canada': 'canada', 'Chile': 'chile', 'England': 'england', 'Fiji': 'fiji', 'France': 'france', 'Georgia': 'georgia', 'Hong Kong China': 'hongkong', 'Ireland': 'ireland', 'Italy': 'italy', 'Japan': 'japan', 'New Zealand': 'newzealand', 'Portugal': 'portugal', 'Romania': 'romania', 'Samoa': 'samoa', 'Scotland': 'scotland', 'South Africa': 'southafrica', 'Spain': 'spain', 'Tonga': 'tonga', 'USA': 'unitedstates', 'Uruguay': 'uruguay', 'Wales': 'wales', 'Zimbabwe': 'zimbabwe' };
   var FLAG = {};
-  Object.keys(FLAG_FILE).forEach(function (n) { FLAG[n] = '<img class="tp-fl" src="flags/' + FLAG_FILE[n] + '.svg" alt="" width="25" height="16" decoding="async">'; });
+  Object.keys(FLAG_FILE).forEach(function (n) { FLAG[n] = '<img class="tp-fl" src="v1/flags/' + FLAG_FILE[n] + '.svg" alt="" width="25" height="16" decoding="async">'; });
   // Every NSW match (no team): three flags fanned in a flag's space, so it reads as every team rather than an empty slot.
   // Everywhere a flag is drawn by name (the sheet row, its chip, the result card) shows it.
-  FLAG['Every NSW match'] = '<span class="tp-fl tp-fl-all">' + ['france', 'ireland', 'australia'].map(function (f) { return '<img src="flags/' + f + '.svg" alt="" decoding="async">'; }).join('') + '</span>';
+  FLAG['Every NSW match'] = '<span class="tp-fl tp-fl-all">' + ['france', 'ireland', 'australia'].map(function (f) { return '<img src="v1/flags/' + f + '.svg" alt="" decoding="async">'; }).join('') + '</span>';
   var names = Object.keys(TEAMS).sort();
   names.forEach(function (n) { TEAMS[n].nsw = TEAMS[n].matches.filter(function (f) { return !f.a; }).length; });
   var nswPool = pool.filter(function (f) { return !f.a; });
