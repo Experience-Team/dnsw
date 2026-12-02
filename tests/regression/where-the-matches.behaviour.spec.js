@@ -217,6 +217,36 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
     });
 
     if (addons.includes('layers')) {
+      test('with Ideas on, the map zooms out to take in the outer ideas, and back in with Ideas off; no idea sits in a stadium pin\'s tap area', async ({ page }) => {
+        await open(page);
+        await page.locator($('-map')).scrollIntoViewIfNeeded();
+        await settled(page);
+        const dot = (k) => page.locator(`[data-${id}-dot="idea:${k}"]`);
+        // How big the base map is drawn: larger means zoomed in
+        const scale = () => page.evaluate((id) => document.querySelector(`#${id}-map .${id}-map-img`).getBoundingClientRect().width, id);
+        // Seal Rocks, Port Stephens and Hawkesbury, beyond the stadiums, are inside the frame
+        for (const k of ['ncl-seal-rocks', 'ncl-port-stephens', 'syd-hawkesbury']) await expect(dot(k), k).not.toHaveClass(/is-away/);
+        const wide = await scale();
+        await page.locator(`[data-${id}-layer="ideas"]`).click(); await settled(page);
+        expect(await scale(), 'Ideas off zooms in').toBeGreaterThan(wide);
+        await page.locator(`[data-${id}-layer="ideas"]`).click(); await settled(page);
+        expect(await scale(), 'Ideas on zooms back out').toBeCloseTo(wide, 0);
+        // Picking Newcastle still zooms in to that city
+        await pin(page, 'Newcastle Stadium').click(); await settled(page);
+        expect(await scale()).toBeGreaterThan(wide);
+        await pin(page, 'Newcastle Stadium').click(); await settled(page);
+        // Every idea shown can be tapped: none sits inside a stadium pin's tap area
+        await expect(page.locator(`${$('-map')} .${id}-dots`)).not.toHaveClass(/is-out/);
+        const clash = await page.evaluate((id) => {
+          const pins = [...document.querySelectorAll(`#${id}-map .${id}-pin:not(.is-off)`)].map((e) => e.getBoundingClientRect());
+          return [...document.querySelectorAll(`.${id}-dot.is-idea:not(.is-away):not(.is-under) i`)].filter((i) => {
+            const r = i.getBoundingClientRect();
+            return pins.some((q) => r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom);
+          }).map((i) => i.parentElement.getAttribute(`data-${id}-dot`));
+        }, id);
+        expect(clash).toEqual([]);
+      });
+
       test('the layers add-on: ideas from the start, fan zones when switched on, and a pin opens its sheet (with Add under the picture where the plan keeps it)', async ({ page }) => {
         await open(page);
         await page.locator($('-map')).scrollIntoViewIfNeeded();
