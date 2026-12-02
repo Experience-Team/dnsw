@@ -1,0 +1,23 @@
+# Phase 1 (public/wireframes/v2/): history
+
+What changed and when, moved out of `public/wireframes/v2/README.md` on 2 Dec 2026 so the README says how things are now and
+sessions add their dated notes here, at the end, instead of to the README. Newest last. Paths are as the README wrote them,
+from the prototype's folder.
+
+## Retired parts removed, not hidden (1 Dec and 2 Dec 2026)
+
+**Removed, not hidden (1 Dec 2026).** Retired parts are deleted from the page and its code rather than hidden: Make more of match
+day (`#v2-p1-venues`), the first planner sections (`#tp-home-plan`, `#tp-home-where`) and the Sections menu (`#v2-menu`). On
+desktop, `shared.css` gave the two planner sections `display: grid`, which beat the `hidden` attribute, so an old team picker and
+an old Where the matches are showed near the foot of the page. Git history and `../archive/` keep the old versions. A one-line
+safety net at the end of `v2.css` still keeps any Home section with `hidden` out of sight on desktop. The old planner further down
+the page (`#tp-pick`, `#tp-all`, the plan bar and its sheets, the hero's photo sheet) and its scripts (`v2-third-half.js`,
+`v2-map.js`, `v2-plan.js`, about 7,000 lines) were removed on 2 Dec 2026. Two bugs went with it: the screen-reader
+announcements sat inside it, so nothing was heard, and the hand's deal-in watched the page instead of the team screen, so it
+never ran.
+
+## The desktop Home, retired parts (1 Dec 2026)
+
+- **Retired 1 Dec 2026.** The one block for the old team hand and map (See where your team plays, Where the matches are),
+  the hand on one row (`oneRowGeo`) and the map that answered the pick were removed with those sections. Drop goal's team
+  screen still seats six to a row from 700px (`avail >= 700`, `v2-teams.js`); phones keep five.

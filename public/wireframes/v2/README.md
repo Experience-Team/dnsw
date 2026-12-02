@@ -37,7 +37,7 @@ one version that moves the other's screenshots or fails its smoke tests is a reg
 | `v2-home.js` | Version 2's own copy of `concepts-home.js` (24 Nov 2026): the jumps, At a glance, the FAQs, the updates sign-up, articles, and the placeholder links that say where they will go (`.tp-out` with `href="#"`, shown only with annotations on). Ids and classes keep their `tp-` names so the shared styles apply. |
 | `drop-goal/` | A copy of the shared game, `../masters/drop-goal/` (2 Dec 2026, from Phase 2's copy: change the master, never this folder). Drop goal's kick screen (24 Nov 2026, `docs/drop-goal-brief.md`, Kick screen), shown in the phone in a frame. `kit.js` and `kicker.js` are copies of Options A to C's `drop-goal/js/teams.js` and `rig.js`, trimmed; `game.js` ports concept lab card 10's two-tap timing unchanged. `places.js` holds the places (§19 destinations, fixtures only) and `watch-parties.js` the watch parties (§20, invented sample data) for teams with no NSW match; `result.js` picks the place, and draws the result card and See the places. Save writes Version 2's own copy of the planner's saved state (`v2:tp-pick-v1`). `?demo` is Home's how-to-play snippet: the game plays itself once when the page asks, takes no input, and says and saves nothing. The practice kick (`window.__dgPractice`) is one untimed kick that does not count. With a mouse the game says Click where it says Tap. `?team=<names>` dresses the kicker; the page sets it from the teams picked on Home (`v2-view.js`). |
 
-Since the table above was written (all 24 Nov 2026, see `docs/handover-version-2.md`):
+Since the table above was written (all 24 Nov 2026, see `docs/handovers/handover-version-2.md`):
 
 - `v2-view.js` also opens the places on their own (`v2Play.places`, Home's Or see all the places), puts a result card
   away when the layer closes, hides Back while a phone result card is up (`v2Play.back`), and takes `view=kick` off the
@@ -79,9 +79,6 @@ overrides rules in `shared.css`; Options A to C and Version 1 do not move.
   the map and match list 6 and 6, At a glance 7 and 5, the FAQ 1 to 7 with the newsletter and sharing in 9 to 12, the
   article columns three of 4 (the masonry stays, on 24px gaps both ways), and the footer's two sign-ups 6 and 6.
 - **Rhythm.** 48px between sections, 96px after the hero (Experience principles 4).
-- **Retired 1 Dec 2026.** The one block for the old team hand and map (See where your team plays, Where the matches are),
-  the hand on one row (`oneRowGeo`) and the map that answered the pick were removed with those sections. Drop goal's team
-  screen still seats six to a row from 700px (`avail >= 700`, `v2-teams.js`); phones keep five.
 - **Hero.** The picture is `village.jpg` (a stand-in, 1,024px wide: a fan-zone crowd) until a wide, sharp rugby picture is
   supplied; it sits straight under the header's rule; the event line is 20px. The hero's hidden heading is the page's
   `h1`, the Home sections are `h2` and the At a glance cards and the footer's headings `h3`.
@@ -99,18 +96,10 @@ Go beyond the match (a row of cards that scrolls sideways), FAQs, Take your plan
 the footer has none since 30 Nov). At a glance and Sydney on social follow the updates until they are placed; the footer is
 last.
 
-**Removed, not hidden (1 Dec 2026).** Retired parts are deleted from the page and its code rather than hidden: Make more of match
-day (`#v2-p1-venues`), the first planner sections (`#tp-home-plan`, `#tp-home-where`) and the Sections menu (`#v2-menu`). On
-desktop, `shared.css` gave the two planner sections `display: grid`, which beat the `hidden` attribute, so an old team picker and
-an old Where the matches are showed near the foot of the page. Git history and `../archive/` keep the old versions. A one-line
-safety net at the end of `v2.css` still keeps any Home section with `hidden` out of sight on desktop. The old planner further down
-the page (`#tp-pick`, `#tp-all`, the plan bar and its sheets, the hero's photo sheet) and its scripts (`v2-third-half.js`,
-`v2-map.js`, `v2-plan.js`, about 7,000 lines) were removed on 2 Dec 2026. Two bugs went with it: the screen-reader
-announcements sat inside it, so nothing was heard, and the hand's deal-in watched the page instead of the team screen, so it
-never ran. `tests/regression/v2-phase1.behaviour.spec.js` checks
-the sections that actually render, in order, at 390 and 1440 wide.
+Retired parts are removed, not hidden (CLAUDE.md); what went and when is in `../../docs/history/phase-1.md`. A one-line safety net at the end of `v2.css` keeps any Home section with `hidden` out of sight on desktop.
+`tests/regression/v2-phase1.behaviour.spec.js` checks the sections that actually render, in order, at 390 and 1440 wide.
 
-Added 30 Nov to 1 Dec 2026:
+What it has:
 - **The pick:** the team's card in the colourway (flag, a countdown to their next NSW match, their matches by date with In NSW
   or Interstate tags); For [team] tags on the headings of sections that change; the team's flag on its rows in the match list.
 - **The map:** switches for Ideas (on from the start) and Fan zones and pubs (sample, `v2-fanspots.js`); a pin opens a details

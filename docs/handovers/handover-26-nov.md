@@ -34,7 +34,7 @@ Nothing is half-built. Waiting on the user, in the order they are likely to come
    - `v2.visual.spec.js`: every desktop capture of Home (the whole layout changed).
    - `visual.spec.js`: Version 1's Tickets and Your days steps (Back is now in the bar, not at the top), hifi and wireframe,
      390 and 320.
-5. **Still standing from `docs/handover-25-nov.md`, "Start here" 1 to 6:** bring focus rings back before production, more
+5. **Still standing from `docs/handovers/handover-25-nov.md`, "Start here" 1 to 6:** bring focus rings back before production, more
    pictures, the licence on `rugby-2.jpeg` and `rugby-match-1.jpeg`, Version 2's game posters, Version 1's polish pass,
    and the open plan's "saved to this device only" line.
 

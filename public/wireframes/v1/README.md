@@ -6,13 +6,8 @@ Version 1 (was Option C until 25 Nov) is `../prototype-pick-your-team-v1-frame.h
 `vendor/qrcode.js`, `flags/`, `concepts-destinations.js`, `concepts-words.js` and `concepts-articles.js`. Change the copy here;
 never point the page at a file outside this folder (`tests/regression/components.behaviour.spec.js` fails if it loads one).
 
-> **29 Nov 2026: Version 1 is the sandbox's work, in its own files.** The sandbox's version replaced Version 1, and the earlier
-> Version 1 is archived at `../archive/2026-11-29/v1/`. Version 1 now loads its own copies of what it used to share:
-> `shared.css`, `hifi.css` (was `themes/hifi.css`), `concepts-fixtures.js`, `concepts-geo.js`, `concepts-home.js` and
-> `concepts-social.js`, all in this folder, and its Drop goal game in `drop-goal-v2/` (from Version 2's, trimmed in the
-> sandbox). Version 2 and Options A to C still use the shared ones, unchanged. Seven new pictures were added to `../assets/images/`
-> and `../assets/images/map/` (new names only). Saved state is still filed under `flow-c:`, and the game saves to the same keys.
-> The sandbox (`../sandbox/`) is kept as it was.
+Since 29 Nov 2026 Version 1 is the sandbox's work, in its own files (the earlier one is archived at `../archive/2026-11-29/v1/`);
+how it got here is in `../../docs/history/phase-2.md`.
 
 | File | What it does |
 | --- | --- |
@@ -34,14 +29,9 @@ are the where-the-matches component (below).
 The match fixtures are sample data until checked against the official schedule. `experimental/` is a copy of this
 version made on 30 Nov 2026; edit that copy, never this one, for the experimental prototype.
 
-## Retired parts removed, not hidden (1 Dec 2026)
+## Notes
 
-Retired parts of Home are deleted from the page and their code rather than hidden: the first planner sections (`#tp-home-plan`,
-an old team hand, and `#tp-home-where`, an old Where the matches are), All matches (`#tp-all`, an old list of every match that
-showed under Sydney on social), the old Play section (`#tp-kick`, with its game-frame messages in `v1-teams.js`) and the old
-Around the matches in NSW map (`#tp-ov` in `v1-map.js`, always hidden since the narrative plan page). On desktop, `shared.css`
-gave the two planner sections `display: grid`, which beat the `hidden` attribute. Git history and `../archive/` keep the old
-versions.
+Retired parts are removed, not hidden (CLAUDE.md); what went and when is in `../../docs/history/phase-2.md`.
 
 - The team hand (`#tp-picker`) stays in the planner (`#tp-pick`); Drop goal's team screen, the Add team sheet and the questions
   borrow it by its id and put it back. The capsule script's `lend()` is empty and kept because they call it.
