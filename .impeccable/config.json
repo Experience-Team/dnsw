@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-11-23T06:03:57.613Z",
         "reason": "Chalk #faf7f0 is the Third Half guidelines' page colour (themes/hifi.css); the user asked the wire flow to use the high fidelity look"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/wireframes/masters/index.html"
+        ],
+        "createdAt": "2026-12-02T06:29:45.871Z",
+        "reason": "DESIGN.md: chalk #FAF7F0 is the prototypes' documented page colour; the components page adopts the kit on purpose (critique plan approved by user 2 Dec 2026)"
       }
     ]
   }
