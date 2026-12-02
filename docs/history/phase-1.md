@@ -21,3 +21,14 @@ never ran.
 - **Retired 1 Dec 2026.** The one block for the old team hand and map (See where your team plays, Where the matches are),
   the hand on one row (`oneRowGeo`) and the map that answered the pick were removed with those sections. Drop goal's team
   screen still seats six to a row from 700px (`avail >= 700`, `v2-teams.js`); phones keep five.
+
+## Where the matches are: the matches as cards with dots (2 Dec 2026)
+
+- The match list under the map is a row of cards that scrolls sideways, running to the screen's edge with the next card
+  peeking, and a dot per card underneath showing how many there are and which is in view. The dots only show position
+  (17 tappable dots would not fit on a phone). On desktop Previous and Next sit beside the dots, and the map now runs across
+  the column, wider than tall, with the cards under it, where it used to sit beside a long list. A change to the shared
+  component (`masters/where-the-matches`), so the same in Phase 1, Phase 2 and Experimental.
+- Every pool match card shows both teams' flags, team picked or not; later rounds have none, as their teams are not known.
+  The picked team's matches are marked with a heavier line. Same in all three, as asked (2 Dec 2026). Phase 1 keeps its map
+  layers.

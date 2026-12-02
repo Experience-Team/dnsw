@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:9ce1821bc494 copy:b9d351e55a28 */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:5a7a83986d63 copy:9fac9d9a6f8a */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -70,12 +70,19 @@
       '<p class="tp-home-ph v2-wm-sample" id="v2-wm-sample">[Sample: kick-off times and venues are checked against the official schedule before release]</p>' +
     '</div>';
 
-  /* ---------- A match row: the team's flag on its own matches ---------- */
+  /* ---------- A match card: both teams' flags, and the team's own matches marked ----------
+     Each side of a pool match carries its flag, team picked or not (2 Dec 2026); later rounds have no flags, as their teams
+     are not known yet. A match of the team picked is marked with a heavier line */
+  function teamsHtml(f) {
+    return sidesOf(f).map(function (n) {
+      var fl = flag(n);
+      return '<span class="v2-wm-m-tm">' + (fl ? '<span class="v2-wm-m-fl" aria-hidden="true">' + fl + '</span>' : '') + esc(n) + '</span>';
+    }).join(' v ');
+  }
   function matchRow(f) {
     var later = !isPool(f), cur = current(), yours = !!cur && sidesOf(f).indexOf(cur) > -1;
-    var teams = later ? 'Teams to be decided' : f.t;
     return '<li class="v2-wm-m' + (yours ? ' is-yours' : '') + '"><span class="v2-wm-m-d">' + esc(f.d) + '</span>' +
-      '<span class="v2-wm-m-t">' + (yours ? '<span class="v2-wm-m-fl" aria-hidden="true">' + flag(cur) + '</span>' : '') + esc(teams) + (later ? '<span class="v2-wm-m-s">' + esc(f.s) + '</span>' : '') + '</span>' +
+      '<span class="v2-wm-m-t">' + (later ? 'Teams to be decided<span class="v2-wm-m-s">' + esc(f.s) + '</span>' : teamsHtml(f)) + '</span>' +
       '<span class="v2-wm-m-w">' + esc(f.v) + ', ' + esc(cityOf(f)) + '</span>' +
       '<span class="v2-wm-m-k provenance-gap">' + esc(kick(f)) + '</span></li>';
   }
@@ -141,7 +148,7 @@
 
   /* ---------- The match cards: a row that scrolls sideways, with a dot per card ----------
      The row runs to the screen's edge on a phone (the window's on desktop) past the margins, and the first card lines up with
-     them while the next one peeks (CLAUDE.md check 6). On desktop the row sits beside the map, so it starts at its column. The
+     them while the next one peeks (CLAUDE.md check 6). The
      dot for the card at the row's start is marked as it scrolls (the last once the row is at its end). The dots only show
      where you are; on desktop, where a mouse can't swipe, Previous and Next beside them move the row a card at a time */
   var navEl = $('v2-wm-nav'), dotsEl = $('v2-wm-pager'), wrapEl = root.querySelector('.v2-wm-list-wrap');
@@ -149,9 +156,8 @@
   function cards() { return [].slice.call(listEl.querySelectorAll('.v2-wm-m')); }
   function bleed() {
     var sc = root.closest('.tp-body') || phone; if (!wrapEl.offsetParent) return;
-    var s = sc.getBoundingClientRect(), w = wrapEl.getBoundingClientRect(), m = mapEl && mapEl.getBoundingClientRect();
-    var right = Math.max(0, s.left + sc.clientLeft + sc.clientWidth - w.right);
-    var left = m && m.width && m.right <= w.left ? 0 : Math.max(0, w.left - s.left - sc.clientLeft);   // beside the map: start at the column
+    var s = sc.getBoundingClientRect(), w = wrapEl.getBoundingClientRect();
+    var right = Math.max(0, s.left + sc.clientLeft + sc.clientWidth - w.right), left = Math.max(0, w.left - s.left - sc.clientLeft);
     listEl.style.setProperty('--v2-wm-bl', left.toFixed(2) + 'px'); listEl.style.setProperty('--v2-wm-br', right.toFixed(2) + 'px');
   }
   function step() { var c = cards(); return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : (c[0] ? c[0].offsetWidth : 1); }

@@ -76,11 +76,13 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   reads `data-__P__add` buttons. It queues itself on `window.__G__MatchesAddons` before the component runs, and the component
   calls its hooks: `build`, `click`, `fit`, `fade`, `place` and `state` (listed in `where-the-matches.js`).
 - The matches are a row of cards that scrolls sideways (2 Dec 2026), running past the margins to the screen's edge (the
-  window's on desktop, where the row starts at its column beside the map), with a dot per card under it (`#__P__wm-pager`,
+  window's on desktop, where the map runs across the column above it, wider than tall), with a dot per card under it (`#__P__wm-pager`,
   the card at the row's start marked) and, where there's a mouse, Previous and Next beside the dots. The dots are named
   `pager` and `pg` because the layers add-on already uses `__P__wm-dot` for its map pins.
 - From Phase 1's copy, with two things made the same everywhere on 1 Dec 2026: the team's flag on its rows, and on a phone the
   filters in one row that scrolls sideways to the screen's edges, keeping the filter that is on in view.
+- Every pool match card shows both teams' flags, team picked or not (2 Dec 2026); later rounds have none, as their teams are
+  not known. The picked team's matches are marked with a heavier line (`is-yours`).
 
 ## Adding a prototype or a component
 
