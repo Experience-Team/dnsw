@@ -1,4 +1,4 @@
-/* COPY of masters/fixtures/concepts-fixtures.js for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:beb8f9779b56 copy:beb8f9779b56 */
+/* COPY of masters/fixtures/concepts-fixtures.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:253c92e649ff copy:253c92e649ff */
 /* Placeholder fixtures for the Concepts timeline: the 44 matches in the RWC page's fixture list
    (pages/rugby-world-cup.html, #rwc-fixtures), trimmed. d date, t teams (null for knockout matches not yet drawn),
    s stage, v venue, p precinct, k kick-off (Sydney time), a city when the match is outside NSW.
@@ -173,6 +173,16 @@ window.cnWatchSpots = [
     return { source: source, ref: source === 'atdw' ? 'atdw:placeholder-' + title.toLowerCase().replace(/[^a-z]+/g, '-') : null,
       title: title, type: type, suburb: suburb, days: days || ALL, band: band || '', minutes_from_start: minutes || 0 };
   }
+  // Stops shared by a place's overnight from Newcastle and its two nights from Sydney (3 Dec 2026)
+  var SEAL = [stop('atdw', 'Sugarloaf Point Lighthouse', 'attraction', 'Seal Rocks', ALL, '', 0),
+    stop('atdw', 'Lighthouse Beach', 'attraction', 'Seal Rocks', ALL, '', 5),
+    stop('atdw', 'Kembali Cafe', 'food_and_drink', 'Blueys Beach', ALL, '$', 35)];
+  var PORT = [stop('atdw', 'Tomaree Head Summit Walk', 'attraction', 'Shoal Bay', ALL, '', 0),
+    stop('atdw', 'Imagine Cruises (dolphin watch)', 'tour', 'Nelson Bay', ALL, '$$', 10),
+    stop('atdw', 'Little Beach Boathouse', 'food_and_drink', 'Nelson Bay', ['tue', 'wed', 'thu', 'fri', 'sat', 'sun'], '$$$', 15)];
+  var ENTRANCE = [stop('atdw', 'Norah Head Lighthouse', 'tour', 'Norah Head', ALL, '$', 0),
+    stop('atdw', 'The Grant McBride Baths', 'attraction', 'The Entrance', ALL, '', 20),
+    stop('atdw', 'The Savoy', 'food_and_drink', 'Long Jetty', ALL, '$$', 25)];
   window.cnTrips = [
     { id: 'trip-blue-mountains', kind: 'day', title: 'Blue Mountains day out', region: 'Blue Mountains',
       summary: 'Lookouts, a bushwalk and lunch in a mountain village, back by evening.', bases: ['sydney'],
@@ -196,6 +206,18 @@ window.cnWatchSpots = [
       travel: { newcastle: { mode: 'car', minutes: 30 } },
       stops: [stop('atdw', 'Warners Bay bike hire', 'hire', 'Warners Bay', ['fri', 'sat', 'sun', 'mon', 'tue'], '$', 0),
         stop('custom', 'Speers Point Park', 'attraction', 'Speers Point', ALL, '', 10)] },
+    /* From RWC_trip_planner_places.xlsx (3 Dec 2026): Longer trips and Stops, from the visitnsw.com and sydney.com pages,
+       with drive times checked in Google Maps on 3 Dec 2026. Seal Rocks leads, as asked: overnight from Newcastle, and two
+       nights from Sydney. Days marked Check in the sheet (not confirmed, or sources disagree) are left as every day:
+       Kembali Cafe, The Savoy, Bilpin Cider Co, the Byron Bay and Bellingen stops and Centennial Vineyards. */
+    { id: 'trip-seal-rocks-1n', kind: 'long', nights: 1, title: 'Seal Rocks overnight', region: 'Seal Rocks',
+      summary: 'Wild beaches and a lighthouse walk.', bases: ['newcastle'],
+      travel: { newcastle: { mode: 'car', minutes: 105 } },
+      stops: SEAL },
+    { id: 'trip-seal-rocks-2n', kind: 'long', nights: 2, title: 'Seal Rocks, 2 nights', region: 'Seal Rocks',
+      summary: 'Wild beaches and a lighthouse walk. No train or coach goes there, so drive.', bases: ['sydney'],
+      travel: { sydney: { mode: 'car', minutes: 190 } },
+      stops: SEAL },
     { id: 'trip-hunter', kind: 'long', nights: 2, title: 'Hunter Valley, 2 nights', region: 'Hunter Valley',
       summary: 'Cellar doors, a long lunch and a hot-air balloon at dawn.', bases: ['newcastle', 'sydney'], on_the_way: true,
       travel: { newcastle: { mode: 'car', minutes: 50 }, sydney: { mode: 'car', minutes: 120 } },
@@ -212,7 +234,47 @@ window.cnWatchSpots = [
       summary: 'Rainforest walks and a night in the hills, an hour and a half from Newcastle.', bases: ['newcastle'],
       travel: { newcastle: { mode: 'car', minutes: 95 } },
       stops: [stop('custom', 'Barrington Tops rainforest walk', 'attraction', 'Barrington Tops', ALL, '', 0),
-        stop('atdw', 'Gloucester country pub', 'food_and_drink', 'Gloucester', ALL, '$', 30)] }
+        stop('atdw', 'Gloucester country pub', 'food_and_drink', 'Gloucester', ALL, '$', 30)] },
+    { id: 'trip-port-stephens-1n', kind: 'long', nights: 1, title: 'Port Stephens overnight', region: 'Port Stephens',
+      summary: 'Dolphins, dunes and a summit walk.', bases: ['newcastle'],
+      travel: { newcastle: { mode: 'car', minutes: 60 } },
+      stops: PORT },
+    { id: 'trip-port-stephens-2n', kind: 'long', nights: 2, title: 'Port Stephens, 2 nights', region: 'Port Stephens',
+      summary: 'Dolphins, dunes and a summit walk.', bases: ['sydney'],
+      travel: { sydney: { mode: 'car', minutes: 150 } },
+      stops: PORT },
+    { id: 'trip-the-entrance-1n', kind: 'long', nights: 1, title: 'The Entrance overnight', region: 'The Entrance',
+      summary: 'Ocean baths and a lakeside night out.', bases: ['newcastle'], on_the_way: true,
+      travel: { newcastle: { mode: 'car', minutes: 75 } },
+      stops: ENTRANCE },
+    { id: 'trip-the-entrance-2n', kind: 'long', nights: 2, title: 'The Entrance, 2 nights', region: 'The Entrance',
+      summary: 'Ocean baths and a lakeside night out.', bases: ['sydney'], on_the_way: true,
+      travel: { sydney: { mode: 'car', minutes: 90 } },
+      stops: ENTRANCE },
+    { id: 'trip-hawkesbury-2n', kind: 'long', nights: 2, title: 'Hawkesbury, 2 nights', region: 'Hawkesbury',
+      summary: 'Heritage towns, river views and cider.', bases: ['sydney'],
+      travel: { sydney: { mode: 'car', minutes: 60 } },
+      stops: [stop('atdw', 'Windsor Heritage Highlights walk', 'attraction', 'Windsor', ALL, '', 0),
+        stop('atdw', 'Vale of Avoca lookout', 'attraction', 'Grose Vale', ALL, '', 30),
+        stop('atdw', 'Bilpin Cider Co', 'food_and_drink', 'Bilpin', ALL, '$', 65)] },
+    { id: 'trip-byron-bay-2n', kind: 'long', nights: 2, title: 'Byron Bay, 2 nights', region: 'Byron Bay',
+      summary: 'Kayak with dolphins, then walk the cape. Best with a flight to Ballina Byron, 30 minutes from town.', bases: ['sydney'],
+      travel: { sydney: { mode: 'car', minutes: 470 } },
+      stops: [stop('atdw', 'Go Sea Kayak Byron Bay', 'tour', 'Byron Bay', ALL, '$$', 0),
+        stop('atdw', 'Walgun Cape Byron walking track', 'attraction', 'Byron Bay', ALL, '', 10),
+        stop('atdw', 'Three Blue Ducks at The Farm', 'food_and_drink', 'Ewingsdale', ALL, '$$', 25)] },
+    { id: 'trip-bellingen-2n', kind: 'long', nights: 2, title: 'Bellingen, 2 nights', region: 'Bellingen',
+      summary: 'Rainforest walks and a night in the hills. Best with a flight to Coffs Harbour, then a 30-minute drive.', bases: ['sydney'],
+      travel: { sydney: { mode: 'car', minutes: 320 } },
+      stops: [stop('atdw', 'Bellingen Canoe Adventures', 'tour', 'Fernmount', ALL, '$$', 0),
+        stop('atdw', 'Old Butter Factory Cafe', 'food_and_drink', 'Bellingen', ALL, '$', 10),
+        stop('atdw', 'Skywalk lookout (Dorrigo Rainforest Centre)', 'attraction', 'Dorrigo Mountain', ALL, '', 55)] },
+    { id: 'trip-bowral-2n', kind: 'long', nights: 2, title: 'Bowral, 2 nights', region: 'Bowral',
+      summary: 'Cricket, cool-climate wine and waterfalls.', bases: ['sydney'],
+      travel: { sydney: { mode: 'car', minutes: 90 } },
+      stops: [stop('atdw', 'Bradman Museum', 'attraction', 'Bowral', ALL, '$$', 0),
+        stop('atdw', 'Centennial Vineyards', 'food_and_drink', 'Bowral', ALL, '$$', 10),
+        stop('atdw', 'Fitzroy Falls', 'attraction', 'Fitzroy Falls', ALL, '$', 40)] }
   ];
 })();
 
