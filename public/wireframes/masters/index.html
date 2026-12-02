@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Components in the RWC prototypes</title>
+<!--
+  Components in the RWC prototypes (2 Dec 2026). One page that shows every component of Phase 1, Phase 2 and Experimental, grouped
+  by where it appears: first the ones in all three, last the ones only one prototype has.
+  Each live view is the prototype's own page in a frame, with everything but that one component hidden, so it always shows what
+  the prototype shows today. This page loads nothing from masters/ (the masters have tokens and are never loaded); it only frames
+  the prototype pages. Parts that only show after a team is picked or a sheet is opened are listed with a link to open them.
+  The list below is kept by hand: when a component is added, moved or retired in a prototype, change it here too.
+-->
+<style>
+  :root {
+    --ink: #0b1f3a; --ink-2: #4a5a70; --line: #d9dee6; --soft: #f3f5f8; --accent: #0a5cd8; --p1: #0a7b55; --p2: #8a4b00; --ex: #6b3fb5;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 16px 96px; }
+  header.top h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+  header.top p { margin: 0 0 16px; color: var(--ink-2); line-height: 1.5; max-width: 70ch; }
+  .bar { position: sticky; top: 0; z-index: 5; background: rgba(255, 255, 255, .95); border-bottom: 1px solid var(--line); margin: 0 -16px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+  .seg button { font: inherit; font-size: 14px; border: 0; background: none; border-radius: 999px; min-height: 32px; padding: 0 14px; cursor: pointer; color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .jump { display: flex; gap: 16px; font-size: 14px; white-space: nowrap; overflow-x: auto; min-width: 0; flex: 1 1 0; scrollbar-width: none; }
+  .bar { flex-wrap: nowrap; }
+  section.group { margin-top: 48px; scroll-margin-top: 72px; }
+  section.group > h2 { font-size: 22px; margin: 0 0 4px; }
+  section.group > p { margin: 0 0 24px; color: var(--ink-2); line-height: 1.5; max-width: 70ch; }
+  .cards { display: grid; gap: 24px; grid-template-columns: 1fr; }
+  .desk .cards { grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .phone .cards { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); } }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
+  .card h3 { font-size: 18px; margin: 0 0 4px; }
+  .card .what { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 13px; }
+  .tag { border-radius: 999px; padding: 2px 10px; background: var(--soft); color: var(--ink-2); }
+  .tag.src { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .tabs button, .tabs a { font: inherit; font-size: 13px; min-height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+  .tabs button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tabs .p1 { box-shadow: inset 3px 0 0 var(--p1); } .tabs .p2 { box-shadow: inset 3px 0 0 var(--p2); } .tabs .ex { box-shadow: inset 3px 0 0 var(--ex); }
+  .stage { position: relative; overflow: hidden; border-radius: 8px; background: var(--soft); min-height: 120px; }
+  .stage iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; }
+  .stage .msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-2); font-size: 14px; padding: 16px; text-align: center; }
+  .phone .stage { max-width: 390px; }
+  .open { margin-top: 12px; font-size: 14px; display: flex; gap: 4px 16px; flex-wrap: wrap; }
+  .only { display: grid; gap: 24px; grid-template-columns: 1fr; }
+  .only h3.who { font-size: 16px; margin: 0 0 12px; padding-left: 10px; border-left: 4px solid var(--line); }
+  .only h3.who.p1 { border-color: var(--p1); } .only h3.who.p2 { border-color: var(--p2); } .only h3.who.ex { border-color: var(--ex); }
+  .none { color: var(--ink-2); margin: 0; font-size: 14px; }
+</style>
+</head>
+<body class="phone">
+<div class="wrap">
+  <header class="top">
+    <h1>Components in the RWC prototypes</h1>
+    <p>Every component of Phase 1, Phase 2 and Experimental, grouped by where it appears. The live views are each prototype's own page with everything else hidden, so they show what the prototype shows today, including anything you have saved in it. Where a component is in more than one prototype, switch between them with the buttons on its card.</p>
+  </header>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="phone" aria-pressed="true">Phone</button>
+      <button type="button" data-view="desk" aria-pressed="false">Desktop</button>
+    </div>
+    <nav class="jump" id="jump" aria-label="Groups"></nav>
+  </div>
+  <main id="groups"></main>
+</div>
+<script>
+(function () {
+  var P = {
+    phase1: { name: 'Phase 1', cls: 'p1', page: '../prototype-pick-your-team-v2-frame.html', shell: '../prototype-pick-your-team.html?phase=1' },
+    phase2: { name: 'Phase 2', cls: 'p2', page: '../prototype-pick-your-team-v1-frame.html', shell: '../prototype-pick-your-team.html?phase=2' },
+    experimental: { name: 'Experimental', cls: 'ex', page: '../experimental/frame.html', shell: '../prototype-pick-your-team.html?phase=experimental' }
+  };
+  var ALL3 = ['phase1', 'phase2', 'experimental'], TWO = ['phase2', 'experimental'];
+  function same(sel) { return { phase1: sel, phase2: sel, experimental: sel }; }
+
+  // Each item: name, what it is, where its code lives (src), and the selector that finds it on each prototype's page (live),
+  // or, for parts that only show after a team is picked or a sheet opens, the prototypes it is in (in) and how to reach it.
+  var GROUPS = [
+    { id: 'shared', title: 'In all three: one shared master',
+      intro: 'Kept once in this folder and copied into each prototype with npm run component:copy, so the three are the same apart from their settings in prototypes.json.',
+      items: [
+        { name: 'Where the matches are', src: 'where-the-matches/', what: 'The map and the match list, with filters. Draws the NSW base map (nsw-basemap/) and reads the match fixtures (fixtures/). Phase 1 adds the map layers (see Only in Phase 1).', live: { phase1: '#v2-wm', phase2: '#v1-wm', experimental: '#ex-wm' } },
+        { name: 'Drop goal', src: 'drop-goal/', what: 'The game, played in its own frame from the Play section. Its team screen, Who are you kicking for?, opens over the page.', live: same('#tp-home-kick') },
+        { name: 'Go beyond the match', src: 'go-beyond/', what: 'Regions and road trips in a row of cards that runs to the screen edge.', live: { phase1: '#v2-p1-beyond', phase2: '#v1-p-beyond', experimental: '#v1-p-beyond' } },
+        { name: 'Rugby World Cup 2027 FAQs', src: 'faqs/', what: 'The six questions and answers.', live: same('#tp-home-faq') },
+        { name: 'Sydney on social', src: 'social/', what: 'Instagram and TikTok posts in a row, with a viewer that opens over the page.', live: { phase1: '#v2-soc', phase2: '#tp-soc', experimental: '#tp-soc' } },
+        { name: 'Fan zones, fan villages, pubs and clubs (data)', src: 'fan-spots/', what: 'Sample data, not drawn on its own: Phase 1 shows it as a map layer, Phase 2 and Experimental in their planner.', in: ALL3, how: 'Data only, used by the map layers and the planner.' }
+      ] },
+    { id: 'own', title: 'In all three: each prototype’s own version',
+      intro: 'Every prototype has these, but each keeps its own in its page’s files, because they differ on purpose or are written into the page.',
+      items: [
+        { name: 'Top bar', what: 'The site bar at the top of the page.', live: same('header.tp-top') },
+        { name: 'Hero', what: 'The picture and headline at the top of Home.', live: same('.tp-home-hero') },
+        { name: 'Welcome', what: 'Welcome to The Third Half and its intro.', live: same('#tp-home-welcome') },
+        { name: 'Some Post-Match Highlights', what: 'Articles in a row.', live: same('#tp-home-reads') },
+        { name: 'Pick a team', what: 'Pick the team to follow. Phase 1 rewrites the page around it; Phase 2 and Experimental also keep their planner teams.', live: { phase1: '#v2-p1-team', phase2: '#v1-p-team', experimental: '#v1-p-team' } },
+        { name: 'Share card', what: 'Phase 1: Take your plan with you. Phase 2 and Experimental: Going with friends?', live: same('#tp-home-share') },
+        { name: 'Get Rugby World Cup updates', what: 'The newsletter sign-up.', live: same('#tp-home-news') },
+        { name: 'Rugby World Cup 2027 at a glance', what: 'Three short facts: the dates and cities, tickets and transport.', live: same('#tp-home-glance') },
+        { name: 'Footer', what: 'Sydney.com’s links and the acknowledgement.', live: same('footer.tp-home-foot') },
+        { name: 'Your plan', what: 'What has been added, in a sheet (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline.', in: ALL3, how: 'Opens from the Your plan bar once something is added.' },
+        { name: 'Who are you kicking for?', what: 'The team screen before Drop goal is played.', in: ALL3, how: 'Opens from Play on Drop goal.' }
+      ] },
+    { id: 'two', title: 'In Phase 2 and Experimental',
+      intro: 'Experimental started as a copy of Phase 2 on 30 Nov 2026, so these are in both and not in Phase 1.',
+      items: [
+        { name: 'Section bar', what: 'The row of section links under the top bar.', live: { phase2: '#tp-cap', experimental: '#tp-cap' } },
+        { name: 'Make more of match day', what: 'Things to do around the matches.', live: { phase2: '#v1-p-venues', experimental: '#v1-p-venues' } },
+        { name: 'The planner', what: 'Which teams are you following?, Your trip, Where to watch, Around the NSW matches, Fan zones and fan villages, and the plan’s day by day view and ribbon.', in: TWO, how: 'Opens from Plan around your matches on Pick a team, once a team is picked.' },
+        { name: 'Planner sheets', what: 'Share and export options, Add team, Pick your teams and Clear your plan?', in: TWO, how: 'Open from the planner and Your plan.' }
+      ] },
+    { id: 'only', title: 'Only in one prototype', only: true,
+      items: [
+        { name: 'Map layers', who: 'phase1', src: 'where-the-matches/ (the layers add-on)', what: 'The Ideas and Fan zones and pubs switches on the map, their pins and a pin’s details sheet with Add. Agreed for Phase 1 only on 1 Dec 2026.', live: { phase1: '#v2-wm' } },
+        { name: 'Waiting list', who: 'experimental', what: 'Ideas that did not fit a day. Its day link opens Your plan at the list, and Add to… opens Choose a day.', in: ['experimental'], how: 'In Your plan, once ideas are added that do not fit.' },
+        { name: 'Find a place in NSW', who: 'experimental', what: 'The sheet that searches for where you are staying, on a phone.', in: ['experimental'], how: 'Opens from the planner’s question about where you are staying.' }
+      ] }
+  ];
+
+  var view = 'phone', W = { phone: 390, desk: 1280 }, H = { phone: 844, desk: 900 };
+  var main = document.getElementById('groups'), jump = document.getElementById('jump'), stages = [];
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function card(it) {
+    var c = el('article', 'card'), keys = it.live ? Object.keys(it.live) : it.in;
+    c.appendChild(el('h3', null, it.name));
+    var meta = el('div', 'meta');
+    meta.appendChild(el('span', 'tag src', it.src ? 'masters/' + it.src.replace(/^masters\//, '') : 'in each page’s own files'));
+    c.appendChild(meta);
+    c.appendChild(el('p', 'what', it.what));
+    if (!it.live) {
+      c.appendChild(el('p', 'what', it.how + ' Not shown live here.'));
+      var o = el('div', 'open');
+      keys.forEach(function (k) { var a = el('a', null, 'Open ' + P[k].name); a.href = P[k].shell; a.target = '_blank'; a.rel = 'noopener'; o.appendChild(a); });
+      c.appendChild(o);
+      return c;
+    }
+    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', it.name + ': prototype');
+    var stage = el('div', 'stage'), open = el('div', 'open'), link = el('a');
+    link.target = '_blank'; link.rel = 'noopener'; open.appendChild(link);
+    var s = { stage: stage, it: it, key: keys[0], link: link, seen: false };
+    keys.forEach(function (k, i) {
+      var b = el('button', P[k].cls, P[k].name); b.type = 'button'; b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(i === 0));
+      b.addEventListener('click', function () {
+        tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+        s.key = k; if (s.seen) load(s);
+      });
+      tabs.appendChild(b);
+    });
+    meta.appendChild(tabs);
+    c.appendChild(stage); c.appendChild(open);
+    stages.push(s);
+    return c;
+  }
+
+  // Frame the prototype's page and hide everything but the component: at each level from the component up to <body>, every
+  // other element gets display: none. Then the frame is clipped to the component and scaled to fit the card.
+  function load(s) {
+    var k = s.key, sel = s.it.live[k], w = W[view];
+    s.link.href = P[k].shell; s.link.textContent = 'Open in ' + P[k].name;
+    s.stage.innerHTML = ''; s.stage.style.minHeight = ''; s.stage.style.height = '';
+    var msg = el('div', 'msg', 'Loading ' + P[k].name + '…'); s.stage.appendChild(msg);
+    var f = document.createElement('iframe'), h = H[view], tries = 0;
+    f.title = s.it.name + ', ' + P[k].name; f.style.width = w + 'px'; f.style.height = h + 'px'; f.tabIndex = 0;
+    f.src = P[k].page + '?phone';
+    s.stage.appendChild(f); s.frame = f;
+    f.addEventListener('load', function () {
+      var d, t;
+      try { d = f.contentDocument; t = d.querySelector(sel); } catch (e) {}
+      if (!t) { msg.textContent = 'Not found on ' + P[k].name + '’s page (' + sel + ').'; return; }
+      var st = d.createElement('style');
+      st.textContent = '.mg-off{display:none!important}html,body{overflow:hidden!important}';
+      d.head.appendChild(st);
+      for (var n = t; n && n !== d.body && n.parentElement; n = n.parentElement)
+        Array.prototype.forEach.call(n.parentElement.children, function (x) { if (x !== n && !/^(SCRIPT|STYLE|LINK)$/.test(x.tagName)) x.classList.add('mg-off'); });
+      function fit() {
+        if (s.frame !== f) return;
+        var r = t.getBoundingClientRect();
+        if (!r.height) { msg.textContent = 'Hidden on ' + P[k].name + '’s page right now.'; return; }
+        var need = Math.ceil(r.bottom + 16);
+        // grow the frame to hold it; stop after a few goes in case the component sizes itself from the window
+        if (need > h && tries++ < 3) { h = need; f.style.height = h + 'px'; return requestAnimationFrame(fit); }
+        var top = Math.max(0, r.top - 16), tall = Math.min(h, need) - top;
+        var sc = Math.min(1, s.stage.clientWidth / w);
+        f.style.transform = 'scale(' + sc + ') translateY(' + (-top) + 'px)';
+        s.stage.style.height = Math.ceil(tall * sc) + 'px';
+        s.stage.style.minHeight = '0'; msg.remove();
+      }
+      setTimeout(fit, 400); setTimeout(fit, 1500);
+      try { new f.contentWindow.ResizeObserver(function () { tries = 0; fit(); }).observe(t); } catch (e) {}
+    });
+  }
+
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var s = stages.filter(function (x) { return x.stage === e.target; })[0];
+      if (s && !s.seen) { s.seen = true; load(s); }
+    });
+  }, { rootMargin: '400px 0px' });
+
+  GROUPS.forEach(function (g) {
+    var sec = el('section', 'group'); sec.id = g.id;
+    sec.appendChild(el('h2', null, g.title));
+    if (g.intro) sec.appendChild(el('p', null, g.intro));
+    var a = el('a', null, g.title); a.href = '#' + g.id; jump.appendChild(a);
+    if (g.only) {
+      var wrap = el('div', 'only');
+      ALL3.forEach(function (k) {
+        var col = el('div'), hd = el('h3', 'who ' + P[k].cls, 'Only in ' + P[k].name), mine = g.items.filter(function (x) { return x.who === k; });
+        col.appendChild(hd);
+        if (!mine.length) col.appendChild(el('p', 'none', k === 'phase2' ? 'Nothing: everything in Phase 2 is also in Experimental, which started as a copy of it.' : 'Nothing.'));
+        else { var cs = el('div', 'cards'); mine.forEach(function (it) { cs.appendChild(card(it)); }); col.appendChild(cs); }
+        wrap.appendChild(col);
+      });
+      sec.appendChild(wrap);
+    } else {
+      var cs = el('div', 'cards'); g.items.forEach(function (it) { cs.appendChild(card(it)); }); sec.appendChild(cs);
+    }
+    main.appendChild(sec);
+  });
+  stages.forEach(function (s) { io.observe(s.stage); });
+
+  document.querySelectorAll('[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (view === b.dataset.view) return;
+      view = b.dataset.view; document.body.className = view;
+      document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      stages.forEach(function (s) { if (s.seen) load(s); });
+    });
+  });
+  var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { stages.forEach(function (s) { if (s.seen && s.frame) s.frame.dispatchEvent(new Event('load')); }); }, 200); });
+})();
+</script>
+</body>
+</html>
