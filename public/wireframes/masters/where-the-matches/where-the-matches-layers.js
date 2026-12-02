@@ -68,6 +68,7 @@
     if (!dotsEl) return;
     var hit = function (q) { return placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; }); };
     if (swEl) { var s = swEl.getBoundingClientRect(); placed.push([s.left - 4, s.top - 4, s.right + 4, s.bottom + 4]); }
+    if (keyIn && keyIn.offsetParent) { var k = keyIn.getBoundingClientRect(); placed.push([k.left - 4, k.top - 4, k.right + 4, k.bottom + 4]); }   // the key, full screen
     var on = [];
     [].forEach.call(dotsEl.children, function (b) {
       b.classList.remove('is-l', 'no-l', 'is-under');
@@ -195,14 +196,15 @@
   window.__G__MatchesSheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };
 
   /* ---------- Hooked into the component (where-the-matches.js) ---------- */
-  var keyEl = null;
+  var keyEl = null, keyIn = null;
   function drawKey() {
     if (!keyEl) return;
     var rows = [['stadium', 'Stadium and its matches']];
     if (layer.ideas) rows.push(['idea', 'Idea']);
     if (layer.fans) rows.push(['fz', 'Fan zone'], ['pub', 'Pub or club']);
     if (ADD && (layer.ideas || layer.fans)) rows.push(['added', 'In your plan']);
-    keyEl.innerHTML = rows.map(function (r) { return '<li class="__P__wm-key-i"><i class="__P__wm-key-m is-' + r[0] + '" aria-hidden="true"></i>' + r[1] + '</li>'; }).join('');
+    var h = rows.map(function (r) { return '<li class="__P__wm-key-i"><i class="__P__wm-key-m is-' + r[0] + '" aria-hidden="true"></i>' + r[1] + '</li>'; }).join('');
+    keyEl.innerHTML = h; if (keyIn) keyIn.innerHTML = h;
   }
   var addon = {
     // Switches over the map's top left, and the idea and fan spot pins under the stadium pins
@@ -216,6 +218,9 @@
       // when the map goes full screen
       keyEl = document.createElement('ul'); keyEl.className = '__P__wm-key'; keyEl.setAttribute('aria-label', 'Map key');
       mapEl.parentNode.insertBefore(keyEl, mapEl.nextSibling);
+      // and a copy inside the map, shown only while the map is full screen, where the one underneath is out of sight
+      keyIn = document.createElement('ul'); keyIn.className = '__P__wm-key is-in'; keyIn.setAttribute('aria-label', 'Map key');
+      mapEl.appendChild(keyIn);
       drawKey(); drawDots();
     },
     click: function (e) {

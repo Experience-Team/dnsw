@@ -6,3 +6,4 @@
 - Team-driven logic beyond filtering the matches and setting Drop goal's team: Phase 1 is a January release with little logic.
 - Where to watch for teams with no NSW match (fan zones, pubs, screenings): there is no data for Phase 1. It is recorded in the annotations as a later phase.
 - Saying "I have tickets": not Phase 1.
+- Hidden keyboard focus rings (`v2/no-focus-ring.css`): the user keeps them off while making videos, until they ask for them back (agreed 3 Dec 2026).
