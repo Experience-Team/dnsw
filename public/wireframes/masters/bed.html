@@ -11,7 +11,7 @@
   still load only their own copies.
   - ?c= names the component (a folder here). The tokens are filled from prototypes.json as scripts/component.mjs fills them,
     with Phase 1's values, so the page around it is Phase 1's (its stylesheets in v2/). Settings that change what you see
-    come from the address: layers (the Where the matches are add-on), focus (Drop goal's hidden focus rings), team (a team
+    come from the address: layers (the Where the matches are add-on), full (its map full screen), zoom (the base map zoomed in on Sydney), focus (Drop goal's hidden focus rings), team (a team
     picked), demo (Drop goal's how-to-play), viewer (Sydney on social's viewer open).
   - Everything it saves goes under its own mb: prefix, so it never reads or changes what a prototype has saved.
 -->
@@ -79,12 +79,37 @@
 
   // The section each component draws into, as Phase 1's page has it
   var HOST = {
+    'nsw-basemap': '<section class="tp-home-sec" id="v2-bm"><div class="v2-wm-map v2-bm-map"><div class="v2-wm-map-in"></div><div class="v2-wm-names"></div></div></section>',
     'header': '<header class="tp-top" id="v2-top"></header>',
     'where-the-matches': '<section class="tp-home-sec" id="v2-wm"></section>',
     'go-beyond': '<section class="tp-home-sec v2-p1-beyond" id="v2-p1-beyond" aria-labelledby="v2-p1-beyond-title"><h2 class="tp-sec-title" id="v2-p1-beyond-title">Go beyond the match</h2><p class="tp-home-intro">Between matches there is a lot of NSW within reach of Sydney and Newcastle.</p><ul class="v2-p1-regions" id="v2-p1-regions" aria-label="Regions and road trips"></ul></section>',
     'faqs': '<section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title"><h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2><div class="tp-faq" id="tp-faq"></div></section>',
     'social': '<section class="tp-home-sec v2-soc" id="v2-soc" aria-labelledby="v2-soc-title" hidden><h2 class="tp-sec-title" id="v2-soc-title">Sydney on social</h2><p class="tp-home-intro">Stories and posts from our Sydney. Follow along for what&rsquo;s on around the matches.</p><p class="tp-home-ph v2-soc-sample">[Sample stories and posts until the accounts are connected]</p><ul class="v2-soc-rings" id="v2-soc-rings" aria-label="Stories"></ul><ul class="v2-soc-posts" id="v2-soc-posts" aria-label="Recent posts"></ul><div class="v2-soc-visit" id="v2-soc-visit"></div><p class="v2-soc-say" id="v2-soc-say" role="status"></p></section>'
   };
+
+  /* The NSW base map on its own: the land, the lakes and the place names, as Where the matches are draws them. Whole, it shows
+     its full extent (Wollongong to Port Stephens and inland); with ?zoom=1 it is zoomed in on Sydney, where the closer names
+     show. A name shows only between its least and most zoom, and not over another, as on the map. */
+  function baseMap() {
+    var BM = window.v2BaseMap, map = document.querySelector('#v2-bm .v2-wm-map'), inner = map.querySelector('.v2-wm-map-in'), names = map.querySelector('.v2-wm-names');
+    if (!BM) return;
+    var W = map.clientWidth, zoom = on('zoom'), H = zoom ? Math.round(W * 0.8) : Math.round(W / 2);
+    map.style.aspectRatio = 'auto'; map.style.height = H + 'px';
+    var s = zoom ? 1.8 : W / 2000, x0 = zoom ? 794 - W / (2 * s) : 0, y0 = zoom ? 725 - H / (2 * s) : 0;
+    inner.innerHTML = '<svg class="v2-wm-map-img" viewBox="0 0 2000 1000" width="2000" height="1000" aria-hidden="true" focusable="false" style="transform: translate(' + (-x0 * s) + 'px,' + (-y0 * s) + 'px) scale(' + s + ')"><path class="v2-wm-land" d="' + BM.land + '"/><path class="v2-wm-lake" d="' + BM.lakes + '"/></svg>';
+    map.style.setProperty('--sw', String(1 / s));
+    var box = map.getBoundingClientRect(), placed = [];
+    BM.names.slice().sort(function (a, b) { return (a[5] === 'c' ? 0 : 1) - (b[5] === 'c' ? 0 : 1); }).forEach(function (n) {
+      if (s < n[3] || s >= n[4]) return;
+      var left = (n[1] - x0) * s, top = (n[2] - y0) * s;
+      if (left < 8 || top < 8 || left > W - 8 || top > H - 8) return;
+      var el = document.createElement('span'); el.className = 'v2-wm-nm is-' + n[5]; el.textContent = n[0]; el.style.left = left + 'px'; el.style.top = top + 'px'; names.appendChild(el);
+      var r = el.getBoundingClientRect(), q = [r.left - 3, r.top - 2, r.right + 3, r.bottom + 2];
+      var inside = r.left >= box.left + 4 && r.right <= box.right - 4 && r.top >= box.top + 2 && r.bottom <= box.bottom - 2;
+      var hit = placed.some(function (o) { return q[0] < o[2] && o[0] < q[2] && q[1] < o[3] && o[1] < q[3]; });
+      if (!inside || hit) el.remove(); else placed.push(q);
+    });
+  }
 
   get('prototypes.json').then(JSON.parse).then(function (cfg) {
     var comp = cfg.components[C];
@@ -116,6 +141,8 @@
     (comp.needs || []).forEach(function (n) { cfg.components[n].files.forEach(function (f) { list.push({ name: n, file: f }); }); });
     if (C === 'where-the-matches') { list.unshift({ name: 'fixtures', file: 'concepts-fixtures.js' }); if (on('layers')) list.push({ name: 'fan-spots', file: 'fanspots.js' }); }
     if (C === 'go-beyond') list.unshift({ name: 'fixtures', file: 'concepts-fixtures.js' });
+    // The base map is data the map draws: draw it here in the map's own styles
+    if (C === 'nsw-basemap') list.push({ name: 'where-the-matches', file: 'where-the-matches.css' });
     if (on('layers') && comp.addons && comp.addons.layers) comp.addons.layers.forEach(function (f) { list.push({ name: C, file: f }); });
     // the component's data files (concepts-*.js) before its script
     comp.files.slice().sort(function (a, b) { return /^concepts-/.test(b) - /^concepts-/.test(a); }).forEach(function (f) { list.push({ name: C, file: f }); });
@@ -128,6 +155,9 @@
       });
       if (!window.v2Picker) picker();
       if (C === 'where-the-matches' && window.v2Matches && window.v2Matches.render) window.v2Matches.render(false);
+      if (C === 'nsw-basemap') baseMap();
+      // The map full screen, as its expand button opens it
+      if (C === 'where-the-matches' && on('full')) setTimeout(function () { var b = document.querySelector('#v2-wm .v2-wm-full'); if (b) b.click(); }, 300);
       // Sydney on social with its viewer open: the first post, as a tap would open it
       if (C === 'social' && on('viewer')) setTimeout(function () { var b = document.querySelector('#v2-soc-posts button, #v2-soc-posts a'); if (b) b.click(); }, 300);
     });
