@@ -42,6 +42,8 @@
   .side .row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: start; }
   .col { min-width: 0; }
   .col[hidden] { display: none; }
+  .bedrow { position: relative; }
+  .col.pre { position: absolute; left: -99999px; top: 0; visibility: hidden; }
   .lab { display: none; margin: 0 0 8px; font-size: 13px; font-weight: 600; padding-left: 8px; border-left: 3px solid var(--line); }
   .side .lab { display: block; } .side .tabs.pick { display: none; }
   .lab.p1 { border-color: var(--p1); } .lab.p2 { border-color: var(--p2); } .lab.ex { border-color: var(--ex); }
@@ -265,38 +267,67 @@
     return c;
   }
 
-  // A master from the test bed: one view, and a switch for each setting or scenario, saying where it can be seen
+  // A master from the test bed: one view, and a switch for each setting or scenario, saying where it can be seen.
+  // Each combination of switches is its own view, keyed by its address. The views one switch away from the one on show are
+  // loaded in the background, so flipping a switch swaps to a view that is already drawn; until it is, the old one stays.
+  function stKey(st) { return Object.keys(st).sort().filter(function (k) { return st[k]; }).map(function (k) { return k + '=' + encodeURIComponent(st[k]); }).join('&'); }
   function bedCard(it, c) {
-    var cd = { el: c, it: it, keys: ['bed'], key: 'bed', views: {}, near: false, st: {} };
+    var cd = { el: c, it: it, keys: [], key: '', views: {}, near: false, st: {}, bed: true };
     if (it.bed.toggles.length) {
       var box = el('div', 'tgs');
       it.bed.toggles.forEach(function (t) {
         var lab = el('label', 'tg'), inp = document.createElement('input');
         inp.type = 'checkbox'; inp.setAttribute('role', 'switch');
-        inp.addEventListener('change', function () { cd.st[t.k] = inp.checked ? (t.v || '1') : ''; unload(cd); layout(cd); });
+        inp.addEventListener('change', function () { cd.st[t.k] = inp.checked ? (t.v || '1') : ''; cd.key = stKey(cd.st); around(cd); layout(cd); });
         lab.appendChild(inp); lab.appendChild(el('span', 'tg-t', t.label + ' ')); lab.appendChild(el('span', 'tg-w', '(' + t.where + ')'));
         box.appendChild(lab);
       });
       c.appendChild(box);
     }
     if (it.quiet) c.appendChild(el('p', 'what quiet', it.quiet));
-    var row = el('div', 'row'), col = el('div', 'col'), stage = el('div', 'stage'), open = el('div', 'open'), a = el('a', null, 'Open it on its own');
-    row.style.setProperty('--n', 1);
-    a.target = '_blank'; a.rel = 'noopener'; open.appendChild(a);
-    col.appendChild(stage); col.appendChild(open); row.appendChild(col); c.appendChild(row);
-    cd.views.bed = { col: col, stage: stage, link: a };
-    cd.url = function () {
-      var q = ['phone', 'c=' + it.bed.c];
-      Object.keys(cd.st).forEach(function (k) { if (cd.st[k]) q.push(k + '=' + encodeURIComponent(cd.st[k])); });
-      return P.bed.page + '?' + q.join('&');
-    };
-    a.href = cd.url();
+    cd.row = el('div', 'row bedrow'); cd.row.style.setProperty('--n', 1); c.appendChild(cd.row);
+    cd.url = function (k) { return P.bed.page + '?phone&c=' + it.bed.c + (k ? '&' + k : ''); };
+    around(cd);
     cards.push(cd); layout(cd);
     return c;
+  }
+  function bedView(cd, k) {
+    if (cd.views[k]) return;
+    var col = el('div', 'col'), stage = el('div', 'stage'), open = el('div', 'open'), a = el('a', null, 'Open it on its own');
+    a.target = '_blank'; a.rel = 'noopener'; a.href = cd.url(k); open.appendChild(a);
+    col.appendChild(stage); col.appendChild(open); cd.row.appendChild(col);
+    cd.views[k] = { col: col, stage: stage, link: a };
+    cd.keys.push(k);
+  }
+  // The view on show and every view one switch away; any other is let go
+  function around(cd) {
+    var want = [cd.key];
+    cd.it.bed.toggles.forEach(function (t) { var st = Object.assign({}, cd.st); st[t.k] = st[t.k] ? '' : (t.v || '1'); want.push(stKey(st)); });
+    if (cd.shown != null && want.indexOf(cd.shown) < 0) want.push(cd.shown); // kept on show until the new one is drawn
+    want.forEach(function (k) { bedView(cd, k); });
+    cd.keys.slice().forEach(function (k) {
+      if (want.indexOf(k) > -1) return;
+      cd.views[k].col.remove(); delete cd.views[k]; cd.keys.splice(cd.keys.indexOf(k), 1);
+    });
+  }
+  // A view has drawn: if it is the one asked for, it takes over from the one on show
+  function drawn(cd, k) {
+    var v = cd.views[k]; if (!v) return;
+    v.ready = true;
+    if (cd.bed && k === cd.key && cd.shown !== k) { layout(cd); around(cd); }
   }
 
   // Show the columns the layout calls for and size them; the others stay loaded, so switching is instant
   function layout(cd) {
+    if (cd.bed) {
+      // The view asked for shows once it has drawn; until then the one before stays. The rest wait off screen, at full width
+      var cur = cd.views[cd.key], show = cur && cur.ready || cd.shown == null || !cd.views[cd.shown] ? cd.key : cd.shown;
+      cd.shown = show;
+      var wd = cd.row.clientWidth;
+      cd.keys.forEach(function (k) { var c = cd.views[k].col; c.hidden = false; c.classList.toggle('pre', k !== show); c.style.width = k !== show && wd ? wd + 'px' : ''; });
+      if (cd.views[show].fit) cd.views[show].fit();
+      return ensure(cd);
+    }
     cd.keys.forEach(function (k) { cd.views[k].col.hidden = !side && k !== cd.key; });
     cd.keys.forEach(function (k) { var v = cd.views[k]; if (!v.col.hidden && v.fit) v.fit(); });
     ensure(cd);
@@ -305,26 +336,27 @@
   // Load what is on show first, then the rest of the card's prototypes, so a switch never waits for a page
   function ensure(cd) {
     if (!cd.near) return;
-    var first = cd.keys.filter(function (k) { return !cd.views[k].col.hidden; }), rest = cd.keys.filter(function (k) { return first.indexOf(k) < 0; });
+    var first = cd.bed ? [cd.key] : cd.keys.filter(function (k) { return !cd.views[k].col.hidden; }), rest = cd.keys.filter(function (k) { return first.indexOf(k) < 0; });
     first.forEach(function (k) { load(cd, k); });
     rest.forEach(function (k, i) { setTimeout(function () { if (cd.near) load(cd, k); }, 800 * (i + 1)); });
   }
 
   function unload(cd) {
-    cd.keys.forEach(function (k) { var v = cd.views[k]; v.frame = null; v.fit = null; v.stage.innerHTML = ''; v.stage.style.height = ''; v.stage.style.minHeight = ''; });
+    cd.keys.forEach(function (k) { var v = cd.views[k]; v.frame = null; v.fit = null; v.ready = false; v.stage.innerHTML = ''; v.stage.style.height = ''; v.stage.style.minHeight = ''; });
   }
 
   // Frame the prototype's page and hide everything but the component: at each level from the component up to <body>, every
   // other element gets display: none. Then the frame is clipped to the component and scaled to fit its column.
   function load(cd, k) {
+    var pk = cd.bed ? P.bed : P[k];
     var v = cd.views[k];
     if (v.frame) return;
     var sel = cd.it.bed ? cd.it.bed.sel : cd.it.live ? cd.it.live[k] : null, w = W[view], h = H[view], tries = 0;
-    if (v.link && cd.url) v.link.href = cd.url();
-    var msg = el('div', 'msg', 'Loading ' + P[k].name + '…'); v.stage.appendChild(msg);
+    if (v.link && cd.url) v.link.href = cd.url(k);
+    var msg = el('div', 'msg', 'Loading ' + pk.name + '…'); v.stage.appendChild(msg);
     var f = document.createElement('iframe');
-    f.title = cd.it.name + ', ' + P[k].name; f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.visibility = 'hidden';
-    f.src = cd.url ? cd.url() : P[k].page + '?phone';
+    f.title = cd.it.name + ', ' + pk.name; f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.visibility = 'hidden';
+    f.src = cd.url ? cd.url(k) : pk.page + '?phone';
     v.stage.appendChild(f); v.frame = f;
     var screen = cd.it.bed && (typeof cd.it.bed.screen === 'function' ? cd.it.bed.screen(cd.st) : cd.it.bed.screen);
     if (cd.it.sheet || screen) return sheet(cd, k, v, f, msg, w, h);
@@ -337,7 +369,7 @@
       var d, t;
       try { d = f.contentDocument; if (d && d.readyState !== 'loading' && d.location.href !== 'about:blank') t = d.querySelector(sel); } catch (e) {}
       // The test bed draws its section after fetching its files, so it gets a while longer than a prototype's page
-      if (!t) { if (cd.it.bed ? Date.now() - t0 > 15000 : loaded) { clearInterval(poll); done = true; msg.textContent = 'Not found on ' + P[k].name + '’s page (' + sel + ').'; } return; }
+      if (!t) { if (cd.it.bed ? Date.now() - t0 > 15000 : loaded) { clearInterval(poll); done = true; msg.textContent = 'Not found on ' + pk.name + '’s page (' + sel + ').'; } return; }
       done = true; clearInterval(poll);
       var st = d.createElement('style');
       st.textContent = '[data-mg-off]{display:none!important}html,body{overflow:hidden!important}';
@@ -347,7 +379,7 @@
       function fit() {
         if (v.frame !== f || !v.stage.clientWidth) return;
         var r = t.getBoundingClientRect();
-        if (!r.height) { msg.textContent = 'Hidden on ' + P[k].name + '’s page right now.'; return; }
+        if (!r.height) { msg.textContent = 'Hidden on ' + pk.name + '’s page right now.'; return; }
         var need = Math.ceil(r.bottom + 16);
         // grow the frame to hold it; stop after a few goes in case the component sizes itself from the window
         if (need > h && tries++ < 3) { h = need; f.style.height = h + 'px'; return requestAnimationFrame(fit); }
@@ -356,6 +388,7 @@
         f.style.transform = 'scale(' + sc + ') translateY(' + (-top) + 'px)';
         v.stage.style.height = Math.ceil(tall * sc) + 'px'; v.stage.style.minHeight = '0';
         f.style.visibility = ''; if (msg.parentNode) msg.remove();
+        if (!v.ready) drawn(cd, k);
       }
       v.fit = fit;
       [100, 400, 1500, 3000].forEach(function (ms) { setTimeout(fit, ms); });
@@ -366,13 +399,14 @@
 
   // A sheet: once the page's scripts are ready, open it, then show the whole screen with the sheet over the page
   function sheet(cd, k, v, f, msg, w, h) {
+    var pk = cd.bed ? P.bed : P[k];
     var open = cd.it.sheet ? cd.it.sheet[k] : function () { return true; }, at = 0;
     var poll = setInterval(function () {
       if (v.frame !== f) return clearInterval(poll);
       var d, cw;
       try { cw = f.contentWindow; d = f.contentDocument; } catch (e) {}
       // give up only once the page has loaded and its opener still cannot run
-      if (at && Date.now() - at > 15000) { clearInterval(poll); msg.textContent = 'Could not open it on ' + P[k].name + '’s page.'; return; }
+      if (at && Date.now() - at > 15000) { clearInterval(poll); msg.textContent = 'Could not open it on ' + pk.name + '’s page.'; return; }
       if (!d || d.readyState === 'loading' || d.location.href === 'about:blank') return;
       if (!at) at = Date.now();
       if (Date.now() - at < 600) return; // let the page's own scripts finish setting up
@@ -387,6 +421,7 @@
         f.style.transform = 'scale(' + sc + ')';
         v.stage.style.height = Math.ceil(h * sc) + 'px'; v.stage.style.minHeight = '0';
         f.style.visibility = ''; if (msg.parentNode) msg.remove();
+        if (!v.ready) drawn(cd, k);
       };
       setTimeout(v.fit, 2200); // after the sheet's opening motion (a stacked sheet opens after its plan)
     }, 200);
