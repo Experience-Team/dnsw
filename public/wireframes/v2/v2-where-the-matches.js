@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:20771eef0dab copy:43552d28e2ed */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:b735d04cfcd9 copy:c622c3967d3d */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -39,6 +39,13 @@
   function sidesOf(f) { return f.t && isPool(f) ? f.t.split(' v ') : []; }
   function current() { var p = (state.picked || []).filter(function (n) { return tp.teams[n]; }); return p[0] || null; }
   function nswOf(n) { return NSW.filter(function (f) { return sidesOf(f).indexOf(n) > -1; }); }
+  /* Several teams (3 Dec 2026, asked for; WMMULTI): every team picked, not only the first. Off in Phase 1, which follows one */
+  var MULTI = false;
+  function picks() { var p = (state.picked || []).filter(function (n) { return tp.teams[n]; }); return MULTI ? p : p.slice(0, 1); }
+  function key() { return picks().join('|') || null; }
+  function plays(f, ts) { var s = sidesOf(f); return ts.some(function (n) { return s.indexOf(n) > -1; }); }
+  function nswAll(ts) { return NSW.filter(function (f) { return plays(f, ts); }); }
+  function names(ts) { return ts.length < 2 ? ts.join('') : ts.slice(0, -1).join(', ') + ' and ' + ts[ts.length - 1]; }
   function kick(f) { return f.k ? f.k + ' Sydney time' : 'Kick-off to be confirmed'; }
   function flag(n) { return tp.flag ? tp.flag(n) : ''; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
@@ -85,7 +92,7 @@
   }
   function card(f) { return matchRow(f).replace(/<\/li>$/, '<a class="v2-wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }
   function matchRow(f) {
-    var later = !isPool(f), cur = current(), yours = !!cur && sidesOf(f).indexOf(cur) > -1;
+    var later = !isPool(f), yours = plays(f, picks());
     return '<li class="v2-wm-m' + (yours ? ' is-yours' : '') + '"><span class="v2-wm-m-d">' + esc(f.d) + '</span>' +
       '<span class="v2-wm-m-t">' + (later ? 'Teams to be decided<span class="v2-wm-m-s">' + esc(f.s) + '</span>' : teamsHtml(f)) + '</span>' +
       '<span class="v2-wm-m-w">' + esc(NAME(f.v)) + ', ' + esc(cityOf(f)) + '</span>' +
@@ -107,7 +114,7 @@
      (the root's is-split class; the layers add-on's key follows). New labels are placeholders for the copywriter. */
   var SPLIT = true, PINCH = true, whose = 'all', later = true, city = '';
   if (SPLIT) root.classList.add('is-split');
-  function teamsOf(n) { return n + (/s$/.test(n) ? '\u2019' : '\u2019s') + ' matches'; }
+  function teamsOf(n) { return n.indexOf(' and ') > -1 ? 'Your teams\u2019 matches' : n + (/s$/.test(n) ? '\u2019' : '\u2019s') + ' matches'; }
   var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
   /* One name per venue (3 Dec 2026, asked for): VENUE is the page's venue-name lookup (window.cnVenue, concepts-fixtures.js)
      in Phase 1 and Experimental, so a pin and a card use the venue's one name; null in Phase 2, which keeps its short pin
@@ -128,19 +135,19 @@
     // a stadium's NSW matches by date, as the list draws them (with Tickets): the layers add-on's stadium sheet shows them
     atVenue: function (v) { return NSW.filter(function (f) { return f.v === v; }); }, card: function (f) { return card(f); }, geo: GEO, tp: tp, esc: esc, reduce: reduce, phone: phone };
   function chips() {
-    var cur = current(), list = [['all', 'All (' + NSW.length + ')']];
-    if (cur && nswOf(cur).length) list.push(['team', cur + ' (' + nswOf(cur).length + ')']);
+    var ts = picks(), mine = nswAll(ts), list = [['all', 'All (' + NSW.length + ')']];
+    if (mine.length) list.push(['team', (ts.length > 1 ? 'Your teams' : ts[0]) + ' (' + mine.length + ')']);
     list.push(['sydney', 'Sydney'], ['newcastle', 'Newcastle'], ['later', 'Later rounds']);
     return list;
   }
   function visible() {
-    var cur = current();
+    var ts = picks();
     if (SPLIT) return NSW.filter(function (f) {
       if (!isPool(f)) return later;
-      return whose === 'team' && cur ? sidesOf(f).indexOf(cur) > -1 : true;
+      return whose === 'team' && ts.length ? plays(f, ts) : true;
     });
     return NSW.filter(function (f) {
-      if (filter === 'team') return cur && sidesOf(f).indexOf(cur) > -1;
+      if (filter === 'team') return ts.length && plays(f, ts);
       if (filter === 'sydney') return cityOf(f) === 'Sydney';
       if (filter === 'newcastle') return cityOf(f) === 'Newcastle';
       if (filter === 'later') return !isPool(f);
@@ -149,7 +156,7 @@
   }
   function renderFilters() {
     if (SPLIT) {
-      var cur = current(), mine = !!cur && nswOf(cur).length > 0;
+      var cur = names(picks()), mine = nswAll(picks()).length > 0;
       if (!mine) whose = 'all';
       filtersEl.setAttribute('aria-label', 'Choose the matches');
       filtersEl.innerHTML = (mine ? '<div class="v2-wm-seg" role="group" aria-label="Whose matches">' + [['team', teamsOf(cur)], ['all', 'All matches']].map(function (c) {
@@ -175,8 +182,8 @@
     if (by) filtersEl.scrollTo({ left: filtersEl.scrollLeft + by, behavior: reduce.matches ? 'auto' : 'smooth' });
   }
   function renderList(animate) {
-    var vs = visible(), cur = current(), note = '';
-    if (cur && !nswOf(cur).length) note = esc(cur) + ' have no matches in NSW, so every NSW match is shown. ';
+    var vs = visible(), ts = picks(), note = '';
+    if (ts.length && !nswAll(ts).length) note = esc(names(ts)) + ' have no matches in NSW, so every NSW match is shown. ';
     countEl.innerHTML = note + 'Showing ' + vs.length + ' of ' + NSW.length + ' matches in NSW.';
     listEl.innerHTML = vs.map(card).join('') ||
       '<li class="v2-wm-m-none">No matches for this filter.</li>';
@@ -223,8 +230,8 @@
   });
   if (window.ResizeObserver) new ResizeObserver(function () { bleed(); markDot(); }).observe(wrapEl);
   function renderIntro() {
-    var cur = current();
-    matchesIntro.textContent = cur && nswOf(cur).length ? cur + ' in NSW: ' + plural(nswOf(cur).length, 'match', 'matches') + '. Pins show where.' : 'Two host cities, three stadiums. Pins show where the matches are.';
+    var ts = picks(), n = nswAll(ts).length;
+    matchesIntro.textContent = n ? names(ts.filter(function (t) { return nswOf(t).length; })) + ' in NSW: ' + plural(n, 'match', 'matches') + '. Pins show where.' : 'Two host cities, three stadiums. Pins show where the matches are.';
   }
   /* The map: the planner's illustration (assets/images/map), cropped to fit the pins on show. Pins are one per stadium with a count
      of the matches in the list; the labels sit on the side with room, and stay inside the map */
@@ -571,9 +578,9 @@
   /* ---------- Redraw for the team picked ---------- */
   var shown;   // the team the list was last drawn for (null: none; undefined: not drawn yet)
   function render(animate) {
-    var cur = current(), changed = shown !== cur;
+    var cur = key(), changed = shown !== cur;
     // A new team starts on its own matches when it has some in NSW
-    if (changed) filter = cur && nswOf(cur).length ? 'team' : 'all';
+    if (changed) filter = nswAll(picks()).length ? 'team' : 'all';
     if (changed) { whose = filter; later = whose !== 'team'; }
     shown = cur;
     renderIntro(); renderFilters(); renderList(animate && changed);
@@ -584,7 +591,7 @@
   buildMap();
   render(false);
   phone.addEventListener('tp:state', function () {
-    if (current() !== shown) render(true);
+    if (key() !== shown) render(true);
     addons.forEach(function (x) { if (x.state) x.state(); });
   });
   // Measured only once the page is showing (hidden, every width reads as zero)

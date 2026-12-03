@@ -27,7 +27,8 @@
 
 /* Following: under the grid and Follow no team, the team, then their matches plainly */
 #tp-phone .v1-p-follow { margin-top: var(--space-5); }
-#tp-phone .v1-p-who { margin: 0; display: flex; align-items: center; gap: var(--space-3); font-size: 1.25rem; font-weight: var(--fw-bold); line-height: 1.2; }
+#tp-phone .v1-p-who { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); font-size: 1.25rem; font-weight: var(--fw-bold); line-height: 1.2; }
+#tp-phone .v1-p-who-i { display: inline-flex; align-items: center; gap: var(--space-3); }   /* one per team followed (3 Dec 2026) */
 #tp-phone .v1-p-who-f .tp-fl { display: block; width: 32px; height: 20px; }
 #tp-phone .v1-p-h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-base); font-weight: var(--fw-bold); }
 #tp-phone .v1-p-pms { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }

@@ -65,12 +65,12 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     await expect(page.locator('#v1-p-pick [data-v1-team]')).toHaveCount(24);
     await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
     await expect(pick(page, 'France')).toBeFocused();
-    // The page glides down so Follow no team and the team's matches are in view, under the section nav
+    // The page glides down so Clear teams and the team's matches are in view, under the section nav
     await expect.poll(async () => (await bodyTop(page)) - before).toBeGreaterThan(200);
     await expect.poll(() => page.locator('[data-v1-clear]').evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBeLessThan(160);
     await expect(page.locator('#v1-p-follow')).toBeInViewport();
     await expect(page.locator('#v1-p-pick .v1-p-pms').first()).toContainText('France v Samoa');
-    await expect(page.locator('#v1-p-quiet')).toBeVisible();
+    await expect(page.locator('#v1-p-quiet')).toBeHidden();   // the No team? line goes once a team is picked
     // The map and list follow: their match, their chip, their precinct first, and the picker's own state
     await expect(page.locator('#v1-wm-filters [aria-pressed="true"]')).toHaveText('France (1)');
     await expect(rows(page)).toHaveCount(1);
@@ -84,14 +84,20 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     await expect(page.locator('#v1-p-pick .v1-p-pms').nth(1)).toContainText('Melbourne');
   });
 
-  test('the grid stays once a team is picked: one tap picks another, and a team can be dropped', async ({ page }) => {
+  test('several teams can be followed: a tap adds one, a second tap takes it off, and Clear teams clears them', async ({ page }) => {
     await home(page);
     await pick(page, 'France').click();
     await expect(page.locator('#v1-p-change')).toHaveCount(0);   // retired (3 Dec 2026): the grid stays, so there is no Change
+    await expect(page.locator('[data-v1-clear]')).toHaveText('Clear teams');
     await pick(page, 'Japan').click();
-    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Japan');
-    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Japan']);   // one team, the old pick replaced
-    await expect(rows(page)).toHaveCount(await page.evaluate(() => window.tpPicker.teams['Japan'].nsw));
+    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following France and Japan');
+    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['France', 'Japan']);
+    await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#v1-wm-filters [aria-pressed="true"]')).toHaveText(/^Your teams \(\d+\)$/);
+    await expect(rows(page)).toHaveCount(await page.evaluate(() => window.tpPicker.teams['France'].nsw + window.tpPicker.teams['Japan'].nsw));
+    await pick(page, 'France').click();
+    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Japan']);
+    await pick(page, 'Wales').click();
     await page.locator('[data-v1-clear]').click();
     await expect(page.locator('#v1-p-team-title')).toHaveText('Pick a team');
     await expect(rows(page)).toHaveCount(17);
@@ -142,8 +148,8 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
     await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Italy');
     await expect.poll(() => page.evaluate(() => document.getAnimations().length), { timeout: 5000 }).toBe(0);   // the first change has settled
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.evaluate(() => window.v1P.setTeam('Japan'));
-    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Japan');
+    await page.evaluate(() => window.v1P.addTeam('Japan'));
+    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Italy and Japan');
     expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.target && /v1-p|v1-wm/.test(a.effect.target.className + a.effect.target.id)).length)).toBe(0);
   });
 
@@ -255,9 +261,9 @@ test.describe('Version 1, Phase 2: one page that rewrites itself around the team
 });
 
 // 3 Dec 2026 (asked for): on a phone, Pick another team sits above Plan around your matches and opens the team grid in a
-// sheet where the person is; a pick closes it and the page holds still. Not on desktop, where the grid is close by
+// sheet where the person is; picks add or take off teams, with a Save bar, and the page holds still. Not on desktop
 test.describe('Phase 2: Pick another team', () => {
-  test('on a phone it opens the grid in a sheet; a pick switches team, closes it and the page holds still', async ({ page }) => {
+  test('on a phone it opens the grid in a sheet; picks add teams, Save closes it and the page holds still', async ({ page }) => {
     await home(page);
     await pick(page, 'France').click();
     const another = page.locator('#v1-p-pick [data-open="team"]');
@@ -271,19 +277,22 @@ test.describe('Phase 2: Pick another team', () => {
     await expect(sheet).toBeVisible();
     await expect(page.locator('#tp-pm-title')).toHaveText('Pick another team');
     await expect(sheet.locator('[data-v1-team="France"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#tp-pm .tp-pm-save')).toBeHidden();   // one change, which closes it: no Save bar
+    await expect(page.locator('#tp-pm .tp-pm-save')).toBeHidden();   // no Save bar until something changes
     await sheet.locator('[data-v1-team="Wales"]').click();
+    await expect(sheet).toBeVisible();   // stays open for more picks
+    await expect(sheet.locator('[data-v1-team="Wales"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sheet.locator('[data-v1-team="Wales"]')).toBeFocused();
+    await expect(page.locator('#tp-pm .tp-pm-save')).toBeVisible();
+    await sheet.locator('[data-v1-team="Argentina"]').click();
+    await expect(page.locator('#tp-pm')).toContainText('Argentina added.');
+    await sheet.locator('[data-v1-team="France"]').click();
+    await expect(page.locator('#tp-pm')).toContainText('France taken off.');
+    await page.locator('#tp-pm [data-pm-save]').click();
     await expect(sheet).toBeHidden();
-    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Wales');
-    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Wales']);
+    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Wales and Argentina');
+    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Wales', 'Argentina']);
     await expect(another).toBeFocused();
     expect(Math.abs((await another.evaluate((e) => e.getBoundingClientRect().top)) - at)).toBeLessThanOrEqual(2);
-    // Their own team just closes it; the cross closes it with nothing changed
-    await another.click(); await expect(sheet).toBeVisible();
-    await sheet.locator('[data-v1-team="Wales"]').click(); await expect(sheet).toBeHidden();
-    await another.click(); await expect(sheet).toBeVisible();
-    await page.locator('#tp-pm [data-pm-close]').click(); await expect(sheet).toBeHidden();
-    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Wales']);
   });
 
   test('not on desktop', async ({ page }) => {
