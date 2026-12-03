@@ -80,30 +80,30 @@ test.describe('Version 2', () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tp-pick-v1')).added)).toEqual([]);
   });
 
-  // Share and export options (30 Nov 2026): the same options as Phase 2, in its three groups, always all there; Add to calendar and
-  // Add to maps list each match, watch party or place with a link for each app, or say there is nothing yet
+  // Share and export options (30 Nov 2026; the shared component since 3 Dec 2026): Phase 2's options in its three groups, always all
+  // there; Add to calendar and Add to maps list each match, watch party or place with a link for each app, or say there is nothing yet
   test('Your plan, Share and export options: Phase 2\'s options in its groups, with calendar and maps links for each app', async ({ page }) => {
-    const ids = () => sheet(page).locator('[data-ss]').evaluateAll((els) => els.map((e) => e.dataset.ss));
+    const ids = () => sheet(page).locator('.v2-ss-row').evaluateAll((els) => els.map((e) => e.id.replace('v2-ss-', '')));
     const toShare = async () => { await planBtn(page).click(); await sheet(page).locator('#v2-sv-share').click(); await expect(sheet(page).locator('#v2-sv-title')).toHaveText('Share and export options'); };
     // an article alone: every option is there, and calendar and maps say there is nothing yet
     await homeWithPlan(page, { arts: 1 });
     await toShare();
-    expect(await sheet(page).locator('.v2-ss-h').allInnerTexts()).toEqual(['SHARE', 'KEEP A COPY', 'OPEN IN YOUR APPS']);
-    expect(await ids()).toEqual(['share', 'link', 'mail', 'copy', 'cal', 'maps', 'csv', 'tsv']);
-    await sheet(page).locator('[data-ss="cal"]').click();
-    await expect(sheet(page).locator('.v2-ss-none')).toHaveText('Nothing with a date yet. Pick a team and their matches show here.');
-    await sheet(page).locator('[data-ss="maps"]').click();
-    await expect(sheet(page).locator('.v2-ss-none')).toHaveText('Nothing to map yet. Places you add from Drop goal show here.');
+    expect(await sheet(page).locator('.cn-sub').allInnerTexts()).toEqual(['Share', 'Keep a copy', 'Open in your apps']);
+    expect(await ids()).toEqual(['share', 'link', 'mailrow', 'copy', 'cal', 'maps', 'csv', 'sheet']);
+    await sheet(page).locator('#v2-ss-cal').click();
+    await expect(sheet(page).locator('.v2-ss-cal-none')).toHaveText('Nothing with a date yet. Pick a team and their matches show here.');
+    await sheet(page).locator('#v2-ss-maps').click();
+    await expect(sheet(page).locator('.v2-ss-cal-none')).toHaveText('Nothing to map yet. Places you add from Drop goal show here.');
     // a watch party and a team: the team's matches and the watch party, each in Google Calendar and Outlook; the place in both maps
     await homeWithPlan(page, { kicks: ['wp-scotland-the-rocks'], team: 'Scotland' });
     await toShare();
-    await sheet(page).locator('[data-ss="cal"]').click();
-    const cal = sheet(page).locator('.v2-ss-apps li');
+    await sheet(page).locator('#v2-ss-cal').click();
+    const cal = sheet(page).locator('#v2-ss-cal-list li');
     await expect(cal.filter({ hasText: 'Watch Ireland v Scotland' })).toHaveCount(1);
     await expect(cal.first().locator('a')).toHaveText(['Google Calendar', 'Outlook']);
     await expect(cal.filter({ hasText: 'Watch Ireland v Scotland' }).locator('a').first()).toHaveAttribute('href', /calendar\.google\.com.*dates=20271010/);
-    await sheet(page).locator('[data-ss="maps"]').click();
-    await expect(sheet(page).locator('.v2-ss-apps li').first().locator('a')).toHaveText(['Google Maps', 'Apple Maps']);
+    await sheet(page).locator('#v2-ss-maps').click();
+    await expect(sheet(page).locator('#v2-ss-cal-list li').first().locator('a')).toHaveText(['Google Maps', 'Apple Maps']);
   });
 
 
@@ -121,9 +121,9 @@ test.describe('Version 2', () => {
     await expect(sv.locator('.v2-sv-row')).toHaveCount(0);
     expect(Math.abs((await sv.boundingBox()).height - h)).toBeLessThan(1);   // the sheet holds its height (check 10)
     // Copy plan: the text names what is saved, and the AI wording is different
-    await sv.locator('[data-ss="copy"]').click();
-    await expect(sv.locator('[data-ss="copy"]')).toHaveAttribute('aria-expanded', 'true');
-    const pre = sv.locator('#v2-ss-pre');
+    await sv.locator('#v2-ss-copy').click();
+    await expect(sv.locator('#v2-ss-copy')).toHaveAttribute('aria-expanded', 'true');
+    const pre = sv.locator('#v2-ss-peek-text');
     for (const n of names) await expect(pre).toContainText(n);
     await expect(pre).toContainText('Your plan: Rugby World Cup 2027 in NSW (following Wales)');
     const plain = await pre.textContent();
@@ -133,17 +133,18 @@ test.describe('Version 2', () => {
     expect(await pre.textContent()).not.toBe(plain);
     for (const n of names) await expect(pre).toContainText(n);
     // Email: a bad address is caught, a good one is sent (pretend)
-    await sv.locator('[data-ss="mail"]').click();
+    await sv.locator('#v2-ss-mailrow').click();
     await expect(sv.locator('#v2-ss-email')).toBeFocused();
-    await expect(sv.locator('#v2-ss-pre')).toHaveCount(0);   // one row open at a time
+    await expect(sv.locator('#v2-ss-peek-text')).toBeHidden();   // one row open at a time
     await sv.locator('#v2-ss-email').fill('not an address');
-    await sv.locator('[data-ss-do="send"]').click();
-    await expect(sv.locator('#v2-ss-err')).toBeVisible();
+    await sv.locator('#v2-ss-send').click();
+    await expect(sv.locator('#v2-ss-email-error')).toBeVisible();
     await expect(sv.locator('#v2-ss-email')).toHaveAttribute('aria-invalid', 'true');
     await sv.locator('#v2-ss-email').fill('sam@example.com');
-    await sv.locator('[data-ss-do="send"]').click();
-    await expect(sv.locator('[data-ss-state="mail"]')).toHaveText('Sent to sam@example.com');
-    await expect(sv.locator('#v2-ss-email')).toHaveCount(0);
+    await sv.locator('#v2-ss-send').click();
+    await expect(sv.locator('#v2-ss-sent-text')).toHaveText('Sent to sam@example.com');
+    await expect(sv.locator('#v2-ss-note')).toHaveText('Sent to sam@example.com as a PDF. Check your inbox. It is still saved on this device too.');
+    await expect(sv.locator('#v2-ss-again')).toBeFocused();
     // the back arrow and Escape both go back to the list; a second Escape closes
     await sv.locator('#v2-sv-back').click();
     await expect(sv.locator('#v2-sv-title')).toHaveText('Your plan');
@@ -195,8 +196,8 @@ test.describe('Version 2', () => {
     await expect(sv.locator('.v2-sv-count span')).toHaveText('3 matches');
     // Copy plan lists them under Matches
     await sv.locator('#v2-sv-share').click();
-    await sv.locator('[data-ss="copy"]').click();
-    await expect(sv.locator('#v2-ss-pre')).toContainText('Matches\n- France v USA (interstate): Sat 2 Oct, 5:45pm Sydney time · Melbourne (Fan Zones and Villages TBA)');
+    await sv.locator('#v2-ss-copy').click();
+    await expect(sv.locator('#v2-ss-peek-text')).toContainText('Matches\n- France v USA (interstate): Sat 2 Oct, 5:45pm Sydney time · Melbourne (Fan Zones and Villages TBA)');
     await sv.locator('#v2-sv-x').click();
     await expect(sv).toBeHidden();
     // a switch swaps them: Scotland has no NSW match, so every one has the bracket

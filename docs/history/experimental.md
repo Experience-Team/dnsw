@@ -133,3 +133,10 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   game up (?phase=…&view=kick): a newcomer is asked Who are you kicking for?, then gets the practice kick, as on a first
   visit. Messaging apps still show the game's preview picture, as they read it from the game's own page. Set in the
   Drop goal master and copied to every prototype.
+
+## Share and export options: a shared master (3 Dec 2026)
+
+- Asked for: share made a master (`masters/share-options`), from this prototype's own. Nothing changes on screen (checked against
+  screenshots at 390 wide and on desktop). The options' markup left the page and `v1-third-half.js` now hands over what the plan
+  holds; the `tp-ss` ids and classes stay. The sheet's toast moved inside the options, so it sits 2px higher. The old `tp-ss`
+  styles left `v1/shared.css` and the desktop rule left `v1-ribbon.css`.

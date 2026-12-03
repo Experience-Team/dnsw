@@ -47,6 +47,7 @@
 })();</script>
 <title>Pick your team, version 2 · RWC prototypes</title>
 <link rel="stylesheet" href="v2/shared.css" />
+<link rel="stylesheet" href="v2/v2-share-options.css" /><!-- Share and export options: a copy of masters/share-options (3 Dec 2026) -->
 <link rel="stylesheet" href="v2/hifi.css" />
 <!-- Version 2's own styles, after the shared ones: v2-prefixed classes only, never a change to a shared class -->
 <link rel="stylesheet" href="v2/v2.css" />
@@ -448,6 +449,7 @@
 <!-- Your plan, the simple saved list (24 Nov): the game's places, watch parties and kit colours are read here too, for the rows -->
 <script src="v2/drop-goal/places.js"></script><script src="v2/drop-goal/watch-parties.js"></script><script src="v2/drop-goal/kit.js"></script>
 <script src="v2/v2-fanspots.js"></script><!-- Sample fan zones and pubs for the map's Fan zones and pubs layer (30 Nov 2026), Phase 1's own copy -->
+<script src="v2/v2-share-options.js"></script><!-- Share and export options: a copy of masters/share-options (3 Dec 2026) -->
 <script src="v2/v2-saved.js"></script>
 <script src="v2/v2-social.js"></script>
 <script src="v2/v2-nsw-basemap.js"></script>
@@ -560,7 +562,7 @@
       'A simple list (24 Nov): places and watch parties added in Drop goal, and ideas, regions and articles added from the page. No days, map or sign-in.', 'The picked team\u2019s pool matches come first (2 Dec 2026), by date, under the line With your team. Change team to change these. Each shows the date and the kick-off in Sydney time; an NSW match adds its venue and city. A match outside NSW has the dashed Interstate tag by its name, and its city followed by (Fan Zones and Villages TBA) in place of the venue (3 Dec 2026): Phase 1 has no where-to-watch data for it. When nothing is in it, it says Nothing in it yet. Pick a team and their matches come in, or add articles, ideas and places from this page, the same line as the share card. The matches follow the team, so switching team swaps them and Follow no team takes them out. They have no Remove; Clear all clears only what was added, and asks Clear the 2 you added? Your team and its matches stay.', 'The header and the button\u2019s label read 3 matches, 2 added; the badge counts both. The share card, titled Your plan (3 Dec 2026, was Your 3rd half), counts the matches once, from the team.',
       'The button appears with the first add and goes when the list is empty. On phones it is pinned bottom right on Home and in articles; on desktop it sits at the right of the header. Inside the game it is not shown.',
       'Try it: each row has a picture or poster, the name, one line (what it fits around; the match and where for a watch party; category and read time for an article) and Remove. Remove takes the row out at once and offers Undo for 8 seconds. Clear all asks first, and can be undone.',
-      'Save & share drills down inside the sheet: Copy plan (plain text, or worded for an AI assistant), Email (the send is pretend), Add to maps, Add to calendar (the team\u2019s matches and any watch parties), Add to maps (NSW venues only), Download table and Copy for a spreadsheet.',
+      'Share and export options drills down inside the sheet. The options are the shared component (masters/share-options, 3 Dec 2026), Phase 2\u2019s: Share (phones only) and Copy link; Email (the send is pretend) and Copy plan (plain text, or worded for an AI assistant); Add to calendar (the team\u2019s matches and any watch parties), Add to maps (NSW venues and places added, with the whole route), Download table and Copy for a spreadsheet. Each opens under its row or ticks it, and a toast at the sheet\u2019s foot says what was copied.',
       'Sheet: the cross closes it, Escape and the grabber go back one step, and a tap outside closes it. On the Clear all step a tap outside only cancels.',
       'Empty: one line on how to add (with Back to the game when it is opened over the game).',
       'Open question: a place with no team picked, or with no match in its city, says A free day around Sydney, which reads oddly in a plan.'

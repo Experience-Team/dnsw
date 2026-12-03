@@ -293,6 +293,9 @@
         { name: 'Rugby World Cup 2027 FAQs', src: 'faqs/', what: 'The six questions and answers, each opening on its own.',
           quiet: 'No settings: the same in all three.',
           bed: { c: 'faqs', sel: '#tp-home-faq', toggles: [] } },
+        { name: 'Share and export options', src: 'share-options/', what: 'The options for taking your plan away, in three groups: Share (the phone\u2019s own share options, phones only) and Copy link; Email and Copy plan; calendar and maps links, a table and a spreadsheet copy. Copy plan, the calendar and maps open under their row. Drawn here with a sample plan.',
+          quiet: 'Share shows on phones only: on desktop the group starts at Copy link. Each prototype opens the options in its own sheet (Phase 1 drills down inside Your plan; Phase 2 and Experimental stack a sheet over the open plan) and hands over what its plan holds: Phase 1\u2019s Copy plan has Plain text and For AI assistant, Phase 2\u2019s and Experimental\u2019s add Compact, a line per day. Set per prototype, with nothing to see: the prefix (v2-ss in Phase 1, tp-ss in Phase 2 and Experimental).',
+          bed: { c: 'share-options', sel: '#mb-so', toggles: [] } },
         { name: 'Sydney on social', src: 'social/', what: 'Stories and posts in a row, and the viewer that opens over the page.',
           quiet: 'Also set per prototype, with nothing to see: the class prefix (v2-soc in Phase 1, tp-soc in Phase 2 and Experimental) and file names.',
           bed: { c: 'social', sel: '#v2-soc', screen: function (st) { return !!st.viewer; }, toggles: [
@@ -342,7 +345,7 @@
         { name: 'Getting there and back', what: 'Sheet. Match day transport to and from the stadium.', sheet: both(dataOpen('go:Sun 3 Oct|Japan v Samoa')) },
         { name: 'Pick your teams', what: 'Stacked sheet over Your plan: the teams the planner follows.', sheet: both(inPlan('#tp-tl-pick')) },
         { name: 'Add team', what: 'Stacked sheet over Your plan: add another team.', sheet: both(inPlan('#tp-tl-addteam')) },
-        { name: 'Share and export options, Clear your plan?', what: 'Stacked sheets over Your plan. They only show once something is in the plan.', in: TWO, how: 'Open from Your plan once something is added.' }
+        { name: 'Clear your plan?', what: 'Stacked sheet over Your plan, the confirm step. It only shows once something is in the plan. (Share and export options, stacked the same way, is a shared master above.)', in: TWO, how: 'Opens from Your plan once something is added.' }
       ] },
     { id: 'only', title: 'One prototype only', short: 'One prototype only', intro: 'Phase 2 has nothing of its own: Experimental began as a copy of it.', only: true,
       items: [

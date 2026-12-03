@@ -20,8 +20,9 @@ own files) and a fix made once reaches every copy when it is copied.
 | `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan | yes, from the plan |
 | `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes | yes |
 | `section-links/` | Section links: a row of links to the page's sections, pinned to the top once the page is scrolled into, marking the section being read (`#__P__sl`; each page marks its sections with `data-__P__sl`) | yes | not yet | not yet |
+| `share-options/` | Share and export options: the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, with Share on phones only (`__G__Share.create(src)`). From Phase 2's (3 Dec 2026) | yes, drilled down inside Your plan | yes (keeps `tp-ss`), stacked over the open plan | yes (keeps `tp-ss`), stacked over the open plan |
 
-Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card,
+Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card (Home's card; its options are `share-options/`),
 Pick a team and the picker, Your plan, and the footer and hero (written into each page's HTML).
 
 ## See them all
@@ -146,6 +147,23 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 - An article out of the grid sets `grid: false`: the fan zones article (in every prototype since 2 Dec 2026), opened from At a
   glance's Fan zones and fan villages card. Its `['fz', city]` blocks are drawn by `__G__Articles.fanCards(city)` from the
   fan-spots component (the token `SPOTG` names its global).
+
+## Share and export options
+
+- From Phase 2's Save & share (3 Dec 2026, asked for). The options in three groups: Share (Share, Copy link), Keep a copy (Email,
+  Copy plan) and Open in your apps (Add to calendar, Add to maps, Download table, Copy for a spreadsheet). Email, Copy plan and
+  the two lists open under their row, one at a time; the same row closes it. A copy or download ticks its row and says so in a
+  toast that stays with the sheet, sticky at its foot. Where copying is blocked, the text shows selected under the options.
+- **Phone and desktop.** Share opens the phone's own share options, so it is for phones only: on the desktop layout (`html.pv-device`,
+  1024px or wider) the stylesheet leaves it out (`__P__ss-li--phone`) and the group starts at Copy link. The viewer's phone
+  frame on a desktop screen is a phone, so keeps it. Everything else is the same on both.
+- **What each page keeps.** The sheet the options open in (Phase 1 drills down inside Your plan; Phase 2 and Experimental stack
+  `#tp-ss` over the open plan) and what its plan holds, handed over as `src` (listed in `share-options.js`): Copy plan's formats
+  (Phase 1: Plain text and For AI assistant; Phase 2 and Experimental add Compact, a line per day), the share text, the link,
+  the table, the calendar and maps lists and the route. `create(src)` returns `el`, which the page puts in its sheet once,
+  `reset()`, called each time the sheet opens, and `refresh()`, when the plan changes while the options show.
+- Phase 2 and Experimental keep their `tp-ss` ids and classes (the prefix `tp-`, file `v1-share-options.js`), which their pages and
+  tests use. The styles are Phase 2's own values, so nothing changed there (checked against screenshots on 3 Dec 2026).
 
 ## Go beyond the match
 
