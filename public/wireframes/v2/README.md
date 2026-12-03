@@ -46,7 +46,7 @@ Since the table above was written (all 24 Nov 2026, see `docs/handovers/handover
 - The game layer has **Back** at the top left, not a close cross; How to play stays top right.
 - In the page, the game adds `html.in-page`: it makes room for Back, and Or see the places shows only after three misses.
 - `drop-goal/` buttons say Add and Added. A place with no picture shows a team-colour poster. The practice kick has its own
-  panel, ends on Got it and hands over with a Now for real card; ? opens How to play (`v2-view.js` calls `__dgHow`). The
+  frame (banner, dashed border, Step 1 of 2 and Step 2 of 2, a finger on the ball, lights off then on; 3 Dec 2026), ends on Got it and hands over with a Now for real card; ? opens How to play (`v2-view.js` calls `__dgHow`). The
   caption above the bar types itself, except a line the next tap is timed against.
 
 ## Iterations
