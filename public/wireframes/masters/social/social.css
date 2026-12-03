@@ -35,6 +35,11 @@
 .__P__soc-btn svg { width: 16px; height: 16px; flex: none; }
 .__P__soc-btn svg.__P__soc-ext { width: 12px; height: 12px; }
 @media (hover: hover) { .__P__soc-btn:hover { background: rgba(17, 17, 17, .06); } }
+/* On the page, Visit is a text link with its arrow (3 Dec 2026): a line round it said "box", and the page has enough of those.
+   The viewer's buttons over the dark layer keep theirs */
+.__P__soc-visit { gap: var(--space-2) var(--space-6, 2rem); }
+.__P__soc-visit .__P__soc-btn { min-height: 36px; padding: 0; border: 0; border-radius: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .__P__soc-visit .__P__soc-btn:hover { background: none; text-decoration-thickness: 2px; } }
 .__P__soc-say { margin-top: var(--space-2); font-size: .8125rem; line-height: 1.4; color: var(--c-ink-2); }
 
 /* The viewer: over the whole phone, stories and a single post. The close cross sits top right, 16px from the edge */

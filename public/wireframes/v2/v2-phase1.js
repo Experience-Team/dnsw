@@ -182,7 +182,7 @@
      masters/where-the-matches; 1 Dec 2026). It draws into #v2-wm and redraws itself when the team changes ---------- */
 
   /* ---------- 9. Share: the team, their next NSW match and the last place Drop goal landed on ---------- */
-  var cardEl = $('v2-p1-sharecard');
+  var cardEl = $('v2-p1-sc-sum');   // the panel's summary; the button and the device note sit beside it in the HTML (3 Dec 2026)
   function last() { try { var r = JSON.parse(localStorage.getItem('dg-last') || 'null'); return r && r.name ? r : null; } catch (e) { return null; } }
   function nextLine(cur) {
     if (!cur) return '';
@@ -198,8 +198,11 @@
     if (cur) bits.push(plural(matchesOf(cur).length, 'match', 'matches'));
     if (n) bits.push(plural(n, 'thing', 'things') + ' saved');
     var nx = cur ? nextOf(cur) : null;
+    var src = cur ? flagSrc(cur) : '';   // whose plan it is: the team's flag beside the count (3 Dec 2026, asked for)
+    cardEl.classList.toggle('is-empty', !bits.length);
     cardEl.innerHTML = '<p class="v2-p1-sc-t">Your plan</p>' +
-      '<p class="v2-p1-sc-r">' + (bits.length ? esc(bits.join(', ')) : 'Nothing in it yet. Pick a team and their matches come in, or add articles, ideas and places from this page.') + '</p>' +
+      '<p class="v2-p1-sc-r">' + (src ? '<img class="v2-p1-sc-fl" src="' + src + '" alt="' + esc(cur) + '" width="24" height="16">' : '') +
+      (bits.length ? esc(bits.join(', ')) : 'Nothing in it yet. Pick a team and their matches come in, or add articles, ideas and places from this page.') + '</p>' +
       (nx ? '<p class="v2-p1-sc-n">Next: ' + esc(nx.t) + ', ' + esc(nx.d) + (nx.k ? ', ' + esc(nx.k) : '') + ', ' + esc(nx.v) + '</p>' : '');
   }
   (function () {

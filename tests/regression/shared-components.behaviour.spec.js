@@ -204,9 +204,10 @@ for (const key of Object.keys(CFG.components['go-beyond'].in)) {
     for (const a of await links.all()) await expect(a).toHaveAttribute('target', '_blank');
     // how far each place is (a gap field), except the road trips card
     await expect(row.locator(`.${B}-region-g`)).toHaveCount(6);
-    // a picture at the top of every card, edge to edge inside its line (2 Dec 2026)
+    // a picture at the top of every card, the card's full width: no line round it since 3 Dec 2026, so the photo carries the card
     const pics = await row.locator(`.${B}-region-img`).evaluateAll((els) => els.map((e) => { const c = e.closest('li').getBoundingClientRect(), r = e.getBoundingClientRect(); return { top: Math.round(r.top - c.top), w: Math.round(c.width - r.width), painted: getComputedStyle(e).backgroundImage !== 'none' }; }));
-    expect(pics).toEqual(Array(7).fill({ top: 1, w: 2, painted: true }));
+    expect(pics).toEqual(Array(7).fill({ top: 0, w: 0, painted: true }));
+    expect(await row.locator('li').first().evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('0px');
     // Add on each card only where the prototype's plan keeps places (the token ADD: Phase 1)
     await expect(row.locator('li [data-v2-add]')).toHaveCount(p.tokens.ADD ? 7 : 0);
   });
