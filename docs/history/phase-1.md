@@ -152,3 +152,15 @@ never ran.
   screen. The link of the section being read is marked and kept in view; a link glides the page to its section.
 - The page's own jumps leave room for it, and the pick's glide now stops at Follow no team, just above the team card, so
   that stays in view under the row.
+
+## Drop goal: Tap at phone size (3 Dec 2026)
+
+- Asked for: on mobile the game says Tap, not Click. It said Click wherever there was a mouse, so the phone view looked at
+  on a computer said Click. Click now needs a mouse and a screen at least 700px wide (where the game takes its desktop
+  layout); everything smaller says Tap, in the game, its demo on Home and Home's How to play line. In the masters.
+
+## Home: the Play section is headed Play Drop Goal (3 Dec 2026)
+
+- Asked for: the game's heading on Home is Play Drop Goal on phones and desktop, in place of Play on phones and Drop Goal
+  on desktop. Set in the Play section master; each page's words no longer overwrite it (the capsule tab still says Play
+  on phones).
