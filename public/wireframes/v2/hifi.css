@@ -172,4 +172,4 @@
 :root[data-theme="hifi"] { --radius-btn: 999px; }
 :root[data-theme="hifi"] :is(#tp-phone, body) :is(.tp-home-cta, .tp-plan-btn, .tp-pill, .tp-add, .tp-chip, .tp-ts-chip, .cn-tl-chip,
   .cn-tl-done, .tp-tl-pick, .tp-tl-exp, .tp-tl-share, .tp-go-btn, .tp-util-btn, .tp-skip, .tc-next, .tp-map-skip, .tp-foot-btn,
-  .cn-save, .tp-pm-ticket, .tp-dc-ideas) { border-radius: var(--radius-btn); }
+  .cn-save, .cn-pill, .tp-pm-ticket, .tp-dc-ideas) { border-radius: var(--radius-btn); }

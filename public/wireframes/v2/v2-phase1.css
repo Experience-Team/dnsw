@@ -92,3 +92,7 @@
   html[data-flow="v2"].pv-device #tp-phone .v2-p1-sharecard { margin-inline: 0; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-6, 32px); align-items: end; }
   html[data-flow="v2"].pv-device #tp-phone .v2-p1-sc-act { justify-items: start; }
 }
+
+/* At a glance (3 Dec 2026): the chalk card is the content tint, without its line, like the plan panel and the match cards; the
+   colourway and ink cards keep their fills */
+:root[data-theme="hifi"] #tp-phone .tp-gl-card--1 .tp-gl-body { background: var(--c-surface-2, #f1ece1); box-shadow: none; }
