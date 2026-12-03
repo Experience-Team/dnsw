@@ -153,4 +153,18 @@ never ran.
 - The page's own jumps leave room for it, and the pick's glide now stops at Follow no team, just above the team card, so
   that stays in view under the row.
 
-- **3 Dec 2026, a stadium pin opens its details.** On Where the matches are's map, a tap on a stadium pin opens a sheet with the stadium's picture, its host city and its NSW matches by date (teams, kick-off in Sydney time, Tickets on the official site), the team picked's marked Your team. It no longer narrows the list; the city and later-rounds filters stay. Made in the master and copied to every prototype.
+## Drop goal: Tap at phone size (3 Dec 2026)
+
+- Asked for: on mobile the game says Tap, not Click. It said Click wherever there was a mouse, so the phone view looked at
+  on a computer said Click. Click now needs a mouse and a screen at least 700px wide (where the game takes its desktop
+  layout); everything smaller says Tap, in the game, its demo on Home and Home's How to play line. In the masters.
+
+## Home: the Play section is headed Play Drop Goal (3 Dec 2026)
+
+- Asked for: the game's heading on Home is Play Drop Goal on phones and desktop, in place of Play on phones and Drop Goal
+  on desktop. Set in the Play section master; each page's words no longer overwrite it (the capsule tab still says Play
+  on phones).
+
+## Where the matches are: a stadium pin opens its details (3 Dec 2026)
+
+- Asked for: on Where the matches are's map, a tap on a stadium pin opens a sheet with the stadium's picture, its host city and its NSW matches by date (teams, kick-off in Sydney time, Tickets on the official site), the team picked's marked Your team. It no longer narrows the list; the city and later-rounds filters stay. Made in the master and copied to every prototype.

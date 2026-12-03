@@ -20,7 +20,6 @@ window.TP_WORDS = {
   playTitle: 'Play Drop Goal',
   // The desktop website (21 and 22 Nov, user's calls): the capsule says Play Drop Goal and the two headings Drop Goal
   playDesktop: 'Play Drop Goal',
-  dropGoalTitle: 'Drop Goal',
   // A2 follow-up (21 Nov): the number forms of the later rounds
   laterRoundMatches: function (shown, n) { return shown + (n === 1 ? ' later-round match' : ' later-round matches'); },
   // A2 follow-up: the fixtures' Pool A to F, shown as Group A to F

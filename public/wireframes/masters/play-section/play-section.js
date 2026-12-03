@@ -1,4 +1,5 @@
-/* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home. The game playing itself in a small
+/* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home, headed Play Drop Goal on phones
+   and desktop (3 Dec 2026, asked for; it was Play on phones and Drop Goal on desktop, set by each page's words). The game playing itself in a small
    frame (how to play) and the line that says the same in words. The picture is the way in: a tap or click on it opens the
    game (3 Dec 2026: Play now and Or see all the places were removed, as "click to drop" is call to action enough). Draws
    into the page's <section class="tp-home-sec" id="tp-home-kick"> and runs straight after it, so the page's own script (the
@@ -8,14 +9,14 @@
    page, relative to the prototype's page.
    How to play: it plays once each time the section comes into view (24 Nov: on a loop it was repetitive), then rests. If it is
    scrolled away or the game is opened before it finishes, it goes back to rest. With a mouse, moving onto it plays it again,
-   and the line says click. There is no Replay button: after a game it read as "replay the game". With reduced motion it never
+   and on a wide screen the line says click (at phone size it says tap, 3 Dec 2026). There is no Replay button: after a game it read as "replay the game". With reduced motion it never
    plays (game.js). The kicker wears the team picked, or Australia, the host, before anyone has picked. */
 (function () {
   var sec = document.getElementById('tp-home-kick');
   if (!sec) return;
   sec.setAttribute('aria-labelledby', 'tp-home-kick-title');
   sec.innerHTML =
-    '<__H__ class="tp-sec-title" id="tp-home-kick-title"><span class="tp-on-phone">Play</span><span class="tp-on-desk">Drop Goal</span></__H__>' +
+    '<__H__ class="tp-sec-title" id="tp-home-kick-title">Play Drop Goal</__H__>' +
     '<p class="tp-home-intro">Line up your kick and go for goal. Wherever the ball lands is your next idea for somewhere to go in Sydney or NSW. Keep kicking to find more.</p>' +
     '<div class="tp-home-kick-img __P__demo" id="__P__demo" tabindex="-1">' +
       '<iframe class="__P__demo-frame" id="__P__demo-frame" title="Drop goal playing itself, to show how" aria-hidden="true" tabindex="-1"></iframe>' +
@@ -30,7 +31,7 @@
     if (!box || !fr) return;
     var seen = false, done = false;
     var how = document.getElementById('__P__demo-how');
-    if (how && matchMedia('(hover: hover) and (pointer: fine)').matches) how.innerHTML = '<strong>How to play:</strong> click to drop the ball, then click again as it bounces.';
+    if (how && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)').matches) how.innerHTML = '<strong>How to play:</strong> click to drop the ball, then click again as it bounces.';
     function open() { try { return !!(window.__PLAY__ && window.__PLAY__.isOpen()); } catch (e) { return false; } }
     function team() {
       var tp = window.__PICKER__, p = tp && tp.state && Array.isArray(tp.state.picked) ? tp.state.picked.filter(function (n) { return n !== 'Every NSW match'; }) : [];

@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:0e8e0948f77d copy:60f6cb7a1ccb */
+/* COPY of masters/drop-goal/game.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:1b6fa21ccffd copy:0658d4f29809 */
 /* Drop goal: the kick screen.
    Mechanic: concept lab card 10 (dnsw-discovery-gallery, concept-lab/cards/5c-dropgoal.html), ported unchanged except
    the kick window (see T): the timings, how a kick is judged (contact), the two miss lines, the next ball arriving with a pass, and a tap at
@@ -23,7 +23,8 @@
   // ?demo, or ?demo= (2 Dec 2026: the page rewrites the address with URLSearchParams when the team changes, which writes demo=, and
   // the demo then showed the nation table and the other parts only the full game has)
   const DEMO = /[?&]demo(?:=[^&]*)?(?:&|$)/.test(location.search);
-  /* With a mouse the game says Click where it says Tap on a touch screen: the calls to act, the hints and the miss lines */
+  /* With a mouse on a wide screen the game says Click where it says Tap (touch screens, and anything at phone size): the
+     calls to act, the hints and the miss lines. is-click is set in index.html */
   const CLICK = document.documentElement.classList.contains('is-click'), Wd = CLICK ? 'Click' : 'Tap', wd = CLICK ? 'click' : 'tap';
   let demoGo = false, demoRan = false;
 
