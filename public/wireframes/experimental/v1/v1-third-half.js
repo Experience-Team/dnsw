@@ -2083,7 +2083,7 @@
     refresh: function () { notesRefresh(); },
     // A place, product or idea page has one change, and its button says it (Added to your plan): no Save bar (26 Nov
     // 2026). The days sheet holds its dates until Use these dates, its own button
-    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:)/.test(root); },
+    noSave: function (root) { return root === 'team' || /^days/.test(root) || /^(poi:|idea:|p:)/.test(root); },
     behind: function () { return [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')]; },
     layer: '.tp-mapfs:not([hidden])', // a full-screen map (the overview in full screen, Follow day by day)
     // A day's ideas, lent to the sheet over the plan: when the sheet closes they go home, and what was added settles in
@@ -2590,6 +2590,7 @@
   }
   // The sheet over the plan (the frame's stacked form)
   tp.openSheet = function (id, opener) { openPm(id, opener, true); };
+  tp.closeSheet = function () { if (F.open) closePm(); };   // Home's Pick another team sheet closes once a team is picked
   tp.moveItem = moveItem; // the plan's hold-and-drag
   // The days a dragged item may land on: a trip only on the start days it runs; anything else on any day it is open in
   // their days (every day of the axis without days)
@@ -2641,6 +2642,19 @@
     return h + '</div>';
   }
   function openPm(id, opener, stacked, swap) {
+    // Pick another team, from Home (3 Dec 2026): the team grid, drawn by v1-phase.js; a pick closes the sheet
+    if (id === 'team') {
+      if (!window.exHomeTeam) return false;
+      if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
+      tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
+      pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pickteam"><h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">Pick another team</h2>' +
+        '<p class="tp-pm-note">Teams marked NSW play matches here.</p>' + window.exHomeTeam.grid() + '</div>';
+      pmBody.scrollTop = 0; pmKind.textContent = 'Your team';
+      F.open = { id: id, opener: opener && opener.dataset.open };
+      if (swap) return true;
+      F.show(true, false); tp.say('Pick another team, opened.'); notesRefresh();
+      return true;
+    }
     var isMatch = id.indexOf('match:') === 0, isItem = id.indexOf('item:') === 0, isDays = id === 'days' || id === 'days:stay';
     var isKo = id.indexOf('ko:') === 0, isWt = id.indexOf('wt:') === 0, isIdeas = id.indexOf('ideas:') === 0;
     var isPoi = id.indexOf('poi:') === 0, isIdea = id.indexOf('idea:') === 0, isCity = id.indexOf('city:') === 0, isPick = id.indexOf('ideaday:') === 0;
@@ -3966,8 +3980,36 @@
     if (later.length) { lines.push('', 'Not placed yet:'); later.forEach(function (it) { lines.push('- ' + it.title); }); }
     return lines.join('\n');
   }
+  /* For group chat (3 Dec 2026, asked for): short enough to read in a chat, one line each with an emoji to scan by: the days in
+     NSW, the matches with when and where, what is planned on which day, the rest by name, and a link that opens the plan.
+     Copy is a placeholder */
+  function groupText() {
+    var t = trip(), lines = ['\uD83C\uDFC9 Rugby World Cup 2027 in NSW \uD83C\uDFC9'];
+    if (t && t.from && t.to) lines.push('\uD83D\uDCC5 In NSW ' + tp.isoRange(t.from, t.to));
+    var ms = tp.own() ? tp.userMatches() : [], rows = [];
+    if (ms.length) {
+      lines.push('', 'The matches (Sydney time)');
+      ms.forEach(function (m) { var f = m.f; lines.push('\uD83C\uDFDF\uFE0F ' + f.d + ', ' + (f.k || TBC_L) + ' \u00B7 ' + matchName(f) + ' \u00B7 ' + VN(f.v)); });
+    }
+    state.added.forEach(function (it) {
+      if (it.kind === 'match' || it.kind === 'kick' || it.unplaced) return;
+      var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
+      var when = it.kind === 'trip' && it.nights ? spanLabel(it.start, it.start + it.nights) : it.day;
+      rows.push({ at: at, line: (it.kind === 'trip' ? '\uD83E\uDDF3 ' : '\uD83D\uDCA1 ') + when + ' \u00B7 ' + it.title });
+    });
+    rows.sort(function (a, b) { return a.at - b.at; });
+    var later = tp.waiting().concat(tp.kicks());
+    if (rows.length || later.length) {
+      lines.push('', 'While we\u2019re there');
+      rows.forEach(function (r) { lines.push(r.line); });
+      later.forEach(function (it) { lines.push('\uD83D\uDCCC ' + it.title + ' (day to be decided)'); });
+    }
+    lines.push('', 'Who\u2019s in? The whole plan: ' + planLink());
+    return lines.join('\n');
+  }
   var FORMATS = [
     { id: 'detailed', chip: 'Detailed', text: function () { return planText(); }, label: 'Your plan in full', msg: 'Copied. Paste it into a note, an email or a chat.' },
+    { id: 'group', chip: 'For group chat', text: function () { return groupText(); }, label: 'Short, with a link to your plan', msg: 'Copied. Paste it into your group chat.' },
     { id: 'compact', chip: 'Compact', text: function () { return compactText(); }, label: 'One line each', msg: 'Copied. Paste it into a note, an email or a chat.' },
     { id: 'ai', chip: 'For AI assistant', text: function () { return aiText(); }, label: 'Your plan with a short request', msg: 'Copied. Paste it into your AI assistant.' }
   ];

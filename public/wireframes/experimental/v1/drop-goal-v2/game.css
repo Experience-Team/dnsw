@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.css for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:d798a1d28335 copy:d798a1d28335 */
+/* COPY of masters/drop-goal/game.css for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:f76156d76600 copy:f76156d76600 */
 /* Drop goal: the kick screen. High fidelity follows docs/drop-goal-style.png (right) and the reference
    picture of 25 Nov 2026 (the pitch, posts, bar and call to kick); the wireframe keeps the same layout in greys.
    Every colour is a token here, set per theme. The pitch is a shade deeper than the reference's #67a356, so the
@@ -437,3 +437,25 @@ html:is([data-phase="goal"], [data-phase="result"]):not(.is-practice):not(.is-de
 :root:not(.is-click) .dg-tap.is-on .dg-tap-f { display: block; }
 :root.is-practice .dg-tap.is-on .dg-tap-l { top: auto; bottom: calc(100% + 6px); }
 @media (prefers-reduced-motion: reduce) { :root .dg, :root .dg-scene, :root .dg-flood, :root.is-practice .dg-tap.is-glide { transition: none; } }
+
+/* ---------- The logo bottom right, and a wider Invite your mates (3 Dec 2026, asked for; html.logo-foot, from LOGOFOOT: Phase 1
+   and Experimental; Phase 2 is frozen) ----------
+   The logo leaves the top row for the bottom right corner, 16px in, clear of the foot's words. The kicker's line takes the
+   logo's old place. Invite your mates takes the room the logo leaves: on phones in the page it runs from beside Back to beside
+   How to play on one line; elsewhere it is wider by its padding */
+.logo-foot .dg-top, .logo-foot.in-page .dg-top { top: auto; left: auto; right: var(--pad-x); bottom: max(16px, env(safe-area-inset-bottom)); }
+.logo-foot .dg-who { left: var(--pad-x); max-width: calc(100% - 2 * var(--pad-x) - 280px); }
+.logo-foot .dg-share { padding: 0 24px 0 20px; }
+html.logo-foot.is-result .dg-top { visibility: hidden; }
+@media (min-width: 700px) { .logo-foot.in-page .dg-who { left: 108px; max-width: calc(100% - 108px - 360px); } }
+@media (max-width: 699px) {
+  .logo-foot .dg-logo { width: 48px; }   /* clear of the foot's words at phone size */
+  .logo-foot .dg-who { max-width: calc(100% - 2 * var(--pad-x)); top: 64px; }
+  .logo-foot:not(.in-page) .dg-table { top: 64px; }   /* in the logo's old place, under the top row; under the kicker's line when it shows */
+  .logo-foot:not(.in-page):has(.dg-who:not([hidden])) .dg-table { top: 108px; }
+  .logo-foot.in-page .dg-share { left: 108px; top: 16px; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); font-size: 14px; line-height: 1.1; }
+  .logo-foot.in-page :is(.dg-share-a, .dg-share-b) { display: inline; }
+}
+/* A watch party has no page of its own, so its card hides the link; display above overrode hidden, and the last place's
+   link showed on the watch party's card (found 3 Dec 2026). Scoped to logo-foot so Phase 2, which is frozen, is unchanged. */
+.logo-foot .dg-r-out[hidden] { display: none; }

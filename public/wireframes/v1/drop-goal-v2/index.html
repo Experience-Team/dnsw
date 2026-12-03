@@ -1,4 +1,4 @@
-<!-- COPY of masters/drop-goal/index.html for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:820539b70643 copy:d077132fa8ee -->
+<!-- COPY of masters/drop-goal/index.html for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:1400b94d0b39 copy:431b45087c43 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,6 +30,8 @@
   // In the page's layer, its Back button sits top left: the logo, the kicker's line and Kick again make room
   else try { if (parent !== window && parent.sbPlay) d.classList.add('in-page'); } catch (e) {}
   if (matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)').matches) d.classList.add('is-click');
+  // The logo sits bottom right and Invite your mates is wider (3 Dec 2026, asked for; LOGOFOOT, false in Phase 2, which is frozen)
+  if (false) d.classList.add('logo-foot');
 })();</script>
 <title>Drop goal · Phase 2</title>
 <!-- The preview a shared link shows in a message (3 Dec 2026): messaging apps need the picture's full address, so it is loaded

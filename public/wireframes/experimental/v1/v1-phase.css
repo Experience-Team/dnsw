@@ -26,11 +26,10 @@
 #tp-phone .v1-p-t:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
 #tp-phone .v1-p-changing { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); }
 
-/* Following: the team, Change, then their matches plainly */
-#tp-phone .v1-p-follow { margin-top: var(--space-3); }
+/* Following: under the grid and Follow no team, the team, then their matches plainly */
+#tp-phone .v1-p-follow { margin-top: var(--space-5); }
 #tp-phone .v1-p-who { margin: 0; display: flex; align-items: center; gap: var(--space-3); font-size: 1.25rem; font-weight: var(--fw-bold); line-height: 1.2; }
 #tp-phone .v1-p-who-f .tp-fl { display: block; width: 32px; height: 20px; }
-#tp-phone .v1-p-change { margin-left: auto; font-size: var(--fs-base); font-weight: var(--fw-semi); }
 #tp-phone .v1-p-h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-base); font-weight: var(--fw-bold); }
 #tp-phone .v1-p-pms { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 #tp-phone .v1-p-pm { display: grid; gap: 2px; padding-bottom: var(--space-3); border-bottom: 1px solid var(--c-line-soft); font-size: var(--fs-base); line-height: 1.35; }
@@ -84,5 +83,11 @@
 
 /* Phase 2: the way into the planner, under a followed team's matches */
 #tp-phone .v1-p-plan { margin: var(--space-5) 0 0; }
+/* Pick another team (3 Dec 2026): on a phone only, just above Plan around your matches; desktop has the grid close by */
+#tp-phone .v1-p-another { margin: var(--space-5) 0 0; }
+#tp-phone .v1-p-another + .v1-p-plan { margin-top: var(--space-3); }
+@media (min-width: 1024px) { .pv-device #tp-phone .v1-p-another { display: none; } .pv-device #tp-phone .v1-p-another + .v1-p-plan { margin-top: var(--space-5); } }
 
 }
+/* Pick another team's sheet: the same grid across the sheet's width (the sheet body shrink-wraps its children) */
+#tp-phone .tp-pm-pickteam .v1-p-grid { align-self: stretch; }

@@ -132,6 +132,15 @@ test.describe('Version 2', () => {
     await expect(pre).toContainText('I am planning a trip to New South Wales');
     expect(await pre.textContent()).not.toBe(plain);
     for (const n of names) await expect(pre).toContainText(n);
+    // For group chat (3 Dec 2026), next to Plain text: one line each, the matches with when and where, the rest by name, and a
+    // link that opens the plan
+    await expect(sv.locator('#v2-ss-fmt .tp-chip')).toHaveText(['Plain text', 'For group chat', 'For AI assistant']);
+    await sv.locator('.tp-chip', { hasText: 'For group chat' }).click();
+    await expect(sv.locator('#v2-ss-peek-label')).toHaveText('Short, with a link to your plan');
+    await expect(pre).toContainText('Rugby World Cup 2027, following Wales');
+    await expect(pre).toContainText('Sat 16 Oct, 7:45pm · England v Wales · Stadium Australia');
+    await expect(pre).toContainText('The Rocks');
+    await expect(pre).toContainText(/Who’s in\? The whole plan: http\S+\?(\S*&)?plan=/);
     // Email: a bad address is caught, a good one is sent (pretend)
     await sv.locator('#v2-ss-mailrow').click();
     await expect(sv.locator('#v2-ss-email')).toBeFocused();

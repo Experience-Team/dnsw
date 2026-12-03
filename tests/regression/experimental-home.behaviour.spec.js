@@ -82,8 +82,7 @@ test.describe('Experimental: the team picked, and the precincts for it', () => {
     await home(page);
     await tile(page, 'Scotland').click();
     await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Scotland');
-    // Change team shows the grid again, Scotland marked, with Follow no team under it
-    await page.locator('#v1-p-change').click();
+    // The grid stays, Scotland marked, with Follow no team under it (3 Dec 2026)
     await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-v1-clear]')).toHaveText('Follow no team');
     await tile(page, 'Scotland').click();
@@ -113,7 +112,6 @@ test.describe('Experimental: the team picked, and the precincts for it', () => {
     await expect(more(page).locator('.v1-p-venue-tag')).toHaveCount(0);
     expect(await edge(top(page).first())).toEqual(await edge(more(page).locator('.v1-p-venue').first()));
     // a team with no NSW match: all of them, none tagged
-    await page.locator('#v1-p-change').click();
     await tile(page, 'Scotland').click();
     await expect(top(page)).toHaveCount(3);
     await expect(more(page)).toHaveCount(0);
@@ -136,4 +134,32 @@ test.describe('Experimental: Your plan\'s bar on Home opens the planner', () => 
       expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Uruguay']);   // the team carries over
     });
   }
+});
+
+// 3 Dec 2026 (asked for): on a phone, Pick another team sits above Plan around your matches and opens the team grid in a
+// sheet where the person is; a pick closes it and the page holds still. Not on desktop
+test.describe('Experimental: Pick another team', () => {
+  const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
+  test('a tap on a team keeps the grid and glides to their matches; Pick another team opens the grid in a sheet', async ({ page }) => {
+    await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
+    await tile(page, 'France').scrollIntoViewIfNeeded();
+    await tile(page, 'France').click();
+    await expect(tile(page, 'France')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#v1-p-follow')).toBeInViewport();
+    const another = page.locator('#v1-p-pick [data-open="team"]');
+    await another.scrollIntoViewIfNeeded();
+    const at = await another.evaluate((e) => e.getBoundingClientRect().top);
+    await another.click();
+    await expect(page.locator('#tp-pm-title')).toHaveText('Pick another team');
+    await page.locator('#tp-pm [data-v1-team="Wales"]').click();
+    await expect(page.locator('#tp-pm')).toBeHidden();
+    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Wales');
+    await expect(another).toBeFocused();
+    expect(Math.abs((await another.evaluate((e) => e.getBoundingClientRect().top)) - at)).toBeLessThanOrEqual(2);
+  });
+  test('not on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
+    await tile(page, 'France').click();
+    await expect(page.locator('#v1-p-pick [data-open="team"]')).toBeHidden();
+  });
 });

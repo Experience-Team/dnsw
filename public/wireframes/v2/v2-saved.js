@@ -355,6 +355,20 @@
     });
     return out.join('\n');
   }
+  /* For group chat (3 Dec 2026, asked for): short enough to read in a chat, one line each with an emoji to scan by, the matches
+     with when and where, then the rest by name, and a link that opens the plan. Reading is left out. Copy is a placeholder */
+  var GROUP_EMO = { Place: '\uD83D\uDCCD', Idea: '\uD83D\uDCA1', 'Fan zone or pub': '\uD83C\uDF7B', 'Watch party': '\uD83D\uDCFA', Region: '\uD83D\uDE97' };
+  function groupText() {
+    var rs = rows(), t = team(), out = ['\uD83C\uDFC9 Rugby World Cup 2027' + (t ? ', following ' + t : '') + ' \uD83C\uDFC9'];
+    var ms = rs.filter(function (r) { return r.type === 'Match'; }), rest = rs.filter(function (r) { return GROUP_EMO[r.type]; });
+    if (ms.length) {
+      out.push('', 'The matches (Sydney time)');
+      ms.forEach(function (r) { var f = r.fix; out.push('\uD83C\uDFDF\uFE0F ' + f.d + (f.k ? ', ' + f.k : '') + ' \u00B7 ' + r.name + ' \u00B7 ' + (f.a || VN(f.v))); });
+    }
+    if (rest.length) { out.push('', 'While we\u2019re there'); rest.forEach(function (r) { out.push(GROUP_EMO[r.type] + ' ' + r.name); }); }
+    out.push('', 'Who\u2019s in? The whole plan: ' + planLink());
+    return out.join('\n');
+  }
   function table() {
     return [['Name', 'Type', 'Nearest host city', 'Fits around', 'Travel or location']].concat(rows().map(function (r) {
       var p = r.place;
@@ -420,6 +434,7 @@
   var shareOpts = v2Share.create({
     formats: [
       { id: 'plain', chip: 'Plain text', label: 'Your plan in full', text: function () { return textOf('plain'); }, msg: 'Copied. Paste it into a note, an email or a chat.' },
+      { id: 'group', chip: 'For group chat', label: 'Short, with a link to your plan', text: groupText, msg: 'Copied. Paste it into your group chat.' },
       { id: 'ai', chip: 'For AI assistant', label: 'Your plan with a short request', text: function () { return textOf('ai'); }, msg: 'Copied. Paste it into your AI assistant.' }
     ],
     share: function () { return { title: 'My Rugby World Cup 2027 plan', text: textOf('plain'), url: planLink() }; },

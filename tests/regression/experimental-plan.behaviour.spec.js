@@ -89,6 +89,27 @@ test.describe('Experimental: Your plan sheet', () => {
   });
 });
 
+test.describe('Experimental: Copy plan for a group chat (3 Dec 2026)', () => {
+  test.use({ viewport: PHONE });
+
+  test('For group chat sits next to Detailed: the days, the matches, what is added and a link to the plan', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
+    const title = (await page.locator('.v1-ic:not(.v1-ic--trip) .v1-ic-n').first().innerText()).trim();
+    await page.locator('.v1-ic:not(.v1-ic--trip) .tp-add').first().click();
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#tp-tl-share').click();
+    await page.locator('#tp-ss-copy').click();
+    await expect(page.locator('#tp-ss-fmt .tp-chip')).toHaveText(['Detailed', 'For group chat', 'Compact', 'For AI assistant']);
+    await page.locator('#tp-ss-fmt .tp-chip', { hasText: 'For group chat' }).click();
+    const pre = page.locator('#tp-ss-peek-text');
+    await expect(pre).toContainText('Rugby World Cup 2027 in NSW');
+    await expect(pre).toContainText('In NSW 13 to 20 Oct');
+    await expect(pre).toContainText('Sat 16 Oct, 7:45pm · England v Wales · Stadium Australia');
+    await expect(pre).toContainText(title);
+    await expect(pre).toContainText(/Who’s in\? The whole plan: http\S+plan=/);
+  });
+});
+
 test.describe('Experimental: the plan (30 Nov 2026)', () => {
   test.use({ viewport: PHONE });
 

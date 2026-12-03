@@ -64,3 +64,15 @@ window.DG2Parties = [
     match: { d: 'Fri 8 Oct', t: "England v Zimbabwe" }, tags: ['Watch party', 'Waterfront', 'Newcastle'],
     summary: "Watch England v Zimbabwe on the waterfront at Honeysuckle, a few minutes from Newcastle Interchange. Free, with places to eat along the promenade.", image: null, sample: true }
 ];
+/* Every result has a picture (3 Dec 2026, asked for): a site with none takes the closest match from ../assets/images, marked
+   stand_in so it shows as sample. DGFILL is off in Phase 2, which is frozen and keeps the poster. */
+if (__DGFILL__) {
+  const fill = {
+    'Darling Harbour live site': 'sydneycom_outdoor-cinemas-sydney_2.jpeg',
+    'The Rocks fan site': 'dg-the-rocks.webp',
+    'Wheeler Place live site': 'sydneycom_outdoor-cinemas-sydney_1.jpeg',
+    'Parramatta Square live site': 'dg-parramatta.webp',
+    'Honeysuckle fan site': 'art-newcastle-fish-and-chips.webp'
+  };
+  window.DG2Parties.forEach(p => { if (!p.image && fill[p.name]) { p.image = fill[p.name]; p.stand_in = true; } });
+}
