@@ -1,4 +1,4 @@
-<!-- COPY of masters/drop-goal/index.html for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:2ce0c4b0c13f copy:48a3c3a8081b -->
+<!-- COPY of masters/drop-goal/index.html for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:108108b59e7c copy:249946d14ad6 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,12 +14,13 @@
   var d = document.documentElement, q = location.search, t = 'hifi';
   try { if (parent !== window && parent.document) t = parent.document.documentElement.getAttribute('data-theme') === 'hifi' ? 'hifi' : 'wireframe'; } catch (e) {}
   d.setAttribute('data-theme', t);
-  // ?demo: Home's snippet, the game playing itself and taking no input. With a mouse the words say Click, not Tap
-  // (is-click), here and in the game itself
+  // ?demo: Home's snippet, the game playing itself and taking no input. With a mouse on a wide screen the words say Click,
+  // not Tap (is-click), here and in the game itself. At phone size it is always Tap (3 Dec 2026, asked for), even with a
+  // mouse, as when the phone view is looked at on a computer
   if (/[?&]demo(?:=[^&]*)?(?:&|$)/.test(q)) d.classList.add('is-demo');   // ?demo or ?demo= (the page's rewrite after a team change)
   // In the page's layer, its Back button sits top left: the logo, the kicker's line and Kick again make room
   else try { if (parent !== window && parent.v2Play) d.classList.add('in-page'); } catch (e) {}
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) d.classList.add('is-click');
+  if (matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)').matches) d.classList.add('is-click');
 })();</script>
 <title>Drop goal · Phase 1</title>
 <!-- The preview a shared link shows in a message (3 Dec 2026): messaging apps need the picture's full address, so it is loaded

@@ -1,4 +1,4 @@
-/* COPY of masters/play-section/play-section.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:30f4e338f262 copy:66e3c9cc8a05 */
+/* COPY of masters/play-section/play-section.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:72d3abb93a42 copy:96be830db2d3 */
 /* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home. The game playing itself in a small
    frame (how to play) and the line that says the same in words. The picture is the way in: a tap or click on it opens the
    game (3 Dec 2026: Play now and Or see all the places were removed, as "click to drop" is call to action enough). Draws
@@ -9,7 +9,7 @@
    page, relative to the prototype's page.
    How to play: it plays once each time the section comes into view (24 Nov: on a loop it was repetitive), then rests. If it is
    scrolled away or the game is opened before it finishes, it goes back to rest. With a mouse, moving onto it plays it again,
-   and the line says click. There is no Replay button: after a game it read as "replay the game". With reduced motion it never
+   and on a wide screen the line says click (at phone size it says tap, 3 Dec 2026). There is no Replay button: after a game it read as "replay the game". With reduced motion it never
    plays (game.js). The kicker wears the team picked, or Australia, the host, before anyone has picked. */
 (function () {
   var sec = document.getElementById('tp-home-kick');
@@ -31,7 +31,7 @@
     if (!box || !fr) return;
     var seen = false, done = false;
     var how = document.getElementById('v2-demo-how');
-    if (how && matchMedia('(hover: hover) and (pointer: fine)').matches) how.innerHTML = '<strong>How to play:</strong> click to drop the ball, then click again as it bounces.';
+    if (how && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)').matches) how.innerHTML = '<strong>How to play:</strong> click to drop the ball, then click again as it bounces.';
     function open() { try { return !!(window.v2Play && window.v2Play.isOpen()); } catch (e) { return false; } }
     function team() {
       var tp = window.v2Picker, p = tp && tp.state && Array.isArray(tp.state.picked) ? tp.state.picked.filter(function (n) { return n !== 'Every NSW match'; }) : [];

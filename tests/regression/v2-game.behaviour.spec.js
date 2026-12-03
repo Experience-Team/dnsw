@@ -215,8 +215,14 @@ test.describe('Version 2', () => {
   }
 
   // Teaching the two taps (24 Nov, from play-testing on a phone: one tap read as the whole game)
-  test('Drop goal: the call to act follows the two presses, and one alone says what was missing (Click with a mouse)', async ({ page }) => {
+  test('At phone size the game says Tap, even with a mouse (3 Dec 2026)', async ({ page }) => {
     const f = await openGame(page, 'Wales');
+    await expect(inGame(page).locator('#dg-head')).toHaveText('Tap to drop');
+    expect(await f.evaluate(() => document.documentElement.classList.contains('is-click'))).toBe(false);
+  });
+
+  test('Drop goal: the call to act follows the two presses, and one alone says what was missing (Click with a mouse on desktop)', async ({ page }) => {
+    const f = await openGameAt(page, 'Wales', WIDE);
     const g = inGame(page);
     await expect(g.locator('#dg-head')).toHaveText('Click to drop');
     // at rest, the line above the bar says what a goal lands on
@@ -470,8 +476,8 @@ test.describe('Version 2', () => {
     await page.waitForTimeout(200);   // about as fast as a person presses twice
     expect(await f.evaluate(() => window.__dg2.practice())).toBe('falling');
     await pitchClick(page);
-    await expect(g.locator('#dg-hint')).toHaveText('Too soon. Wait for the bounce, then click.');
-    await expect(g.locator('#dg-say')).toHaveText('Too soon. Wait for the bounce, then click.');
+    await expect(g.locator('#dg-hint')).toHaveText('Too soon. Wait for the bounce, then tap.');
+    await expect(g.locator('#dg-say')).toHaveText('Too soon. Wait for the bounce, then tap.');
     expect(await f.evaluate(() => window.__dg2.practice())).toBe('falling');   // it is not a kick
     await g.locator('#dg-skip').click();
     await expect(g.locator('#dg-table')).toHaveCount(0);
@@ -491,7 +497,7 @@ test.describe('Version 2', () => {
 
   test('The caption above the bar is typed out, with the whole line there from the start; a line the next tap is timed against shows at once', async ({ page }) => {
     const f = await openGame(page, 'Wales');
-    const line = 'Now click again as it bounces.';
+    const line = 'Now tap again as it bounces.';
     // the click to drop: the next click is timed against this line, so it shows in full at once (28 Nov 2026; typed, it
     // finished after the ball had landed)
     const first = await f.evaluate(() => new Promise((r) => {
@@ -523,7 +529,7 @@ test.describe('Version 2', () => {
       const at0 = h.textContent;
       setTimeout(() => r({ typed, at0, later: h.textContent }), 500);
     }));
-    expect(got).toEqual({ typed: false, at0: 'Now click again as it bounces.', later: 'Now click again as it bounces.' });
+    expect(got).toEqual({ typed: false, at0: 'Now tap again as it bounces.', later: 'Now tap again as it bounces.' });
   });
 
   test('Goal reveal: a place with no picture gets a poster with its name in capitals, and one with a picture shows it', async ({ page }) => {

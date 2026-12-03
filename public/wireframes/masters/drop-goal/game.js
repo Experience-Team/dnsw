@@ -22,7 +22,8 @@
   // ?demo, or ?demo= (2 Dec 2026: the page rewrites the address with URLSearchParams when the team changes, which writes demo=, and
   // the demo then showed the nation table and the other parts only the full game has)
   const DEMO = /[?&]demo(?:=[^&]*)?(?:&|$)/.test(location.search);
-  /* With a mouse the game says Click where it says Tap on a touch screen: the calls to act, the hints and the miss lines */
+  /* With a mouse on a wide screen the game says Click where it says Tap (touch screens, and anything at phone size): the
+     calls to act, the hints and the miss lines. is-click is set in index.html */
   const CLICK = document.documentElement.classList.contains('is-click'), Wd = CLICK ? 'Click' : 'Tap', wd = CLICK ? 'click' : 'tap';
   let demoGo = false, demoRan = false;
 

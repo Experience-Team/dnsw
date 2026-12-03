@@ -26,7 +26,7 @@ test.describe('Version 2', () => {
     await expect.poll(() => game(page).evaluate(() => window.__dg2 && window.__dg2.practice())).toBe('drop');
     const f = game(page);
     // the shared game (2 Dec 2026, Phase 2's 28 Nov playtest changes): a Practice panel names the mode where the table goes
-    expect(await state(f)).toMatchObject({ head: 'Click to drop', hint: 'Click to drop the ball. It will wait for you at the bounce.' });
+    expect(await state(f)).toMatchObject({ head: 'Tap to drop', hint: 'Tap to drop the ball. It will wait for you at the bounce.' });
     await expect(g.locator('#dg-prac')).toBeVisible();
     await expect(g.locator('#dg-prac')).toContainText('This kick doesn’t count.');
     await expect(g.locator('#dg-skip')).toBeVisible();
@@ -35,12 +35,12 @@ test.describe('Version 2', () => {
     // the ball drops and waits at the bounce, in the KICK zone, for as long as it takes
     await pitchClick(page);
     await f.waitForFunction(() => window.__dg2.phase() === 'wait', null, { timeout: 4000 });
-    await expect(g.locator('#dg-head')).toHaveText('Click now to kick');
-    await expect(g.locator('#dg-say')).toContainText('Click now to kick.');
+    await expect(g.locator('#dg-head')).toHaveText('Tap now to kick');
+    await expect(g.locator('#dg-say')).toContainText('Tap now to kick.');
     const zone = await f.evaluate(() => { const z = document.getElementById('dg-zone').getBoundingClientRect(), m = document.getElementById('dg-mark').getBoundingClientRect(), c = m.left + m.width / 2; return c > z.left && c < z.right; });
     expect(zone).toBe(true);
     // left waiting, a nudge and never a telling-off: the practice does not say Too late
-    await expect(g.locator('#dg-hint')).toHaveText('Still waiting. Click to kick.', { timeout: 6000 });
+    await expect(g.locator('#dg-hint')).toHaveText('Still waiting. Tap to kick.', { timeout: 6000 });
     expect((await state(f)).phase).toBe('wait');
     // the kick is the timing, not a goal, and it does not count
     await pitchClick(page);
@@ -49,20 +49,20 @@ test.describe('Version 2', () => {
     // the handover: one card says the game starts now, and a click starts it
     await expect(g.locator('#dg-now')).toBeVisible({ timeout: 4000 });
     await expect(g.locator('#dg-now')).toContainText('Now for real');
-    await expect(g.locator('#dg-head')).toHaveText('Click to start');
+    await expect(g.locator('#dg-head')).toHaveText('Tap to start');
     await expect(g.locator('#dg-prac')).toBeHidden();
     await page.waitForTimeout(600);   // a click in the card's first half second is never taken
     await pitchClick(page);
     await f.waitForFunction(() => window.__dg2.phase() === 'hold', null, { timeout: 5000 });
     await expect(g.locator('#dg-now')).toBeHidden();
-    expect(await state(f)).toMatchObject({ practice: null, goals: 0, place: null, rot: null, head: 'Click to drop' });
+    expect(await state(f)).toMatchObject({ practice: null, goals: 0, place: null, rot: null, head: 'Tap to drop' });
     await expect(g.locator('#dg-result')).toBeHidden();
     await expect(g.locator('#dg-skip')).toBeHidden();
     await expect(g.locator('#dg-see')).toBeHidden();   // in the page it waits for three misses
     // the game carries on as normal: a real kick that misses gets the game's own line, and three in a row offer the places
     for (let k = 0; k < 3; k++) {
       await pitchClick(page);
-      await expect(g.locator('#dg-say')).toHaveText('No kick. Click once to drop, then again as it bounces.', { timeout: 6000 });
+      await expect(g.locator('#dg-say')).toHaveText('No kick. Tap once to drop, then again as it bounces.', { timeout: 6000 });
       await f.waitForFunction(() => window.__dg2.phase() === 'hold', null, { timeout: 6000 });
       if (k < 2) { await expect(g.locator('#dg-see')).toBeHidden(); await f.evaluate(() => { document.getElementById('dg-say').textContent = ''; }); }
     }

@@ -144,3 +144,9 @@ never ran.
   the game's own yellow with a mates icon, top right. On a phone in the page it wraps to two short lines beside the logo,
   centred on Back's row; on desktop and the game's own page it is one line. The first time the field comes back after a
   goal it gives one small pop. What it does is unchanged (the phone's share options, or the link copied).
+
+## Drop goal: Tap at phone size (3 Dec 2026)
+
+- Asked for: on mobile the game says Tap, not Click. It said Click wherever there was a mouse, so the phone view looked at
+  on a computer said Click. Click now needs a mouse and a screen at least 700px wide (where the game takes its desktop
+  layout); everything smaller says Tap, in the game, its demo on Home and Home's How to play line. In the masters.
