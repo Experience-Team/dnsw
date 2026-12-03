@@ -94,3 +94,9 @@ versions.
   the line and link are copied (Link copied), or shown selected if copying is blocked. The game's page has og tags, so the
   link shows a preview card with `assets/images/drop-goal-share-preview.png`, loaded from dnsw-phi.vercel.app (agreed). It
   replaced Share the table in Phase 2 and Experimental (agreed). Hidden for the practice kick, the result card and the demo.
+
+## Drop goal: Kick again in Back's place on phones (3 Dec 2026)
+
+- Asked for: on a phone, once the result card has pushed the field up, the green strip with a large Kick again is gone. Kick
+  again is a white pill with an arrow, in the Back button's style and position (top left, 16px in), and it takes the person
+  back to the field. The card fills the screen under it, its coloured frame leaving room at the top. Desktop is unchanged.

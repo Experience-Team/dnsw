@@ -137,6 +137,30 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   });
 }
 
+// Drop goal's result on a phone (3 Dec 2026): Kick again is a white pill where the page's Back sits, top left, and it takes
+// the person back to the field
+for (const key of Object.keys(CFG.components['drop-goal'].in)) {
+  const p = settings('drop-goal', key);
+  test(`Drop goal, in ${p.name}: on a phone the result card's Kick again is a pill top left that goes back to the field`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(`/wireframes/${p.dir}/${p.dest}/index.html?team=Wales`);
+    await expect(page.locator('#dg-head')).toBeVisible();
+    await page.evaluate(() => { const k = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); k(); setTimeout(k, 760); });
+    await page.waitForFunction(() => window.__dg2.phase() === 'result', null, { timeout: 8000 });
+    await page.waitForFunction(() => document.documentElement.classList.contains('is-result'), null, { timeout: 4000 });
+    const k = page.locator('#dg-r-again');
+    await expect(k).toHaveText('Kick again');
+    const g = await k.evaluate((b) => { const r = b.getBoundingClientRect(), c = getComputedStyle(b); return { x: r.left, y: r.top, h: r.height, bg: c.backgroundColor, arrow: getComputedStyle(b.querySelector('.dg-again-arrow')).display, ball: getComputedStyle(b.querySelector('.dg-again-ball')).display }; });
+    expect(g).toEqual({ x: 16, y: 16, h: 36, bg: 'rgb(255, 255, 255)', arrow: 'block', ball: 'none' });
+    // it stays put as the card scrolls under it
+    await page.locator('#dg-result').evaluate((r) => { r.scrollTop = 300; });
+    expect(await k.evaluate((b) => b.getBoundingClientRect().top)).toBe(16);
+    await k.click();
+    await expect(page.locator('#dg-result')).toBeHidden();
+    await page.waitForFunction(() => window.__dg2.phase() !== 'result');
+  });
+}
+
 // Go beyond the match: a row of cards that runs to the screen's edges, the first lined up with the heading
 for (const key of Object.keys(CFG.components['go-beyond'].in)) {
   const p = settings('go-beyond', key), B = p.tokens.B;
