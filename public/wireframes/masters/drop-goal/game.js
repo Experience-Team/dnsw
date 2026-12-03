@@ -236,35 +236,6 @@
     const mine = $('dg-rows').querySelector('.is-mine'); if (mine) mine.appendChild(plus);
   }
   const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
-  function shareLine() {
-    const r = rows();
-    if (!team) return `${r[0].n} lead the Third Half drop goal table on ${r[0].p}. Sample scores.`;
-    const i = r.findIndex(x => x.me);
-    return `${team} ${ord(i + 1)} of ${r.length} on the Third Half drop goal table. I kicked ${goals} ${goals === 1 ? 'goal' : 'goals'}. Sample scores.`;
-  }
-  const shareBtn = $('dg-share');
-  let shareT = 0;
-  if (TABLE) shareBtn.addEventListener('click', () => {
-    const line = shareLine();
-    const done = ok => {
-      clearTimeout(shareT);
-      let shown = $('dg-share-line');
-      if (ok) { if (shown) shown.remove(); }
-      else {
-        /* copying was blocked: show the line, selected, to copy by hand */
-        if (!shown) { shown = document.createElement('p'); shown.className = 'dg-share-line'; shown.id = 'dg-share-line'; shareBtn.after(shown); }
-        shown.textContent = line;
-        const range = document.createRange(); range.selectNodeContents(shown);
-        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
-      }
-      if (!shareBtn.style.minWidth && shareBtn.offsetWidth) shareBtn.style.minWidth = shareBtn.offsetWidth + 'px';   /* Line copied is shorter: hold the width */
-      shareBtn.textContent = ok ? 'Line copied' : 'Copy the line below';
-      say(ok ? 'The table’s line is copied: ' + line : 'Copying was blocked. The line is shown under the button, selected.');
-      shareT = setTimeout(() => { shareBtn.textContent = 'Share the table'; }, ok ? 2000 : 6000);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(line).then(() => done(true), () => done(false));
-    else done(false);
-  });
   /* The table is not the pitch: a press on it never kicks */
   if (TABLE) $('dg-table').addEventListener('pointerdown', e => e.stopPropagation());
 
@@ -403,6 +374,50 @@
   })();
 
   const stage = $('dg');
+
+  /* ---------- Share the game (3 Dec 2026): a link to this game, dressed in the kicker's team, and a line to go with it.
+     On a phone the phone's own share options (the link shows its preview in the message: index.html's og tags); with a
+     mouse, or where a phone has none, the line and the link are copied. The button itself confirms (Link copied), not a
+     toast, which would sit over it (check 11). If copying is blocked, the line shows under the button, selected ---------- */
+  (function () {
+    const btn = $('dg-share'), label = $('dg-share-t'), line = $('dg-share-line');
+    if (DEMO) { btn.remove(); line.remove(); return; }
+    let t = 0;
+    const url = () => { const u = new URL(location.href); u.search = ''; u.hash = ''; if (team) u.searchParams.set('team', team); return u.toString(); };
+    function text() {
+      const g = `${goals} drop ${goals === 1 ? 'goal' : 'goals'}`;
+      if (team && goals && D.place) return `I just slotted ${g} for ${team}. The last one landed on ${D.place.name}. Think you can beat that? 🏉`;
+      if (goals && D.place) return `I just slotted ${g}. The last one landed on ${D.place.name}. Think you can beat that? 🏉`;
+      if (team) return `Can you slot a drop goal for ${team}? Drop the ball, then kick it as it bounces. 🏉`;
+      return 'Two taps, one drop goal: drop the ball, then kick it as it bounces. Your turn. 🏉';
+    }
+    function show(msg, ms) {
+      clearTimeout(t);
+      if (!btn.style.minWidth && btn.offsetWidth) btn.style.minWidth = btn.offsetWidth + 'px';
+      label.textContent = msg;
+      t = setTimeout(() => { label.textContent = 'Share'; }, ms);
+    }
+    function copied(ok, all) {
+      if (ok) { line.hidden = true; show('Link copied', 2000); say('The link to the game is copied, with a line to send with it.'); return; }
+      line.textContent = all; line.hidden = false;
+      const r = document.createRange(); r.selectNodeContents(line); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      show('Copy it below', 6000); say('Copying was blocked. The link is shown under the button, selected.');
+    }
+    btn.addEventListener('click', () => {
+      const u = url(), x = text(), all = x + ' ' + u;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        navigator.share({ title: 'Drop goal: can you slot it?', text: x, url: u }).catch(e => { if (e && e.name !== 'AbortError') copy(); });
+        return;
+      }
+      copy();
+      function copy() {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(() => copied(true), () => copied(false, all));
+        else copied(false, all);
+      }
+    });
+    /* The button and the line are not the pitch: a press on them never kicks */
+    [btn, line].forEach(el => el.addEventListener('pointerdown', e => e.stopPropagation()));
+  })();
 
   /* ---------- the loop ---------- */
   let phase = 'hold', t0 = 0, now = performance.now(), raf = 0, timers = [];

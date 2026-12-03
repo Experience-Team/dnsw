@@ -21,6 +21,18 @@
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) d.classList.add('is-click');
 })();</script>
 <title>Drop goal · __NAME__</title>
+<!-- The preview a shared link shows in a message (3 Dec 2026): messaging apps need the picture's full address, so it is loaded
+     from the public wireframes site, dnsw-phi.vercel.app (agreed 3 Dec 2026). The picture is in ../../assets/images/ -->
+<meta name="description" content="Drop the ball, then kick it as it bounces. Two taps, one drop goal: can you put it through the posts?" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="The Third Half" />
+<meta property="og:title" content="Drop goal: can you slot it?" />
+<meta property="og:description" content="Drop the ball, then kick it as it bounces. Two taps, one drop goal: can you put it through the posts?" />
+<meta property="og:image" content="https://dnsw-phi.vercel.app/wireframes/assets/images/drop-goal-share-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="A rugby player about to drop the ball for a kick at the posts, on a green pitch, with The Third Half logo." />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="game.css" />__FOCUSRING__
 </head>
 <body>
@@ -37,6 +49,10 @@
   </svg>
   <!-- Who is kicking, and the way to change it (the page's team screen). Shown when the page shows the game -->
   <p class="dg-who" id="dg-who" hidden><span id="dg-who-t"></span><span aria-hidden="true"> &middot; </span><button type="button" class="dg-link" id="dg-change">Change<span class="dg-vh"> team</span></button></p>
+  <!-- Share the game (3 Dec 2026): a link to this game, dressed in the kicker's team, with a line to go with it. Top right; in
+       the page it sits beside the page's How to play. The phone's own share options, or the link and line are copied -->
+  <button type="button" class="dg-share" id="dg-share"><svg class="dg-share-i" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 10V2.5M5 5.2 8 2.2l3 3M3.5 8.5v4.5h9V8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dg-share-t">Share</span><span class="dg-vh"> the game</span></button>
+  <p class="dg-share-line" id="dg-share-line" hidden></p>
   <!-- The practice kick (28 Nov 2026): a panel where the nation table goes, up for the whole practice, so the mode is named at a size people read. The table takes its place when the game starts -->
   <div class="dg-prac" id="dg-prac">
     <p class="dg-prac-h">Practice</p>
@@ -48,11 +64,11 @@
   <header class="dg-top">
     <img class="dg-logo" src="../../assets/images/tth-logo.webp" alt="The Third Half" width="72" height="54" />
   </header>
-  <!-- Nation table (sample scores, out of scope to make real). A goal adds 3 to the kicker's nation. A setting (TABLE): game.js takes it out where it is off (Phase 1, 2 Dec 2026) -->
+  <!-- Nation table (sample scores, out of scope to make real). A goal adds 3 to the kicker's nation. Share the table was
+       replaced by Share the game on 3 Dec 2026. A setting (TABLE): game.js takes it out where it is off (Phase 1, 2 Dec 2026) -->
   <aside class="dg-table" id="dg-table" aria-labelledby="dg-table-h">
     <h2 class="dg-table-h" id="dg-table-h">Nation table · <span class="dg-sample dg-sample-word">Sample</span></h2>
     <ol class="dg-rows" id="dg-rows"></ol>
-    <button type="button" class="dg-share" id="dg-share">Share the table</button>
   </aside>
   <div class="dg-foot">
     <p class="dg-hint" id="dg-hint">Then tap again as it bounces.</p>
@@ -69,17 +85,15 @@
   <i class="dg-tap" id="dg-tap" aria-hidden="true"><span class="dg-tap-ring" id="dg-tap-ring"></span><svg class="dg-tap-cur" width="22" height="26" viewBox="0 0 22 26" focusable="false"><path d="M2 2v19l5-4.6 3.4 7.6 3.2-1.5-3.3-7.4H18z" fill="#fff" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/></svg><b class="dg-tap-l" id="dg-tap-l"></b></i>
 </main>
 <!-- Result screen (docs/drop-goal-style.png, left): the pitch with the place framed in the posts and Kick again, then the
-     place card inside the coloured borders. Stacked on phones, side by side from 700px wide. -->
+     place card inside the coloured borders. Stacked on phones, side by side from 700px wide. On phones (3 Dec 2026) Kick
+     again is a white pill with an arrow where the page's Back sits, top left, and the card fills the screen under it -->
 <section class="dg-result" id="dg-result" hidden aria-labelledby="dg-r-name">
   <div class="dg-r-pitch">
     <svg class="dg-r-posts" id="dg-r-frame" viewBox="196 16 176 300" aria-hidden="true" focusable="false"></svg>
-    <button type="button" class="dg-again" id="dg-r-again"><svg class="dg-again-ball" id="dg-r-ball" viewBox="-19 -14 38 28" width="52" height="38" aria-hidden="true" focusable="false"></svg><span>Kick again</span></button>
+    <button type="button" class="dg-again" id="dg-r-again"><svg class="dg-again-arrow" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M12 7H2.5M6.5 3l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="dg-again-ball" id="dg-r-ball" viewBox="-19 -14 38 28" width="52" height="38" aria-hidden="true" focusable="false"></svg><span>Kick again</span></button>
   </div>
   <div class="dg-r-frame-wrap">
     <article class="dg-r-card" id="dg-r-card">
-      <!-- Phones only (24 Nov): the card closes with its own cross, top right, and the page's Back steps aside while the
-           card is up, so nothing beside the card reads as closing it. It does what Kick again does -->
-      <button type="button" class="dg-close dg-r-close" id="dg-r-close" aria-label="Close this card"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <div class="dg-r-photo" id="dg-r-photo"></div>
       <div class="dg-r-body">
         <p class="dg-r-kicker">The ball landed in &hellip;</p>

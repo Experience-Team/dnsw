@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:4f8490eb579a copy:4f8490eb579a */
+/* COPY of masters/drop-goal/game.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:3f5aaa5e324f copy:3f5aaa5e324f */
 /* Drop goal: the kick screen. High fidelity follows docs/drop-goal-style.png (right) and the reference
    picture of 25 Nov 2026 (the pitch, posts, bar and call to kick); the wireframe keeps the same layout in greys.
    Every colour is a token here, set per theme. The pitch is a shade deeper than the reference's #67a356, so the
@@ -66,10 +66,6 @@ body { background: var(--pitch); overflow: hidden; font-family: var(--ui); color
 .dg-rows li.is-mine { color: var(--mine); font-weight: 700; }
 .dg-plus { position: absolute; right: -30px; top: 0; padding: 1px 4px; border-radius: var(--r-chip); background: var(--yellow); color: #13250f; font-weight: 700; opacity: 0; transform: translateY(4px) scale(.7); transition: opacity var(--t-ui) ease-out, transform .45s var(--ease-pop); }
 .dg-plus.is-on { opacity: 1; transform: none; }
-.dg-share { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; margin-top: 12px; padding: 0 12px; border: 1px solid currentColor; border-radius: var(--r-pill); background: none; color: #e9efe9; font: 600 12px/1 var(--ui); text-transform: none; letter-spacing: 0; cursor: pointer; transition: transform var(--t-press) ease-out, background-color var(--t-press) ease-out; }
-.dg-share:active { transform: scale(.96); }
-.dg-share:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
-@media (hover: hover) { .dg-share:hover { background: rgba(255, 255, 255, .08); } }
 
 /* The foot: the line that says what happened, the timing bar and the call to kick */
 .dg-foot { position: absolute; left: 0; right: 0; bottom: 0; height: var(--foot); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 12px; padding: 0 24px max(16px, env(safe-area-inset-bottom)); pointer-events: none; }
@@ -123,7 +119,6 @@ html:is([data-phase="hold"], [data-phase="pass"], [data-phase="ready"]) .dg-bar 
 @media (max-width: 360px) {
   .dg-table { width: 146px; padding: 8px; font-size: .75rem; letter-spacing: 0; }
   .dg-rows li { grid-template-columns: 12px 1fr auto; }
-  .dg-share { min-height: 28px; margin-top: 8px; padding: 0 10px; font-size: .75rem; }
 }
 
 /* The place framed between the posts */
@@ -198,18 +193,21 @@ html.is-result .dg-scene, html.is-result .dg-foot, html.is-result .dg-table { vi
 .dg-pl-meta { display: block; margin-top: 4px; font: 400 12px/1.35 var(--ui); color: var(--ink-2); }
 .dg-r-body .dg-link { margin-top: 12px; color: var(--ink); }
 
-/* Phones (24 Nov): the top of the result is Kick again and nothing else, in one row, clear of the page's close cross
-   and How to play at the top right. The posts and the framed place are left on the field, which the card pushes up
-   and off the screen as it arrives (result.js) */
+.dg-again-arrow { display: none; }
+/* Phones (3 Dec 2026, asked for): the card pushes the field up and off the screen as it arrives (result.js) and fills
+   the screen. Kick again is a white pill with an arrow in the page's Back position, top left, 16px in, in the Back
+   button's style; it takes the person back to the field. It stays put as the card scrolls under it (the strip that
+   holds it is sticky and takes no height); the card's coloured frame leaves room for it at the top */
 @media (max-width: 699px) {
-  /* It stays at the top as the card scrolls, so the card never runs under the page's ? and close cross, and Kick again
-     is always to hand */
-  .dg-r-pitch { position: sticky; top: 0; z-index: 2; background: var(--pitch); flex-direction: row; justify-content: flex-start; min-height: 68px; padding: 12px 16px; }
-  .dg-r-posts { display: none; }
-  .dg-again { flex-direction: row; gap: 12px; margin-top: 0; padding: 4px 0; -webkit-tap-highlight-color: transparent; }
-  .dg-again span { font-size: clamp(20px, 6.4vw, 26px); }
-  .dg-again-ball { width: 38px; height: 28px; }
+  .dg-r-pitch { position: sticky; top: 0; z-index: 2; display: block; height: 0; min-height: 0; padding: 0; overflow: visible; background: none; }
+  .dg-r-posts, .dg-again-ball { display: none; }
+  .dg-again-arrow { display: block; flex: none; }
+  .dg-again { position: absolute; top: 16px; left: 16px; flex-direction: row; gap: 6px; height: 36px; margin: 0; padding: 0 14px 0 12px; border: 1px solid rgba(17, 17, 17, .14); border-radius: var(--r-pill); background: #fff; color: #111; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); -webkit-tap-highlight-color: transparent; }
+  .dg-again span { font: 600 14px/1 var(--ui); text-transform: none; }
+  .dg-again:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #111; border-radius: var(--r-pill); }
+  .dg-r-frame-wrap { min-height: 100%; padding-top: 68px; }
 }
+@media (max-width: 699px) and (hover: hover) { .dg-again:hover { background: #f2f2f2; } .dg-again:hover span { text-decoration: none; } }
 
 /* Wide screens: side by side, the pitch on the left */
 @media (min-width: 700px) {
@@ -246,7 +244,6 @@ html.is-result .dg-scene, html.is-result .dg-foot, html.is-result .dg-table { vi
 /* Screen readers: words the eye gets from layout (points, which row is yours) */
 .dg-vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* Share the table, when copying is blocked: the line, selected, to copy by hand */
-.dg-share-line { margin: 8px 0 0; padding: 8px; background: #fff; color: #111; font: 400 12px/1.35 var(--ui); text-transform: none; letter-spacing: 0; user-select: text; -webkit-user-select: text; }
 
 /* Reduced motion: nothing slides, pops or fades in; the ball still drops, as the timing needs it */
 @media (prefers-reduced-motion: reduce) {
@@ -336,9 +333,7 @@ html:is([data-phase="goal"], [data-phase="result"]):not(.is-practice):not(.is-de
 .in-page .dg-prac { top: 64px; }
 /* Phones: the card's own close cross, 16px in from the card's top right corner; Back is away while the card is up, so
    Kick again starts at the edge again */
-.dg-r-close { display: none; }
-@media (max-width: 699px) { .dg-r-card { position: relative; } .dg-r-close { display: grid; top: 16px; right: 16px; width: 36px; height: 36px; z-index: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); } }
-@media (min-width: 700px) { .in-page .dg-who { top: 20px; left: 180px; max-width: calc(100% - 180px - 64px); } .in-page .dg-table { top: 84px; } .in-page .dg-prac { top: 84px; } }
+@media (min-width: 700px) { .in-page .dg-who { top: 20px; left: 180px; max-width: calc(100% - 180px - 168px); } .in-page .dg-table { top: 84px; } .in-page .dg-prac { top: 84px; } }
 
 /* The result card's links: See the places, and after a save in the page, the count and the way to Your plan */
 .dg-r-links { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 0; }
@@ -377,3 +372,16 @@ html:is([data-phase="goal"], [data-phase="result"]):not(.is-practice):not(.is-de
 .dg-r-more { margin-top: 12px; }
 .dg-r-out { display: inline-block; font: 600 13px/1.4 var(--ui); }
 .dg-r-out::after { content: ' \2197'; }
+
+/* ---------- Share the game (3 Dec 2026): top right, a white pill like the page's Back; in the page it sits left of the
+   page's How to play (36px, 16px in) with 8px between. Away for the practice kick and the result ---------- */
+.dg-share { position: absolute; top: 16px; right: var(--pad-x); z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px 0 12px; border: 1px solid rgba(17, 17, 17, .14); border-radius: var(--r-pill); background: #fff; color: #111; font: 600 14px/1 var(--ui); white-space: nowrap; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); transition: transform var(--t-press) ease-out, opacity .32s ease-out; }
+.dg-share-i { flex: none; }
+.dg-share:active { transform: scale(.96); }
+.dg-share:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #111; }
+@media (hover: hover) { .dg-share:hover { background: #f2f2f2; } }
+.in-page .dg-share { right: calc(var(--pad-x) + 36px + 8px); }
+.is-practice :is(.dg-share, .dg-share-line), html.is-result :is(.dg-share, .dg-share-line) { opacity: 0; visibility: hidden; transition: none; }
+/* Copying was blocked: the line and the link, selected, to copy by hand */
+.dg-share-line { position: absolute; top: 60px; right: var(--pad-x); z-index: 2; width: min(320px, calc(100% - 2 * var(--pad-x))); margin: 0; padding: 8px 12px; border-radius: 8px; background: #fff; color: #111; font: 400 14px/1.4 var(--ui); overflow-wrap: anywhere; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); user-select: text; -webkit-user-select: text; cursor: text; }
+.dg-share-line[hidden] { display: none; }

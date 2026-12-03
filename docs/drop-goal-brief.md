@@ -28,7 +28,7 @@ Build a new version of the Drop goal game for the Plan your 3rd half prototype. 
 - Kicker as SVG in several poses (ready, drop, kick, follow-through). Kit colours come from the user's picked team. Skin is a shade from the team palette, not a real skin colour. Default kit if no team is picked.
 - Ball with stripes in the team colours.
 - "TAP TO KICK" in large condensed uppercase.
-- Nation table panel bottom right (sample scores), with "+3" when a goal adds to the user's nation and a "Share the table" button.
+- Nation table panel bottom right (sample scores), with "+3" when a goal adds to the user's nation. (Its "Share the table" button was replaced by Share the game, top right, on 3 Dec 2026.)
 
 ## Places
 - Use precincts, regional areas and standalone attractions only, no individual businesses. DNSW can't favour one product over another.

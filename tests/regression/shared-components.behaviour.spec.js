@@ -56,7 +56,7 @@ for (const key of Object.keys(CFG.components.articles.in)) {
 
 // Drop goal's homepage demo hides the nation table, whichever way the page writes ?demo (2 Dec 2026: after a team change the page
 // rewrote it as ?demo=, and the demo showed the table); the full game shows it where TABLE is on. Where it is off (Phase 1,
-// 2 Dec 2026) the table, Share the table and a goal's points are not in the game at all
+// 2 Dec 2026) the table and a goal's points are not in the game at all
 for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   const p = settings('drop-goal', key), TABLE = p.tokens.TABLE === 'true';
   test(`Drop goal, in ${p.name}: the nation table ${TABLE ? 'only in the full game, never in the homepage demo' : 'is not there'}`, async ({ page }) => {
@@ -64,7 +64,7 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
     for (const [q, full] of [['?demo&team=Chile', false], ['?demo=&team=Chile', false], ['?team=Chile', true]]) {
       await page.goto(`/wireframes/${p.dir}/${p.dest}/index.html${q}`);
       await expect(page.locator('#dg-head')).toBeVisible();
-      if (!TABLE) { await expect(page.locator('#dg-table, #dg-share')).toHaveCount(0); continue; }
+      if (!TABLE) { await expect(page.locator('#dg-table')).toHaveCount(0); continue; }
       expect(await page.locator('#dg-table').evaluate((t) => getComputedStyle(t).display !== 'none'), q).toBe(full);
     }
     // a goal: points for the team only where there is a table
@@ -72,20 +72,92 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
     await expect(page.locator('#dg-say')).toHaveText(TABLE ? /3 points for Chile, \d+(st|nd|rd|th) on the table/ : /^Goal\. The ball landed in [^.]+\.$/, { timeout: 4000 });
     if (TABLE) await expect(page.locator('#dg-rows .is-mine')).toContainText('44');
   });
-  // Share the table (moved here from Phase 1's spec on 2 Dec 2026, when Phase 1's table went)
-  if (TABLE) test(`Drop goal, in ${p.name}: Share the table copies its line, or shows it selected when copying is blocked`, async ({ page }) => {
+}
+
+// Share the game (3 Dec 2026): in every copy, top right; a link to the game in the kicker's team and a line to send with it,
+// by the phone's own share options or copied. The link's preview comes from the page's og tags. Share the table is gone
+for (const key of Object.keys(CFG.components['drop-goal'].in)) {
+  const p = settings('drop-goal', key);
+  const at = (q) => `/wireframes/${p.dir}/${p.dest}/index.html${q}`;
+  const kick = (page) => page.evaluate(() => { const k = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); k(); setTimeout(k, 760); });
+  test(`Drop goal, in ${p.name}: Share copies a link to the game in the team's kit, with a line that follows the goals`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(at('?team=Wales'));
+    await expect(page.locator('#dg-head')).toBeVisible();
+    await expect(page.getByText('Share the table')).toHaveCount(0);
+    const btn = page.locator('#dg-share');
+    await expect(btn).toBeVisible();
+    await expect(btn).toHaveAccessibleName('Share the game');
+    await page.evaluate(() => { window.__clip = []; window.__ok = true; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => (window.__ok ? (window.__clip.push(t), Promise.resolve()) : Promise.reject(new Error('blocked'))) } }); });
+    await btn.click();
+    await expect(page.locator('#dg-share-t')).toHaveText('Link copied');
+    let got = await page.evaluate(() => window.__clip.pop());
+    expect(got).toMatch(/^Can you slot a drop goal for Wales\? .+ https?:\/\/\S+\/index\.html\?team=Wales$/);
+    expect(await page.evaluate(() => window.__dg2.phase())).not.toBe('falling');   // the press did not drop the ball
+    // a goal: the line names it and where it landed
+    await kick(page);
+    await page.waitForFunction(() => window.__dg2.phase() === 'result', null, { timeout: 8000 });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.__dg2.phase() !== 'result', null, { timeout: 8000 });
+    await btn.click();
+    got = await page.evaluate(() => window.__clip.pop());
+    expect(got).toMatch(/^I just slotted 1 drop goal for Wales\. The last one landed on [^.]+\. Think you can beat that\?/);
+    // copying blocked: the line and link show under the button, selected
+    await page.evaluate(() => { window.__ok = false; });
+    await btn.click();
+    await expect(page.locator('#dg-share-t')).toHaveText('Copy it below');
+    await expect(page.locator('#dg-share-line')).toContainText('index.html?team=Wales');
+    expect(await page.evaluate(() => getSelection().toString())).toContain('team=Wales');
+  });
+  test(`Drop goal, in ${p.name}: on a phone Share opens the phone's share options; the demo has no Share`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.addInitScript(() => {
+      const mm = window.matchMedia.bind(window);
+      window.matchMedia = (q) => (q === '(pointer: coarse)' ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q));
+      navigator.share = (d) => { window.__shared = d; return Promise.resolve(); };
+    });
+    await page.goto(at('?team=Japan'));
+    await page.locator('#dg-share').click();
+    const d = await page.evaluate(() => window.__shared);
+    expect(d.url).toMatch(/\/index\.html\?team=Japan$/);
+    expect(d.text).toContain('Japan');
+    expect(d.title).toBe('Drop goal: can you slot it?');
+    await page.goto(at('?demo&team=Japan'));
+    await expect(page.locator('#dg-head')).toBeVisible();
+    await expect(page.locator('#dg-share')).toHaveCount(0);
+  });
+  test(`Drop goal, in ${p.name}: a shared link shows a preview, its picture on the public site and in the assets`, async ({ page, request }) => {
+    await page.goto(at(''));
+    const og = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[property^="og:"], meta[name="twitter:card"]')].map((m) => [m.getAttribute('property') || m.getAttribute('name'), m.content])));
+    expect(og['og:title']).toBeTruthy(); expect(og['og:description']).toBeTruthy();
+    expect(og['twitter:card']).toBe('summary_large_image');
+    expect(og['og:image']).toMatch(/^https:\/\/dnsw-phi\.vercel\.app\/wireframes\/assets\/images\/[\w-]+\.png$/);
+    const local = og['og:image'].replace('https://dnsw-phi.vercel.app', '');
+    expect((await request.get(local)).status()).toBe(200);
+  });
+}
+
+// Drop goal's result on a phone (3 Dec 2026): Kick again is a white pill where the page's Back sits, top left, and it takes
+// the person back to the field
+for (const key of Object.keys(CFG.components['drop-goal'].in)) {
+  const p = settings('drop-goal', key);
+  test(`Drop goal, in ${p.name}: on a phone the result card's Kick again is a pill top left that goes back to the field`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(`/wireframes/${p.dir}/${p.dest}/index.html?team=Wales`);
     await expect(page.locator('#dg-head')).toBeVisible();
-    await page.evaluate(() => { window.__clip = false; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => (window.__clip ? Promise.resolve() : Promise.reject(new Error('blocked'))) } }); });
-    await page.locator('#dg-share').click();
-    await expect(page.locator('#dg-share')).toHaveText('Copy the line below');
-    await expect(page.locator('#dg-share-line')).toHaveText(/Wales 5th of 5 on the Third Half drop goal table/);
-    await expect(page.locator('#dg-say')).toHaveText(/Copying was blocked/);
-    await page.evaluate(() => { window.__clip = true; });
-    await page.locator('#dg-share').click();
-    await expect(page.locator('#dg-share')).toHaveText('Line copied');
-    await expect(page.locator('#dg-share-line')).toHaveCount(0);
+    await page.evaluate(() => { const k = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); k(); setTimeout(k, 760); });
+    await page.waitForFunction(() => window.__dg2.phase() === 'result', null, { timeout: 8000 });
+    await page.waitForFunction(() => document.documentElement.classList.contains('is-result'), null, { timeout: 4000 });
+    const k = page.locator('#dg-r-again');
+    await expect(k).toHaveText('Kick again');
+    const g = await k.evaluate((b) => { const r = b.getBoundingClientRect(), c = getComputedStyle(b); return { x: r.left, y: r.top, h: r.height, bg: c.backgroundColor, arrow: getComputedStyle(b.querySelector('.dg-again-arrow')).display, ball: getComputedStyle(b.querySelector('.dg-again-ball')).display }; });
+    expect(g).toEqual({ x: 16, y: 16, h: 36, bg: 'rgb(255, 255, 255)', arrow: 'block', ball: 'none' });
+    // it stays put as the card scrolls under it
+    await page.locator('#dg-result').evaluate((r) => { r.scrollTop = 300; });
+    expect(await k.evaluate((b) => b.getBoundingClientRect().top)).toBe(16);
+    await k.click();
+    await expect(page.locator('#dg-result')).toBeHidden();
+    await page.waitForFunction(() => window.__dg2.phase() !== 'result');
   });
 }
 
