@@ -107,3 +107,10 @@ versions.
 - Asked for: Play now and Or see all the places are gone from Home's Play section, as "click to drop" is call to action
   enough. The how-to-play picture is now a button (Play Drop goal) that opens the game, and focus goes back to it when the
   game closes. Changed in the Play section master and copied to Phase 1, Phase 2 and Experimental.
+
+## Drop goal: Invite your mates to play (3 Dec 2026)
+
+- Asked for: Share the game is a major feature but looked like a utility. It now reads Invite your mates to play, a pill in
+  the game's own yellow with a mates icon, top right. On a phone in the page it wraps to two short lines beside the logo,
+  centred on Back's row; on desktop and the game's own page it is one line. The first time the field comes back after a
+  goal it gives one small pop. What it does is unchanged (the phone's share options, or the link copied).

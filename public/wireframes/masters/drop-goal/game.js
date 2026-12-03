@@ -375,14 +375,15 @@
 
   const stage = $('dg');
 
-  /* ---------- Share the game (3 Dec 2026): a link to this game, dressed in the kicker's team, and a line to go with it.
+  /* ---------- Invite your mates to play (Share the game, 3 Dec 2026): a link to this game, dressed in the kicker's team, and a line to go with it.
      On a phone the phone's own share options (the link shows its preview in the message: index.html's og tags); with a
      mouse, or where a phone has none, the line and the link are copied. The button itself confirms (Link copied), not a
      toast, which would sit over it (check 11). If copying is blocked, the line shows under the button, selected ---------- */
   (function () {
     const btn = $('dg-share'), label = $('dg-share-t'), line = $('dg-share-line');
     if (DEMO) { btn.remove(); line.remove(); return; }
-    let t = 0;
+    let t = 0, nudged = false;
+    const words = label.innerHTML;
     const url = () => { const u = new URL(location.href); u.search = ''; u.hash = ''; if (team) u.searchParams.set('team', team); return u.toString(); };
     function text() {
       const g = `${goals} drop ${goals === 1 ? 'goal' : 'goals'}`;
@@ -393,9 +394,9 @@
     }
     function show(msg, ms) {
       clearTimeout(t);
-      if (!btn.style.minWidth && btn.offsetWidth) btn.style.minWidth = btn.offsetWidth + 'px';
+      if (!btn.style.minWidth && btn.offsetWidth) { btn.style.minWidth = btn.offsetWidth + 'px'; btn.style.minHeight = btn.offsetHeight + 'px'; }
       label.textContent = msg;
-      t = setTimeout(() => { label.textContent = 'Share'; }, ms);
+      t = setTimeout(() => { label.innerHTML = words; }, ms);
     }
     function copied(ok, all) {
       if (ok) { line.hidden = true; show('Link copied', 2000); say('The link to the game is copied, with a line to send with it.'); return; }
@@ -403,6 +404,15 @@
       const r = document.createRange(); r.selectNodeContents(line); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
       show('Copy it below', 6000); say('Copying was blocked. The link is shown under the button, selected.');
     }
+    // The first time the field comes back after a goal, the invite gives one small pop: the moment to challenge a mate
+    let wasResult = false;
+    new MutationObserver(() => {
+      const now = document.documentElement.classList.contains('is-result'), back = wasResult && !now;
+      wasResult = now;
+      if (nudged || !goals || !back) return;
+      nudged = true;
+      if (btn.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: .4 }, { transform: 'scale(1)' }], { duration: 520, delay: 360, easing: 'cubic-bezier(.34, 1.4, .64, 1)' });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     btn.addEventListener('click', () => {
       const u = url(), x = text(), all = x + ' ' + u;
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {

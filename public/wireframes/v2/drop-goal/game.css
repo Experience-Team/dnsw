@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:3f5aaa5e324f copy:3f5aaa5e324f */
+/* COPY of masters/drop-goal/game.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:aac4776de30f copy:aac4776de30f */
 /* Drop goal: the kick screen. High fidelity follows docs/drop-goal-style.png (right) and the reference
    picture of 25 Nov 2026 (the pitch, posts, bar and call to kick); the wireframe keeps the same layout in greys.
    Every colour is a token here, set per theme. The pitch is a shade deeper than the reference's #67a356, so the
@@ -373,14 +373,21 @@ html:is([data-phase="goal"], [data-phase="result"]):not(.is-practice):not(.is-de
 .dg-r-out { display: inline-block; font: 600 13px/1.4 var(--ui); }
 .dg-r-out::after { content: ' \2197'; }
 
-/* ---------- Share the game (3 Dec 2026): top right, a white pill like the page's Back; in the page it sits left of the
-   page's How to play (36px, 16px in) with 8px between. Away for the practice kick and the result ---------- */
-.dg-share { position: absolute; top: 16px; right: var(--pad-x); z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px 0 12px; border: 1px solid rgba(17, 17, 17, .14); border-radius: var(--r-pill); background: #fff; color: #111; font: 600 14px/1 var(--ui); white-space: nowrap; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); transition: transform var(--t-press) ease-out, opacity .32s ease-out; }
+/* ---------- Invite your mates to play (Share the game, 3 Dec 2026): top right, in the game's own yellow so it reads as a
+   thing to do, not a tool. In the page it sits left of the page's How to play (36px, 16px in) with 8px between. On phones
+   in the page it wraps to two short lines, which fit beside the logo, centred on the row of Back and How to play. Away for the
+   practice kick and the result ---------- */
+.dg-share { position: absolute; top: 16px; right: var(--pad-x); z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 16px 0 12px; border: 0; border-radius: var(--r-pill); background: var(--yellow); color: var(--on-yellow); font: 700 14px/1.1 var(--ui); white-space: nowrap; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); transition: transform var(--t-press) ease-out, opacity .32s ease-out, background-color var(--t-press) ease-out; }
 .dg-share-i { flex: none; }
+.dg-share-t { text-align: left; }
 .dg-share:active { transform: scale(.96); }
 .dg-share:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #111; }
-@media (hover: hover) { .dg-share:hover { background: #f2f2f2; } }
+@media (hover: hover) { .dg-share:hover { background: #f7c64e; } }
 .in-page .dg-share { right: calc(var(--pad-x) + 36px + 8px); }
+@media (max-width: 699px) {
+  .in-page .dg-share { top: 12px; min-height: 44px; padding: 6px 14px 6px 10px; border-radius: 14px; font-size: 13px; line-height: 1.15; }
+  .in-page :is(.dg-share-a, .dg-share-b) { display: block; }
+}
 .is-practice :is(.dg-share, .dg-share-line), html.is-result :is(.dg-share, .dg-share-line) { opacity: 0; visibility: hidden; transition: none; }
 /* Copying was blocked: the line and the link, selected, to copy by hand */
 .dg-share-line { position: absolute; top: 60px; right: var(--pad-x); z-index: 2; width: min(320px, calc(100% - 2 * var(--pad-x))); margin: 0; padding: 8px 12px; border-radius: 8px; background: #fff; color: #111; font: 400 14px/1.4 var(--ui); overflow-wrap: anywhere; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); user-select: text; -webkit-user-select: text; cursor: text; }
