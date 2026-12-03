@@ -189,3 +189,12 @@ never ran.
   was removed from `v2/v2-view.js`, with the button's style.
 - Decided: desktop keeps its result card as it is (no Kick again pill), and the invite button's one pop after the first
   goal stays.
+
+## Share and export options: a shared master, Phase 2's (3 Dec 2026)
+
+- Asked for: share made a master (`masters/share-options`), from Phase 2's (agreed). Phase 1's options now look and work as Phase
+  2's: an icon on each row, Copy plan, Add to calendar and Add to maps open under their row, Email has Send again and the opt-in,
+  and a copy ticks its row with a toast at the sheet's foot (was a status word on the row). Copy plan keeps Plain text and For AI
+  assistant; Add to maps gains the whole route. Share stays phones only, now set by the stylesheet, so a resized window follows it.
+- Your plan still drills down to it; `v2/v2-saved.js` hands over what the plan holds. The old `v2-ss` styles in `v2/v2.css` and the
+  unused `tp-ss` rules in `v2/shared.css` were removed.

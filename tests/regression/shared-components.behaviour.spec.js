@@ -339,3 +339,84 @@ for (const key of Object.keys(CFG.components['section-links'].in)) {
     });
   });
 }
+
+// Share and export options (masters/share-options, 3 Dec 2026, from Phase 2's): the same groups and rows in every prototype, with
+// Share (the phone's own share options) on phones only; Copy link ticks its row and says so in the sheet's toast; Copy plan,
+// Add to calendar and Add to maps open under their row, one at a time, and the same row closes it. Each page opens the options in
+// its own sheet: Phase 1 from Take your plan with you, Phase 2 and Experimental from the open plan
+async function openShare(page, key, size) {
+  if (key === 'phase1') {
+    await page.setViewportSize(PHONE);
+    await page.goto('/wireframes/prototype-pick-your-team-v2-frame.html?phone&reset');
+    await page.setViewportSize(size);
+    await page.locator('#tp-reads button:has-text("Add")').first().click();
+    const btn = page.locator('#v2-p1-share-btn');
+    await btn.scrollIntoViewIfNeeded(); await btn.click();
+  } else {
+    await page.setViewportSize(PHONE);
+    await page.goto(`/wireframes/${CFG.prototypes[key].page}?phone&reset`);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await page.locator('button:visible', { hasText: /Wales/ }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
+    await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
+    await page.getByRole('button', { name: /See your plan/ }).click();
+    await page.setViewportSize(size);
+    await settled(page);
+    const t = page.locator('#tp-tl-toggle');
+    if (await t.isVisible()) { await t.click(); await settled(page); }
+    await page.locator('#tp-tl-share').click();
+  }
+  await settled(page);
+}
+for (const key of Object.keys(CFG.components['share-options'].in)) {
+  const p = settings('share-options', key), P = p.prefix + 'ss-';
+  test.describe(`Share and export options, in ${p.name}`, () => {
+    test('the same groups and rows; Share only on a phone', async ({ page }) => {
+      for (const [size, phone] of [[PHONE, true], [{ width: 1440, height: 900 }, false]]) {
+        await openShare(page, key, size);
+        const opts = page.locator(`.${P}opts`);
+        await expect(opts.locator('.cn-sub')).toHaveText(['Share', 'Keep a copy', 'Open in your apps']);
+        const names = await opts.locator(`.${P}row:visible .${P}row-name`).allTextContents();
+        expect(names).toEqual([...(phone ? ['Share'] : []), 'Copy link', 'Email', 'Copy plan', 'Add to calendar', 'Add to maps', 'Download table', 'Copy for a spreadsheet']);
+      }
+    });
+    test('Copy link ticks its row and says so in the toast; a row opens under itself, one at a time, and closes when tapped again; Email sends and says so', async ({ page, context }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await openShare(page, key, PHONE);
+      await page.locator(`#${P}link`).click();
+      await expect(page.locator(`#${P}toast`)).toHaveText('Link copied. It opens this plan as it is now.');
+      await expect(page.locator(`#${P}link`)).toHaveClass(/is-copied/);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/[?&]plan=/);
+      const copy = page.locator(`#${P}copy`), cal = page.locator(`#${P}cal`), text = page.locator(`#${P}peek-text`);
+      await copy.click();
+      await expect(copy).toHaveAttribute('aria-expanded', 'true');
+      await expect(text).toBeVisible();
+      await expect(page.locator(`#${P}fmt [aria-pressed="true"]`)).toHaveCount(1);
+      await cal.click();
+      await expect(copy).toHaveAttribute('aria-expanded', 'false');
+      await expect(cal).toHaveAttribute('aria-expanded', 'true');
+      await expect(text).toBeHidden();
+      await expect(page.locator(`#${P}cal-list li`).first()).toBeVisible();
+      await cal.click();
+      await expect(cal).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator(`#${P}peek`)).toBeHidden();
+      // Email: a bad address is caught; once sent, the note at the top says so and Send again takes focus
+      const note = page.locator(`#${P}note`);
+      await expect(note).toBeHidden();
+      await page.locator(`#${P}mailrow`).click();
+      await expect(page.locator(`#${P}email`)).toBeFocused();
+      await page.keyboard.type('not an address');
+      await page.locator(`#${P}send`).click();
+      await expect(page.locator(`#${P}email-error`)).toBeVisible();
+      await page.locator(`#${P}email`).fill('sam@example.com');
+      await page.keyboard.press('Enter');
+      await expect(page.locator(`#${P}sent-text`)).toHaveText('Sent to sam@example.com');
+      await expect(page.locator(`#${P}again`)).toBeFocused();
+      await expect(note).toBeVisible();
+      await expect(note).toHaveText('Sent to sam@example.com as a PDF. Check your inbox. It is still saved on this device too.');
+    });
+  });
+}

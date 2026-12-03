@@ -157,7 +157,7 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 .v2-sv-title { flex: 1 1 auto; margin: 0; font-family: var(--font-display, inherit); font-size: 1.375rem; line-height: 1.15; font-weight: 700; outline: none; }
 .v2-sv-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line-soft, rgba(17, 17, 17, .14)); border-radius: 50%; background: var(--c-surface); color: var(--c-ink); cursor: pointer; }
 .v2-sv-ic[hidden] { display: none; }
-.v2-sv-ic:focus-visible, .v2-sv-link:focus-visible, .v2-sv-rm:focus-visible, .v2-ss-row:focus-visible, .v2-ss-links a:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.v2-sv-ic:focus-visible, .v2-sv-link:focus-visible, .v2-sv-rm:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .v2-sv-back { margin-left: calc(var(--space-2) * -1); }
 .v2-sv-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-5) var(--space-5); }
 .v2-sv-foot { flex: none; display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5) var(--space-5); border-top: 1px solid var(--c-line-soft, rgba(17, 17, 17, .14)); background: var(--c-surface); }
@@ -193,28 +193,6 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 .v2-sv-confirm p { margin: 0; font-weight: 600; }
 .v2-sv .tp-home-cta svg { margin-left: 2px; }
 
-/* Save & share, a level down inside the sheet */
-/* Share and export options in Phase 2's three groups (30 Nov 2026): a quiet Mono caps label over each group */
-.v2-ss-h { margin: var(--space-5) 0 var(--space-1); font-family: var(--font-label, ui-monospace, monospace); font-size: .75rem; font-weight: 700; letter-spacing: .06em; line-height: 1.3; text-transform: uppercase; color: var(--c-ink-2); }
-.v2-ss-h:first-child { margin-top: var(--space-2); }
-.v2-ss-apps { margin: 0; padding: 0 0 var(--space-4); }   /* Phase 2's list of calendar and map links (shared.css .tp-ss-cal), as a row's panel */
-.v2-ss-none { margin: 0; padding: 0 0 var(--space-4); font-size: .9375rem; line-height: 1.4; color: var(--c-ink-2); }
-.v2-ss-list { margin: 0; padding: 0; list-style: none; }
-.v2-ss-list > li { border-top: 1px solid var(--c-line-soft, rgba(17, 17, 17, .14)); }
-.v2-ss-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-3) 0; border: 0; background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; }
-.v2-ss-text { display: grid; gap: 2px; }
-.v2-ss-name { font-weight: 600; }
-.v2-ss-cap { font-size: .8125rem; color: var(--c-ink-2); }
-.v2-ss-state { flex: none; font-size: .8125rem; font-weight: 600; }
-.v2-ss-panel { display: grid; gap: var(--space-3); padding: 0 0 var(--space-4); }
-.v2-ss-panel .tp-home-cta { margin: 0; width: 100%; min-width: 0; }
-.v2-ss-fmt { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.v2-ss-pre { margin: 0; max-height: 180px; overflow: auto; padding: var(--space-3); border: 1px solid var(--c-line-soft, rgba(17, 17, 17, .14)); background: var(--c-surface-2, rgba(17, 17, 17, .04)); font: .8125rem/1.45 ui-monospace, monospace; white-space: pre-wrap; }
-.v2-ss-field { width: 100%; }
-.v2-ss-err { margin: 0; font-size: .8125rem; color: #b3261e; }
-.v2-ss-err[hidden] { display: none; }
-.v2-ss-links { margin: 0; padding: 0 0 var(--space-3); list-style: none; }
-.v2-ss-links a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 36px; color: var(--c-ink); font-size: .9375rem; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .v2-pb, .v2-add { transition: none; } .v2-pb:active, .v2-add:active { transform: none; } }
 @media (min-width: 1024px) { .pv-device #tp-phone .v2-sv .tp-home-cta { width: 100%; min-width: 0; justify-self: stretch; align-self: stretch; } }
 /* Low fidelity: Your plan's pictures and posters are grey blocks, as everywhere else in the wireframe */
