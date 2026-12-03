@@ -91,7 +91,9 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 - Needs from the page: the picker (`state.picked`, `teams`, `esc`, `flag`, `say`), `cnFixtures` and `cnVenueCity`,
   `cnGeo.venues`, and the base map (`__G__BaseMap`, from `nsw-basemap`).
 - **The layers add-on** (Phase 1 only from 1 Dec 2026; every prototype since 2 Dec 2026, with Add on a pin's sheet only where `WMADD` is true, Phase 1): the Ideas and Fan zones and pubs switches, their pins (an idea's name has a lightbulb before it, 2 Dec 2026) and a pin's
-  details sheet with Add. It also needs `cnDestinations`, `cnGeo.ideas`, `__G__FanSpots`, `__G__FanKinds`, and a Your plan that
+  details sheet with Add. A key under the map names the marks for the layers on show (`__P__wm-key`, drawn by `drawKey()`;
+  inside the map too while it is full screen), and a pin's name opens its sheet as its mark does (2 Dec 2026).
+  It also needs `cnDestinations`, `cnGeo.ideas`, `__G__FanSpots`, `__G__FanKinds`, and a Your plan that
   reads `data-__P__add` buttons. It queues itself on `window.__G__MatchesAddons` before the component runs, and the component
   calls its hooks: `build`, `click`, `fit`, `fade`, `place`, `reach` and `state` (listed in `where-the-matches.js`).
 - **The frame.** `viewFor` fits the stadiums with matches on show. An add-on's `reach(on)` hook can return more places (the
@@ -133,7 +135,8 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 - The articles (`concepts-articles.js`, `window.TP_ARTICLES`) and their tile (`window.__G__Articles.tile(a, after)`, `grid()`,
   `tbc(a)`). Each page keeps its own article page and calls the tile; Phase 1 passes its Add button as `after`.
 - Heads and sells supplied by the user on 2 Dec 2026. An article with no picture yet has `img: null` and shows an empty frame;
-  one still to come has an empty `body`, no read time, and its page says the full article is to come.
+  one still to come has an empty `body`, no read time, and its page says the full article is to come. The empty frame says
+  "To be sourced" (`articles.css`, 2 Dec 2026), so it isn't read as a broken picture.
 - Pictures go in `assets/images/` under new names, and in each prototype's own image list (`pv-device.js`, `IMG_FILES`).
   Experimental keeps its own copies of the pictures, in `experimental/assets/images/`.
 - An article out of the grid sets `grid: false`: the fan zones article (in every prototype since 2 Dec 2026), opened from At a
