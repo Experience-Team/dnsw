@@ -29,6 +29,18 @@ test.describe('Version 2', () => {
     });
   }
 
+  test('Invite your mates to play: on a phone in the page it wraps to two lines beside the logo, centred on Back\'s row', async ({ page }) => {
+    await openGame(page, 'Wales');
+    const g = inGame(page), btn = g.locator('#dg-share');
+    await expect(btn).toBeVisible();
+    const b = await btn.boundingBox(), back = await page.locator('#v2-play-close').boundingBox();
+    const logo = await g.locator('.dg-logo').boundingBox();
+    expect(b.height).toBe(44);                                                      // two lines
+    expect(Math.abs((b.y + b.height / 2) - (back.y + back.height / 2))).toBeLessThanOrEqual(1);
+    expect(b.x - (logo.x + logo.width)).toBeGreaterThanOrEqual(12);                 // clear of the logo
+    await expect(g.locator('.dg-share-a')).toHaveText('Invite your mates');
+  });
+
   test('Drop goal: with reduced motion the result shows straight away', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const f = await openGame(page, 'Wales');

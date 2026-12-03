@@ -138,6 +138,13 @@ never ran.
   articles, ideas and places from this page."
 - An interstate match in Your plan shows its city again, before "(Fan Zones and Villages TBA)", and keeps the Interstate tag.
 
+## Drop goal: Invite your mates to play (3 Dec 2026)
+
+- Asked for: Share the game is a major feature but looked like a utility. It now reads Invite your mates to play, a pill in
+  the game's own yellow with a mates icon, top right. On a phone in the page it wraps to two short lines beside the logo,
+  centred on Back's row; on desktop and the game's own page it is one line. The first time the field comes back after a
+  goal it gives one small pop. What it does is unchanged (the phone's share options, or the link copied).
+
 ## Section links (3 Dec 2026)
 
 - A row of section links, asked for, kept as a master (`masters/section-links/`) so Phase 2 and Experimental can take a copy
