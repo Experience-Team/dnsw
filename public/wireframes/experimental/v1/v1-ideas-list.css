@@ -69,8 +69,13 @@
 .v1-bd-dh { margin: 0 0 var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
 .v1-bd-tag, .v1-bd-part { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); margin-left: var(--space-2); }
 .v1-bd-part { margin-left: var(--space-1); }
-.v1-bd-b { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--space-2); padding: var(--space-2) 0; border-top: 1px solid var(--c-line-soft); font-size: var(--fs-sm); line-height: 1.4; }
-.v1-bd-l { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); padding-top: 2px; }
+/* A day's blocks (3 Dec 2026, layout pass): no rule between them, so the rules left split days, not halves; the label column
+   is wide enough for Before the match on one line; each block's Add sits on the right, in the same column as every other Add */
+.v1-bd-blocks { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-3); }
+.v1-bd-b { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: var(--space-2); font-size: var(--fs-sm); line-height: 1.4; }
+.v1-bd-l { display: flex; align-items: center; min-height: 36px; font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); } /* centred on the block's first line, also while its ideas are open below */
+.v1-bd-c { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0; min-height: 36px; }
+.v1-bd-c > :first-child { flex: 1 1 auto; min-width: 0; }
 .v1-bd-free { color: var(--c-ink-2); }
 .v1-bd-off { color: var(--c-ink-2); opacity: .8; }
 .v1-bd-b.is-match .v1-bd-m { font-weight: var(--fw-semi); }
@@ -83,8 +88,11 @@
 .v1-bd-lt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
 
 /* A free half day's Add an idea, and its list in place; the other half of a full-day idea (3 Dec 2026) */
-.v1-bd-c .v1-bd-add { margin-left: var(--space-3); min-height: 24px; vertical-align: baseline; }
-.v1-bd-fl { margin: var(--space-3) 0 var(--space-1) calc(-76px - var(--space-2)); } /* the list takes the block's full width, under its label */
+/* Add an idea is the same pill as Add (3 Dec 2026, layout pass: it was a link in a middle column, beside a pill Add) */
+.v1-bd-c .v1-bd-add { flex: none; margin-left: auto; min-height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-btn, var(--radius-pill)); background: color-mix(in srgb, var(--c-ink) 6%, transparent); font-size: var(--fs-sm); font-weight: var(--fw-bold); text-decoration: none; }
+@media (hover: hover) { .v1-bd-c .v1-bd-add:hover { background: color-mix(in srgb, var(--c-ink) 11%, transparent); } }
+.v1-bd-c .v1-bd-add[aria-expanded="true"] { background: var(--c-ink); color: var(--c-surface); }
+.v1-bd-fl { flex: 1 0 100%; margin: var(--space-2) 0 var(--space-3) calc(-104px - var(--space-2)); } /* the list takes the block's full width, under its label */
 .v1-bd-fl .rb-move-h { margin-bottom: var(--space-1); font-weight: var(--fw-regular, 400); }
 
 /* One compact row for an idea inside the plan (3 Dec 2026, Experimental): a square picture, the title (it opens the idea's

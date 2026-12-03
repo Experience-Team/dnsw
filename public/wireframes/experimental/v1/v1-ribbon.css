@@ -240,5 +240,8 @@
 .rb-kn > i::after { top: -3px; bottom: auto; }
 .rb-acts-row:empty { display: none; } /* Suggest ideas not drawn where nothing fits (30 Nov 2026) */
 /* A watch day's fan zone offer (30 Nov 2026): one line, Add beside it */
+/* Where to watch an interstate match, after the match it is for (3 Dec 2026) */
+.rb-watch { margin-top: var(--space-3); }
+.rb-watch > .rb-m2, .rb-watch > .rb-p { margin: 0; }
 .v1-fo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 var(--space-3); }
 .v1-fo-l { flex: 1 1 12rem; margin: 0; font-size: 1rem; line-height: 1.4; }

@@ -390,8 +390,9 @@
     var h = '<div class="rb-det"><h4 class="rb-h" id="rb-det-h" tabindex="-1">' + esc(dayLabel(d) + ' · ' + day.kinds.join(' · ')) + '</h4>', ths = thingsOf(day);
     var nm = day.ms.filter(function (m) { return !m.f.a; }), mc = tp.matchClash ? tp.matchClash(d) : null, aw = awayCities(day), W = window.TP_WORDS || {};
     if (mc && !(aw && !mc.ring)) h += '<p class="rb-p' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
-    if (aw) h += '<p class="rb-p">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : ''); // the nearest fan zone, with Add (30 Nov 2026)
+    var awH = aw ? '<div class="rb-watch"><p class="rb-p">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : '') + '</div>' : ''; // the nearest fan zone, with Add (30 Nov 2026)
     if (!day.has) {
+      h += awH;
       // One way to add (3 Dec 2026, Experimental): each free morning, afternoon or whole day has its own Add an idea
       var fb = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d) : '';
       h += fb || '<p class="rb-p">' + esc(dayLabel(d)) + ' is free.</p>';
@@ -399,6 +400,7 @@
     }
     var plainD = ths.filter(function (x) { return !(x.it && x.it.slots); });
     if (plainD.length) h += '<ul class="rb-things">' + plainD.map(function (x) { return thingHtml(x, day, false); }).join('') + '</ul>';
+    h += awH; // after the match it is for (3 Dec 2026)
     if (day.inTrip && tp.dayBlocks) h += tp.dayBlocks(d);
     if (nm.length) {
       var m = nm[0], f = m.f, r = K.goRoute(f), vv = G && G.venues[f.v];
@@ -437,9 +439,10 @@
       h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
       var mc = tp.matchClash ? tp.matchClash(d) : null;
       if (mc && !(aw && !mc.ring)) h += '<p class="rb-m2' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
-      if (aw) h += '<p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : '');
+      // The match first, then where to watch it (3 Dec 2026, Experimental: the watch line used to come before the match it is for)
       var plain = ths.filter(function (q) { return !(q.it && q.it.slots); });
       if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true); }).join('') + '</ul>';
+      if (aw) h += '<div class="rb-watch"><p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : '') + '</div>';
       h += blk;
     }
     return h + '</div></li>';
