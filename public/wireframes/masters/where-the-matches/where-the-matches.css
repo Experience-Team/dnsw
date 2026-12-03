@@ -125,3 +125,8 @@
 /* A stadium is a rectangle (an idea is a pill, in the layers add-on), 3 Dec 2026 */
 #tp-phone .__P__wm.is-split .__P__wm-pin-i { left: 11px; top: 14px; width: 22px; height: 16px; border-width: 2.5px; border-radius: 3px; }
 @media (prefers-reduced-motion: reduce) { #tp-phone .__P__wm-tog-t, #tp-phone .__P__wm-tog-t::after, #tp-phone .__P__wm-jb { transition: none; } }
+/* Pinch and drag (3 Dec 2026, PINCH: Phase 1 and Experimental). At the overview one finger scrolls the page and the map takes the
+   pinch; zoomed in, or full screen, the map takes every touch so one finger drags it */
+#tp-phone .__P__wm-map.is-pinch { touch-action: pan-y; }
+#tp-phone .__P__wm-map.is-pinch:is(.is-zoomed, .is-full) { touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+#tp-phone .__P__wm-map.is-pinch.is-drag { cursor: grabbing; }

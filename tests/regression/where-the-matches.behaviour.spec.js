@@ -272,6 +272,62 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       });
     }
 
+    // Pinch to zoom (3 Dec 2026, asked for; WMPINCH, off in Phase 2, which is frozen): two fingers zoom the map, one finger then drags
+    // it, a pinch back out settles on the overview, and at the overview one finger scrolls the page. A pin still opens after a pinch.
+    const PINCH = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.WMPINCH === 'true';
+    test(`pinch zooms the map${PINCH ? '' : ' (off: Phase 2 is frozen)'}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+      const page = await ctx.newPage();
+      await page.goto(url());
+      const map = page.locator($('-map'));
+      await map.scrollIntoViewIfNeeded();
+      await settled(page);
+      const cdp = await ctx.newCDPSession(page);
+      const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((q, i) => ({ x: q[0], y: q[1], id: i })) });
+      const scale = () => map.evaluate((el) => +/scale\(([\d.]+)\)/.exec(el.querySelector('svg').style.transform)[1]);
+      const tf = () => map.evaluate((el) => el.querySelector('svg').style.transform);
+      const gesture = async (from, to, steps = 20) => {
+        await touch('touchStart', from);
+        for (let i = 1; i <= steps; i++) { await touch('touchMove', from.map((f, k) => [f[0] + (to[k][0] - f[0]) * i / steps, f[1] + (to[k][1] - f[1]) * i / steps])); await page.waitForTimeout(16); }
+        await touch('touchEnd', []);
+        await settled(page);
+      };
+      const r = await map.boundingBox(), x = r.x + r.width * 0.45, y = r.y + r.height * 0.75, s0 = await scale();
+      await gesture([[x - 20, y], [x + 20, y]], [[x - 120, y], [x + 120, y]]);
+      if (!PINCH) { expect(await scale()).toBeCloseTo(s0, 3); await ctx.close(); return; }
+      expect(await scale()).toBeGreaterThan(s0 * 3);
+      await expect(map).toHaveClass(/is-zoomed/);
+      // zoomed in, one finger drags the map and not the page
+      const t0 = await tf(), top0 = (await map.boundingBox()).y;
+      await gesture([[x, y]], [[x + 80, y - 40]], 12);
+      expect(await tf()).not.toBe(t0);
+      expect(Math.abs((await map.boundingBox()).y - top0)).toBeLessThan(2);
+      // a pin still opens its sheet after a pinch
+      await pin(page, 'Sydney Football Stadium').tap();
+      await expect(page.locator(`.${id}-sheet`)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator(`.${id}-sheet`)).toBeHidden();
+      expect(await scale()).toBeGreaterThan(s0 * 3);   // the zoom stays while nothing moves the map on purpose
+      // pinched back out, it settles on the overview, and one finger scrolls the page again
+      const r2 = await map.boundingBox(), x2 = r2.x + r2.width / 2, y2 = r2.y + r2.height / 2;
+      await gesture([[x2 - 150, y2], [x2 + 150, y2]], [[x2 - 10, y2], [x2 + 10, y2]], 24);
+      expect(await scale()).toBeCloseTo(s0, 3);
+      await expect(map).not.toHaveClass(/is-zoomed/);
+      const top1 = (await map.boundingBox()).y;
+      await gesture([[x2, y2 + 40]], [[x2, y2 - 80]], 12);
+      expect((await map.boundingBox()).y).toBeLessThan(top1 - 40);
+      // a city on the map, a filter or full screen starts again from the view that fits
+      if (SPLIT) {
+        await map.scrollIntoViewIfNeeded(); await settled(page);
+        const r3 = await map.boundingBox();
+        await gesture([[r3.x + 150, r3.y + 120], [r3.x + 190, r3.y + 120]], [[r3.x + 60, r3.y + 120], [r3.x + 280, r3.y + 120]]);
+        await expect(map).toHaveClass(/is-zoomed/);
+        await city(page, 'Sydney').tap();
+        await expect(map).not.toHaveClass(/is-zoomed/);
+      }
+      await ctx.close();
+    });
+
     // Agreed 2 Dec 2026: on desktop the map runs across the column, wider than tall, and the cards sit under it, starting at the
     // column and running to the window's edge
     test('on desktop the cards sit under the map, which runs across the column', async ({ page }) => {

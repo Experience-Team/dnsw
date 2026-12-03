@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:a36a01c41193 copy:beec96052622 */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:1ced4bbc42bd copy:366e45c05570 */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v2- is the prototype's prefix and v2 its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -126,3 +126,8 @@
 /* A stadium is a rectangle (an idea is a pill, in the layers add-on), 3 Dec 2026 */
 #tp-phone .v2-wm.is-split .v2-wm-pin-i { left: 11px; top: 14px; width: 22px; height: 16px; border-width: 2.5px; border-radius: 3px; }
 @media (prefers-reduced-motion: reduce) { #tp-phone .v2-wm-tog-t, #tp-phone .v2-wm-tog-t::after, #tp-phone .v2-wm-jb { transition: none; } }
+/* Pinch and drag (3 Dec 2026, PINCH: Phase 1 and Experimental). At the overview one finger scrolls the page and the map takes the
+   pinch; zoomed in, or full screen, the map takes every touch so one finger drags it */
+#tp-phone .v2-wm-map.is-pinch { touch-action: pan-y; }
+#tp-phone .v2-wm-map.is-pinch:is(.is-zoomed, .is-full) { touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+#tp-phone .v2-wm-map.is-pinch.is-drag { cursor: grabbing; }

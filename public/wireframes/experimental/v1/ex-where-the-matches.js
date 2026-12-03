@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:9e2e9470c433 copy:6c41e9f30418 */
+/* COPY of masters/where-the-matches/where-the-matches.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:20771eef0dab copy:ab361594b385 */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -15,6 +15,7 @@
    show; labels sit on the side with room and stay inside; the base map's own names show only where the zoom and room allow.
    The map opens full screen from the icon in its corner (2 Dec 2026, the same pattern as Phase 2's trip map): it grows from where
    it sits to fill the screen, and shrinks back into its place when closed with the cross, Escape or the icon again.
+   Pinch to zoom (3 Dec 2026, asked for; PINCH, false in Phase 2, which is frozen): see "Pinch and drag" below.
    - The team is the picker's own (the first picked that is a team). A change of team redraws it, animated; with no team or a
      team with no NSW match it shows every NSW match and says why.
    - Needs from the page: window.tpPicker (state.picked, teams, esc, flag, say), the fixtures (window.cnFixtures,
@@ -104,7 +105,7 @@
        fitting the matches showing. They move the map only; the list and its count stay as they are.
      The stadium pins are rectangles and the idea pins pills from the same date, so a stadium is never read as a picked idea
      (the root's is-split class; the layers add-on's key follows). New labels are placeholders for the copywriter. */
-  var SPLIT = true, whose = 'all', later = true, city = '';
+  var SPLIT = true, PINCH = true, whose = 'all', later = true, city = '';
   if (SPLIT) root.classList.add('is-split');
   function teamsOf(n) { return n + (/s$/.test(n) ? '\u2019' : '\u2019s') + ' matches'; }
   var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
@@ -122,7 +123,7 @@
      after the map has moved, fade(out, still) as the base map's names fade out and back, place(placed, box) to take room on the
      settled map (placed: screen boxes already used), state() after any change to the picker's state */
   var addons = (window.exMatchesAddons || []).slice();
-  var api = { map: null, pinsBox: null, px: function (ll) { return px(ll); }, view: function () { return lastView; }, placeNames: function (still) { placeNames(still); }, refit: function () { fitMap(true); },
+  var api = { map: null, pinsBox: null, px: function (ll) { return px(ll); }, view: function () { return lastView; }, placeNames: function (still) { placeNames(still); }, refit: function () { own = null; fitMap(true); },
     current: current, nswOf: nswOf, venues: function () { return VENUES.slice(); }, short: SHORT, name: NAME, cityOf: cityOf,
     // a stadium's NSW matches by date, as the list draws them (with Tickets): the layers add-on's stadium sheet shows them
     atVenue: function (v) { return NSW.filter(function (f) { return f.v === v; }); }, card: function (f) { return card(f); }, geo: GEO, tp: tp, esc: esc, reduce: reduce, phone: phone };
@@ -254,7 +255,7 @@
     mapEl.addEventListener('click', function (e) {
       var j = e.target.closest('[data-ex-wm-city]');
       if (j) {
-        var c = j.getAttribute('data-ex-wm-city'); city = city === c ? '' : c; drawJump(); fitMap(true);
+        var c = j.getAttribute('data-ex-wm-city'); city = city === c ? '' : c; drawJump(); own = null; fitMap(true);
         var again = jumpEl.querySelector('[data-ex-wm-city="' + c + '"]'); if (again) again.focus({ preventScroll: true });
         if (tp.say) tp.say(city ? 'Map moved to ' + city + '.' : 'Map shows the matches again.');
         return;
@@ -264,6 +265,7 @@
     });
     if (window.ResizeObserver) new ResizeObserver(function () { if (mapEl.clientWidth) fitMap(false); }).observe(mapEl);
     buildFull();
+    if (PINCH) buildPinch();
   }
 
   /* ---------- Full screen ----------
@@ -291,6 +293,7 @@
   function setFull(on) {
     if (moving) { queued = on; return; }   // pressed again while it moves: done once the move ends
     if (on === full || !lastView) return;
+    endGesture(); own = null;   // it opens and closes on the view that fits, as it did before any pinch
     var pr = phone.getBoundingClientRect(), calm = reduce.matches || !mapEl.animate;
     if (on) {
       var r0 = mapEl.getBoundingClientRect(), small = lastView;
@@ -358,8 +361,11 @@
     return { x0: x0, y0: y0, vw: vw, vh: vh, s: W / vw };
   }
   function fitMap(animate) {
-    if (!mapEl || !mapImg || moving) return;
+    if (!mapEl || !mapImg || moving || gest) return;
     var W = mapEl.clientWidth, H = mapEl.clientHeight; if (!W || !H) return;
+    // A view someone pinched to stays while the map keeps its size (a redraw, the page shown again); a new size fits it afresh
+    if (own) { if (own.W === W && own.H === H) { showView(own, false); return; } own = null; }
+    mapEl.classList.remove('is-zoomed');
     showView(viewFor(W, H), animate);
   }
   function showView(v, animate) {
@@ -446,20 +452,119 @@
     }
     namesEl.textContent = '';
   }
+  /* ---------- Pinch and drag (3 Dec 2026, asked for: "the ability to zoom into the map has dropped off") ----------
+     PINCH is true in Phase 1 and Experimental, false in Phase 2, which is frozen (prototypes.json).
+     - Two fingers pinch the map in and out about the point between them, on the page and full screen; on a desktop, a trackpad
+       pinch (the wheel with Ctrl) does the same about the pointer, and full screen a plain wheel zooms too, as there is no page
+       under it. A plain wheel on the page scrolls the page.
+     - Zoomed in, one finger (or the mouse) drags the map. At the overview one finger scrolls the page, so the map never traps it.
+       Full screen, a drag always moves the map.
+     - It zooms out no further than the view that fits the matches, and a pinch that ends at about that view settles on it.
+       It zooms in until the suburbs' names show (the base map's names appear as the zoom allows). The view stays on the base map.
+     - The pinched view stays until something moves the map on purpose: a filter, a team, Sydney or Newcastle, the Ideas switch,
+       opening or closing full screen. A press that became a drag or a pinch is not a tap on the pin it ended on.
+     - The pins and the base map follow the fingers frame by frame; the names and labels are placed again once the fingers lift. */
+  var own = null, gest = false, ptrs = {}, drag = null, pin2 = null, swallow = false, wheelT = 0, S_MAX = 9;
+  function fitNow() { var W = mapEl.clientWidth, H = mapEl.clientHeight; return viewFor(W, H); }
+  // A view of scale s whose point (wx, wy) on the base map sits at (mx, my) in the map, kept on the base map
+  function viewAt(s, wx, wy, mx, my) {
+    var W = mapEl.clientWidth, H = mapEl.clientHeight, lo = fitNow().s;
+    s = Math.max(lo, Math.min(S_MAX, s));
+    var vw = W / s, vh = H / s, x0 = wx - mx / s, y0 = wy - my / s;
+    x0 = vw >= IW ? (IW - vw) / 2 : Math.max(0, Math.min(IW - vw, x0)); y0 = vh >= IH ? (IH - vh) / 2 : Math.max(0, Math.min(IH - vh, y0));
+    return { x0: x0, y0: y0, vw: vw, vh: vh, s: s, W: W, H: H };
+  }
+  // The view moved by the fingers: the base map and every pin follow at once; names and labels wait for the end
+  function paint(v) {
+    mapEl.classList.add('is-still', 'is-zoomed');
+    mapImg.style.transform = 'translate(' + (-v.x0 * v.s).toFixed(1) + 'px, ' + (-v.y0 * v.s).toFixed(1) + 'px) scale(' + v.s.toFixed(4) + ')';
+    mapImg.style.setProperty('--sw', (1.2 / v.s).toFixed(3));
+    VENUES.forEach(function (n) { var b = pinEls[n], p = px(GEO.venues[n]); b.style.left = ((p[0] - v.x0) / v.vw * 100).toFixed(2) + '%'; b.style.top = ((p[1] - v.y0) / v.vh * 100).toFixed(2) + '%'; });
+    namesEl.classList.add('is-out');
+    lastView = v; own = v;
+    addons.forEach(function (x) { if (x.fit) x.fit(lastView); });
+  }
+  function endGesture() {
+    if (!gest) return;
+    gest = false; ptrs = {}; drag = null; pin2 = null; mapEl.classList.remove('is-drag'); clearTimeout(wheelT);
+    if (!own) return;
+    var fit = fitNow();
+    // Back at about the overview: it settles there, and the page scrolls under one finger again
+    if (own.s <= fit.s * 1.04) { own = null; mapEl.classList.remove('is-zoomed'); showView(fit, true); return; }
+    showView(own, false);
+  }
+  function local(e) { var r = mapEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function canDrag() { return full || !!own; }
+  function buildPinch() {
+    mapEl.classList.add('is-pinch');
+    var CTL = '.ex-wm-full, .ex-wm-jump, .ex-wm-sw, .ex-wm-key';
+    mapEl.addEventListener('pointerdown', function (e) {
+      if (moving || e.target.closest(CTL) || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      ptrs[e.pointerId] = local(e);
+      var ids = Object.keys(ptrs), v = lastView;
+      if (ids.length === 1) drag = { id: e.pointerId, at: ptrs[e.pointerId], v: v, moved: false };
+      else if (ids.length === 2 && v) {
+        var a = ptrs[ids[0]], b = ptrs[ids[1]], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        pin2 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s: v.s, wx: v.x0 + mid[0] / v.s, wy: v.y0 + mid[1] / v.s };
+        if (drag) drag.moved = true;
+        gest = true; clearTimeout(nameTimer);
+      }
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!ptrs[e.pointerId]) return;
+      ptrs[e.pointerId] = local(e);
+      var ids = Object.keys(ptrs);
+      if (ids.length >= 2 && pin2) {
+        var a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+        paint(viewAt(pin2.s * d / pin2.d, pin2.wx, pin2.wy, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
+      } else if (drag && drag.id === e.pointerId && canDrag()) {
+        var p = ptrs[e.pointerId], dx = p[0] - drag.at[0], dy = p[1] - drag.at[1];
+        if (!drag.moved && Math.hypot(dx, dy) < 8) return;
+        if (!drag.moved) { drag.moved = true; drag.v = lastView; gest = true; clearTimeout(nameTimer); mapEl.classList.add('is-drag'); try { mapEl.setPointerCapture(e.pointerId); } catch (err) {} }
+        var v = drag.v; paint(viewAt(v.s, v.x0 + (drag.at[0] - dx) / v.s, v.y0 + (drag.at[1] - dy) / v.s, drag.at[0], drag.at[1]));
+      }
+    });
+    function up(e) {
+      if (!ptrs[e.pointerId]) return;
+      delete ptrs[e.pointerId];
+      var ids = Object.keys(ptrs);
+      if (ids.length < 2) pin2 = null;
+      // One finger left after a pinch carries on as a drag from where it is
+      if (ids.length === 1 && gest) { drag = { id: +ids[0], at: ptrs[ids[0]], v: lastView, moved: true }; return; }
+      if (!ids.length) {
+        if (gest) { swallow = true; setTimeout(function () { swallow = false; }, 80); }
+        drag = null; endGesture();
+      }
+    }
+    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    // A press that became a drag or a pinch is not a tap on whatever it ended on
+    mapEl.addEventListener('click', function (e) { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    // Safari's own page zoom stays out of the map
+    ['gesturestart', 'gesturechange'].forEach(function (t) { mapEl.addEventListener(t, function (e) { e.preventDefault(); }); });
+    mapEl.addEventListener('wheel', function (e) {
+      if (!(e.ctrlKey || full) || moving || !lastView) return;
+      e.preventDefault();
+      var m = local(e), v = lastView;
+      gest = true; clearTimeout(nameTimer);
+      var dy = Math.max(-50, Math.min(50, e.deltaY));   // a mouse notch is about 100, a trackpad pinch a few at a time
+      paint(viewAt(v.s * Math.exp(-dy * (e.ctrlKey ? 0.012 : 0.0025)), v.x0 + m[0] / v.s, v.y0 + m[1] / v.s, m[0], m[1]));
+      clearTimeout(wheelT); wheelT = setTimeout(endGesture, 220);
+    }, { passive: false });
+  }
   filtersEl.addEventListener('click', function (e) {
     if (SPLIT) {
       var w = e.target.closest('[data-ex-wm-whose]'), lt = e.target.closest('[data-ex-wm-later]'), sel;
       if (w) { whose = w.getAttribute('data-ex-wm-whose'); sel = '[data-ex-wm-whose="' + whose + '"]'; }
       else if (lt) { later = !later; sel = '[data-ex-wm-later]'; }
       else return;
-      renderFilters(); renderList(true); fitMap(true);
+      renderFilters(); renderList(true); own = null; fitMap(true);
       var b = filtersEl.querySelector(sel); if (b) b.focus({ preventScroll: true });
       return;
     }
     var c = e.target.closest('[data-ex-wm-filter]'); if (!c) return;
     var f = c.getAttribute('data-ex-wm-filter');
     filter = f;
-    renderFilters(); renderList(true); fitMap(true);
+    renderFilters(); renderList(true); own = null; fitMap(true);
     var again = filtersEl.querySelector('[data-ex-wm-filter="' + f + '"]'); if (again) again.focus({ preventScroll: true });
   });
 
@@ -473,6 +578,7 @@
     shown = cur;
     renderIntro(); renderFilters(); renderList(animate && changed);
     // The map fits after the list has taken its place: the pins that stay lit are the ones in it
+    if (changed) own = null;
     fitMap(animate && changed);
   }
   buildMap();
