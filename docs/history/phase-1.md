@@ -152,3 +152,5 @@ never ran.
   screen. The link of the section being read is marked and kept in view; a link glides the page to its section.
 - The page's own jumps leave room for it, and the pick's glide now stops at Follow no team, just above the team card, so
   that stays in view under the row.
+
+- **3 Dec 2026, a stadium pin opens its details.** On Where the matches are's map, a tap on a stadium pin opens a sheet with the stadium's picture, its host city and its NSW matches by date (teams, kick-off in Sydney time, Tickets on the official site), the team picked's marked Your team. It no longer narrows the list; the city and later-rounds filters stay. Made in the master and copied to every prototype.

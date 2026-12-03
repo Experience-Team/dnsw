@@ -109,3 +109,5 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   the game's own yellow with a mates icon, top right. On a phone in the page it wraps to two short lines beside the logo,
   centred on Back's row; on desktop and the game's own page it is one line. The first time the field comes back after a
   goal it gives one small pop. What it does is unchanged (the phone's share options, or the link copied).
+
+- **3 Dec 2026, a stadium pin opens its details.** On Where the matches are's map, a tap on a stadium pin opens a sheet with the stadium's picture, its host city and its NSW matches by date (teams, kick-off in Sydney time, Tickets on the official site), the team picked's marked Your team. It no longer narrows the list; the city and later-rounds filters stay. Made in the master and copied to every prototype.
