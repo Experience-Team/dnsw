@@ -172,3 +172,12 @@ never ran.
   game up (?phase=…&view=kick): a newcomer is asked Who are you kicking for?, then gets the practice kick, as on a first
   visit. Messaging apps still show the game's preview picture, as they read it from the game's own page. Set in the
   Drop goal master and copied to every prototype.
+
+## Your plan, empty: no Play now or Or see all the places; the section link reads Play Drop Goal (3 Dec 2026)
+
+- Asked for: as on Home, the empty Your plan no longer offers Play now or Or see all the places. It keeps its one line,
+  and Back to the game when it is opened over the game. The places-only view of the game, which only that button opened,
+  was removed from `v2/v2-view.js`, with the button's style.
+- Asked for: the section link to the game reads Play Drop Goal, as its heading does.
+- Decided: desktop keeps its result card as it is (no Kick again pill), and the invite button's one pop after the first
+  goal stays.

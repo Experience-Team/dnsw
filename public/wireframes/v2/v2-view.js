@@ -81,20 +81,11 @@
     focusGame();
   }
   function focusGame() { try { frame.focus(); var d = frame.contentDocument && frame.contentDocument.getElementById('dg'); if (d) d.focus({ preventScroll: true }); } catch (e) {} }
-  /* The places without the game (Home's Or see all the places, 24 Nov): the same layer, with the game's own list
-     opened in the frame (?places) and no pitch, team screen or practice kick. No team is needed. Its cross closes the
-     layer; the game is loaded again afterwards, ready for Play now */
-  var placesOnly = false;
-  function openPlaces(from) { placesOnly = true; openGame(from); }
   function openGame(from, quick) {
     if (isOpen || !layer) return;
     if (leaving) { leaving.onfinish = null; leaving.cancel(); leaving = null; }
     isOpen = true; opener = from || document.activeElement;
-    if (placesOnly) {
-      var t = teams(), u = GAME + '?places' + (t ? '&team=' + encodeURIComponent(t) : '');
-      if (loaded === null) frame.src = u; else try { frame.contentWindow.location.replace(u); } catch (e) { frame.src = u; }
-      loaded = ''; window.v2Play.cross(false);
-    } else loadGame();
+    loadGame();
     // Everything else on the phone steps back: what was already inert stays so when the game closes
     inertWas = [].filter.call(phone.children, function (el) { return el !== layer; }).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
     layer.hidden = false; layer.style.pointerEvents = '';
@@ -104,10 +95,9 @@
     if (!quick && layer.animate) layer.animate(still() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(32px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
     // No team: the team screen first, by every route (v2-onboard.js). Otherwise the pitch, with the practice kick the
     // first time
-    if (placesOnly) { try { frame.focus(); } catch (e) {} }
-    else if (!teams() && window.v2Onboard) window.v2Onboard.start(); else enter();
+    if (!teams() && window.v2Onboard) window.v2Onboard.start(); else enter();
     try { history.pushState({ v2play: true }, ''); } catch (e) {}
-    if (tp && tp.say) tp.say(placesOnly ? 'The places opened. Close is at the top right.' : 'Drop goal opened. Back to Home is at the top left.');
+    if (tp && tp.say) tp.say('Drop goal opened. Back to Home is at the top left.');
   }
   function shut() {
     if (!isOpen) return;
@@ -117,7 +107,7 @@
     phone.classList.remove('v2-playing');
     if (window.v2Saved) window.v2Saved.layer(false);
     if (window.v2DemoSync) window.v2DemoSync();
-    // Once it has gone, a result card or the places are put away, so the game opens again on the pitch
+    // Once it has gone, a result card is put away, so the game opens again on the pitch
     var done = function () { leaving = null; layer.hidden = true; layer.style.pointerEvents = ''; try { if (frame.contentWindow.__dgAway) frame.contentWindow.__dgAway(); } catch (e) {} };
     if (!still() && layer.animate) {
       layer.style.pointerEvents = 'none';   // while it leaves, a press goes to the page under it
@@ -126,8 +116,7 @@
     } else done();
     if (opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
     opener = null;
-    if (tp && tp.say) tp.say(placesOnly ? 'The places closed. Back to Home.' : 'Drop goal closed. Back to Home.');
-    if (placesOnly) { placesOnly = false; window.v2Play.cross(true); setTimeout(loadGame, 260); }
+    if (tp && tp.say) tp.say('Drop goal closed. Back to Home.');
   }
   // The cross and Escape go back through the history entry Play made, so the phone's back button and they do the same
   function closeGame() {
@@ -154,7 +143,7 @@
   function syncHow() { if (howB) howB.hidden = pracOn || cardOn || crossOff; }
   // a game loaded afresh (a new kicker) starts with no practice and no card
   if (frame) frame.addEventListener('load', function () { pracOn = false; cardOn = false; });
-  window.v2Play = { open: openGame, places: openPlaces, close: closeGame, isOpen: function () { return isOpen; }, reload: loadGame, focus: focusGame, enter: enter,
+  window.v2Play = { open: openGame, close: closeGame, isOpen: function () { return isOpen; }, reload: loadGame, focus: focusGame, enter: enter,
     // During the practice kick How to play is put away; it comes back, fading in, when the game is ready
     practiceStart: function () { pracOn = true; syncHow(); },
     howClosed: function () { if (howB && !howB.hidden) howB.focus({ preventScroll: true }); },

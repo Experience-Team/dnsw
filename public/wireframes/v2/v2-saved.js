@@ -201,9 +201,9 @@
     var rs = rows(), h = '';
     if (undo) h += '<p class="v2-sv-undo" role="status"><span>' + esc(undo.msg) + '</span><button type="button" class="v2-sv-link" id="v2-sv-undo">Undo</button></p>';
     if (!rs.length) {
+      // Play now and Or see all the places were removed (3 Dec 2026, asked for); over the game, Back to the game stays
       h += '<div class="v2-sv-empty"><p>Nothing in it yet. Pick a team and their matches come in, or add articles, ideas and places from this page.</p>' +
-        (overGame ? '<p class="v2-sv-acts"><button type="button" class="tp-home-cta" data-sv-go="close">Back to the game</button></p>'
-          : '<p class="v2-sv-acts"><button type="button" class="tp-home-cta" data-sv-go="play">Play now' + ICON.go + '</button><button type="button" class="v2-kick-places" data-sv-go="places">Or see all the places</button></p>') + '</div>';
+        (overGame ? '<p class="v2-sv-acts"><button type="button" class="tp-home-cta" data-sv-go="close">Back to the game</button></p>' : '') + '</div>';
       return h;
     }
     var ms = rs.filter(function (r) { return r.fixed; }), ad = rs.filter(function (r) { return !r.fixed; });
@@ -332,8 +332,6 @@
     if (t.closest('#v2-sv-share')) { toLevel('share'); return; }
     if (go) {
       var what = go.dataset.svGo; close();
-      if (what === 'play' && window.v2Play) window.v2Play.open(document.getElementById('v2-demo-hit'));
-      if (what === 'places' && window.v2Play) window.v2Play.places(document.getElementById('v2-demo-hit'));
       return;
     }
     shareClick(e);

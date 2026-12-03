@@ -189,7 +189,7 @@
           <section class="tp-home-sec" id="v2-wm" data-v2-sl="Matches"></section>
 
           <!-- Drop goal (shown as Play on phones; the route is ?view=kick): the how-to-play picture opens Version 2's own game over the whole screen (#v2-play) -->
-          <section class="tp-home-sec" id="tp-home-kick" data-v2-sl="Drop goal"></section><!-- Play: drawn by v2/v2-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
+          <section class="tp-home-sec" id="tp-home-kick" data-v2-sl="Play Drop Goal"></section><!-- Play: drawn by v2/v2-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
           <script src="v2/v2-play-section.js"></script>
 
           <!-- Go beyond the match (Phase 1): regions and road trips, each a card linking out to its page, in a row that scrolls
@@ -491,7 +491,7 @@
       'Your plan (24 Nov): a simple saved list. The old day-by-day planner was removed on 2 Dec 2026 (it never showed in Phase 1); picks and saves are kept as before.',
       'Design: Every NSW match is not a choice in Version 2 (January brief): the I\u2019m just here for the rugby link is gone from Home, and a saved one counts as no team.',
       'Wording: the cards say Tap a card to pick your team, then England picked: 3 matches, 2 in NSW. Their matches are in your plan. A pick puts the team\u2019s matches in Your plan (2 Dec 2026), and the Your plan button bumps if it was already showing.',
-      'Section links (3 Dec 2026, asked for): a row of links to the sections (Highlights, Pick a team, Matches, Drop goal, Go beyond, FAQs, At a glance, Social, Share your plan, Updates). Not there at the top of the page; once the articles reach the top half of the screen, the row comes down from the top in step with the scroll and stays pinned. It scrolls sideways, and as the page scrolls the link of the section being read is marked with the dark pill, which glides to it, and kept in the middle of the row. A link glides the page to its section, under the row. A copy of the Section links master (masters/section-links), so Phase 2 and Experimental can take it later.',
+      'Section links (3 Dec 2026, asked for): a row of links to the sections (Highlights, Pick a team, Matches, Play Drop Goal, Go beyond, FAQs, At a glance, Social, Share your plan, Updates). Not there at the top of the page; once the articles reach the top half of the screen, the row comes down from the top in step with the scroll and stays pinned. It scrolls sideways, and as the page scrolls the link of the section being read is marked with the dark pill, which glides to it, and kept in the middle of the row. A link glides the page to its section, under the row. A copy of the Section links master (masters/section-links), so Phase 2 and Experimental can take it later.',
       'Header: the host city lockup is far left and the Third Half logo beside it, on phones and on desktop. On desktop, Your plan sits at the far right of the header once something is added.',
       'Add: every article in Some Post-Match Highlights, and the open article, has an Add button. A dot flies to the Your plan button, which bumps as its count goes up. Pressing Added takes it out again.',
       'Desktop: the page is on 12 columns with 24px gutters (26 Nov 2026) and only the hero picture runs edge to edge. Sections are 48px apart, with 96px after the hero. Phones are as before.',
@@ -562,7 +562,7 @@
       'Try it: each row has a picture or poster, the name, one line (what it fits around; the match and where for a watch party; category and read time for an article) and Remove. Remove takes the row out at once and offers Undo for 8 seconds. Clear all asks first, and can be undone.',
       'Save & share drills down inside the sheet: Copy plan (plain text, or worded for an AI assistant), Email (the send is pretend), Add to maps, Add to calendar (the team\u2019s matches and any watch parties), Add to maps (NSW venues only), Download table and Copy for a spreadsheet.',
       'Sheet: the cross closes it, Escape and the grabber go back one step, and a tap outside closes it. On the Clear all step a tap outside only cancels.',
-      'Empty: one line on how to add, with Play now and Or see all the places (Back to the game when it is opened over the game).',
+      'Empty: one line on how to add (with Back to the game when it is opened over the game).',
       'Open question: a place with no team picked, or with no match in its city, says A free day around Sydney, which reads oddly in a plan.'
     ] },
     { sel: '#v2-play', title: 'Drop goal', points: [
@@ -575,7 +575,7 @@
       'Back, not a cross: the game has Back with an arrow at the top left, and How to play (?) at the top right, which opens a short card that offers the practice kick. While a result card is up How to play steps aside, and on phones Back does too: Kick again takes its place, top left, and goes back to the field (the card\u2019s own close cross was removed on 3 Dec 2026).',
       'The reveal: a place with no picture shows its name on the team\u2019s colour between the posts, and as a poster in the card\u2019s picture space. Stand-in pictures are marked as stand-ins.',
       'The caption above the bar is typed out quickly each time it changes, to draw the eye, except a line the next tap is timed against, which shows at once. Reduced motion shows every line at once.',
-      'Or see the places shows on the pitch after three misses in a row, so nobody has to score to see them; Your plan, when empty, also has Or see all the places. The buttons say Add and Added, the same word as the articles.',
+      'Or see the places shows on the pitch after three misses in a row, so nobody has to score to see them. The buttons say Add and Added, the same word as the articles.',
       'Design: at rest, the line above the bar says what a goal lands on for this team (a place near where they play, or their watch party). It is the one place everyone sees it, now the rules screen is gone.',
       'Design: the kick window opens as the ball lands and stays open for 0.3s (card 10\u2019s was 0.2s, starting just before the bounce, so a tap reacting to the bounce always came up short).',
       'Places: the first picked team, the kicker, decides what a goal lands on. A team that plays in NSW: towns and things to do near where it plays (Sydney, Newcastle, or both, two from the next match\u2019s city for every one from the other), with its next NSW match beside the place (teams, date, kick-off, stadium, from the fixtures). No place repeats until every place in the set has been shown.',
