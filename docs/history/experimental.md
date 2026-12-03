@@ -209,3 +209,22 @@ idea card then read both "from Bondi" and "from Surry Hills", while the copied p
   sheet, every copied and shared output and the decoded share link. It allows Surry Hills only as an idea on Home's map, in the
   getting-around note and in the list of places, and 13 Oct only as a plain date in the calendars.
 - Phase 2 is untouched: none of these files is shared with it.
+
+## Free halves that look free can be filled (3 Dec 2026)
+
+Asked for after testing: on a match day a morning was filled and the afternoon said Free, but nothing could be added there.
+
+- **A full-day idea is the whole day.** Wherever a full-day (or longer) idea holds one half of a day, the other half is taken by
+  it too (`stayGrid` in `v1/v1-third-half.js`): counted as used, offered to nothing, and shown in the Your plan sheet as "Taken by
+  [idea], full day". Ideas added through Add already took both halves; this covers older saves and any other way in.
+- **A free half has Add an idea.** In the Your plan sheet a Free morning, afternoon or Before the match has Add an idea, which opens
+  in place the half-day ideas still to add, nearest first to what is on the other half of that day (the morning's place for an
+  afternoon), or to where they stay when the other half holds no place. Add puts the idea on that block. All day Free keeps the
+  day's Suggest ideas.
+- **A match day's time before kick-off is one slot.** From 8am to three hours before the earliest kick-off, when that is at least
+  three hours: Before the match. A 2:15pm kick-off now has that slot (it had none); a 12:15pm kick-off still takes the whole day.
+  A screening they added makes a match day the same way. Suggestions read "Sat 16 Oct before the match".
+- All new copy is placeholder for the copywriter: "Taken by [idea], full day", "Add an idea", "Half-day ideas, nearest to [place]
+  first", "Before the match", "Free before the match".
+- Tests: `tests/regression/experimental-plan.behaviour.spec.js` ("free halves that look free can be filled"); "a match day keeps one
+  travel time" now uses the 12:15pm match for a day with no free block.
