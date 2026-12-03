@@ -168,6 +168,10 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 .v2-sv-undo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: 0 0 var(--space-3); padding: 10px var(--space-4); border-radius: 8px; background: var(--c-btn); color: var(--c-on-dark, #fff); font-size: .875rem; }
 .v2-sv-undo .v2-sv-link { color: inherit; }
 .v2-sv-list { margin: 0; padding: 0; list-style: none; }
+/* The team's matches (2 Dec 2026): a line saying they follow the team, then the rows with no Remove; what was added follows after a gap */
+.v2-sv-note { margin: 0 0 var(--space-2); font-size: .8125rem; line-height: 1.4; color: var(--c-ink-2); }
+.v2-sv-list--matches + .v2-sv-list { margin-top: var(--space-5); }
+.v2-sv-row--match { grid-template-columns: 72px minmax(0, 1fr); }
 .v2-sv-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft, rgba(17, 17, 17, .14)); }
 .v2-sv-pic { position: relative; display: block; width: 72px; height: 54px; overflow: hidden; background-color: #d8d6cc; background-size: cover; background-position: center; }
 .v2-sv-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

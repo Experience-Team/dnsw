@@ -216,12 +216,17 @@ test.describe('Version 2', () => {
     await expect(page.locator('[data-v2-clear]')).toHaveCount(0);   // nothing to clear yet
   });
 
-  test('Pick a team says who is followed, and nothing about adding', async ({ page }) => {
+  // A pick puts the team's matches in Your plan (2 Dec 2026): the button comes in, counting them, and screen readers hear it
+  test('Pick a team says who is followed, and its matches come into Your plan', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
+    await expect(planBtn(page)).toBeHidden();
     await page.locator('#v2-p1-pick [data-v2-team="England"]').click();
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following England');
-    await expect(page.locator('#v2-p1-pick')).not.toContainText('added');   // a pick adds nothing to Your plan
-    await expect(planBtn(page)).toBeHidden();
+    await expect(page.locator('#v2-p1-pick')).not.toContainText('added');
+    await expect(page.locator('#tp-live')).toContainText('Their matches are in your plan.');
+    await expect(planBtn(page)).toBeVisible();
+    await expect(planBtn(page).locator('.v2-pb-n')).toHaveText('3');
+    await expect(planBtn(page)).toHaveAccessibleName('Your plan, 3 matches');
   });
 });

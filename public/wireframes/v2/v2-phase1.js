@@ -185,7 +185,7 @@
      match. Phase 1's plan has no days and no place to stay, so the card has neither. */
   function renderShare() {
     if (!cardEl) return;
-    var cur = current(), n = window.v2Saved ? window.v2Saved.count() : 0, bits = [];
+    var cur = current(), n = window.v2Saved ? window.v2Saved.added() : 0, bits = [];   // the matches are counted once, from the team
     if (cur) bits.push(plural(matchesOf(cur).length, 'match', 'matches'));
     if (n) bits.push(plural(n, 'thing', 'things') + ' saved');
     var nx = cur ? nextOf(cur) : null;

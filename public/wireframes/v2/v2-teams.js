@@ -74,7 +74,8 @@
   var NSW_MARK = '<span class="tp-nsw-mark" aria-hidden="true">NSW</span>';
   function cardLabel(c) { return c.name; }
   var seq = CARDS.map(function (c, i) { return i; });
-  function pickLine(c, on) { return on ? c.name + ' picked: ' + countPhrase(c.matches) + ', ' + nswCount(c) : c.name + ' removed'; }
+  // a pick puts the team's matches in Your plan (2 Dec 2026, v2-saved.js), so the line says so
+  function pickLine(c, on) { return on ? c.name + ' picked: ' + countPhrase(c.matches) + ', ' + nswCount(c) + '. Their matches are in your plan' : c.name + ' removed'; }
   // Pick or unpick a team: saved, the cards show it, screen readers hear it, and the page follows (tp:state)
   function toggle(i) {
     var c = CARDS[i], on = !isPicked(c);
