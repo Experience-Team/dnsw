@@ -61,7 +61,13 @@
   function tile(a) { return ART.tile(a); }
 
   var reads = document.getElementById('tp-reads');
-  reads.innerHTML = ART.grid().map(tile).join('');
+  /* Home's order (3 Dec 2026, asked for): Roy and HG sits under the day trips, and the phone's two columns end level (the grid flows
+     down one column, then the next, so an order is chosen for where tiles land). On desktop's three columns it sits under them too, and
+     the two tiles still waiting for pictures (Roy and HG, the Newcastle pubs) sit in different columns */
+  var HOME_ORDER = ['sydney-opera-house-any-budget', 'carless-day-trips', '10-questions-roy-and-hg', '72-hours-george-gregan',
+    'food-cultures-rugby-world-cup-teams', 'secret-sydney-beaches', 'sydney-steak-restaurants', 'newcastle-pubs-watch-the-match', 'newcastle-fish-and-chips'];
+  function homeRank(a) { var i = HOME_ORDER.indexOf(a.slug); return i < 0 ? HOME_ORDER.length : i; }
+  reads.innerHTML = ART.grid().slice().sort(function (a, b) { return homeRank(a) - homeRank(b); }).map(tile).join('');
 
   var home = document.getElementById('tp-home'), artEl = document.getElementById('tp-article');
   var pbody = phone.querySelector('.cn-body'), reading = null, pushed = false, backY = 0, backSlug = null, backEl = null, prevTitle = '';
