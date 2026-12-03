@@ -3884,7 +3884,8 @@
     places: function () { return placeItems().map(function (x) { return { what: x.what, when: x.when + (x.place !== x.what ? ', ' + x.place : ''), q: x.place + ', NSW' }; }); },
     mapsEmpty: 'Nothing in your plan has a place in NSW yet. Matches in NSW and places you add show here.',
     route: mapsUrl,
-    scroller: ss
+    scroller: ss,
+    toast: document.getElementById('tp-ss-toast')   // this page's own toast, at the sheet's foot, where it has always sat
   });
   ss.querySelector('.cn-view').appendChild(shareOpts.el);
   // Opens as a sheet stacked over the plan (tp.stackOpen in concepts-teams.js: motion, closing, focus, Tab), everything in it closed

@@ -143,5 +143,6 @@ versions.
 
 - Asked for: share made a master (`masters/share-options`), from this prototype's own. Nothing changes on screen (checked against
   screenshots at 390 wide and on desktop). The options' markup left the page and `v1-third-half.js` now hands over what the plan
-  holds; the `tp-ss` ids and classes stay. The sheet's toast moved inside the options, so it sits 2px higher. The old `tp-ss`
-  styles left `v1/shared.css` and the desktop rule left `v1-ribbon.css`.
+  holds; the `tp-ss` ids and classes stay. The sheet keeps its own toast (`#tp-ss-toast`, handed over as `src.toast`), so it
+  sits exactly where it did (asked for: Phase 2 must not change). The old `tp-ss` styles left `v1/shared.css` and the desktop rule
+  left `v1-ribbon.css`.

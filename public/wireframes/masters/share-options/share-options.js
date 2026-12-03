@@ -29,6 +29,9 @@
      places(): [{ what, when, q }]                Add to maps (q: the search, place and region); mapsEmpty; route(): the
                                                   whole route in Google Maps, or null
      scroller: the element that scrolls the options, so what opens is brought into view
+     toast: optional, the page's own toast element to use instead of the one drawn here (Phase 2 and Experimental keep
+                                                  theirs, outside the options at the sheet's foot, 3 Dec 2026, so it sits
+                                                  exactly where it always has)
 
    window.__G__Share.create(src) returns { el, reset(), refresh() }: the page puts el in its sheet once, calls reset() each time
    the sheet opens (everything closed, the first format, no fallback or toast) and refresh() when the plan changes while it
@@ -96,10 +99,10 @@
         '<ul class="' + P + 'cal" id="' + P + 'cal-list" aria-labelledby="' + P + 'peek-label"></ul>' +
       '</div>' +
       '<div class="cn-fallback" id="' + P + 'fallback" hidden><label for="' + P + 'fallback-text" class="cn-fallback-label">This browser blocked copying. The text below is selected: choose Copy to keep it.</label><textarea id="' + P + 'fallback-text" class="cn-fallback-text" readonly rows="8"></textarea></div>' +
-      '<p class="cn-toast ' + P + 'toast" id="' + P + 'toast" role="status" hidden></p>';
+      (src.toast ? '' : '<p class="cn-toast ' + P + 'toast" id="' + P + 'toast" role="status" hidden></p>');
 
     var $ = function (id) { return el.querySelector('#' + P + id); };
-    var note = $('note'), toast = $('toast'), fb = $('fallback'), fbText = $('fallback-text'), toastT = 0;
+    var note = $('note'), toast = src.toast || $('toast'), fb = $('fallback'), fbText = $('fallback-text'), toastT = 0;
     var peek = $('peek'), peekLabel = $('peek-label'), peekText = $('peek-text'), peekCopy = $('peek-copy'), peekCopyL = peekCopy.querySelector('.' + P + 'peek-copy-l');
     var peekList = $('cal-list'), fmtBox = $('fmt'), route = $('route'), mailRow = $('mailrow'), mailPanel = $('mail'), email = $('email'), emailErr = $('email-error');
     var peekLi = document.createElement('li'); peekLi.className = P + 'peek-li'; peekLi.appendChild(peek);

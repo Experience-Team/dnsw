@@ -4282,6 +4282,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 #tp-phone .tp-stack.is-open { transform: none; visibility: visible; transition: transform .42s cubic-bezier(.25, .6, .3, 1); }
 #tp-phone .tp-stack.is-dragging { transition: none; }
 .tp-ss .cn-sheet-head { margin-bottom: var(--space-1); }
+.tp-ss .cn-toast { position: sticky; left: auto; right: auto; bottom: 0; flex: none; margin-top: var(--space-3); }
 .tp-ss .cn-view { padding-bottom: 72px; } /* room under the last line, so the toast never sits on the opt-in when scrolled to the end */
 
 /* Pick your team: the timeline sheet drags by its bar (handle included): down to close, up to open */

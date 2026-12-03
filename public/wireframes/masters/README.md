@@ -163,7 +163,8 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   the table, the calendar and maps lists and the route. `create(src)` returns `el`, which the page puts in its sheet once,
   `reset()`, called each time the sheet opens, and `refresh()`, when the plan changes while the options show.
 - Phase 2 and Experimental keep their `tp-ss` ids and classes (the prefix `tp-`, file `v1-share-options.js`), which their pages and
-  tests use. The styles are Phase 2's own values, so nothing changed there (checked against screenshots on 3 Dec 2026).
+  tests use, and keep their own toast at the sheet's foot (`src.toast`, 3 Dec 2026: Phase 2 must not change). The styles are
+  Phase 2's own values, so nothing changed there (checked pixel for pixel against main on 3 Dec 2026).
 
 ## Go beyond the match
 
