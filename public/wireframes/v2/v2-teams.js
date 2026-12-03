@@ -365,6 +365,7 @@
   function goTo(sec) {
     if (!sec) return;
     var nav = phoneEl.querySelector('.tp-cap-wrap'), top = nav ? nav.offsetHeight + 24 : 16;
+    if (window.v2SectionLinks) top = Math.max(top, window.v2SectionLinks.inset());   // clear of the section links, which show there (3 Dec 2026)
     body.scrollTo({ top: body.scrollTop + sec.getBoundingClientRect().top - body.getBoundingClientRect().top - top, behavior: reduce.matches ? 'auto' : 'smooth' });
     var h = sec.querySelector('h2, h3'); if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }

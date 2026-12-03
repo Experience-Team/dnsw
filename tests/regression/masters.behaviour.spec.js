@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { settled } from './helpers.js';
 
-const BED = ['where-the-matches', 'drop-goal', 'play-section', 'header', 'go-beyond', 'faqs', 'social', 'nsw-basemap', 'sheet-frame'];
+const BED = ['where-the-matches', 'drop-goal', 'play-section', 'header', 'go-beyond', 'faqs', 'social', 'nsw-basemap', 'sheet-frame', 'section-links'];
 
 for (const c of BED) {
   test(`test bed: ${c} draws on its own, from masters/, and saves only under mb:`, async ({ page: p }) => {
