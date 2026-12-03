@@ -347,6 +347,10 @@
     { id: 'only', title: 'One prototype only', short: 'One prototype only', intro: 'Phase 2 has nothing of its own: Experimental began as a copy of it.', only: true,
       items: [
         { name: 'Idea near the matches', who: 'phase1', src: 'where-the-matches/ (the layers add-on)', what: 'Sheet. A map pin’s details, with Add. Opens from an Ideas or Fan zones and pubs pin on the map.', sheet: { phase1: function (w) { if (!w.v2MatchesSheet) return false; w.v2MatchesSheet.open('idea:syd-manly-ferry', null); return true; } } },
+        { name: 'Section links', who: 'phase1', src: 'section-links/', what: 'A row of links to the page\u2019s sections, pinned to the top once the page is scrolled into. It comes down in step with the scroll, the link of the section being read is marked and kept in view as the page scrolls, and a link glides the page to its section. Kept as a master so Phase 2 and Experimental can take a copy later.',
+          quiet: 'Each page marks the sections to link, with the label each shows (data-v2-sl in Phase 1). Shown here on sample sections.',
+          bed: { c: 'section-links', screen: true, toggles: [
+            { k: 'at', label: 'Scrolled into the page: the links showing', where: 'Phase 1, once the page is scrolled into' }] } },
         { name: 'Waiting list', who: 'experimental', what: 'Ideas that did not fit a day. Its day link opens Your plan at the list, and Add to… opens Choose a day.', in: ['experimental'], how: 'In Your plan, once ideas are added that do not fit.' },
         { name: 'Find a place in NSW', who: 'experimental', what: 'The sheet that searches for where you are staying, on a phone.', in: ['experimental'], how: 'Opens from the planner’s question about where you are staying.' }
       ] }

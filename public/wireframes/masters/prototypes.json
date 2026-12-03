@@ -411,6 +411,18 @@
       "why": {
         "all": "The sheet frame (2 Dec 2026, asked for): the one sheet element every planner sheet opens in, with its scrim, bar, grabber, Save bar, drilling down and back, the stacked form over the plan, and closing. From Phase 2, where it was the same in Experimental. What each sheet shows (a match, a host city, your days and the rest) stays in each prototype’s own planner file, which draws a level and hands it to the frame. Not in Phase 1, which has no planner sheets."
       }
+    },
+    "section-links": {
+      "files": [
+        "section-links.js",
+        "section-links.css"
+      ],
+      "in": {
+        "phase1": []
+      },
+      "why": {
+        "all": "Section links (3 Dec 2026, asked for): a row of links to the page’s sections, pinned to the top once the page is scrolled into, in step with the page. Phase 1 only for now; kept as a master so Phase 2 and Experimental can take a copy later. Each page marks the sections to link with data-<prefix>sl=\"Label\"."
+      }
     }
   },
   "why": {

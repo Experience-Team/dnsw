@@ -145,6 +145,14 @@ never ran.
   centred on Back's row; on desktop and the game's own page it is one line. The first time the field comes back after a
   goal it gives one small pop. What it does is unchanged (the phone's share options, or the link copied).
 
+## Section links (3 Dec 2026)
+
+- A row of section links, asked for, kept as a master (`masters/section-links/`) so Phase 2 and Experimental can take a copy
+  later. Not there at the top of the page; it comes down in step with the scroll once the articles reach the top half of the
+  screen. The link of the section being read is marked and kept in view; a link glides the page to its section.
+- The page's own jumps leave room for it, and the pick's glide now stops at Follow no team, just above the team card, so
+  that stays in view under the row.
+
 ## Drop goal: Tap at phone size (3 Dec 2026)
 
 - Asked for: on mobile the game says Tap, not Click. It said Click wherever there was a mouse, so the phone view looked at

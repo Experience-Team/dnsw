@@ -1,0 +1,16 @@
+/* COPY of masters/section-links/section-links.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:e40abba86f9d copy:57f0affa9b3a */
+/* Section links (3 Dec 2026): the row of links pinned to the top of the screen once the page is scrolled into. See
+   section-links.js. It sits over the scroller, under the floating Your plan button, sheets, layers and toasts */
+.v2-sl { position: absolute; top: 0; left: 0; z-index: 150; box-sizing: border-box; padding: var(--space-2, 8px) 0; background: var(--c-surface, #faf7f0); border-bottom: 1px solid var(--c-line-soft, rgba(17, 17, 17, .12)); will-change: transform; }
+.v2-sl.is-off { visibility: hidden; }
+.v2-sl.is-settling { transition: transform 200ms cubic-bezier(.4, 0, .2, 1); }
+.v2-sl-row { position: relative; display: flex; gap: var(--space-1, 4px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 0 var(--v2-sl-pad, 24px); scroll-padding-inline: var(--v2-sl-pad, 24px); }
+.v2-sl-row::-webkit-scrollbar { display: none; }
+.v2-sl-row::after { content: ''; flex: none; width: 1px; } /* keeps the right-hand margin when the row scrolls to its end */
+.v2-sl-a { position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 var(--space-3, 12px); border-radius: 18px; color: var(--c-ink, #111); font-family: var(--font-body, inherit); font-size: 1rem; line-height: 1.5; letter-spacing: -.0125em; white-space: nowrap; text-decoration: none; transition: color 200ms ease; }
+.v2-sl-a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.v2-sl-a.is-on { color: var(--c-on-dark, #fff); transition-delay: 140ms; } /* the same weight as the others, so no label changes width when marked */
+.v2-sl-a.is-on:hover { text-decoration: none; }
+.v2-sl-pill { position: absolute; top: 0; left: 0; height: 36px; border-radius: 18px; background: var(--c-btn, #111); opacity: 0; pointer-events: none; transition: transform 320ms cubic-bezier(.4, 0, .2, 1), width 320ms cubic-bezier(.4, 0, .2, 1), opacity 160ms ease; }
+.v2-sl-pill.is-instant { transition: opacity 160ms ease; }
+@media (prefers-reduced-motion: reduce) { .v2-sl-pill, .v2-sl.is-settling { transition: none; } }
