@@ -11,7 +11,9 @@ const VERSIONS = Object.keys(SOC.in).map((k) => {
   const p = { ...CFG.prototypes[k], ...((SOC.settings || {})[k] || {}) };
   // Where the viewer (prototype-pick-your-team.html) shows it: its ?phase= and its frame
   const viewer = { phase1: { phase: '1', frame: 'sh-f2' }, phase2: { phase: '2', frame: 'sh-f1' }, experimental: { phase: 'experimental', frame: 'sh-f3' } }[k];
-  return { name: p.name, page: '/wireframes/' + p.page, pf: p.prefix.replace(/-$/, ''), file: p.page, viewer };
+  // Its heading: Sydney & NSW on social in Phase 1 and Experimental (3 Dec 2026); Phase 2 is frozen on Sydney on social
+  const title = k === 'phase2' ? 'Sydney on social' : 'Sydney & NSW on social';
+  return { name: p.name, page: '/wireframes/' + p.page, pf: p.prefix.replace(/-$/, ''), file: p.page, viewer, title };
 });
 
 for (const V of VERSIONS) {
@@ -31,7 +33,7 @@ for (const V of VERSIONS) {
       await expect(page.locator(sec)).toBeVisible();
       // Both versions (Phase 1 and 2, 29 Nov 2026): after At a glance, which follows the updates sign-up
       expect(await page.locator(sec).evaluate((e) => e.previousElementSibling.id)).toBe('tp-home-glance');
-      await expect(page.locator(`${sec} :is(h2, h3)`)).toHaveText('Sydney on social'); // Version 2's section headings are h2 under its hero h1 (26 Nov 2026), Version 1's h3
+      await expect(page.locator(`${sec} :is(h2, h3)`)).toHaveText(V.title); // Version 2's section headings are h2 under its hero h1 (26 Nov 2026), Version 1's h3
       await expect(page.locator(`${sec} ${sel('ring')}`)).toHaveCount(2);
       await expect(page.locator(`${sec} ${sel('post')}`)).toHaveCount(6);
       await expect(page.locator(`${sec} ${sel('visit')} a`)).toHaveText([/Visit Instagram/, /Visit TikTok/]);
@@ -43,6 +45,7 @@ for (const V of VERSIONS) {
       const ring = page.locator(`${sec} ${sel('ring')}`).first();
       await ring.click();
       await expect(layer(page)).toBeVisible();
+      await expect(layer(page)).toHaveAttribute('aria-label', V.title);   // the viewer is named as its section (3 Dec 2026)
       await expect(layer(page)).toHaveAttribute('role', 'dialog');
       await expect(bars(page)).toHaveCount(4);
       await expect(page.locator(sel('capt'))).toContainText('Ocean pools');

@@ -387,9 +387,12 @@
   function grid() { return state.view === 'grid' || fcGrid(); }
   /* Columns are shares of the box's width, worked out by the browser (3 Dec 2026): a grid placed before the box had its
      final width (Safari, on load) piled every card at the left edge, and nothing measured is needed now */
+  /* In the game the grid has a margin either side (3 Dec 2026), so its cards are narrower and Hong Kong China takes three lines:
+     there they are 16px taller, to keep the same room under the name as the others */
+  function gridH() { return fan2Wrap && fan2Wrap.closest('.sb-ob') ? G.h + 16 : G.h; }
   function slotGrid(k) {
     var row = Math.floor(k / G.cols), col = k % G.cols, w = '((100% - ' + (G.x0 * 2 + G.gap * (G.cols - 1)) + 'px) / ' + G.cols + ')';
-    return { css: true, left: 'calc(' + G.x0 + 'px + ' + col + ' * (' + w + ' + ' + G.gap + 'px))', top: G.y0 + row * (G.h + G.gap), w: 'calc' + w, h: G.h, origin: '50% 50%', a: 0, z: k };
+    return { css: true, left: 'calc(' + G.x0 + 'px + ' + col + ' * (' + w + ' + ' + G.gap + 'px))', top: G.y0 + row * (gridH() + G.gap), w: 'calc' + w, h: gridH(), origin: '50% 50%', a: 0, z: k };
   }
   /* The grid's places come from the wrap's width. If it was laid out while hidden (width 0: on a phone the cards could all sit
      piled at the left edge when the questions first opened, 30 Nov 2026), lay it out again once it has a width, and whenever
@@ -398,7 +401,7 @@
     var gw = 0;
     new ResizeObserver(function () { var w = fan2Wrap.clientWidth; if (!w || w === gw) return; gw = w; if (cards2 && grid()) sync2(false); }).observe(fan2Wrap);
   })();
-  function gridHeight(n) { return G.y0 * 2 + Math.ceil(n / G.cols) * (G.h + G.gap) - G.gap; }
+  function gridHeight(n) { return G.y0 * 2 + Math.ceil(n / G.cols) * (gridH() + G.gap) - G.gap; }
   function sync2(animate) {
     if (!cards2) return;
     var vis = seq.filter(function (i) { return true; }), n = vis.length;

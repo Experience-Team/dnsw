@@ -78,13 +78,18 @@ test.describe('Experimental: the team picked, and the precincts for it', () => {
   const top = (page) => page.locator('#v1-p-venues-list > li');
   const more = (page) => page.locator('#v1-p-venues .v1-p-venues-more');
 
-  test('a tap on the team picked unselects it, and Clear teams shows only while a team is picked', async ({ page }) => {
+  test('a tap on the team picked unselects it, and Clear teams shows only while two or more teams are picked', async ({ page }) => {
     await home(page);
     await tile(page, 'Scotland').click();
     await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Scotland');
-    // The grid stays, Scotland marked, with Clear teams under it (3 Dec 2026)
+    // The grid stays, Scotland marked; with one team there is no Clear teams, as a tap on it takes it off (3 Dec 2026)
     await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-v1-clear]')).toHaveCount(0);
+    // A second team brings Clear teams under the grid, and taking one off hides it again
+    await tile(page, 'Wales').click();
     await expect(page.locator('[data-v1-clear]')).toHaveText('Clear teams');
+    await tile(page, 'Wales').click();
+    await expect(page.locator('[data-v1-clear]')).toHaveCount(0);
     await tile(page, 'Scotland').click();
     await expect(page.locator('#v1-p-team-title')).toHaveText('Pick a team');
     await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'false');

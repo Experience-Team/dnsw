@@ -79,7 +79,7 @@
   function build() {
     layer = document.createElement('div');
     layer.className = '__P__soc-layer'; layer.id = '__P__soc-layer'; layer.hidden = true; layer.tabIndex = -1;
-    layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'Sydney on social');
+    layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); var tt = document.getElementById('__P__soc-title'); layer.setAttribute('aria-label', tt ? tt.textContent.trim() : 'Sydney on social');   // named as its section's heading (3 Dec 2026)
     layer.innerHTML = '<div id="__P__soc-view"></div><p class="visually-hidden" id="__P__soc-live" aria-live="polite"></p>' +
       '<button type="button" class="__P__soc-ctl __P__soc-pause" id="__P__soc-pause" aria-label="Pause">' + PAUSE + '</button>' +
       '<button type="button" class="__P__soc-ctl __P__soc-nav __P__soc-pprev" id="__P__soc-pprev" aria-label="Previous post" hidden>' + CHEV_L + '</button>' +

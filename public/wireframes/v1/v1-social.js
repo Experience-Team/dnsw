@@ -1,4 +1,4 @@
-/* COPY of masters/social/social.js for Phase 2 (tp-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:ee9d88176b3c copy:cb7fbacff740 */
+/* COPY of masters/social/social.js for Phase 2 (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:5661e3e05256 copy:a74c9411c1b0 */
 /* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy). The Home section (#tp-soc): a ring for each account that has
    stories, a row of recent posts and a Visit button for each account; and the viewer, over the whole phone, which plays an
    account's stories or shows one post. Data: window.cnSocial (concepts-social.js, all gap fields, invented sample content;
@@ -80,7 +80,7 @@
   function build() {
     layer = document.createElement('div');
     layer.className = 'tp-soc-layer'; layer.id = 'tp-soc-layer'; layer.hidden = true; layer.tabIndex = -1;
-    layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'Sydney on social');
+    layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); var tt = document.getElementById('tp-soc-title'); layer.setAttribute('aria-label', tt ? tt.textContent.trim() : 'Sydney on social');   // named as its section's heading (3 Dec 2026)
     layer.innerHTML = '<div id="tp-soc-view"></div><p class="visually-hidden" id="tp-soc-live" aria-live="polite"></p>' +
       '<button type="button" class="tp-soc-ctl tp-soc-pause" id="tp-soc-pause" aria-label="Pause">' + PAUSE + '</button>' +
       '<button type="button" class="tp-soc-ctl tp-soc-nav tp-soc-pprev" id="tp-soc-pprev" aria-label="Previous post" hidden>' + CHEV_L + '</button>' +

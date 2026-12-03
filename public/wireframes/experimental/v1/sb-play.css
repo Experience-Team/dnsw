@@ -28,12 +28,17 @@
 .sb-ob-h { margin: 0; font-family: var(--font-display, inherit); font-size: 1.5rem; line-height: 1.15; font-weight: 700; text-wrap: balance; outline: none; }
 .sb-ob-p { margin: var(--space-2) 0 0; font-size: .9375rem; line-height: 1.45; }
 .sb-ob-teams { margin: var(--space-4) calc(var(--space-5) * -1) 0; }
+/* Who are you kicking for?: the intro sits halfway between the heading and the cards, 32px from each (3 Dec 2026) */
+.sb-ob-panel--team .sb-ob-p { margin-top: var(--space-6, 32px); }
 /* "Kicking for [team]", for half a second after a tap, over the cards */
 .sb-ob-now { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 200; /* above the cards, which stack up to 24 and more when lifted */ margin: 0; padding: var(--space-4) var(--space-5); border-radius: 16px; background: rgba(0, 32, 16, .92); color: #fff; font-family: var(--font-display, inherit); font-size: 1.5rem; font-weight: 700; line-height: 1.15; text-align: center; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
 .sb-ob-now[hidden] { display: none; }
 .sb-ob.is-chosen .sb-ob-teams { pointer-events: none; }
 /* The hand's own caption and Clear all stay on Home: here a tap only ever chooses */
 #tp-phone .sb-ob .tp-under { display: none; }
+/* Laid out as a grid, the cards keep a margin on either side, lined up with the heading and intro, instead of touching the
+   screen's edges (3 Dec 2026): the hand runs 24px past the text for the fan, and the grid sits 16px inside the hand */
+.sb-ob .tp-fan2-wrap.is-grid { margin-inline: var(--space-2); margin-top: var(--space-2); }   /* with the teams' 16px and the grid's own 8px, 32px under the intro */
 
 /* The team screen sits on the pitch, as the game does (24 Nov): the same green and lines in high fidelity, greys in low.
    Small text on the pitch sits on dark chips, as in the game, so it keeps 4.5:1; the heading is large and cream */
@@ -58,6 +63,8 @@
   .pv-device #tp-phone .sb-ob-h { font-size: 2rem; }
   .pv-device #tp-phone .sb-ob-p { font-size: 1rem; }
   .pv-device #tp-phone .sb-ob-teams { margin-inline: 0; }
+  /* The fan's top card sits 6px inside the hand, so 10px here puts the arc 32px under the intro, as on a phone (3 Dec 2026) */
+  .pv-device #tp-phone .sb-ob .tp-fan2-wrap:not(.is-grid) { margin-top: 10px; }
   .pv-device #tp-phone .sb-ob .tp-home-cta { min-width: 0; align-self: auto; }
 }
 

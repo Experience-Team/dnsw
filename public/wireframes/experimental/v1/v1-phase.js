@@ -101,8 +101,9 @@
     var ts = teams();
     teamTitle.textContent = ts.length ? 'You’re following ' + names(ts) : 'Pick a team';
     teamIntro.hidden = !!ts.length;
-    // Clear teams (CLAUDE.md check 3): one action to start again, shown only once a team is picked; it replaced Follow no team
-    pick.innerHTML = gridHTML(ts) + (ts.length ? '<p class="v1-p-changing"><button type="button" class="tp-link" data-v1-clear="1">Clear teams</button></p>' + followHTML(ts) : '');
+    // Clear teams (CLAUDE.md check 3): one action to start again; it replaced Follow no team. Shown only once two or more teams are
+    // picked (3 Dec 2026, asked for): with one, a tap on that team takes it off
+    pick.innerHTML = gridHTML(ts) + (ts.length > 1 ? '<p class="v1-p-changing"><button type="button" class="tp-link" data-v1-clear="1">Clear teams</button></p>' : '') + (ts.length ? followHTML(ts) : '');
     var q = $('v1-p-quiet'); if (q) q.hidden = !!ts.length;   // "No team?" only means something before a team is picked
     if (!animate || still) return;   // a pick made in the sheet lands behind it, held still (no slide to throw the hold off)
     // A pick made here: the grid holds still and only what is new (the team's matches) comes in. From elsewhere: the whole section
