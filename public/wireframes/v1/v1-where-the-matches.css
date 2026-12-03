@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:85abbf332b3e copy:6a7f1a62147e */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:c31aee23bcef copy:cc34cece35d6 */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v1- is the prototype's prefix and c its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -27,7 +27,7 @@
 
 /* Full screen (2 Dec 2026, as Phase 2's trip map): the icon in the map's top right corner; open, the map is a layer over the whole
    screen with the cross in the same corner, 16px in (check 7). It grows from where it sat (the script animates its clip) */
-#tp-phone .v1-wm-full { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 4; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line, rgba(17, 17, 17, .2)); border-radius: var(--radius-md, 8px); background: var(--c-surface, #faf7f0); color: var(--c-ink); cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: background-color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .v1-wm-full { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 4; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line, rgba(17, 17, 17, .2)); border-radius: var(--radius-btn, 999px); background: var(--c-surface, #faf7f0); color: var(--c-ink); cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: background-color .18s var(--ease-out), transform .12s var(--ease-out); }
 #tp-phone .v1-wm-full svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #tp-phone .v1-wm-full:active { transform: scale(.94); }
 #tp-phone .v1-wm-full:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
@@ -47,7 +47,7 @@
   #tp-phone .v1-wm-filters::-webkit-scrollbar { display: none; }
   #tp-phone .v1-wm-chip { flex: none; white-space: nowrap; }
 }
-#tp-phone .v1-wm-chip { min-height: 36px; padding: 0 var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-pill); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .v1-wm-chip { min-height: 36px; padding: 0 var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-btn, 999px); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out), transform .12s var(--ease-out); }
 #tp-phone .v1-wm-chip:active { transform: scale(.96); }
 @media (hover: hover) { #tp-phone .v1-wm-chip[aria-pressed="false"]:hover { background: rgba(17, 17, 17, .06); } }
 #tp-phone .v1-wm-chip[aria-pressed="true"] { background: var(--c-ink); color: var(--c-paper, #faf7f0); }

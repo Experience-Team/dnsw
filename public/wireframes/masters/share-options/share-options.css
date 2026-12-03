@@ -20,7 +20,7 @@
 /* Save & share (22 Nov): icons in the tiles, the Spreadsheet tile with two actions, and the peek under the tiles */
 .__P__ss-opts .cn-tile-icon { display: grid; place-items: center; color: var(--c-ink); }
 .__P__ss-opts .cn-tile-icon svg, .__P__ss-mini svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.__P__ss-mini { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 var(--space-2); border: var(--bw-1) solid var(--c-line-strong); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semi); line-height: 1.2; text-align: center; white-space: nowrap; cursor: pointer; }
+.__P__ss-mini { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 var(--space-2); border: var(--bw-1) solid var(--c-line-strong); border-radius: var(--radius-btn, 999px); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semi); line-height: 1.2; text-align: center; white-space: nowrap; cursor: pointer; }
 .__P__ss-mini svg { flex: none; width: 14px; height: 14px; }
 .__P__ss-mini:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .__P__ss-mini:active { transform: scale(.98); }

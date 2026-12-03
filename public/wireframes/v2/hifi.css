@@ -165,3 +165,11 @@
 
 /* Add buttons: the optical nudge for this theme's condensed face (shared.css, Close and Add: optical polish) */
 :root[data-theme="hifi"] .cn-phone { --add-nudge: 1.5px; }
+
+/* Buttons are pills (3 Dec 2026, asked for): a rounded button stands out against the square cards, panels and tiles.
+   Only things you press to act take it; tags, pins, tiles, rows and cards stay square. --radius-btn is read by the masters'
+   own buttons too (the map's chips and toggles, Share options, Sydney on social's viewer) */
+:root[data-theme="hifi"] { --radius-btn: 999px; }
+:root[data-theme="hifi"] :is(#tp-phone, body) :is(.tp-home-cta, .tp-plan-btn, .tp-pill, .tp-add, .tp-chip, .tp-ts-chip, .cn-tl-chip,
+  .cn-tl-done, .tp-tl-pick, .tp-tl-exp, .tp-tl-share, .tp-go-btn, .tp-util-btn, .tp-skip, .tc-next, .tp-map-skip, .tp-foot-btn,
+  .cn-save, .tp-pm-ticket, .tp-dc-ideas) { border-radius: var(--radius-btn); }

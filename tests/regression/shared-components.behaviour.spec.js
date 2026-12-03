@@ -183,6 +183,22 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   });
 }
 
+// Buttons are pills against the square cards (3 Dec 2026): the map's chips and toggles (master) and the page's own buttons are
+// round in every prototype, while tags and the cards around them stay square
+for (const key of Object.keys(CFG.components['where-the-matches'].in)) {
+  const p = settings('where-the-matches', key), P = p.prefix;
+  test(`Buttons are pills, in ${p.name}: the map's chips and toggles and the page's buttons, not its cards`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(`/wireframes/${p.page}?phone&reset`);
+    await page.locator(`.${P}wm-chip`).first().scrollIntoViewIfNeeded();
+    const r = await page.evaluate((P) => {
+      const rad = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).borderTopLeftRadius : null; };
+      return { chip: rad(`.${P}wm-chip`), toggle: rad(`.${P}wm-swb`), full: rad(`.${P}wm-full`), cta: rad('.tp-home-cta'), card: rad(`.${P}wm-m`) };
+    }, P);
+    expect(r).toEqual({ chip: '999px', toggle: '999px', full: '999px', cta: '999px', card: '0px' });
+  });
+}
+
 // Go beyond the match: a row of cards that runs to the screen's edges, the first lined up with the heading
 for (const key of Object.keys(CFG.components['go-beyond'].in)) {
   const p = settings('go-beyond', key), B = p.tokens.B;

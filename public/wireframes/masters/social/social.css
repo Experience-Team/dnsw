@@ -31,7 +31,7 @@
 
 /* Visit the accounts */
 .__P__soc-visit { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
-.__P__soc-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-4); border: 1px solid currentColor; border-radius: var(--radius-pill, 999px); background: transparent; color: inherit; font: inherit; font-size: var(--fs-sm, .8125rem); font-weight: var(--fw-heavy, 700); line-height: 1; text-decoration: none; cursor: pointer; }
+.__P__soc-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-4); border: 1px solid currentColor; border-radius: var(--radius-btn, 999px); background: transparent; color: inherit; font: inherit; font-size: var(--fs-sm, .8125rem); font-weight: var(--fw-heavy, 700); line-height: 1; text-decoration: none; cursor: pointer; }
 .__P__soc-btn svg { width: 16px; height: 16px; flex: none; }
 .__P__soc-btn svg.__P__soc-ext { width: 12px; height: 12px; }
 @media (hover: hover) { .__P__soc-btn:hover { background: rgba(17, 17, 17, .06); } }
