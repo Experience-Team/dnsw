@@ -168,3 +168,11 @@ versions.
   come on with Now for real.
 - The `PRACFRAME` setting is retired, along with the small yellow Practice panel it switched back to. The test bed's
   toggle is now "The practice kick", which starts the practice in any prototype.
+
+## One name per venue: unchanged (3 Dec 2026)
+
+- Phase 1 and Experimental only. The masters Phase 2 shares take a `VENUE` token
+  (prototypes.json: where-the-matches, faqs, drop-goal), `null` in Phase 2, so its pins keep Olympic Park, Moore Park and
+  Newcastle, its FAQ keeps "Accor Stadium (Stadium Australia)" and Drop goal its own names. The fixtures master gained
+  `cnVenueName` and a `venue: true` flag on the Accor Stadium highlight, which Phase 2's code does not read. Checked against
+  the previous version: every string and label on the page the same, with and without a team.

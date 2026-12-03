@@ -220,3 +220,10 @@ never ran.
   come on with Now for real.
 - The `PRACFRAME` setting is retired, along with the small yellow Practice panel it switched back to. The test bed's
   toggle is now "The practice kick", which starts the practice in any prototype.
+## One name per venue (3 Dec 2026)
+
+- Asked for (with Experimental): each venue has one name everywhere, from `cnVenueName` in `concepts-fixtures.js`, the
+  non-sponsor name by default (to be confirmed with the team). In Phase 1: the match cards and the next-match lines
+  (`v2-phase1.js`), Your plan's rows, copied text and Apple Maps labels (`v2-saved.js`), the map's pins and stadium sheet
+  (pins showed Olympic Park, Moore Park and Newcastle; now the venue's name), the FAQ's transport answer (was "Accor Stadium
+  (Stadium Australia)"), Drop goal's match and travel lines, and Sydney Olympic Park's summary.

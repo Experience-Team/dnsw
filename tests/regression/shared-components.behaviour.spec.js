@@ -563,6 +563,11 @@ for (const key of Object.keys(CFG.components['maps-links'].in)) {
     expect(route).toMatch(new RegExp(`^https://www\\.google\\.com/maps/dir/\\?api=1&origin=${LL}&destination=${LL}&waypoints=${LL}(%7C${LL})+$`));
     // no travel line and no suburb searched for by name
     expect([route, ...links].join(' ')).not.toMatch(/min%20|Surry%20Hills%2C|%2C%20NSW/);
+    // Experimental: something not placed on a day yet (Cabramatta, from Drop goal) is under Add to maps but not on the route
+    if (key === 'experimental') {
+      expect(await items.allInnerTexts()).toContainEqual(expect.stringMatching(/Cabramatta/));
+      expect(route).not.toContain('-33.8945,150.9372');
+    }
     // a region with no centre point (Road trips in NSW) is left out rather than searched for
     expect(await items.allInnerTexts()).not.toContainEqual(expect.stringMatching(/Road trips/));
   });

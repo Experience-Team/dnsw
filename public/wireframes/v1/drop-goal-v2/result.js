@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/result.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:ef52089224b1 copy:e09e05c7495d */
+/* COPY of masters/drop-goal/result.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:59763a682d92 copy:7c623e69a0b6 */
 /* Drop goal: which place a goal lands in, the result screen, See the places, and Save.
    docs/drop-goal-brief.md (Result screen, Places). Style: docs/drop-goal-style.png (left).
    - The person's places come from where their picked teams play in NSW (the match fixtures, ../concepts-fixtures.js):
@@ -28,6 +28,11 @@
   const MON = { Oct: 9, Nov: 10 };
   const dateOf = f => { const m = /(\d+) (\w+)/.exec(f.d); return Date.UTC(2027, MON[m[2]], +m[1]); };
   const cityOf = f => (f.v === 'Newcastle Stadium' ? 'newcastle' : 'sydney');
+  /* One name per venue (3 Dec 2026, asked for): VENUE is the venue-name lookup (window.cnVenue, ../concepts-fixtures.js) in
+     Phase 1 and Experimental, so the match line and a place's travel line name each stadium by its one name; null in Phase 2,
+     which keeps the names as they were (prototypes.json) */
+  const VN = v => { const n = null; return n ? n(v) : v; };
+  const VNT = s => { const n = null; return n && s ? Object.keys(window.cnVenueName || {}).reduce((t, k) => t.split(k).join(n(k)), s) : s; };
   const matchesOf = teams => FIX.filter(f => f.t.split(' v ').some(t => teams.indexOf(t) > -1)).sort((a, b) => dateOf(a) - dateOf(b));
   function nextOf(ms) { const today = Date.now(); return ms.find(m => dateOf(m) + 864e5 > today) || ms[0] || null; }
 
@@ -40,7 +45,7 @@
      Contract §17: with no kick-off the time is left out */
   function matchLine(teams) {
     const m = teams[0] && nextOf(matchesOf([teams[0]]));
-    return m ? `${m.t} \u00b7 ${m.d}${m.k ? ', ' + m.k : ''} \u00b7 ${m.v}` : '';
+    return m ? `${m.t} \u00b7 ${m.d}${m.k ? ', ' + m.k : ''} \u00b7 ${VN(m.v)}` : '';
   }
 
   /* The set a goal draws from: which cities, and which one comes first in each round */
@@ -173,7 +178,7 @@
     const ml = watch ? '' : matchLine(teams);
     $('dg-r-match-row').hidden = !ml; $('dg-r-match').textContent = ml;
     $('dg-r-fits').textContent = fits(p, teams); $('dg-r-fits').classList.toggle('dg-sample', watch);
-    $('dg-r-travel').textContent = watch ? (p.location || 'Location to be confirmed') : p.travel ? p.travel + ' (estimate)' : 'Travel time to be confirmed';
+    $('dg-r-travel').textContent = watch ? (p.location || 'Location to be confirmed') : p.travel ? VNT(p.travel) + ' (estimate)' : 'Travel time to be confirmed';
     /* The place's own page, in a new tab: sydney.com or visitnsw.com, named in the link (a watch party has no page) */
     const out = $('dg-r-out');
     if (!watch && p.url) {

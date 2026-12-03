@@ -1,4 +1,4 @@
-/* COPY of masters/fixtures/concepts-fixtures.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:253c92e649ff copy:253c92e649ff */
+/* COPY of masters/fixtures/concepts-fixtures.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:0dd2d3a794c1 copy:0dd2d3a794c1 */
 /* Placeholder fixtures for the Concepts timeline: the 44 matches in the RWC page's fixture list
    (pages/rugby-world-cup.html, #rwc-fixtures), trimmed. d date, t teams (null for knockout matches not yet drawn),
    s stage, v venue, p precinct, k kick-off (Sydney time), a city when the match is outside NSW.
@@ -60,6 +60,15 @@ window.cnFixtures = [
 /* The city each NSW stadium is in (20 Nov), for the match clash rule: interstate matches name their city in `a`; NSW
    matches take it from their venue here. Proposed `gap` field `city` on a match (docs/product-data-contract.md §17). */
 window.cnVenueCity = { 'Sydney Football Stadium': 'Sydney', 'Stadium Australia': 'Sydney', 'Newcastle Stadium': 'Newcastle' };
+/* The one name each NSW stadium goes by (3 Dec 2026, asked for), wherever a venue is named: cards, pins, lists, maps
+   labels and copied text. The key is the venue as the data stores it (a match's `v`), which never changes; the value is
+   the name people see. The default is the non-sponsor name, as tournament venues often drop sponsor names (Stadium
+   Australia, not Accor Stadium; Sydney Football Stadium, not Allianz Stadium; Newcastle Stadium, not McDonald Jones
+   Stadium). To be confirmed with the team: changing a value here renames the venue everywhere in Phase 1 and
+   Experimental. Phase 2 does not read it (Phase 2 must not change). cnVenue(v) gives the name for a venue key, or the key
+   itself for one not listed (an interstate stadium). */
+window.cnVenueName = { 'Stadium Australia': 'Stadium Australia', 'Sydney Football Stadium': 'Sydney Football Stadium', 'Newcastle Stadium': 'Newcastle Stadium' };
+window.cnVenue = function (v) { return (window.cnVenueName && window.cnVenueName[v]) || v; };
 
 /* GAP DATA: real places, indicative details. Pub screenings, fan zones and the Rugby World Cup village are not in
    the live data. Per CLAUDE.md they render from fixtures only, with the pink gap marker (shown with Annotations on).
@@ -347,10 +356,11 @@ window.cnMatchTravel = (function () {
 })();
 
 /* Highlights of the area around each NSW stadium, for Home's host city sheets (19 Nov 2026). Copy supplied by the user
-   and summarised; proposed contract field highlights (gap, docs/product-data-contract.md §16). Prototype data only. */
+   and summarised; proposed contract field highlights (gap, docs/product-data-contract.md §16). Prototype data only.
+   venue: true marks the stadium itself: Phase 1 and Experimental title it with cnVenue (its one name); Phase 2 keeps title. */
 window.cnHostHighlights = {
   'Stadium Australia': [
-    { title: 'Accor Stadium', text: 'Built for the 2000 Olympics, with room for 82,500. Major sport and concerts, and where Cathy Freeman won gold.' },
+    { title: 'Accor Stadium', venue: true, text: 'Built for the 2000 Olympics, with room for 82,500. Major sport and concerts, and where Cathy Freeman won gold.' },
     { title: 'Sydney Olympic Park Aquatic Centre', text: 'Swim in the pool where Ian Thorpe won gold. Four heated indoor pools, a rapid river ride, a giant slide and the Dive into History exhibition.' },
     { title: 'URBNSURF Sydney', text: 'Sydney\u2019s first urban surf park: up to 200 waves an hour, from gentle whitewater to steep barrels. From $5.' },
     { title: 'Bicentennial Park', text: '35 km of cycling paths, wetlands and free barbecues.' }

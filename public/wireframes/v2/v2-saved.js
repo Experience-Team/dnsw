@@ -15,6 +15,8 @@
    - Add from the page, with the button on screen: a dot flies into the button, the button bumps, the badge counts up.
    Everything is kept in Version 2's saved state (v2:tp-pick-v1, added), which Reset prototype clears. */
 (function () {
+  // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
+  function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var tp = window.v2Picker, phone = document.getElementById('tp-phone');
   if (!tp || !phone) return;
   var state = tp.state, esc = tp.esc, reduce = tp.reduce || matchMedia('(prefers-reduced-motion: reduce)');
@@ -88,8 +90,8 @@
       var city = f.a || (window.cnVenueCity || {})[f.v] || f.p || '';
       return { id: 'match:' + f.d + ':' + f.t, type: 'Match', name: f.t, fix: f, fixed: true,
         // outside NSW where it is played isn't relevant (3 Dec 2026): the name carries an Interstate tag instead
-        line: f.d + (f.k ? ', ' + f.k + ' Sydney time' : '') + (f.a ? ' · ' + f.a + ' (Fan Zones and Villages TBA)' : ' · ' + f.v + (city ? ', ' + city : '')), away: !!f.a,
-        place: f.a ? null : { kind: 'match', host_city: cityOf(f), location: f.v + ', ' + city },
+        line: f.d + (f.k ? ', ' + f.k + ' Sydney time' : '') + (f.a ? ' · ' + f.a + ' (Fan Zones and Villages TBA)' : ' · ' + VN(f.v) + (city ? ', ' + city : '')), away: !!f.a,
+        place: f.a ? null : { kind: 'match', host_city: cityOf(f), location: VN(f.v) + ', ' + city },
         pic: '<span class="v2-sv-pic v2-sv-pic--poster" style="background:' + c.bg + '" aria-hidden="true"><i style="background:' + c.band + '"></i></span>' };
     });
   }
@@ -395,7 +397,7 @@
   }
   // Add to calendar: the team's matches (NSW and interstate) and any watch parties, with a link for each app
   function calItems() {
-    return teamMatches().map(function (f) { return { what: f.t, when: f.d + (f.k ? ', ' + f.k : ''), where: f.v + ', ' + (f.a || f.p || ''), d: f.d, k: f.k }; })
+    return teamMatches().map(function (f) { return { what: f.t, when: f.d + (f.k ? ', ' + f.k : ''), where: VN(f.v) + ', ' + (f.a || f.p || ''), d: f.d, k: f.k }; })
       .concat(rows().filter(function (r) { return r.type === 'Watch party'; }).map(function (r) { return { what: 'Watch ' + r.place.match.t + ' at ' + r.name, when: r.place.match.d + (r.fix && r.fix.k ? ', ' + r.fix.k : ''), where: r.place.location || r.name, d: r.place.match.d, k: r.fix && r.fix.k }; }))
       .map(function (e) { var l = calLinks(e); return { what: e.what, when: e.when + ', ' + e.where, google: l.google, outlook: l.outlook }; });
   }
@@ -411,7 +413,7 @@
     if (p.kind === 'region') return MAPS.centre(r.name);
     return MAPS.dropGoal(p);   // a Drop goal place or watch party
   }
-  function labelOf(r) { return r.place.kind === 'match' && r.fix ? r.fix.v : r.name; }   // the place's name: a match's stadium
+  function labelOf(r) { return r.place.kind === 'match' && r.fix ? VN(r.fix.v) : r.name; }   // the place's name: a match's stadium
   function mapRows() { return rows().filter(function (r) { return placeLL(r); }); }
   function placeItems() { return mapRows().map(function (r) { var l = MAPS.place(placeLL(r), labelOf(r)); return { what: r.name, when: r.line, google: l.google, apple: l.apple }; }); }
   function routeUrl() { return MAPS ? MAPS.route(mapRows().map(function (r) { return { ll: placeLL(r), label: labelOf(r) }; })) : null; }

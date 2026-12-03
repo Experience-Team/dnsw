@@ -132,7 +132,7 @@
     var ms = core.atVenue(v), f0 = ms[0] || {}, city = core.cityOf(f0), cur = current(), n = ms.length;
     var mine = cur ? ms.filter(function (f) { return f.t && f.t.split(' v ').indexOf(cur) > -1; }).length : 0;
     return '<img class="__P__wm-sh-img __P__wm-sh-pic" src="assets/images/' + VEN_PIC[v] + '.webp" alt="" width="1200" height="675" decoding="async">' +
-      '<h2 class="__P__wm-sh-t" id="__P__wm-sh-title" tabindex="-1">' + esc(v) + '</h2>' +
+      '<h2 class="__P__wm-sh-t" id="__P__wm-sh-title" tabindex="-1">' + esc(core.name ? core.name(v) : v) + '</h2>' +
       '<p class="__P__wm-sh-why">' + esc((f0.p && f0.p !== city ? f0.p + ', ' : '') + city) + '. ' + n + (n === 1 ? ' match' : ' matches') + ' here' + (mine ? ', ' + mine + ' of them ' + cur + '\u2019s' : '') + '.</p>' +
       '<h3 class="__P__wm-sh-h">Matches here</h3><ul class="__P__wm-sh-ms">' + ms.map(core.card).join('') + '</ul>';
   }
@@ -188,7 +188,7 @@
     } else if (sh.animate) sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
     if (tp.toastHide) tp.toastHide(true);   // a toast belongs to the screen it appeared on (check 11)
     sh.querySelector('#__P__wm-sh-title').focus({ preventScroll: true });
-    tp.say((k === 'venue' ? id : d ? d.title : s.name) + ', details opened.');
+    tp.say((k === 'venue' ? (core.name ? core.name(id) : id) : d ? d.title : s.name) + ', details opened.');
   }
   function closeSheet() {
     if (!shOpen) return;

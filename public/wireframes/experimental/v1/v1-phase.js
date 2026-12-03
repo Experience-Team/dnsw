@@ -11,6 +11,8 @@
    Data: the NSW matches are Version 1's own fixtures (v1/concepts-fixtures.js). */
 (function () {
   'use strict';
+  // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
+  function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var tp = window.tpPicker, phone = document.getElementById('tp-phone');
   if (!tp || !phone) return;
   var FX = window.cnFixtures || [], VC = window.cnVenueCity || {}, HL = window.cnHostHighlights || {}, TRIPS = window.cnTrips || [];
@@ -54,7 +56,7 @@
   var changing = false, shown = undefined;   // shown: the team the sections were last drawn for (null: none)
   function plainRow(f) {
     var teams = isPool(f) ? f.t : 'Teams to be decided';
-    var where = f.a ? f.v + ', ' + f.a : f.v + ', ' + cityOf(f);
+    var where = f.a ? VN(f.v) + ', ' + f.a : VN(f.v) + ', ' + cityOf(f);
     return '<li class="v1-p-pm"><span class="v1-p-pm-d">' + esc(f.d) + '</span> <span class="v1-p-pm-t">' + esc(teams) + '</span> <span class="v1-p-pm-w">' + esc(where) + ', ' + esc(kick(f)) + '</span></li>';
   }
   function gridHTML(cur) {
@@ -129,18 +131,18 @@
 
   /* ---------- 6. Make more of match day: the venue precincts ---------- */
   var VEN = [
-    { v: 'Sydney Football Stadium', name: 'Moore Park', city: 'Sydney', line: 'The Sydney Football Stadium, with the cricket ground, the parklands and the Entertainment Quarter beside it.', link: null },
-    { v: 'Stadium Australia', name: 'Sydney Olympic Park', city: 'Sydney', line: 'Stadium Australia and the Olympic precinct: pools, a surf park and 35 km of paths.', link: ['https://www.sydney.com/destinations/sydney/sydney-west/sydney-olympic-park', 'sydney.com'] },
-    { v: 'Newcastle Stadium', name: 'Newcastle', city: 'Newcastle', line: 'Newcastle Stadium at Broadmeadow, a short trip from the harbour, the baths and the beaches.', link: ['https://www.visitnsw.com/destinations/north-coast/newcastle-area', 'visitnsw.com'] }
+    { v: 'Sydney Football Stadium', name: 'Moore Park', city: 'Sydney', line: '{v}, with the cricket ground, the parklands and the Entertainment Quarter beside it.', link: null },
+    { v: 'Stadium Australia', name: 'Sydney Olympic Park', city: 'Sydney', line: '{v} and the Olympic precinct: pools, a surf park and 35 km of paths.', link: ['https://www.sydney.com/destinations/sydney/sydney-west/sydney-olympic-park', 'sydney.com'] },
+    { v: 'Newcastle Stadium', name: 'Newcastle', city: 'Newcastle', line: '{v} at Broadmeadow, a short trip from the harbour, the baths and the beaches.', link: ['https://www.visitnsw.com/destinations/north-coast/newcastle-area', 'visitnsw.com'] }
   ];
   var venuesEl = $('v1-p-venues-list'), venuesIntro = $('v1-p-venues-intro');
   function venueHTML(x, cur) {
     var mine = cur ? nswOf(cur).filter(function (f) { return f.v === x.v; }) : [], hl = (HL[x.v] || []).slice(0, 3);
     return '<li class="v1-p-venue' + (mine.length ? ' is-yours' : '') + '" data-v1-ven="' + esc(x.v) + '">' +
-      '<h4 class="v1-p-venue-t">' + esc(x.name) + '</h4><p class="v1-p-venue-s">' + esc(x.v) + ', ' + esc(x.city) + '</p>' +
+      '<h4 class="v1-p-venue-t">' + esc(x.name) + '</h4><p class="v1-p-venue-s">' + esc(VN(x.v)) + ', ' + esc(x.city) + '</p>' +
       (mine.length ? '<p class="v1-p-venue-y"><strong>' + esc(cur) + ' play here:</strong> ' + mine.map(function (f) { return esc(f.d); }).join(', ') + '</p>' : '') +
-      '<p class="v1-p-venue-l">' + esc(x.line) + '</p>' +
-      (hl.length ? '<ul class="v1-p-venue-h">' + hl.map(function (h) { return '<li>' + esc(h.title) + '</li>'; }).join('') + '</ul>' : '') +
+      '<p class="v1-p-venue-l">' + esc(x.line.replace('{v}', VN(x.v))) + '</p>' +
+      (hl.length ? '<ul class="v1-p-venue-h">' + hl.map(function (h) { return '<li>' + esc(h.venue ? VN(x.v) : h.title) + '</li>'; }).join('') + '</ul>' : '') +
       (x.link ? '<a class="tp-link tp-out" href="' + x.link[0] + '" target="_blank" rel="noopener">More about ' + esc(x.name) + ' on ' + x.link[1] + '<span class="visually-hidden"> (opens in a new tab)</span></a>'
         : '<p class="tp-home-ph">[Sample: the link to the Moore Park page is to come]</p>') + '</li>';
   }
@@ -171,7 +173,7 @@
   function nextLine(cur) {
     if (!cur) return '';
     var n = nswOf(cur)[0];
-    if (n) return 'Next NSW match: ' + n.d + ', ' + n.t + ', ' + n.v + ' (' + kick(n) + ')';
+    if (n) return 'Next NSW match: ' + n.d + ', ' + n.t + ', ' + VN(n.v) + ' (' + kick(n) + ')';
     return cur + ' play interstate. Watch with other fans in NSW.';
   }
   function renderShare() {

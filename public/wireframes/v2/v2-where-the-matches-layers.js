@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:27028ceef02e copy:2bdf6a9565b4 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:80a1eb5e7d6b copy:ecd80dd32b57 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -133,7 +133,7 @@
     var ms = core.atVenue(v), f0 = ms[0] || {}, city = core.cityOf(f0), cur = current(), n = ms.length;
     var mine = cur ? ms.filter(function (f) { return f.t && f.t.split(' v ').indexOf(cur) > -1; }).length : 0;
     return '<img class="v2-wm-sh-img v2-wm-sh-pic" src="assets/images/' + VEN_PIC[v] + '.webp" alt="" width="1200" height="675" decoding="async">' +
-      '<h2 class="v2-wm-sh-t" id="v2-wm-sh-title" tabindex="-1">' + esc(v) + '</h2>' +
+      '<h2 class="v2-wm-sh-t" id="v2-wm-sh-title" tabindex="-1">' + esc(core.name ? core.name(v) : v) + '</h2>' +
       '<p class="v2-wm-sh-why">' + esc((f0.p && f0.p !== city ? f0.p + ', ' : '') + city) + '. ' + n + (n === 1 ? ' match' : ' matches') + ' here' + (mine ? ', ' + mine + ' of them ' + cur + '\u2019s' : '') + '.</p>' +
       '<h3 class="v2-wm-sh-h">Matches here</h3><ul class="v2-wm-sh-ms">' + ms.map(core.card).join('') + '</ul>';
   }
@@ -189,7 +189,7 @@
     } else if (sh.animate) sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
     if (tp.toastHide) tp.toastHide(true);   // a toast belongs to the screen it appeared on (check 11)
     sh.querySelector('#v2-wm-sh-title').focus({ preventScroll: true });
-    tp.say((k === 'venue' ? id : d ? d.title : s.name) + ', details opened.');
+    tp.say((k === 'venue' ? (core.name ? core.name(id) : id) : d ? d.title : s.name) + ', details opened.');
   }
   function closeSheet() {
     if (!shOpen) return;
