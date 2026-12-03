@@ -180,24 +180,24 @@ components:
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.chalk}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.pill}"
     height: "36px"
   button-primary-hover:
     backgroundColor: "{colors.ink-hover}"
   button-secondary:
     backgroundColor: "{colors.chalk}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.pill}"
     height: "36px"
   button-add:
     backgroundColor: "{colors.surface-3}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.pill}"
     height: "36px"
   button-foot:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.chalk}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.pill}"
     height: "36px"
   capsule-nav:
     backgroundColor: "{colors.ink}"
@@ -364,8 +364,10 @@ On the wireframes, static pages are flat. Prototype layers use the shadow vocabu
 ## Shapes
 
 **Prototype: square by default.**
-- Buttons, cards, tags, fields and team cards have no radius.
-- The exceptions are named:
+- Cards, tags, fields and team cards have no radius.
+- Action buttons are pills (`--radius-btn`, 999px, set in each prototype's `hifi.css`), so they stand out
+  against the square cards (3 Dec 2026). Drop goal keeps its own shapes.
+- The other exceptions are named:
   - the capsule nav (22px);
   - the desktop rail (12px);
   - sheet tops (16px);
@@ -380,7 +382,7 @@ On the wireframes, static pages are flat. Prototype layers use the shadow vocabu
 
 **Prototype**
 - **Buttons.**
-  - Primary is ink fill with chalk text, 36px, square.
+  - Primary is ink fill with chalk text, 36px, a pill.
   - Secondary is a chalk fill with a 1px ink outline.
   - Add is a surface-3 fill with an ink plus icon. It reads Added with a tick once added.
   - The step foot is full width on a phone and 440px centred on desktop.
@@ -402,7 +404,7 @@ On the wireframes, static pages are flat. Prototype layers use the shadow vocabu
 
 **Do**
 - Keep a prototype layout to chalk and ink plus one colourway, with volt for In NSW and highlights.
-- Keep corners square unless a component above names its radius.
+- Keep corners square unless a component above names its radius. Action buttons are pills.
 - Keep body text at 16px or more and every label at 12px or more.
 - Set short caps labels in Mono, always in capitals.
 - Mark sample data with the annotations wash, and show "Sample" only with Annotations on.

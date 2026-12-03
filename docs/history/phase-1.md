@@ -228,6 +228,18 @@ never ran.
   (pins showed Olympic Park, Moore Park and Newcastle; now the venue's name), the FAQ's transport answer (was "Accor Stadium
   (Stadium Australia)"), Drop goal's match and travel lines, and Sydney Olympic Park's summary.
 
+## Tightening: a tinted plan panel, fewer lines, pill buttons (3 Dec 2026)
+
+- Asked for: Phase 1 still basic, a bit tighter, and Take your plan with you less line-y and boxy. The plan is one tinted
+  panel with no lines: a Mono caps label, the team's flag beside the match count, then Share and export options and "Your
+  plan is saved on this device only." inside it (to the right of the summary on desktop). The empty state is unchanged.
+- Content cards lose their outlines (Go beyond regions, Where the matches are cards, now tinted; your team's match keeps a
+  2px ink ring). Social's Visit buttons are underlined text links. The page foot loses its rule above Stay in the loop.
+- Asked for: "Make all buttons rounded." Action buttons are pills in all three prototypes (`--radius-btn` in `hifi.css`, and
+  in the where-the-matches, share-options and social masters). Cards, tags and fields stay square; Drop goal is unchanged.
+- The full-screen map's cross is hidden while the map grows or shrinks and fades in when the move ends: during the move it
+  sat outside the cut and a tap on it was lost. Phase 1 and Experimental (Phase 2 is frozen; `WMCROSS` token).
+
 ## Tester feedback: the match map's filters, pins and the team picker (3 Dec 2026)
 
 - The map's one row of filters (All, the team, Sydney, Newcastle, Later rounds) mixed a team, places and a stage. Now (master
