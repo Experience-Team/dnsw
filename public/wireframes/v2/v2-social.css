@@ -1,4 +1,4 @@
-/* COPY of masters/social/social.css for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:c481e324eeb0 copy:f8a5774269aa */
+/* COPY of masters/social/social.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:0ea09a7b259f copy:5f874a2d4015 */
 /* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy): the Home section and its full-screen viewer.
    Script: social.js. */
 .v2-soc[hidden] { display: none; }
@@ -32,10 +32,15 @@
 
 /* Visit the accounts */
 .v2-soc-visit { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
-.v2-soc-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-4); border: 1px solid currentColor; border-radius: var(--radius-pill, 999px); background: transparent; color: inherit; font: inherit; font-size: var(--fs-sm, .8125rem); font-weight: var(--fw-heavy, 700); line-height: 1; text-decoration: none; cursor: pointer; }
+.v2-soc-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-4); border: 1px solid currentColor; border-radius: var(--radius-btn, 999px); background: transparent; color: inherit; font: inherit; font-size: var(--fs-sm, .8125rem); font-weight: var(--fw-heavy, 700); line-height: 1; text-decoration: none; cursor: pointer; }
 .v2-soc-btn svg { width: 16px; height: 16px; flex: none; }
 .v2-soc-btn svg.v2-soc-ext { width: 12px; height: 12px; }
 @media (hover: hover) { .v2-soc-btn:hover { background: rgba(17, 17, 17, .06); } }
+/* On the page, Visit is a text link with its arrow (3 Dec 2026): a line round it said "box", and the page has enough of those.
+   The viewer's buttons over the dark layer keep theirs */
+.v2-soc-visit { gap: var(--space-2) var(--space-6, 2rem); }
+.v2-soc-visit .v2-soc-btn { min-height: 36px; padding: 0; border: 0; border-radius: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .v2-soc-visit .v2-soc-btn:hover { background: none; text-decoration-thickness: 2px; } }
 .v2-soc-say { margin-top: var(--space-2); font-size: .8125rem; line-height: 1.4; color: var(--c-ink-2); }
 
 /* The viewer: over the whole phone, stories and a single post. The close cross sits top right, 16px from the edge */

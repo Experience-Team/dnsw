@@ -3,18 +3,18 @@
    peeks. Cards are square with a 1px ink line, all one height, the link at the foot */
 #tp-phone .__B__-regions { display: flex; gap: var(--space-3); margin: var(--space-4) calc(-1 * var(--__B__-bleed, var(--space-5))) 0; padding: 0 var(--__B__-bleed, var(--space-5)) var(--space-1); list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--__B__-bleed, var(--space-5)); scrollbar-width: none; }
 #tp-phone .__B__-regions::-webkit-scrollbar { display: none; }
-#tp-phone .__B__-region { flex: 0 0 min(280px, 76%); scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--space-2); box-sizing: border-box; padding: var(--__B__-pad, var(--space-4)); border: 1px solid var(--c-ink); background: var(--c-paper, #faf7f0); }
+#tp-phone .__B__-region { flex: 0 0 min(280px, 76%); scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--space-2); box-sizing: border-box; padding: 0; border: 0; background: none; }   /* no box (3 Dec 2026): the photo carries the card, and the words start at its left edge */
 #tp-phone .__B__-region-t { margin: 0; font-size: 1.25rem; font-weight: var(--fw-semi); line-height: 1.2; }
 #tp-phone .__B__-region-g { margin: 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
 #tp-phone .__B__-region-l { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
 #tp-phone .__B__-region .tp-link { margin-top: auto; align-self: flex-start; }
 /* The picture (2 Dec 2026): edge to edge across the top of the card, inside its line, a little wider than tall */
-#tp-phone .__B__-region-img { display: block; aspect-ratio: 4 / 3; margin: calc(-1 * var(--__B__-pad, var(--space-4))) calc(-1 * var(--__B__-pad, var(--space-4))) var(--space-2); background-color: var(--c-surface-2, #efebe2); background-size: cover; background-position: center; }
+#tp-phone .__B__-region-img { display: block; aspect-ratio: 4 / 3; margin: 0 0 var(--space-2); background-color: var(--c-surface-2, #efebe2); background-size: cover; background-position: center; }
 /* Add (Phase 1), under the link at the card's foot */
 #tp-phone .__B__-region-add { margin: var(--space-1) 0 0; }
 
 /* Desktop (the 12-column page) */
 @media (min-width: 801px) {
   html[data-flow="__FLOW__"].pv-device #tp-phone .__B__-regions { gap: var(--space-5); }
-  html[data-flow="__FLOW__"].pv-device #tp-phone .__B__-region { flex-basis: 320px; --__B__-pad: var(--space-5); }
+  html[data-flow="__FLOW__"].pv-device #tp-phone .__B__-region { flex-basis: 320px; }
 }

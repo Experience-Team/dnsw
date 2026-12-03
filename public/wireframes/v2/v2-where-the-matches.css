@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:471ecb2da468 copy:cf3e90caee8b */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:c3e9ae9127b3 copy:08bf607375db */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v2- is the prototype's prefix and v2 its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -29,7 +29,7 @@
 
 /* Full screen (2 Dec 2026, as Phase 2's trip map): the icon in the map's top right corner; open, the map is a layer over the whole
    screen with the cross in the same corner, 16px in (check 7). It grows from where it sat (the script animates its clip) */
-#tp-phone .v2-wm-full { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 4; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line, rgba(17, 17, 17, .2)); border-radius: var(--radius-md, 8px); background: var(--c-surface, #faf7f0); color: var(--c-ink); cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: background-color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .v2-wm-full { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 4; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line, rgba(17, 17, 17, .2)); border-radius: var(--radius-btn, 999px); background: var(--c-surface, #faf7f0); color: var(--c-ink); cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: background-color .18s var(--ease-out), transform .12s var(--ease-out); }
 #tp-phone .v2-wm-full svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #tp-phone .v2-wm-full:active { transform: scale(.94); }
 #tp-phone .v2-wm-full:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
@@ -49,7 +49,7 @@
   #tp-phone .v2-wm-filters::-webkit-scrollbar { display: none; }
   #tp-phone .v2-wm-chip { flex: none; white-space: nowrap; }
 }
-#tp-phone .v2-wm-chip { min-height: 36px; padding: 0 var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-pill); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .v2-wm-chip { min-height: 36px; padding: 0 var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-btn, 999px); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out), transform .12s var(--ease-out); }
 #tp-phone .v2-wm-chip:active { transform: scale(.96); }
 @media (hover: hover) { #tp-phone .v2-wm-chip[aria-pressed="false"]:hover { background: rgba(17, 17, 17, .06); } }
 #tp-phone .v2-wm-chip[aria-pressed="true"] { background: var(--c-ink); color: var(--c-paper, #faf7f0); }
@@ -60,11 +60,12 @@
    square with a 1px ink line like Go beyond's, all one height, the Tickets link at the foot */
 #tp-phone .v2-wm-list { display: flex; gap: var(--space-3); list-style: none; margin: var(--space-4) calc(-1 * var(--v2-wm-br, var(--space-5))) 0 calc(-1 * var(--v2-wm-bl, var(--space-5))); padding: 0 var(--v2-wm-br, var(--space-5)) 0 var(--v2-wm-bl, var(--space-5)); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--v2-wm-bl, var(--space-5)) var(--v2-wm-br, var(--space-5)); scrollbar-width: none; }
 #tp-phone .v2-wm-list::-webkit-scrollbar { display: none; }
-#tp-phone .v2-wm-m { flex: 0 0 min(280px, 76%); scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; box-sizing: border-box; padding: var(--space-4); border: 1px solid var(--c-ink); background: var(--c-paper, #faf7f0); font-size: var(--fs-base); line-height: 1.35; }
+#tp-phone .v2-wm-m { flex: 0 0 min(280px, 76%); scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; box-sizing: border-box; padding: var(--space-4); border: 0; background: var(--c-surface-2, #f1ece1); font-size: var(--fs-base); line-height: 1.35; }
 #tp-phone .v2-wm-m > * { max-width: 100%; }
 #tp-phone .v2-wm-m-d { font-weight: var(--fw-semi); }
 #tp-phone .v2-wm-m-t { font-weight: var(--fw-bold); font-size: 1.0625rem; }
-#tp-phone .v2-wm-m.is-yours { box-shadow: inset 0 0 0 1px var(--c-ink); }
+/* A tint, not a line, says it is content (3 Dec 2026); the picked team's matches wear the 2px ink line the team card has */
+#tp-phone .v2-wm-m.is-yours { box-shadow: inset 0 0 0 2px var(--c-ink); }
 #tp-phone .v2-wm-m-tm { white-space: nowrap; }
 #tp-phone .v2-wm-m-fl { display: inline-block; margin-right: 6px; vertical-align: -1px; }
 #tp-phone .v2-wm-m-fl .tp-fl { display: block; width: 20px; height: 13px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .25); }

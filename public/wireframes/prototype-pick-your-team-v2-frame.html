@@ -262,9 +262,14 @@
           <section class="tp-home-sec" id="tp-home-share" data-v2-sl="Share your plan" aria-labelledby="tp-home-share-title">
             <h2 class="tp-sec-title" id="tp-home-share-title">Take your plan with you</h2>
             <p class="tp-home-intro">Send it to whoever you&rsquo;re travelling with, put the matches in your calendar, or keep a copy for the trip.</p>
-            <div class="v2-p1-sharecard" id="v2-p1-sharecard"></div>
-            <button type="button" class="tp-home-cta tp-home-cta--line" id="v2-p1-share-btn" aria-haspopup="dialog">Share and export options</button>
-            <p class="v2-p1-device">Your plan is saved on this device only.</p>
+            <!-- One tinted panel (3 Dec 2026): what the plan holds, then the button and where the plan is kept, inside it, no lines -->
+            <div class="v2-p1-sharecard" id="v2-p1-sharecard">
+              <div class="v2-p1-sc-sum" id="v2-p1-sc-sum"></div>
+              <div class="v2-p1-sc-act">
+                <button type="button" class="tp-home-cta tp-home-cta--line" id="v2-p1-share-btn" aria-haspopup="dialog">Share and export options</button>
+                <p class="v2-p1-device">Your plan is saved on this device only.</p>
+              </div>
+            </div>
           </section>
           <!-- Updates: email only (principle 2); consent wording to come -->
           <section class="tp-home-sec" id="tp-home-news" data-v2-sl="Get updates" aria-labelledby="tp-home-news-title">
@@ -533,7 +538,7 @@
       'Data: the one-line descriptions are the prototype\u2019s own and sample until the content team confirms them. The links go to pages on visitnsw.com.'
     ] },
     { sel: '#tp-home-share', title: 'Take your plan with you', points: [
-      'The card says what the plan holds: the team\u2019s matches, what is saved, and the next match. Phase 1\u2019s plan has no days or place to stay, so the card has neither.',
+      'One tinted panel, with no lines, says what the plan holds: the team\u2019s matches (with the team\u2019s flag, 3 Dec 2026), what is saved, and the next match. Share and export options and where the plan is kept sit inside it; on desktop they sit to the right of the summary. Phase 1\u2019s plan has no days or place to stay, so the panel has neither.',
       'Share and export options opens Your plan at its share step, with Phase 2\u2019s options and groups: Share (phones only), Copy link, Email, Copy plan, calendar and maps links for each app, a table and a spreadsheet copy. With nothing saved it opens on Your plan, whose empty state says how to add.',
       'Copy link carries the plan (the team and what is saved) to another browser. On desktop the FAQs, this and the updates sign-up are full-width bands.'
     ] },
@@ -570,8 +575,8 @@
     ] },
     { sel: '#v2-play', title: 'Drop goal', points: [
       'Design: styled to docs/drop-goal-style.png: the kick screen (right) and the result screen (left). After a goal on a phone the card slides up and pushes the field off the top in one movement and fills the screen, with Kick again as a white pill where Back sits, top left, which goes back to the field (3 Dec 2026); from 700px wide the posts and the framed place sit beside the card.',
-      'Shared game (2 Dec 2026): Drop goal is one master for every prototype (masters/drop-goal, from Phase 2\u2019s copy), so Phase 1 has the 28 Nov playtest changes: the flat meter that fills, the landing ring, the Practice panel and Now for real card, How to play, Kicked and Too late, the goal naming the place, and taps taken on release. Phase 1 has no nation table (a setting on the master, TABLE, 2 Dec 2026): no table, no Share the table, and no +3 or points for a goal.',
-      'Practice kick: the first time the pitch is shown, and from How to play. A Practice panel says it doesn\u2019t count and the ball waits. Tap to drop, the ball stops at the bounce, Tap now to kick. It ends on Got it (That\u2019s the timing), never a goal, then a Now for real card says the ball won\u2019t wait; a tap starts the game, or it starts itself. It can be skipped and does not count: no place, nothing used from the rotation.',
+      'Shared game (2 Dec 2026): Drop goal is one master for every prototype (masters/drop-goal, from Phase 2\u2019s copy), so Phase 1 has the 28 Nov playtest changes: the flat meter that fills, the landing ring, the practice kick and Now for real card, How to play, Kicked and Too late, the goal naming the place, and taps taken on release. Phase 1 has no nation table (a setting on the master, TABLE, 2 Dec 2026): no table, no Share the table, and no +3 or points for a goal.',
+      'Practice kick: the first time the pitch is shown, and from How to play. It has its own frame (3 Dec 2026): a yellow Practice kick banner with Skip practice, saying it doesn\u2019t count and the ball waits, a dashed yellow border, and a dim pitch with no floodlights. Step 1 of 2: tap to drop, with a finger on the ball; the ball stops at the bounce; Step 2 of 2: tap to kick, the finger on the ball again. It ends on Got it (That\u2019s the timing), never a goal, then the floodlights come on and a Now for real card says the ball won\u2019t wait; a tap starts the game, or it starts itself. It can be skipped and does not count: no place, nothing used from the rotation.',
       'Try it: tap, click, Space or Enter drops the ball, and again kicks it as it bounces. The call to act follows the taps: Tap to drop, Tap to kick, then Kick now (yellow) while a kick would score, in step with the bar\u2019s KICK zone. Early goes wide, late falls short, and one tap alone says No kick. A miss on the first real kick is the game\u2019s own miss line.',
       'Wording: with a mouse the game says Click wherever it says Tap: the calls to act, the hints, the miss lines and the practice kick.',
       'Practice kick, quieter: while it is on, Kicking for [team] and How to play are hidden, and fade in when the game is ready. A second press before the bounce says Too soon. Wait for the bounce, then tap. Left waiting it nudges (Still waiting), never a telling-off.',
