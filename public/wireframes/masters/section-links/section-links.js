@@ -54,8 +54,7 @@
     if (mapped <= 0 || mapped >= H) bias = 0;
     shown = Math.max(0, Math.min(H, mapped + bias));
     nav.style.transform = 'translateY(' + (shown - H) + 'px)';
-    nav.classList.toggle('is-off', shown <= 0);
-    nav.toggleAttribute('inert', shown <= 0);
+    nav.classList.toggle('is-off', shown <= 0);   // hidden, so out of reach of taps and the keyboard. Not inert: a layer over the page (Sydney on social's viewer) sets that
   }
 
   // The section being read: the last one whose top has passed a line a third of the way down the screen, under the bar

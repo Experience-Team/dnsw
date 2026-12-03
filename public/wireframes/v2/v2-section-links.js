@@ -1,4 +1,4 @@
-/* COPY of masters/section-links/section-links.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:bcfa231787cb copy:e48c5dcd01a7 */
+/* COPY of masters/section-links/section-links.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:20db42c8f5c6 copy:db62619b9194 */
 /* Section links (3 Dec 2026, asked for; first in Phase 1): a row of links to the page's sections, pinned to the top of the
    screen once the person scrolls into the page.
    - The page marks each section to link with data-v2-sl="Label" (in page order). A hidden section's link is left out.
@@ -55,8 +55,7 @@
     if (mapped <= 0 || mapped >= H) bias = 0;
     shown = Math.max(0, Math.min(H, mapped + bias));
     nav.style.transform = 'translateY(' + (shown - H) + 'px)';
-    nav.classList.toggle('is-off', shown <= 0);
-    nav.toggleAttribute('inert', shown <= 0);
+    nav.classList.toggle('is-off', shown <= 0);   // hidden, so out of reach of taps and the keyboard. Not inert: a layer over the page (Sydney on social's viewer) sets that
   }
 
   // The section being read: the last one whose top has passed a line a third of the way down the screen, under the bar
