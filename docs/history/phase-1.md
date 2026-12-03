@@ -239,3 +239,16 @@ never ran.
   in the where-the-matches, share-options and social masters). Cards, tags and fields stay square; Drop goal is unchanged.
 - The full-screen map's cross is hidden while the map grows or shrinks and fades in when the move ends: during the move it
   sat outside the cut and a tap on it was lost. Phase 1 and Experimental (Phase 2 is frozen; `WMCROSS` token).
+
+## Tester feedback: the match map's filters, pins and the team picker (3 Dec 2026)
+
+- The map's one row of filters (All, the team, Sydney, Newcastle, Later rounds) mixed a team, places and a stage. Now (master
+  setting `WMSPLIT`, true in Phase 1 and Experimental, false in Phase 2): "[Team]'s matches" / "All matches" when the team
+  plays in NSW; a "Later rounds" switch, off when a team is picked and on with none; and Sydney and Newcastle as buttons on the
+  map that move only the map (press again to go back). "Pins show where" and the count line stay, and the count matches
+  what shows.
+- Stadium pins are rectangles and idea pins pills, in the map and its key. An idea's name moved 2px further out to clear the
+  wider pill (until then every idea's name was left off).
+- Tapping the team picked unselects it, as Follow no team does; focus stays on the team.
+- Every idea already had Add here (map pins, Go beyond the match, Drop goal's places), so nothing changed for that point.
+- Placeholder labels: "[Team]'s matches", "All matches", "Later rounds", the Sydney and Newcastle map buttons.

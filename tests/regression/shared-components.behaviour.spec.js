@@ -249,11 +249,13 @@ for (const key of Object.keys(CFG.components['where-the-matches'].in)) {
   test(`Buttons are pills, in ${p.name}: the map's chips and toggles and the page's buttons, not its cards`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(`/wireframes/${p.page}?phone&reset`);
-    await page.locator(`.${P}wm-chip`).first().scrollIntoViewIfNeeded();
-    const r = await page.evaluate((P) => {
+    // With no team the split filters (WMSPLIT, 3 Dec 2026) have no chips: the city buttons on the map are the pills there
+    const chipSel = p.tokens.WMSPLIT === 'true' ? `.${P}wm-jb` : `.${P}wm-chip`;
+    await page.locator(chipSel).first().scrollIntoViewIfNeeded();
+    const r = await page.evaluate(([P, chipSel]) => {
       const rad = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).borderTopLeftRadius : null; };
-      return { chip: rad(`.${P}wm-chip`), toggle: rad(`.${P}wm-swb`), full: rad(`.${P}wm-full`), cta: rad('.tp-home-cta'), card: rad(`.${P}wm-m`) };
-    }, P);
+      return { chip: rad(chipSel), toggle: rad(`.${P}wm-swb`), full: rad(`.${P}wm-full`), cta: rad('.tp-home-cta'), card: rad(`.${P}wm-m`) };
+    }, [P, chipSel]);
     expect(r).toEqual({ chip: '999px', toggle: '999px', full: '999px', cta: '999px', card: '0px' });
   });
 }

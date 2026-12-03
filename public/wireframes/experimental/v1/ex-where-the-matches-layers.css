@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.css for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:1181cf91c55b copy:fc50ddf47a56 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.css for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:2c7e749c30f8 copy:564f4491ce96 */
 /* Where the matches are, add-on styles: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's
    v2/v2-phase1.css). Copied with the add-on (where-the-matches-layers.js). */
 /* ---------- The map's layers (30 Nov 2026): switches over the map, and idea and fan spot pins ---------- */
@@ -74,3 +74,10 @@
 #tp-phone .ex-wm-sh-ms .ex-wm-m-w { display: none; }
 #tp-phone .ex-wm-sh-ms .ex-wm-m-tix { display: inline-flex; align-items: center; margin: 0 0 calc(-1 * var(--space-2)); padding-top: 0; } /* its 36px tap height centred on the text, the extra below taken back so the gaps either side of a rule match */
 #tp-phone .ex-wm-sh-ms .ex-wm-m.is-yours .ex-wm-m-t::after { content: 'Your team'; display: inline-block; margin-left: var(--space-2); padding: 1px 6px; border: 1px solid var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); vertical-align: 2px; }
+
+/* An idea is a pill and a stadium a rectangle, in the map and in its key (3 Dec 2026, Phase 1 and Experimental: the root's is-split) */
+#tp-phone .ex-wm.is-split .ex-wm-dot.is-idea i { left: -8px; top: -4px; width: 16px; height: 8px; border-radius: 999px; }
+#tp-phone .ex-wm.is-split .ex-wm-key-m.is-stadium { width: 18px; height: 13px; border-width: 2px; border-radius: 3px; }
+#tp-phone .ex-wm.is-split .ex-wm-key-m.is-idea, #tp-phone .ex-wm.is-split .ex-wm-key-m.is-added { width: 16px; height: 8px; border-radius: 999px; }
+#tp-phone .ex-wm.is-split .ex-wm-dot.is-idea b { left: 12px; }   /* clear of the wider pill, as the name is clear of a round pin */
+#tp-phone .ex-wm.is-split .ex-wm-dot.is-idea.is-l b { left: auto; right: 12px; }

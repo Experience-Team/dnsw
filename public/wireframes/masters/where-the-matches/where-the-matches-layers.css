@@ -73,3 +73,10 @@
 #tp-phone .__P__wm-sh-ms .__P__wm-m-w { display: none; }
 #tp-phone .__P__wm-sh-ms .__P__wm-m-tix { display: inline-flex; align-items: center; margin: 0 0 calc(-1 * var(--space-2)); padding-top: 0; } /* its 36px tap height centred on the text, the extra below taken back so the gaps either side of a rule match */
 #tp-phone .__P__wm-sh-ms .__P__wm-m.is-yours .__P__wm-m-t::after { content: 'Your team'; display: inline-block; margin-left: var(--space-2); padding: 1px 6px; border: 1px solid var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); vertical-align: 2px; }
+
+/* An idea is a pill and a stadium a rectangle, in the map and in its key (3 Dec 2026, Phase 1 and Experimental: the root's is-split) */
+#tp-phone .__P__wm.is-split .__P__wm-dot.is-idea i { left: -8px; top: -4px; width: 16px; height: 8px; border-radius: 999px; }
+#tp-phone .__P__wm.is-split .__P__wm-key-m.is-stadium { width: 18px; height: 13px; border-width: 2px; border-radius: 3px; }
+#tp-phone .__P__wm.is-split .__P__wm-key-m.is-idea, #tp-phone .__P__wm.is-split .__P__wm-key-m.is-added { width: 16px; height: 8px; border-radius: 999px; }
+#tp-phone .__P__wm.is-split .__P__wm-dot.is-idea b { left: 12px; }   /* clear of the wider pill, as the name is clear of a round pin */
+#tp-phone .__P__wm.is-split .__P__wm-dot.is-idea.is-l b { left: auto; right: 12px; }

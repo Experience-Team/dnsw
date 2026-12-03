@@ -237,3 +237,16 @@ Asked for after testing: on a match day a morning was filled and the afternoon s
   ring), and Social's Visit buttons are underlined text links.
 - The full-screen map's cross is hidden while the map grows or shrinks and fades in when the move ends, so a tap on it is
   never lost (where-the-matches master; off in Phase 2, which is frozen).
+
+## Tester feedback: match map, pins, team picker and precincts (3 Dec 2026)
+
+- The match map's filters split, stadium pins rectangles and idea pins pills, and tapping the team picked unselects it: as in
+  Phase 1 (see `phase-1.md`, same date). Phase 2 keeps its row of chips and round pins (`WMSPLIT` false in `prototypes.json`).
+- Make more of match day: the team's precinct first with a "[Team] play here" tag in place of the outline that read as a
+  choice; the others under a closed "Other match precincts (n)". With no team, or a team with no NSW match, all three show
+  with no tag.
+- Placeholder labels: "[Team] play here", "Other match precincts".
+- Not done, for a decision: Add on the Where the matches map's idea sheets and on Go beyond the match's cards. Experimental's
+  plan keeps ideas against days, and those 42 map ideas and 7 regions are not all ideas the planner knows.
+- Tests: `where-the-matches.behaviour.spec.js` (split filters and pin shapes, run where `WMSPLIT` is true),
+  `experimental-home.behaviour.spec.js` ("the team picked, and the precincts for it"), `v2-phase1.behaviour.spec.js`.

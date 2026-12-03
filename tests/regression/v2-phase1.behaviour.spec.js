@@ -63,7 +63,10 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(rows(page)).toHaveCount(17);
     await expect(page.locator('#v2-p1-regions > li')).toHaveCount(7);
     await expect(page.locator('#v2-wm-map .v2-wm-pin:not(.is-off)')).toHaveCount(3);
-    await expect(page.locator('#v2-wm-filters [data-v2-wm-filter]')).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
+    // With no team: only the Later rounds switch, on; the cities are buttons on the map (3 Dec 2026, after testing)
+    await expect(page.locator('#v2-wm-filters [data-v2-wm-whose]')).toHaveCount(0);
+    await expect(page.locator('#v2-wm-filters [data-v2-wm-later]')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('#v2-wm-map [data-v2-wm-city]')).toHaveText(['Sydney', 'Newcastle']);
     // Each row: date, teams, venue and city, kick-off in Sydney time; the later rounds read teams to be decided
     await expect(rows(page).first()).toContainText('Sun 3 Oct');
     await expect(rows(page).first()).toContainText('Japan v Samoa');
@@ -99,7 +102,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     for (const id of ['v2-wm-title', 'tp-home-kick-title']) await expect(page.locator(`#${id} .v2-p1-for`)).toHaveText(', For France');   // the comma is for screen readers only
     await expect(page.locator('#v2-p1-beyond-title .v2-p1-for')).toHaveCount(0);
     // The map and list follow: their match, their chip, and the picker's own state
-    await expect(page.locator('#v2-wm-filters [aria-pressed="true"]')).toHaveText('France (1)');
+    await expect(page.locator('#v2-wm-filters [aria-pressed="true"]')).toHaveText('France’s matches');
     await expect(rows(page)).toHaveCount(1);
     await expect(page.locator('#v2-wm-map .v2-wm-pin:not(.is-off)')).toHaveCount(1);
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual(['France']);
@@ -107,6 +110,24 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(await page.locator('#v2-p1-pick .v2-p1-h3').allInnerTexts()).toEqual(['France’s matches']);
     expect(await page.locator('#v2-p1-pick .v2-p1-pm-d').allInnerTexts()).toEqual(['Sat 2 Oct', 'Sat 9 Oct', 'Sun 17 Oct']);
     expect(await page.locator('#v2-p1-pick .v2-p1-tag').allInnerTexts()).toEqual(['INTERSTATE', 'INTERSTATE', 'IN NSW']);
+  });
+
+  // 3 Dec 2026, after testing: a tester tapped their team again to unselect it and nothing happened. Their team again drops it, as
+  // Follow no team does, and focus stays on the team
+  test('a tap on the team picked unselects it, and Follow no team is still there', async ({ page }) => {
+    await home(page);
+    await pick(page, 'Scotland').click();
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Scotland');
+    await expect(page.locator('[data-v2-clear]')).toHaveText('Follow no team');
+    await pick(page, 'Scotland').scrollIntoViewIfNeeded();
+    await pick(page, 'Scotland').click();
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Pick a team');
+    await expect(pick(page, 'Scotland')).toHaveAttribute('aria-pressed', 'false');
+    await expect(pick(page, 'Scotland')).toBeFocused();
+    expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual([]);
+    await expect(rows(page)).toHaveCount(17);
+    await pick(page, 'Scotland').click();   // and again picks it
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Scotland');
   });
 
   test('one tap on another team switches, and Follow no team drops it without moving the page', async ({ page }) => {

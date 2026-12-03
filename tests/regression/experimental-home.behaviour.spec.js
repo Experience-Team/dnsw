@@ -69,3 +69,54 @@ test.describe('Experimental: find a place in a sheet on a phone', () => {
     expect(await page.evaluate(() => window.tpPicker.state.trip.base)).toBe('outside');
   });
 });
+
+// 3 Dec 2026, after testing. Tapping the team picked unselects it; Make more of match day leads with the team's precinct, tagged
+// "[Team] play here" (not a border that reads as a choice), the others under a closed Other match precincts; with no team, all of them
+test.describe('Experimental: the team picked, and the precincts for it', () => {
+  const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
+  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-list > li').first()).toBeAttached(); };
+  const top = (page) => page.locator('#v1-p-venues-list > li');
+  const more = (page) => page.locator('#v1-p-venues .v1-p-venues-more');
+
+  test('a tap on the team picked unselects it, and Follow no team is still there', async ({ page }) => {
+    await home(page);
+    await tile(page, 'Scotland').click();
+    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Scotland');
+    // Change team shows the grid again, Scotland marked, with Follow no team under it
+    await page.locator('#v1-p-change').click();
+    await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-v1-clear]')).toHaveText('Follow no team');
+    await tile(page, 'Scotland').click();
+    await expect(page.locator('#v1-p-team-title')).toHaveText('Pick a team');
+    await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'false');
+    await expect(tile(page, 'Scotland')).toBeFocused();
+    await expect(page.locator('[data-v1-clear]')).toHaveCount(0);
+    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual([]);
+  });
+
+  test('the precincts: the team\'s first with a tag, the others closed underneath; with no team, all of them', async ({ page }) => {
+    await home(page);
+    await expect(top(page)).toHaveCount(3);
+    await expect(more(page)).toHaveCount(0);
+    await expect(page.locator('#v1-p-venues .v1-p-venue-tag')).toHaveCount(0);
+    await tile(page, 'Uruguay').click();
+    await expect(top(page)).toHaveCount(1);
+    await expect(top(page).first().locator('.v1-p-venue-tag')).toHaveText('Uruguay play here');
+    // no outline that reads as a picked option: the same border as the other precincts' cards
+    const edge = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return [c.borderTopWidth, c.borderTopColor, c.borderLeftWidth, c.outlineStyle]; });
+    await expect(more(page).locator('summary')).toHaveText('Other match precincts (2)');
+    await expect(more(page)).not.toHaveAttribute('open', '');
+    await expect(more(page).locator('.v1-p-venue').first()).toBeHidden();
+    await more(page).locator('summary').click();
+    await expect(more(page).locator('.v1-p-venue')).toHaveCount(2);
+    await expect(more(page).locator('.v1-p-venue').first()).toBeVisible();
+    await expect(more(page).locator('.v1-p-venue-tag')).toHaveCount(0);
+    expect(await edge(top(page).first())).toEqual(await edge(more(page).locator('.v1-p-venue').first()));
+    // a team with no NSW match: all of them, none tagged
+    await page.locator('#v1-p-change').click();
+    await tile(page, 'Scotland').click();
+    await expect(top(page)).toHaveCount(3);
+    await expect(more(page)).toHaveCount(0);
+    await expect(page.locator('#v1-p-venues .v1-p-venue-tag')).toHaveCount(0);
+  });
+});

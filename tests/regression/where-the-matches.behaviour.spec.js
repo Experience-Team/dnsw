@@ -11,6 +11,8 @@ const PHONE = { width: 390, height: 844 }, WIDE = { width: 1440, height: 900 };
 for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].in)) {
   const p = CFG.prototypes[key], id = `${p.prefix}wm`;
   const WMADD = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.WMADD === 'true';   // Add on a pin's sheet
+  // WMSPLIT (3 Dec 2026, after testing): whose matches, a Later rounds switch and city buttons on the map, in place of one row of chips
+  const SPLIT = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.WMSPLIT === 'true';
   const url = (extra = 'reset') => `/wireframes/${p.page}?${['phone', 'theme=hifi', extra].filter(Boolean).join('&')}`;
   const $ = (s) => `#${id}${s}`;
   async function open(page, extra = 'reset', size = PHONE) {
@@ -20,6 +22,13 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
   }
   const rows = (page) => page.locator(`${$('-list')} > li.${id}-m`);
   const chip = (page, name) => page.locator($('-filters')).getByRole('button', { name });
+  const whose = (page, w) => page.locator(`${$('-filters')} [data-${id}-whose="${w}"]`);
+  const laterSw = (page) => page.locator(`${$('-filters')} [data-${id}-later]`);
+  const city = (page, c) => page.locator(`${$('-map')} [data-${id}-city="${c}"]`);
+  // Narrow to a city: a chip in one row of filters, or a city button on the map, which moves only the map (SPLIT)
+  const toCity = (page, c) => (SPLIT ? city(page, c) : chip(page, c)).click();
+  // Back to every match: the All chip, or pressing the city that is on again (SPLIT)
+  const toAll = async (page) => { if (!SPLIT) return chip(page, /^All/).click(); const on = page.locator(`${$('-map')} [data-${id}-city][aria-pressed="true"]`); if (await on.count()) await on.click(); };
   const pin = (page, v) => page.locator(`${$('-map')} [data-${id}-venue="${v}"]`);
   // The team, through the page's own picker (one team followed)
   const follow = (page, team) => page.evaluate(([g, t]) => { const tp = window[g]; tp.state.picked.slice().forEach((n) => tp.pickTeam(n)); if (t) tp.pickTeam(t); }, [p.picker, team]);
@@ -32,7 +41,13 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(page.locator($('-intro'))).toHaveText('Two host cities, three stadiums. Pins show where the matches are.');
       await expect(rows(page)).toHaveCount(17);
       await expect(page.locator($('-count'))).toHaveText('Showing 17 of 17 matches in NSW.');
-      await expect(page.locator(`${$('-filters')} [data-${id}-filter]`)).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
+      if (SPLIT) {
+        // With no team there is no whose-matches choice: only the Later rounds switch, on, and the city buttons on the map
+        await expect(page.locator(`${$('-filters')} [data-${id}-whose]`)).toHaveCount(0);
+        await expect(laterSw(page)).toHaveText('Later rounds');
+        await expect(laterSw(page)).toHaveAttribute('aria-checked', 'true');
+        await expect(page.locator(`${$('-map')} [data-${id}-city]`)).toHaveText(['Sydney', 'Newcastle']);
+      } else await expect(page.locator(`${$('-filters')} [data-${id}-filter]`)).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
       await expect(rows(page).first()).toContainText('Sun 3 Oct');
       await expect(rows(page).first()).toContainText('Japan v Samoa');
       await expect(rows(page).first()).toContainText('Newcastle Stadium, Newcastle');
@@ -52,16 +67,32 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await open(page);
       await follow(page, 'France');
       await expect(page.locator($('-intro'))).toHaveText('France in NSW: 1 match. Pins show where.');
-      await expect(page.locator(`${$('-filters')} [aria-pressed="true"]`)).toHaveText('France (1)');
+      await expect(page.locator(`${$('-filters')} [aria-pressed="true"]`)).toHaveText(SPLIT ? 'France’s matches' : 'France (1)');
+      if (SPLIT) await expect(laterSw(page)).toHaveAttribute('aria-checked', 'false');
       await expect(rows(page)).toHaveCount(1);
       await expect(rows(page).first()).toHaveClass(/is-yours/);
       await expect(rows(page).first().locator(`.${id}-m-fl img, .${id}-m-fl .tp-fl`).first()).toBeAttached();
       await expect(page.locator(`${$('-map')} .${id}-pin:not(.is-off)`)).toHaveCount(1);
-      await chip(page, /^All/).click();
+      if (SPLIT) {
+        // All matches: every pool match, Later rounds still off until switched on; the count says what is showing
+        await whose(page, 'all').click();
+        await expect(whose(page, 'all')).toHaveAttribute('aria-pressed', 'true');
+        await expect(whose(page, 'all')).toBeFocused();
+        await expect(rows(page)).toHaveCount(9);
+        await expect(page.locator($('-count'))).toHaveText('Showing 9 of 17 matches in NSW.');
+        await laterSw(page).click();
+        await expect(laterSw(page)).toHaveAttribute('aria-checked', 'true');
+        await expect(rows(page)).toHaveCount(17);
+        // France's matches with Later rounds on: their match and the later rounds
+        await whose(page, 'team').click();
+        await expect(rows(page)).toHaveCount(9);
+        await whose(page, 'all').click();
+      } else await chip(page, /^All/).click();
       await expect(rows(page)).toHaveCount(17);
       await expect(page.locator(`${$('-list')} li.is-yours`)).toHaveCount(1);
       await follow(page, null);
-      await expect(page.locator(`${$('-filters')} [aria-pressed="true"]`)).toHaveText('All (17)');
+      if (SPLIT) { await expect(page.locator(`${$('-filters')} [data-${id}-whose]`)).toHaveCount(0); await expect(rows(page)).toHaveCount(17); }
+      else await expect(page.locator(`${$('-filters')} [aria-pressed="true"]`)).toHaveText('All (17)');
       await expect(page.locator(`${$('-list')} li.is-yours`)).toHaveCount(0);
     });
 
@@ -71,11 +102,39 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(rows(page)).toHaveCount(17);
       await expect(page.locator($('-count'))).toHaveText('Argentina have no matches in NSW, so every NSW match is shown. Showing 17 of 17 matches in NSW.');
       await expect(page.locator($('-intro'))).toHaveText('Two host cities, three stadiums. Pins show where the matches are.');
-      await expect(page.locator(`${$('-filters')} [data-${id}-filter]`)).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
+      if (SPLIT) await expect(page.locator(`${$('-filters')} [data-${id}-whose]`)).toHaveCount(0);
+      else await expect(page.locator(`${$('-filters')} [data-${id}-filter]`)).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
       await expect(page.locator(`${$('-list')} li.is-yours`)).toHaveCount(0);
     });
 
-    test('the filters: all, Sydney, Newcastle and later rounds', async ({ page }) => {
+    if (SPLIT) test('the city buttons move only the map, and press again to go back; Later rounds shows and hides the later rounds', async ({ page }) => {
+      await open(page);
+      await page.locator($('-map')).scrollIntoViewIfNeeded();
+      await settled(page);
+      const scale = () => page.evaluate((id) => document.querySelector(`#${id}-map .${id}-map-img`).getBoundingClientRect().width, id);
+      const wide = await scale(), y = () => page.locator($('-map')).evaluate((m) => Math.round(m.getBoundingClientRect().top));
+      const top = await y();
+      await city(page, 'Newcastle').click(); await settled(page);
+      await expect(city(page, 'Newcastle')).toHaveAttribute('aria-pressed', 'true');
+      await expect(city(page, 'Newcastle')).toBeFocused();
+      expect(await scale(), 'zoomed in to Newcastle').toBeGreaterThan(wide);
+      await expect(rows(page)).toHaveCount(17);                       // the list is not narrowed
+      expect(await y(), 'the page did not move').toBe(top);
+      await city(page, 'Sydney').click(); await settled(page);
+      await expect(city(page, 'Sydney')).toHaveAttribute('aria-pressed', 'true');
+      await expect(city(page, 'Newcastle')).toHaveAttribute('aria-pressed', 'false');
+      await city(page, 'Sydney').click(); await settled(page);
+      await expect(city(page, 'Sydney')).toHaveAttribute('aria-pressed', 'false');
+      expect(await scale(), 'back to every stadium').toBeCloseTo(wide, 0);
+      await laterSw(page).click();
+      await expect(rows(page)).toHaveCount(9);
+      await expect(page.locator($('-count'))).toHaveText('Showing 9 of 17 matches in NSW.');
+      await laterSw(page).click();
+      await expect(rows(page)).toHaveCount(17);
+      await expect(rows(page).nth(9)).toContainText('Teams to be decided');
+    });
+
+    if (!SPLIT) test('the filters: all, Sydney, Newcastle and later rounds', async ({ page }) => {
       await open(page);
       await chip(page, 'Sydney').click(); await expect(rows(page)).toHaveCount(13);
       await chip(page, 'Newcastle').click(); await expect(rows(page)).toHaveCount(4);
@@ -115,7 +174,16 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(sh).toBeHidden();
     });
 
-    test('on a phone the filters are one row that runs to the screen\'s edges, and the filter that is on stays in view', async ({ page }) => {
+    if (SPLIT) test('on a phone the whose-matches choice and Later rounds sit inside the margins, and nothing scrolls sideways', async ({ page }) => {
+      await open(page);
+      await follow(page, 'France');
+      const g = await page.evaluate((s) => { const f = document.querySelector(s), sc = document.querySelector('#tp-phone .tp-body'), m = document.querySelector(s.replace('-filters', '-map')).getBoundingClientRect();
+        const cs = [...f.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
+        return { inside: cs.every((r) => r.left >= m.left - 1 && r.right <= m.right + 1), sideways: sc.scrollWidth - sc.clientWidth, rowScroll: f.scrollWidth - f.clientWidth }; }, $('-filters'));
+      expect(g).toEqual({ inside: true, sideways: 0, rowScroll: 0 });
+    });
+
+    if (!SPLIT) test('on a phone the filters are one row that runs to the screen\'s edges, and the filter that is on stays in view', async ({ page }) => {
       await open(page);
       const g = await page.evaluate((s) => { const f = document.querySelector(s), ph = document.getElementById('tp-phone').getBoundingClientRect(), r = f.getBoundingClientRect();
         return { rows: new Set([...f.children].map((c) => Math.round(c.getBoundingClientRect().top))).size, left: Math.round(r.left - ph.left), right: Math.round(ph.right - r.right) }; }, $('-filters'));
@@ -141,8 +209,8 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       expect(await on()).toBe(0);
       await page.locator($('-list')).evaluate((l) => l.scrollBy({ left: (l.children[1].offsetLeft - l.children[0].offsetLeft) * 3 }));
       await expect.poll(on).toBe(3);
-      await chip(page, 'Newcastle').click();
-      await expect(pager).toHaveCount(4);
+      if (SPLIT) { await laterSw(page).click(); await expect(pager).toHaveCount(9); }
+      else { await chip(page, 'Newcastle').click(); await expect(pager).toHaveCount(4); }
       await expect.poll(on).toBe(0);
       expect(await page.locator($('-list')).evaluate((l) => l.scrollLeft)).toBe(0);
     });
@@ -215,9 +283,11 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
 
     test('the map fits its pins, and its labels stay inside it and clear of each other', async ({ page }) => {
       const check = async (label) => {
-        const r = await page.evaluate((id) => {
+        const r = await page.evaluate(([id, split]) => {
           const box = document.getElementById(id + '-map').getBoundingClientRect();
-          const ls = [...document.querySelectorAll(`#${id}-map .${id}-pin:not(.is-off)`)].map((p) => ({ l: p.querySelector(`.${id}-pin-l`).getBoundingClientRect(), d: p.querySelector(`.${id}-pin-i`).getBoundingClientRect() }));
+          // With city buttons (SPLIT) the other city's stadiums stay lit and sit beyond the frame: only the pins in view are checked
+          const ls = [...document.querySelectorAll(`#${id}-map .${id}-pin:not(.is-off)`)].map((p) => ({ l: p.querySelector(`.${id}-pin-l`).getBoundingClientRect(), d: p.querySelector(`.${id}-pin-i`).getBoundingClientRect() }))
+            .filter(({ d }) => !split || (d.left + d.width / 2 > box.left && d.left + d.width / 2 < box.right && d.top + d.height / 2 > box.top && d.top + d.height / 2 < box.bottom));
           const inside = ls.every(({ l, d }) => l.left >= box.left - 1 && l.right <= box.right + 1 && l.top >= box.top - 1 && l.bottom <= box.bottom + 1 && d.left >= box.left && d.right <= box.right && d.top >= box.top && d.bottom <= box.bottom);
           let overlap = false;
           for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) {
@@ -225,7 +295,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
             if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap = true;
           }
           return { n: ls.length, inside, overlap };
-        }, id);
+        }, [id, SPLIT]);
         expect(r.inside, label + ': labels and pins inside the map').toBe(true);
         expect(r.overlap, label + ': no two labels overlap').toBe(false);
         return r.n;
@@ -235,10 +305,11 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         await page.locator($('-map')).scrollIntoViewIfNeeded();
         await settled(page);
         expect(await check('no team')).toBe(3);
-        await chip(page, 'Sydney').click(); await settled(page);
+        await toCity(page, 'Sydney'); await settled(page);
         expect(await check('Sydney')).toBe(2);
-        await chip(page, 'Newcastle').click(); await settled(page);
+        await toCity(page, 'Newcastle'); await settled(page);
         expect(await check('Newcastle')).toBe(1);
+        await toAll(page); await settled(page);
         for (const team of ['France', 'Italy', 'Ireland']) {
           await follow(page, team); await settled(page);
           await check(team);
@@ -262,9 +333,9 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         await page.locator(`[data-${id}-layer="ideas"]`).click(); await settled(page);
         expect(await scale(), 'Ideas on zooms back out').toBeCloseTo(wide, 0);
         // Showing only Newcastle still zooms in to that city
-        await chip(page, 'Newcastle').click(); await settled(page);
+        await toCity(page, 'Newcastle'); await settled(page);
         expect(await scale()).toBeGreaterThan(wide);
-        await chip(page, /^All/).click(); await settled(page);
+        await toAll(page); await settled(page);
         // Every idea shown can be tapped: none sits inside a stadium pin's tap area
         await expect(page.locator(`${$('-map')} .${id}-dots`)).not.toHaveClass(/is-out/);
         const clash = await page.evaluate((id) => {
@@ -317,6 +388,18 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         await page.keyboard.press('Escape');
         await expect(page.locator(`[data-${id}-dot="${key}"]`)).toBeFocused();
         await expect(page.locator(`[data-${id}-dot="${key}"]`)).toHaveClass(/is-added/);
+      });
+
+      // 3 Dec 2026, after testing: a stadium pin read as an idea pin. Stadiums are rectangles, ideas pills, and the key matches
+      if (SPLIT) test('stadium pins are rectangles and idea pins pills, and the key shows the same marks', async ({ page }) => {
+        await open(page);
+        await page.locator($('-map')).scrollIntoViewIfNeeded();
+        await settled(page);
+        const shape = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { wide: r.width > r.height, pill: parseFloat(cs.borderTopLeftRadius) >= r.height / 2, round: cs.borderTopLeftRadius === '50%' }; }, sel);
+        expect(await shape(`#${id}-map .${id}-pin-i`)).toEqual({ wide: true, pill: false, round: false });
+        expect(await shape(`#${id}-map .${id}-dot.is-idea i`)).toEqual({ wide: true, pill: true, round: false });
+        expect(await shape(`.${id}-key:not(.is-in) .${id}-key-m.is-stadium`)).toEqual({ wide: true, pill: false, round: false });
+        expect(await shape(`.${id}-key:not(.is-in) .${id}-key-m.is-idea`)).toEqual({ wide: true, pill: true, round: false });
       });
 
       // The key under the map (2 Dec 2026) names the marks for the layers on show, and a pin's name opens it as its mark does
