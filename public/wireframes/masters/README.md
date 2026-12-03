@@ -11,7 +11,7 @@ own files) and a fix made once reaches every copy when it is copied.
 | `fan-spots/` | Sample fan zones, fan villages, pubs and clubs (`window.__G__FanSpots`) | yes | yes | yes (keeps `v1-`) |
 | `fixtures/` | The match fixtures and the data around them (`concepts-fixtures.js`, name kept) | yes | yes | yes |
 | `social/` | Sydney on social, its viewer and its sample data | yes | yes (keeps `tp-soc`) | yes (keeps `tp-soc`) |
-| `drop-goal/` | Drop goal, the game in its own frame: a whole folder, with Share the game (top right) in every copy. `TABLE` sets the nation table | `v2/drop-goal/`, no nation table | `v1/drop-goal-v2/` | `v1/drop-goal-v2/` |
+| `drop-goal/` | Drop goal, the game in its own frame: a whole folder, with Invite your mates to play (top right, yellow) in every copy. `TABLE` sets the nation table | `v2/drop-goal/`, no nation table | `v1/drop-goal-v2/` | `v1/drop-goal-v2/` |
 | `go-beyond/` | Go beyond the match: regions and road trips in a row of cards | yes | yes | yes |
 | `faqs/` | The Rugby World Cup 2027 FAQs | yes | yes | yes |
 | `header/` | The site header: the host city lockup far left, the logo far right (`#__P__top`) | yes | yes | yes |

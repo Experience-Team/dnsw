@@ -74,7 +74,7 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   });
 }
 
-// Share the game (3 Dec 2026): in every copy, top right; a link to the game in the kicker's team and a line to send with it,
+// Share the game (3 Dec 2026), as Invite your mates to play in the game's yellow: in every copy, top right; a link to the game in the kicker's team and a line to send with it,
 // by the phone's own share options or copied. The link's preview comes from the page's og tags. Share the table is gone
 for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   const p = settings('drop-goal', key);
@@ -87,10 +87,13 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
     await expect(page.getByText('Share the table')).toHaveCount(0);
     const btn = page.locator('#dg-share');
     await expect(btn).toBeVisible();
-    await expect(btn).toHaveAccessibleName('Share the game');
+    await expect(btn).toHaveAccessibleName('Invite your mates to play');
+    expect(await btn.evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(239, 181, 44)');   // the game's yellow
+    expect(await btn.evaluate((b) => b.getBoundingClientRect().height)).toBe(36);                        // one line on its own page
     await page.evaluate(() => { window.__clip = []; window.__ok = true; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => (window.__ok ? (window.__clip.push(t), Promise.resolve()) : Promise.reject(new Error('blocked'))) } }); });
     await btn.click();
     await expect(page.locator('#dg-share-t')).toHaveText('Link copied');
+    await expect(page.locator('#dg-share-t')).toHaveText('Invite your mates to play', { timeout: 4000 });
     let got = await page.evaluate(() => window.__clip.pop());
     expect(got).toMatch(/^Can you slot a drop goal for Wales\? .+ https?:\/\/\S+\/index\.html\?team=Wales$/);
     expect(await page.evaluate(() => window.__dg2.phase())).not.toBe('falling');   // the press did not drop the ball
@@ -99,6 +102,8 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
     await page.waitForFunction(() => window.__dg2.phase() === 'result', null, { timeout: 8000 });
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.__dg2.phase() !== 'result', null, { timeout: 8000 });
+    // back on the field after the first goal, the invite gives one small pop
+    await expect.poll(() => btn.evaluate((b) => b.getAnimations().length), { timeout: 3000 }).toBe(1);
     await btn.click();
     got = await page.evaluate(() => window.__clip.pop());
     expect(got).toMatch(/^I just slotted 1 drop goal for Wales\. The last one landed on [^.]+\. Think you can beat that\?/);
