@@ -78,13 +78,13 @@ test.describe('Experimental: the team picked, and the precincts for it', () => {
   const top = (page) => page.locator('#v1-p-venues-list > li');
   const more = (page) => page.locator('#v1-p-venues .v1-p-venues-more');
 
-  test('a tap on the team picked unselects it, and Follow no team is still there', async ({ page }) => {
+  test('a tap on the team picked unselects it, and Clear teams shows only while a team is picked', async ({ page }) => {
     await home(page);
     await tile(page, 'Scotland').click();
     await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Scotland');
-    // The grid stays, Scotland marked, with Follow no team under it (3 Dec 2026)
+    // The grid stays, Scotland marked, with Clear teams under it (3 Dec 2026)
     await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-v1-clear]')).toHaveText('Follow no team');
+    await expect(page.locator('[data-v1-clear]')).toHaveText('Clear teams');
     await tile(page, 'Scotland').click();
     await expect(page.locator('#v1-p-team-title')).toHaveText('Pick a team');
     await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'false');
@@ -111,7 +111,8 @@ test.describe('Experimental: the team picked, and the precincts for it', () => {
     await expect(more(page).locator('.v1-p-venue').first()).toBeVisible();
     await expect(more(page).locator('.v1-p-venue-tag')).toHaveCount(0);
     expect(await edge(top(page).first())).toEqual(await edge(more(page).locator('.v1-p-venue').first()));
-    // a team with no NSW match: all of them, none tagged
+    // a team with no NSW match: all of them, none tagged (Uruguay taken off first, as teams now add up)
+    await tile(page, 'Uruguay').click();
     await tile(page, 'Scotland').click();
     await expect(top(page)).toHaveCount(3);
     await expect(more(page)).toHaveCount(0);
@@ -137,7 +138,7 @@ test.describe('Experimental: Your plan\'s bar on Home opens the planner', () => 
 });
 
 // 3 Dec 2026 (asked for): on a phone, Pick another team sits above Plan around your matches and opens the team grid in a
-// sheet where the person is; a pick closes it and the page holds still. Not on desktop
+// sheet where the person is; picks add or take off teams, with a Save bar, and the page holds still. Not on desktop
 test.describe('Experimental: Pick another team', () => {
   const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
   test('a tap on a team keeps the grid and glides to their matches; Pick another team opens the grid in a sheet', async ({ page }) => {
@@ -152,10 +153,18 @@ test.describe('Experimental: Pick another team', () => {
     await another.click();
     await expect(page.locator('#tp-pm-title')).toHaveText('Pick another team');
     await page.locator('#tp-pm [data-v1-team="Wales"]').click();
+    await expect(page.locator('#tp-pm')).toBeVisible();
+    await expect(page.locator('#tp-pm')).toContainText('Wales added.');
+    await page.locator('#tp-pm [data-pm-save]').click();
     await expect(page.locator('#tp-pm')).toBeHidden();
-    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Wales');
+    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following France and Wales');
     await expect(another).toBeFocused();
     expect(Math.abs((await another.evaluate((e) => e.getBoundingClientRect().top)) - at)).toBeLessThanOrEqual(2);
+    // the map and the precincts follow both teams; Clear teams clears them
+    await expect(page.locator('#ex-wm-filters [aria-pressed="true"]')).toHaveText('Your teams’ matches');
+    await page.locator('[data-v1-clear]').click();
+    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual([]);
+    await expect(page.locator('#v1-p-quiet')).toBeVisible();
   });
   test('not on desktop', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');

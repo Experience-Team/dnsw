@@ -2083,7 +2083,7 @@
     refresh: function () { notesRefresh(); },
     // A place, product or idea page has one change, and its button says it (Added to your plan): no Save bar (26 Nov
     // 2026). The days sheet holds its dates until Use these dates, its own button
-    noSave: function (root) { return root === 'team' || /^days/.test(root) || /^(poi:|idea:|p:)/.test(root); },
+    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:)/.test(root); },
     behind: function () { return [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')]; },
     layer: '.tp-mapfs:not([hidden])', // a full-screen map (the overview in full screen, Follow day by day)
     // A day's ideas, lent to the sheet over the plan: when the sheet closes they go home, and what was added settles in
@@ -2590,7 +2590,7 @@
   }
   // The sheet over the plan (the frame's stacked form)
   tp.openSheet = function (id, opener) { openPm(id, opener, true); };
-  tp.closeSheet = function () { if (F.open) closePm(); };   // Home's Pick another team sheet closes once a team is picked
+  tp.sheetSaid = function (t) { said(t); tp.say(t); };   // Home's Pick another team sheet: each change, on its Save bar (check 10)
   tp.moveItem = moveItem; // the plan's hold-and-drag
   // The days a dragged item may land on: a trip only on the start days it runs; anything else on any day it is open in
   // their days (every day of the axis without days)
@@ -2642,13 +2642,13 @@
     return h + '</div>';
   }
   function openPm(id, opener, stacked, swap) {
-    // Pick another team, from Home (3 Dec 2026): the team grid, drawn by v1-phase.js; a pick closes the sheet
+    // Pick another team, from Home (3 Dec 2026): the team grid, drawn by v1-phase.js; picks add or take off teams, with Save
     if (id === 'team') {
       if (!window.exHomeTeam) return false;
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pickteam"><h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">Pick another team</h2>' +
-        '<p class="tp-pm-note">Teams marked NSW play matches here.</p>' + window.exHomeTeam.grid() + '</div>';
+        '<p class="tp-pm-note">Pick as many as you like. Teams marked NSW play matches here.</p>' + window.exHomeTeam.grid() + '</div>';
       pmBody.scrollTop = 0; pmKind.textContent = 'Your team';
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;

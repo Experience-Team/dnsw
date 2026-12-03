@@ -27,18 +27,24 @@
   function isPool(f) { return /^Pool /.test(f.s); }
   function sidesOf(f) { return f.t && isPool(f) ? f.t.split(' v ') : []; }
   var NAMES = Object.keys(tp.teams).sort();
-  function current() { var p = (state.picked || []).filter(function (n) { return tp.teams[n]; }); return p[0] || null; }
+  function current() { return teams()[0] || null; }
+  /* Several teams (3 Dec 2026, asked for): Home follows every team picked. Drop goal's kicker and the planner's first team stay
+     the first one picked */
+  function teams() { return (state.picked || []).filter(function (n) { return tp.teams[n]; }); }
+  function key() { return teams().join('|') || null; }
+  function names(ts) { return ts.length < 2 ? ts.join('') : ts.slice(0, -1).join(', ') + ' and ' + ts[ts.length - 1]; }
+  // Several teams' matches mix in one list, so it goes by date ('Sat 16 Oct'), not by the fixture file's order
+  var MON = { Sep: 9, Oct: 10, Nov: 11 };
+  function byDate(a, b) { function k(f) { var m = /(\d+) (\w{3})/.exec(f.d) || [0, 0, '']; return (MON[m[2]] || 0) * 100 + +m[1]; } return k(a) - k(b) || FX.indexOf(a) - FX.indexOf(b); }
+  function plays(f, ts) { var s = sidesOf(f); return ts.some(function (n) { return s.indexOf(n) > -1; }); }
   function matchesOf(n) { return FX.filter(function (f) { return sidesOf(f).indexOf(n) > -1; }); }
   function nswOf(n) { return matchesOf(n).filter(function (f) { return !f.a; }); }
   function interOf(n) { return matchesOf(n).filter(function (f) { return f.a; }); }
   function kick(f) { return f.k ? f.k + ' Sydney time' : 'Kick-off to be confirmed'; }
-  /* Home follows one team: the first pick. Changing it unpicks the one followed and picks the new one first; teams the planner holds are kept */
-  function setTeam(n) {
-    var cur = current();
-    if (cur && cur !== n) tp.pickTeam(cur);
-    if (n && state.picked.indexOf(n) < 0) tp.pickTeam(n);
-    if (n) { var i = state.picked.indexOf(n); if (i > 0) { state.picked.splice(i, 1); state.picked.unshift(n); tp.save(); } }
-  }
+  /* A tap on a team adds it to the teams followed, or takes it off if it is already there; Clear teams takes them all off */
+  function toggle(n) { tp.pickTeam(n); }
+  function addTeam(n) { if (n && state.picked.indexOf(n) < 0) tp.pickTeam(n); }
+  function clearTeams() { teams().forEach(function (n) { tp.pickTeam(n); }); }
   function flag(n) { return tp.flag ? tp.flag(n) : ''; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
@@ -59,9 +65,9 @@
     var where = f.a ? VN(f.v) + ', ' + f.a : VN(f.v) + ', ' + cityOf(f);
     return '<li class="v1-p-pm"><span class="v1-p-pm-d">' + esc(f.d) + '</span> <span class="v1-p-pm-t">' + esc(teams) + '</span> <span class="v1-p-pm-w">' + esc(where) + ', ' + esc(kick(f)) + '</span></li>';
   }
-  function gridHTML(cur) {
+  function gridHTML(ts) {
     return '<ul class="v1-p-grid" aria-label="Teams">' + NAMES.map(function (n) {
-      var t = tp.teams[n], nsw = t.nsw > 0, on = n === cur;
+      var t = tp.teams[n], nsw = t.nsw > 0, on = ts.indexOf(n) > -1;
       return '<li><button type="button" class="v1-p-t' + (on ? ' is-on' : '') + '" data-v1-team="' + esc(n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
         '<span class="v1-p-t-f" aria-hidden="true">' + flag(n) + '</span>' +
         '<span class="v1-p-t-n">' + esc(n) + '</span>' +
@@ -69,14 +75,16 @@
         '</button></li>';
     }).join('') + '</ul>';
   }
-  function followHTML(n) {
-    var nsw = nswOf(n), inter = interOf(n), h = '';
-    h += '<div class="v1-p-follow" id="v1-p-follow"><p class="v1-p-who"><span class="v1-p-who-f" aria-hidden="true">' + flag(n) + '</span><span class="v1-p-who-n">' + esc(n) + '</span></p>';
+  function followHTML(ts) {
+    var nsw = FX.filter(function (f) { return !f.a && plays(f, ts); }).sort(byDate), inter = FX.filter(function (f) { return f.a && plays(f, ts); }).sort(byDate), h = '';
+    h += '<div class="v1-p-follow" id="v1-p-follow"><p class="v1-p-who">' + ts.map(function (n) {
+      return '<span class="v1-p-who-i"><span class="v1-p-who-f" aria-hidden="true">' + flag(n) + '</span><span class="v1-p-who-n">' + esc(n) + '</span></span>';
+    }).join('') + '</p>';
     if (nsw.length) {
       h += '<h4 class="v1-p-h3">In NSW</h4><ol class="v1-p-pms">' + nsw.map(plainRow).join('') + '</ol>';
       if (inter.length) h += '<h4 class="v1-p-h3">Interstate</h4><ol class="v1-p-pms">' + inter.map(plainRow).join('') + '</ol>';
     } else {
-      h += '<p class="v1-p-inter"><strong>' + esc(n) + ' play interstate.</strong> Watch with other fans in NSW.</p>' +
+      h += '<p class="v1-p-inter"><strong>' + esc(names(ts)) + ' play interstate.</strong> Watch with other fans in NSW.</p>' +
         '<ol class="v1-p-pms">' + inter.map(plainRow).join('') + '</ol>' +
         '<p class="v1-p-faqlink"><a class="tp-link" href="#tp-home-faq-title" data-v1-p-faq="fan">See the fan festivals FAQ</a></p>';
     }
@@ -87,20 +95,21 @@
     h += '<p class="v1-p-plan"><button type="button" class="tp-home-cta" data-v1-plan="1">Plan around your matches<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></p>';
     return h + '</div>';
   }
-  /* 3 Dec 2026 (asked for): the grid stays once a team is picked, with that team marked, as in Phase 1; the team's matches
-     and Plan around your matches follow under it, after a line to follow no team. A tap on another team switches straight
-     away, so there is no Change */
+  /* 3 Dec 2026 (asked for): the grid stays once a team is picked, with the teams picked marked; their matches and Plan around
+     your matches follow under it, after Clear teams. A tap on another team adds it; a tap on a team picked takes it off */
   function renderTeam(animate) {
-    var cur = current();
-    teamTitle.textContent = cur ? 'You’re following ' + cur : 'Pick a team';
-    teamIntro.hidden = !!cur;
-    pick.innerHTML = gridHTML(cur) + (cur ? '<p class="v1-p-changing"><button type="button" class="tp-link" data-v1-clear="1">Follow no team</button></p>' + followHTML(cur) : '');
+    var ts = teams();
+    teamTitle.textContent = ts.length ? 'You’re following ' + names(ts) : 'Pick a team';
+    teamIntro.hidden = !!ts.length;
+    // Clear teams (CLAUDE.md check 3): one action to start again, shown only once a team is picked; it replaced Follow no team
+    pick.innerHTML = gridHTML(ts) + (ts.length ? '<p class="v1-p-changing"><button type="button" class="tp-link" data-v1-clear="1">Clear teams</button></p>' + followHTML(ts) : '');
+    var q = $('v1-p-quiet'); if (q) q.hidden = !!ts.length;   // "No team?" only means something before a team is picked
     if (!animate || still) return;   // a pick made in the sheet lands behind it, held still (no slide to throw the hold off)
     // A pick made here: the grid holds still and only what is new (the team's matches) comes in. From elsewhere: the whole section
     if (moment) { var f = $('v1-p-follow'); if (f) fade(f, { y: 12, ms: 420 }); }
     else fade(pick, { y: 12, ms: 420 });
   }
-  /* A tap on a team on the page: the page glides down to the team's matches, with Follow no team just above them in view
+  /* A team added on the page: the page glides down to the teams' matches, with Clear teams just above them in view
      (3 Dec 2026, asked for). Focus stays on the tapped team. A pick made anywhere else (a shared link, a saved pick, the
      sheet) has none of this. Reduced motion: the page jumps there */
   var still = false, moment = null, scroller = phone.querySelector('.cn-body');
@@ -115,40 +124,38 @@
   pick.addEventListener('click', function (e) {
     var t = e.target.closest('[data-v1-team]');
     if (t) {
-      var n = t.getAttribute('data-v1-team'), was = current();
-      // Their team again unselects it, as Follow no team does (3 Dec 2026, asked for after testing: a tester tapped Scotland
-      // again to unselect it and nothing happened); focus goes back to that team's tile
-      if (n === was) { setTeam(null); if (current() === null && shown === null) renderAll(true); var again = pick.querySelector('[data-v1-team="' + n + '"]'); if (again) again.focus({ preventScroll: true }); return; }
-      moment = true;
-      setTeam(n);                       // the picker's state event redraws every section
+      var n = t.getAttribute('data-v1-team'), adding = teams().indexOf(n) < 0;
+      moment = adding;
+      toggle(n);                        // the picker's state event redraws every section
       moment = null;
-      if (current() === n) { var tile = pick.querySelector('[data-v1-team="' + n + '"]'); if (tile) tile.focus({ preventScroll: true }); toMatches(); }
+      var tile = pick.querySelector('[data-v1-team="' + n + '"]'); if (tile) tile.focus({ preventScroll: true });   // the grid was redrawn
+      if (adding) toMatches(); else if (!teams().length) clearToast();
       return;
     }
-    if (e.target.closest('[data-v1-clear]')) { setTeam(null); if (current() === null && shown === null) renderAll(true); focusTitle(); return; }
+    if (e.target.closest('[data-v1-clear]')) { clearTeams(); focusTitle(); clearToast(); return; }
     if (e.target.closest('[data-v1-plan]')) return;   // concepts-home.js takes it to the planner
     var fq = e.target.closest('[data-v1-p-faq]');
     if (fq) { e.preventDefault(); openFaq('fan'); }
   });
   function focusTitle() { teamTitle.focus({ preventScroll: true }); }
-  /* Pick another team's sheet (3 Dec 2026, asked for): v1-third-half.js draws the sheet (its "team" level) with this grid. A
-     tap on a team switches to it and closes the sheet; the page is held so Pick another team stays where it was, with the
-     new team's matches above it. Their own team again just closes it */
-  window.exHomeTeam = { grid: function () { return gridHTML(current()); } };
+  // Clearing the teams: the page stays put and the change lands below, so one toast says so, with a link there (check 11)
+  function clearToast() { if (tp.toast) tp.toast('The page now shows every team.', { label: 'See the matches', fn: function () { if (tp.goTo) tp.goTo($('ex-wm') || $('v1-wm')); } }); }
+  /* Pick another team's sheet (3 Dec 2026, asked for): v1-third-half.js draws the sheet (its "team" level) with this grid. A tap
+     adds a team or takes it off, as on the page; the sheet stays open, with a Save bar naming the latest change (check 10).
+     Behind it the page is held, so Pick another team stays where it was */
+  window.exHomeTeam = { grid: function () { return gridHTML(teams()); } };
   phone.addEventListener('click', function (e) {
     var t = e.target.closest('.tp-pm-pickteam [data-v1-team]'); if (!t) return;
-    var n = t.getAttribute('data-v1-team'), btn = pick.querySelector('[data-open="team"]'), at = btn ? btn.getBoundingClientRect().top : null;
-    if (n !== current()) { still = true; setTeam(n); still = false; }
-    if (tp.closeSheet) tp.closeSheet();
-    // Held after the sheet has let go of the page, and again once its close has run, in case that moved the page
-    function hold() {
-      var nb = pick.querySelector('[data-open="team"]'); if (!nb || at == null || !scroller) return;
+    var n = t.getAttribute('data-v1-team'), adding = teams().indexOf(n) < 0, btn = pick.querySelector('[data-open="team"]'), at = btn ? btn.getBoundingClientRect().top : null;
+    still = true; toggle(n); still = false;
+    var g = t.closest('.v1-p-grid'); if (g) { g.outerHTML = gridHTML(teams()); var nt = document.querySelector('.tp-pm-pickteam [data-v1-team="' + n + '"]'); if (nt) nt.focus({ preventScroll: true }); }
+    var nb = pick.querySelector('[data-open="team"]');
+    if (nb && at != null && scroller) {
       var d = nb.getBoundingClientRect().top - at;
       if (Math.abs(d) > .5) { if (getComputedStyle(scroller).overflowY === 'visible') window.scrollBy(0, d); else scroller.scrollTop += d; }
     }
-    hold(); requestAnimationFrame(hold); setTimeout(hold, reduce.matches ? 0 : 320);
-    setTimeout(function () { var b2 = pick.querySelector('[data-open="team"]'); if (b2) b2.focus({ preventScroll: true }); }, reduce.matches ? 0 : 300);
-    tp.say('You’re following ' + n + '.');
+    var line = n + (adding ? ' added.' : ' taken off.');
+    if (tp.sheetSaid) tp.sheetSaid(line); else tp.say(line);
   });
   /* The fan festivals FAQ opens where it is, and the page goes to it (the link says it will) */
   function openFaq(which) {
@@ -170,12 +177,12 @@
     { v: 'Newcastle Stadium', name: 'Newcastle', city: 'Newcastle', line: '{v} at Broadmeadow, a short trip from the harbour, the baths and the beaches.', link: ['https://www.visitnsw.com/destinations/north-coast/newcastle-area', 'visitnsw.com'] }
   ];
   var venuesEl = $('v1-p-venues-list'), venuesIntro = $('v1-p-venues-intro'), moreEl = null;
-  function venueHTML(x, cur) {
-    var mine = cur ? nswOf(cur).filter(function (f) { return f.v === x.v; }) : [], hl = (HL[x.v] || []).slice(0, 3);
+  function venueHTML(x, ts) {
+    var mine = FX.filter(function (f) { return !f.a && f.v === x.v && plays(f, ts); }), who = ts.filter(function (n) { return mine.some(function (f) { return sidesOf(f).indexOf(n) > -1; }); }), hl = (HL[x.v] || []).slice(0, 3);
     // The team's precinct carries a tag, not a border, so it doesn't read as a picked option (3 Dec 2026, asked for after testing).
     // "[Team] play here" is a placeholder label; the match dates follow it
     return '<li class="v1-p-venue' + (mine.length ? ' is-yours' : '') + '" data-v1-ven="' + esc(x.v) + '">' +
-      (mine.length ? '<p class="v1-p-venue-tag">' + esc(cur) + ' play here</p>' : '') +
+      (mine.length ? '<p class="v1-p-venue-tag">' + esc(names(who)) + ' play here</p>' : '') +
       '<h4 class="v1-p-venue-t">' + esc(x.name) + '</h4><p class="v1-p-venue-s">' + esc(VN(x.v)) + ', ' + esc(x.city) + '</p>' +
       (mine.length ? '<p class="v1-p-venue-y">' + mine.map(function (f) { return esc(f.d); }).join(', ') + '</p>' : '') +
       '<p class="v1-p-venue-l">' + esc(x.line.replace('{v}', VN(x.v))) + '</p>' +
@@ -184,8 +191,8 @@
         : '<p class="tp-home-ph">[Sample: the link to the Moore Park page is to come]</p>') + '</li>';
   }
   function renderVenues(animate) {
-    var cur = current(), first = {};
-    if (cur) nswOf(cur).forEach(function (f) { if (first[f.v] == null) first[f.v] = FX.indexOf(f); });
+    var ts = teams(), first = {};
+    FX.forEach(function (f, i) { if (!f.a && plays(f, ts) && first[f.v] == null) first[f.v] = i; });
     var order = VEN.slice().sort(function (a, b) {
       var ia = first[a.v] == null ? 1e6 : first[a.v], ib = first[b.v] == null ? 1e6 : first[b.v];
       return ia - ib || VEN.indexOf(a) - VEN.indexOf(b);
@@ -198,14 +205,15 @@
     var yours = order.filter(function (x) { return first[x.v] != null; }), rest = order.filter(function (x) { return first[x.v] == null; });
     if (!yours.length) { yours = order; rest = []; }
     var wasOpen = !!(moreEl && moreEl.open);
-    venuesEl.innerHTML = yours.map(function (x) { return venueHTML(x, cur); }).join('');
+    venuesEl.innerHTML = yours.map(function (x) { return venueHTML(x, ts); }).join('');
     if (moreEl) moreEl.remove(); moreEl = null;
     if (rest.length) {
       moreEl = document.createElement('details'); moreEl.className = 'v1-p-venues-more'; moreEl.open = wasOpen;
-      moreEl.innerHTML = '<summary class="v1-p-venues-sum">Other match precincts <span class="v1-p-venues-n">(' + rest.length + ')</span></summary><ul class="v1-p-venues-list">' + rest.map(function (x) { return venueHTML(x, cur); }).join('') + '</ul>';
+      moreEl.innerHTML = '<summary class="v1-p-venues-sum">Other match precincts <span class="v1-p-venues-n">(' + rest.length + ')</span></summary><ul class="v1-p-venues-list">' + rest.map(function (x) { return venueHTML(x, ts); }).join('') + '</ul>';
       venuesEl.parentNode.insertBefore(moreEl, venuesEl.nextSibling);
     }
-    venuesIntro.textContent = cur && nswOf(cur).length ? 'Where ' + cur + ' play comes first. Each precinct has more to do than the game.' : 'Three precincts host the matches. Each has more to do than the game.';
+    var here = ts.filter(function (n) { return nswOf(n).length; });
+    venuesIntro.textContent = here.length ? 'Where ' + names(here) + ' play comes first. Each precinct has more to do than the game.' : 'Three precincts host the matches. Each has more to do than the game.';
     if (animate && !reduce.matches) {
       [].slice.call(venuesEl.children).forEach(function (li, i) {
         var b = before[li.getAttribute('data-v1-ven')]; if (!b || !li.animate) { fade(li, { delay: i * 40 }); return; }
@@ -219,32 +227,32 @@
   /* ---------- 9. Share: the team, their next NSW match and the last place Drop goal landed on ---------- */
   var cardEl = $('v1-p-sharecard');
   function last() { try { var r = JSON.parse(localStorage.getItem('dg-last') || 'null'); return r && r.name ? r : null; } catch (e) { return null; } }
-  function nextLine(cur) {
-    if (!cur) return '';
-    var n = nswOf(cur)[0];
+  function nextLine(ts) {
+    if (!ts.length) return '';
+    var n = FX.filter(function (f) { return !f.a && plays(f, ts); })[0];
     if (n) return 'Next NSW match: ' + n.d + ', ' + n.t + ', ' + VN(n.v) + ' (' + kick(n) + ')';
-    return cur + ' play interstate. Watch with other fans in NSW.';
+    return names(ts) + ' play interstate. Watch with other fans in NSW.';
   }
   function renderShare() {
     if (!cardEl) return;
-    var cur = current(), l = last(), rows = [];
-    if (cur) rows.push('<p class="v1-p-sc-t"><span aria-hidden="true">' + flag(cur) + '</span> Following ' + esc(cur) + '</p>', '<p class="v1-p-sc-r">' + esc(nextLine(cur)) + '</p>');
+    var ts = teams(), l = last(), rows = [];
+    if (ts.length) rows.push('<p class="v1-p-sc-t"><span aria-hidden="true">' + ts.map(flag).join(' ') + '</span> Following ' + esc(names(ts)) + '</p>', '<p class="v1-p-sc-r">' + esc(nextLine(ts)) + '</p>');
     else rows.push('<p class="v1-p-sc-t">Rugby World Cup 2027 in NSW</p>', '<p class="v1-p-sc-r">' + plural(NSW.length, 'match', 'matches') + ' in Sydney and Newcastle.</p>');
     if (l) rows.push('<p class="v1-p-sc-r">Last place Drop goal landed on: ' + esc(l.name) + '</p>');
     cardEl.innerHTML = rows.join('');
   }
   function shareUrl() {
     var u = new URL(location.href); u.hash = ''; ['team', 'view', 'reset', 'a'].forEach(function (k) { u.searchParams.delete(k); });
-    var cur = current(); if (cur) u.searchParams.set('team', cur);
+    var ts = teams(); if (ts.length) u.searchParams.set('team', ts.join(','));
     return u.toString().replace(/=(?=&|$)/g, '');
   }
   function shareText() {
-    var cur = current(), l = last(), bits = [cur ? 'I’m following ' + cur + ' at Rugby World Cup 2027 in NSW.' : 'Rugby World Cup 2027 in NSW.'];
-    if (cur) bits.push(nextLine(cur) + '.');
+    var ts = teams(), l = last(), bits = [ts.length ? 'I’m following ' + names(ts) + ' at Rugby World Cup 2027 in NSW.' : 'Rugby World Cup 2027 in NSW.'];
+    if (ts.length) bits.push(nextLine(ts) + '.');
     if (l) bits.push('My last Drop goal landed on ' + l.name + '.');
     return bits.join(' ');
   }
-  window.v1P = { shareUrl: shareUrl, shareText: shareText, team: current, setTeam: setTeam };
+  window.v1P = { shareUrl: shareUrl, shareText: shareText, team: current, teams: teams, addTeam: addTeam };
   window.addEventListener('storage', function (e) { if (!e.key || /dg-last/.test(e.key)) renderShare(); });
 
   /* Drop goal's how-to-play picture is its own small page; a new kit means loading it again. That waits while the game is open over the page
@@ -267,26 +275,29 @@
   })();
 
   /* ---------- One pass: every section for the team now picked ---------- */
+  var demoTeam;   // the first team picked, which Drop goal's kicker wears
   function renderAll(animate) {
-    var cur = current(), was = shown, changed = was !== cur;
-    shown = cur;
+    var cur = current(), was = shown, changed = was !== key(), firstWas = demoTeam;
+    shown = key(); demoTeam = cur;
     renderTeam(animate && changed);
     renderVenues(animate && changed);
     renderShare();
     // Drop goal's how-to-play picture wears the team now picked (Australia, the host, before anyone has)
-    if (changed) demoFor(cur || 'Australia');
+    if (cur !== firstWas) demoFor(cur || 'Australia');
     if (animate && changed) { fade($('v1-p-quiet'), { y: 4, ms: 300 }); }
     if (window.v1Notes) window.v1Notes();
   }
-  phone.addEventListener('tp:state', function () { var cur = current(); if (cur !== shown) renderAll(true); else renderShare(); });
+  phone.addEventListener('tp:state', function () { if (key() !== shown) renderAll(true); else renderShare(); });
 
   /* A shared link with ?team=France lands already personalised (a saved pick too: the picker restored it before this ran) */
   (function () {
     var m = /[?&]team=([^&#]+)/.exec(location.search);
     if (m) {
-      var n = decodeURIComponent(m[1].replace(/\+/g, ' ')).split(',')[0];
-      var hit = NAMES.filter(function (x) { return x.toLowerCase() === n.toLowerCase(); })[0];
-      if (hit && current() !== hit) setTeam(hit);
+      // Every team in the link (team=France,Wales) is added to the ones followed
+      decodeURIComponent(m[1].replace(/\+/g, ' ')).split(',').forEach(function (n) {
+        var hit = NAMES.filter(function (x) { return x.toLowerCase() === n.trim().toLowerCase(); })[0];
+        if (hit) addTeam(hit);
+      });
     }
   })();
   renderAll(false);
