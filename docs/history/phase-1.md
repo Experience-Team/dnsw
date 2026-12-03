@@ -84,3 +84,11 @@ never ran.
 
 - New day ideas: Seal Rocks, Port Stephens (beside the old Nelson Bay idea), The Entrance, Hawkesbury, Ku-ring-gai Chase, Sydney Zoo and Sydney Action Park (the last three idea cards only). Bowral's wording replaced from the sheet. New longer trips: Seal Rocks (1 night from Newcastle, 2 from Sydney), Port Stephens, The Entrance, Hawkesbury, Byron Bay, Bellingen and Bowral. Pictures from the sheet's links. Data still to confirm: picture rights, Port Stephens and Sydney Zoo bus details, Sydney Action Park's open days and the days the sheet marks Check (noted at the end of concepts-destinations.js).
 - Phase 1 has the ideas and their map pins; it lists no trips, but carries the trip data from the shared fixtures.
+
+## Drop goal: no nation table (2 Dec 2026)
+
+- Asked for: Phase 1's game has no nation table. It is a setting on the master (`TABLE` in `masters/prototypes.json`), off in
+  Phase 1 and on in Phase 2 and Experimental. Where it is off, `game.js` takes the table out of the page, with Share the table,
+  the goal's +3 and the points line screen readers heard ("3 points for Wales, 5th on the table"). A goal now says the place
+  only ("The Rocks."). Goals are still counted for the line at rest after a few goals. The components page's Drop goal card has
+  a Nation table switch.
