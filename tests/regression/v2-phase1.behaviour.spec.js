@@ -210,6 +210,10 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(card).toContainText(/\d+ matches, 1 thing saved/);
     await expect(card).toContainText('Next: New Zealand v Australia, Sat 9 Oct, 5:10pm, Stadium Australia');
     await expect(page.locator('#tp-home-share-title .v2-p1-for')).toHaveCount(0);   // no For Australia here
+    // whose plan it is: the team's flag beside the count, inside the tinted panel, which has no line (3 Dec 2026)
+    await expect(card.locator('.v2-p1-sc-fl')).toHaveAttribute('alt', 'Australia');
+    expect(await card.evaluate(e => getComputedStyle(e).borderTopWidth)).toBe('0px');
+    await expect(card.locator('#v2-p1-share-btn')).toHaveCount(1);
     await btn.scrollIntoViewIfNeeded(); await btn.click();
     await expect(page.locator('#v2-sv-title')).toHaveText('Share and export options');
     await expect(sv).toContainText('Copy plan');

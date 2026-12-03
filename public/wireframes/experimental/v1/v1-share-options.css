@@ -1,4 +1,4 @@
-/* COPY of masters/share-options/share-options.css for Experimental (tp-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:8186a2f7d88b copy:2fcf7c52aeed */
+/* COPY of masters/share-options/share-options.css for Experimental (tp-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:3d6b1271465a copy:0b58e853880b */
 /* Share and export options, styles (3 Dec 2026, from Phase 2's Save & share: the .tp-ss rules of v1/shared.css). One master,
    which no page loads: it is copied with npm run component:copy (share-options.js lists the tokens). The values are Phase 2's
    own, so they change nothing there. It leans on the page's base styles for the parts every prototype already has (.cn-note,
@@ -21,7 +21,7 @@
 /* Save & share (22 Nov): icons in the tiles, the Spreadsheet tile with two actions, and the peek under the tiles */
 .tp-ss-opts .cn-tile-icon { display: grid; place-items: center; color: var(--c-ink); }
 .tp-ss-opts .cn-tile-icon svg, .tp-ss-mini svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.tp-ss-mini { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 var(--space-2); border: var(--bw-1) solid var(--c-line-strong); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semi); line-height: 1.2; text-align: center; white-space: nowrap; cursor: pointer; }
+.tp-ss-mini { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 var(--space-2); border: var(--bw-1) solid var(--c-line-strong); border-radius: var(--radius-btn, 999px); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semi); line-height: 1.2; text-align: center; white-space: nowrap; cursor: pointer; }
 .tp-ss-mini svg { flex: none; width: 14px; height: 14px; }
 .tp-ss-mini:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .tp-ss-mini:active { transform: scale(.98); }

@@ -242,6 +242,22 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   });
 }
 
+// Buttons are pills against the square cards (3 Dec 2026): the map's chips and toggles (master) and the page's own buttons are
+// round in every prototype, while tags and the cards around them stay square
+for (const key of Object.keys(CFG.components['where-the-matches'].in)) {
+  const p = settings('where-the-matches', key), P = p.prefix;
+  test(`Buttons are pills, in ${p.name}: the map's chips and toggles and the page's buttons, not its cards`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(`/wireframes/${p.page}?phone&reset`);
+    await page.locator(`.${P}wm-chip`).first().scrollIntoViewIfNeeded();
+    const r = await page.evaluate((P) => {
+      const rad = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).borderTopLeftRadius : null; };
+      return { chip: rad(`.${P}wm-chip`), toggle: rad(`.${P}wm-swb`), full: rad(`.${P}wm-full`), cta: rad('.tp-home-cta'), card: rad(`.${P}wm-m`) };
+    }, P);
+    expect(r).toEqual({ chip: '999px', toggle: '999px', full: '999px', cta: '999px', card: '0px' });
+  });
+}
+
 // Go beyond the match: a row of cards that runs to the screen's edges, the first lined up with the heading
 for (const key of Object.keys(CFG.components['go-beyond'].in)) {
   const p = settings('go-beyond', key), B = p.tokens.B;
@@ -263,9 +279,10 @@ for (const key of Object.keys(CFG.components['go-beyond'].in)) {
     for (const a of await links.all()) await expect(a).toHaveAttribute('target', '_blank');
     // how far each place is (a gap field), except the road trips card
     await expect(row.locator(`.${B}-region-g`)).toHaveCount(6);
-    // a picture at the top of every card, edge to edge inside its line (2 Dec 2026)
+    // a picture at the top of every card, the card's full width: no line round it since 3 Dec 2026, so the photo carries the card
     const pics = await row.locator(`.${B}-region-img`).evaluateAll((els) => els.map((e) => { const c = e.closest('li').getBoundingClientRect(), r = e.getBoundingClientRect(); return { top: Math.round(r.top - c.top), w: Math.round(c.width - r.width), painted: getComputedStyle(e).backgroundImage !== 'none' }; }));
-    expect(pics).toEqual(Array(7).fill({ top: 1, w: 2, painted: true }));
+    expect(pics).toEqual(Array(7).fill({ top: 0, w: 0, painted: true }));
+    expect(await row.locator('li').first().evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('0px');
     // Add on each card only where the prototype's plan keeps places (the token ADD: Phase 1)
     await expect(row.locator('li [data-v2-add]')).toHaveCount(p.tokens.ADD ? 7 : 0);
   });

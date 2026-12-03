@@ -42,9 +42,7 @@
 #tp-phone .tp-faq-link, #tp-phone .tp-gl-link { text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 /* The In NSW marker on 17 rows: small and even, the same scale as the Sample mark, not a loud block */
 #tp-phone .tp-tag--inline { padding: 0 6px; font-size: .75rem; letter-spacing: .08em; line-height: 1.7; }
-/* Outlined follow buttons are soft tints, like the other secondary buttons */
-#tp-phone .tp-soc-btn { border: 0; background: var(--v1-tint); }
-@media (hover: hover) { #tp-phone .tp-soc-btn:hover { background: var(--v1-tint-hover); } }
+/* The follow buttons are text links with an arrow, from the social master (3 Dec 2026) */
 
 /* Desktop review (27 Nov 2026) */
 /* The questions' choices: soft tints until chosen, solid ink once chosen */

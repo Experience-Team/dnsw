@@ -4,7 +4,7 @@
 /* Hero: the line on what the page does with the match count (the h1 is the welcome block under the hero) */
 
 /* A section's quiet line */
-#tp-phone .v2-p1-quiet { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
+#tp-phone .v2-p1-quiet { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-3, #625d55); }
 
 /* ---------- Pick a team ---------- */
 #tp-phone .v2-p1-grid { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
@@ -42,7 +42,7 @@
 #tp-phone .v2-p1-pm:last-child { border-bottom: 0; padding-bottom: 0; }
 #tp-phone .v2-p1-pm-d { font-weight: var(--fw-semi); }
 #tp-phone .v2-p1-pm-t { font-weight: var(--fw-bold); }
-#tp-phone .v2-p1-pm-w { color: var(--c-ink-soft, #444); }
+#tp-phone .v2-p1-pm-w { color: var(--c-ink-3, #625d55); }
 /* Tags: volt solid for In NSW, an ink line for Interstate (DESIGN.md), Mono caps */
 #tp-phone .v2-p1-tag { margin-bottom: var(--space-1); padding: 1px 6px; border: 1px solid transparent; font-family: var(--font-label, ui-monospace, monospace); font-size: .75rem; font-weight: 700; letter-spacing: .06em; line-height: 1.3; text-transform: uppercase; }
 #tp-phone .v2-p1-tag.is-nsw { background: var(--c-flash, #ecfe54); border-color: var(--c-flash, #ecfe54); color: var(--c-ink); }
@@ -57,11 +57,23 @@
 #tp-phone .v2-p1-roadtrips { margin: var(--space-4) 0 0; }
 
 /* ---------- Take your plan with you (30 Nov 2026, from the wireframe) ---------- */
-#tp-phone .v2-p1-sharecard { display: grid; gap: var(--space-1); margin: var(--space-5) 0 0; padding: var(--space-5); border: 1px solid var(--c-ink); }
-#tp-phone .v2-p1-sc-t { margin: 0 0 var(--space-1); font-size: 1.25rem; font-weight: var(--fw-semi); line-height: 1.25; }
-#tp-phone .v2-p1-sc-r { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
-#tp-phone .v2-p1-sc-n { margin: var(--space-2) 0 0; font-size: var(--fs-base); line-height: 1.45; color: var(--c-ink-soft, #444); }
-#tp-phone .v2-p1-device { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
+/* One tinted panel, no lines (3 Dec 2026): a small label, what the plan holds as the lead line with the team's flag, then the
+   button and where the plan is kept, inside the panel. The button keeps its ink line: a line means you can press it */
+#tp-phone .v2-p1-sharecard { display: grid; gap: var(--space-5); margin: var(--space-5) 0 0; padding: var(--space-5); background: var(--c-surface-2, #f1ece1); }
+/* On a phone the panel runs to the screen's edges, so its words keep the page's left margin (one left edge, not two) */
+#tp-phone .v2-p1-sharecard { margin-inline: calc(-1 * var(--space-5)); }
+#tp-phone .v2-p1-sc-sum { display: grid; gap: var(--space-2); }
+#tp-phone .v2-p1-sc-t { margin: 0; font-family: var(--font-label, ui-monospace, monospace); font-size: .75rem; font-weight: 700; letter-spacing: .06em; line-height: 1.3; text-transform: uppercase; color: var(--c-ink-3, #625d55); }
+#tp-phone .v2-p1-sc-r { margin: 0; font-size: 1.25rem; font-weight: var(--fw-semi); line-height: 1.25; }
+#tp-phone .v2-p1-sc-sum.is-empty .v2-p1-sc-r { font-size: var(--fs-base, 1rem); font-weight: 400; line-height: 1.45; color: var(--c-ink-2, #3d3a35); }
+#tp-phone .v2-p1-sc-fl { display: inline-block; width: 24px; height: 16px; margin: 0 var(--space-2) 0 0; vertical-align: -1px; object-fit: cover; box-shadow: 0 0 0 1px rgba(17, 17, 17, .35); }
+#tp-phone .v2-p1-sc-n { margin: 0; font-size: var(--fs-base, 1rem); line-height: 1.45; color: var(--c-ink-2, #3d3a35); }
+#tp-phone .v2-p1-sc-act { display: grid; gap: var(--space-2); }
+#tp-phone .v2-p1-sc-act .tp-home-cta { margin: 0; }
+@media (hover: hover) { #tp-phone .v2-p1-sc-act .tp-home-cta--line:hover { background: var(--c-surface-3, #e7e0d2); } }   /* the page's hover is the panel's own tint */
+#tp-phone .v2-p1-device { margin: 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-3, #625d55); }
+/* Take your plan with you and Get updates are one family, taking the plan and the news with you: no rule between them, a 48px gap */
+#tp-phone #tp-home-share + #tp-home-news { margin-top: var(--space-7); padding-top: 0; border-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   #tp-phone .v2-p1-t { transition: none; }
@@ -76,4 +88,11 @@
   html[data-flow="v2"].pv-device #tp-phone .v2-p1-follow-b { grid-column: 7 / -1; margin-top: 0; }
   html[data-flow="v2"].pv-device #tp-phone .v2-p1-card { padding: var(--space-5); }
   html[data-flow="v2"].pv-device #tp-phone .v2-p1-card-big { font-size: 3rem; }
+  /* The plan panel: the summary on the left, the button and its note on the right, along the foot */
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-sharecard { margin-inline: 0; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-6, 32px); align-items: end; }
+  html[data-flow="v2"].pv-device #tp-phone .v2-p1-sc-act { justify-items: start; }
 }
+
+/* At a glance (3 Dec 2026): the chalk card is the content tint, without its line, like the plan panel and the match cards; the
+   colourway and ink cards keep their fills */
+:root[data-theme="hifi"] #tp-phone .tp-gl-card--1 .tp-gl-body { background: var(--c-surface-2, #f1ece1); box-shadow: none; }
