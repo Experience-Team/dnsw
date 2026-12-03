@@ -1,4 +1,4 @@
-/* COPY of masters/articles/articles.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:5271e0b44b25 copy:b403484a54a2 */
+/* COPY of masters/articles/articles.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:1fd41db4ff4d copy:1890be40fb40 */
 /* The article grid, Some Post-Match Highlights on Home (2 Dec 2026). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
    Tokens: ex the prototype's global prefix, ex- its class prefix, and this component's own SPOTG (prototypes.json): the
@@ -16,6 +16,13 @@
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var ARTS = window.TP_ARTICLES || [];
+  /* FANS (3 Dec 2026, asked for): false in Phase 1, which has no data yet for fan zones, villages or pubs to watch the
+     matches at, so the articles about them are taken out of the page's list (the grid, ?a= links and the plan all read it)
+     until it has (prototypes.json) */
+  if (!true) window.TP_ARTICLES = ARTS = ARTS.filter(function (a) { return ['newcastle-pubs-watch-the-match', 'fan-zones'].indexOf(a.slug) < 0; });
+  /* and the sells that name a pub or villages lose that phrase there (3 Dec 2026, approved), the article kept */
+  var TRIM = { '72-hours-george-gregan': [', the sports pub with the best view and', ' and'], 'carless-day-trips': [' and charming coastal villages', ''] };
+  if (!true) ARTS.forEach(function (a) { var t = TRIM[a.slug]; if (t && a.dek) a.dek = a.dek.replace(t[0], t[1]); });
   function tbc(a) { return !a.body || !a.body.length; }
   function tile(a, after) {
     var pic = a.img ? '<span class="ph-img tp-read-img" data-img="' + esc(a.img) + '" style="aspect-ratio:' + a.r + '" aria-hidden="true"></span>'

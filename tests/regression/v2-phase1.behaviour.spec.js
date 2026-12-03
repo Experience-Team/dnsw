@@ -146,14 +146,15 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual([]);
   });
 
-  test('a team with no NSW match says so, lists its matches with their cities, and points to the fan festivals FAQ', async ({ page }) => {
+  // Where to watch in NSW (the fan festivals FAQ) is hidden in Phase 1 until there is fan zone data (3 Dec 2026, asked for)
+  test('a team with no NSW match says so and lists its matches with their cities, with no fan zones or fan festivals', async ({ page }) => {
     await home(page);
     await pick(page, 'Argentina').click();
-    await expect(page.locator('#v2-p1-pick .v2-p1-inter')).toHaveText('Argentina play interstate. Watch with other fans in NSW.');
+    await expect(page.locator('#v2-p1-pick .v2-p1-inter')).toHaveText('Argentina play interstate.');
     const list = page.locator('#v2-p1-pick .v2-p1-pms li');
     await expect(list).toHaveCount(3);
     await expect(list.first()).toContainText('Brisbane');
-    await expect(page.locator('#v2-p1-pick [data-v2-p1-faq]')).toHaveText('See the fan festivals FAQ');
+    await expect(page.locator('#v2-p1-pick [data-v2-p1-faq]')).toHaveCount(0);
     // Nothing is blocked: the map and list show every NSW match, and say why
     await expect(rows(page)).toHaveCount(17);
     await expect(page.locator('#v2-wm-count')).toContainText('Argentina have no matches in NSW');

@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/result.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:59763a682d92 copy:b60757da1c66 */
+/* COPY of masters/drop-goal/result.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:4592e3c5b9ec copy:2ec01ce1034a */
 /* Drop goal: which place a goal lands in, the result screen, See the places, and Save.
    docs/drop-goal-brief.md (Result screen, Places). Style: docs/drop-goal-style.png (left).
    - The person's places come from where their picked teams play in NSW (the match fixtures, ../concepts-fixtures.js):
@@ -37,8 +37,11 @@
   function nextOf(ms) { const today = Date.now(); return ms.find(m => dateOf(m) + 864e5 > today) || ms[0] || null; }
 
   /* The kicker's watch parties, when the kicker's team has no match in NSW; otherwise none, and a goal lands on places */
+  /* FANS (3 Dec 2026, asked for): false in Phase 1, which has no data yet for places to watch the matches, so a team with no
+     NSW match gets no watch parties and a goal lands on places in Sydney and Newcastle instead (prototypes.json) */
   function partiesFor(teams) {
     const t = teams[0];
+    if (!false) return [];
     return t && !matchesOf([t]).length ? PARTIES.filter(p => p.team === t) : [];
   }
   /* The kicker's next NSW match, beside a place: "England v Wales · Sat 16 Oct, 7:45pm · Stadium Australia".

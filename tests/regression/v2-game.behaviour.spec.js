@@ -343,57 +343,49 @@ test.describe('Version 2', () => {
     expect(await f.evaluate(() => !!window.DG2Places.find((p) => p.id === window.__dg2.place()))).toBe(true);
   });
 
-  test('A team with no NSW match: a goal lands on its watch parties, each once before a repeat, on the same card', async ({ page }) => {
+  // Phase 1 has no data for places to watch the matches (3 Dec 2026, asked for): FANS is false in its copy of Drop goal, so a
+  // team with no NSW match gets no watch parties, and a goal lands on places in Sydney and Newcastle
+  test('A team with no NSW match: no watch parties in Phase 1; a goal lands on places in Sydney and Newcastle, each once before a repeat', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const f = await openGame(page, 'Scotland');
     const g = inGame(page), got = [];
+    await expect(g.locator('#dg-hint')).toHaveText('A goal lands on somewhere to go in Sydney or NSW.');
     for (let i = 0; i < 4; i++) {
       await score(page, f);
-      got.push(await f.evaluate(() => ({ id: window.__dg2.place(), name: document.getElementById('dg-r-name').textContent, fits: document.getElementById('dg-r-fits').textContent,
-        travel: document.getElementById('dg-r-travel').textContent, matchRow: !document.getElementById('dg-r-match-row').hidden, later: document.getElementById('dg-r-later').textContent })));
+      got.push(await f.evaluate(() => ({ id: window.__dg2.place(), place: !!window.DG2Places.find((p) => p.id === window.__dg2.place()), fits: document.getElementById('dg-r-fits').textContent,
+        matchRow: !document.getElementById('dg-r-match-row').hidden, later: !document.getElementById('dg-r-later').hidden, tag: document.querySelector('#dg-r-tags li') ? document.querySelector('#dg-r-tags li').textContent : '' })));
       if (i < 3) { await g.locator('#dg-r-again').click(); await f.waitForFunction(() => window.__dg2.phase() === 'hold', null, { timeout: 4000 }); }
     }
-    // both of Scotland's watch parties in each pair of goals, never the same one twice running
-    expect(new Set(got.slice(0, 2).map((x) => x.id)).size).toBe(2);
-    expect(new Set(got.slice(2).map((x) => x.id)).size).toBe(2);
-    for (let i = 1; i < 4; i++) expect(got[i].id).not.toBe(got[i - 1].id);
+    expect(new Set(got.map((x) => x.id)).size).toBe(4);
     for (const x of got) {
-      expect(x.id).toMatch(/^wp-scotland-/);
-      expect(x.fits).toMatch(/^(Sun 10 Oct: Ireland v Scotland|Sun 17 Oct: Scotland v Portugal)$/);   // the match being screened
-      expect(x.travel).toMatch(/, (Sydney|Newcastle)$/);                                           // where it is
-      expect(x.matchRow).toBe(false);
-      expect(x.later).toBe('If Scotland get through, the later rounds are in NSW.');
+      expect(x.id).not.toMatch(/^wp-/);
+      expect(x.place).toBe(true);
+      expect(x.fits).toMatch(/^A free day around (Sydney|Newcastle)$/);
+      expect([x.matchRow, x.later, x.tag]).toEqual([false, false, expect.not.stringMatching(/watch party/i)]);
     }
-    // the same card: photo, The ball landed in, name, Save, tags, description
-    await expect(g.locator('.dg-r-kicker')).toHaveText(/The ball landed in/);
-    await expect(g.locator('#dg-r-photo [role="img"]')).toBeVisible();
-    await expect(g.locator('#dg-r-tags li').first()).toHaveText('Watch party');
-    await expect(g.locator('#dg-r-desc')).toContainText('Watch ');
-    await g.locator('#dg-r-save').click();
-    await expect(g.locator('#dg-r-save')).toHaveText('Added');
-    // See the places lists that team's watch parties, and nothing else
+    // See the places lists places, not where to watch
     await seePlaces(page, 'dg-r-see');
-    await expect(g.locator('#dg-pl-mine')).toHaveText('Where to watch Scotland in NSW');
-    await expect(g.locator('#dg-pl-body .dg-pl-row')).toHaveCount(2);
-    await expect(g.locator('#dg-pl-all')).toHaveCount(0);
-    await expect(g.locator('#dg-pl-body .dg-pl-meta').first()).toContainText('Scotland');
-    await expect(g.locator('#dg-pl-body .dg-save[aria-pressed="true"]')).toHaveCount(1);
-    await expect(g.locator('#dg-pl-plan')).toHaveText('1 added \u00b7 Your plan');   // in the page the count is the way to Your plan
+    await expect(g.locator('#dg-pl-mine')).not.toHaveText(/where to watch/i);
+    await expect(g.locator('#dg-pl-body')).not.toContainText(/watch party|fan zone|pub/i);
   });
 
-  test('With several teams picked, the first one decides between places and watch parties', async ({ page }) => {
+  test('With several teams picked, the first one decides: no NSW match gives places with no match line, an NSW team its match', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     let f = await openGame(page, 'Scotland,Wales');
     await score(page, f);
-    expect(await f.evaluate(() => window.__dg2.place())).toMatch(/^wp-scotland-/);
+    expect(await f.evaluate(() => !!window.DG2Places.find((p) => p.id === window.__dg2.place()))).toBe(true);
+    await expect(inGame(page).locator('#dg-r-match-row')).toBeHidden();
     f = await openGame(page, 'Wales,Scotland');
     await score(page, f);
     expect(await f.evaluate(() => !!window.DG2Places.find((p) => p.id === window.__dg2.place()))).toBe(true);
     await expect(inGame(page).locator('#dg-r-match')).toContainText('England v Wales');
   });
 
-  test('Watch party data: every team with no NSW match has one in Sydney and one in Newcastle, tied to a real fixture, all sample', async ({ page }) => {
-    await page.goto('/wireframes/v2/drop-goal/index.html?theme=hifi&team=Scotland');
+  // The watch parties themselves stay in the shared game (masters/drop-goal) for Phase 2 and Experimental, and for Phase 1 once
+  // it has the data; checked on Phase 2's copy, where FANS is true
+  test('Watch parties (Phase 2\'s copy): a team with no NSW match gets its own, each once before a repeat, all sample', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/wireframes/v1/drop-goal-v2/index.html?theme=hifi&team=Scotland');
     const got = await page.evaluate(() => {
       const F = window.cnFixtures, P = window.DG2Parties, teams = window.DG2Kit.TEAMS;
       const plays = (t, nsw) => F.some((f) => f.t && f.t.split(' v ').indexOf(t) > -1 && (nsw ? !f.a : true));
@@ -410,9 +402,12 @@ test.describe('Version 2', () => {
     expect(got.none).toEqual(['Argentina', 'Canada', 'Chile', 'Hong Kong China', 'Scotland', 'South Africa', 'Tonga', 'USA', 'Zimbabwe']);
     for (const c of got.cover) { expect(c[0]).toBeGreaterThanOrEqual(1); expect(c[1]).toBeGreaterThanOrEqual(1); }
     expect([got.forNswTeams, got.badMatch, got.notSample, got.ids]).toEqual([0, [], 0, true]);
-    // with Annotations on, the watch party's own fields show as sample
+    // a goal lands on one of Scotland's watch parties, on the same card, its own fields marked as sample with Annotations on
     await page.evaluate(() => { document.documentElement.classList.add('has-notes'); const k = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); k(); setTimeout(k, 760); });
     await page.waitForFunction(() => window.__dg2.phase() === 'result', null, { timeout: 5000 });
+    expect(await page.evaluate(() => window.__dg2.place())).toMatch(/^wp-scotland-/);
+    await expect(page.locator('#dg-r-fits')).toHaveText(/^(Sun 10 Oct: Ireland v Scotland|Sun 17 Oct: Scotland v Portugal)$/);
+    await expect(page.locator('#dg-r-later')).toHaveText('If Scotland get through, the later rounds are in NSW.');
     expect(await page.evaluate(() => ['dg-r-name', 'dg-r-desc', 'dg-r-fits', 'dg-r-travel'].map((id) => document.getElementById(id).classList.contains('dg-sample')))).toEqual([true, true, true, true]);
   });
 

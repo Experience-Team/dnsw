@@ -112,7 +112,9 @@
   function followHTML(n) {
     var all = matchesOf(n), h = '<div class="v2-p1-follow"><div class="v2-p1-follow-a">' + cardHTML(n);
     if (!nswOf(n).length) {
-      h += '<p class="v2-p1-inter"><strong>' + esc(n) + ' play interstate.</strong> Watch with other fans in NSW.</p>' +
+      // Where to watch in NSW (the fan festivals FAQ) waits for fan zone data (window.v2Fans, 3 Dec 2026)
+      h += window.v2Fans === false ? '<p class="v2-p1-inter"><strong>' + esc(n) + ' play interstate.</strong></p>' :
+        '<p class="v2-p1-inter"><strong>' + esc(n) + ' play interstate.</strong> Watch with other fans in NSW.</p>' +
         '<p class="v2-p1-faqlink"><a class="tp-link" href="#tp-home-faq-title" data-v2-p1-faq="fan">See the fan festivals FAQ</a></p>';
     }
     h += '</div><div class="v2-p1-follow-b"><h3 class="v2-p1-h3">' + esc(n) + '’s matches</h3><ol class="v2-p1-pms">' + all.map(tagged).join('') + '</ol></div>';
@@ -192,7 +194,7 @@
     if (!cur) return '';
     var n = nswOf(cur).filter(function (f) { return daysTo(f) >= 0; })[0];
     if (n) { var d = daysTo(n); return 'Next NSW match: ' + n.d + (d > 1 ? ' (' + d + ' days to go)' : d === 1 ? ' (tomorrow)' : ' (today)') + ', ' + n.t + ', ' + n.v + ', ' + kick(n); }
-    return cur + ' play interstate. Watch with other fans in NSW.';
+    return cur + ' play interstate.' + (window.v2Fans === false ? '' : ' Watch with other fans in NSW.');
   }
   /* Take your plan with you (30 Nov 2026): what the plan holds, in one card. The team's matches, what is saved, and the next
      match. Phase 1's plan has no days and no place to stay, so the card has neither. */

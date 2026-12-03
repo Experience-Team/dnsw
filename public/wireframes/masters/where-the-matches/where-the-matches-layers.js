@@ -28,6 +28,8 @@
      pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
      first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
   var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']], layer = { ideas: true, fans: false };
+  // FANS: false in Phase 1, which has no fan zone or pub data yet (3 Dec 2026, asked for), so the layer is left out there
+  if (!__FANS__) LAYERS = LAYERS.filter(function (x) { return x[0] !== 'fans'; });
   var GEO = window.cnGeo, GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.__SPOTG__FanSpots || [], SKIND = window.__SPOTG__FanKinds || {};
   var ADD = __WMADD__;   // Add on a pin's sheet: only where the page's plan keeps what a pin adds (prototypes.json)
   var dotsEl = null, swEl = null;
