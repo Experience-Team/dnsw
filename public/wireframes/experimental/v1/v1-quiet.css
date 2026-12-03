@@ -78,6 +78,9 @@
 @media (max-width: 1023px) {
   #tp-phone.is-home .tp-cap-wrap { margin-bottom: calc(-1 * (var(--space-3) + 44px)); }
 }
+/* The phone frame beside the viewer is a phone at any window size (3 Dec 2026, Figma 591:3347): the window-width rule above
+   never reached it on a desktop, so there the tabs sat in a band of their own above the picture */
+html:not(.pv-device) #tp-phone.is-home .tp-cap-wrap { margin-bottom: calc(-1 * (var(--space-3) + 44px)); }
 
 /* Home on a desktop (29 Nov 2026): the FAQs, the updates sign-up and Going with friends? sit on the page's centre, the same
    centre as the section tabs: heading, intro and the block each centred, the questions themselves still read from the left */
