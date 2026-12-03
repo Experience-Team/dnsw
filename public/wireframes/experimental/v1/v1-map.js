@@ -14,7 +14,7 @@
   function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var tp = window.tpPicker, GEO = window.cnGeo;
   if (!tp || !GEO || typeof tp.mapPlan !== 'function') return;
-  var B = GEO.bounds, IW = 2000, IH = 1000, BAR = 88;
+  var B = GEO.bounds, IW = 2000, IH = 1000;
   var R = (IW / (B.lon1 - B.lon0)) / (2800 / 2.05); // the new map's pixels per degree against the old one's: zoom limits and minimum spans are scaled by it
   var phone = document.getElementById('tp-phone'), body = tp.body, reduce = tp.reduce, esc = tp.esc, state = tp.state;
   var list = document.getElementById('tp-third-list');

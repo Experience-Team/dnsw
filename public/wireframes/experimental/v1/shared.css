@@ -3148,7 +3148,10 @@ body.cp-page code { font: inherit; }
 .tp-tl-scrim { position: absolute; inset: 0; z-index: 99; background: var(--c-scrim); opacity: 0; visibility: hidden; transition: opacity .22s ease-in, visibility 0s linear .22s; }
 .tp-tl-scrim.is-on { opacity: 1; visibility: visible; transition: opacity .3s ease-out, visibility 0s; }
 /* The bar: one button. Layout as in the design: label 20px down, summary 38px, the expand circle on the right, the strip */
-.tp-tl-bar { position: relative; display: block; width: 100%; height: 88px; padding: 0; border: 0; border-top: var(--bw-1) solid var(--c-line-soft); border-radius: 12px 12px 0 0; background: var(--c-surface); color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 -6px 18px rgba(0,0,0,.1); }
+/* The bar's height: 96px on phones, so the end dates on its bottom row clear a phone's rounded corners (3 Dec);
+   88px in the desktop layout, where nothing rounds them */
+#tp-phone { --tl-bar: 96px; }
+.tp-tl-bar { position: relative; display: block; width: 100%; height: var(--tl-bar, 88px); padding: 0; border: 0; border-top: var(--bw-1) solid var(--c-line-soft); border-radius: 12px 12px 0 0; background: var(--c-surface); color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 -6px 18px rgba(0,0,0,.1); }
 .tp-tl-bar:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -4px; }
 .tp-tl-grab { position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--c-fill-mid); }
 .tp-tl-sum { position: absolute; top: 18px; left: 16px; right: 72px; display: flex; flex-direction: column; gap: 3px; }
@@ -3407,7 +3410,7 @@ body.cp-page code { font: inherit; }
 .tp-tl-stay.is-suggested { background: var(--c-accent-soft); border-inline: var(--bw-1) dashed var(--c-accent-line); }
 /* Open, the strip has handed over to the axis: the panel moves up into its space (same total height, so the sheet's
    travel is unchanged) */
-.tp-tl.is-open .tp-tl-panel { position: relative; z-index: 1; margin-top: -22px; height: calc(var(--tl-p) + 22px); /* the bar is 88px: its count and the close button end at 59px, so the panel starts at 66px */ }
+.tp-tl.is-open .tp-tl-panel { position: relative; z-index: 1; margin-top: calc(66px - var(--tl-bar, 88px)); height: calc(var(--tl-p) + var(--tl-bar, 88px) - 66px); /* its count and the close button end at 59px, so the panel starts at 66px, whatever the bar's height */ }
 .tp-tl-q { font-size: .75rem; font-weight: var(--fw-heavy); line-height: 1; color: var(--c-ink-3); }
 .tp-tl-detail.is-empty { min-height: 0; padding: 0; border: 0; }
 .tp-tl-later { border: 0; padding: var(--space-1) 0 0; text-align: left; }
@@ -3643,7 +3646,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 /* Concepts: Pick your team. The hero (Figma 309:644): a header with the logo and the reserved host city lockup, the
    event strip, then a picture, the headline, one line, the countdown, Pick your teams and a second picture.
    Greyscale and the system font, as every wireframe; the high fidelity theme (themes/hifi.css) gives it the TTH look. */
-.tp-body { padding: 0 0 104px; } /* 104px clear at the bottom: the timeline bar (88px) never covers the last match */
+.tp-body { padding: 0 0 calc(var(--tl-bar, 88px) + 16px); } /* 16px clear above the timeline bar, so it never covers the last match */
 /* Reset prototype: a reviewer tool at the right of the top bar, quiet so it is not read as part of the design */
 .tp-reset { margin-left: auto; min-height: 36px; padding: 0; border: 0; background: none; color: var(--c-ink-2); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .tp-reset:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
@@ -5339,6 +5342,7 @@ span.tp-map-arrow { display: block; }
   .pv-device #tp-phone .tp-tl { top: auto; bottom: 24px; left: 0; right: var(--sbw, 0px); margin-inline: auto; width: min(560px, calc(100% - 64px)); border: var(--bw-1) solid var(--c-line); border-radius: 12px; background: var(--c-surface); box-shadow: var(--shadow-2); overflow: hidden; transform: none; transition: opacity .24s ease-out, visibility 0s linear .24s; opacity: 0; }
   .pv-device #tp-phone .tp-tl.is-on { transform: none; opacity: 1; transition: opacity .24s ease-out, visibility 0s; }
   .pv-device #tp-phone .tp-tl.is-on.is-open { transform: none; }
+  .pv-device #tp-phone { --tl-bar: 88px; } /* the desktop layout keeps the 88px bar */
   .pv-device #tp-phone .tp-tl-bar { border-top: 0; border-radius: 0; }
   .pv-device #tp-phone .tp-tl-grab { display: none; }
   .pv-device #tp-phone .tp-tl:not(.is-open) .tp-tl-panel { display: none; }
@@ -5578,7 +5582,7 @@ span.tp-map-arrow { display: block; }
    The page keeps room for it under the step (--fc-foot-h, measured) */
 .tp-fc-foot { display: none; }
 #tp-phone[data-fc]:not(.is-home):not(.is-kick) .tp-fc-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 99; display: block; padding: var(--space-3) var(--space-4); border-top: var(--bw-1) solid var(--c-line-soft); background: var(--c-surface); transform: none; transition: transform .2s cubic-bezier(.4, 0, 1, 1); }
-#tp-phone[data-fc]:has(.tp-tl.is-on) .tp-fc-foot { transform: translateY(-88px); transition: transform .36s cubic-bezier(.2, .8, .2, 1); }
+#tp-phone[data-fc]:has(.tp-tl.is-on) .tp-fc-foot { transform: translateY(calc(0px - var(--tl-bar, 88px))); transition: transform .36s cubic-bezier(.2, .8, .2, 1); }
 #tp-phone[data-fc] .tp-tl.is-on .tp-tl-bar { border-radius: 0; } /* under the foot, the bar's top corners would show a notch */
 #tp-phone[data-fc] #tp-pick { padding-bottom: calc(var(--fc-foot-h, 64px) + var(--space-5)); }
 @media (prefers-reduced-motion: reduce) { #tp-phone[data-fc] .tp-fc-foot { transition: none !important; } }

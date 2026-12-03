@@ -1343,7 +1343,8 @@
     route: '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 12.5c0-3 4-2.5 4-5.5S3 4 5.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10.5" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 2.5h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     pin: '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 13s4.5-4.3 4.5-7.5a4.5 4.5 0 0 0-9 0C2.5 8.7 7 13 7 13z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="5.5" r="1.5" fill="currentColor"/></svg>'
   };
-  var DAYS = 44, DAYW = 40, PADX = 28, BAR = 88;
+  var DAYS = 44, DAYW = 40, PADX = 28;
+  function barH() { var b = tl.querySelector(".tp-tl-bar"); return (b && b.offsetHeight) || 88; } // 96 on phones, 88 on desktop (shared.css --tl-bar)
   var tlOn = false, tlOpen = false, tlSel = -1, tlSelItem = null;
   // Free days on the axis: a + per free day (from Your days, in order), opening that day's ideas inside the sheet
   var tlFreeInfo = [], tlFreeEls = {}, tlPerDay = {}, tlFreeOpen = null, tlSelFree = null;
@@ -1873,7 +1874,7 @@
     tlFit();
   }
   function tlFit() {
-    var h = wide() ? phoneEl.clientHeight - railTop - BAR - 24 : phoneEl.clientHeight - BAR - TL_STRIP;
+    var h = wide() ? phoneEl.clientHeight - railTop - barH() - 24 : phoneEl.clientHeight - barH() - TL_STRIP;
     tl.style.setProperty('--tl-p', Math.max(wide() ? 160 : 260, h) + 'px');
   }
   tlFit();
