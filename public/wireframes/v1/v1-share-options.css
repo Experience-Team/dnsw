@@ -1,0 +1,67 @@
+/* COPY of masters/share-options/share-options.css for Phase 2 (tp-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:8186a2f7d88b copy:2fcf7c52aeed */
+/* Share and export options, styles (3 Dec 2026, from Phase 2's Save & share: the .tp-ss rules of v1/shared.css). One master,
+   which no page loads: it is copied with npm run component:copy (share-options.js lists the tokens). The values are Phase 2's
+   own, so they change nothing there. It leans on the page's base styles for the parts every prototype already has (.cn-note,
+   .cn-sub, .cn-field, .cn-pill, .cn-again, .cn-check, .cn-legal, .cn-fallback, .cn-toast, .cn-tile-tick, .tp-chip). */
+
+/* Share is for phones only: on the desktop layout (the page filling a window 1024px or wider) the phone has no share options to open */
+@media (min-width: 1024px) { .pv-device .tp-ss-li--phone { display: none; } }
+
+/* The note at the top shows only once it has something to say (sent) */
+.tp-ss-opts > .cn-note:has(> #tp-ss-note:empty) { display: none; }
+.tp-ss-opts.is-sent .cn-note-dot { margin-top: 10px; }
+.tp-ss-opts.is-sent .cn-pill--sent, .tp-ss-opts.is-sent .cn-again { animation: cn-fade var(--dur-small) var(--ease-out); }
+.tp-ss-opts.is-sent .cn-pill--sent svg { animation: cn-pop var(--dur-small) var(--ease-spring); }
+/* The toast stays with the sheet: at its foot while the options scroll under it */
+.tp-ss-opts .cn-toast { position: sticky; left: auto; right: auto; bottom: 0; flex: none; margin-top: var(--space-3); }
+.tp-ss-opts.is-sent .cn-pill--sent { display: flex; }
+.tp-ss-opts.is-sent #tp-ss-send { display: none; }
+.tp-ss-opts.is-sent .cn-again { display: block; }
+.tp-ss-opts.is-sent .cn-note-dot { background: var(--c-accent); }
+/* Save & share (22 Nov): icons in the tiles, the Spreadsheet tile with two actions, and the peek under the tiles */
+.tp-ss-opts .cn-tile-icon { display: grid; place-items: center; color: var(--c-ink); }
+.tp-ss-opts .cn-tile-icon svg, .tp-ss-mini svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.tp-ss-mini { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 var(--space-2); border: var(--bw-1) solid var(--c-line-strong); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semi); line-height: 1.2; text-align: center; white-space: nowrap; cursor: pointer; }
+.tp-ss-mini svg { flex: none; width: 14px; height: 14px; }
+.tp-ss-mini:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.tp-ss-mini:active { transform: scale(.98); }
+@media (hover: hover) { .tp-ss-mini:hover { border-color: var(--c-ink); } }
+/* Save & share as a list (22 Nov): full-width rows, one button each (icon, name, caption), with a faint rule between
+   rows. A row that opens something in place shows a chevron that turns when it is open */
+.tp-ss-list { margin: 0; padding: 0; list-style: none; }
+.tp-ss-list > li + li { border-top: var(--bw-1) solid var(--c-line-soft); }
+.tp-ss-list > li.tp-ss-mail-li:not(.is-open) { display: none; }
+.tp-ss-list > li.tp-ss-mail-li, .tp-ss-list > li.tp-ss-peek-li { border-top: 0; padding-bottom: var(--space-3); }
+.tp-ss-row { position: relative; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 36px; padding: 10px var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.tp-ss-row:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 0; }
+@media (hover: hover) { .tp-ss-row:hover { background: var(--c-surface-2); } }
+.tp-ss-row-text { flex: 1; min-width: 0; }
+.tp-ss-row-name { display: block; font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.3; }
+.tp-ss-row-cap { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--c-ink-2); line-height: 1.35; }
+.tp-ss-row .cn-tile-tick { position: static; flex: none; }
+.tp-ss-row.is-copied .cn-tile-tick { display: block; animation: cn-pop var(--dur-small) var(--ease-spring); }
+.tp-ss-chev { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--c-ink-2); transition: transform var(--dur-small) var(--ease-out); }
+.tp-ss-row[aria-expanded="true"] .tp-ss-chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .tp-ss-chev, .tp-ss-row { transition: none; } .tp-ss-row.is-copied .cn-tile-tick { animation: none; } }
+.tp-ss-mail .cn-field { margin-top: 0; }
+.tp-ss-fmt { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.tp-ss-fmt .tp-chip { padding: 0 var(--space-3); font-size: var(--fs-xs); }
+.tp-ss-route { margin: var(--space-2) 0 0; font-size: var(--fs-xs); font-weight: var(--fw-semi); }
+.tp-ss-route a { display: inline-flex; align-items: center; min-height: 32px; color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; }
+.tp-ss-route[hidden], .tp-ss-fmt[hidden] { display: none; }
+.tp-ss-peek { margin-top: 0; padding: var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface-2); }
+.tp-ss-peek[hidden] { display: none; }
+.tp-ss-peek-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tp-ss-peek-label { font-size: var(--fs-sm); font-weight: var(--fw-semi); }
+.tp-ss-peek-text { max-height: 180px; overflow: auto; margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-sm, 6px); background: var(--c-surface); color: var(--c-ink-2); font: inherit; font-size: var(--fs-xs); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tp-ss-peek-text:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.tp-ss-peek-text[hidden], .tp-ss-cal[hidden], .tp-ss-mini[hidden] { display: none; }
+.tp-ss-cal { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.tp-ss-cal li { padding: var(--space-2) 0; border-top: var(--bw-1) solid var(--c-line-soft); }
+.tp-ss-cal li:first-child { border-top: 0; padding-top: 0; }
+.tp-ss-cal-what { display: block; font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.3; }
+.tp-ss-cal-when { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--c-ink-2); line-height: 1.35; }
+.tp-ss-cal-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.tp-ss-cal-links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--c-ink); font-size: var(--fs-xs); font-weight: var(--fw-semi); text-decoration: underline; text-underline-offset: 3px; }
+.tp-ss-cal-links a:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.tp-ss-cal-none { font-size: var(--fs-xs); color: var(--c-ink-2); }

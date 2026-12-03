@@ -235,8 +235,9 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     const fit = await sv.evaluate((s) => { const b = document.getElementById('v2-sv-body'), ph = document.getElementById('tp-phone').getBoundingClientRect(); return { share: s.getBoundingClientRect().height / ph.height, over: b.scrollHeight - b.clientHeight }; });
     expect(fit.share).toBeGreaterThan(0.85);
     expect(fit.over).toBeLessThanOrEqual(0);           // every option shows without scrolling at 390 x 844
-    await page.locator('[data-ss="link"]').click();
-    await expect(page.locator('[data-ss-state="link"]')).toHaveText('Link copied');
+    await page.locator('#v2-ss-link').click();
+    await expect(page.locator('#v2-ss-toast')).toHaveText('Link copied. It opens this plan as it is now.');   // the toast stays with the sheet
+    await expect(page.locator('#v2-ss-link')).toHaveClass(/is-copied/);
     const link = await page.evaluate(() => navigator.clipboard.readText());
     expect(link).toMatch(/[?&]plan=/);
     const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -248,19 +249,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await other.close();
   });
 
-  // 1 Dec 2026: on desktop the Share row (the phone's own share options) is left out; Copy link leads the Share group. Phones keep it
-  test('Share and export options has no Share row on desktop, and keeps it on a phone', async ({ page }) => {
-    for (const [size, want] of [[{ width: 1440, height: 900 }, ['link', 'mail', 'copy']], [{ width: 390, height: 844 }, ['share', 'link', 'mail', 'copy']]]) {
-      await home(page, 'reset');
-      await page.setViewportSize(size);
-      await page.locator('#tp-reads button:has-text("Add")').first().click();
-      const btn = page.locator('#v2-p1-share-btn');
-      await btn.scrollIntoViewIfNeeded(); await btn.click();
-      await expect(page.locator('#v2-sv-title')).toHaveText('Share and export options');
-      expect((await page.locator('#v2-sv [data-ss]').evaluateAll((els) => els.map((e) => e.dataset.ss))).slice(0, want.length)).toEqual(want);
-      await page.keyboard.press('Escape');
-    }
-  });
+  // The Share row on phones only (1 Dec 2026) is tested with the shared component, in shared-components.behaviour.spec.js
 
   test('Drop goal\'s result card links to the place on sydney.com or visitnsw.com in a new tab, and keeps Add and Kick again', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });

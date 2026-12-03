@@ -94,6 +94,7 @@
 <title>Pick your team · RWC prototypes</title>
 <link rel="stylesheet" href="v1/ex-sheet-frame.css" /><!-- the sheet frame: a copy of masters/sheet-frame, before the page's own styles -->
 <link rel="stylesheet" href="v1/shared.css" />
+<link rel="stylesheet" href="v1/v1-share-options.css" /><!-- Share and export options: a copy of masters/share-options (3 Dec 2026) -->
 <link rel="stylesheet" href="v1/hifi.css" />
 <link rel="stylesheet" href="v1/v1-social.css" />
 <link rel="stylesheet" href="v1/v1-device.css" />
@@ -616,48 +617,8 @@
           <button type="button" class="cn-close" id="tp-ss-close" data-stack-close aria-label="Close Share and export options"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         </div>
         <div class="cn-view">
-          <div class="cn-note" role="status"><span class="cn-note-dot" aria-hidden="true"></span><span id="tp-ss-note"></span></div>
-          <!-- Save & share as a list (22 Nov): two groups, the same order on every device. Each row is one button: its icon,
-               its name and a caption. Email and the rows with a peek open in place under themselves (concepts-third-half.js) -->
-          <!-- Share (26 Nov 2026): the phone's own share sheet, with the plan as text. Where a browser has none, the plan is copied -->
-          <h4 class="cn-sub cn-sub--copy">Share</h4>
-          <ul class="tp-ss-list" id="tp-ss-share-list">
-            <li><button type="button" class="tp-ss-row" id="tp-ss-share"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="12" cy="3.5" r="1.8"/><circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M5.6 7.1l4.8-2.7M5.6 8.9l4.8 2.7"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Share</span><span class="tp-ss-row-cap">Opens your phone&rsquo;s own share options.</span></span><svg class="cn-tile-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></li>
-            <!-- Copy link (27 Nov 2026): the plan as it is now, carried in the link itself (v1/v1-third-half.js, planLink) -->
-            <li><button type="button" class="tp-ss-row" id="tp-ss-link"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.9.9M9.2 6.8a3 3 0 0 0-4.2 0L2.7 9.1a3 3 0 0 0 4.2 4.2l.9-.9"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Copy link</span><span class="tp-ss-row-cap">A link that opens this plan as it is now.</span></span><svg class="cn-tile-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></li>
-          </ul>
-          <h4 class="cn-sub cn-sub--copy">Keep a copy</h4>
-          <ul class="tp-ss-list" id="tp-ss-keep">
-            <li><button type="button" class="tp-ss-row" id="tp-ss-mailrow" aria-expanded="false" aria-controls="tp-ss-mail"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M2 4l6 5 6-5"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Email</span><span class="tp-ss-row-cap">Your plan comes as a PDF attachment.</span></span><svg class="tp-ss-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button></li>
-            <li class="tp-ss-mail-li"><div class="tp-ss-mail" id="tp-ss-mail" hidden>
-              <label class="visually-hidden" for="tp-ss-email">Email address</label>
-              <input class="cn-field" id="tp-ss-email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="tp-ss-email-error" />
-              <p class="cn-error" id="tp-ss-email-error" role="alert" hidden>Enter an email like name@example.com</p>
-              <button type="button" class="cn-pill cn-pill--dark" id="tp-ss-send">Send my plan</button>
-              <button type="button" class="cn-pill cn-pill--sent" id="tp-ss-sent" tabindex="-1" aria-disabled="true"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="cn-sent-text" id="tp-ss-sent-text">Sent</span></button>
-              <button type="button" class="cn-again" id="tp-ss-again">Send again</button>
-              <p class="cn-legal">We will use your email only to send this plan. <a href="#" class="cn-legal-link">Privacy policy</a></p>
-              <label class="cn-check cn-check--optin"><input type="checkbox" id="tp-ss-news" /><span>Optional: also send me travel ideas and news from Destination NSW</span></label>
-            </div></li>
-            <li><button type="button" class="tp-ss-row" id="tp-ss-copy" aria-expanded="false" aria-controls="tp-ss-peek"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 5.5v-3h-8v8h3"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Copy plan</span><span class="tp-ss-row-cap">Copy text for an AI assistant or your notes app.</span></span><svg class="cn-tile-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="tp-ss-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button></li>
-          </ul>
-          <h4 class="cn-sub cn-sub--copy">Open in your apps</h4>
-          <ul class="tp-ss-list" id="tp-ss-apps">
-            <li><button type="button" class="tp-ss-row" id="tp-ss-cal" aria-expanded="false" aria-controls="tp-ss-peek"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><rect x="1.5" y="3" width="13" height="11.5" rx="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Add to calendar</span><span class="tp-ss-row-cap">Google Calendar or Outlook</span></span><svg class="tp-ss-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button></li>
-            <li><button type="button" class="tp-ss-row" id="tp-ss-maps" aria-expanded="false" aria-controls="tp-ss-peek"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M8 14.5s-5-4.3-5-8a5 5 0 0 1 10 0c0 3.7-5 8-5 8z"/><circle cx="8" cy="6.5" r="1.8"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Add to maps</span><span class="tp-ss-row-cap">Google Maps or Apple Maps</span></span><svg class="tp-ss-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg></button></li>
-            <li><button type="button" class="tp-ss-row" id="tp-ss-csv"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M6 2.5v11M10.5 8.5v3.5M9 10.5l1.5 1.5 1.5-1.5"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Download table</span><span class="tp-ss-row-cap">A .csv for Excel, Sheets or Numbers</span></span><svg class="cn-tile-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></li>
-            <li><button type="button" class="tp-ss-row" id="tp-ss-sheet"><span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M1.5 10h13M6 2.5v11"/></svg></span><span class="tp-ss-row-text"><span class="tp-ss-row-name">Copy for a spreadsheet</span><span class="tp-ss-row-cap">Paste straight into cells</span></span><svg class="cn-tile-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></li>
-          </ul>
-          <!-- The peek (22 Nov): one panel, moved under whichever row opened it. Copy plan has a choice of three formats;
-               Add to calendar and Add to maps list one line per event or place, each with its own links -->
-          <div class="tp-ss-peek" id="tp-ss-peek" hidden>
-            <div class="tp-ss-fmt" id="tp-ss-fmt" role="group" aria-label="Format"><button type="button" class="tp-chip" data-fmt="detailed" aria-pressed="true">Detailed</button><button type="button" class="tp-chip" data-fmt="compact" aria-pressed="false">Compact</button><button type="button" class="tp-chip" data-fmt="ai" aria-pressed="false">For AI assistant</button></div>
-            <div class="tp-ss-peek-head"><span class="tp-ss-peek-label" id="tp-ss-peek-label"></span><button type="button" class="tp-ss-mini" id="tp-ss-peek-copy"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 5.5v-3h-8v8h3"/></svg><span class="tp-ss-peek-copy-l">Copy</span></button></div>
-            <pre class="tp-ss-peek-text" id="tp-ss-peek-text" tabindex="0" role="region" aria-labelledby="tp-ss-peek-label"></pre>
-            <p class="tp-ss-route" id="tp-ss-route" hidden><a href="#" target="_blank" rel="noopener">Open the whole route in Google Maps</a></p>
-            <ul class="tp-ss-cal" id="tp-ss-cal-list" aria-labelledby="tp-ss-peek-label"></ul>
-          </div>
-          <div class="cn-fallback" id="tp-ss-fallback" hidden><label for="tp-ss-fallback-text" class="cn-fallback-label">This browser blocked copying. The text below is selected: choose Copy to keep it.</label><textarea id="tp-ss-fallback-text" class="cn-fallback-text" readonly rows="8"></textarea></div>
+          <!-- Share and export options: the shared component (masters/share-options, 3 Dec 2026), this page's own copy
+               (v1/v1-share-options.js), put here by v1/v1-third-half.js with what this plan holds -->
         </div>
         <p class="cn-toast" id="tp-ss-toast" role="status" hidden></p>
       </div>
@@ -869,8 +830,10 @@
 <script src="concepts-words.js"></script>
 <script src="v1/v1-fanspots.js"></script>
 <script src="v1/v1-teams.js"></script>
+<script src="v1/ex-maps-links.js"></script><!-- Maps links, by coordinates: a copy of masters/maps-links (3 Dec 2026) -->
 <script src="v1/ex-idea-sheet.js"></script>
 <script src="v1/ex-sheet-frame.js"></script><!-- a copy of masters/sheet-frame -->
+<script src="v1/v1-share-options.js"></script><!-- Share and export options: a copy of masters/share-options (3 Dec 2026) -->
 <script src="v1/v1-third-half.js"></script>
 <script src="v1/v1-map.js"></script>
 <script src="v1/v1-trip-lines.js"></script><!-- the two opening sentences, one component for the plan page and the Your plan sheet (28 Nov 2026) -->

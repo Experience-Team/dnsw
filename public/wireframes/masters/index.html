@@ -294,6 +294,9 @@
         { name: 'Rugby World Cup 2027 FAQs', src: 'faqs/', what: 'The six questions and answers, each opening on its own.',
           quiet: 'No settings: the same in all three.',
           bed: { c: 'faqs', sel: '#tp-home-faq', toggles: [] } },
+        { name: 'Share and export options', src: 'share-options/', what: 'The options for taking your plan away, in three groups: Share (the phone\u2019s own share options, phones only) and Copy link; Email and Copy plan; calendar and maps links, a table and a spreadsheet copy. Copy plan, the calendar and maps open under their row. Drawn here with a sample plan.',
+          quiet: 'Share shows on phones only: on desktop the group starts at Copy link. Each prototype opens the options in its own sheet (Phase 1 drills down inside Your plan; Phase 2 and Experimental stack a sheet over the open plan) and hands over what its plan holds: Phase 1\u2019s Copy plan has Plain text and For AI assistant, Phase 2\u2019s and Experimental\u2019s add Compact, a line per day. Set per prototype, with nothing to see: the prefix (v2-ss in Phase 1, tp-ss in Phase 2 and Experimental).',
+          bed: { c: 'share-options', sel: '#mb-so', toggles: [] } },
         { name: 'Sydney on social', src: 'social/', what: 'Stories and posts in a row, and the viewer that opens over the page.',
           quiet: 'Also set per prototype, with nothing to see: the class prefix (v2-soc in Phase 1, tp-soc in Phase 2 and Experimental) and file names.',
           bed: { c: 'social', sel: '#v2-soc', screen: function (st) { return !!st.viewer; }, toggles: [
@@ -305,7 +308,8 @@
         { name: 'Match fixtures', src: 'fixtures/', what: 'The 52-match schedule and the data around it.', in: ALL3, how: 'Data only: read by Where the matches are, Go beyond the match and Drop goal.' },
         { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL3, how: 'Data only: shows on the map when Fan zones and pubs is on in Where the matches are (all three since 2 Dec 2026), in the fan zones article, and in Phase 2\u2019s and Experimental\u2019s planner.' },
         { name: 'Some Post-Match Highlights', src: 'articles/', what: 'The article grid: nine articles, each tile with its picture (an empty frame until one is supplied), title and sell. Also the fan zones article, opened from At a glance and kept out of the grid.', live: same('#tp-home-reads') },
-        { name: 'Idea sheet', src: 'idea-sheet/', what: 'An idea\u2019s details: the picture, Add, the name, Practical details, the description and the links out, in the sheet\u2019s top bar. Phase 1 shows no kind line or fit line (it has no days to work them out from), and its Add is its own.', in: ALL3, how: 'Opens from an idea pin on the map in Where the matches are (all three), and from an idea in the planner (Phase 2 and Experimental: see Idea for a free day below).' }
+        { name: 'Idea sheet', src: 'idea-sheet/', what: 'An idea\u2019s details: the picture, Add, the name, Practical details, the description and the links out, in the sheet\u2019s top bar. Phase 1 shows no kind line or fit line (it has no days to work them out from), and its Add is its own.', in: ALL3, how: 'Opens from an idea pin on the map in Where the matches are (all three), and from an idea in the planner (Phase 2 and Experimental: see Idea for a free day below).' },
+        { name: 'Maps links', src: 'maps-links/', what: 'Every Google Maps and Apple Maps link the plan builds: each place sent as its coordinates, a suburb or region as a fixed centre point, the name only a label, so nothing lands on a business. Nothing to see on its own.', in: ['phase1', 'experimental'], how: 'Code only: Add to maps and Open the whole route in Google Maps (Share and export options), and Get directions in an idea\u2019s and a place\u2019s sheet. Phase 2 has no copy and keeps its own links (3 Dec 2026).' }
       ] },
     { id: 'own', title: 'Each prototype’s own', short: 'Each prototype’s own',
       intro: 'In all three prototypes, but each keeps its own version. Pick a prototype on a card, or see all three side by side.',
@@ -343,7 +347,7 @@
         { name: 'Getting there and back', what: 'Sheet. Match day transport to and from the stadium.', sheet: both(dataOpen('go:Sun 3 Oct|Japan v Samoa')) },
         { name: 'Pick your teams', what: 'Stacked sheet over Your plan: the teams the planner follows.', sheet: both(inPlan('#tp-tl-pick')) },
         { name: 'Add team', what: 'Stacked sheet over Your plan: add another team.', sheet: both(inPlan('#tp-tl-addteam')) },
-        { name: 'Share and export options, Clear your plan?', what: 'Stacked sheets over Your plan. They only show once something is in the plan.', in: TWO, how: 'Open from Your plan once something is added.' }
+        { name: 'Clear your plan?', what: 'Stacked sheet over Your plan, the confirm step. It only shows once something is in the plan. (Share and export options, stacked the same way, is a shared master above.)', in: TWO, how: 'Opens from Your plan once something is added.' }
       ] },
     { id: 'only', title: 'One prototype only', short: 'One prototype only', intro: 'Phase 2 has nothing of its own: Experimental began as a copy of it.', only: true,
       items: [

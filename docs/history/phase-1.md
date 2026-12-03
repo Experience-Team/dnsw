@@ -190,6 +190,22 @@ never ran.
 - Decided: desktop keeps its result card as it is (no Kick again pill), and the invite button's one pop after the first
   goal stays.
 
+## Share and export options: a shared master, Phase 2's (3 Dec 2026)
+
+- Asked for: share made a master (`masters/share-options`), from Phase 2's (agreed). Phase 1's options now look and work as Phase
+  2's: an icon on each row, Copy plan, Add to calendar and Add to maps open under their row, Email has Send again and the opt-in,
+  and a copy ticks its row with a toast at the sheet's foot (was a status word on the row). Copy plan keeps Plain text and For AI
+  assistant; Add to maps gains the whole route. Share stays phones only, now set by the stylesheet, so a resized window follows it.
+- Your plan still drills down to it; `v2/v2-saved.js` hands over what the plan holds. The old `v2-ss` styles in `v2/v2.css` and the
+  unused `tp-ss` rules in `v2/shared.css` were removed.
+
+## Maps links by coordinates (3 Dec 2026)
+
+- Asked for after testing (with Experimental): Add to maps, the whole route and an idea pin's Get directions are now built from
+  coordinates by the new maps-links master (`v2/v2-maps-links.js`), never a search by name, so a suburb can't land on a business.
+  `v2/v2-saved.js` gives each row its point: the stadium, the idea, the fan zone, a region's centre, a Drop goal place or watch
+  party site. Road trips in NSW has no point, so it is left out of the maps. A match's Apple Maps pin is labelled with its stadium.
+
 ## Drop goal: the practice caption clears once the kick is taken (3 Dec 2026)
 
 - Asked for: after the practice kick the caption still said Still waiting. Tap to kick. under Kicked. It now clears as

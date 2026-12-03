@@ -55,11 +55,11 @@
     // An idea or a fan zone or pub added from the map's sheet (30 Nov 2026, v2-phase1.js)
     if (it.kind === 'v2idea') {
       var dd = DESTS.filter(function (x) { return x.id === it.ref; })[0]; if (!dd) return null;
-      return { id: it.id, type: 'Idea', name: dd.title, line: (dd.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[dd.city], place: { kind: 'idea', host_city: dd.city, travel: dd.travel }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(dd.title)) + '" aria-hidden="true"></span>' };
+      return { id: it.id, type: 'Idea', name: dd.title, line: (dd.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[dd.city], place: { kind: 'idea', host_city: dd.city, travel: dd.travel, ll: ((window.cnGeo || {}).ideas || {})[dd.id] }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(dd.title)) + '" aria-hidden="true"></span>' };
     }
     if (it.kind === 'v2spot') {
       var sp = SPOTS.filter(function (x) { return x.id === it.ref; })[0]; if (!sp) return null;
-      return { id: it.id, type: 'Fan zone or pub', name: sp.name, line: (SPOT_KIND[sp.kind] || 'Fan zone') + ' · ' + sp.suburb + ' (sample)', place: { kind: 'spot', host_city: sp.city, location: sp.name + ', ' + sp.suburb }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(sp.name)) + '" aria-hidden="true"></span>' };
+      return { id: it.id, type: 'Fan zone or pub', name: sp.name, line: (SPOT_KIND[sp.kind] || 'Fan zone') + ' · ' + sp.suburb + ' (sample)', place: { kind: 'spot', host_city: sp.city, location: sp.name + ', ' + sp.suburb, ll: sp.ll }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(sp.name)) + '" aria-hidden="true"></span>' };
     }
     // A region from Go beyond the match (2 Dec 2026): its picture, and how far it is
     if (it.kind === 'v2region') {
@@ -226,7 +226,9 @@
     titleEl.textContent = level === 'share' ? 'Share and export options' : 'Your plan';   // was Save & share (renamed 30 Nov 2026, as the page's button reads)
     backB.hidden = level === 'list';
     grab.setAttribute('aria-label', level === 'share' ? 'Back to Your plan' : 'Close Your plan');
-    bodyEl.innerHTML = level === 'share' ? shareHtml() : listHtml();
+    if (level !== 'share') bodyEl.innerHTML = listHtml();
+    else if (shareOpts.el.parentNode !== bodyEl) { bodyEl.innerHTML = ''; bodyEl.appendChild(shareOpts.el); }
+    else shareOpts.refresh();   // the plan changed while the options show: an open list or text is drawn again
     footEl.innerHTML = footHtml(); footEl.hidden = !footEl.innerHTML;
     sheet.classList.toggle('is-confirm', confirming);
     if (!keepFocus) titleEl.focus({ preventScroll: true });
@@ -239,7 +241,7 @@
   function toLevel(l) {
     if (l === level) return;
     if (l === 'share') sheet.style.height = sheet.getBoundingClientRect().height + 'px';   // the sheet holds its height while drilling (check 10)
-    level = l; confirming = false; draw(); slide(l === 'share' ? 1 : -1);
+    level = l; confirming = false; if (l === 'share') shareOpts.reset(); draw(); slide(l === 'share' ? 1 : -1);
     tp.say(l === 'share' ? 'Share and export options, details opened.' : 'Back to Your plan.');
     if (l === 'list') { var s = sheet.querySelector('#v2-sv-share'); if (s) s.focus({ preventScroll: true }); }
   }
@@ -247,7 +249,7 @@
      Your plan; with nothing saved there is nothing to share, so it opens on Your plan, whose empty state says how to add */
   function open(from, done, at) {
     if (isOpen) return;
-    isOpen = true; opener = from || document.activeElement; after = done || null; level = at === 'share' && count() ? 'share' : 'list'; confirming = false;
+    isOpen = true; opener = from || document.activeElement; after = done || null; level = at === 'share' && count() ? 'share' : 'list'; confirming = false; if (level === 'share') shareOpts.reset();
     overGame = phone.classList.contains('v2-playing');
     inertWas = [].filter.call(phone.children, function (el) { return el !== sheet && el !== scrim; }).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
     // opened over the game, the layer has made everything else on the phone inert, this sheet included
@@ -334,15 +336,13 @@
       var what = go.dataset.svGo; close();
       return;
     }
-    shareClick(e);
   });
 
-  /* ---------- Save & share: the older prototypes' options that work for a plain list ----------
-     Carried over: Copy plan (plain, or worded for an AI assistant), Email (the send is pretend, as before), Add to
-     maps (each place by name), Download table and Copy for a spreadsheet. Add to calendar is for watch parties only,
-     the one kind of save with a date. Left out: the route through every stop and the day-by-day formats, which need
-     days and an order. */
-  var fmt = 'plain', openRow = '';
+  /* ---------- Share and export options: what this plan holds ----------
+     The options are the shared component (masters/share-options, 3 Dec 2026, this page's copy v2-share-options.js): Phase 2's
+     groups, rows, panels, actions and toast. This file works out what a plain list holds and hands it over: Copy plan (plain,
+     or worded for an AI assistant), the table, the team's matches and watch parties for the calendar, and each place for
+     maps. No Compact format: it is one line per day, and this plan has no days. */
   function textOf(f) {
     var rs = rows(), t = team(), out = [], by = function (k) { return rs.filter(function (r) { return r.type === k; }); };
     out.push(f === 'ai' ? 'I am planning a trip to New South Wales for the Rugby World Cup 2027' + (t ? ', following ' + t : '') + '. These are the things I have saved. Help me fit them around the matches, and suggest what is missing.' : 'Your plan: Rugby World Cup 2027 in NSW' + (t ? ' (following ' + t + ')' : ''));
@@ -353,13 +353,12 @@
     });
     return out.join('\n');
   }
-  function table(sep) {
-    var q = function (s) { s = String(s || ''); return sep === ',' ? '"' + s.replace(/"/g, '""') + '"' : s.replace(/\s+/g, ' '); };
+  function table() {
     return [['Name', 'Type', 'Nearest host city', 'Fits around', 'Travel or location']].concat(rows().map(function (r) {
       var p = r.place;
       if (r.type === 'Match') return [r.name, 'Match', p ? CITY[p.host_city] : r.fix.a, r.fix.d + (r.fix.k ? ', ' + r.fix.k + ' Sydney time' : ''), p ? r.fix.v : 'Fan Zones and Villages TBA'];
       return [r.name, r.type, p ? CITY[p.host_city] : '', r.type === 'Article' ? '' : (r.type === 'Watch party' ? p.match.d + ': ' + p.match.t : r.line), p ? (p.kind === 'watch' || p.kind === 'spot' ? p.location : p.kind === 'idea' ? (p.travel || '') : (p.travel ? p.travel + ' (estimate)' : '')) : r.line];
-    })).map(function (row) { return row.map(q).join(sep); }).join('\n');
+    }));
   }
   /* The team's matches in a calendar (30 Nov 2026): every match of the team picked, NSW and interstate, at its Sydney-time
      kick-off (two hours), so "put the matches in your calendar" on the page is true */
@@ -394,96 +393,44 @@
     return { google: 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + enc(e.what) + '&dates=' + g + '&details=' + enc(note) + '&location=' + enc(e.where) + '&ctz=Australia/Sydney',
       outlook: 'https://outlook.live.com/calendar/0/action/compose?rru=addevent&subject=' + enc(e.what) + '&location=' + enc(e.where) + '&body=' + enc(note) + o };
   }
-  function srow(id, name, cap, expands) {
-    var on = openRow === id;
-    return '<li><button type="button" class="v2-ss-row" data-ss="' + id + '"' + (expands ? ' aria-expanded="' + (on ? 'true' : 'false') + '"' : '') + '><span class="v2-ss-text"><span class="v2-ss-name">' + name + '</span><span class="v2-ss-cap">' + cap + '</span></span><span class="v2-ss-state" data-ss-state="' + id + '" role="status"></span></button>' + (on ? panel(id) : '') + '</li>';
+  // Add to calendar: the team's matches (NSW and interstate) and any watch parties, with a link for each app
+  function calItems() {
+    return teamMatches().map(function (f) { return { what: f.t, when: f.d + (f.k ? ', ' + f.k : ''), where: f.v + ', ' + (f.a || f.p || ''), d: f.d, k: f.k }; })
+      .concat(rows().filter(function (r) { return r.type === 'Watch party'; }).map(function (r) { return { what: 'Watch ' + r.place.match.t + ' at ' + r.name, when: r.place.match.d + (r.fix && r.fix.k ? ', ' + r.fix.k : ''), where: r.place.location || r.name, d: r.place.match.d, k: r.fix && r.fix.k }; }))
+      .map(function (e) { var l = calLinks(e); return { what: e.what, when: e.when + ', ' + e.where, google: l.google, outlook: l.outlook }; });
   }
-  function panel(id) {
-    var rs = rows();
-    if (id === 'copy') return '<div class="v2-ss-panel"><div class="v2-ss-fmt" role="group" aria-label="Format">' + [['plain', 'Plain text'], ['ai', 'For AI assistant']].map(function (f) { return '<button type="button" class="tp-chip" data-ss-fmt="' + f[0] + '" aria-pressed="' + (fmt === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
-      '<pre class="v2-ss-pre" id="v2-ss-pre" tabindex="0">' + esc(textOf(fmt)) + '</pre><button type="button" class="tp-home-cta" data-ss-do="copy">Copy</button></div>';
-    if (id === 'mail') return '<div class="v2-ss-panel"><label class="visually-hidden" for="v2-ss-email">Email address</label><input class="cn-field v2-ss-field" id="v2-ss-email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="v2-ss-err" />' +
-      '<p class="v2-ss-err" id="v2-ss-err" role="alert" hidden>Enter an email like name@example.com</p><button type="button" class="tp-home-cta" data-ss-do="send">Send my plan</button></div>';
-    /* Add to calendar and Add to maps (30 Nov 2026), as Phase 2 lists them: one line per match, watch party or place, with its
-       when and where, and a link for each app (Google Calendar and Outlook; Google Maps and Apple Maps) */
-    if (id === 'cal') {
-      var evs = teamMatches().map(function (f) { return { what: f.t, when: f.d + (f.k ? ', ' + f.k : ''), where: f.v + ', ' + (f.a || f.p || ''), d: f.d, k: f.k }; })
-        .concat(rs.filter(function (r) { return r.type === 'Watch party'; }).map(function (r) { return { what: 'Watch ' + r.place.match.t + ' at ' + r.name, when: r.place.match.d + (r.fix && r.fix.k ? ', ' + r.fix.k : ''), where: r.place.location || r.name, d: r.place.match.d, k: r.fix && r.fix.k }; }));
-      if (!evs.length) return '<p class="v2-ss-none">Nothing with a date yet. Pick a team and their matches show here.</p>';
-      return '<ul class="tp-ss-cal v2-ss-apps">' + evs.map(function (e) {
-        var l = calLinks(e), nm = esc(e.what);
-        return '<li><span class="tp-ss-cal-what">' + nm + '</span><span class="tp-ss-cal-when">' + esc(e.when) + ', ' + esc(e.where) + '</span><span class="tp-ss-cal-links">' +
-          '<a href="' + esc(l.google) + '" target="_blank" rel="noopener" aria-label="Add ' + nm + ' to Google Calendar, opens in a new tab">Google Calendar</a>' +
-          '<a href="' + esc(l.outlook) + '" target="_blank" rel="noopener" aria-label="Add ' + nm + ' to Outlook, opens in a new tab">Outlook</a></span></li>';
-      }).join('') + '</ul>';
-    }
-    if (id === 'maps') {
-      var ps = rs.filter(function (r) { return r.place; });   // NSW matches, places, ideas, fan zones and pubs, and watch parties
-      if (!ps.length) return '<p class="v2-ss-none">Nothing to map yet. Places you add from Drop goal show here.</p>';
-      return '<ul class="tp-ss-cal v2-ss-apps">' + ps.map(function (r) {
-        var q = encodeURIComponent((r.place.kind === 'watch' || r.place.kind === 'match' ? r.place.location : r.name) + ', NSW, Australia'), nm = esc(r.name);
-        return '<li><span class="tp-ss-cal-what">' + nm + '</span><span class="tp-ss-cal-when">' + esc(r.line) + '</span><span class="tp-ss-cal-links">' +
-          '<a href="https://www.google.com/maps/search/?api=1&amp;query=' + q + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Google Maps, opens in a new tab">Google Maps</a>' +
-          '<a href="https://maps.apple.com/?q=' + q + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Apple Maps, opens in a new tab">Apple Maps</a></span></li>';
-      }).join('') + '</ul>';
-    }
-    return '';
+  /* Add to maps: NSW matches, places, ideas, fan zones and pubs, and watch parties, each by its coordinates (3 Dec 2026, the
+     maps-links component): never a search by name, so a suburb can't land on a business. A row with no coordinates is left
+     out of the maps (a region with no centre point, such as Road trips in NSW) */
+  var MAPS = window.v2Maps;
+  function placeLL(r) {
+    var g = window.cnGeo || {}, p = r.place;
+    if (!p || !MAPS) return null;
+    if (p.kind === 'match') return r.fix && g.venues && g.venues[r.fix.v] || null;
+    if (p.kind === 'idea' || p.kind === 'spot') return p.ll || null;
+    if (p.kind === 'region') return MAPS.centre(r.name);
+    return MAPS.dropGoal(p);   // a Drop goal place or watch party
   }
-  /* The same options as Phase 2 (30 Nov 2026), in its three groups and words: Share (the phone's own share options, Copy link),
-     Keep a copy (Email, Copy plan) and Open in your apps (calendar, maps, table, spreadsheet). Every row is always there; one
-     with nothing to show yet says so when opened */
-  function shareHtml() {
-    // Share (the phone's own share options) is for phones only (1 Dec 2026): on the desktop layout (the page filling a window 1024px or
-    // wider: html.pv-device, as the desktop styles use) it is left out. The viewer's phone frame on a desktop screen is a phone, so keeps it
-    var desk = document.documentElement.classList.contains('pv-device') && matchMedia('(min-width: 1024px)').matches;
-    return '<h3 class="v2-ss-h">Share</h3><ul class="v2-ss-list">' +
-      (desk ? '' : srow('share', 'Share', 'Opens your phone’s own share options.', false)) +
-      srow('link', 'Copy link', 'A link that opens this plan as it is now.', false) + '</ul>' +
-      '<h3 class="v2-ss-h">Keep a copy</h3><ul class="v2-ss-list">' +
-      srow('mail', 'Email', 'Your plan comes as a PDF attachment.', true) +
-      srow('copy', 'Copy plan', 'Copy text for an AI assistant or your notes app.', true) + '</ul>' +
-      '<h3 class="v2-ss-h">Open in your apps</h3><ul class="v2-ss-list">' +
-      srow('cal', 'Add to calendar', 'Google Calendar or Outlook', true) +
-      srow('maps', 'Add to maps', 'Google Maps or Apple Maps', true) +
-      srow('csv', 'Download table', 'A .csv for Excel, Sheets or Numbers', false) +
-      srow('tsv', 'Copy for a spreadsheet', 'Paste straight into cells', false) + '</ul>';
-  }
-  function said(id, msg) { var s = sheet.querySelector('[data-ss-state="' + id + '"]'); if (s) { s.textContent = msg; setTimeout(function () { if (s.isConnected) s.textContent = ''; }, 4000); } tp.say(msg); }
-  function copy(text, id, ok) {
-    var fail = function () { var pre = sheet.querySelector('#v2-ss-pre'); if (pre) { var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); } said(id, 'Copying was blocked. Select the text and copy it.'); };
-    try { navigator.clipboard.writeText(text).then(function () { said(id, ok); }, fail); } catch (e) { fail(); }
-  }
-  function shareClick(e) {
-    var t = e.target, row = t.closest('[data-ss]'), f = t.closest('[data-ss-fmt]'), act = t.closest('[data-ss-do]');
-    if (f) { fmt = f.dataset.ssFmt; draw(true); sheet.querySelector('[data-ss-fmt="' + fmt + '"]').focus({ preventScroll: true }); return; }
-    if (act) {
-      if (act.dataset.ssDo === 'copy') copy(textOf(fmt), 'copy', 'Copied');
-      if (act.dataset.ssDo === 'send') {
-        var inp = sheet.querySelector('#v2-ss-email'), err = sheet.querySelector('#v2-ss-err'), ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value.trim());
-        err.hidden = ok; inp.setAttribute('aria-invalid', ok ? 'false' : 'true');
-        if (!ok) { inp.focus(); return; }
-        var to = inp.value.trim(); openRow = ''; draw(true); said('mail', 'Sent to ' + to); sheet.querySelector('[data-ss="mail"]').focus({ preventScroll: true });
-      }
-      return;
-    }
-    if (!row) return;
-    var id = row.dataset.ss;
-    if (id === 'csv') {
-      try { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([table(',')], { type: 'text/csv' })); a.download = 'your-plan.csv'; document.body.appendChild(a); a.click(); a.remove(); said('csv', 'Downloaded'); } catch (x) { said('csv', 'This browser blocked the download.'); }
-      return;
-    }
-    if (id === 'tsv') { copy(table('\t'), 'tsv', 'Copied'); return; }
-    if (id === 'link') { copy(planLink(), 'link', 'Link copied'); return; }
-    if (id === 'share') {
-      // The phone's own share options; where there are none, the plan is copied instead (as in Phase 2)
-      if (navigator.share) navigator.share({ title: 'My Rugby World Cup 2027 plan', text: textOf('plain'), url: planLink() }).then(function () { said('share', 'Shared'); }, function () {});
-      else copy(textOf('plain'), 'share', 'Copied: sharing isn’t available here');
-      return;
-    }
-    openRow = openRow === id ? '' : id; draw(true);
-    var again = sheet.querySelector('[data-ss="' + id + '"]'); if (again) again.focus({ preventScroll: true });
-    if (openRow === 'mail') { var m = sheet.querySelector('#v2-ss-email'); if (m) m.focus({ preventScroll: true }); }
-  }
+  function labelOf(r) { return r.place.kind === 'match' && r.fix ? r.fix.v : r.name; }   // the place's name: a match's stadium
+  function mapRows() { return rows().filter(function (r) { return placeLL(r); }); }
+  function placeItems() { return mapRows().map(function (r) { var l = MAPS.place(placeLL(r), labelOf(r)); return { what: r.name, when: r.line, google: l.google, apple: l.apple }; }); }
+  function routeUrl() { return MAPS ? MAPS.route(mapRows().map(function (r) { return { ll: placeLL(r), label: labelOf(r) }; })) : null; }
+  var shareOpts = v2Share.create({
+    formats: [
+      { id: 'plain', chip: 'Plain text', label: 'Your plan in full', text: function () { return textOf('plain'); }, msg: 'Copied. Paste it into a note, an email or a chat.' },
+      { id: 'ai', chip: 'For AI assistant', label: 'Your plan with a short request', text: function () { return textOf('ai'); }, msg: 'Copied. Paste it into your AI assistant.' }
+    ],
+    share: function () { return { title: 'My Rugby World Cup 2027 plan', text: textOf('plain'), url: planLink() }; },
+    link: planLink,
+    table: table,
+    fileName: function () { return 'your-plan.csv'; },
+    cal: calItems,
+    calEmpty: 'Nothing with a date yet. Pick a team and their matches show here.',
+    places: placeItems,
+    mapsEmpty: 'Nothing to map yet. Places you add from Drop goal show here.',
+    route: routeUrl,
+    scroller: bodyEl
+  });
 
   /* ---------- keeping everything in step ---------- */
   var layerN = null, lastTeam = null;

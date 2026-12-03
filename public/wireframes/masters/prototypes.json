@@ -423,6 +423,46 @@
       "why": {
         "all": "Section links (3 Dec 2026, asked for): a row of links to the page’s sections, pinned to the top once the page is scrolled into, in step with the page. Phase 1 only for now; kept as a master so Phase 2 and Experimental can take a copy later. Each page marks the sections to link with data-<prefix>sl=\"Label\"."
       }
+    },
+    "share-options": {
+      "files": [
+        "share-options.js",
+        "share-options.css"
+      ],
+      "in": {
+        "phase1": [],
+        "phase2": [],
+        "experimental": []
+      },
+      "settings": {
+        "phase2": {
+          "prefix": "tp-",
+          "global": "tp",
+          "filePrefix": "v1-"
+        },
+        "experimental": {
+          "prefix": "tp-",
+          "global": "tp",
+          "filePrefix": "v1-"
+        }
+      },
+      "why": {
+        "all": "Share and export options (3 Dec 2026, asked for): the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, and the rule that Share (the phone's own share options) shows on phones only. From Phase 2's (agreed 3 Dec 2026), so Phase 1 takes its icons, the panel under a row, the toast and Send again. Each page keeps the sheet the options open in and what its plan holds (the text formats, table, calendar and maps lists, link), handed over as src.",
+        "phase2": "Phase 2 and Experimental keep their tp-ss ids and classes and the v1- file name, which their pages, annotations and tests use.",
+        "experimental": "As Phase 2."
+      }
+    },
+    "maps-links": {
+      "files": [
+        "maps-links.js"
+      ],
+      "in": {
+        "phase1": [],
+        "experimental": []
+      },
+      "why": {
+        "all": "Every Google Maps and Apple Maps link the plan builds (3 Dec 2026, asked for after testing): each stop by its coordinates, a suburb or region by a fixed centre point, the name only a label. Phase 1 and Experimental only: Phase 2 must not change, so it has no copy, and the idea sheet and the map layers keep their old text links where window.__G__Maps is missing."
+      }
     }
   },
   "why": {

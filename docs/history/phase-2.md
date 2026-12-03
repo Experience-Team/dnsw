@@ -139,6 +139,21 @@ versions.
   visit. Messaging apps still show the game's preview picture, as they read it from the game's own page. Set in the
   Drop goal master and copied to every prototype.
 
+## Share and export options: a shared master (3 Dec 2026)
+
+- Asked for: share made a master (`masters/share-options`), from this prototype's own. Nothing changes on screen (checked against
+  screenshots at 390 wide and on desktop). The options' markup left the page and `v1-third-half.js` now hands over what the plan
+  holds; the `tp-ss` ids and classes stay. The sheet keeps its own toast (`#tp-ss-toast`, handed over as `src.toast`), so it
+  sits exactly where it did (asked for: Phase 2 must not change). The old `tp-ss` styles left `v1/shared.css` and the desktop rule
+  left `v1-ribbon.css`.
+
+## Maps links: unchanged (3 Dec 2026)
+
+- Phase 1 and Experimental now build their maps links from coordinates (masters/maps-links). Phase 2 must not change (asked for),
+  so it has no copy of that master. The masters it shares took small changes that fall back to its own links: the idea sheet and
+  the map layers build their old Get directions when `window.v1Maps` is missing, and Share and export options searches for `q`,
+  which Phase 2 still passes. Checked against the previous version: the same links, character for character.
+
 ## Drop goal: the practice caption clears once the kick is taken (3 Dec 2026)
 
 - Asked for: after the practice kick the caption still said Still waiting. Tap to kick. under Kicked. It now clears as

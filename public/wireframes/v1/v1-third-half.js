@@ -3078,8 +3078,9 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
   });
 
-  /* ---------- Save & share: a second sheet stacked over the open plan ----------
-     What they keep or send is this plan. */
+  /* ---------- Share and export options: a second sheet stacked over the open plan ----------
+     The options are the shared component (masters/share-options, 3 Dec 2026, this page's copy v1-share-options.js): its
+     groups, rows, panels, actions and toast. What they keep or send is this plan, which this file works out and hands over. */
   var ssBtn = document.getElementById('tp-tl-share'), ss = document.getElementById('tp-ss');
   var KIND = { screening: 'Screening', place: 'Place', product: 'Thing to do', poi: 'Place', kick: 'Place to go' };
   // One row per match or thing added, in date order: for the table, the spreadsheet and the route
@@ -3104,36 +3105,10 @@
   }
   var COLS = ['Date', 'Time', 'What', 'Type', 'Where', 'Notes'];
   function rowCells(r) { return [r.date, r.time, r.what, r.kind, r.where, r.note]; }
-  function csv() {
-    var q = function (v) { v = String(v || ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    return '﻿' + [COLS].concat(planRows().map(rowCells)).map(function (r) { return r.map(q).join(','); }).join('\r\n');
-  }
-  function tsv() { return [COLS].concat(planRows().map(rowCells)).map(function (r) { return r.map(function (v) { return String(v || '').replace(/[\t\n]/g, ' '); }).join('\t'); }).join('\n'); }
   function aiText() {
     return 'Hi! I am a Rugby World Cup 2027 fan planning time in New South Wales, Australia. Please turn my plan below into a practical day-by-day itinerary. Keep my matches fixed, put things that are close to each other on the same day, and tell me if something does not fit.\n\n' + planText();
   }
   function fileName(ext) { var t = trip(); return 'rwc-2027-plan' + (t && t.from ? '-' + t.from + '-to-' + t.to : '') + '.' + ext; }
-  function download(text, type, ext) {
-    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type: type }));
-    a.href = url; a.download = fileName(ext); document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-  }
-  var toast = document.getElementById('tp-ss-toast'), toastT;
-  function ssSay(msg) {
-    toast.hidden = true; void toast.offsetWidth; toast.textContent = msg; toast.hidden = false;
-    clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; }, 2600);
-  }
-  function mark(tile) {
-    ss.querySelectorAll('.is-copied').forEach(function (t) { t.classList.remove('is-copied'); });
-    tile.classList.add('is-copied');
-    clearTimeout(tile._t); tile._t = setTimeout(function () { tile.classList.remove('is-copied'); }, 2400);
-  }
-  var fb = document.getElementById('tp-ss-fallback'), fbText = document.getElementById('tp-ss-fallback-text');
-  function copy(text, tile, msg) {
-    fb.hidden = true;
-    function fallback() { fb.hidden = false; fbText.value = text; fbText.focus(); fbText.select(); }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { mark(tile); ssSay(msg); }, fallback); else fallback();
-  }
   /* Copy link (27 Nov 2026, sandbox): this page's address with the plan as it is now packed into it (the two saved
      records, the picks and the questions' progress), so the link opens the same plan anywhere. Read back by the first
      script in index.html. The theme and phone view stay on the address; nothing else does */
@@ -3215,12 +3190,11 @@
     if (later.length) { lines.push('', 'Not placed yet:'); later.forEach(function (it) { lines.push('- ' + it.title); }); }
     return lines.join('\n');
   }
-  var FORMATS = {
-    detailed: { text: function () { return planText(); }, label: 'Your plan in full', msg: 'Copied. Paste it into a note, an email or a chat.' },
-    compact: { text: function () { return compactText(); }, label: 'One line each', msg: 'Copied. Paste it into a note, an email or a chat.' },
-    ai: { text: function () { return aiText(); }, label: 'Your plan with a short request', msg: 'Copied. Paste it into your AI assistant.' }
-  };
-  var ssFormat = 'detailed';
+  var FORMATS = [
+    { id: 'detailed', chip: 'Detailed', text: function () { return planText(); }, label: 'Your plan in full', msg: 'Copied. Paste it into a note, an email or a chat.' },
+    { id: 'compact', chip: 'Compact', text: function () { return compactText(); }, label: 'One line each', msg: 'Copied. Paste it into a note, an email or a chat.' },
+    { id: 'ai', chip: 'For AI assistant', text: function () { return aiText(); }, label: 'Your plan with a short request', msg: 'Copied. Paste it into your AI assistant.' }
+  ];
 
   /* ---------- Add to maps (22 Nov): a link per place, in date order ----------
      Each place in the plan (interstate venues left out, as for the route) with Google Maps and Apple Maps links; the
@@ -3235,110 +3209,23 @@
     return out;
   }
 
-  /* ---------- The peek under a row (22 Nov) ----------
-     One panel, moved to sit right under the row that opened it: Copy plan (a choice of three formats, the text, Copy),
-     Add to calendar and Add to maps (one line each with its links). One thing open at a time, the email panel included:
-     another row swaps it, the same row closes it, and it is gone when the sheet opens. */
-  var peek = document.getElementById('tp-ss-peek'), peekLabel = document.getElementById('tp-ss-peek-label'), peekText = document.getElementById('tp-ss-peek-text');
-  var peekCopy = document.getElementById('tp-ss-peek-copy'), peekCopyL = peekCopy.querySelector('.tp-ss-peek-copy-l'), peekList = document.getElementById('tp-ss-cal-list'), peekOn = null;
-  var fmtBox = document.getElementById('tp-ss-fmt'), route = document.getElementById('tp-ss-route');
-  var mailRow = document.getElementById('tp-ss-mailrow'), mailPanel = document.getElementById('tp-ss-mail');
-  var peekLi = document.createElement('li'); peekLi.className = 'tp-ss-peek-li'; peekLi.appendChild(peek);
-  function peekClose() {
-    peek.hidden = true; peekOn = null; if (peekLi.parentNode) peekLi.remove();
-    ss.querySelectorAll('[aria-controls="tp-ss-peek"]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
-  }
-  function mailSet(open) {
-    mailPanel.hidden = !open; mailRow.setAttribute('aria-expanded', open ? 'true' : 'false');
-    mailPanel.parentNode.classList.toggle('is-open', open);
-  }
-  function into(el) {
-    // Opens where the person is: the sheet scrolls only as far as needed to show the top of what opened
-    var sr = ss.getBoundingClientRect(), pr = el.getBoundingClientRect(), room = sr.bottom - 80;
-    if (pr.top + Math.min(pr.height, 160) > room) ss.scrollTo({ top: ss.scrollTop + (pr.top + Math.min(pr.height, 160) - room), behavior: tp.reduce.matches ? 'auto' : 'smooth' });
-  }
-  function fmtShow() {
-    var f = FORMATS[ssFormat];
-    fmtBox.querySelectorAll('[data-fmt]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.fmt === ssFormat ? 'true' : 'false'); });
-    peekLabel.textContent = f.label; peekText.textContent = f.text(); peekText.scrollTop = 0; peekCopyL.textContent = 'Copy';
-  }
-  function linkList(items, empty, fn) {
-    peekList.innerHTML = items.length ? items.map(fn).join('') : '<li class="tp-ss-cal-none">' + esc(empty) + '</li>';
-  }
-  function peekOpen(row) {
-    if (peekOn === row) { peekClose(); return; }
-    peekClose(); mailSet(false); fb.hidden = true;
-    peekOn = row; row.setAttribute('aria-expanded', 'true');
-    row.parentNode.after(peekLi);
-    var kind = row.id === 'tp-ss-copy' ? 'copy' : row.id === 'tp-ss-cal' ? 'cal' : 'maps';
-    fmtBox.hidden = kind !== 'copy'; peekCopy.hidden = kind !== 'copy'; peekText.hidden = kind !== 'copy';
-    peekList.hidden = kind === 'copy'; route.hidden = true;
-    if (kind === 'copy') fmtShow();
-    else if (kind === 'cal') {
-      peekLabel.textContent = 'Add each one to your calendar';
-      linkList(calItems(), 'Nothing in your plan has a date yet. Matches and things placed on a day show here.', function (e) {
-        var l = calLinks(e), nm = esc(e.what);
-        return '<li><span class="tp-ss-cal-what">' + nm + '</span><span class="tp-ss-cal-when">' + esc(e.when) + (e.where ? ', ' + esc(e.where) : '') + '</span>' +
-          '<span class="tp-ss-cal-links"><a href="' + esc(l.google) + '" target="_blank" rel="noopener" aria-label="Add ' + nm + ' to Google Calendar, opens in a new tab">Google Calendar</a>' +
-          '<a href="' + esc(l.outlook) + '" target="_blank" rel="noopener" aria-label="Add ' + nm + ' to Outlook, opens in a new tab">Outlook</a></span></li>';
-      });
-    } else {
-      var places = placeItems(), u = places.length > 1 ? mapsUrl() : null;
-      peekLabel.textContent = 'Open each place in your maps app';
-      if (u) { route.hidden = false; route.firstChild.href = u; }
-      linkList(places, 'Nothing in your plan has a place in NSW yet. Matches in NSW and places you add show here.', function (x) {
-        var q = encodeURIComponent(x.place + ', NSW'), nm = esc(x.what);
-        return '<li><span class="tp-ss-cal-what">' + nm + '</span><span class="tp-ss-cal-when">' + esc(x.when) + (x.place !== x.what ? ', ' + esc(x.place) : '') + '</span>' +
-          '<span class="tp-ss-cal-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=' + q + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Google Maps, opens in a new tab">Google Maps</a>' +
-          '<a href="https://maps.apple.com/?q=' + q + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Apple Maps, opens in a new tab">Apple Maps</a></span></li>';
-      });
-    }
-    peek.hidden = false;
-    into(peek);
-  }
-  fmtBox.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-fmt]'); if (!b || b.dataset.fmt === ssFormat) return;
-    ssFormat = b.dataset.fmt; fb.hidden = true; fmtShow();
+  var shareOpts = tpShare.create({
+    formats: FORMATS,
+    share: function () { return { title: 'My Rugby World Cup 2027 plan', text: planText() }; },
+    link: planLink,
+    table: function () { return [COLS].concat(planRows().map(rowCells)); },
+    fileName: fileName,
+    cal: function () { return calItems().map(function (e) { var l = calLinks(e); return { what: e.what, when: e.when + (e.where ? ', ' + e.where : ''), google: l.google, outlook: l.outlook }; }); },
+    calEmpty: 'Nothing in your plan has a date yet. Matches and things placed on a day show here.',
+    places: function () { return placeItems().map(function (x) { return { what: x.what, when: x.when + (x.place !== x.what ? ', ' + x.place : ''), q: x.place + ', NSW' }; }); },
+    mapsEmpty: 'Nothing in your plan has a place in NSW yet. Matches in NSW and places you add show here.',
+    route: mapsUrl,
+    scroller: ss,
+    toast: document.getElementById('tp-ss-toast')   // this page's own toast, at the sheet's foot, where it has always sat
   });
-  peekCopy.addEventListener('click', function () {
-    if (!peekOn || peekOn.id !== 'tp-ss-copy') return;
-    var f = FORMATS[ssFormat];
-    copy(f.text(), peekOn, f.msg);
-    if (navigator.clipboard && navigator.clipboard.writeText) { peekCopyL.textContent = 'Copied'; clearTimeout(peekCopy._t); peekCopy._t = setTimeout(function () { peekCopyL.textContent = 'Copy'; }, 2400); }
-  });
-
-  ss.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    switch (b.id) {
-      case 'tp-ss-mailrow': var open = mailPanel.hidden; peekClose(); mailSet(open); if (open) { into(mailPanel); setTimeout(function () { (ss.classList.contains('is-sent') ? document.getElementById('tp-ss-again') : email).focus({ preventScroll: true }); }, 0); } break;
-      case 'tp-ss-share':
-        // The phone's own share sheet (26 Nov 2026); where there is none, the plan is copied instead
-        if (navigator.share) navigator.share({ title: 'My Rugby World Cup 2027 plan', text: planText() }).then(function () { mark(b); }, function () { /* closed without sharing: nothing to say */ });
-        else copy(planText(), b, 'Sharing is not available here, so your plan is copied.');
-        break;
-      case 'tp-ss-link': copy(planLink(), b, 'Link copied. It opens this plan as it is now.'); break;
-      case 'tp-ss-csv': download(csv(), 'text/csv;charset=utf-8', 'csv'); mark(b); ssSay('Downloaded ' + fileName('csv')); break;
-      case 'tp-ss-sheet': copy(tsv(), b, 'Copied for your spreadsheet. Paste into cells.'); break;
-      case 'tp-ss-copy': case 'tp-ss-cal': case 'tp-ss-maps': peekOpen(b); break;
-      case 'tp-ss-send': send(); break;
-      case 'tp-ss-again': ss.classList.remove('is-sent'); note.textContent = NOTE; email.focus(); break;
-    }
-  });
-  var email = document.getElementById('tp-ss-email'), emailErr = document.getElementById('tp-ss-email-error'), note = document.getElementById('tp-ss-note');
-  var NOTE = note.textContent;
-  function send() {
-    var to = email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { email.setAttribute('aria-invalid', 'true'); emailErr.hidden = false; email.focus(); return; }
-    email.removeAttribute('aria-invalid'); emailErr.hidden = true;
-    document.getElementById('tp-ss-sent-text').textContent = 'Sent to ' + to;
-    note.textContent = 'Sent to ' + to + ' as a PDF. Check your inbox. It is still saved on this device too.';
-    ss.classList.add('is-sent');
-    document.getElementById('tp-ss-again').focus({ preventScroll: true });
-  }
-  email.addEventListener('input', function () { if (email.getAttribute('aria-invalid')) { email.removeAttribute('aria-invalid'); emailErr.hidden = true; } });
-  email.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
-  // Opens as a sheet stacked over the plan (tp.stackOpen in concepts-teams.js: motion, closing, focus, Tab)
-  ssBtn.addEventListener('click', function () { fb.hidden = true; toast.hidden = true; peekClose(); mailSet(false); ssFormat = 'detailed'; ss.scrollTop = 0; tp.stackOpen(ss, ssBtn); });
+  ss.querySelector('.cn-view').appendChild(shareOpts.el);
+  // Opens as a sheet stacked over the plan (tp.stackOpen in concepts-teams.js: motion, closing, focus, Tab), everything in it closed
+  ssBtn.addEventListener('click', function () { shareOpts.reset(); ss.scrollTop = 0; tp.stackOpen(ss, ssBtn); });
 
   /* ---------- Render: only when something it depends on changed ---------- */
   var sig = '', seen = {}, whys = {};

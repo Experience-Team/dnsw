@@ -134,6 +134,23 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   visit. Messaging apps still show the game's preview picture, as they read it from the game's own page. Set in the
   Drop goal master and copied to every prototype.
 
+## Share and export options: a shared master (3 Dec 2026)
+
+- Asked for: share made a master (`masters/share-options`), from this prototype's own. Nothing changes on screen (checked against
+  screenshots at 390 wide and on desktop). The options' markup left the page and `v1-third-half.js` now hands over what the plan
+  holds; the `tp-ss` ids and classes stay. The sheet keeps its own toast (`#tp-ss-toast`, handed over as `src.toast`), so it
+  sits exactly where it did (asked for: Phase 2 must not change). The old `tp-ss` styles left `v1/shared.css` and the desktop rule
+  left `v1-ribbon.css`.
+
+## Maps links by coordinates (3 Dec 2026)
+
+- Asked for after testing: Open the whole route in Google Maps sent an idea's travel line as a stop, and Surry Hills (a product's
+  suburb) became a hotel. Every Google Maps and Apple Maps link is now built from coordinates by the new maps-links master
+  (`v1/ex-maps-links.js`): the route, each place under Add to maps, and Get directions in an idea's, a product's, a fan zone's
+  and a place's sheet, from where they stay (its centre point). Names are labels only. `planRows()` in `v1-third-half.js` gives
+  each row its `ll`; a row without one (a trip to Barrington Tops) is left out. Under each place, Add to maps now shows its
+  suburb or stadium, never the travel line.
+
 ## Drop goal: the practice kick in its own frame, lights off then on (3 Dec 2026)
 
 - Asked for: the practice kick is framed so it reads as practice. A full-width yellow banner (Practice kick, Skip

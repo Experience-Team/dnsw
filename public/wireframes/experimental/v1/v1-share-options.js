@@ -1,0 +1,255 @@
+/* COPY of masters/share-options/share-options.js for Experimental (tp-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:b319bebf564a copy:d16be66036ee */
+/* Share and export options (3 Dec 2026, from Phase 2's Save & share sheet: the #tp-ss markup in its page and the Save & share
+   block of v1/v1-third-half.js). One master, in masters/share-options/, which no page loads. Each prototype has its own copy,
+   made with
+     npm run component:copy -- share-options <prototype>
+   and npm run component:check reports where copies differ. Change the master, then copy it into every prototype that has it.
+   Tokens: tp- the class and id prefix (Phase 2 and Experimental keep tp-, the names their pages and tests already use), tp
+   the global prefix.
+
+   What it holds: the options in three groups, the same on every device but one row. Share (the phone's own share options) is
+   for phones only: on the desktop layout (html.pv-device, 1024px or wider, as the desktop styles use) it is left out by the
+   stylesheet, so a window resized across the line follows it. The viewer's phone frame on a desktop screen is a phone, so
+   keeps it.
+     Share: Share, Copy link
+     Keep a copy: Email (the send is pretend), Copy plan (a choice of formats, the text and Copy)
+     Open in your apps: Add to calendar and Add to maps (one line each, with a link per app), Download table, Copy for a
+     spreadsheet
+   Email and the rows with a peek open in place under themselves, one at a time; the same row closes it. A copy or download
+   ticks its row and says so in a toast that stays with the sheet (sticky at its foot). Where copying is blocked, the text
+   shows selected under the options.
+
+   What each page keeps: the sheet the options open in (Phase 1 drills down inside Your plan; Phase 2 and Experimental stack a
+   sheet over the open plan), and what the plan holds, as each plan works its own way. It hands that over as `src`:
+     formats: [{ id, chip, label, text(), msg }]  Copy plan's formats, the first the default
+     share(): { title, text, url }                what the phone's share options get
+     link(): string                               Copy link: an address that opens this plan as it is now
+     table(): [[...header], [...row], ...]        Download table and Copy for a spreadsheet
+     fileName(ext): string                        the table's file name
+     cal(): [{ what, when, google, outlook }]     Add to calendar, in date order; calEmpty, the line when there is none
+     places(): [{ what, when, google, apple }]    Add to maps: each place's own links, by coordinates (maps-links); or
+               [{ what, when, q }]               q, a search, place and region (Phase 2). mapsEmpty; route(): the
+                                                  whole route in Google Maps, or null
+     scroller: the element that scrolls the options, so what opens is brought into view
+     toast: optional, the page's own toast element to use instead of the one drawn here (Phase 2 and Experimental keep
+                                                  theirs, outside the options at the sheet's foot, 3 Dec 2026, so it sits
+                                                  exactly where it always has)
+
+   window.tpShare.create(src) returns { el, reset(), refresh() }: the page puts el in its sheet once, calls reset() each time
+   the sheet opens (everything closed, the first format, no fallback or toast) and refresh() when the plan changes while it
+   shows (an open list or text is drawn again). */
+(function () {
+  'use strict';
+  var P = 'tp-ss-';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var TICK = '<svg class="cn-tile-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  var CHEV = '<svg class="' + P + 'chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg>';
+  var ICON = {
+    share: '<circle cx="12" cy="3.5" r="1.8"/><circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M5.6 7.1l4.8-2.7M5.6 8.9l4.8 2.7"/>',
+    link: '<path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.9.9M9.2 6.8a3 3 0 0 0-4.2 0L2.7 9.1a3 3 0 0 0 4.2 4.2l.9-.9"/>',
+    mail: '<rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M2 4l6 5 6-5"/>',
+    copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 5.5v-3h-8v8h3"/>',
+    cal: '<rect x="1.5" y="3" width="13" height="11.5" rx="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3"/>',
+    maps: '<path d="M8 14.5s-5-4.3-5-8a5 5 0 0 1 10 0c0 3.7-5 8-5 8z"/><circle cx="8" cy="6.5" r="1.8"/>',
+    csv: '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M6 2.5v11M10.5 8.5v3.5M9 10.5l1.5 1.5 1.5-1.5"/>',
+    sheet: '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M1.5 10h13M6 2.5v11"/>'
+  };
+  // A row: one button with its icon, name and caption; a tick for the ones that copy or download (Copy plan's when its text is
+  // copied), a chevron for the ones that open under themselves
+  function row(id, icon, name, cap, opens, ctl) {
+    return '<button type="button" class="' + P + 'row" id="' + P + id + '"' + (opens ? ' aria-expanded="false" aria-controls="' + P + ctl + '"' : '') + '>' +
+      '<span class="cn-tile-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false">' + ICON[icon] + '</svg></span>' +
+      '<span class="' + P + 'row-text"><span class="' + P + 'row-name">' + name + '</span><span class="' + P + 'row-cap">' + cap + '</span></span>' +
+      (!opens || id === 'copy' ? TICK : '') + (opens ? CHEV : '') + '</button>';
+  }
+  var NOTE_SENT = function (to) { return 'Sent to ' + to + ' as a PDF. Check your inbox. It is still saved on this device too.'; };
+
+  function create(src) {
+    var formats = src.formats || [], fmt = formats.length ? formats[0].id : '';
+    var el = document.createElement('div');
+    el.className = P + 'opts';
+    el.innerHTML =
+      '<div class="cn-note" role="status"><span class="cn-note-dot" aria-hidden="true"></span><span id="' + P + 'note"></span></div>' +
+      '<h4 class="cn-sub cn-sub--copy">Share</h4><ul class="' + P + 'list" id="' + P + 'share-list">' +
+        '<li class="' + P + 'li--phone">' + row('share', 'share', 'Share', 'Opens your phone&rsquo;s own share options.') + '</li>' +
+        '<li>' + row('link', 'link', 'Copy link', 'A link that opens this plan as it is now.') + '</li></ul>' +
+      '<h4 class="cn-sub cn-sub--copy">Keep a copy</h4><ul class="' + P + 'list" id="' + P + 'keep">' +
+        '<li>' + row('mailrow', 'mail', 'Email', 'Your plan comes as a PDF attachment.', true, 'mail') + '</li>' +
+        '<li class="' + P + 'mail-li"><div class="' + P + 'mail" id="' + P + 'mail" hidden>' +
+          '<label class="visually-hidden" for="' + P + 'email">Email address</label>' +
+          '<input class="cn-field" id="' + P + 'email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="' + P + 'email-error" />' +
+          '<p class="cn-error" id="' + P + 'email-error" role="alert" hidden>Enter an email like name@example.com</p>' +
+          '<button type="button" class="cn-pill cn-pill--dark" id="' + P + 'send">Send my plan</button>' +
+          '<button type="button" class="cn-pill cn-pill--sent" id="' + P + 'sent" tabindex="-1" aria-disabled="true"><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="cn-sent-text" id="' + P + 'sent-text">Sent</span></button>' +
+          '<button type="button" class="cn-again" id="' + P + 'again">Send again</button>' +
+          '<p class="cn-legal">We will use your email only to send this plan. <a href="#" class="cn-legal-link">Privacy policy</a></p>' +
+          '<label class="cn-check cn-check--optin"><input type="checkbox" id="' + P + 'news" /><span>Optional: also send me travel ideas and news from Destination NSW</span></label>' +
+        '</div></li>' +
+        '<li>' + row('copy', 'copy', 'Copy plan', 'Copy text for an AI assistant or your notes app.', true, 'peek') + '</li></ul>' +
+      '<h4 class="cn-sub cn-sub--copy">Open in your apps</h4><ul class="' + P + 'list" id="' + P + 'apps">' +
+        '<li>' + row('cal', 'cal', 'Add to calendar', 'Google Calendar or Outlook', true, 'peek') + '</li>' +
+        '<li>' + row('maps', 'maps', 'Add to maps', 'Google Maps or Apple Maps', true, 'peek') + '</li>' +
+        '<li>' + row('csv', 'csv', 'Download table', 'A .csv for Excel, Sheets or Numbers') + '</li>' +
+        '<li>' + row('sheet', 'sheet', 'Copy for a spreadsheet', 'Paste straight into cells') + '</li></ul>' +
+      // The peek: one panel, moved under whichever row opened it
+      '<div class="' + P + 'peek" id="' + P + 'peek" hidden>' +
+        '<div class="' + P + 'fmt" id="' + P + 'fmt" role="group" aria-label="Format">' + formats.map(function (f) { return '<button type="button" class="tp-chip" data-fmt="' + esc(f.id) + '" aria-pressed="false">' + esc(f.chip) + '</button>'; }).join('') + '</div>' +
+        '<div class="' + P + 'peek-head"><span class="' + P + 'peek-label" id="' + P + 'peek-label"></span><button type="button" class="' + P + 'mini" id="' + P + 'peek-copy"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' + ICON.copy + '</svg><span class="' + P + 'peek-copy-l">Copy</span></button></div>' +
+        '<pre class="' + P + 'peek-text" id="' + P + 'peek-text" tabindex="0" role="region" aria-labelledby="' + P + 'peek-label"></pre>' +
+        '<p class="' + P + 'route" id="' + P + 'route" hidden><a href="#" target="_blank" rel="noopener">Open the whole route in Google Maps</a></p>' +
+        '<ul class="' + P + 'cal" id="' + P + 'cal-list" aria-labelledby="' + P + 'peek-label"></ul>' +
+      '</div>' +
+      '<div class="cn-fallback" id="' + P + 'fallback" hidden><label for="' + P + 'fallback-text" class="cn-fallback-label">This browser blocked copying. The text below is selected: choose Copy to keep it.</label><textarea id="' + P + 'fallback-text" class="cn-fallback-text" readonly rows="8"></textarea></div>' +
+      (src.toast ? '' : '<p class="cn-toast ' + P + 'toast" id="' + P + 'toast" role="status" hidden></p>');
+
+    var $ = function (id) { return el.querySelector('#' + P + id); };
+    var note = $('note'), toast = src.toast || $('toast'), fb = $('fallback'), fbText = $('fallback-text'), toastT = 0;
+    var peek = $('peek'), peekLabel = $('peek-label'), peekText = $('peek-text'), peekCopy = $('peek-copy'), peekCopyL = peekCopy.querySelector('.' + P + 'peek-copy-l');
+    var peekList = $('cal-list'), fmtBox = $('fmt'), route = $('route'), mailRow = $('mailrow'), mailPanel = $('mail'), email = $('email'), emailErr = $('email-error');
+    var peekLi = document.createElement('li'); peekLi.className = P + 'peek-li'; peekLi.appendChild(peek);
+    var peekOn = null;
+
+    function say(msg) {
+      toast.hidden = true; void toast.offsetWidth; toast.textContent = msg; toast.hidden = false;
+      clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; }, 2600);
+    }
+    function mark(tile) {
+      el.querySelectorAll('.is-copied').forEach(function (t) { t.classList.remove('is-copied'); });
+      tile.classList.add('is-copied');
+      clearTimeout(tile._t); tile._t = setTimeout(function () { tile.classList.remove('is-copied'); }, 2400);
+    }
+    function copy(text, tile, msg) {
+      fb.hidden = true;
+      function fallback() { fb.hidden = false; fbText.value = text; fbText.focus(); fbText.select(); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { mark(tile); say(msg); }, fallback); else fallback();
+    }
+    function cells(sep) {
+      return (src.table ? src.table() : []).map(function (r) {
+        return r.map(function (v) {
+          v = String(v == null ? '' : v);
+          return sep === ',' ? (/[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v) : v.replace(/[\t\n]/g, ' ');
+        }).join(sep);
+      });
+    }
+    function download() {
+      var name = src.fileName ? src.fileName('csv') : 'your-plan.csv';
+      try {
+        var a = document.createElement('a'), url = URL.createObjectURL(new Blob(['﻿' + cells(',').join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        mark($('csv')); say('Downloaded ' + name);
+      } catch (x) { say('This browser blocked the download.'); }
+    }
+    // Opens where the person is: the sheet scrolls only as far as needed to show the top of what opened
+    function into(x) {
+      var sc = src.scroller; if (!sc) return;
+      var sr = sc.getBoundingClientRect(), pr = x.getBoundingClientRect(), room = sr.bottom - 80;
+      if (pr.top + Math.min(pr.height, 160) > room) sc.scrollTo({ top: sc.scrollTop + (pr.top + Math.min(pr.height, 160) - room), behavior: reduce.matches ? 'auto' : 'smooth' });
+    }
+    function format() { return formats.filter(function (f) { return f.id === fmt; })[0] || formats[0]; }
+    function fmtShow() {
+      var f = format(); if (!f) return;
+      fmtBox.querySelectorAll('[data-fmt]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.fmt === fmt ? 'true' : 'false'); });
+      peekLabel.textContent = f.label; peekText.textContent = f.text(); peekText.scrollTop = 0; peekCopyL.textContent = 'Copy';
+    }
+    function linkList(items, empty, fn) {
+      peekList.innerHTML = items.length ? items.map(fn).join('') : '<li class="' + P + 'cal-none">' + esc(empty) + '</li>';
+    }
+    function links(a, b) { return '<span class="' + P + 'cal-links">' + a + b + '</span>'; }
+    function peekFill() {
+      var kind = peekOn.id === P + 'copy' ? 'copy' : peekOn.id === P + 'cal' ? 'cal' : 'maps';
+      fmtBox.hidden = kind !== 'copy'; peekCopy.hidden = kind !== 'copy'; peekText.hidden = kind !== 'copy';
+      peekList.hidden = kind === 'copy'; route.hidden = true;
+      if (kind === 'copy') fmtShow();
+      else if (kind === 'cal') {
+        peekLabel.textContent = 'Add each one to your calendar';
+        linkList(src.cal ? src.cal() : [], src.calEmpty || '', function (e) {
+          var nm = esc(e.what);
+          return '<li><span class="' + P + 'cal-what">' + nm + '</span><span class="' + P + 'cal-when">' + esc(e.when) + '</span>' +
+            links('<a href="' + esc(e.google) + '" target="_blank" rel="noopener" aria-label="Add ' + nm + ' to Google Calendar, opens in a new tab">Google Calendar</a>',
+              '<a href="' + esc(e.outlook) + '" target="_blank" rel="noopener" aria-label="Add ' + nm + ' to Outlook, opens in a new tab">Outlook</a>') + '</li>';
+        });
+      } else {
+        var places = src.places ? src.places() : [], u = places.length > 1 && src.route ? src.route() : null;
+        peekLabel.textContent = 'Open each place in your maps app';
+        if (u) { route.hidden = false; route.firstChild.href = u; }
+        linkList(places, src.mapsEmpty || '', function (x) {
+          // x.google and x.apple: the page's own links, by coordinates (Phase 1 and Experimental, 3 Dec 2026); else a search for x.q
+          var q = encodeURIComponent(x.q || ''), nm = esc(x.what);
+          var g = x.google ? esc(x.google) : 'https://www.google.com/maps/search/?api=1&amp;query=' + q, a = x.apple ? esc(x.apple) : 'https://maps.apple.com/?q=' + q;
+          return '<li><span class="' + P + 'cal-what">' + nm + '</span><span class="' + P + 'cal-when">' + esc(x.when) + '</span>' +
+            links('<a href="' + g + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Google Maps, opens in a new tab">Google Maps</a>',
+              '<a href="' + a + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Apple Maps, opens in a new tab">Apple Maps</a>') + '</li>';
+        });
+      }
+    }
+    function peekClose() {
+      peek.hidden = true; peekOn = null; if (peekLi.parentNode) peekLi.remove();
+      el.querySelectorAll('[aria-controls="' + P + 'peek"]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+    }
+    function mailSet(open) {
+      mailPanel.hidden = !open; mailRow.setAttribute('aria-expanded', open ? 'true' : 'false');
+      mailPanel.parentNode.classList.toggle('is-open', open);
+    }
+    function peekOpen(r) {
+      if (peekOn === r) { peekClose(); return; }
+      peekClose(); mailSet(false); fb.hidden = true;
+      peekOn = r; r.setAttribute('aria-expanded', 'true');
+      r.parentNode.after(peekLi);
+      peekFill();
+      peek.hidden = false;
+      into(peek);
+    }
+    function send() {
+      var to = email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { email.setAttribute('aria-invalid', 'true'); emailErr.hidden = false; email.focus(); return; }
+      email.removeAttribute('aria-invalid'); emailErr.hidden = true;
+      $('sent-text').textContent = 'Sent to ' + to;
+      note.textContent = NOTE_SENT(to);
+      el.classList.add('is-sent');
+      $('again').focus({ preventScroll: true });
+    }
+
+    fmtBox.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fmt]'); if (!b || b.dataset.fmt === fmt) return;
+      fmt = b.dataset.fmt; fb.hidden = true; fmtShow();
+    });
+    peekCopy.addEventListener('click', function () {
+      if (!peekOn || peekOn.id !== P + 'copy') return;
+      var f = format();
+      copy(f.text(), peekOn, f.msg);
+      if (navigator.clipboard && navigator.clipboard.writeText) { peekCopyL.textContent = 'Copied'; clearTimeout(peekCopy._t); peekCopy._t = setTimeout(function () { peekCopyL.textContent = 'Copy'; }, 2400); }
+    });
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !el.contains(b)) return;
+      switch (b.id.slice(P.length)) {
+        case 'mailrow':
+          var open = mailPanel.hidden; peekClose(); mailSet(open);
+          if (open) { into(mailPanel); setTimeout(function () { (el.classList.contains('is-sent') ? $('again') : email).focus({ preventScroll: true }); }, 0); }
+          break;
+        case 'share':
+          // The phone's own share options; where there are none, the plan is copied instead
+          var d = src.share ? src.share() : {};
+          if (navigator.share) navigator.share(d).then(function () { mark(b); }, function () { /* closed without sharing: nothing to say */ });
+          else copy(d.text || '', b, 'Sharing is not available here, so your plan is copied.');
+          break;
+        case 'link': copy(src.link ? src.link() : location.href, b, 'Link copied. It opens this plan as it is now.'); break;
+        case 'csv': download(); break;
+        case 'sheet': copy(cells('\t').join('\n'), b, 'Copied for your spreadsheet. Paste into cells.'); break;
+        case 'copy': case 'cal': case 'maps': peekOpen(b); break;
+        case 'send': send(); break;
+        case 'again': el.classList.remove('is-sent'); note.textContent = ''; email.focus(); break;
+      }
+    });
+    email.addEventListener('input', function () { if (email.getAttribute('aria-invalid')) { email.removeAttribute('aria-invalid'); emailErr.hidden = true; } });
+    email.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+
+    return {
+      el: el,
+      reset: function () { fb.hidden = true; toast.hidden = true; peekClose(); mailSet(false); fmt = formats.length ? formats[0].id : ''; },
+      refresh: function () { if (peekOn) peekFill(); }
+    };
+  }
+  window.tpShare = { create: create };
+})();
