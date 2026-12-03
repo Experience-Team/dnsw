@@ -115,6 +115,9 @@
   /* With WMSPLIT the Later rounds switch sits to the right of the count, a smaller switch beside a shorter count, so the
      two share one line on a phone (3 Dec 2026, asked for). The filters row then holds only whose matches. */
   var laterEl = null;
+  /* With WMSPLIT whose matches sits above the map, under the intro (3 Dec 2026, asked for), so the match cards follow
+     straight on from the map and its key: the choice reads as setting what the map and the cards both show */
+  if (SPLIT) root.insertBefore(filtersEl, mapEl);
   if (SPLIT) {
     var countRow = document.createElement('div');
     countRow.className = '__P__wm-cr';
