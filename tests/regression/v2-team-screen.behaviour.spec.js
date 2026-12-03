@@ -25,17 +25,17 @@ test.describe('Version 2', () => {
     await expect(g.locator('#dg-who')).toContainText('Kicking for Scotland');
     await expect.poll(() => game(page).evaluate(() => window.__dg2 && window.__dg2.practice())).toBe('drop');
     const f = game(page);
-    // the shared game (2 Dec 2026, Phase 2's 28 Nov playtest changes): a Practice panel names the mode where the table goes
-    expect(await state(f)).toMatchObject({ head: 'Tap to drop', hint: 'Tap to drop the ball. It will wait for you at the bounce.' });
+    // the shared game (2 Dec 2026, Phase 2's 28 Nov playtest changes), with the practice kick in its frame (3 Dec 2026): the banner names the mode and the headline counts the steps
+    expect(await state(f)).toMatchObject({ head: 'Step 1 of 2: tap to drop', hint: 'Tap to drop the ball. It will wait for you at the bounce.' });
     await expect(g.locator('#dg-prac')).toBeVisible();
-    await expect(g.locator('#dg-prac')).toContainText('This kick doesn’t count.');
+    await expect(g.locator('#dg-prac')).toContainText('Doesn’t count.');
     await expect(g.locator('#dg-skip')).toBeVisible();
     await expect(g.locator('#dg-see')).toBeHidden();
     await expect(g.locator('#dg-say')).toContainText('Practice kick. It doesn’t count.');
     // the ball drops and waits at the bounce, in the KICK zone, for as long as it takes
     await pitchClick(page);
     await f.waitForFunction(() => window.__dg2.phase() === 'wait', null, { timeout: 4000 });
-    await expect(g.locator('#dg-head')).toHaveText('Tap now to kick');
+    await expect(g.locator('#dg-head')).toHaveText('Step 2 of 2: tap to kick');
     await expect(g.locator('#dg-say')).toContainText('Tap now to kick.');
     const zone = await f.evaluate(() => { const z = document.getElementById('dg-zone').getBoundingClientRect(), m = document.getElementById('dg-mark').getBoundingClientRect(), c = m.left + m.width / 2; return c > z.left && c < z.right; });
     expect(zone).toBe(true);
@@ -147,11 +147,11 @@ test.describe('Version 2', () => {
     await playNow(page).tap();
     await expect.poll(() => frameOf(page) && frameOf(page).evaluate(() => window.__dg2 && window.__dg2.practice())).toBe('drop');
     const g = inGame(page);
-    await expect(g.locator('#dg-head')).toHaveText('Tap to drop');
+    await expect(g.locator('#dg-head')).toHaveText('Step 1 of 2: tap to drop');
     await expect(g.locator('#dg-hint')).toHaveText('Tap to drop the ball. It will wait for you at the bounce.');
     await page.touchscreen.tap(195, 460);
     await frameOf(page).waitForFunction(() => window.__dg2.phase() === 'wait', null, { timeout: 4000 });
-    await expect(g.locator('#dg-head')).toHaveText('Tap now to kick');
+    await expect(g.locator('#dg-head')).toHaveText('Step 2 of 2: tap to kick');
     await ctx.close();
   });
 

@@ -150,6 +150,29 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   and a place's sheet, from where they stay (its centre point). Names are labels only. `planRows()` in `v1-third-half.js` gives
   each row its `ll`; a row without one (a trip to Barrington Tops) is left out. Under each place, Add to maps now shows its
   suburb or stadium, never the travel line.
+
+## Drop goal: the practice kick in its own frame, lights off then on (3 Dec 2026)
+
+- Asked for: the practice kick is framed so it reads as practice. A full-width yellow banner (Practice kick, Skip
+  practice) with Doesn't count. The ball waits for you. under it, a dashed yellow border round the game, and the
+  headline Step 1 of 2: tap to drop, then Step 2 of 2: tap to kick. A finger (a pointer with a mouse) with the demo's
+  ring and label shows where to press, on the ball in the hands and then on the ball at the bounce, with a calm press
+  every 1.2 seconds (still with reduced motion).
+- Asked for: the practice is a dim training pitch with no floodlights; with Now for real the floodlights come on at the
+  top corners and the pitch goes to its match colour over 0.6 seconds. Flat colour only.
+- In the Drop goal master behind a setting, PRACFRAME (masters/prototypes.json), on for Experimental only. Phase 1 and
+  Phase 2 keep the small yellow panel.
+- Also: the caption no longer says Still waiting under Kicked once the practice kick is taken (all three prototypes).
+
+## Drop goal: the practice kick's frame in all three prototypes (3 Dec 2026)
+
+- Asked for: "Apply this update to the master component so it rolls out to all versions." The practice kick's frame, first
+  built for Experimental, is now how the Drop goal master works in Phase 1, Phase 2 and Experimental: the full-width Practice
+  kick banner with Skip practice and "Doesn't count. The ball waits for you." under it, the dashed yellow border, Step 1 of 2
+  and Step 2 of 2 in the headline, the finger (a pointer with a mouse) on where to press, and the dim pitch whose floodlights
+  come on with Now for real.
+- The `PRACFRAME` setting is retired, along with the small yellow Practice panel it switched back to. The test bed's
+  toggle is now "The practice kick", which starts the practice in any prototype.
 - Asked for: Open the whole route in Google Maps leaves out things not placed on a day yet (Drop goal saves, places saved from
   the map). They stay under Add to maps, each with its own links. Phase 1 has no days, so its route is unchanged.
 
