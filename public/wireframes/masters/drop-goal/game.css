@@ -455,3 +455,6 @@ html.logo-foot.is-result .dg-top { visibility: hidden; }
   .logo-foot.in-page .dg-share { left: 108px; top: 16px; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); font-size: 14px; line-height: 1.1; }
   .logo-foot.in-page :is(.dg-share-a, .dg-share-b) { display: inline; }
 }
+/* A watch party has no page of its own, so its card hides the link; display above overrode hidden, and the last place's
+   link showed on the watch party's card (found 3 Dec 2026). Scoped to logo-foot so Phase 2, which is frozen, is unchanged. */
+.logo-foot .dg-r-out[hidden] { display: none; }

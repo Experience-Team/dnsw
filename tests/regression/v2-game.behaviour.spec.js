@@ -538,20 +538,21 @@ test.describe('Version 2', () => {
     expect(got).toEqual({ typed: false, at0: 'Now tap again as it bounces.', later: 'Now tap again as it bounces.' });
   });
 
-  test('Goal reveal: a place with no picture gets a poster with its name in capitals, and one with a picture shows it', async ({ page }) => {
+  test('Goal reveal: every place and watch party has a picture, a closest match marked stand-in where there is none', async ({ page }) => {
     const f = await openGame(page, 'Wales');
     const g = inGame(page);
-    // The Rocks has a supplied photo since the shared game (2 Dec 2026); the Hunter Valley is still to come
-    expect(await f.evaluate(() => ['hunter-valley', 'newcastle-baths'].map((id) => !!window.DG2Places.find((p) => p.id === id).image))).toEqual([false, true]);
-    await showCard(f, 'hunter-valley', 'Wales');
-    await expect(g.locator('#dg-r-name')).toHaveText('Hunter Valley');
-    await expect(g.locator('#dg-r-photo .dg-poster')).toBeVisible();
-    await expect(g.locator('#dg-r-photo .dg-poster b')).toHaveText(/^HUNTER\s*VALLEY$/);   // a long name breaks onto two lines
-    await expect(g.locator('#dg-r-photo .dg-poster')).toHaveAttribute('aria-label', 'Hunter Valley, picture to come');
-    await expect(g.locator('#dg-r-photo img')).toHaveCount(0);
-    await showCard(f, 'newcastle-baths', 'Wales');
-    await expect(g.locator('#dg-r-photo .dg-poster')).toHaveCount(0);
-    await expect(g.locator('#dg-r-photo img')).toBeVisible();
-    expect(await g.locator('#dg-r-photo img').evaluate((i) => i.decode().then(() => i.naturalWidth > 0))).toBe(true);
+    // Every result has a picture (3 Dec 2026, asked for; DGFILL, off in Phase 2, which keeps the poster)
+    expect(await f.evaluate(() => [...window.DG2Places, ...window.DG2Parties].filter((p) => !p.image).map((p) => p.id))).toEqual([]);
+    for (const [id, name, stand] of [['hunter-valley', 'Hunter Valley', true], ['newcastle-baths', null, false]]) {
+      await showCard(f, id, 'Wales');
+      await expect(g.locator('#dg-r-photo .dg-poster')).toHaveCount(0);
+      await expect(g.locator('#dg-r-photo img')).toBeVisible();
+      expect(await g.locator('#dg-r-photo img').evaluate((i) => i.decode().then(() => i.naturalWidth > 0))).toBe(true);
+      const label = (stand ? 'Stand-in picture for ' : 'Picture of ') + (name || await f.evaluate((i) => window.DG2Places.find((p) => p.id === i).name, id));
+      await expect(g.locator('#dg-r-photo .dg-r-img')).toHaveAttribute('aria-label', label);
+    }
+    // Every picture the data names loads
+    const bad = await f.evaluate(() => Promise.all([...new Set([...window.DG2Places, ...window.DG2Parties].map((p) => p.image))].map((src) => new Promise((r) => { const i = new Image(); i.onload = () => r(null); i.onerror = () => r(src); i.src = '../../assets/images/' + src; }))));
+    expect(bad.filter(Boolean)).toEqual([]);
   });
 });
