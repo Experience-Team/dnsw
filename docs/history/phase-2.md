@@ -153,3 +153,8 @@ versions.
   so it has no copy of that master. The masters it shares took small changes that fall back to its own links: the idea sheet and
   the map layers build their old Get directions when `window.v1Maps` is missing, and Share and export options searches for `q`,
   which Phase 2 still passes. Checked against the previous version: the same links, character for character.
+- One name per venue (3 Dec 2026, Phase 1 and Experimental only). The masters Phase 2 shares take a `VENUE` token
+  (prototypes.json: where-the-matches, faqs, drop-goal), `null` in Phase 2, so its pins keep Olympic Park, Moore Park and
+  Newcastle, its FAQ keeps "Accor Stadium (Stadium Australia)" and Drop goal its own names. The fixtures master gained
+  `cnVenueName` and a `venue: true` flag on the Accor Stadium highlight, which Phase 2's code does not read. Checked against
+  the previous version: every string and label on the page the same, with and without a team.

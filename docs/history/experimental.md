@@ -152,3 +152,15 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   suburb or stadium, never the travel line.
 - Asked for: Open the whole route in Google Maps leaves out things not placed on a day yet (Drop goal saves, places saved from
   the map). They stay under Add to maps, each with its own links. Phase 1 has no days, so its route is unchanged.
+
+## One name per venue (3 Dec 2026)
+
+- Asked for: a card showed "Stadium Australia" and "Accor Stadium" for the same venue. Every venue now has one name, kept in
+  one place: `cnVenueName` in `concepts-fixtures.js` (the fixtures master), read through `cnVenue(v)`. The default is the
+  non-sponsor name (Stadium Australia, Sydney Football Stadium, Newcastle Stadium), to be confirmed with the team. A match's
+  `v` stays the key; only what people see goes through the lookup (`VN()` in each script). Covers cards, the host city sheet
+  (its Accor Stadium highlight is now titled with the venue's name), the venue lines on the precinct list (`v1-phase.js`), the map's
+  pins and stadium sheet, the narrative map, Add to maps and the route labels, the copied text, the FAQ's transport answer,
+  Drop goal's result card and Sydney Olympic Park's summary ("Visit Stadium Australia"). The map pins now show the venue's
+  name instead of the precinct (Olympic Park, Moore Park, Newcastle). The precinct names (Sydney Olympic Park, Moore Park)
+  stay as titles of the precinct cards and the host city sheet, as they name the area, not the stadium.

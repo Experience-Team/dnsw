@@ -13,6 +13,8 @@
    Nothing here invents data. Distances are straight lines from the places they say they stay, and travel and fan zone
    details are the prototype's examples, so each is marked Sample. */
 (function () {
+  // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
+  function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var TBC = (window.TP_WORDS || {}).timeTbc || 'Time to be confirmed';
   var root = document.getElementById('tp-dc'), tp = window.tpPicker, K = tp && tp.narKit, L = window.tpTripLines;
   if (!root || !tp || !K || !L) return;
@@ -146,10 +148,10 @@
     var f = x.f, m = tp.match ? null : null;
     if (x.k === 'tbd') {
       var mm = day.kos.filter(function (q) { return q.f === f; })[0];
-      return '<li class="rb-it rb-it--ko"><div class="rb-it-b"><span class="rb-nm">' + esc(x.name) + ' is on · teams to be decided</span><span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + ' · ' + esc(f.v + ', ' + f.p) + '</span>' + distHtml(tp.venueLL(f.v)) +
+      return '<li class="rb-it rb-it--ko"><div class="rb-it-b"><span class="rb-nm">' + esc(x.name) + ' is on · teams to be decided</span><span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + ' · ' + esc(VN(f.v) + ', ' + f.p) + '</span>' + distHtml(tp.venueLL(f.v)) +
         (acts && mm ? '<div class="rb-acts">' + tp.koAddHtml(mm) + '</div>' : '') + '</div></li>';
     }
-    var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : '', where = f.a ? f.v + ', ' + f.a + ' (interstate)' : f.v + ', ' + f.p;
+    var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : '', where = f.a ? VN(f.v) + ', ' + f.a + ' (interstate)' : VN(f.v) + ', ' + f.p;
     return '<li class="rb-it rb-it--m' + (f.a ? ' is-away' : '') + '">' + flags(f) + '<div class="rb-it-b"><button type="button" class="rb-nm rb-nm--b" data-dc-match="' + esc(key) + '" aria-haspopup="dialog">' + esc(x.name) + '</button>' +
       '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + (x.k === 'watch' ? ' · to watch in NSW' : '') + '</span><span class="rb-m2">' + esc(where) + '</span>' + (f.a ? '' : distHtml(tp.venueLL(f.v))) + '</div></li>';
   }
@@ -369,7 +371,7 @@
     if (koHere) marks += KO_MARK;
     var names = th.map(function (q) {
       var f = q.f, fl = f ? flags(f) : '';
-      return '<span class="rb-t rb-t--' + q.k + '">' + (fl || '') + '<span class="rb-t-n">' + esc(q.name) + '</span>' + (q.time ? '<span class="rb-t-m">' + esc(q.time) + '</span>' : '') + (f && !f.a ? '<span class="rb-t-w">' + esc(f.v + ', ' + f.p) + '</span>' : '') + '</span>';
+      return '<span class="rb-t rb-t--' + q.k + '">' + (fl || '') + '<span class="rb-t-n">' + esc(q.name) + '</span>' + (q.time ? '<span class="rb-t-m">' + esc(q.time) + '</span>' : '') + (f && !f.a ? '<span class="rb-t-w">' + esc(VN(f.v) + ', ' + f.p) + '</span>' : '') + '</span>';
     }).join('');
     var b = '<button type="button" class="' + cls + '" data-z="' + d + '" tabindex="' + (tab ? 0 : -1) + '" aria-pressed="' + isSel + '" aria-label="' + esc(label) + '">' +
       '<span class="rb-lbl" aria-hidden="true"><b>' + x.getUTCDate() + '</b><small><span class="rb-wd1">' + 'SMTWTFS'.charAt(x.getUTCDay()) + '</span><span class="rb-wd3">' + WD[x.getUTCDay()] + '</span></small></span>' +
@@ -395,7 +397,7 @@
     else if (R) h += '<p class="rb-after">None of the later rounds in NSW is after your trip.</p>';
     h += '<ul class="rb-later">' + stg.map(function (s) {
       var dates = s.days.map(dayLabel), mine = R && s.days.some(function (d) { return d >= R.a && d <= R.z; });
-      return '<li><b>' + esc(s.stage) + '</b><span>' + esc(L.list(dates)) + ' · ' + esc(s.venues.join(' and ')) + (mine ? ' · <em>in your trip</em>' : '') + '</span></li>';
+      return '<li><b>' + esc(s.stage) + '</b><span>' + esc(L.list(dates)) + ' · ' + esc(s.venues.map(VN).join(' and ')) + (mine ? ' · <em>in your trip</em>' : '') + '</span></li>';
     }).join('') + '</ul><p class="rb-note">Teams are decided as the tournament goes on.</p></div>';
     return h;
   }
@@ -427,7 +429,7 @@
       if (sp) {
         var fid = 'fz:' + sp.id + ':' + f.d, fkm = K.kmBetween(sp.ll, vv), ftt = K.ttBetween(sp.ll, vv), walk = Math.max(3, Math.round(fkm * 13)), near = walk <= 20;
         K.registerItem(fid, { id: fid, kind: 'place', title: sp.name, kindLabel: sp.kind === 'fan_village' ? 'Fan village' : 'Fan zone', place: sp.suburb, note: sp.opens, day: f.d, matchName: K.matchName(f) });
-        h += '<div class="rb-fz"><p class="rb-p"><b>' + esc(sp.name) + '</b><br><span class="rb-m2">' + (near ? 'Before and after the match · ' + ftt + ' from ' + esc(f.v) : 'Nearest fan zone, ' + ftt + ' from ' + esc(f.v)) + ' ' + SAMPLE + '</span></p>' + K.addBtn(fid, sp.name + ' on ' + f.d) + '</div>';
+        h += '<div class="rb-fz"><p class="rb-p"><b>' + esc(sp.name) + '</b><br><span class="rb-m2">' + (near ? 'Before and after the match · ' + ftt + ' from ' + esc(VN(f.v)) : 'Nearest fan zone, ' + ftt + ' from ' + esc(VN(f.v))) + ' ' + SAMPLE + '</span></p>' + K.addBtn(fid, sp.name + ' on ' + f.d) + '</div>';
       }
       h += '<p class="rb-acts-row">' + pageLink(d) + '<button type="button" class="rb-act" data-dc-mrm="' + esc(m.key) + '">' + window.tpIcons.remove + '<span>Remove match</span><span class="visually-hidden">: ' + esc(mName(f)) + ', ' + esc(f.d) + '</span></button></p>';
     } else {

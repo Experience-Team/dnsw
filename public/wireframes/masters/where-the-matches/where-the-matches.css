@@ -20,6 +20,8 @@
 #tp-phone .__P__wm-pin-l { position: absolute; top: 9px; display: inline-flex; align-items: baseline; gap: 2px; padding: 3px 8px; border-radius: var(--radius-pill); background: #fff; color: var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); line-height: 1.3; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 #tp-phone .__P__wm-pin.is-r .__P__wm-pin-l { left: 36px; }
 #tp-phone .__P__wm-pin.is-l .__P__wm-pin-l { right: 36px; }
+/* Under its pin, when a long venue name fits neither side (3 Dec 2026; only where the page gives venue names, not Phase 2) */
+#tp-phone .__P__wm-pin.is-d .__P__wm-pin-l { top: 36px; left: 22px; transform: translateX(calc(-50% + var(--lx, 0px))); }
 #tp-phone .__P__wm-pin-c { font-weight: var(--fw-bold); }
 #tp-phone .__P__wm-pin:focus-visible .__P__wm-pin-l { outline: 2px solid var(--c-ink); outline-offset: 1px; }
 #tp-phone .__P__wm-pin:active .__P__wm-pin-i { transform: scale(.92); }

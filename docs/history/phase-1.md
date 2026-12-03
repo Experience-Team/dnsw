@@ -205,3 +205,11 @@ never ran.
   coordinates by the new maps-links master (`v2/v2-maps-links.js`), never a search by name, so a suburb can't land on a business.
   `v2/v2-saved.js` gives each row its point: the stadium, the idea, the fan zone, a region's centre, a Drop goal place or watch
   party site. Road trips in NSW has no point, so it is left out of the maps. A match's Apple Maps pin is labelled with its stadium.
+
+## One name per venue (3 Dec 2026)
+
+- Asked for (with Experimental): each venue has one name everywhere, from `cnVenueName` in `concepts-fixtures.js`, the
+  non-sponsor name by default (to be confirmed with the team). In Phase 1: the match cards and the next-match lines
+  (`v2-phase1.js`), Your plan's rows, copied text and Apple Maps labels (`v2-saved.js`), the map's pins and stadium sheet
+  (pins showed Olympic Park, Moore Park and Newcastle; now the venue's name), the FAQ's transport answer (was "Accor Stadium
+  (Stadium Australia)"), Drop goal's match and travel lines, and Sydney Olympic Park's summary.

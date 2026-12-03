@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:a671d8ddfdb0 copy:e35c27fbb10b */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:471ecb2da468 copy:38a6f29490e8 */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v1- is the prototype's prefix and c its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -21,6 +21,8 @@
 #tp-phone .v1-wm-pin-l { position: absolute; top: 9px; display: inline-flex; align-items: baseline; gap: 2px; padding: 3px 8px; border-radius: var(--radius-pill); background: #fff; color: var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); line-height: 1.3; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 #tp-phone .v1-wm-pin.is-r .v1-wm-pin-l { left: 36px; }
 #tp-phone .v1-wm-pin.is-l .v1-wm-pin-l { right: 36px; }
+/* Under its pin, when a long venue name fits neither side (3 Dec 2026; only where the page gives venue names, not Phase 2) */
+#tp-phone .v1-wm-pin.is-d .v1-wm-pin-l { top: 36px; left: 22px; transform: translateX(calc(-50% + var(--lx, 0px))); }
 #tp-phone .v1-wm-pin-c { font-weight: var(--fw-bold); }
 #tp-phone .v1-wm-pin:focus-visible .v1-wm-pin-l { outline: 2px solid var(--c-ink); outline-offset: 1px; }
 #tp-phone .v1-wm-pin:active .v1-wm-pin-i { transform: scale(.92); }

@@ -12,6 +12,8 @@
    T16 no team (set your days in NSW in the open plan), T12 a single match from All matches, and Clear all. The choice is kept in this browser under tp-pick-v1; ?reset clears it. */
 (function () {
   'use strict';
+  // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
+  function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var TBC = (window.TP_WORDS || {}).timeTbc || 'Time to be confirmed', TBC_L = TBC.charAt(0).toLowerCase() + TBC.slice(1); // A2 (21 Nov): concepts-words.js
   var GM = (window.TP_WORDS || {}).groupMatches || 'pool matches', GM1 = (window.TP_WORDS || {}).groupMatch || 'pool match', LR = (window.TP_WORDS || {}).laterRounds || 'the knockouts', LR_C = LR.charAt(0).toUpperCase() + LR.slice(1); // A2 (21 Nov): visitor-facing stage names
   var root = document.getElementById('tp-pick');
@@ -1015,7 +1017,7 @@
     var also = full ? [] : others(f, self);
     // (I have tickets on a match row was taken out on 26 Nov 2026 with the tickets step)
     var chip = has ? '<span class="tc-chip is-ticket">Ticket</span>' : w ? '<span class="tc-chip is-watch">Watching at ' + esc(w) + '</span>' : '';
-    var lbl = (WDAY[p[0]] || p[0]) + ' ' + p[1] + ' ' + p[2] + ', ' + kick(f) + ', ' + name + ', ' + f.v + ', ' + (f.a ? f.a + ' (interstate)' : cityShort(f) + ' (in NSW)') + (has ? ', you have a ticket' : w ? ', watching at ' + w : '') + (also.length ? ', also your ' + list(also) : '') + '. Details';
+    var lbl = (WDAY[p[0]] || p[0]) + ' ' + p[1] + ' ' + p[2] + ', ' + kick(f) + ', ' + name + ', ' + VN(f.v) + ', ' + (f.a ? f.a + ' (interstate)' : cityShort(f) + ' (in NSW)') + (has ? ', you have a ticket' : w ? ', watching at ' + w : '') + (also.length ? ', also your ' + list(also) : '') + '. Details';
     return '<li class="tc-row' + (f.a ? ' is-away' : ' is-nsw') + (has ? ' has-ticket' : '') + '" data-key="' + esc(id) + '">' +
       '<button type="button" class="tc-open" data-open="match:' + esc(id) + '" aria-haspopup="dialog" aria-label="' + esc(lbl) + '">' +
         '<span class="tc-date" aria-hidden="true"><small>' + esc(p[0]) + '</small><b>' + esc(p[1]) + '</b><em>' + esc(p[2]) + '</em></span>' +
@@ -1099,7 +1101,7 @@
       '<ol class="tc-rows">' + ms.map(function (m) {
         if (m.f.t) return row(m.f, '', true);
         var p = m.f.d.split(' ');
-        return '<li class="tc-row is-nsw"><button type="button" class="tc-open" data-open="match:' + esc(idOf(m.f)) + '" aria-haspopup="dialog" aria-label="' + esc(m.f.d + ', ' + m.f.s + ', ' + m.f.v + ', teams to be decided. Details') + '"><span class="tc-date" aria-hidden="true"><small>' + esc(p[0]) + '</small><b>' + esc(p[1]) + '</b><em>' + esc(p[2]) + '</em></span><span class="tc-who" aria-hidden="true"><span class="tc-opp"><span class="tc-team">' + esc(m.f.s) + '</span></span><span class="tc-where">' + esc(cityShort(m.f)) + ' \u00b7 teams to be decided</span></span></button></li>';
+        return '<li class="tc-row is-nsw"><button type="button" class="tc-open" data-open="match:' + esc(idOf(m.f)) + '" aria-haspopup="dialog" aria-label="' + esc(m.f.d + ', ' + m.f.s + ', ' + VN(m.f.v) + ', teams to be decided. Details') + '"><span class="tc-date" aria-hidden="true"><small>' + esc(p[0]) + '</small><b>' + esc(p[1]) + '</b><em>' + esc(p[2]) + '</em></span><span class="tc-who" aria-hidden="true"><span class="tc-opp"><span class="tc-team">' + esc(m.f.s) + '</span></span><span class="tc-where">' + esc(cityShort(m.f)) + ' \u00b7 teams to be decided</span></span></button></li>';
       }).join('') + '</ol></div></div></article>';
   }
   function pickedCards() {
