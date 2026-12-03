@@ -34,6 +34,9 @@
 .sb-ob.is-chosen .sb-ob-teams { pointer-events: none; }
 /* The hand's own caption and Clear all stay on Home: here a tap only ever chooses */
 #tp-phone .sb-ob .tp-under { display: none; }
+/* Laid out as a grid, the cards keep a margin on either side, lined up with the heading and intro, instead of touching the
+   screen's edges (3 Dec 2026): the hand runs 24px past the text for the fan, and the grid sits 16px inside the hand */
+.sb-ob .tp-fan2-wrap.is-grid { margin-inline: var(--space-2); }
 
 /* The team screen sits on the pitch, as the game does (24 Nov): the same green and lines in high fidelity, greys in low.
    Small text on the pitch sits on dark chips, as in the game, so it keeps 4.5:1; the heading is large and cream */
