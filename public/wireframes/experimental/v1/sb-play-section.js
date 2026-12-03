@@ -1,5 +1,6 @@
-/* COPY of masters/play-section/play-section.js for Experimental (sb-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:72d3abb93a42 copy:b863fd850636 */
-/* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home. The game playing itself in a small
+/* COPY of masters/play-section/play-section.js for Experimental (sb-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:5dd2d6a6202e copy:11dbd3624bce */
+/* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home, headed Play Drop Goal on phones
+   and desktop (3 Dec 2026, asked for; it was Play on phones and Drop Goal on desktop, set by each page's words). The game playing itself in a small
    frame (how to play) and the line that says the same in words. The picture is the way in: a tap or click on it opens the
    game (3 Dec 2026: Play now and Or see all the places were removed, as "click to drop" is call to action enough). Draws
    into the page's <section class="tp-home-sec" id="tp-home-kick"> and runs straight after it, so the page's own script (the
@@ -16,7 +17,7 @@
   if (!sec) return;
   sec.setAttribute('aria-labelledby', 'tp-home-kick-title');
   sec.innerHTML =
-    '<h3 class="tp-sec-title" id="tp-home-kick-title"><span class="tp-on-phone">Play</span><span class="tp-on-desk">Drop Goal</span></h3>' +
+    '<h3 class="tp-sec-title" id="tp-home-kick-title">Play Drop Goal</h3>' +
     '<p class="tp-home-intro">Line up your kick and go for goal. Wherever the ball lands is your next idea for somewhere to go in Sydney or NSW. Keep kicking to find more.</p>' +
     '<div class="tp-home-kick-img sb-demo" id="sb-demo" tabindex="-1">' +
       '<iframe class="sb-demo-frame" id="sb-demo-frame" title="Drop goal playing itself, to show how" aria-hidden="true" tabindex="-1"></iframe>' +

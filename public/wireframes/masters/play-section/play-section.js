@@ -1,4 +1,5 @@
-/* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home. The game playing itself in a small
+/* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home, headed Play Drop Goal on phones
+   and desktop (3 Dec 2026, asked for; it was Play on phones and Drop Goal on desktop, set by each page's words). The game playing itself in a small
    frame (how to play) and the line that says the same in words. The picture is the way in: a tap or click on it opens the
    game (3 Dec 2026: Play now and Or see all the places were removed, as "click to drop" is call to action enough). Draws
    into the page's <section class="tp-home-sec" id="tp-home-kick"> and runs straight after it, so the page's own script (the
@@ -15,7 +16,7 @@
   if (!sec) return;
   sec.setAttribute('aria-labelledby', 'tp-home-kick-title');
   sec.innerHTML =
-    '<__H__ class="tp-sec-title" id="tp-home-kick-title"><span class="tp-on-phone">Play</span><span class="tp-on-desk">Drop Goal</span></__H__>' +
+    '<__H__ class="tp-sec-title" id="tp-home-kick-title">Play Drop Goal</__H__>' +
     '<p class="tp-home-intro">Line up your kick and go for goal. Wherever the ball lands is your next idea for somewhere to go in Sydney or NSW. Keep kicking to find more.</p>' +
     '<div class="tp-home-kick-img __P__demo" id="__P__demo" tabindex="-1">' +
       '<iframe class="__P__demo-frame" id="__P__demo-frame" title="Drop goal playing itself, to show how" aria-hidden="true" tabindex="-1"></iframe>' +
