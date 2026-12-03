@@ -146,3 +146,10 @@ versions.
   holds; the `tp-ss` ids and classes stay. The sheet keeps its own toast (`#tp-ss-toast`, handed over as `src.toast`), so it
   sits exactly where it did (asked for: Phase 2 must not change). The old `tp-ss` styles left `v1/shared.css` and the desktop rule
   left `v1-ribbon.css`.
+
+## Maps links: unchanged (3 Dec 2026)
+
+- Phase 1 and Experimental now build their maps links from coordinates (masters/maps-links). Phase 2 must not change (asked for),
+  so it has no copy of that master. The masters it shares took small changes that fall back to its own links: the idea sheet and
+  the map layers build their old Get directions when `window.v1Maps` is missing, and Share and export options searches for `q`,
+  which Phase 2 still passes. Checked against the previous version: the same links, character for character.

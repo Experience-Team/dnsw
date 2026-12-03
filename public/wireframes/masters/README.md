@@ -21,6 +21,7 @@ own files) and a fix made once reaches every copy when it is copied.
 | `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes | yes |
 | `section-links/` | Section links: a row of links to the page's sections, pinned to the top once the page is scrolled into, marking the section being read (`#__P__sl`; each page marks its sections with `data-__P__sl`) | yes | not yet | not yet |
 | `share-options/` | Share and export options: the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, with Share on phones only (`__G__Share.create(src)`). From Phase 2's (3 Dec 2026) | yes, drilled down inside Your plan | yes (keeps `tp-ss`), stacked over the open plan | yes (keeps `tp-ss`), stacked over the open plan |
+| `maps-links/` | Every Google Maps and Apple Maps link the plan builds: each place as its coordinates, a suburb or region as a fixed centre point, the name only a label (`window.__G__Maps`, 3 Dec 2026) | yes | no: keeps its own links | yes |
 
 Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card (Home's card; its options are `share-options/`),
 Pick a team and the picker, Your plan, and the footer and hero (written into each page's HTML).
@@ -173,4 +174,18 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 - Add on each card where the prototype's plan keeps places: the token `ADD`, the page's own Add button with `{id}` for the
   region's id (Phase 1: `data-v2-add="region:<id>"`, which `v2/v2-saved.js` keeps as `v2region:<id>`); empty in Phase 2 and
   Experimental. The regions are `window.__G__Regions`, for the plan to name what was added.
+
+## Maps links
+
+- Asked for on 3 Dec 2026, after a test where Open the whole route in Google Maps sent an idea's travel line ("15 to 30 min away
+  from Surry Hills, NSW") as a stop and a suburb, Surry Hills, landed on a hotel. DNSW can't show a preference for a business.
+- Every stop is sent as its coordinates (`lat,lng`), from its own data: `cnGeo.venues`, `cnGeo.ideas`, `cnGeo.products`, the
+  fan spots' and the map places' `ll`, `cnGeo.watch`. A suburb, area or region is a fixed centre point (`cnGeo.places`, or the
+  component's own `CENTRES` for Drop goal's places and watch party sites and the trips' regions), never a search. A place with
+  no coordinates is left out of the links (Barrington Tops and Road trips in NSW today) rather than searched for by name.
+- The official formats: Google `maps/search/?api=1&query=`, `maps/dir/?api=1&origin=&destination=&waypoints=` (up to nine
+  waypoints; Google's phone apps show the first three) and Apple `maps.apple.com/?ll=&q=` (q the pin's label).
+- Used by Share and export options (each page hands in ready-made links, `google` and `apple`), the idea sheet's Get directions
+  (`o.ll`, `o.fromLL`) and the map layers' idea sheet. Phase 2 has no copy: Phase 2 must not change (asked for, 3 Dec 2026), so
+  the idea sheet and the layers keep their old text links where `window.__G__Maps` is missing, and its share list passes `q`.
 

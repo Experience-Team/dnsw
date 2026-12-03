@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:0784f6258609 copy:a0d2c6b38aab */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:27028ceef02e copy:0b40854b1233 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -112,7 +112,7 @@
       add: ADD ? '<button type="button" class="ex-add" data-ex-add="idea:' + esc(d.id) + '"></button>' : '',
       getting: '<span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap tp-idea-get">' + esc(d.getting) + '</span>' : ''),
       desc: d.summary,
-      out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day' }
+      out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day', ll: GEOI[d.id] }   // ll: directions by coordinates, where the prototype has maps-links
     }) + '</div>';
   }
   function spotHTML(s) {

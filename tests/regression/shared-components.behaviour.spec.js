@@ -252,6 +252,10 @@ for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
       await expect(sheet.locator('.cn-pp-title')).not.toBeEmpty();
       await expect(sheet.locator('.cn-pp-h')).toHaveText('Practical details');
       await expect(sheet.locator('.tp-pm-out .tp-link')).toHaveText([/^See more on (sydney|visitnsw)\.com/, /^Get directions/]);
+      // Get directions by coordinates where the prototype has maps-links (3 Dec 2026); Phase 2 keeps its own text link
+      const dir = await sheet.locator('.tp-pm-out .tp-link').last().getAttribute('href');
+      if (key in CFG.components['maps-links'].in) expect(dir).toMatch(/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1(&origin=-?\d+(\.\d+)?,-?\d+(\.\d+)?)?&destination=-?\d+(\.\d+)?,-?\d+(\.\d+)?$/);
+      else expect(dir).toMatch(/&destination=[^&]*NSW%2C%20Australia$/);
       // Add on the right, under the picture
       const g = await sheet.evaluate((s, P) => { const a = s.querySelector(`.${P}-is-row`).lastElementChild.getBoundingClientRect(), i = s.querySelector(`.${P}-is-img`).getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; }, P);
       expect(g.right).toBe(0);
@@ -418,5 +422,72 @@ for (const key of Object.keys(CFG.components['share-options'].in)) {
       await expect(note).toBeVisible();
       await expect(note).toHaveText('Sent to sam@example.com as a PDF. Check your inbox. It is still saved on this device too.');
     });
+  });
+}
+
+/* Maps links (masters/maps-links, 3 Dec 2026, after a test where a route stop was a line of travel time and a suburb turned into a
+   hotel): with a plan of more than four places, Add to maps and the whole route send every place as its coordinates, in the
+   official formats, and never a name to search for. Phase 2 has no copy and keeps its own links. */
+const LL = '-?\\d+(?:\\.\\d+)?,-?\\d+(?:\\.\\d+)?';
+async function planOfPlaces(page, key) {
+  await page.setViewportSize(PHONE);
+  if (key === 'phase1') {
+    await page.goto('/wireframes/prototype-pick-your-team-v2-frame.html?phone&reset');
+    await settled(page);
+    await page.evaluate(() => localStorage.setItem('v2:tp-pick-v1', JSON.stringify({ picked: ['Wales'], added: [
+      { id: 'v2idea:syd-surry-hills', title: 'Surry Hills', day: '', unplaced: true, kind: 'v2idea', ref: 'syd-surry-hills' },
+      { id: 'v2spot:fz-harbour', title: 'Harbour Square Fan Zone', day: '', unplaced: true, kind: 'v2spot', ref: 'fz-harbour' },
+      { id: 'v2region:hunter-valley', title: 'Hunter Valley', day: '', unplaced: true, kind: 'v2region', ref: 'hunter-valley' },
+      { id: 'v2region:road-trips-in-nsw', title: 'Road trips in NSW', day: '', unplaced: true, kind: 'v2region', ref: 'road-trips-in-nsw' },
+      { id: 'kick:cabramatta', kind: 'kick', title: 'Cabramatta', day: '', unplaced: true, kick: { place: 'cabramatta', host_city: 'sydney' } },
+      { id: 'kick:wp-scotland-the-rocks', kind: 'kick', title: 'The Rocks fan site', day: '', unplaced: true, kick: { place: 'wp-scotland-the-rocks', host_city: 'sydney' } }] })));
+    await page.goto('/wireframes/prototype-pick-your-team-v2-frame.html?phone');
+    await settled(page);
+    await page.evaluate(() => window.v2Saved.open());
+    await settled(page);
+    await page.locator('#v2-sv-foot').getByRole('button', { name: /Share/ }).click();
+  } else {
+    await page.goto(`/wireframes/${CFG.prototypes[key].page}?phone&reset`);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await page.locator('button:visible', { hasText: /Wales/ }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
+    await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
+    await page.getByRole('button', { name: /See your plan/ }).click();
+    await settled(page);
+    // staying in Surry Hills, with an idea whose line is travel time, a product in Surry Hills, a place, a trip and a Drop goal save
+    await page.evaluate(() => {
+      const tp = window.tpPicker, t = tp.state.trip;
+      tp.setTrip({ from: t.from, to: t.to, base: 'Surry Hills', party: t.party });
+      tp.addItem({ id: 'i:syd-surry-hills', kind: 'place', idea: 'half', title: 'Surry Hills', kindLabel: 'Half-day idea', place: '15 to 30 min away from Surry Hills', day: 'Thu 14 Oct' });
+      tp.addItem({ id: 'p:ph-sfs-cafe:Fri 15 Oct', kind: 'product', title: 'Bourke Street Bakery', kindLabel: 'Food and drink', place: 'Surry Hills', day: 'Fri 15 Oct' });
+      tp.addItem({ id: 'poi:poi-sfs-4', kind: 'poi', poi: 'poi-sfs-4', title: 'Hall of Rugby Legends', kindLabel: 'Attraction', place: 'Moore Park', day: 'Fri 15 Oct' });
+      tp.addItem({ id: 't:trip-blue-mountains', kind: 'trip', trip: 'day', tripId: 'trip-blue-mountains', title: 'Blue Mountains', kindLabel: 'Day trip', place: '2 hr by train from Sydney', day: 'Sun 17 Oct', start: 16 });
+      tp.addItem({ id: 'kick:cabramatta', kind: 'kick', title: 'Cabramatta', day: '', unplaced: true, kick: { place: 'cabramatta', host_city: 'sydney' } });
+    });
+    await settled(page);
+    const tg = page.locator('#tp-tl-toggle');
+    if (await tg.isVisible()) { await tg.click(); await settled(page); }
+    await page.locator('#tp-tl-share').click();
+  }
+  await settled(page);
+}
+for (const key of Object.keys(CFG.components['maps-links'].in)) {
+  const p = settings('maps-links', key), P = settings('share-options', key).prefix + 'ss-';
+  test(`Maps links, in ${p.name}: every place and the whole route go by coordinates, never a name`, async ({ page }) => {
+    await planOfPlaces(page, key);
+    await page.locator(`#${P}maps`).click();
+    const items = page.locator(`#${P}cal-list li`);
+    expect(await items.count()).toBeGreaterThanOrEqual(5);
+    const links = await items.locator('a').evaluateAll((as) => as.map((a) => a.href));
+    for (const u of links) expect(u).toMatch(new RegExp(`^(https://www\\.google\\.com/maps/search/\\?api=1&query=${LL}|https://maps\\.apple\\.com/\\?ll=${LL}&q=[^&]+)$`));
+    const route = await page.locator(`#${P}route a`).getAttribute('href');
+    expect(route).toMatch(new RegExp(`^https://www\\.google\\.com/maps/dir/\\?api=1&origin=${LL}&destination=${LL}&waypoints=${LL}(%7C${LL})+$`));
+    // no travel line and no suburb searched for by name
+    expect([route, ...links].join(' ')).not.toMatch(/min%20|Surry%20Hills%2C|%2C%20NSW/);
+    // a region with no centre point (Road trips in NSW) is left out rather than searched for
+    expect(await items.allInnerTexts()).not.toContainEqual(expect.stringMatching(/Road trips/));
   });
 }

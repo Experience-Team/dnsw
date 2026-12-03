@@ -141,3 +141,12 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   holds; the `tp-ss` ids and classes stay. The sheet keeps its own toast (`#tp-ss-toast`, handed over as `src.toast`), so it
   sits exactly where it did (asked for: Phase 2 must not change). The old `tp-ss` styles left `v1/shared.css` and the desktop rule
   left `v1-ribbon.css`.
+
+## Maps links by coordinates (3 Dec 2026)
+
+- Asked for after testing: Open the whole route in Google Maps sent an idea's travel line as a stop, and Surry Hills (a product's
+  suburb) became a hotel. Every Google Maps and Apple Maps link is now built from coordinates by the new maps-links master
+  (`v1/ex-maps-links.js`): the route, each place under Add to maps, and Get directions in an idea's, a product's, a fan zone's
+  and a place's sheet, from where they stay (its centre point). Names are labels only. `planRows()` in `v1-third-half.js` gives
+  each row its `ll`; a row without one (a trip to Barrington Tops) is left out. Under each place, Add to maps now shows its
+  suburb or stadium, never the travel line.
