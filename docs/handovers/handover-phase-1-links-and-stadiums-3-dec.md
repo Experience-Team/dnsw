@@ -65,4 +65,5 @@ Dated notes are at the end of `docs/history/phase-1.md`, `phase-2.md` and `exper
 
 ## Full behaviour suite
 
-RESULT
+411 passed and 4 skipped (the skips are the suite's own, for features not in every prototype), run once on 3 Dec 2026 before this
+handover. Nothing to fix.
