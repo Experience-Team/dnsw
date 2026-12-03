@@ -34,7 +34,7 @@ This handover's own pull request adds the catch-up below. The dated note is at t
 
 ## Catch-up done
 
-- Full behaviour suite run (see the result in this handover's pull request).
+- Full behaviour suite run on main after #761: 404 passed, 4 skipped, none failed. Nothing to fix.
 - Tests: everything built has tests (`v2-plan`, `v2-home`, `v2-phase1`, `where-the-matches`, `shared-components`).
 - READMEs: `v2/README.md` (Your plan and its matches) and `masters/README.md` (the map key, tappable names, "To be
   sourced"). Annotations were updated with each change.
