@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:80a1eb5e7d6b copy:ea2aae041b68 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:45c1ddd6f3e8 copy:ea90ad236ef5 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -6,9 +6,10 @@
    tokens). Load the copy BEFORE the component's own script, which picks it up from window.v1MatchesAddons.
    Needs from the page, besides what the component needs: window.cnDestinations (the ideas), window.v1FanSpots and
    window.v1FanKinds (sample fan zones and pubs; the token SPOTG is the fan-spots component's global, v1 in Experimental),
-   the idea-sheet component (window.v1IdeaSheet), and, where the token WMADD is true (Phase 1), a Your plan that reads
+   the idea-sheet component (window.v1IdeaSheet), and, where the token WMADD is true, either a Your plan that reads
    data-v1-add buttons (idea:<id>, spot:<id>) and keeps what is added in the picker's state.added as v1idea:<id> and
-   v1spot:<id>. Where WMADD is false (Phase 2, Experimental: their plans keep ideas against days) a pin's sheet has no Add. */
+   v1spot:<id> (Phase 1), or window.v1MapAdd, the page's own Add (Experimental, 3 Dec 2026; see hook() below). Where WMADD
+   is false (Phase 2: its plan keeps ideas against days) a pin's sheet has no Add. */
 (function () {
   'use strict';
   var tp = window.tpPicker;
@@ -38,7 +39,15 @@
     if (layer.ideas) DEST.forEach(function (d) { var ll = GEOI[d.id]; if (ll) out.push({ key: 'idea:' + d.id, kind: 'idea', label: d.title, ll: ll, d: d }); });
     return out;
   }
-  function addedKey(key) { var id = (key.indexOf('idea:') === 0 ? 'v1idea:' : 'v1spot:') + key.slice(key.indexOf(':') + 1); return (state.added || []).some(function (x) { return x.id === id; }); }
+  /* A page whose plan keeps things its own way (Experimental, 3 Dec 2026) sets window.v1MapAdd = { html(kind, id), has(kind, id) }:
+     its own Add button for a pin's sheet, and whether a pin is in its plan. Without it, Add is a data-v1-add button the plan reads */
+  function hook() { var h = window.v1MapAdd; return h && h.html && h.has ? h : null; }
+  function addHtml(k, id) { var h = hook(); return h ? h.html(k, id) : '<button type="button" class="v1-add" data-v1-add="' + k + ':' + esc(id) + '"></button>'; }
+  function addedKey(key) {
+    var k = key.slice(0, key.indexOf(':')), ref = key.slice(key.indexOf(':') + 1), h = hook();
+    if (h) return !!h.has(k, ref);
+    var id = (k === 'idea' ? 'v1idea:' : 'v1spot:') + ref; return (state.added || []).some(function (x) { return x.id === id; });
+  }
   function dotLabel(x) { return x.label + (x.kind === 'idea' ? ', idea' : ', ' + (SKIND[x.s.kind] || 'Fan zone').toLowerCase() + ', sample') + (addedKey(x.key) ? ', in your plan' : '') + '. Details'; }
   function drawDots() {
     if (!dotsEl) return;
@@ -109,7 +118,7 @@
     return '<div class="plan-modal-body tp-pm-idea">' + IS.body({
       img: d.title, imgLabel: 'Picture: ' + d.title, title: d.title, titleId: 'v1-wm-sh-title',
       kind: (d.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + ({ sydney: 'Sydney', newcastle: 'Newcastle' }[d.city] || ''),   // shown where the idea sheet's KIND is on
-      add: ADD ? '<button type="button" class="v1-add" data-v1-add="idea:' + esc(d.id) + '"></button>' : '',
+      add: ADD ? addHtml('idea', d.id) : '',
       getting: '<span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap tp-idea-get">' + esc(d.getting) + '</span>' : ''),
       desc: d.summary,
       out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day', ll: GEOI[d.id] }   // ll: directions by coordinates, where the prototype has maps-links
@@ -118,7 +127,7 @@
   function spotHTML(s) {
     var k = SKIND[s.kind] || 'Fan zone';
     return '<div class="ph-img v1-wm-sh-img" data-img="' + esc(slugImg(s.name)) + '" role="img" aria-label="Picture: ' + esc(s.name) + '"></div>' +
-      '<div class="v1-wm-sh-row"><p class="v1-wm-sh-type">' + esc(k) + ' · Sample</p>' + (ADD ? '<button type="button" class="v1-add" data-v1-add="spot:' + esc(s.id) + '"></button>' : '') + '</div>' +
+      '<div class="v1-wm-sh-row"><p class="v1-wm-sh-type">' + esc(k) + ' · Sample</p>' + (ADD ? addHtml('spot', s.id) : '') + '</div>' +
       '<h2 class="v1-wm-sh-t provenance-gap" id="v1-wm-sh-title" tabindex="-1">' + esc(s.name) + '</h2>' +
       '<p class="v1-wm-sh-why provenance-gap">' + esc(s.suburb + (s.addr ? ' · ' + s.addr : '')) + '</p>' +
       '<h3 class="v1-wm-sh-h">Practical details</h3><dl class="v1-wm-sh-facts">' +

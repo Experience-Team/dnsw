@@ -5,9 +5,10 @@
    tokens). Load the copy BEFORE the component's own script, which picks it up from window.__G__MatchesAddons.
    Needs from the page, besides what the component needs: window.cnDestinations (the ideas), window.__SPOTG__FanSpots and
    window.__SPOTG__FanKinds (sample fan zones and pubs; the token SPOTG is the fan-spots component's global, v1 in Experimental),
-   the idea-sheet component (window.__G__IdeaSheet), and, where the token WMADD is true (Phase 1), a Your plan that reads
+   the idea-sheet component (window.__G__IdeaSheet), and, where the token WMADD is true, either a Your plan that reads
    data-__P__add buttons (idea:<id>, spot:<id>) and keeps what is added in the picker's state.added as __G__idea:<id> and
-   __G__spot:<id>. Where WMADD is false (Phase 2, Experimental: their plans keep ideas against days) a pin's sheet has no Add. */
+   __G__spot:<id> (Phase 1), or window.__G__MapAdd, the page's own Add (Experimental, 3 Dec 2026; see hook() below). Where WMADD
+   is false (Phase 2: its plan keeps ideas against days) a pin's sheet has no Add. */
 (function () {
   'use strict';
   var tp = window.__PICKER__;
@@ -37,7 +38,15 @@
     if (layer.ideas) DEST.forEach(function (d) { var ll = GEOI[d.id]; if (ll) out.push({ key: 'idea:' + d.id, kind: 'idea', label: d.title, ll: ll, d: d }); });
     return out;
   }
-  function addedKey(key) { var id = (key.indexOf('idea:') === 0 ? '__G__idea:' : '__G__spot:') + key.slice(key.indexOf(':') + 1); return (state.added || []).some(function (x) { return x.id === id; }); }
+  /* A page whose plan keeps things its own way (Experimental, 3 Dec 2026) sets window.__G__MapAdd = { html(kind, id), has(kind, id) }:
+     its own Add button for a pin's sheet, and whether a pin is in its plan. Without it, Add is a data-__P__add button the plan reads */
+  function hook() { var h = window.__G__MapAdd; return h && h.html && h.has ? h : null; }
+  function addHtml(k, id) { var h = hook(); return h ? h.html(k, id) : '<button type="button" class="__P__add" data-__P__add="' + k + ':' + esc(id) + '"></button>'; }
+  function addedKey(key) {
+    var k = key.slice(0, key.indexOf(':')), ref = key.slice(key.indexOf(':') + 1), h = hook();
+    if (h) return !!h.has(k, ref);
+    var id = (k === 'idea' ? '__G__idea:' : '__G__spot:') + ref; return (state.added || []).some(function (x) { return x.id === id; });
+  }
   function dotLabel(x) { return x.label + (x.kind === 'idea' ? ', idea' : ', ' + (SKIND[x.s.kind] || 'Fan zone').toLowerCase() + ', sample') + (addedKey(x.key) ? ', in your plan' : '') + '. Details'; }
   function drawDots() {
     if (!dotsEl) return;
@@ -108,7 +117,7 @@
     return '<div class="plan-modal-body tp-pm-idea">' + IS.body({
       img: d.title, imgLabel: 'Picture: ' + d.title, title: d.title, titleId: '__P__wm-sh-title',
       kind: (d.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + ({ sydney: 'Sydney', newcastle: 'Newcastle' }[d.city] || ''),   // shown where the idea sheet's KIND is on
-      add: ADD ? '<button type="button" class="__P__add" data-__P__add="idea:' + esc(d.id) + '"></button>' : '',
+      add: ADD ? addHtml('idea', d.id) : '',
       getting: '<span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap tp-idea-get">' + esc(d.getting) + '</span>' : ''),
       desc: d.summary,
       out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day', ll: GEOI[d.id] }   // ll: directions by coordinates, where the prototype has maps-links
@@ -117,7 +126,7 @@
   function spotHTML(s) {
     var k = SKIND[s.kind] || 'Fan zone';
     return '<div class="ph-img __P__wm-sh-img" data-img="' + esc(slugImg(s.name)) + '" role="img" aria-label="Picture: ' + esc(s.name) + '"></div>' +
-      '<div class="__P__wm-sh-row"><p class="__P__wm-sh-type">' + esc(k) + ' · Sample</p>' + (ADD ? '<button type="button" class="__P__add" data-__P__add="spot:' + esc(s.id) + '"></button>' : '') + '</div>' +
+      '<div class="__P__wm-sh-row"><p class="__P__wm-sh-type">' + esc(k) + ' · Sample</p>' + (ADD ? addHtml('spot', s.id) : '') + '</div>' +
       '<h2 class="__P__wm-sh-t provenance-gap" id="__P__wm-sh-title" tabindex="-1">' + esc(s.name) + '</h2>' +
       '<p class="__P__wm-sh-why provenance-gap">' + esc(s.suburb + (s.addr ? ' · ' + s.addr : '')) + '</p>' +
       '<h3 class="__P__wm-sh-h">Practical details</h3><dl class="__P__wm-sh-facts">' +

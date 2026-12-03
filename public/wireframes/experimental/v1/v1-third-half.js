@@ -1310,6 +1310,7 @@
   }
   // Where something they added sits: an idea, a product, or a place saved from the map (each has its own coordinates)
   function addedLL(x) {
+    if (x.ll) return x.ll; // a fan zone or pub saved from the home page map carries its point (3 Dec 2026)
     if (!GEO) return null;
     if (x.kind === 'poi') { var p = poiOf(x); return p ? p.ll : null; }
     if (x.kind === 'product') { var pid = (x.id || '').split(':')[1]; return GEO.products[pid] || null; }
@@ -2510,6 +2511,40 @@
   }
   tp.poiItem = function (p) { return { id: 'poi:' + p.id, kind: 'poi', poi: p.id, title: p.title, kindLabel: p.cat, place: p.area, day: '', unplaced: true }; };
   tp.unplaced = function () { return state.added.filter(function (it) { return it.unplaced; }); };
+  /* ---------- The home page map's Add (3 Dec 2026, asked for: the map's pin sheets lost Add when the shared map came in on 2 Dec) ----------
+     The map component asks the page for its Add (window.exMapAdd, masters/where-the-matches/where-the-matches-layers.js). An idea
+     the ideas engine has already placed goes on its suggested day, as its card's Add does; any other idea, and a fan zone or pub,
+     is saved to the plan and goes into a free day once the days are set (tp.slotSaved), or waits in Saved, not placed yet. Add
+     again takes it out. The item carries its point (ll) so the plan's map can pin it. */
+  var MAP_DEST = window.cnDestinations || [], MAP_SPOTS = window.v1FanSpots || [], MAP_KINDS = window.v1FanKinds || {};
+  function mapKey(k, ref) { return (k === 'idea' ? 'i:' : 'fs:') + ref; }
+  function mapItem(k, ref) {
+    if (k === 'idea') {
+      var d = MAP_DEST.filter(function (x) { return x.id === ref; })[0]; if (!d) return null;
+      var own = stay() && Object.keys(ITEMS).filter(function (key) { return key.indexOf('i:' + ref + '@') === 0 && ITEMS[key].slots; })[0];
+      if (own) return Object.assign({}, ITEMS[own]);
+      return { id: 'i:' + ref, kind: 'place', idea: d.kind, title: d.title, kindLabel: d.kind === 'half' ? 'Half-day idea' : 'Day trip', place: d.travel || '', day: '', unplaced: true };
+    }
+    var sp = MAP_SPOTS.filter(function (x) { return x.id === ref; })[0]; if (!sp) return null;
+    return { id: 'fs:' + ref, kind: 'place', title: sp.name, kindLabel: MAP_KINDS[sp.kind] || 'Fan zone', place: sp.suburb, ll: sp.ll, day: '', unplaced: true };
+  }
+  function mapBtnInner(k, ref) {
+    var it = mapItem(k, ref), on = added(mapKey(k, ref)), t = it ? it.title : '';
+    return '<span aria-hidden="true">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden">' + (on ? 'Added: ' : 'Add ') + esc(t) + (on ? '. Press to remove' : ' to your plan') + '</span>';
+  }
+  window.exMapAdd = {
+    has: function (k, ref) { return added(mapKey(k, ref)); },
+    html: function (k, ref) { return '<button type="button" class="tp-add" data-map-add="' + esc(k + ':' + ref) + '" aria-pressed="' + added(mapKey(k, ref)) + '">' + mapBtnInner(k, ref) + '</button>'; }
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-map-add]'); if (!b) return;
+    var v = b.getAttribute('data-map-add'), k = v.slice(0, v.indexOf(':')), ref = v.slice(v.indexOf(':') + 1), id = mapKey(k, ref), it = mapItem(k, ref);
+    if (!it) return;
+    /* No toast: the pill confirms it where the person tapped, and a toast would sit behind the sheet (check 11) */
+    if (added(id)) tp.removeItem(id);
+    else { tp.addItem(it, true); if (stay()) tp.slotSaved(); }
+    var on = added(id); b.setAttribute('aria-pressed', on); b.innerHTML = mapBtnInner(k, ref);
+  });
   /* Kick destinations (Drop goal, Stage 2, 21 Nov): places added from the game's card. They wait in Saved, not placed yet
      like the map's saves but are never slotted onto a day: a stop can be 1,150 km away, has no opening hours, and is a
      trip rather than a stop on a day, so the person plans that day themselves. Only §18 fields (data contract): name
