@@ -6,7 +6,6 @@
 window.TP_WORDS = {
   // A1: the way back to the plan, on the plan bar (F-046)
   planLabel: 'Your plan',
-  planLabelCount: function (n) { return 'Your plan (' + n + ')'; },
   // A2: a kick-off time the fixtures do not hold yet (F-052)
   timeTbc: 'Check the official timetable',
   // A2: visitor-facing names for the stages (F-052); the fixtures keep pool and knockout

@@ -385,9 +385,11 @@
   // The question sequence on a phone (30 Nov 2026): the teams step always shows the grid; the saved Fan/Grid choice for Home is left as it is
   function fcGrid() { return !!phoneEl && phoneEl.classList.contains('fc-full') && phoneEl.getAttribute('data-fc') === 'teams'; }
   function grid() { return state.view === 'grid' || fcGrid(); }
+  /* Columns are shares of the box's width, worked out by the browser (3 Dec 2026): a grid placed before the box had its
+     final width (Safari, on load) piled every card at the left edge, and nothing measured is needed now */
   function slotGrid(k) {
-    var w = (fan2Wrap.clientWidth - G.x0 * 2 - G.gap * (G.cols - 1)) / G.cols, row = Math.floor(k / G.cols), col = k % G.cols;
-    return { left: G.x0 + col * (w + G.gap), top: G.y0 + row * (G.h + G.gap), w: w, h: G.h, ox: w / 2, oy: G.h / 2, a: 0, z: k };
+    var row = Math.floor(k / G.cols), col = k % G.cols, w = '((100% - ' + (G.x0 * 2 + G.gap * (G.cols - 1)) + 'px) / ' + G.cols + ')';
+    return { css: true, left: 'calc(' + G.x0 + 'px + ' + col + ' * (' + w + ' + ' + G.gap + 'px))', top: G.y0 + row * (G.h + G.gap), w: 'calc' + w, h: G.h, origin: '50% 50%', a: 0, z: k };
   }
   /* The grid's places come from the wrap's width. If it was laid out while hidden (width 0: on a phone the cards could all sit
      piled at the left edge when the questions first opened, 30 Nov 2026), lay it out again once it has a width, and whenever
@@ -400,6 +402,8 @@
   function sync2(animate) {
     if (!cards2) return;
     var vis = seq.filter(function (i) { return true; }), n = vis.length;
+    // The grid fills the box: drop any width and offset the wider fan left on it (3 Dec 2026)
+    if (grid() && fan2) { fan2.style.width = ''; fan2.style.right = ''; fan2.style.left = ''; fan2Wrap.classList.add('is-grid'); }
     f2Focus = Math.max(0, Math.min(n - 1, f2Focus));
     cards2.forEach(function (b, i) {
       var k = vis.indexOf(i), c = CARDS[i], on = isPicked(c);
@@ -410,9 +414,9 @@
       if (k < 0) return; // a card out of the hand (In NSW on) keeps its last place and fades
       var sl = grid() ? slotGrid(k) : slot2(k, n);
       if (!animate) b.style.transition = 'none';
-      b.style.left = sl.left.toFixed(1) + 'px'; b.style.top = sl.top.toFixed(1) + 'px';
-      b.style.width = sl.w.toFixed(1) + 'px'; b.style.height = sl.h.toFixed(1) + 'px';
-      b.style.transformOrigin = sl.ox.toFixed(1) + 'px ' + sl.oy.toFixed(1) + 'px';
+      b.style.left = sl.css ? sl.left : sl.left.toFixed(1) + 'px'; b.style.top = sl.top.toFixed(1) + 'px';
+      b.style.width = sl.css ? sl.w : sl.w.toFixed(1) + 'px'; b.style.height = sl.h.toFixed(1) + 'px';
+      b.style.transformOrigin = sl.origin || sl.ox.toFixed(1) + 'px ' + sl.oy.toFixed(1) + 'px';
       b._a = sl.a; b._lift = on && !grid() ? -10 : 0;
       b.style.transform = 'rotate(' + (sl.a + (grid() ? 0 : HOLD.deg)) + 'deg) translateY(' + b._lift + 'px)';
       b.style.zIndex = sl.z;
@@ -1323,7 +1327,7 @@
   var tlCanvas = document.getElementById('tp-tl-canvas'), tlScroll = document.getElementById('tp-tl-scroll'), tlDetail = document.getElementById('tp-tl-detail');
   var tlDays = document.getElementById('tp-tl-days'), tlStripStay = document.querySelector('#tp-tl-toggle .tp-tl-strip-stay');
   var tlDots = document.getElementById('tp-tl-dots'), tlLabel = document.getElementById('tp-tl-label'), tlValue = document.getElementById('tp-tl-value');
-  var tlBadge = document.getElementById('tp-tl-badge'), tlPrompt = document.getElementById('tp-tl-prompt');
+  var tlPrompt = document.getElementById('tp-tl-prompt');
   var tlItemEls = {}, tlStay, tlKey = document.getElementById('tp-tl-key'), tlClash = {}, tlClashEl;
   var phoneEl = document.getElementById('tp-phone');
   var SPOTS = Array.isArray(window.cnWatchSpots) ? window.cnWatchSpots : [];
@@ -1577,10 +1581,9 @@
     });
     // The bar's words. One reading that never changes meaning: the label names your teams; the value is the plan's total
     // by the page's one counting rule (as the tab, the summary and the Your teams sheet); your days are a small note under
-    // the strip; what you added is on the badge only; clashes show on the strip (and are named in the open plan)
+    // the strip; clashes show on the strip (and are named in the open plan)
     var teams = tlTeams(), none = !state.picked.length;
     var label = none ? 'Your plan' : isPicked(RUGBY) ? (window.tpFlowC && window.tpFlowC.step() && wide() && !phoneEl.classList.contains('is-home') ? 'Following all teams' : 'Every NSW match') : 'Your teams: ' + list(teams); // the questions (desktop rail): Following all teams (28 Nov 2026)
-    var added = state.added.length;
     // Two or more teams: flags and codes, so the header fits and still shows what they chose (full names for screen readers)
     // The pill (Your plan (3)) shares this row: the line keeps clear of it
     var expEl = tl.querySelector('.tp-tl-exp'); if (expEl && expEl.offsetWidth) tl.style.setProperty('--tl-word-w', expEl.offsetWidth + 'px');
@@ -1608,8 +1611,6 @@
         var ca = isoDay(trip.from), cz = isoDay(trip.to), shownN = shown.filter(function (m) { return !m.f.a; }), inDays = shownN.filter(function (m) { return m.day >= ca && m.day <= cz; }).length;
         tlDays.textContent = 'Your days \u00b7 ' + isoRange(trip.from, trip.to); // the count above says how many are in them (Stage D)
       } else tlDays.textContent = own() && shown.length ? tlRange(shown[0].f.d, shown[shown.length - 1].f.d) : ''; // the value already says No matches yet
-      // The count on the badge is hidden from screen readers (it sits in the expand control), so it is said here, last
-      if (added) tlDays.textContent += (tlDays.textContent ? ', ' : '') + added + ' added';
     }
     // Saved, not placed yet: what was added from the map before their days were set, waiting for a free day
     var tlWait = document.getElementById('tp-tl-wait');
@@ -1642,17 +1643,12 @@
     // and so does a day with matches at the same time (20 Nov; matches in several cities get a line, no ring)
     shown.forEach(function (m) { if (!clashDays[m.day]) { var mc = matchClash(m.day); if (mc && mc.ring) clashDays[m.day] = true; } });
     tlDotEls.forEach(function (el, i) { el.classList.toggle('is-clash', !!clashDays[i]); });
-    // The way back to the plan says what it is (21 Nov, F-046): Your plan, with the count of what is added; the orange
-    // badge's count now lives in the words, and still pops when it changes
-    var wordEl = document.getElementById('tp-tl-word'), W = window.TP_WORDS || {}, word = added ? (W.planLabelCount ? W.planLabelCount(added) : 'Your plan (' + added + ')') : (W.planLabel || 'Your plan');
+    // The way back to the plan says what it is: Your plan. One count on the bar (3 Dec 2026, Experimental): the line under it
+    // says how much free time is planned, so the words no longer count what is added (the two counts disagreed)
+    var wordEl = document.getElementById('tp-tl-word'), word = (window.TP_WORDS || {}).planLabel || 'Your plan';
     if (wordEl && wordEl.textContent !== word) {
       wordEl.textContent = word;
       tl.style.setProperty('--tl-word-w', (tl.querySelector('.tp-tl-exp').offsetWidth || 140) + 'px');
-      if (added) { wordEl.classList.remove('is-pop'); void wordEl.offsetWidth; wordEl.classList.add('is-pop'); }
-    }
-    if (String(added || '') !== tlBadge.textContent) {
-      tlBadge.hidden = true; // the count is in the words now
-      tlBadge.textContent = added || '';
     }
     // One prompt at a time: which team first; the trip line only once there is a team
     tlPrompt.hidden = !none || (!own() && state.added.some(function (it) { return it.unplaced && it.kind !== 'kick'; })); // the saves' box asks instead
@@ -1861,27 +1857,16 @@
   // A faint line under the title row, only once the content has scrolled under it
   var tlHead = document.querySelector('.tp-tl-head');
   tlPanel.addEventListener('scroll', function () { tlHead.classList.toggle('is-stuck', tlPanel.scrollTop > 0); }, { passive: true });
-  /* Desktop website (the page on its own, 1024px and wider): Your plan is a rail on the right, not a sheet. It starts
-     beside the team picker and, as the page scrolls, follows it down to just under the section nav; open, the plan
-     fills the rail to 24px above the window's foot. The page beside it stays usable. */
+  /* Desktop website (the page on its own, 1024px and wider): Your plan floats centred at the foot of the window on every
+     tab, as on Home (3 Dec 2026; it was a rail on the right). Opened, the plan rises above the bar, up to 120px from the
+     top. The page beside it stays usable. */
   var wideMq = matchMedia('(min-width: 1024px)');
   function wide() { return wideMq.matches && document.documentElement.classList.contains('pv-device'); }
   var railTop = 0;
   function railFollow() {
     if (!wide()) { tl.style.removeProperty('--rail-top'); return; }
-    // Home on the desktop: no rail; the bar floats at the foot, and opened, the plan may rise to 120px from the top
-    if (phoneEl.classList.contains('is-home')) { railTop = 120; tl.style.setProperty('--rail-top', railTop + 'px'); tlFit(); return; }
-    tl.style.setProperty('--sbw', (body.offsetWidth - body.clientWidth) + 'px'); // the page's scrollbar, so the rail lines up with the header
-    var pr = phoneEl.getBoundingClientRect(), capW = phoneEl.querySelector('.tp-cap-wrap'), pick = document.getElementById('tp-pick');
-    var under = capW ? capW.getBoundingClientRect().bottom - pr.top + 24 : 24;
-    // The narrative plan page (27 Nov 2026): the rail is anchored under the section nav, at the top of the page, not beside the picker
-    var s1 = phoneEl.classList.contains('v1-nar-on') ? document.getElementById('v1-nar-s1') : null; // the first sentence: the rail's top lines up with it, then follows the page up to the nav
-    var start = s1 && s1.offsetParent ? s1.getBoundingClientRect().top - pr.top : pick && !phoneEl.classList.contains('v1-nar-on') ? pick.getBoundingClientRect().top - pr.top : under;
-    railTop = Math.max(under, start);
-    // Open, the plan needs room: the rail rises (never above the nav) until 320px of it fits above the window's foot
-    if (tlOpen) railTop = Math.max(under, Math.min(railTop, phoneEl.clientHeight - 24 - BAR - 320));
-    railTop = Math.round(railTop);
-    tl.style.setProperty('--rail-top', railTop + 'px');
+    tl.style.setProperty('--sbw', (body.offsetWidth - body.clientWidth) + 'px'); // the page's scrollbar, so the bar centres on the page
+    railTop = 120;
     tlFit();
   }
   function tlFit() {
@@ -1986,11 +1971,7 @@
     body.inert = open && !wide(); // the screen behind waits under the scrim while the plan is open (not beside the desktop rail)
     tlScrim.classList.toggle('is-on', open && !wide());
     if (typeof toastEl !== 'undefined' && toastEl && !toastEl.hidden) toastPlace(); // a message on screen moves above or below the bar with it
-    if (wide()) { // the rail glides to its new top, so the eye can follow it (check 1)
-      tl.classList.add('is-gliding'); clearTimeout(tl._glide);
-      tl._glide = setTimeout(function () { tl.classList.remove('is-gliding'); }, 420);
-      railFollow();
-    }
+    if (wide()) railFollow();
     if (open) {
       tlFit();
       // The old axis (hidden since 16 Nov) still lines up here, as the open animation grows a copy of it out of the
@@ -2064,9 +2045,6 @@
   // The close cross on the plan's title row (26 Nov 2026): closes the plan, drill levels and all, and returns focus to the bar
   var tlCloseBtn = document.getElementById('tp-tl-close');
   if (tlCloseBtn) tlCloseBtn.addEventListener('click', function () { tlSetOpen(false, true); });
-  // Desktop (28 Nov 2026): the rail collapses, it does not close: the cross is a chevron up, named Collapse
-  function closeWords() { if (tlCloseBtn) tlCloseBtn.setAttribute('aria-label', wide() && !phoneEl.classList.contains('is-home') ? 'Collapse your plan' : 'Close your plan'); }
-  closeWords(); wideMq.addEventListener('change', closeWords);
   tlScrim.addEventListener('click', function () { tlSetOpen(false); });
   // While the plan is open, Tab stays in it (the bar and the sheet), as in the other sheets: the page behind is
   // inert, but the skip link and the prototype's own panel sat outside it

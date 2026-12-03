@@ -584,12 +584,8 @@
     });
     return out.sort(function (a, b) { return (a.km || 9) - (b.km || 9) || a.title.localeCompare(b.title); });
   }
-  function cardHtml(c, f) {
-    return '<article class="v1-nc"><span class="ph-img v1-nc-img"' + K.imgKey(c.img) + ' aria-hidden="true"></span><div class="v1-nc-b">' +
-      (c.open ? '<button type="button" class="v1-nc-t" data-open="' + esc(c.open) + '" aria-haspopup="dialog">' + esc(c.title) + '</button>' : '<span class="v1-nc-t">' + esc(c.title) + '</span>') +
-      '<span class="v1-nc-k">' + esc(c.kind) + (c.sample ? ' ' + K.sampleTag : '') + '</span><span class="v1-nc-w">' + esc(c.why || '') + '</span></div>' +
-      K.addBtn(c.id, c.title + ' on ' + f.d) + '</article>';
-  }
+  // A place near the ground as the plan's compact idea row (3 Dec 2026, Experimental: it was a half-width rounded card)
+  function cardHtml(c, f) { return K.irRow(c.img, c.open, c.title, [c.kind, c.why].filter(Boolean).join(' \u00b7 '), K.addBtn(c.id, c.title + ' on ' + f.d)); }
   function kickText(f) { return f.k ? 'Kick-off ' + esc(f.k) + '.' : 'Kick-off time to be confirmed.'; }
   function sentence(m) {
     var f = m.f;
@@ -630,7 +626,7 @@
       h += '<div class="v1-md-sw tp-seg" role="group" aria-label="Near ' + esc(VN(f.v)) + '">' + [['food', 'Food and drink'], ['do', 'Things to do']].map(function (t) {
         return '<button type="button" class="tp-seg-btn v1-md-tab" data-nar-tab="' + esc(b.key + '|' + t[0]) + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>';
       }).join('') + '</div>';
-      h += cards.length ? '<div class="v1-nc-row">' + shown.map(function (c) { return cardHtml(c, f); }).join('') + '</div>' : '<p class="tp-empty">Nothing listed here is open on ' + esc(f.d) + ' yet.</p>';
+      h += cards.length ? '<ul class="v1-ir-list v1-nc-list">' + shown.map(function (c) { return cardHtml(c, f); }).join('') + '</ul>' : '<p class="tp-empty">Nothing listed here is open on ' + esc(f.d) + ' yet.</p>';
       if (cards.length > 2) h += '<p class="v1-tl-acts"><button type="button" class="tp-link" data-nar-more="' + esc(b.key) + '" aria-expanded="' + more + '">' + (more ? 'Show fewer' : 'Show more') + '</button></p>';
     }
     return moment(after ? 'Afternoon and evening' : (K.kickMins(f.k) >= 15 * 60 ? 'Afternoon' : 'Morning'), h);
@@ -707,4 +703,18 @@
   phone.addEventListener('tp:state', render);
   render();
   requestAnimationFrame(function () { render(); });
+
+  /* The day's header, stuck under the nav, shows a faint rule under it (3 Dec 2026, Experimental): only while it is stuck,
+     not where it sits in the page, so it never reads as a divider at rest */
+  var dhRaf = 0;
+  function dhStuck() {
+    dhRaf = 0;
+    var bt = body.getBoundingClientRect().top, y = body.scrollTop;
+    phone.querySelectorAll('.v1-nar-dh').forEach(function (h) {
+      var top = parseFloat(getComputedStyle(h).top) || 0, r = h.getBoundingClientRect(), p = h.parentElement.getBoundingClientRect();
+      h.classList.toggle('is-stuck', y > 0 && r.top - bt <= top + .5 && p.top - bt < top - .5 && p.bottom - bt > top + r.height);
+    });
+  }
+  body.addEventListener('scroll', function () { if (!dhRaf) dhRaf = requestAnimationFrame(dhStuck); }, { passive: true });
+  phone.addEventListener('tp:state', function () { if (!dhRaf) dhRaf = requestAnimationFrame(dhStuck); });
 })();
