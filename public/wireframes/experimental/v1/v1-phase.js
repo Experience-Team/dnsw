@@ -53,7 +53,7 @@
 
   /* ---------- 3. Pick a team ---------- */
   var pick = $('v1-p-pick'), teamTitle = $('v1-p-team-title'), teamIntro = $('v1-p-team-intro');
-  var changing = false, shown = undefined;   // shown: the team the sections were last drawn for (null: none)
+  var shown = undefined;   // shown: the team the sections were last drawn for (null: none)
   function plainRow(f) {
     var teams = isPool(f) ? f.t : 'Teams to be decided';
     var where = f.a ? VN(f.v) + ', ' + f.a : VN(f.v) + ', ' + cityOf(f);
@@ -71,8 +71,7 @@
   }
   function followHTML(n) {
     var nsw = nswOf(n), inter = interOf(n), h = '';
-    h += '<div class="v1-p-follow"><p class="v1-p-who"><span class="v1-p-who-f" aria-hidden="true">' + flag(n) + '</span><span class="v1-p-who-n">' + esc(n) + '</span>' +
-      '<button type="button" class="tp-link v1-p-change" id="v1-p-change" aria-describedby="v1-p-team-title">Change</button></p>';
+    h += '<div class="v1-p-follow" id="v1-p-follow"><p class="v1-p-who"><span class="v1-p-who-f" aria-hidden="true">' + flag(n) + '</span><span class="v1-p-who-n">' + esc(n) + '</span></p>';
     if (nsw.length) {
       h += '<h4 class="v1-p-h3">In NSW</h4><ol class="v1-p-pms">' + nsw.map(plainRow).join('') + '</ol>';
       if (inter.length) h += '<h4 class="v1-p-h3">Interstate</h4><ol class="v1-p-pms">' + inter.map(plainRow).join('') + '</ol>';
@@ -81,43 +80,76 @@
         '<ol class="v1-p-pms">' + inter.map(plainRow).join('') + '</ol>' +
         '<p class="v1-p-faqlink"><a class="tp-link" href="#tp-home-faq-title" data-v1-p-faq="fan">See the fan festivals FAQ</a></p>';
     }
+    // Pick another team (3 Dec 2026, asked for): on a phone, where the grid is a long way back up, a second button opens the
+    // grid in a sheet where the person is. Not on desktop, where the grid is close (the style hides it there)
+    h += '<p class="v1-p-another"><button type="button" class="tp-home-cta tp-home-cta--line" data-open="team" aria-haspopup="dialog">Pick another team</button></p>';
     // The planner is kept (Phase 2): a followed team leads into its questions, which the label says
     h += '<p class="v1-p-plan"><button type="button" class="tp-home-cta" data-v1-plan="1">Plan around your matches<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></p>';
     return h + '</div>';
   }
+  /* 3 Dec 2026 (asked for): the grid stays once a team is picked, with that team marked, as in Phase 1; the team's matches
+     and Plan around your matches follow under it, after a line to follow no team. A tap on another team switches straight
+     away, so there is no Change */
   function renderTeam(animate) {
     var cur = current();
-    if (cur && !changing) {
-      teamTitle.textContent = 'You’re following ' + cur;
-      teamIntro.hidden = true;
-      pick.innerHTML = followHTML(cur);
-    } else {
-      teamTitle.textContent = 'Pick a team';
-      teamIntro.hidden = false;
-      var extra = cur ? '<p class="v1-p-changing"><button type="button" class="tp-link" data-v1-keep="1">Keep following ' + esc(cur) + '</button><span aria-hidden="true"> · </span><button type="button" class="tp-link" data-v1-clear="1">Follow no team</button></p>' : '';
-      pick.innerHTML = gridHTML(cur) + extra;
-    }
-    if (animate) fade(pick, { y: 12, ms: 420 });
+    teamTitle.textContent = cur ? 'You’re following ' + cur : 'Pick a team';
+    teamIntro.hidden = !!cur;
+    pick.innerHTML = gridHTML(cur) + (cur ? '<p class="v1-p-changing"><button type="button" class="tp-link" data-v1-clear="1">Follow no team</button></p>' + followHTML(cur) : '');
+    if (!animate || still) return;   // a pick made in the sheet lands behind it, held still (no slide to throw the hold off)
+    // A pick made here: the grid holds still and only what is new (the team's matches) comes in. From elsewhere: the whole section
+    if (moment) { var f = $('v1-p-follow'); if (f) fade(f, { y: 12, ms: 420 }); }
+    else fade(pick, { y: 12, ms: 420 });
+  }
+  /* A tap on a team on the page: the page glides down to the team's matches, with Follow no team just above them in view
+     (3 Dec 2026, asked for). Focus stays on the tapped team. A pick made anywhere else (a shared link, a saved pick, the
+     sheet) has none of this. Reduced motion: the page jumps there */
+  var still = false, moment = null, scroller = phone.querySelector('.cn-body');
+  function toMatches() {
+    var to = pick.querySelector('[data-v1-clear]') || $('v1-p-follow'); if (!to || !scroller) return;
+    var nav = phone.querySelector('.tp-cap-wrap'), top = nav ? nav.offsetHeight + 24 : 16;
+    var r = to.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
+    var y = (scroller === document.scrollingElement || getComputedStyle(scroller).overflowY === 'visible') ? null : scroller;
+    if (y) y.scrollTo({ top: y.scrollTop + r.top - sr.top - top, behavior: reduce.matches ? 'auto' : 'smooth' });
+    else window.scrollTo({ top: window.scrollY + r.top - top, behavior: reduce.matches ? 'auto' : 'smooth' });
   }
   pick.addEventListener('click', function (e) {
     var t = e.target.closest('[data-v1-team]');
     if (t) {
       var n = t.getAttribute('data-v1-team'), was = current();
-      changing = false;
       // Their team again unselects it, as Follow no team does (3 Dec 2026, asked for after testing: a tester tapped Scotland
       // again to unselect it and nothing happened); focus goes back to that team's tile
       if (n === was) { setTeam(null); if (current() === null && shown === null) renderAll(true); var again = pick.querySelector('[data-v1-team="' + n + '"]'); if (again) again.focus({ preventScroll: true }); return; }
+      moment = true;
       setTeam(n);                       // the picker's state event redraws every section
+      moment = null;
+      if (current() === n) { var tile = pick.querySelector('[data-v1-team="' + n + '"]'); if (tile) tile.focus({ preventScroll: true }); toMatches(); }
       return;
     }
-    if (e.target.closest('#v1-p-change')) { changing = true; renderTeam(true); var on = pick.querySelector('.v1-p-t.is-on') || pick.querySelector('.v1-p-t'); if (on) on.focus({ preventScroll: true }); return; }
-    if (e.target.closest('[data-v1-keep]')) { changing = false; renderTeam(true); var ch = $('v1-p-change'); if (ch) ch.focus({ preventScroll: true }); return; }
-    if (e.target.closest('[data-v1-clear]')) { changing = false; setTeam(null); if (current() === null && shown === null) renderAll(true); return; }
+    if (e.target.closest('[data-v1-clear]')) { setTeam(null); if (current() === null && shown === null) renderAll(true); focusTitle(); return; }
     if (e.target.closest('[data-v1-plan]')) return;   // concepts-home.js takes it to the planner
     var fq = e.target.closest('[data-v1-p-faq]');
     if (fq) { e.preventDefault(); openFaq('fan'); }
   });
   function focusTitle() { teamTitle.focus({ preventScroll: true }); }
+  /* Pick another team's sheet (3 Dec 2026, asked for): v1-third-half.js draws the sheet (its "team" level) with this grid. A
+     tap on a team switches to it and closes the sheet; the page is held so Pick another team stays where it was, with the
+     new team's matches above it. Their own team again just closes it */
+  window.exHomeTeam = { grid: function () { return gridHTML(current()); } };
+  phone.addEventListener('click', function (e) {
+    var t = e.target.closest('.tp-pm-pickteam [data-v1-team]'); if (!t) return;
+    var n = t.getAttribute('data-v1-team'), btn = pick.querySelector('[data-open="team"]'), at = btn ? btn.getBoundingClientRect().top : null;
+    if (n !== current()) { still = true; setTeam(n); still = false; }
+    if (tp.closeSheet) tp.closeSheet();
+    // Held after the sheet has let go of the page, and again once its close has run, in case that moved the page
+    function hold() {
+      var nb = pick.querySelector('[data-open="team"]'); if (!nb || at == null || !scroller) return;
+      var d = nb.getBoundingClientRect().top - at;
+      if (Math.abs(d) > .5) { if (getComputedStyle(scroller).overflowY === 'visible') window.scrollBy(0, d); else scroller.scrollTop += d; }
+    }
+    hold(); requestAnimationFrame(hold); setTimeout(hold, reduce.matches ? 0 : 320);
+    setTimeout(function () { var b2 = pick.querySelector('[data-open="team"]'); if (b2) b2.focus({ preventScroll: true }); }, reduce.matches ? 0 : 300);
+    tp.say('You’re following ' + n + '.');
+  });
   /* The fan festivals FAQ opens where it is, and the page goes to it (the link says it will) */
   function openFaq(which) {
     var faq = $('tp-faq'), item = null;
@@ -238,7 +270,6 @@
   function renderAll(animate) {
     var cur = current(), was = shown, changed = was !== cur;
     shown = cur;
-    if (changed && !cur) changing = false;
     renderTeam(animate && changed);
     renderVenues(animate && changed);
     renderShare();
