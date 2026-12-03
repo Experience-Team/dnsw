@@ -103,7 +103,7 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.__dg2.phase() !== 'result', null, { timeout: 8000 });
     // back on the field after the first goal, the invite gives one small pop
-    expect(await btn.evaluate((b) => b.getAnimations().length)).toBe(1);
+    await expect.poll(() => btn.evaluate((b) => b.getAnimations().length), { timeout: 3000 }).toBe(1);
     await btn.click();
     got = await page.evaluate(() => window.__clip.pop());
     expect(got).toMatch(/^I just slotted 1 drop goal for Wales\. The last one landed on [^.]+\. Think you can beat that\?/);
