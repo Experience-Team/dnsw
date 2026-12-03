@@ -165,7 +165,7 @@
       p.tokens = Object.assign({}, s.tokens || {});
       // The Play section's demo plays Drop goal from this test bed; the game reads ?demo and ?team= anywhere in the address
       if (name === 'play-section') Object.assign(p.tokens, { PLAY: 'mbPlay', GAME: 'masters/bed.html?c=drop-goal&g=' });
-      if (name === 'drop-goal') Object.assign(p.tokens, { PLAY: 'mbPlay', SAVED: 'mbSaved', STORE: 'mb:', NAME: 'Test bed', FOCUSRING: on('focus') ? '\n<link rel="stylesheet" href="../../v2/no-focus-ring.css" />' : '', TABLE: on('table') ? 'true' : 'false', PRACFRAME: on('pracframe') ? 'true' : 'false' });
+      if (name === 'drop-goal') Object.assign(p.tokens, { PLAY: 'mbPlay', SAVED: 'mbSaved', STORE: 'mb:', NAME: 'Test bed', FOCUSRING: on('focus') ? '\n<link rel="stylesheet" href="../../v2/no-focus-ring.css" />' : '', TABLE: on('table') ? 'true' : 'false' });
       return p;
     }
     // Drop goal is a page of its own: its files are filled and written in here, with its folder as the base for pictures and fonts
@@ -180,8 +180,8 @@
           return t != null ? '<script>' + t.replace(/<\/script/gi, '<\\/script') + '<\/script>' : m;
         });
         html = html.replace(/<head>/i, '<head><base href="' + new URL(dir, location.href).href + '">');
-        // The practice kick in its frame (pracframe): the bed starts the practice, as a page does on a first visit
-        if (C === 'drop-goal' && on('pracframe')) html = html.replace(/<\/body>/i, '<script>addEventListener("load", function () { setTimeout(function () { if (window.__dgPractice) window.__dgPractice.start(); }, 300); });<\/script></body>');
+        // The practice kick (practice): the bed starts the practice, as a page does on a first visit
+        if (C === 'drop-goal' && on('practice')) html = html.replace(/<\/body>/i, '<script>addEventListener("load", function () { setTimeout(function () { if (window.__dgPractice) window.__dgPractice.start(); }, 300); });<\/script></body>');
         document.open(); document.write(html); document.close();
       });
     }

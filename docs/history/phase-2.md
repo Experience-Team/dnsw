@@ -143,3 +143,13 @@ versions.
 
 - Asked for: after the practice kick the caption still said Still waiting. Tap to kick. under Kicked. It now clears as
   soon as the kick is taken. Set in the Drop goal master and copied to every prototype.
+
+## Drop goal: the practice kick's frame in all three prototypes (3 Dec 2026)
+
+- Asked for: "Apply this update to the master component so it rolls out to all versions." The practice kick's frame, first
+  built for Experimental, is now how the Drop goal master works in Phase 1, Phase 2 and Experimental: the full-width Practice
+  kick banner with Skip practice and "Doesn't count. The ball waits for you." under it, the dashed yellow border, Step 1 of 2
+  and Step 2 of 2 in the headline, the finger (a pointer with a mouse) on where to press, and the dim pitch whose floodlights
+  come on with Now for real.
+- The `PRACFRAME` setting is retired, along with the small yellow Practice panel it switched back to. The test bed's
+  toggle is now "The practice kick", which starts the practice in any prototype.

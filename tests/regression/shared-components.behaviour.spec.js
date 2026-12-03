@@ -159,49 +159,44 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   });
 }
 
-// The practice kick's frame (3 Dec 2026, PRACFRAME): on in Experimental only, where the practice has a banner, a dashed
-// border, Step 1 of 2 and Step 2 of 2, a finger on where to press, and a dim pitch whose floodlights come on with Now for
-// real. Everywhere, the caption clears once the practice kick is taken (it said Still waiting under Kicked)
+// The practice kick's frame (3 Dec 2026; Experimental first, then all three): a banner, a dashed border, Step 1 of 2 and
+// Step 2 of 2, a finger on where to press, and a dim pitch whose floodlights come on with Now for real. The caption
+// clears once the practice kick is taken (it said Still waiting under Kicked)
 for (const key of Object.keys(CFG.components['drop-goal'].in)) {
-  const p = settings('drop-goal', key), PF = p.tokens.PRACFRAME === 'true';
+  const p = settings('drop-goal', key);
   const press = (page) => page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })));
-  test(`Drop goal, in ${p.name}: the practice kick ${PF ? 'in its frame, lights off then on' : 'keeps its panel'}, and its caption clears once kicked`, async ({ page }) => {
+  test(`Drop goal, in ${p.name}: the practice kick in its frame, lights off then on, and its caption clears once kicked`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(`/wireframes/${p.dir}/${p.dest}/index.html?team=Wales`);
     await expect(page.locator('#dg-head')).toBeVisible();
     await page.evaluate(() => window.__dgPractice.start());
     const head = page.locator('#dg-head'), guide = page.locator('#dg-tap'), flood = page.locator('.dg-flood').first();
-    expect(await page.evaluate(() => document.documentElement.classList.contains('is-pf'))).toBe(PF);
-    if (PF) {
-      await expect(page.locator('.dg-prac-h')).toHaveText('Practice kick');
-      await expect(page.locator('.dg-prac-p')).toHaveText('Doesn\u2019t count. The ball waits for you.');
-      await expect(page.locator('#dg-skip')).toBeVisible();
-      await expect(head).toHaveText('Step 1 of 2: tap to drop');
-      await expect(guide).toBeVisible();
-      await expect(page.locator('#dg-tap-l')).toHaveText('Tap 1');
-      await expect(page.locator('#dg-tap-f')).toBeVisible();                     // a finger on a touch-sized screen
-      await expect(flood).toHaveCSS('opacity', '0');                             // no floodlights for the practice
-      expect(await page.locator('#dg').evaluate((d) => getComputedStyle(d, '::after').opacity)).toBe('1');   // the dashed border
-    } else {
-      await expect(page.locator('.dg-prac-h')).toHaveText('Practice');
-      await expect(head).toHaveText(/tap to drop/i);
-      await expect(guide).toBeHidden();
-      await expect(flood).toBeHidden();
-    }
+    await expect(page.locator('.dg-prac-h')).toHaveText('Practice kick');
+    await expect(page.locator('.dg-prac-p')).toHaveText('Doesn\u2019t count. The ball waits for you.');
+    await expect(page.locator('#dg-skip')).toBeVisible();
+    await expect(head).toHaveText('Step 1 of 2: tap to drop');
+    await expect(guide).toBeVisible();
+    await expect(page.locator('#dg-tap-l')).toHaveText('Tap 1');
+    await expect(page.locator('#dg-tap-f')).toBeVisible();                     // a finger on a touch-sized screen
+    await expect(flood).toHaveCSS('opacity', '0');                             // no floodlights for the practice
+    expect(await page.locator('#dg').evaluate((d) => getComputedStyle(d, '::after').opacity)).toBe('1');   // the dashed border
     await press(page);
-    if (PF) await expect(guide).toBeHidden();                                    // gone while the ball falls
+    await expect(guide).toBeHidden();                                          // gone while the ball falls
     await page.waitForFunction(() => window.__dg2.practice() === 'wait', null, { timeout: 8000 });
-    if (PF) { await expect(head).toHaveText('Step 2 of 2: tap to kick'); await expect(guide).toBeVisible(); await expect(page.locator('#dg-tap-l')).toHaveText('Tap 2'); }
+    await expect(head).toHaveText('Step 2 of 2: tap to kick');
+    await expect(guide).toBeVisible();
+    await expect(page.locator('#dg-tap-l')).toHaveText('Tap 2');
     await press(page);
     await expect(head).toHaveText('Kicked');
     await expect(page.locator('#dg-hint')).toHaveClass(/is-off/);              // no Still waiting under Kicked
-    if (PF) await expect(guide).toBeHidden();
+    await expect(guide).toBeHidden();
     // Now for real: the lights come on
     await page.waitForFunction(() => window.__dg2.phase() === 'ready', null, { timeout: 8000 });
     await expect(page.locator('#dg-now')).toBeVisible();
-    if (PF) { await expect(flood).toHaveCSS('opacity', '1'); await expect(page.locator('#dg')).toHaveCSS('background-color', 'rgb(95, 156, 80)'); }
+    await expect(flood).toHaveCSS('opacity', '1');
+    await expect(page.locator('#dg')).toHaveCSS('background-color', 'rgb(95, 156, 80)');
   });
-  if (PF) test(`Drop goal, in ${p.name}: the practice finger is still with reduced motion, a pointer with a mouse, and Skip goes to the lit pitch`, async ({ page }) => {
+  test(`Drop goal, in ${p.name}: the practice finger is still with reduced motion, a pointer with a mouse, and Skip goes to the lit pitch`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize(PHONE);
     await page.goto(`/wireframes/${p.dir}/${p.dest}/index.html?team=Wales`);

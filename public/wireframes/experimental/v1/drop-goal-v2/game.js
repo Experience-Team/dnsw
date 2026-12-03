@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:3124fa03ed97 copy:ceb53939dadb */
+/* COPY of masters/drop-goal/game.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:303cb7814bac copy:6aae2d77112d */
 /* Drop goal: the kick screen.
    Mechanic: concept lab card 10 (dnsw-discovery-gallery, concept-lab/cards/5c-dropgoal.html), ported unchanged except
    the kick window (see T): the timings, how a kick is judged (contact), the two miss lines, the next ball arriving with a pass, and a tap at
@@ -220,10 +220,6 @@
      A setting (TABLE, prototypes.json; 2 Dec 2026): off in Phase 1, where the table, Share the table and the goal's +3 and
      points are taken out of the page, not hidden. Goals are still counted, for the line at rest after a few goals. */
   const TABLE = true;
-  /* PRACFRAME (3 Dec 2026, Experimental only): the practice kick in its own frame. A banner across the pitch, a dashed
-     border, Step 1 of 2 and Step 2 of 2 for the headline, a finger (a pointer with a mouse) on where to press, and a dim
-     training pitch whose floodlights come on with Now for real (game.css, .is-pf). Off, the small yellow panel stays */
-  const PF = true;
   if (!TABLE) $('dg-table').remove();
   const SEEDS = [['Ireland', 63], ['France', 54], ['Fiji', 48], ['Japan', 45], ['Samoa', 39], ['South Africa', 36]];
   const MINE0 = 41;                                          /* your nation's sample score before your kicks */
@@ -272,12 +268,12 @@
      tapped. got and start: the practice kick's own result, and the handover that follows it (28 Nov 2026) */
   const HEAD = { drop: `${Wd} to drop`, kick: `${Wd} to kick`, now: 'Kick now', goal: 'Goal', wait: `${Wd} now to kick`,
     kicked: 'Kicked', late: 'Too late', got: 'Got it', start: `${Wd} to start`,
-    /* PRACFRAME: the practice counts its two presses instead (s2w: the ball waiting, lit as Kick now is) */
+    /* The practice counts its two presses instead (s2w: the ball waiting, lit as Kick now is) */
     s1: `Step 1 of 2: ${wd} to drop`, s2: `Step 2 of 2: ${wd} to kick`, s2w: `Step 2 of 2: ${wd} to kick` };
   let headIs = '';
   function setHead(state) {
     if (state === true) state = 'goal'; else if (!state) state = 'drop';
-    if (PF && prac) state = state === 'drop' ? 's1' : state === 'wait' ? 's2w' : (state === 'kick' || state === 'now') ? 's2' : state;
+    if (prac) state = state === 'drop' ? 's1' : state === 'wait' ? 's2w' : (state === 'kick' || state === 'now') ? 's2' : state;
     if (state === headIs) return;
     /* Set as the reference has it, TAP To Kick: the press in capitals, the rest with a capital each (game.css) */
     headIs = state; head.innerHTML = HEAD[state].replace(/^(Tap|Click)\b/, '<b>$1</b>');
@@ -303,21 +299,17 @@
      left waiting past where a real kick would have gone. Both say so and why; the practice still lets the kick through */
   let pracSoon = false;
   const page = fn => { try { if (parent !== window && parent.sbPlay && parent.sbPlay[fn]) return parent.sbPlay[fn](); } catch (x) {} };
-  /* PRACFRAME: the finger (a pointer with a mouse) on where to press. Step 1 on the ball in the kicker's hands, step 2 on
+  /* The practice kick's frame (3 Dec 2026, all three): the finger (a pointer with a mouse) on where to press. Step 1 on the ball in the kicker's hands, step 2 on
      the ball waiting at the bounce; gone once the kick is taken. A small, calm press every 1.2s with the ring pulsing in
      time; still with reduced motion. Hidden from screen readers (the spoken prompts say it) */
   const guide = { el: $('dg-tap'), on: false, anims: [] };
-  if (PF && !DEMO) {
-    $('dg-prac').querySelector('.dg-prac-h').textContent = 'Practice kick';
-    $('dg-prac').querySelector('.dg-prac-p').textContent = 'Doesn\u2019t count. The ball waits for you.';
-  }
   function guidePlace() {
     if (!guide.on) return;
     const b = ballG.getBoundingClientRect(), s = stage.getBoundingClientRect();
     guide.el.style.transform = `translate(${(b.left + b.width / 2 - s.left).toFixed(1)}px, ${(b.top + b.height / 2 - s.top).toFixed(1)}px)`;
   }
   function guideShow(n) {
-    if (!PF || DEMO) return;
+    if (DEMO) return;
     const first = !guide.on;
     $('dg-tap-l').textContent = (CLICK ? 'Click ' : 'Tap ') + n;
     guide.el.classList.toggle('is-glide', !first && !reduce.matches);
