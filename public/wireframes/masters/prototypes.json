@@ -451,6 +451,18 @@
         "phase2": "Phase 2 and Experimental keep their tp-ss ids and classes and the v1- file name, which their pages, annotations and tests use.",
         "experimental": "As Phase 2."
       }
+    },
+    "maps-links": {
+      "files": [
+        "maps-links.js"
+      ],
+      "in": {
+        "phase1": [],
+        "experimental": []
+      },
+      "why": {
+        "all": "Every Google Maps and Apple Maps link the plan builds (3 Dec 2026, asked for after testing): each stop by its coordinates, a suburb or region by a fixed centre point, the name only a label. Phase 1 and Experimental only: Phase 2 must not change, so it has no copy, and the idea sheet and the map layers keep their old text links where window.__G__Maps is missing."
+      }
     }
   },
   "why": {

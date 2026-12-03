@@ -1,4 +1,4 @@
-/* COPY of masters/share-options/share-options.js for Experimental (tp-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:fd3f5c2b1b63 copy:5b71b25a8f0a */
+/* COPY of masters/share-options/share-options.js for Experimental (tp-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:b319bebf564a copy:d16be66036ee */
 /* Share and export options (3 Dec 2026, from Phase 2's Save & share sheet: the #tp-ss markup in its page and the Save & share
    block of v1/v1-third-half.js). One master, in masters/share-options/, which no page loads. Each prototype has its own copy,
    made with
@@ -27,7 +27,8 @@
      table(): [[...header], [...row], ...]        Download table and Copy for a spreadsheet
      fileName(ext): string                        the table's file name
      cal(): [{ what, when, google, outlook }]     Add to calendar, in date order; calEmpty, the line when there is none
-     places(): [{ what, when, q }]                Add to maps (q: the search, place and region); mapsEmpty; route(): the
+     places(): [{ what, when, google, apple }]    Add to maps: each place's own links, by coordinates (maps-links); or
+               [{ what, when, q }]               q, a search, place and region (Phase 2). mapsEmpty; route(): the
                                                   whole route in Google Maps, or null
      scroller: the element that scrolls the options, so what opens is brought into view
      toast: optional, the page's own toast element to use instead of the one drawn here (Phase 2 and Experimental keep
@@ -174,10 +175,12 @@
         peekLabel.textContent = 'Open each place in your maps app';
         if (u) { route.hidden = false; route.firstChild.href = u; }
         linkList(places, src.mapsEmpty || '', function (x) {
-          var q = encodeURIComponent(x.q), nm = esc(x.what);
+          // x.google and x.apple: the page's own links, by coordinates (Phase 1 and Experimental, 3 Dec 2026); else a search for x.q
+          var q = encodeURIComponent(x.q || ''), nm = esc(x.what);
+          var g = x.google ? esc(x.google) : 'https://www.google.com/maps/search/?api=1&amp;query=' + q, a = x.apple ? esc(x.apple) : 'https://maps.apple.com/?q=' + q;
           return '<li><span class="' + P + 'cal-what">' + nm + '</span><span class="' + P + 'cal-when">' + esc(x.when) + '</span>' +
-            links('<a href="https://www.google.com/maps/search/?api=1&amp;query=' + q + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Google Maps, opens in a new tab">Google Maps</a>',
-              '<a href="https://maps.apple.com/?q=' + q + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Apple Maps, opens in a new tab">Apple Maps</a>') + '</li>';
+            links('<a href="' + g + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Google Maps, opens in a new tab">Google Maps</a>',
+              '<a href="' + a + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Apple Maps, opens in a new tab">Apple Maps</a>') + '</li>';
         });
       }
     }

@@ -111,7 +111,7 @@
       add: ADD ? '<button type="button" class="__P__add" data-__P__add="idea:' + esc(d.id) + '"></button>' : '',
       getting: '<span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap tp-idea-get">' + esc(d.getting) + '</span>' : ''),
       desc: d.summary,
-      out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day' }
+      out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day', ll: GEOI[d.id] }   // ll: directions by coordinates, where the prototype has maps-links
     }) + '</div>';
   }
   function spotHTML(s) {

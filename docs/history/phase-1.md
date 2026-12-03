@@ -198,3 +198,10 @@ never ran.
   assistant; Add to maps gains the whole route. Share stays phones only, now set by the stylesheet, so a resized window follows it.
 - Your plan still drills down to it; `v2/v2-saved.js` hands over what the plan holds. The old `v2-ss` styles in `v2/v2.css` and the
   unused `tp-ss` rules in `v2/shared.css` were removed.
+
+## Maps links by coordinates (3 Dec 2026)
+
+- Asked for after testing (with Experimental): Add to maps, the whole route and an idea pin's Get directions are now built from
+  coordinates by the new maps-links master (`v2/v2-maps-links.js`), never a search by name, so a suburb can't land on a business.
+  `v2/v2-saved.js` gives each row its point: the stadium, the idea, the fan zone, a region's centre, a Drop goal place or watch
+  party site. Road trips in NSW has no point, so it is left out of the maps. A match's Apple Maps pin is labelled with its stadium.

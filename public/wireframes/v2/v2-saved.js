@@ -55,11 +55,11 @@
     // An idea or a fan zone or pub added from the map's sheet (30 Nov 2026, v2-phase1.js)
     if (it.kind === 'v2idea') {
       var dd = DESTS.filter(function (x) { return x.id === it.ref; })[0]; if (!dd) return null;
-      return { id: it.id, type: 'Idea', name: dd.title, line: (dd.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[dd.city], place: { kind: 'idea', host_city: dd.city, travel: dd.travel }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(dd.title)) + '" aria-hidden="true"></span>' };
+      return { id: it.id, type: 'Idea', name: dd.title, line: (dd.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[dd.city], place: { kind: 'idea', host_city: dd.city, travel: dd.travel, ll: ((window.cnGeo || {}).ideas || {})[dd.id] }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(dd.title)) + '" aria-hidden="true"></span>' };
     }
     if (it.kind === 'v2spot') {
       var sp = SPOTS.filter(function (x) { return x.id === it.ref; })[0]; if (!sp) return null;
-      return { id: it.id, type: 'Fan zone or pub', name: sp.name, line: (SPOT_KIND[sp.kind] || 'Fan zone') + ' · ' + sp.suburb + ' (sample)', place: { kind: 'spot', host_city: sp.city, location: sp.name + ', ' + sp.suburb }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(sp.name)) + '" aria-hidden="true"></span>' };
+      return { id: it.id, type: 'Fan zone or pub', name: sp.name, line: (SPOT_KIND[sp.kind] || 'Fan zone') + ' · ' + sp.suburb + ' (sample)', place: { kind: 'spot', host_city: sp.city, location: sp.name + ', ' + sp.suburb, ll: sp.ll }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(sp.name)) + '" aria-hidden="true"></span>' };
     }
     // A region from Go beyond the match (2 Dec 2026): its picture, and how far it is
     if (it.kind === 'v2region') {
@@ -399,14 +399,22 @@
       .concat(rows().filter(function (r) { return r.type === 'Watch party'; }).map(function (r) { return { what: 'Watch ' + r.place.match.t + ' at ' + r.name, when: r.place.match.d + (r.fix && r.fix.k ? ', ' + r.fix.k : ''), where: r.place.location || r.name, d: r.place.match.d, k: r.fix && r.fix.k }; }))
       .map(function (e) { var l = calLinks(e); return { what: e.what, when: e.when + ', ' + e.where, google: l.google, outlook: l.outlook }; });
   }
-  // Add to maps: NSW matches, places, ideas, fan zones and pubs, and watch parties, each by where it is
-  function placeQ(r) { return (r.place.kind === 'watch' || r.place.kind === 'match' ? r.place.location : r.name) + ', NSW, Australia'; }
-  function placeItems() { return rows().filter(function (r) { return r.place; }).map(function (r) { return { what: r.name, when: r.line, q: placeQ(r) }; }); }
-  function routeUrl() {
-    var stops = [];
-    rows().forEach(function (r) { if (r.place) { var q = placeQ(r); if (stops[stops.length - 1] !== q) stops.push(q); } });
-    return stops.length > 1 ? 'https://www.google.com/maps/dir/' + stops.map(encodeURIComponent).join('/') : null;
+  /* Add to maps: NSW matches, places, ideas, fan zones and pubs, and watch parties, each by its coordinates (3 Dec 2026, the
+     maps-links component): never a search by name, so a suburb can't land on a business. A row with no coordinates is left
+     out of the maps (a region with no centre point, such as Road trips in NSW) */
+  var MAPS = window.v2Maps;
+  function placeLL(r) {
+    var g = window.cnGeo || {}, p = r.place;
+    if (!p || !MAPS) return null;
+    if (p.kind === 'match') return r.fix && g.venues && g.venues[r.fix.v] || null;
+    if (p.kind === 'idea' || p.kind === 'spot') return p.ll || null;
+    if (p.kind === 'region') return MAPS.centre(r.name);
+    return MAPS.dropGoal(p);   // a Drop goal place or watch party
   }
+  function labelOf(r) { return r.place.kind === 'match' && r.fix ? r.fix.v : r.name; }   // the place's name: a match's stadium
+  function mapRows() { return rows().filter(function (r) { return placeLL(r); }); }
+  function placeItems() { return mapRows().map(function (r) { var l = MAPS.place(placeLL(r), labelOf(r)); return { what: r.name, when: r.line, google: l.google, apple: l.apple }; }); }
+  function routeUrl() { return MAPS ? MAPS.route(mapRows().map(function (r) { return { ll: placeLL(r), label: labelOf(r) }; })) : null; }
   var shareOpts = v2Share.create({
     formats: [
       { id: 'plain', chip: 'Plain text', label: 'Your plan in full', text: function () { return textOf('plain'); }, msg: 'Copied. Paste it into a note, an email or a chat.' },
