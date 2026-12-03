@@ -221,7 +221,6 @@
     if (f) f();
   }
   $('dg-r-again').addEventListener('click', close);
-  $('dg-r-close').addEventListener('click', close);
   /* Wide screens (25 Nov): a click anywhere on the field beside the card does what Kick again does, so the next click
      is the drop. On phones the field is only the strip that holds Kick again, so the button stays the way back */
   const pitchR = res.querySelector('.dg-r-pitch'), wideR = matchMedia('(min-width: 700px)');

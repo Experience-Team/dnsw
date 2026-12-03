@@ -332,8 +332,6 @@ html:is([data-phase="goal"], [data-phase="result"]):not(.is-practice):not(.is-de
 .in-page .dg-prac { top: 64px; }
 /* Phones: the card's own close cross, 16px in from the card's top right corner; Back is away while the card is up, so
    Kick again starts at the edge again */
-.dg-r-close { display: none; }
-@media (max-width: 699px) { .dg-r-card { position: relative; } .dg-r-close { display: grid; top: 16px; right: 16px; width: 36px; height: 36px; z-index: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); } }
 @media (min-width: 700px) { .in-page .dg-who { top: 20px; left: 180px; max-width: calc(100% - 180px - 168px); } .in-page .dg-table { top: 84px; } .in-page .dg-prac { top: 84px; } }
 
 /* The result card's links: See the places, and after a save in the page, the count and the way to Your plan */

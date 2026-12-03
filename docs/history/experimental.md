@@ -95,3 +95,4 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
 - Asked for: on a phone, once the result card has pushed the field up, the green strip with a large Kick again is gone. Kick
   again is a white pill with an arrow, in the Back button's style and position (top left, 16px in), and it takes the person
   back to the field. The card fills the screen under it, its coloured frame leaving room at the top. Desktop is unchanged.
+- The result card's own close cross (phones, top right) was removed the same day, as asked: Kick again is the way back.

@@ -419,18 +419,14 @@ test.describe('Version 2', () => {
     await expect(page.locator('#tp-home')).toBeVisible();
   });
 
-  test('Result card on a phone has its own close cross, and Back steps aside while it is up', async ({ page }) => {
+  test('Result card on a phone: Back steps aside for Kick again, and there is no close cross', async ({ page }) => {
     const f = await openGame(page, 'Wales');
     await score(page, f);
     const g = inGame(page), back = page.locator('#v2-play-close');
     await expect(g.locator('#dg-result')).toBeVisible();
     await expect(back).toBeHidden();
-    await expect(g.locator('#dg-r-close')).toBeVisible();
-    // top right of the card, as every close cross
-    const card = await g.locator('#dg-r-card').boundingBox(), x = await g.locator('#dg-r-close').boundingBox();
-    expect(card.x + card.width - (x.x + x.width)).toBeLessThanOrEqual(16);
-    expect(x.y - card.y).toBeLessThanOrEqual(16);
-    await g.locator('#dg-r-close').click();
+    await expect(g.locator('#dg-result .dg-close')).toHaveCount(0);   // removed 3 Dec 2026: Kick again is the way back
+    await g.locator('#dg-r-again').click();
     await expect(g.locator('#dg-result')).toBeHidden();
     await expect(back).toBeVisible();
     expect(await f.evaluate(() => window.__dg2.phase())).not.toBe('result');
@@ -440,7 +436,7 @@ test.describe('Version 2', () => {
     const f = await openGameAt(page, 'Wales', WIDE);
     await score(page, f);
     await expect(inGame(page).locator('#dg-result')).toBeVisible();
-    await expect(inGame(page).locator('#dg-r-close')).toBeHidden();
+    await expect(inGame(page).locator('#dg-result .dg-close')).toHaveCount(0);
     await expect(page.locator('#v2-play-close')).toBeVisible();
   });
 

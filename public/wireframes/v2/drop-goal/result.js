@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/result.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:5a6137317909 copy:c160fce61134 */
+/* COPY of masters/drop-goal/result.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:ef52089224b1 copy:b410a676bf1c */
 /* Drop goal: which place a goal lands in, the result screen, See the places, and Save.
    docs/drop-goal-brief.md (Result screen, Places). Style: docs/drop-goal-style.png (left).
    - The person's places come from where their picked teams play in NSW (the match fixtures, ../concepts-fixtures.js):
@@ -222,7 +222,6 @@
     if (f) f();
   }
   $('dg-r-again').addEventListener('click', close);
-  $('dg-r-close').addEventListener('click', close);
   /* Wide screens (25 Nov): a click anywhere on the field beside the card does what Kick again does, so the next click
      is the drop. On phones the field is only the strip that holds Kick again, so the button stays the way back */
   const pitchR = res.querySelector('.dg-r-pitch'), wideR = matchMedia('(min-width: 700px)');

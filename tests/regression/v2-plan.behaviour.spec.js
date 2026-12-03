@@ -186,7 +186,7 @@ test.describe('Version 2', () => {
     await expect(sv.locator('.v2-sv-empty button')).toHaveText(['Back to the game']);
     await sv.locator('#v2-sv-x').click();
     await expect(sv).toBeHidden();
-    await g.locator('#dg-r-close').click();
+    await g.locator('#dg-r-again').click();
     await page.locator('#v2-play-close').click();
     await expect(page.locator('#v2-play')).toBeHidden();
     await page.waitForTimeout(600);   // Home catches up as the game leaves
@@ -199,7 +199,7 @@ test.describe('Version 2', () => {
     const g = inGame(page);
     await g.locator('#dg-r-save').click();
     await expect(g.locator('#dg-r-plan')).toHaveText('1 added · Your plan');
-    await g.locator('#dg-r-close').click();
+    await g.locator('#dg-r-again').click();
     await page.locator('#v2-play-close').click();
     await expect(page.locator('#v2-play')).toBeHidden();
     const btn = planBtn(page);
