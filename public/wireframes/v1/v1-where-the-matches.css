@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:1ced4bbc42bd copy:0735db0f6366 */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:4777e585f223 copy:fd8283aa29a3 */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v1- is the prototype's prefix and c its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -112,11 +112,15 @@
    from WMSPLIT). Whose matches is a pair of buttons, one pressed; Later rounds a switch; the cities sit over the map's bottom right */
 #tp-phone .v1-wm.is-split .v1-wm-filters { flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); overflow: visible; margin-left: 0; margin-right: 0; padding: 0; }
 #tp-phone .v1-wm-seg { display: inline-flex; gap: var(--space-2); }
-#tp-phone .v1-wm-tog { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; }
-#tp-phone .v1-wm-tog-t { position: relative; flex: none; box-sizing: border-box; width: 36px; height: 20px; border: 1.5px solid var(--c-ink); border-radius: 999px; background: transparent; transition: background-color .18s var(--ease-out); }
-#tp-phone .v1-wm-tog-t::after { content: ""; position: absolute; left: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--c-ink); transition: transform .2s var(--ease-out), background-color .18s var(--ease-out); }
+#tp-phone .v1-wm-cr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-3); }   /* the count, and Later rounds to its right (3 Dec 2026) */
+#tp-phone .v1-wm-cr .v1-wm-count { margin: 0; flex: 1 1 auto; min-width: 0; }
+#tp-phone .v1-wm.is-split .v1-wm-filters[hidden] { display: none; }
+#tp-phone .v1-wm-filters[hidden] + .v1-wm-cr { margin-top: var(--space-5); }   /* no whose-matches choice: the row takes the filters' place */
+#tp-phone .v1-wm-tog { flex: none; appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; }
+#tp-phone .v1-wm-tog-t { position: relative; flex: none; box-sizing: border-box; width: 30px; height: 18px; border: 1.5px solid var(--c-ink); border-radius: 999px; background: transparent; transition: background-color .18s var(--ease-out); }
+#tp-phone .v1-wm-tog-t::after { content: ""; position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--c-ink); transition: transform .2s var(--ease-out), background-color .18s var(--ease-out); }
 #tp-phone .v1-wm-tog[aria-checked="true"] .v1-wm-tog-t { background: var(--c-ink); }
-#tp-phone .v1-wm-tog[aria-checked="true"] .v1-wm-tog-t::after { transform: translateX(16px); background: var(--c-paper, #faf7f0); }
+#tp-phone .v1-wm-tog[aria-checked="true"] .v1-wm-tog-t::after { transform: translateX(12px); background: var(--c-paper, #faf7f0); }
 #tp-phone .v1-wm-tog:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
 #tp-phone .v1-wm-jump { position: absolute; right: var(--space-2); bottom: var(--space-2); z-index: 3; display: inline-flex; padding: 2px; border-radius: 999px; background: var(--c-surface, #faf7f0); box-shadow: 0 1px 4px rgba(17, 17, 17, .18); }
 #tp-phone .v1-wm-jb { appearance: none; min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out); }

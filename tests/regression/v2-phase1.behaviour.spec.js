@@ -65,7 +65,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-wm-map .v2-wm-pin:not(.is-off)')).toHaveCount(3);
     // With no team: only the Later rounds switch, on; the cities are buttons on the map (3 Dec 2026, after testing)
     await expect(page.locator('#v2-wm-filters [data-v2-wm-whose]')).toHaveCount(0);
-    await expect(page.locator('#v2-wm-filters [data-v2-wm-later]')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('[data-v2-wm-later]')).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('#v2-wm-map [data-v2-wm-city]')).toHaveText(['Sydney', 'Newcastle']);
     // Each row: date, teams, venue and city, kick-off in Sydney time; the later rounds read teams to be decided
     await expect(rows(page).first()).toContainText('Sun 3 Oct');

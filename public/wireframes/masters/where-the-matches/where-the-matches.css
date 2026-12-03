@@ -111,11 +111,15 @@
    from WMSPLIT). Whose matches is a pair of buttons, one pressed; Later rounds a switch; the cities sit over the map's bottom right */
 #tp-phone .__P__wm.is-split .__P__wm-filters { flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); overflow: visible; margin-left: 0; margin-right: 0; padding: 0; }
 #tp-phone .__P__wm-seg { display: inline-flex; gap: var(--space-2); }
-#tp-phone .__P__wm-tog { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; }
-#tp-phone .__P__wm-tog-t { position: relative; flex: none; box-sizing: border-box; width: 36px; height: 20px; border: 1.5px solid var(--c-ink); border-radius: 999px; background: transparent; transition: background-color .18s var(--ease-out); }
-#tp-phone .__P__wm-tog-t::after { content: ""; position: absolute; left: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--c-ink); transition: transform .2s var(--ease-out), background-color .18s var(--ease-out); }
+#tp-phone .__P__wm-cr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-3); }   /* the count, and Later rounds to its right (3 Dec 2026) */
+#tp-phone .__P__wm-cr .__P__wm-count { margin: 0; flex: 1 1 auto; min-width: 0; }
+#tp-phone .__P__wm.is-split .__P__wm-filters[hidden] { display: none; }
+#tp-phone .__P__wm-filters[hidden] + .__P__wm-cr { margin-top: var(--space-5); }   /* no whose-matches choice: the row takes the filters' place */
+#tp-phone .__P__wm-tog { flex: none; appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; }
+#tp-phone .__P__wm-tog-t { position: relative; flex: none; box-sizing: border-box; width: 30px; height: 18px; border: 1.5px solid var(--c-ink); border-radius: 999px; background: transparent; transition: background-color .18s var(--ease-out); }
+#tp-phone .__P__wm-tog-t::after { content: ""; position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--c-ink); transition: transform .2s var(--ease-out), background-color .18s var(--ease-out); }
 #tp-phone .__P__wm-tog[aria-checked="true"] .__P__wm-tog-t { background: var(--c-ink); }
-#tp-phone .__P__wm-tog[aria-checked="true"] .__P__wm-tog-t::after { transform: translateX(16px); background: var(--c-paper, #faf7f0); }
+#tp-phone .__P__wm-tog[aria-checked="true"] .__P__wm-tog-t::after { transform: translateX(12px); background: var(--c-paper, #faf7f0); }
 #tp-phone .__P__wm-tog:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
 #tp-phone .__P__wm-jump { position: absolute; right: var(--space-2); bottom: var(--space-2); z-index: 3; display: inline-flex; padding: 2px; border-radius: 999px; background: var(--c-surface, #faf7f0); box-shadow: 0 1px 4px rgba(17, 17, 17, .18); }
 #tp-phone .__P__wm-jb { appearance: none; min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out); }
