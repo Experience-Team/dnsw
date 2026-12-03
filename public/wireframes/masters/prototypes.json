@@ -217,7 +217,7 @@
         }
       },
       "why": {
-        "all": "Drop goal, in its own frame. From Phase 2's copy (2 Dec 2026, agreed): the 28 Nov playtest changes reach every prototype.",
+        "all": "Drop goal, in its own frame. From Phase 2's copy (2 Dec 2026, agreed): the 28 Nov playtest changes reach every prototype. The practice kick in its own frame (banner, steps, finger or pointer, lights off then on) was Experimental only, then went to all three (3 Dec 2026, asked for).",
         "tokens": "PLAY and SAVED are the page's own objects the game talks to; STORE is the page's storage prefix, so the game's keys sit with the page's and Reset clears them (Experimental's page files Phase 2's flow-c: keys under its own exp:, so its keys are exp:flow-c:; until 2 Dec 2026 its game used flow-c: alone, so it never saw the page's plan and its count stayed at 0); NAME is the tab title; FOCUSRING is Phase 1's temporary stylesheet that hides focus rings for the video. TABLE: whether the nation table shows, with Share the table and a goal's +3 and points; off in Phase 1 (2 Dec 2026, asked for), where they are taken out of the game.",
         "dest": "The folder each prototype's page already loads the game from."
       }

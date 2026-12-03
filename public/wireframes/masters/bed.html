@@ -181,6 +181,8 @@
           return t != null ? '<script>' + t.replace(/<\/script/gi, '<\\/script') + '<\/script>' : m;
         });
         html = html.replace(/<head>/i, '<head><base href="' + new URL(dir, location.href).href + '">');
+        // The practice kick (practice): the bed starts the practice, as a page does on a first visit
+        if (C === 'drop-goal' && on('practice')) html = html.replace(/<\/body>/i, '<script>addEventListener("load", function () { setTimeout(function () { if (window.__dgPractice) window.__dgPractice.start(); }, 300); });<\/script></body>');
         document.open(); document.write(html); document.close();
       });
     }
