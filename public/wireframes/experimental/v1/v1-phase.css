@@ -44,7 +44,15 @@
 /* ---------- Make more of match day ---------- */
 #tp-phone .v1-p-venues-list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); }
 #tp-phone .v1-p-venue { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--c-line-soft); border-radius: var(--radius-md); }
-#tp-phone .v1-p-venue.is-yours { border-color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-ink); }
+/* The team's precinct: a tag, never a heavier border that reads as selected (3 Dec 2026). The others under a disclosure */
+#tp-phone .v1-p-venue-tag { justify-self: start; margin: 0; padding: 2px 8px; border-radius: var(--radius-sm, 4px); background: var(--c-accent); color: #fff; font-size: var(--fs-xs, .75rem); font-weight: var(--fw-bold); line-height: 1.5; }
+#tp-phone .v1-p-venues-more { margin-top: var(--space-4); }
+#tp-phone .v1-p-venues-sum { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; font-weight: var(--fw-semi); cursor: pointer; list-style: none; }
+#tp-phone .v1-p-venues-sum::-webkit-details-marker { display: none; }
+#tp-phone .v1-p-venues-sum::after { content: ""; width: 8px; height: 8px; margin-left: 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s var(--ease-out); }
+#tp-phone .v1-p-venues-more[open] .v1-p-venues-sum::after { transform: translateY(2px) rotate(-135deg); }
+#tp-phone .v1-p-venues-n { color: var(--c-ink-soft, #444); font-weight: var(--fw-regular, 400); }
+#tp-phone .v1-p-venues-more .v1-p-venues-list { margin-top: var(--space-2); }
 #tp-phone .v1-p-venue-t { margin: 0; font-size: 1.25rem; line-height: 1.2; }
 #tp-phone .v1-p-venue-s { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
 #tp-phone .v1-p-venue-y { margin: 0; font-size: var(--fs-base); }

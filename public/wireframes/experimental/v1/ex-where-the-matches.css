@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:c3e9ae9127b3 copy:9585afe2ddf9 */
+/* COPY of masters/where-the-matches/where-the-matches.css for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:0fdf81efd163 copy:156d2fb13d1a */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). ex- is the prototype's prefix and c its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -102,3 +102,22 @@
   html[data-flow="c"].pv-device #tp-phone #ex-wm > .ex-wm-map { aspect-ratio: 12 / 5; }
   html[data-flow="c"].pv-device #tp-phone #ex-wm .ex-wm-m { flex-basis: 280px; padding: var(--space-5); }
 }
+
+/* The filters split by what they mean, and the city buttons on the map (3 Dec 2026, Phase 1 and Experimental: the root's is-split,
+   from WMSPLIT). Whose matches is a pair of buttons, one pressed; Later rounds a switch; the cities sit over the map's bottom right */
+#tp-phone .ex-wm.is-split .ex-wm-filters { flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); overflow: visible; margin-left: 0; margin-right: 0; padding: 0; }
+#tp-phone .ex-wm-seg { display: inline-flex; gap: var(--space-2); }
+#tp-phone .ex-wm-tog { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; }
+#tp-phone .ex-wm-tog-t { position: relative; flex: none; box-sizing: border-box; width: 36px; height: 20px; border: 1.5px solid var(--c-ink); border-radius: 999px; background: transparent; transition: background-color .18s var(--ease-out); }
+#tp-phone .ex-wm-tog-t::after { content: ""; position: absolute; left: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--c-ink); transition: transform .2s var(--ease-out), background-color .18s var(--ease-out); }
+#tp-phone .ex-wm-tog[aria-checked="true"] .ex-wm-tog-t { background: var(--c-ink); }
+#tp-phone .ex-wm-tog[aria-checked="true"] .ex-wm-tog-t::after { transform: translateX(16px); background: var(--c-paper, #faf7f0); }
+#tp-phone .ex-wm-tog:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+#tp-phone .ex-wm-jump { position: absolute; right: var(--space-2); bottom: var(--space-2); z-index: 3; display: inline-flex; padding: 2px; border-radius: 999px; background: var(--c-surface, #faf7f0); box-shadow: 0 1px 4px rgba(17, 17, 17, .18); }
+#tp-phone .ex-wm-jb { appearance: none; min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out); }
+#tp-phone .ex-wm-jb[aria-pressed="true"] { background: var(--c-ink); color: var(--c-paper, #faf7f0); }
+#tp-phone .ex-wm-jb:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 1px; }
+#tp-phone .ex-wm-map.is-full .ex-wm-jump { right: var(--space-4); bottom: var(--space-4); }
+/* A stadium is a rectangle (an idea is a pill, in the layers add-on), 3 Dec 2026 */
+#tp-phone .ex-wm.is-split .ex-wm-pin-i { left: 11px; top: 14px; width: 22px; height: 16px; border-width: 2.5px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { #tp-phone .ex-wm-tog-t, #tp-phone .ex-wm-tog-t::after, #tp-phone .ex-wm-jb { transition: none; } }

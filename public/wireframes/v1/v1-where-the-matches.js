@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:f70b70868632 copy:a45091b0a8f0 */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:9e2e9470c433 copy:bcf72880454b */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -94,6 +94,19 @@
   /* ---------- The map and the match list ---------- */
   var mapEl = $('v1-wm-map'), filtersEl = $('v1-wm-filters'), listEl = $('v1-wm-list'), countEl = $('v1-wm-count'), matchesIntro = $('v1-wm-intro');
   var filter = 'all';
+  /* The filters split by what they mean (3 Dec 2026, asked for after testing: "All (17) / Uruguay (1) / Sydney / Newcastle /
+     Later rounds" mixed a team, places and a stage in one row). WMSPLIT is true in Phase 1 and Experimental and false in
+     Phase 2, which keeps its one row (prototypes.json). Split:
+     - whose matches: "[Team]'s matches" or "All matches", shown only when the team picked has matches in NSW;
+     - Later rounds: a switch of its own, which shows or hides the knockout matches in either view (off when a team is
+       picked, on with none; reset when the team changes);
+     - Sydney and Newcastle: buttons on the map that move the map to that city's stadiums; pressed again, the map goes back to
+       fitting the matches showing. They move the map only; the list and its count stay as they are.
+     The stadium pins are rectangles and the idea pins pills from the same date, so a stadium is never read as a picked idea
+     (the root's is-split class; the layers add-on's key follows). New labels are placeholders for the copywriter. */
+  var SPLIT = false, whose = 'all', later = true, city = '';
+  if (SPLIT) root.classList.add('is-split');
+  function teamsOf(n) { return n + (/s$/.test(n) ? '\u2019' : '\u2019s') + ' matches'; }
   var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
   /* One name per venue (3 Dec 2026, asked for): VENUE is the page's venue-name lookup (window.cnVenue, concepts-fixtures.js)
      in Phase 1 and Experimental, so a pin and a card use the venue's one name; null in Phase 2, which keeps its short pin
@@ -121,6 +134,10 @@
   }
   function visible() {
     var cur = current();
+    if (SPLIT) return NSW.filter(function (f) {
+      if (!isPool(f)) return later;
+      return whose === 'team' && cur ? sidesOf(f).indexOf(cur) > -1 : true;
+    });
     return NSW.filter(function (f) {
       if (filter === 'team') return cur && sidesOf(f).indexOf(cur) > -1;
       if (filter === 'sydney') return cityOf(f) === 'Sydney';
@@ -130,6 +147,16 @@
     });
   }
   function renderFilters() {
+    if (SPLIT) {
+      var cur = current(), mine = !!cur && nswOf(cur).length > 0;
+      if (!mine) whose = 'all';
+      filtersEl.setAttribute('aria-label', 'Choose the matches');
+      filtersEl.innerHTML = (mine ? '<div class="v1-wm-seg" role="group" aria-label="Whose matches">' + [['team', teamsOf(cur)], ['all', 'All matches']].map(function (c) {
+        return '<button type="button" class="v1-wm-chip" data-v1-wm-whose="' + c[0] + '" aria-pressed="' + (c[0] === whose) + '">' + esc(c[1]) + '</button>';
+      }).join('') + '</div>' : '') +
+        '<button type="button" class="v1-wm-tog" role="switch" data-v1-wm-later aria-checked="' + later + '"><span class="v1-wm-tog-t" aria-hidden="true"></span>Later rounds</button>';
+      return;
+    }
     var cs = chips();
     if (!cs.some(function (c) { return c[0] === filter; })) filter = 'all';
     filtersEl.innerHTML = cs.map(function (c) {
@@ -200,6 +227,13 @@
   }
   /* The map: the planner's illustration (assets/images/map), cropped to fit the pins on show. Pins are one per stadium with a count
      of the matches in the list; the labels sit on the side with room, and stay inside the map */
+  var jumpEl = null;
+  function drawJump() {
+    if (!jumpEl) return;
+    jumpEl.innerHTML = [['Sydney', 'Sydney'], ['Newcastle', 'Newcastle']].map(function (c) {
+      return '<button type="button" class="v1-wm-jb" data-v1-wm-city="' + c[0] + '" aria-pressed="' + (c[0] === city) + '">' + c[1] + '</button>';
+    }).join('');
+  }
   function buildMap() {
     if (!mapEl || !GEO) return;
     mapEl.innerHTML = '<div class="v1-wm-map-in"><svg class="v1-wm-map-img" viewBox="0 0 ' + IW + ' ' + IH + '" width="' + IW + '" height="' + IH + '" aria-hidden="true" focusable="false"><path class="v1-wm-land" d="' + BM.land + '"/><path class="v1-wm-lake" d="' + BM.lakes + '"/></svg></div><div class="v1-wm-names" aria-hidden="true"></div><div class="v1-wm-pins"></div>';
@@ -213,7 +247,18 @@
     });
     // Add-ons (the layers) draw over the map here; they get the map, the pins' box and the core's helpers
     addons.forEach(function (x) { if (x.build) x.build(api); });
+    if (SPLIT) {
+      jumpEl = document.createElement('div'); jumpEl.className = 'v1-wm-jump'; jumpEl.setAttribute('role', 'group'); jumpEl.setAttribute('aria-label', 'Move the map to');
+      mapEl.appendChild(jumpEl); drawJump();
+    }
     mapEl.addEventListener('click', function (e) {
+      var j = e.target.closest('[data-v1-wm-city]');
+      if (j) {
+        var c = j.getAttribute('data-v1-wm-city'); city = city === c ? '' : c; drawJump(); fitMap(true);
+        var again = jumpEl.querySelector('[data-v1-wm-city="' + c + '"]'); if (again) again.focus({ preventScroll: true });
+        if (tp.say) tp.say(city ? 'Map moved to ' + city + '.' : 'Map shows the matches again.');
+        return;
+      }
       // The add-ons take the taps: the layers add-on's switches and pins, and a stadium pin, which opens its details sheet
       addons.some(function (x) { return x.click && x.click(e); });
     });
@@ -290,6 +335,8 @@
   function viewFor(W, H) {
     var counts = counted(), on = VENUES.filter(function (v) { return counts[v]; });
     if (!on.length) on = VENUES.slice();
+    // A city picked on the map (SPLIT): its stadiums with matches showing, or all its stadiums when none has
+    if (SPLIT && city) { var inC = VENUES.filter(function (v) { return VC[v] === city; }); on = inC.filter(function (v) { return counts[v]; }); if (!on.length) on = inC; }
     var pts = on.map(function (v) { return px(GEO.venues[v]); });
     var minx = Math.min.apply(null, pts.map(function (p) { return p[0]; })), maxx = Math.max.apply(null, pts.map(function (p) { return p[0]; }));
     var miny = Math.min.apply(null, pts.map(function (p) { return p[1]; })), maxy = Math.max.apply(null, pts.map(function (p) { return p[1]; }));
@@ -400,6 +447,15 @@
     namesEl.textContent = '';
   }
   filtersEl.addEventListener('click', function (e) {
+    if (SPLIT) {
+      var w = e.target.closest('[data-v1-wm-whose]'), lt = e.target.closest('[data-v1-wm-later]'), sel;
+      if (w) { whose = w.getAttribute('data-v1-wm-whose'); sel = '[data-v1-wm-whose="' + whose + '"]'; }
+      else if (lt) { later = !later; sel = '[data-v1-wm-later]'; }
+      else return;
+      renderFilters(); renderList(true); fitMap(true);
+      var b = filtersEl.querySelector(sel); if (b) b.focus({ preventScroll: true });
+      return;
+    }
     var c = e.target.closest('[data-v1-wm-filter]'); if (!c) return;
     var f = c.getAttribute('data-v1-wm-filter');
     filter = f;
@@ -413,6 +469,7 @@
     var cur = current(), changed = shown !== cur;
     // A new team starts on its own matches when it has some in NSW
     if (changed) filter = cur && nswOf(cur).length ? 'team' : 'all';
+    if (changed) { whose = filter; later = whose !== 'team'; }
     shown = cur;
     renderIntro(); renderFilters(); renderList(animate && changed);
     // The map fits after the list has taken its place: the pins that stay lit are the ones in it

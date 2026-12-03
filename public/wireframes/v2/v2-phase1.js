@@ -154,7 +154,9 @@
     var t = e.target.closest('[data-v2-team]');
     if (t) {
       var n = t.getAttribute('data-v2-team'), was = current();
-      if (n === was) { toCard(); return; }   // their team already: bring their card back into view
+      // Their team again unselects it, as Follow no team does (3 Dec 2026, asked for after testing: a tester tapped Scotland
+      // again to unselect it and nothing happened); focus goes back to that team's tile
+      if (n === was) { setTeam(null); if (current() === null && shown === null) renderAll(true); var again = pick.querySelector('[data-v2-team="' + n + '"]'); if (again) again.focus({ preventScroll: true }); clearToast(); return; }
       moment = true;
       setTeam(n);                       // the picker's state event redraws every section (a switch redraws twice: no team, then the new one)
       moment = null;

@@ -227,3 +227,16 @@ never ran.
   (`v2-phase1.js`), Your plan's rows, copied text and Apple Maps labels (`v2-saved.js`), the map's pins and stadium sheet
   (pins showed Olympic Park, Moore Park and Newcastle; now the venue's name), the FAQ's transport answer (was "Accor Stadium
   (Stadium Australia)"), Drop goal's match and travel lines, and Sydney Olympic Park's summary.
+
+## Tester feedback: the match map's filters, pins and the team picker (3 Dec 2026)
+
+- The map's one row of filters (All, the team, Sydney, Newcastle, Later rounds) mixed a team, places and a stage. Now (master
+  setting `WMSPLIT`, true in Phase 1 and Experimental, false in Phase 2): "[Team]'s matches" / "All matches" when the team
+  plays in NSW; a "Later rounds" switch, off when a team is picked and on with none; and Sydney and Newcastle as buttons on the
+  map that move only the map (press again to go back). "Pins show where" and the count line stay, and the count matches
+  what shows.
+- Stadium pins are rectangles and idea pins pills, in the map and its key. An idea's name moved 2px further out to clear the
+  wider pill (until then every idea's name was left off).
+- Tapping the team picked unselects it, as Follow no team does; focus stays on the team.
+- Every idea already had Add here (map pins, Go beyond the match, Drop goal's places), so nothing changed for that point.
+- Placeholder labels: "[Team]'s matches", "All matches", "Later rounds", the Sydney and Newcastle map buttons.

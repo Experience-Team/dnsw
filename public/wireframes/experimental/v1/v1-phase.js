@@ -104,7 +104,9 @@
     if (t) {
       var n = t.getAttribute('data-v1-team'), was = current();
       changing = false;
-      if (n === was) { renderTeam(true); focusTitle(); return; }
+      // Their team again unselects it, as Follow no team does (3 Dec 2026, asked for after testing: a tester tapped Scotland
+      // again to unselect it and nothing happened); focus goes back to that team's tile
+      if (n === was) { setTeam(null); if (current() === null && shown === null) renderAll(true); var again = pick.querySelector('[data-v1-team="' + n + '"]'); if (again) again.focus({ preventScroll: true }); return; }
       setTeam(n);                       // the picker's state event redraws every section
       return;
     }
@@ -135,12 +137,15 @@
     { v: 'Stadium Australia', name: 'Sydney Olympic Park', city: 'Sydney', line: '{v} and the Olympic precinct: pools, a surf park and 35 km of paths.', link: ['https://www.sydney.com/destinations/sydney/sydney-west/sydney-olympic-park', 'sydney.com'] },
     { v: 'Newcastle Stadium', name: 'Newcastle', city: 'Newcastle', line: '{v} at Broadmeadow, a short trip from the harbour, the baths and the beaches.', link: ['https://www.visitnsw.com/destinations/north-coast/newcastle-area', 'visitnsw.com'] }
   ];
-  var venuesEl = $('v1-p-venues-list'), venuesIntro = $('v1-p-venues-intro');
+  var venuesEl = $('v1-p-venues-list'), venuesIntro = $('v1-p-venues-intro'), moreEl = null;
   function venueHTML(x, cur) {
     var mine = cur ? nswOf(cur).filter(function (f) { return f.v === x.v; }) : [], hl = (HL[x.v] || []).slice(0, 3);
+    // The team's precinct carries a tag, not a border, so it doesn't read as a picked option (3 Dec 2026, asked for after testing).
+    // "[Team] play here" is a placeholder label; the match dates follow it
     return '<li class="v1-p-venue' + (mine.length ? ' is-yours' : '') + '" data-v1-ven="' + esc(x.v) + '">' +
+      (mine.length ? '<p class="v1-p-venue-tag">' + esc(cur) + ' play here</p>' : '') +
       '<h4 class="v1-p-venue-t">' + esc(x.name) + '</h4><p class="v1-p-venue-s">' + esc(VN(x.v)) + ', ' + esc(x.city) + '</p>' +
-      (mine.length ? '<p class="v1-p-venue-y"><strong>' + esc(cur) + ' play here:</strong> ' + mine.map(function (f) { return esc(f.d); }).join(', ') + '</p>' : '') +
+      (mine.length ? '<p class="v1-p-venue-y">' + mine.map(function (f) { return esc(f.d); }).join(', ') + '</p>' : '') +
       '<p class="v1-p-venue-l">' + esc(x.line.replace('{v}', VN(x.v))) + '</p>' +
       (hl.length ? '<ul class="v1-p-venue-h">' + hl.map(function (h) { return '<li>' + esc(h.venue ? VN(x.v) : h.title) + '</li>'; }).join('') + '</ul>' : '') +
       (x.link ? '<a class="tp-link tp-out" href="' + x.link[0] + '" target="_blank" rel="noopener">More about ' + esc(x.name) + ' on ' + x.link[1] + '<span class="visually-hidden"> (opens in a new tab)</span></a>'
@@ -155,7 +160,19 @@
     });
     var before = {};
     [].slice.call(venuesEl.children).forEach(function (li) { before[li.getAttribute('data-v1-ven')] = li.getBoundingClientRect(); });
-    venuesEl.innerHTML = order.map(function (x) { return venueHTML(x, cur); }).join('');
+    /* With a team that plays in NSW, its precincts come first and the others wait under a collapsed Other match precincts
+       (3 Dec 2026, asked for after testing: the tester couldn't see why every stadium showed when their match is at one).
+       With no team, or one with no NSW match, all three show alike. "Other match precincts" is a placeholder label */
+    var yours = order.filter(function (x) { return first[x.v] != null; }), rest = order.filter(function (x) { return first[x.v] == null; });
+    if (!yours.length) { yours = order; rest = []; }
+    var wasOpen = !!(moreEl && moreEl.open);
+    venuesEl.innerHTML = yours.map(function (x) { return venueHTML(x, cur); }).join('');
+    if (moreEl) moreEl.remove(); moreEl = null;
+    if (rest.length) {
+      moreEl = document.createElement('details'); moreEl.className = 'v1-p-venues-more'; moreEl.open = wasOpen;
+      moreEl.innerHTML = '<summary class="v1-p-venues-sum">Other match precincts <span class="v1-p-venues-n">(' + rest.length + ')</span></summary><ul class="v1-p-venues-list">' + rest.map(function (x) { return venueHTML(x, cur); }).join('') + '</ul>';
+      venuesEl.parentNode.insertBefore(moreEl, venuesEl.nextSibling);
+    }
     venuesIntro.textContent = cur && nswOf(cur).length ? 'Where ' + cur + ' play comes first. Each precinct has more to do than the game.' : 'Three precincts host the matches. Each has more to do than the game.';
     if (animate && !reduce.matches) {
       [].slice.call(venuesEl.children).forEach(function (li, i) {
