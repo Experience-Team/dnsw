@@ -1,4 +1,4 @@
-/* COPY of masters/idea-sheet/idea-sheet.css for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:734434605023 copy:77297b8e7465 */
+/* COPY of masters/idea-sheet/idea-sheet.css for Phase 2 (v1-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:6b1bf0ce09ae copy:a0afc68d6b45 */
 /* An idea's details sheet, styles (2 Dec 2026, from Phase 2's sheet: v1/shared.css, hifi.css and v1-plan.css as they render it).
    One master, which no page loads: it is copied with npm run component:copy (idea-sheet.js lists the tokens). The values are
    Phase 2's own, so they change nothing there; they give the same look wherever else the sheet is used (Phase 1's map pins). */
@@ -8,9 +8,14 @@
 #tp-phone .v1-is-x { width: 36px; height: 36px; border: 0; background-color: rgba(17, 17, 17, .06); }
 
 /* What an idea's sheet holds */
-#tp-phone .tp-pm-idea { padding-right: 16px; padding-bottom: 16px; padding-left: 16px; }
+#tp-phone .tp-pm-idea { padding-right: 16px; padding-bottom: 16px; padding-left: 16px; }   /* ISFOOT: more room at the foot in Phase 1 (3 Dec 2026) */
 #tp-phone .v1-is-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-#tp-phone .v1-is-row.is-bare { align-self: stretch; justify-content: flex-end; }   /* no kind line (Phase 1): Add keeps to the right, under the picture */
+#tp-phone .v1-is-row.is-bare { align-self: stretch; justify-content: flex-end; }   /* no kind line: Add keeps to the right, under the picture */
+/* STACK (Phase 1, 3 Dec 2026): the name in the kind line's place, level with Add, and each detail's label above its text */
+#tp-phone .v1-is-row.is-named { align-self: stretch; }
+#tp-phone .v1-is-row.is-named .cn-pp-title { flex: 1 1 auto; min-width: 0; margin: 0; }
+#tp-phone .tp-pm-idea .cn-pp-facts.is-stacked div { display: block; }
+#tp-phone .tp-pm-idea .cn-pp-facts.is-stacked dt { margin-bottom: 4px; }
 #tp-phone .tp-pm-idea .cn-pp-facts :is(dt, dd), #tp-phone .tp-pm-idea .tp-idea-get { font-size: 16px; line-height: 1.3; }
 #tp-phone .tp-pm-idea .tp-pm-out { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 #tp-phone .tp-pm-idea .tp-pm-out .tp-link { display: inline-flex; align-items: center; min-height: 36px; font-size: 16px; line-height: 1.3; }
