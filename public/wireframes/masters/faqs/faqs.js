@@ -38,6 +38,9 @@
     }
     return out + esc(t.slice(last));
   }
+  /* FANS (3 Dec 2026, asked for): false in Phase 1, which has no data yet for fan zones, villages or places to watch the
+     matches, so the fan festivals question is left out there until it has (prototypes.json) */
+  if (!__FANS__) FAQ = FAQ.filter(function (f) { return !/fan festival/i.test(f[0]); });
   faq.innerHTML = FAQ.map(function (f, i) {
     return '<div class="tp-faq-i"><h4 class="tp-faq-h"><button type="button" class="tp-faq-q" id="tp-faq-q' + i + '" aria-expanded="false" aria-controls="tp-faq-a' + i + '"><span>' + esc(f[0]) + '</span>' +
       '<svg class="tp-faq-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button></h4>' +

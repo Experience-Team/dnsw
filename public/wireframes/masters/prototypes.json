@@ -73,7 +73,7 @@
       },
       "why": {
         "layers": "The map's Ideas and Fan zones and pubs layers and a pin's details sheet: Phase 1 only from 1 Dec 2026; in every prototype since 2 Dec 2026 (asked for), so the home page map is the same everywhere.",
-        "tokens": "SPOTG is the fan-spots component's global (Experimental keeps Phase 2's v1FanSpots). WMADD: Add on a pin's sheet, in Phase 1, whose Your plan keeps ideas and fan spots, and in Experimental (3 Dec 2026), whose plan supplies its own Add through window.exMapAdd; Phase 2's plan keeps ideas against days, so its pin sheets show the details without Add. VENUE: the page's venue-name lookup (window.cnVenue, concepts-fixtures.js), so pins, match cards and a stadium's sheet use the venue's one name; null in Phase 2, which keeps its short pin labels (Olympic Park, Moore Park, Newcastle) and the fixture's name (3 Dec 2026). WMSPLIT: the filters split into whose matches, a Later rounds switch and city buttons on the map, with rectangle stadium pins and pill idea pins (3 Dec 2026, after testing); false in Phase 2, which keeps its one row of filters and round pins. WMCROSS: hides the full-screen map's cross while the map grows or shrinks (3 Dec 2026); ':not(*)' in Phase 2, which is frozen, so its cross stays as it was. WMPINCH: pinch to zoom the map, and drag it once zoomed in (3 Dec 2026, asked for); false in Phase 2, which is frozen. WMMULTI: the map, list and filters follow every team picked, not only the first (3 Dec 2026, asked for); false in Phase 1, which follows one team."
+        "tokens": "SPOTG is the fan-spots component's global (Experimental keeps Phase 2's v1FanSpots). WMADD: Add on a pin's sheet, in Phase 1, whose Your plan keeps ideas and fan spots, and in Experimental (3 Dec 2026), whose plan supplies its own Add through window.exMapAdd; Phase 2's plan keeps ideas against days, so its pin sheets show the details without Add. VENUE: the page's venue-name lookup (window.cnVenue, concepts-fixtures.js), so pins, match cards and a stadium's sheet use the venue's one name; null in Phase 2, which keeps its short pin labels (Olympic Park, Moore Park, Newcastle) and the fixture's name (3 Dec 2026). WMSPLIT: the filters split into whose matches, a Later rounds switch and city buttons on the map, with rectangle stadium pins and pill idea pins (3 Dec 2026, after testing); false in Phase 2, which keeps its one row of filters and round pins. WMCROSS: hides the full-screen map's cross while the map grows or shrinks (3 Dec 2026); ':not(*)' in Phase 2, which is frozen, so its cross stays as it was. WMPINCH: pinch to zoom the map, and drag it once zoomed in (3 Dec 2026, asked for); false in Phase 2, which is frozen. WMMULTI: the map, list and filters follow every team picked, not only the first (3 Dec 2026, asked for); false in Phase 1, which follows one team. FANS: the Fan zones and pubs layer; false in Phase 1 (3 Dec 2026, asked for), which has no fan zone or pub data yet, true in Phase 2 (frozen) and Experimental."
       },
       "settings": {
         "phase1": {
@@ -84,7 +84,8 @@
             "WMSPLIT": "true",
             "WMCROSS": "",
             "WMPINCH": "true",
-            "WMMULTI": "false"
+            "WMMULTI": "false",
+            "FANS": "false"
           }
         },
         "phase2": {
@@ -95,7 +96,8 @@
             "WMSPLIT": "false",
             "WMCROSS": ":not(*)",
             "WMPINCH": "false",
-            "WMMULTI": "true"
+            "WMMULTI": "true",
+            "FANS": "true"
           }
         },
         "experimental": {
@@ -106,7 +108,8 @@
             "WMSPLIT": "true",
             "WMCROSS": "",
             "WMPINCH": "true",
-            "WMMULTI": "true"
+            "WMMULTI": "true",
+            "FANS": "true"
           }
         }
       }
@@ -208,7 +211,8 @@
             "FOCUSRING": "\n<link rel=\"stylesheet\" href=\"../no-focus-ring.css\" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->",
             "VENUE": "window.cnVenue",
             "LOGOFOOT": "true",
-            "DGFILL": "true"
+            "DGFILL": "true",
+            "FANS": "false"
           }
         },
         "phase2": {
@@ -222,7 +226,8 @@
             "FOCUSRING": "",
             "VENUE": "null",
             "LOGOFOOT": "false",
-            "DGFILL": "false"
+            "DGFILL": "false",
+            "FANS": "true"
           }
         },
         "experimental": {
@@ -236,13 +241,14 @@
             "FOCUSRING": "",
             "VENUE": "window.cnVenue",
             "LOGOFOOT": "true",
-            "DGFILL": "true"
+            "DGFILL": "true",
+            "FANS": "true"
           }
         }
       },
       "why": {
         "all": "Drop goal, in its own frame. From Phase 2's copy (2 Dec 2026, agreed): the 28 Nov playtest changes reach every prototype. The practice kick in its own frame (banner, steps, finger or pointer, lights off then on) was Experimental only, then went to all three (3 Dec 2026, asked for).",
-        "tokens": "PLAY and SAVED are the page's own objects the game talks to; STORE is the page's storage prefix, so the game's keys sit with the page's and Reset clears them (Experimental's page files Phase 2's flow-c: keys under its own exp:, so its keys are exp:flow-c:; until 2 Dec 2026 its game used flow-c: alone, so it never saw the page's plan and its count stayed at 0); NAME is the tab title; FOCUSRING is Phase 1's temporary stylesheet that hides focus rings for the video. TABLE: whether the nation table shows, with Share the table and a goal's +3 and points; off in Phase 1 (2 Dec 2026, asked for), where they are taken out of the game. VENUE: the venue-name lookup (window.cnVenue, concepts-fixtures.js), so the result card's match line and travel line use each stadium's one name; null in Phase 2, which keeps them as they were (3 Dec 2026). LOGOFOOT: the logo bottom right and a wider Invite your mates (3 Dec 2026, asked for); false in Phase 2, which is frozen. DGFILL: every place and watch party without a picture takes the closest match, marked stand-in (3 Dec 2026, asked for); false in Phase 2, which is frozen and keeps the poster.",
+        "tokens": "PLAY and SAVED are the page's own objects the game talks to; STORE is the page's storage prefix, so the game's keys sit with the page's and Reset clears them (Experimental's page files Phase 2's flow-c: keys under its own exp:, so its keys are exp:flow-c:; until 2 Dec 2026 its game used flow-c: alone, so it never saw the page's plan and its count stayed at 0); NAME is the tab title; FOCUSRING is Phase 1's temporary stylesheet that hides focus rings for the video. TABLE: whether the nation table shows, with Share the table and a goal's +3 and points; off in Phase 1 (2 Dec 2026, asked for), where they are taken out of the game. VENUE: the venue-name lookup (window.cnVenue, concepts-fixtures.js), so the result card's match line and travel line use each stadium's one name; null in Phase 2, which keeps them as they were (3 Dec 2026). LOGOFOOT: the logo bottom right and a wider Invite your mates (3 Dec 2026, asked for); false in Phase 2, which is frozen. DGFILL: every place and watch party without a picture takes the closest match, marked stand-in (3 Dec 2026, asked for); false in Phase 2, which is frozen and keeps the poster. FANS: whether there are places to watch the matches; false in Phase 1 (3 Dec 2026, asked for), which has no fan zone, village or pub data yet, so a team with no NSW match gets no watch parties and a goal lands on places in Sydney and Newcastle. True in Phase 2 (frozen) and Experimental. Set it to true in Phase 1 when the data comes.",
         "dest": "The folder each prototype's page already loads the game from."
       }
     },
@@ -295,22 +301,25 @@
       },
       "why": {
         "all": "Rugby World Cup 2027 FAQs: the six questions and answers supplied on 22 Nov 2026, the same everywhere. The footer and hero stay in each page's HTML (agreed 2 Dec 2026).",
-        "tokens": "VENUE: the page's venue-name lookup (window.cnVenue, concepts-fixtures.js), so the transport answer names each stadium by its one name; null in Phase 2, which keeps the answer as supplied (Phase 2 must not change, 3 Dec 2026)."
+        "tokens": "VENUE: the page's venue-name lookup (window.cnVenue, concepts-fixtures.js), so the transport answer names each stadium by its one name; null in Phase 2, which keeps the answer as supplied (Phase 2 must not change, 3 Dec 2026). FANS: false in Phase 1 (3 Dec 2026, asked for), which leaves out the fan festivals question until there is fan zone data; true in Phase 2 (frozen) and Experimental."
       },
       "settings": {
         "phase1": {
           "tokens": {
-            "VENUE": "window.cnVenue"
+            "VENUE": "window.cnVenue",
+            "FANS": "false"
           }
         },
         "phase2": {
           "tokens": {
-            "VENUE": "null"
+            "VENUE": "null",
+            "FANS": "true"
           }
         },
         "experimental": {
           "tokens": {
-            "VENUE": "window.cnVenue"
+            "VENUE": "window.cnVenue",
+            "FANS": "true"
           }
         }
       }
@@ -366,22 +375,25 @@
       },
       "why": {
         "all": "The article grid, Some Post-Match Highlights on Home: the articles (heads and sells supplied by the user on 2 Dec 2026) and their tile. Each page keeps its own article page around it (Phase 1 adds Add; the fan zones article, opened from At a glance's card and left out of the grid with grid: false, is in every prototype since 2 Dec 2026).",
-        "tokens": "SPOTG is the fan-spots component's global, for the fan zones article's cards (Experimental keeps Phase 2's v1FanSpots)."
+        "tokens": "SPOTG is the fan-spots component's global, for the fan zones article's cards (Experimental keeps Phase 2's v1FanSpots). FANS: false in Phase 1 (3 Dec 2026, asked for), which leaves out the Newcastle pubs article and the fan zones article until there is fan zone and pub data; true in Phase 2 (frozen) and Experimental."
       },
       "settings": {
         "phase1": {
           "tokens": {
-            "SPOTG": "v2"
+            "SPOTG": "v2",
+            "FANS": "false"
           }
         },
         "phase2": {
           "tokens": {
-            "SPOTG": "v1"
+            "SPOTG": "v1",
+            "FANS": "true"
           }
         },
         "experimental": {
           "tokens": {
-            "SPOTG": "v1"
+            "SPOTG": "v1",
+            "FANS": "true"
           }
         }
       }

@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:303cb7814bac copy:6aae2d77112d */
+/* COPY of masters/drop-goal/game.js for Phase 2 (v1-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:918b046fee1a copy:9933acec4439 */
 /* Drop goal: the kick screen.
    Mechanic: concept lab card 10 (dnsw-discovery-gallery, concept-lab/cards/5c-dropgoal.html), ported unchanged except
    the kick window (see T): the timings, how a kick is judged (contact), the two miss lines, the next ball arriving with a pass, and a tap at
@@ -287,7 +287,9 @@
   /* What a goal lands on, said where people look before each kick: the line above the bar, at rest (it was the rules
      screen's third tip until the practice kick replaced that screen) */
   const LANDS = !team ? 'A goal lands on somewhere to go in Sydney or NSW.'
-    : R.partiesFor(teams).length ? `A goal lands on a watch party for ${team} in NSW.` : `A goal lands on a place near where ${team} play.`;
+    : R.partiesFor(teams).length ? `A goal lands on a watch party for ${team} in NSW.`
+    : !true && !R.matchLine(teams) ? 'A goal lands on somewhere to go in Sydney or NSW.'   /* no NSW match, no watch parties (FANS) */
+    : `A goal lands on a place near where ${team} play.`;
 
   /* ---------- the practice kick (first time, and from the page's ? button) ----------
      One kick with nothing timed: Tap to drop, the ball drops and stops at the bounce with the bar in the KICK zone,

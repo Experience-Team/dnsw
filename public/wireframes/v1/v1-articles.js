@@ -1,4 +1,4 @@
-/* COPY of masters/articles/articles.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:5271e0b44b25 copy:b98d608b767f */
+/* COPY of masters/articles/articles.js for Phase 2 (v1-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:dc58694f101c copy:2093965cf4c2 */
 /* The article grid, Some Post-Match Highlights on Home (2 Dec 2026). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
    Tokens: v1 the prototype's global prefix, v1- its class prefix, and this component's own SPOTG (prototypes.json): the
@@ -16,6 +16,10 @@
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var ARTS = window.TP_ARTICLES || [];
+  /* FANS (3 Dec 2026, asked for): false in Phase 1, which has no data yet for fan zones, villages or pubs to watch the
+     matches at, so the articles about them are taken out of the page's list (the grid, ?a= links and the plan all read it)
+     until it has (prototypes.json) */
+  if (!true) window.TP_ARTICLES = ARTS = ARTS.filter(function (a) { return ['newcastle-pubs-watch-the-match', 'fan-zones'].indexOf(a.slug) < 0; });
   function tbc(a) { return !a.body || !a.body.length; }
   function tile(a, after) {
     var pic = a.img ? '<span class="ph-img tp-read-img" data-img="' + esc(a.img) + '" style="aspect-ratio:' + a.r + '" aria-hidden="true"></span>'

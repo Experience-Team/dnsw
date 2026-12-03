@@ -12,6 +12,12 @@
      storage is filed under v2:, so testing it never changes the other options' picks, nor theirs this one. Viewer
      settings (pv-theme, the annotations switch) stay shared, so every tab looks the same. First, before anything reads
      storage. -->
+<!-- Fan zones, villages and pubs to watch the matches at (3 Dec 2026, asked for): Phase 1 will not have this data, so
+     everything that mentions them is hidden while v2Fans is false: the At a glance card, the map's layer, the interstate
+     card's line and FAQ link, the plan's "(Fan Zones and Villages TBA)", and saved fan spots and watch parties. The shared
+     components read FANS in masters/prototypes.json (Drop goal's watch parties, the fan festivals FAQ, the pubs and fan
+     zones articles). To bring it all back, set both to true and run npm run component:copy for those three -->
+<script>window.v2Fans = false;</script>
 <script>(function () {
   var P = 'v2:', own = function (k) { return !/^(pv-|v2:)/.test(k) && k !== 'tp-annotations'; };
   ['getItem', 'setItem', 'removeItem'].forEach(function (fn) {
@@ -83,7 +89,7 @@
     </div>
     <p class="pv-p">Separate from Options A, B and C, with its own saved picks. Built to the January brief: a team comes first, then what a goal shows for that team. A team that plays in NSW gets places near its stadium and its next NSW match; a team that doesn&rsquo;t gets its watch parties in NSW. The planner is not in Version 2 yet, so the plan bar and the buttons that lead to it are hidden.</p>
     <p class="pv-p">Iterations will show as tabs beside Version 2 once they are saved.</p>
-    <p class="pv-p">Phone size only. Places are real; their hours, prices, screenings and the fan zone and village sites are indicative. Pink marks data not yet confirmed.</p>
+    <p class="pv-p">Phone size only. Places are real; their hours and prices are indicative. Pink marks data not yet confirmed.</p>
     <div class="pv-switches">
       <button type="button" class="cn-switch pv-switch" id="cn-notes-toggle" role="switch" aria-checked="false"><span class="cn-switch-track" aria-hidden="true"></span>Annotations</button>
     </div>
@@ -223,7 +229,7 @@
                   <a class="tp-gl-link" href="#v2-wm-title" data-home-jump="v2-wm">See where the matches are<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
                 </div>
               </li>
-              <li class="tp-gl-card tp-gl-card--2">
+              <li class="tp-gl-card tp-gl-card--2" data-v2-fans>
                 <span class="ph-img tp-gl-img" data-img="fan-zone" aria-hidden="true"></span>
                 <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
                   <h3 class="tp-gl-h">Fan zones and fan villages.</h3>
@@ -240,6 +246,7 @@
                 </div>
               </li>
             </ul>
+            <script>if (!window.v2Fans) [].forEach.call(document.querySelectorAll('#tp-home-glance [data-v2-fans]'), function (e) { e.remove(); });</script>
             <div class="v2-gl-dots" id="v2-gl-dots" role="group" aria-label="At a glance cards"></div>
             <a class="tp-link tp-home-more" href="#tp-home-faq-title" data-home-jump="tp-home-faq">See all FAQs<svg class="tp-home-arr tp-home-arr--down" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
           </section>
@@ -508,26 +515,27 @@
     { sel: '#tp-home-reads', title: 'Some Post-Match Highlights', points: [
       'Requirement: the articles are the first thing below the hero and intro, and they are the same for everyone. Picking a team never changes them.',
       'Wording (2 Dec 2026): the line under the heading, Ideas for your trip. Tap Add on any you\u2019d like to keep in your plan., says what the Add buttons are for before anyone has a plan.',
-      'Prototype only: an article with no picture yet shows an empty frame that says To be sourced, so it is not read as a broken image.'
+      'Prototype only: an article with no picture yet shows an empty frame that says To be sourced, so it is not read as a broken image.',
+      'Hidden in Phase 1 (3 Dec 2026, asked for): Phase 1 has no data for fan zones, villages or pubs to watch the matches at, so Best Newcastle pubs to watch the match is left out of the grid, and the fan zones article and At a glance\u2019s fan zones card with it. They come back when the data does (window.v2Fans and FANS in masters/prototypes.json).'
     ] },
     { sel: '#v2-p1-team', title: 'Pick a team', points: [
       'The page works without a team, as a visitor with no team is still planning a trip. Everything below shows everything until one is picked, and the quiet line under the section says so.',
       'One tap picks a team and nothing asks for a confirmation, because a pick costs nothing to change and the page answers straight away.',
       'All 24 teams are in one grid, and the 15 that play in NSW are marked, so a fan sees at once whether their team is coming here.',
       'Once picked (1 Dec 2026), the section reads You\u2019re following [team] and the grid stays, with the team marked: a tap on another team switches, a tap on the team picked unselects it (3 Dec 2026, tester feedback), and Follow no team clears it. Under the grid, their card counts down to their next NSW match, then their matches by date, each tagged In NSW or Interstate.',
-      'A team with no NSW match says it plays interstate and to watch with other fans in NSW, lists its matches with their cities, and links the fan festivals FAQ. The page names no fan zone venues, as the official page says details are still to come.',
+      'A team with no NSW match says it plays interstate and lists its matches with their cities. Hidden in Phase 1 (3 Dec 2026, asked for): Phase 1 has no data for fan zones, villages or pubs to watch the matches at, so the line to watch with other fans in NSW and the link to the fan festivals FAQ (left out of the FAQs too) are hidden until it does.',
       'Picking a team here rewrites the page where it stands (the map and match list, Drop goal, Share), and then the page glides down to that team\u2019s card (3 Dec 2026: until then it went on to the map, past the card and the line for a team with no NSW match), with their matches under it and the map, now showing that team, just below. Focus stays on the tapped team; a tap on the team already picked brings the card back into view. The change is then in view, so there is no toast. Sections that change say For [team] in their heading. With reduced motion the page jumps there.',
       'A returning visitor, and anyone arriving from a shared link with a team in it, land on the page already personalised, because asking again would put a picker between them and the page.',
       'Design: the team is the picker\u2019s own, one team on this page, so Drop goal and Your plan read the same pick. Drop goal is the one part that needs a team.',
       'Phase 1 scope: Phase 1 is a January release with little logic. The team filters the matches and sets the team in Drop goal, and nothing else. Saying I have tickets is a later phase.',
-      'Not built yet: where to watch for the 9 teams with no NSW match (fan zones, pubs and screenings showing them). Phase 1 won\u2019t have that data, so the card links the fan festivals FAQ instead. A later phase could lead with where to watch for these teams.'
+      'Not built yet: where to watch for the 9 teams with no NSW match (fan zones, pubs and screenings showing them). Phase 1 won\u2019t have that data, so the card says only that the team plays interstate. A later phase could lead with where to watch for these teams.'
     ] },
     { sel: '#v2-wm', title: 'The map and match list', points: [
       'The map is the drawn NSW base map, the one the Plan tab\u2019s trip map uses. It pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. While Ideas is on it zooms out far enough to take in the ideas around the host cities on show, such as Seal Rocks, Port Stephens and Hawkesbury, and turning Ideas off zooms back in to the stadiums (3 Dec 2026). Kiama is beyond the base map, and Bowral and Katoomba sit at its edge, so they stay off it; full screen is a tall shape and keeps the same limit. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium. The map opens full screen from the icon in its corner, growing from where it sits; the cross, Escape or the icon close it, back into its place (2 Dec 2026).',
       'The list answers when and where: date, teams, venue, city and kick-off in Sydney time. The team\u2019s own matches carry its flag. Later rounds read teams to be decided, because the teams are not drawn yet. On a phone the matches are a row of cards that scrolls sideways to the screen\u2019s edge, the next card peeking, with a dot per card underneath so people can see how many there are and where they are; on desktop Previous and Next sit beside the dots (2 Dec 2026).',
       'Filters (3 Dec 2026, tester feedback): whose matches (all, or the team picked), a Later rounds switch, and Sydney and Newcastle buttons on the map that move only the map, never the list. Stadium pins are rectangles and idea pins are pills, so the two read apart; the key shows both. A tap on a stadium pin opens its details in a sheet: its picture, the stadium and host city, and its matches in NSW by date, each with the teams, kick-off in Sydney time and Tickets on the official site, the team picked\u2019s marked Your team. The list stays as it was (3 Dec 2026; until then a pin narrowed the list). On a phone whose matches and Later rounds sit on one row above the list, and the city buttons sit on the map.',
-      'Layers (30 Nov 2026), from Phase 2\u2019s trip map: Ideas, on from the start, and Fan zones and pubs (sample). Each shows where the map is looking, with its name when there is room. A pin opens its details in a sheet, with Add under the picture; what is added goes in Your plan and its pin fills in.',
-      'Key (2 Dec 2026): under the map, each mark as it is drawn and what it means: Stadium and its matches, then Idea, Fan zone, Pub or club and In your plan for the layers on show. It changes as the layers are switched, and when the map is full screen it sits inside the map at its foot. A pin\u2019s name is part of its button, so tapping the name opens it, as tapping the mark does.',
+      'Layers (30 Nov 2026), from Phase 2\u2019s trip map: Ideas, on from the start. The Fan zones and pubs layer (sample) is hidden in Phase 1 until there is data (3 Dec 2026, asked for). Each shows where the map is looking, with its name when there is room. A pin opens its details in a sheet, with Add under the picture; what is added goes in Your plan and its pin fills in.',
+      'Key (2 Dec 2026): under the map, each mark as it is drawn and what it means: Stadium and its matches, then Idea and In your plan for the layers on show. It changes as the layers are switched, and when the map is full screen it sits inside the map at its foot. A pin\u2019s name is part of its button, so tapping the name opens it, as tapping the mark does.',
       'A quiet Tickets on the official site link on every match opens in a new tab, as tickets are only sold there.',
       'Data: the matches, venues and kick-offs are the prototype\u2019s fixtures, checked against the official schedule on 27 Nov and sample until confirmed again. Kick-offs are marked in pink with Annotations on.',
       'Built once: this section is the where-the-matches component, a copy of masters/where-the-matches (1 Dec 2026), the same in every prototype that has it. A change goes into the master and is copied to each.'
@@ -565,7 +573,7 @@
       'Change: on the pitch, Kicking for [team] \u00b7 Change opens this screen again. A tap makes that team the kicker and keeps any other teams picked on Home.'
     ] },
     { sel: '.v2-pb', title: 'Your plan', points: [
-      'A simple list (24 Nov): places and watch parties added in Drop goal, and ideas, regions and articles added from the page. No days, map or sign-in.', 'The picked team\u2019s pool matches come first (2 Dec 2026), by date, under the line With your team. Change team to change these. Each shows the date and the kick-off in Sydney time; an NSW match adds its venue and city. A match outside NSW has the dashed Interstate tag by its name, and its city followed by (Fan Zones and Villages TBA) in place of the venue (3 Dec 2026): Phase 1 has no where-to-watch data for it. When nothing is in it, it says Nothing in it yet. Pick a team and their matches come in, or add articles, ideas and places from this page, the same line as the share card. The matches follow the team, so switching team swaps them and Follow no team takes them out. They have no Remove; Clear all clears only what was added, and asks Clear the 2 you added? Your team and its matches stay.', 'The header and the button\u2019s label read 3 matches, 2 added; the badge counts both. The share card, titled Your plan (3 Dec 2026, was Your 3rd half), counts the matches once, from the team.',
+      'A simple list (24 Nov): places and watch parties added in Drop goal, and ideas, regions and articles added from the page. No days, map or sign-in.', 'The picked team\u2019s pool matches come first (2 Dec 2026), by date, under the line With your team. Change team to change these. Each shows the date and the kick-off in Sydney time; an NSW match adds its venue and city. A match outside NSW has the dashed Interstate tag by its name, and its city in place of the venue (3 Dec 2026). The (Fan Zones and Villages TBA) after it is hidden until Phase 1 has where-to-watch data. When nothing is in it, it says Nothing in it yet. Pick a team and their matches come in, or add articles, ideas and places from this page, the same line as the share card. The matches follow the team, so switching team swaps them and Follow no team takes them out. They have no Remove; Clear all clears only what was added, and asks Clear the 2 you added? Your team and its matches stay.', 'The header and the button\u2019s label read 3 matches, 2 added; the badge counts both. The share card, titled Your plan (3 Dec 2026, was Your 3rd half), counts the matches once, from the team.',
       'The button appears with the first add and goes when the list is empty. On phones it is pinned bottom right on Home and in articles; on desktop it sits at the right of the header. Inside the game it is not shown.',
       'Try it: each row has a picture or poster, the name, one line (what it fits around; the match and where for a watch party; category and read time for an article) and Remove. Remove takes the row out at once and offers Undo for 8 seconds. Clear all asks first, and can be undone.',
       'Share and export options drills down inside the sheet. The options are the shared component (masters/share-options, 3 Dec 2026), Phase 2\u2019s: Share (phones only) and Copy link; Email (the send is pretend) and Copy plan (plain text, or worded for an AI assistant); Add to calendar (the team\u2019s matches and any watch parties), Add to maps (NSW venues and places added, with the whole route), Download table and Copy for a spreadsheet. Each opens under its row or ticks it, and a toast at the sheet\u2019s foot says what was copied.',
@@ -587,6 +595,7 @@
       'Design: at rest, the line above the bar says what a goal lands on for this team (a place near where they play, or their watch party). It is the one place everyone sees it, now the rules screen is gone.',
       'Design: the kick window opens as the ball lands and stays open for 0.3s (card 10\u2019s was 0.2s, starting just before the bounce, so a tap reacting to the bounce always came up short).',
       'Places: the first picked team, the kicker, decides what a goal lands on. A team that plays in NSW: towns and things to do near where it plays (Sydney, Newcastle, or both, two from the next match\u2019s city for every one from the other), with its next NSW match beside the place (teams, date, kick-off, stadium, from the fixtures). No place repeats until every place in the set has been shown.',
+      'Hidden in Phase 1 (3 Dec 2026, asked for): Phase 1 has no data for fan zones, villages or pubs to watch the matches at, so watch parties are switched off (FANS in masters/prototypes.json): a team with no match in NSW gets a place in Sydney or Newcastle, and the line above the bar says A goal lands on somewhere to go in Sydney or NSW. The three notes below describe them for when they come back.',
       'Watch parties: a team with no match in NSW (Argentina, Canada, Chile, Hong Kong China, Scotland, South Africa, Tonga, USA, Zimbabwe): a goal lands on one of its watch parties in NSW, on the same card. FITS is the match being screened, TRAVEL is where it is, and one line under them says the later rounds are in NSW if the team gets through. Each watch party once before any repeat. See the places lists that team\u2019s watch parties.',
       'Data: watch parties are invented for the prototype (v2/drop-goal/watch-parties.js, contract \u00a720, every field gap), one in Sydney and one in Newcastle for each of the nine teams, at public precincts and fan sites only. All of it is sample, in pink.',
       'Open question: a watch party is tied to one match, so its card goes stale once that match has passed. Not solved; for the team.',
