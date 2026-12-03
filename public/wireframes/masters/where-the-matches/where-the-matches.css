@@ -114,7 +114,8 @@
 #tp-phone .__P__wm-cr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-3); }   /* the count, and Later rounds to its right (3 Dec 2026) */
 #tp-phone .__P__wm-cr .__P__wm-count { margin: 0; flex: 1 1 auto; min-width: 0; }
 #tp-phone .__P__wm.is-split .__P__wm-filters[hidden] { display: none; }
-#tp-phone .__P__wm-filters[hidden] + .__P__wm-cr { margin-top: var(--space-5); }   /* no whose-matches choice: the row takes the filters' place */
+#tp-phone .__P__wm.is-split .__P__wm-filters { margin-top: var(--space-4); }   /* above the map, under the intro (3 Dec 2026) */
+#tp-phone .__P__wm.is-split .__P__wm-cr { margin-top: var(--space-5); }   /* the count and Later rounds open the cards, under the map's key */
 #tp-phone .__P__wm-tog { flex: none; appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; }
 #tp-phone .__P__wm-tog-t { position: relative; flex: none; box-sizing: border-box; width: 30px; height: 18px; border: 1.5px solid var(--c-ink); border-radius: 999px; background: transparent; transition: background-color .18s var(--ease-out); }
 #tp-phone .__P__wm-tog-t::after { content: ""; position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--c-ink); transition: transform .2s var(--ease-out), background-color .18s var(--ease-out); }

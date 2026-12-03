@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:9850cabdddd3 copy:92eb3b6415f9 */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:d005fe1a028e copy:8d6d42bef1c3 */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -116,6 +116,9 @@
   /* With WMSPLIT the Later rounds switch sits to the right of the count, a smaller switch beside a shorter count, so the
      two share one line on a phone (3 Dec 2026, asked for). The filters row then holds only whose matches. */
   var laterEl = null;
+  /* With WMSPLIT whose matches sits above the map, under the intro (3 Dec 2026, asked for), so the match cards follow
+     straight on from the map and its key: the choice reads as setting what the map and the cards both show */
+  if (SPLIT) root.insertBefore(filtersEl, mapEl);
   if (SPLIT) {
     var countRow = document.createElement('div');
     countRow.className = 'v2-wm-cr';

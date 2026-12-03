@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:4777e585f223 copy:49849e857733 */
+/* COPY of masters/where-the-matches/where-the-matches.css for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:a10ea3f6f701 copy:68e4370fdbd4 */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). ex- is the prototype's prefix and c its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -115,7 +115,8 @@
 #tp-phone .ex-wm-cr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-3); }   /* the count, and Later rounds to its right (3 Dec 2026) */
 #tp-phone .ex-wm-cr .ex-wm-count { margin: 0; flex: 1 1 auto; min-width: 0; }
 #tp-phone .ex-wm.is-split .ex-wm-filters[hidden] { display: none; }
-#tp-phone .ex-wm-filters[hidden] + .ex-wm-cr { margin-top: var(--space-5); }   /* no whose-matches choice: the row takes the filters' place */
+#tp-phone .ex-wm.is-split .ex-wm-filters { margin-top: var(--space-4); }   /* above the map, under the intro (3 Dec 2026) */
+#tp-phone .ex-wm.is-split .ex-wm-cr { margin-top: var(--space-5); }   /* the count and Later rounds open the cards, under the map's key */
 #tp-phone .ex-wm-tog { flex: none; appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; }
 #tp-phone .ex-wm-tog-t { position: relative; flex: none; box-sizing: border-box; width: 30px; height: 18px; border: 1.5px solid var(--c-ink); border-radius: 999px; background: transparent; transition: background-color .18s var(--ease-out); }
 #tp-phone .ex-wm-tog-t::after { content: ""; position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--c-ink); transition: transform .2s var(--ease-out), background-color .18s var(--ease-out); }
