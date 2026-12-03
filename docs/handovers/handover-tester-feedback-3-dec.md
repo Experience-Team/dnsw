@@ -46,7 +46,7 @@ Dated notes are at the end of `docs/history/phase-1.md` and `experimental.md`.
 
 ## Catch-up done
 
-- Full behaviour suite run once (see the PR for the result).
+- Full behaviour suite: 439 passed, 4 skipped (local), nothing to fix.
 - Phase 2 checked against its state at the start of the session. It passes. Its visual changes (pills, tinted match cards,
   Go beyond with no outline, Visit links, the practice kick frame) came from #772 and #776, and the user confirmed they
   are intentional.
