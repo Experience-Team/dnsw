@@ -1,5 +1,5 @@
 /* Version 2, Phase 1 (29 Nov 2026): one scrolling page that rewrites itself around the team the person picks.
-   Order: hero, Read before you go, Pick a team, the map and match list, Drop goal, Go beyond the match, FAQs, Share, updates.
+   Order: hero, Some Post-Match Highlights, Pick a team, the map and match list, Drop goal, Go beyond the match, FAQs, Share, updates.
    This file draws and runs Pick a team, the regions and the Share card. The map and the match list are the where-the-matches
    component (v2-where-the-matches.js, 1 Dec 2026); Make more of match day was removed on 1 Dec 2026. The team itself is the picker's own (window.v2Picker.state.picked, one team here), so Drop goal and Your plan read
    the same pick. No screens and no steps: picking rewrites the sections where they stand, and the page does not move.
@@ -129,25 +129,32 @@
     if (moment) { var f = pick.querySelector('.v2-p1-follow'); if (f) fade(f, { y: 12, ms: 420 }); }
     else fade(pick, { y: 12, ms: 420 });
   }
-  /* ---------- The pick moment (30 Nov 2026; 1 Dec 2026) ----------
-     A tap on a team on the page: the grid stays, the team is marked, their card comes in under it, and the page glides down to the
-     map and match list, now showing that team; focus goes to its heading, so a keyboard user is where the change is. The change is
-     then in view, so there is no toast (CLAUDE.md check 11). Reduced motion: the page jumps there. A pick made anywhere else (a
-     shared link, a saved pick) has none of this: the page just arrives personalised. Asked for by the user on 1 Dec 2026. */
+  /* ---------- The pick moment (30 Nov 2026; 1 Dec 2026; 3 Dec 2026) ----------
+     A tap on a team on the page: the grid stays, the team is marked, their card comes in under it, and the page glides down to
+     that card, with the team's next match and their matches under it, and the map and match list (now showing that team) just
+     below. Focus stays on the tapped team. Until 3 Dec it glided on to the map, past the card and, for a team with no NSW match,
+     past the one line written for them (critique, 3 Dec). The change is then in view, so there is no toast (CLAUDE.md check 11).
+     Reduced motion: the page jumps there. A pick made anywhere else (a shared link, a saved pick) has none of this: the page just
+     arrives personalised. Asked for by the user on 1 Dec 2026. */
   var moment = null;                   // set while a pick made here is being drawn
   var body = document.querySelector('#tp-phone .cn-body');   // the page's scroller (the For France marks watch it)
-  function toMap() { var sec = $('v2-wm'); if (sec && tp.goTo) tp.goTo(sec); }
+  // The same scroll as the picker's goTo (under the section nav, 24px clear), without moving focus: the card has no heading
+  function toCard() {
+    var card = $('v2-p1-card'); if (!card || !body) return;
+    var nav = document.querySelector('#tp-phone .tp-cap-wrap'), top = nav ? nav.offsetHeight + 24 : 16;
+    body.scrollTo({ top: body.scrollTop + card.getBoundingClientRect().top - body.getBoundingClientRect().top - top, behavior: reduce.matches ? 'auto' : 'smooth' });
+  }
   // Follow no team: the page stays put and the change lands below, so one toast says so, with a link there (check 11)
   function clearToast() { if (tp.toast) tp.toast('The page now shows every team.', { label: 'See the matches', fn: function () { if (tp.goTo) tp.goTo($('v2-wm')); } }); }
   pick.addEventListener('click', function (e) {
     var t = e.target.closest('[data-v2-team]');
     if (t) {
       var n = t.getAttribute('data-v2-team'), was = current();
-      if (n === was) { toMap(); return; }   // their team already: take them to it again
+      if (n === was) { toCard(); return; }   // their team already: bring their card back into view
       moment = true;
       setTeam(n);                       // the picker's state event redraws every section (a switch redraws twice: no team, then the new one)
       moment = null;
-      if (current() === n) { if (tp.toastHide) tp.toastHide(true); toMap(); }   // an earlier toast (Follow no team's) no longer says what is true
+      if (current() === n) { if (tp.toastHide) tp.toastHide(true); var tile = pick.querySelector('[data-v2-team="' + n + '"]'); if (tile) tile.focus({ preventScroll: true }); toCard(); }   // the grid was redrawn: focus goes to the new tile   // an earlier toast (Follow no team's) no longer says what is true
       return;
     }
     if (e.target.closest('[data-v2-clear]')) {
@@ -189,8 +196,8 @@
     if (cur) bits.push(plural(matchesOf(cur).length, 'match', 'matches'));
     if (n) bits.push(plural(n, 'thing', 'things') + ' saved');
     var nx = cur ? nextOf(cur) : null;
-    cardEl.innerHTML = '<p class="v2-p1-sc-t">Your 3rd half</p>' +
-      '<p class="v2-p1-sc-r">' + (bits.length ? esc(bits.join(', ')) : 'Nothing in it yet. Pick a team, or add things from this page.') + '</p>' +
+    cardEl.innerHTML = '<p class="v2-p1-sc-t">Your plan</p>' +
+      '<p class="v2-p1-sc-r">' + (bits.length ? esc(bits.join(', ')) : 'Nothing in it yet. Pick a team and their matches come in, or add articles, ideas and places from this page.') + '</p>' +
       (nx ? '<p class="v2-p1-sc-n">Next: ' + esc(nx.t) + ', ' + esc(nx.d) + (nx.k ? ', ' + esc(nx.k) : '') + ', ' + esc(nx.v) + '</p>' : '');
   }
   (function () {

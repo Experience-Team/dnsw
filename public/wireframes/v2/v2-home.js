@@ -43,7 +43,7 @@
   /* ---------- Articles: a masonry grid (two columns of cards in their own heights) of dummy articles (22 Nov) ----------
      The articles are in concepts-articles.js. A tile is a link to its article, which opens here, in place of Home's
      sections: the address gains ?a=<slug>, so the browser's back button returns to the tile and a shared link opens the
-     article. Back to Read before you go does the same. The prose comes first; under it, a block formatted for reading,
+     article. Back to Some Post-Match Highlights does the same. The prose comes first; under it, a block formatted for reading,
      search and answer engines (the short answer, key facts, questions people ask, the places named), with matching
      structured data (Article, FAQPage and BreadcrumbList) and a meta description while the article shows. */
   var ARTS = window.TP_ARTICLES || [], W = window.TP_WORDS || {};
@@ -61,7 +61,7 @@
   var UPDATED = '22 November 2026', UPDATED_ISO = '2026-11-22';
   function artHtml(a) {
     var h = '<article class="tp-art" aria-labelledby="tp-art-title">';
-    h += '<a class="tp-art-back" href="' + esc(urlFor(null)) + '" data-art-back><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Read before you go</a>';
+    h += '<a class="tp-art-back" href="' + esc(urlFor(null)) + '" data-art-back><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Some Post-Match Highlights</a>';
     h += '<p class="tp-art-cat">' + esc(a.cat) + '</p><h2 class="tp-art-h" id="tp-art-title" tabindex="-1">' + esc(a.title) + '</h2>';
     h += '<p class="tp-art-dek">' + esc(a.dek) + '</p>';
     h += '<p class="tp-art-by">Destination NSW <span aria-hidden="true">·</span> Updated ' + UPDATED + (a.mins ? ' <span aria-hidden="true">·</span> ' + a.mins + ' min read' : '') + '</p>';
@@ -108,7 +108,7 @@
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [[a.q, a.answer]].concat(a.faqs).map(function (f) {
         return { '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } }; }) },
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Rugby World Cup 2027 in NSW' }, { '@type': 'ListItem', position: 2, name: 'Read before you go' },
+        { '@type': 'ListItem', position: 1, name: 'Rugby World Cup 2027 in NSW' }, { '@type': 'ListItem', position: 2, name: 'Some Post-Match Highlights' },
         { '@type': 'ListItem', position: 3, name: a.title }] }
     ];
     if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'tp-art-ld'; document.head.appendChild(ld); }

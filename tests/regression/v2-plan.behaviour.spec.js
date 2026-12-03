@@ -176,8 +176,8 @@ test.describe('Version 2', () => {
     await expect(rows.locator('b').first()).toHaveText('France v USA');   // by date
     const lines = await sv.locator('.v2-sv-row--match .v2-sv-line').allTextContents();
     expect(lines).toEqual([
-      'Sat 2 Oct, 5:45pm Sydney time (Fan Zones and Villages TBA)',   // outside NSW, where it is played is left out (3 Dec 2026)
-      'Sat 9 Oct, 7:45pm Sydney time (Fan Zones and Villages TBA)',
+      'Sat 2 Oct, 5:45pm Sydney time · Melbourne (Fan Zones and Villages TBA)',   // outside NSW, the city and the bracket (3 Dec 2026)
+      'Sat 9 Oct, 7:45pm Sydney time · Brisbane (Fan Zones and Villages TBA)',
       'Sun 17 Oct, 7:45pm Sydney time \u00b7 Sydney Football Stadium, Sydney',
     ]);
     // the two interstate matches carry the dashed Interstate tag by the name; the NSW one doesn't
@@ -196,7 +196,7 @@ test.describe('Version 2', () => {
     // Copy plan lists them under Matches
     await sv.locator('#v2-sv-share').click();
     await sv.locator('[data-ss="copy"]').click();
-    await expect(sv.locator('#v2-ss-pre')).toContainText('Matches\n- France v USA (interstate): Sat 2 Oct, 5:45pm Sydney time (Fan Zones and Villages TBA)');
+    await expect(sv.locator('#v2-ss-pre')).toContainText('Matches\n- France v USA (interstate): Sat 2 Oct, 5:45pm Sydney time · Melbourne (Fan Zones and Villages TBA)');
     await sv.locator('#v2-sv-x').click();
     await expect(sv).toBeHidden();
     // a switch swaps them: Scotland has no NSW match, so every one has the bracket
@@ -204,7 +204,7 @@ test.describe('Version 2', () => {
     await expect(btn.locator('.v2-pb-n')).toHaveText('3');
     await btn.click();
     await expect(rows.locator('b')).toHaveText(['Scotland v Uruguay', 'Ireland v Scotland', 'Scotland v Portugal']);
-    for (const l of await sv.locator('.v2-sv-line').allTextContents()) expect(l).toMatch(/Sydney time \(Fan Zones and Villages TBA\)$/);
+    for (const l of await sv.locator('.v2-sv-line').allTextContents()) expect(l).toMatch(/Sydney time · \w[\w ]* \(Fan Zones and Villages TBA\)$/);
     await expect(sv.locator('.tp-tag--away')).toHaveCount(3);
     await sv.locator('#v2-sv-x').click();
     // Follow no team takes them out; with nothing added the button goes

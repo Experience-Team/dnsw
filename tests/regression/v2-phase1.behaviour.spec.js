@@ -77,8 +77,9 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(await tix.getAttribute('rel')).toContain('noopener');
   });
 
-  // 1 Dec 2026: the grid stays once a team is picked (their card under it), and the page glides to the map, which takes focus
-  test('one tap picks a team: the grid stays with the team marked, their card follows, and the page goes to the map', async ({ page }) => {
+  // 1 Dec 2026: the grid stays once a team is picked (their card under it); since 3 Dec the page glides to that card, not the map,
+  // and focus stays on the tapped team
+  test('one tap picks a team: the grid stays with the team marked, their card follows, and the page goes to the card', async ({ page }) => {
     await home(page);
     await pick(page, 'France').scrollIntoViewIfNeeded();
     await pick(page, 'France').click();
@@ -87,8 +88,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#v2-p1-change')).toHaveCount(0);                    // no Change: a tap on another team switches
     expect(await page.evaluate(() => document.getElementById('v2-p1-card').getBoundingClientRect().top > document.querySelector('#v2-p1-pick .v2-p1-grid').getBoundingClientRect().bottom)).toBe(true);
-    await expect(page.locator('#v2-wm-title')).toBeFocused();
-    await expect.poll(() => page.evaluate(() => Math.round(document.getElementById('v2-wm-title').getBoundingClientRect().top - document.querySelector('.tp-body').getBoundingClientRect().top))).toBeLessThan(140);
+    await expect(pick(page, 'France')).toBeFocused();
+    await expect.poll(() => page.evaluate(() => Math.round(document.getElementById('v2-p1-card').getBoundingClientRect().top - document.querySelector('.tp-body').getBoundingClientRect().top))).toBeLessThan(140);
     await expect(page.locator('#v2-p1-pick .v2-p1-pms').first()).toContainText('France v Samoa');
     await expect(page.locator('#v2-p1-quiet')).toBeHidden();                       // "No team?" goes once a team is picked
     // Their card counts down to their next NSW match; the change is in view at the map, so there is no toast (check 11)
@@ -146,7 +147,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following France');
     await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);   // the grid stays, the team marked (1 Dec 2026)
     await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
-    expect(await bodyTop(page)).toBeLessThan(5);                                  // a link lands at the top: only a tap here goes to the map
+    expect(await bodyTop(page)).toBeLessThan(5);                                  // a link lands at the top: only a tap here goes to the card
     await expect(rows(page)).toHaveCount(1);
     // The pick is kept: a reload without the link is still France
     await page.goto(url());
@@ -195,8 +196,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await home(page);
     const card = page.locator('#v2-p1-sharecard'), btn = page.locator('#v2-p1-share-btn'), sv = page.locator('#v2-sv');
     await expect(page.locator('#tp-home-share-title')).toHaveText('Take your plan with you');
-    await expect(card).toContainText('Your 3rd half');
-    await expect(card).toContainText('Nothing in it yet.');
+    await expect(card).toContainText('Your plan');
+    await expect(card).toContainText('Nothing in it yet. Pick a team and their matches come in, or add articles, ideas and places from this page.');
     await expect(page.locator('#tp-home-share .v2-p1-device')).toHaveText('Your plan is saved on this device only.');
     // nothing saved: nothing to share, so it opens on Your plan, whose empty state says how to add
     await btn.scrollIntoViewIfNeeded(); await btn.click();

@@ -128,3 +128,12 @@ never ran.
 - A team pick puts its pool matches in Your plan (#761), first and by date, drawn from the pick rather than stored. A match
   outside NSW shows the dashed Interstate tag by its name and "(Fan Zones and Villages TBA)" in place of its venue. No
   Remove on match rows; Clear all leaves them; the button counts them and bumps on a new pick.
+
+## Critique fixes, top 3 (3 Dec 2026)
+
+- From the Phase 1 critique (3 Dec, 26/40), the three the user chose. A team pick now glides to that team's card, not on to
+  the map past it; focus stays on the tapped team. The articles section has one name, "Some Post-Match Highlights", in the
+  article's back link and the page's breadcrumb data too. The plan is "Your plan" everywhere (the share card was "Your 3rd
+  half"), with one empty line in the card and the sheet: "Nothing in it yet. Pick a team and their matches come in, or add
+  articles, ideas and places from this page."
+- An interstate match in Your plan shows its city again, before "(Fan Zones and Villages TBA)", and keeps the Interstate tag.

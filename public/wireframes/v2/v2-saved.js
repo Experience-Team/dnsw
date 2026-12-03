@@ -88,7 +88,7 @@
       var city = f.a || (window.cnVenueCity || {})[f.v] || f.p || '';
       return { id: 'match:' + f.d + ':' + f.t, type: 'Match', name: f.t, fix: f, fixed: true,
         // outside NSW where it is played isn't relevant (3 Dec 2026): the name carries an Interstate tag instead
-        line: f.d + (f.k ? ', ' + f.k + ' Sydney time' : '') + (f.a ? ' (Fan Zones and Villages TBA)' : ' · ' + f.v + (city ? ', ' + city : '')), away: !!f.a,
+        line: f.d + (f.k ? ', ' + f.k + ' Sydney time' : '') + (f.a ? ' · ' + f.a + ' (Fan Zones and Villages TBA)' : ' · ' + f.v + (city ? ', ' + city : '')), away: !!f.a,
         place: f.a ? null : { kind: 'match', host_city: cityOf(f), location: f.v + ', ' + city },
         pic: '<span class="v2-sv-pic v2-sv-pic--poster" style="background:' + c.bg + '" aria-hidden="true"><i style="background:' + c.band + '"></i></span>' };
     });
@@ -201,7 +201,7 @@
     var rs = rows(), h = '';
     if (undo) h += '<p class="v2-sv-undo" role="status"><span>' + esc(undo.msg) + '</span><button type="button" class="v2-sv-link" id="v2-sv-undo">Undo</button></p>';
     if (!rs.length) {
-      h += '<div class="v2-sv-empty"><p>Nothing added yet. Score a goal in Drop goal and add where the ball lands, or add an article from Read before you go.</p>' +
+      h += '<div class="v2-sv-empty"><p>Nothing in it yet. Pick a team and their matches come in, or add articles, ideas and places from this page.</p>' +
         (overGame ? '<p class="v2-sv-acts"><button type="button" class="tp-home-cta" data-sv-go="close">Back to the game</button></p>'
           : '<p class="v2-sv-acts"><button type="button" class="tp-home-cta" data-sv-go="play">Play now' + ICON.go + '</button><button type="button" class="v2-kick-places" data-sv-go="places">Or see all the places</button></p>') + '</div>';
       return h;
@@ -359,7 +359,7 @@
     var q = function (s) { s = String(s || ''); return sep === ',' ? '"' + s.replace(/"/g, '""') + '"' : s.replace(/\s+/g, ' '); };
     return [['Name', 'Type', 'Nearest host city', 'Fits around', 'Travel or location']].concat(rows().map(function (r) {
       var p = r.place;
-      if (r.type === 'Match') return [r.name, 'Match', p ? CITY[p.host_city] : 'Interstate', r.fix.d + (r.fix.k ? ', ' + r.fix.k + ' Sydney time' : ''), p ? r.fix.v : 'Fan Zones and Villages TBA'];
+      if (r.type === 'Match') return [r.name, 'Match', p ? CITY[p.host_city] : r.fix.a, r.fix.d + (r.fix.k ? ', ' + r.fix.k + ' Sydney time' : ''), p ? r.fix.v : 'Fan Zones and Villages TBA'];
       return [r.name, r.type, p ? CITY[p.host_city] : '', r.type === 'Article' ? '' : (r.type === 'Watch party' ? p.match.d + ': ' + p.match.t : r.line), p ? (p.kind === 'watch' || p.kind === 'spot' ? p.location : p.kind === 'idea' ? (p.travel || '') : (p.travel ? p.travel + ' (estimate)' : '')) : r.line];
     })).map(function (row) { return row.map(q).join(sep); }).join('\n');
   }
