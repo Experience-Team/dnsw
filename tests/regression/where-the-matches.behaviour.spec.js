@@ -287,9 +287,14 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         await expect.poll(() => shown('spot').count()).toBeGreaterThan(0);
         // the map has settled before a pin is chosen (the names are placed once the pins stop moving)
         await expect(page.locator(`${$('-map')} .${id}-dots`)).not.toHaveClass(/is-out/);
+        // A pin's names are placed after the pins stop, which can hide a pin under a name a moment later (is-under), so choose one
+        // that is showing when it is pressed, and choose again if the map moved on first, as a person would
         const dot = page.locator(`.${id}-dot.is-idea:not(.is-away):not(.is-under):not(.no-l)`).first();
-        const key = await dot.getAttribute(`data-${id}-dot`);
-        await page.locator(`[data-${id}-dot="${key}"] i`).click();
+        let key;
+        await expect(async () => {
+          key = await dot.getAttribute(`data-${id}-dot`);
+          await page.locator(`[data-${id}-dot="${key}"] i`).click({ timeout: 2000 });
+        }).toPass({ timeout: 20000 });
         await expect(page.locator(`#${id}-sh-title`)).toBeFocused();
         // Add under the picture, on the right, only where the page's plan keeps what a pin adds (the token WMADD: Phase 1, since
         // 2 Dec 2026); in Phase 2 and Experimental the sheet shows the details, and Escape still goes back to the pin
