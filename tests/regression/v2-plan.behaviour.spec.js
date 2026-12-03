@@ -113,7 +113,7 @@ test.describe('Version 2', () => {
     await btn.click();
     await expect(sv.locator('#v2-sv-back')).toBeHidden();
     const names = await sv.locator('.v2-sv-row b').allTextContents();
-    expect(names).toHaveLength(2);
+    expect(names).toHaveLength(5);   // Wales's 3 matches, then the 2 added (2 Dec 2026)
     const h = (await sv.boundingBox()).height;
     await sv.locator('#v2-sv-share').click();
     await expect(sv.locator('#v2-sv-title')).toHaveText('Share and export options');
@@ -147,17 +147,71 @@ test.describe('Version 2', () => {
     // the back arrow and Escape both go back to the list; a second Escape closes
     await sv.locator('#v2-sv-back').click();
     await expect(sv.locator('#v2-sv-title')).toHaveText('Your plan');
-    await expect(sv.locator('.v2-sv-row')).toHaveCount(2);
+    await expect(sv.locator('.v2-sv-row')).toHaveCount(5);
     await sv.locator('#v2-sv-share').click();
     await expect(sv.locator('#v2-sv-title')).toHaveText('Share and export options');
     await page.keyboard.press('Escape');
     await expect(sv).toBeVisible();
     await expect(sv.locator('#v2-sv-title')).toHaveText('Your plan');
     await expect(sv.locator('#v2-sv-back')).toBeHidden();
-    await expect(sv.locator('.v2-sv-row')).toHaveCount(2);
+    await expect(sv.locator('.v2-sv-row')).toHaveCount(5);
     await page.keyboard.press('Escape');
     await expect(sv).toBeHidden();
     await expect(btn).toBeFocused();
+  });
+
+  // A pick puts the team's matches in Your plan (2 Dec 2026): first, by date, with no Remove; one outside NSW ends
+  // (Fan Zones and Villages TBA). They follow the team: a switch swaps them, Follow no team takes them out, Clear all leaves them
+  test('Your plan: the picked team\'s matches come first, those outside NSW say Fan Zones and Villages TBA, and they follow the team', async ({ page }) => {
+    await homeWithPlan(page, { arts: 1 });
+    const sv = sheet(page), btn = planBtn(page), rows = sv.locator('.v2-sv-row');
+    await expect(btn.locator('.v2-pb-n')).toHaveText('1');
+    await page.locator('#v2-p1-pick [data-v2-team="France"]').click();
+    await expect(btn.locator('.v2-pb-n')).toHaveText('4');
+    await expect(btn).toHaveAccessibleName('Your plan, 3 matches, 1 added');
+    await btn.click();
+    await expect(sv.locator('.v2-sv-count span')).toHaveText('3 matches, 1 added');
+    await expect(sv.locator('.v2-sv-note')).toHaveText('With your team. Change team to change these.');
+    await expect(sv.locator('.v2-sv-kind')).toHaveText(['Match', 'Match', 'Match', 'Article']);
+    await expect(rows.locator('b').first()).toHaveText('France v USA');   // by date
+    const lines = await sv.locator('.v2-sv-row--match .v2-sv-line').allTextContents();
+    expect(lines).toEqual([
+      'Sat 2 Oct, 5:45pm Sydney time (Fan Zones and Villages TBA)',   // outside NSW, where it is played is left out (3 Dec 2026)
+      'Sat 9 Oct, 7:45pm Sydney time (Fan Zones and Villages TBA)',
+      'Sun 17 Oct, 7:45pm Sydney time \u00b7 Sydney Football Stadium, Sydney',
+    ]);
+    // the two interstate matches carry the dashed Interstate tag by the name; the NSW one doesn't
+    const tags = sv.locator('.v2-sv-row--match .tp-tag--away');
+    await expect(tags).toHaveText(['Interstate', 'Interstate']);
+    expect(await tags.first().evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe('dashed');
+    await expect(rows.nth(2).locator('.tp-tag')).toHaveCount(0);
+    await expect(sv.locator('.v2-sv-row--match .v2-sv-rm')).toHaveCount(0);
+    // Clear all clears only what was added, and says the matches stay
+    await sv.locator('#v2-sv-clear').click();
+    await expect(sv.locator('#v2-sv-cq')).toHaveText('Clear the 1 you added? Your team and its matches stay.');
+    await sv.locator('#v2-sv-cyes').click();
+    await expect(sv.locator('.v2-sv-kind')).toHaveText(['Match', 'Match', 'Match']);
+    await expect(sv.locator('#v2-sv-clear')).toHaveCount(0);
+    await expect(sv.locator('.v2-sv-count span')).toHaveText('3 matches');
+    // Copy plan lists them under Matches
+    await sv.locator('#v2-sv-share').click();
+    await sv.locator('[data-ss="copy"]').click();
+    await expect(sv.locator('#v2-ss-pre')).toContainText('Matches\n- France v USA (interstate): Sat 2 Oct, 5:45pm Sydney time (Fan Zones and Villages TBA)');
+    await sv.locator('#v2-sv-x').click();
+    await expect(sv).toBeHidden();
+    // a switch swaps them: Scotland has no NSW match, so every one has the bracket
+    await page.locator('#v2-p1-pick [data-v2-team="Scotland"]').click();
+    await expect(btn.locator('.v2-pb-n')).toHaveText('3');
+    await btn.click();
+    await expect(rows.locator('b')).toHaveText(['Scotland v Uruguay', 'Ireland v Scotland', 'Scotland v Portugal']);
+    for (const l of await sv.locator('.v2-sv-line').allTextContents()) expect(l).toMatch(/Sydney time \(Fan Zones and Villages TBA\)$/);
+    await expect(sv.locator('.tp-tag--away')).toHaveCount(3);
+    await sv.locator('#v2-sv-x').click();
+    // Follow no team takes them out; with nothing added the button goes
+    await page.locator('#v2-p1-pick [data-v2-clear]').click();
+    await expect(btn).toBeHidden();
+    // nothing about the matches is stored: they come from the pick
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tp-pick-v1')).added)).toEqual([]);
   });
 
   test('Your plan from the game: Add on a card counts on the card, the count opens the list over the game, and Remove there flips the card back', async ({ page }) => {
@@ -174,23 +228,23 @@ test.describe('Version 2', () => {
     await plan.click();
     await expect(sv).toBeVisible();
     await expect(page.locator('#v2-play')).toBeVisible();
-    await expect(sv.locator('.v2-sv-row')).toHaveCount(1);
-    await expect(sv.locator('.v2-sv-kind')).toHaveText('Watch party');
-    await expect(sv.locator('.v2-sv-row b')).toHaveText(await g.locator('#dg-r-name').textContent());
+    // Scotland's 3 matches (none in NSW) come first, then the watch party
+    await expect(sv.locator('.v2-sv-row')).toHaveCount(4);
+    await expect(sv.locator('.v2-sv-kind')).toHaveText(['Match', 'Match', 'Match', 'Watch party']);
+    await expect(sv.locator('.v2-sv-row b').last()).toHaveText(await g.locator('#dg-r-name').textContent());
     await sv.locator('.v2-sv-rm').click();
-    await expect(sv.locator('.v2-sv-row')).toHaveCount(0);
+    await expect(sv.locator('.v2-sv-row')).toHaveCount(3);
+    await expect(sv.locator('.v2-sv-rm')).toHaveCount(0);
     await expect(save).toHaveText('Add');
     await expect(save).toHaveAttribute('aria-pressed', 'false');
     await expect(plan).toBeHidden();
-    // over the game the empty list offers the way back, not Play now
-    await expect(sv.locator('.v2-sv-empty button')).toHaveText(['Back to the game']);
     await sv.locator('#v2-sv-x').click();
     await expect(sv).toBeHidden();
     await g.locator('#dg-r-again').click();
     await page.locator('#v2-play-close').click();
     await expect(page.locator('#v2-play')).toBeHidden();
     await page.waitForTimeout(600);   // Home catches up as the game leaves
-    await expect(planBtn(page)).toBeHidden();
+    await expect(planBtn(page).locator('.v2-pb-n')).toHaveText('3');   // the team's matches stay
   });
 
   test('Your plan from the game: one thing added shows on Home\'s button once the game is closed, and the button opens the list', async ({ page }) => {
@@ -204,9 +258,9 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-play')).toBeHidden();
     const btn = planBtn(page);
     await expect(btn).toBeVisible();
-    await expect(btn.locator('.v2-pb-n')).toHaveText('1');
+    await expect(btn.locator('.v2-pb-n')).toHaveText('4');   // Scotland's 3 matches and the watch party
     await btn.click();
     await expect(sheet(page)).toBeVisible();
-    await expect(sheet(page).locator('.v2-sv-kind')).toHaveText('Watch party');
+    await expect(sheet(page).locator('.v2-sv-kind').last()).toHaveText('Watch party');
   });
 });
