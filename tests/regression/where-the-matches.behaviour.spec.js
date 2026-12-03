@@ -23,7 +23,9 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
   const rows = (page) => page.locator(`${$('-list')} > li.${id}-m`);
   const chip = (page, name) => page.locator($('-filters')).getByRole('button', { name });
   const whose = (page, w) => page.locator(`${$('-filters')} [data-${id}-whose="${w}"]`);
-  const laterSw = (page) => page.locator(`${$('-filters')} [data-${id}-later]`);
+  const laterSw = (page) => page.locator(`[data-${id}-later]`);
+  // With WMSPLIT the count is shorter, as Later rounds sits beside it (3 Dec 2026)
+  const shown = (n) => SPLIT ? `${n} of 17 matches in NSW` : `Showing ${n} of 17 matches in NSW.`;
   const city = (page, c) => page.locator(`${$('-map')} [data-${id}-city="${c}"]`);
   // Narrow to a city: a chip in one row of filters, or a city button on the map, which moves only the map (SPLIT)
   const toCity = (page, c) => (SPLIT ? city(page, c) : chip(page, c)).click();
@@ -40,7 +42,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       expect(await page.locator($('-title')).evaluate((e) => e.tagName.toLowerCase())).toBe(p.heading);
       await expect(page.locator($('-intro'))).toHaveText('Two host cities, three stadiums. Pins show where the matches are.');
       await expect(rows(page)).toHaveCount(17);
-      await expect(page.locator($('-count'))).toHaveText('Showing 17 of 17 matches in NSW.');
+      await expect(page.locator($('-count'))).toHaveText(shown(17));
       if (SPLIT) {
         // With no team there is no whose-matches choice: only the Later rounds switch, on, and the city buttons on the map
         await expect(page.locator(`${$('-filters')} [data-${id}-whose]`)).toHaveCount(0);
@@ -79,7 +81,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         await expect(whose(page, 'all')).toHaveAttribute('aria-pressed', 'true');
         await expect(whose(page, 'all')).toBeFocused();
         await expect(rows(page)).toHaveCount(9);
-        await expect(page.locator($('-count'))).toHaveText('Showing 9 of 17 matches in NSW.');
+        await expect(page.locator($('-count'))).toHaveText(shown(9));
         await laterSw(page).click();
         await expect(laterSw(page)).toHaveAttribute('aria-checked', 'true');
         await expect(rows(page)).toHaveCount(17);
@@ -100,7 +102,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await open(page);
       await follow(page, 'Argentina');
       await expect(rows(page)).toHaveCount(17);
-      await expect(page.locator($('-count'))).toHaveText('Argentina have no matches in NSW, so every NSW match is shown. Showing 17 of 17 matches in NSW.');
+      await expect(page.locator($('-count'))).toHaveText('Argentina have no matches in NSW, so every NSW match is shown. ' + shown(17));
       await expect(page.locator($('-intro'))).toHaveText('Two host cities, three stadiums. Pins show where the matches are.');
       if (SPLIT) await expect(page.locator(`${$('-filters')} [data-${id}-whose]`)).toHaveCount(0);
       else await expect(page.locator(`${$('-filters')} [data-${id}-filter]`)).toHaveText(['All (17)', 'Sydney', 'Newcastle', 'Later rounds']);
@@ -128,7 +130,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       expect(await scale(), 'back to every stadium').toBeCloseTo(wide, 0);
       await laterSw(page).click();
       await expect(rows(page)).toHaveCount(9);
-      await expect(page.locator($('-count'))).toHaveText('Showing 9 of 17 matches in NSW.');
+      await expect(page.locator($('-count'))).toHaveText(shown(9));
       await laterSw(page).click();
       await expect(rows(page)).toHaveCount(17);
       await expect(rows(page).nth(9)).toContainText('Teams to be decided');
@@ -181,6 +183,16 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         const cs = [...f.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
         return { inside: cs.every((r) => r.left >= m.left - 1 && r.right <= m.right + 1), sideways: sc.scrollWidth - sc.clientWidth, rowScroll: f.scrollWidth - f.clientWidth }; }, $('-filters'));
       expect(g).toEqual({ inside: true, sideways: 0, rowScroll: 0 });
+    });
+
+    // 3 Dec 2026 (asked for): Later rounds sits to the right of the count, on one line with it, with a team and without
+    if (SPLIT) test('on a phone Later rounds sits on the count\'s line, at its right, inside the margins', async ({ page }) => {
+      await open(page);
+      const g = () => page.evaluate((id) => { const c = document.getElementById(id + '-count').getBoundingClientRect(), t = document.querySelector(`[data-${id}-later]`).getBoundingClientRect(), m = document.getElementById(id + '-map').getBoundingClientRect();
+        return { oneLine: c.height < 24, beside: t.left > c.left + 100, right: Math.round(m.right - t.right) <= 1, middle: Math.abs((t.top + t.bottom) / 2 - (c.top + c.bottom) / 2) <= 2 }; }, id);
+      expect(await g()).toEqual({ oneLine: true, beside: true, right: true, middle: true });
+      await follow(page, 'France');
+      expect(await g()).toEqual({ oneLine: true, beside: true, right: true, middle: true });
     });
 
     if (!SPLIT) test('on a phone the filters are one row that runs to the screen\'s edges, and the filter that is on stays in view', async ({ page }) => {

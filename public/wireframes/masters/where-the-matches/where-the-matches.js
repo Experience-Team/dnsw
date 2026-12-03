@@ -112,6 +112,20 @@
      The stadium pins are rectangles and the idea pins pills from the same date, so a stadium is never read as a picked idea
      (the root's is-split class; the layers add-on's key follows). New labels are placeholders for the copywriter. */
   var SPLIT = __WMSPLIT__, PINCH = __WMPINCH__, whose = 'all', later = true, city = '';
+  /* With WMSPLIT the Later rounds switch sits to the right of the count, a smaller switch beside a shorter count, so the
+     two share one line on a phone (3 Dec 2026, asked for). The filters row then holds only whose matches. */
+  var laterEl = null;
+  if (SPLIT) {
+    var countRow = document.createElement('div');
+    countRow.className = '__P__wm-cr';
+    countEl.parentNode.insertBefore(countRow, countEl);
+    countRow.appendChild(countEl);
+    laterEl = document.createElement('button');
+    laterEl.type = 'button'; laterEl.className = '__P__wm-tog'; laterEl.setAttribute('role', 'switch'); laterEl.setAttribute('data-__P__wm-later', '');
+    laterEl.innerHTML = '<span class="__P__wm-tog-t" aria-hidden="true"></span>Later rounds';
+    countRow.appendChild(laterEl);
+    laterEl.addEventListener('click', function () { later = !later; renderFilters(); renderList(true); own = null; fitMap(true); });
+  }
   if (SPLIT) root.classList.add('is-split');
   function teamsOf(n) { return n.indexOf(' and ') > -1 ? 'Your teams\u2019 matches' : n + (/s$/.test(n) ? '\u2019' : '\u2019s') + ' matches'; }
   var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
@@ -160,8 +174,9 @@
       filtersEl.setAttribute('aria-label', 'Choose the matches');
       filtersEl.innerHTML = (mine ? '<div class="__P__wm-seg" role="group" aria-label="Whose matches">' + [['team', teamsOf(cur)], ['all', 'All matches']].map(function (c) {
         return '<button type="button" class="__P__wm-chip" data-__P__wm-whose="' + c[0] + '" aria-pressed="' + (c[0] === whose) + '">' + esc(c[1]) + '</button>';
-      }).join('') + '</div>' : '') +
-        '<button type="button" class="__P__wm-tog" role="switch" data-__P__wm-later aria-checked="' + later + '"><span class="__P__wm-tog-t" aria-hidden="true"></span>Later rounds</button>';
+      }).join('') + '</div>' : '');
+      filtersEl.hidden = !mine;
+      laterEl.setAttribute('aria-checked', String(later));
       return;
     }
     var cs = chips();
@@ -183,7 +198,7 @@
   function renderList(animate) {
     var vs = visible(), ts = picks(), note = '';
     if (ts.length && !nswAll(ts).length) note = esc(names(ts)) + ' have no matches in NSW, so every NSW match is shown. ';
-    countEl.innerHTML = note + 'Showing ' + vs.length + ' of ' + NSW.length + ' matches in NSW.';
+    countEl.innerHTML = note + (SPLIT ? vs.length + ' of ' + NSW.length + ' matches in NSW' : 'Showing ' + vs.length + ' of ' + NSW.length + ' matches in NSW.');
     listEl.innerHTML = vs.map(card).join('') ||
       '<li class="__P__wm-m-none">No matches for this filter.</li>';
     if (animate) stagger([].slice.call(listEl.children), 28, 220);
@@ -559,10 +574,9 @@
   }
   filtersEl.addEventListener('click', function (e) {
     if (SPLIT) {
-      var w = e.target.closest('[data-__P__wm-whose]'), lt = e.target.closest('[data-__P__wm-later]'), sel;
-      if (w) { whose = w.getAttribute('data-__P__wm-whose'); sel = '[data-__P__wm-whose="' + whose + '"]'; }
-      else if (lt) { later = !later; sel = '[data-__P__wm-later]'; }
-      else return;
+      var w = e.target.closest('[data-__P__wm-whose]'), sel;
+      if (!w) return;
+      whose = w.getAttribute('data-__P__wm-whose'); sel = '[data-__P__wm-whose="' + whose + '"]';
       renderFilters(); renderList(true); own = null; fitMap(true);
       var b = filtersEl.querySelector(sel); if (b) b.focus({ preventScroll: true });
       return;

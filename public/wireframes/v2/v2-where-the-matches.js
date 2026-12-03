@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:b735d04cfcd9 copy:c622c3967d3d */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:9850cabdddd3 copy:92eb3b6415f9 */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -113,6 +113,20 @@
      The stadium pins are rectangles and the idea pins pills from the same date, so a stadium is never read as a picked idea
      (the root's is-split class; the layers add-on's key follows). New labels are placeholders for the copywriter. */
   var SPLIT = true, PINCH = true, whose = 'all', later = true, city = '';
+  /* With WMSPLIT the Later rounds switch sits to the right of the count, a smaller switch beside a shorter count, so the
+     two share one line on a phone (3 Dec 2026, asked for). The filters row then holds only whose matches. */
+  var laterEl = null;
+  if (SPLIT) {
+    var countRow = document.createElement('div');
+    countRow.className = 'v2-wm-cr';
+    countEl.parentNode.insertBefore(countRow, countEl);
+    countRow.appendChild(countEl);
+    laterEl = document.createElement('button');
+    laterEl.type = 'button'; laterEl.className = 'v2-wm-tog'; laterEl.setAttribute('role', 'switch'); laterEl.setAttribute('data-v2-wm-later', '');
+    laterEl.innerHTML = '<span class="v2-wm-tog-t" aria-hidden="true"></span>Later rounds';
+    countRow.appendChild(laterEl);
+    laterEl.addEventListener('click', function () { later = !later; renderFilters(); renderList(true); own = null; fitMap(true); });
+  }
   if (SPLIT) root.classList.add('is-split');
   function teamsOf(n) { return n.indexOf(' and ') > -1 ? 'Your teams\u2019 matches' : n + (/s$/.test(n) ? '\u2019' : '\u2019s') + ' matches'; }
   var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
@@ -161,8 +175,9 @@
       filtersEl.setAttribute('aria-label', 'Choose the matches');
       filtersEl.innerHTML = (mine ? '<div class="v2-wm-seg" role="group" aria-label="Whose matches">' + [['team', teamsOf(cur)], ['all', 'All matches']].map(function (c) {
         return '<button type="button" class="v2-wm-chip" data-v2-wm-whose="' + c[0] + '" aria-pressed="' + (c[0] === whose) + '">' + esc(c[1]) + '</button>';
-      }).join('') + '</div>' : '') +
-        '<button type="button" class="v2-wm-tog" role="switch" data-v2-wm-later aria-checked="' + later + '"><span class="v2-wm-tog-t" aria-hidden="true"></span>Later rounds</button>';
+      }).join('') + '</div>' : '');
+      filtersEl.hidden = !mine;
+      laterEl.setAttribute('aria-checked', String(later));
       return;
     }
     var cs = chips();
@@ -184,7 +199,7 @@
   function renderList(animate) {
     var vs = visible(), ts = picks(), note = '';
     if (ts.length && !nswAll(ts).length) note = esc(names(ts)) + ' have no matches in NSW, so every NSW match is shown. ';
-    countEl.innerHTML = note + 'Showing ' + vs.length + ' of ' + NSW.length + ' matches in NSW.';
+    countEl.innerHTML = note + (SPLIT ? vs.length + ' of ' + NSW.length + ' matches in NSW' : 'Showing ' + vs.length + ' of ' + NSW.length + ' matches in NSW.');
     listEl.innerHTML = vs.map(card).join('') ||
       '<li class="v2-wm-m-none">No matches for this filter.</li>';
     if (animate) stagger([].slice.call(listEl.children), 28, 220);
@@ -560,10 +575,9 @@
   }
   filtersEl.addEventListener('click', function (e) {
     if (SPLIT) {
-      var w = e.target.closest('[data-v2-wm-whose]'), lt = e.target.closest('[data-v2-wm-later]'), sel;
-      if (w) { whose = w.getAttribute('data-v2-wm-whose'); sel = '[data-v2-wm-whose="' + whose + '"]'; }
-      else if (lt) { later = !later; sel = '[data-v2-wm-later]'; }
-      else return;
+      var w = e.target.closest('[data-v2-wm-whose]'), sel;
+      if (!w) return;
+      whose = w.getAttribute('data-v2-wm-whose'); sel = '[data-v2-wm-whose="' + whose + '"]';
       renderFilters(); renderList(true); own = null; fitMap(true);
       var b = filtersEl.querySelector(sel); if (b) b.focus({ preventScroll: true });
       return;
