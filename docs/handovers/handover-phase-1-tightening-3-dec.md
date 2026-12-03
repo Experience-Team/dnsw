@@ -38,7 +38,10 @@ Dated notes are at the end of `docs/history/phase-1.md`, `phase-2.md` and `exper
 
 ## Catch-up done
 
-- Full behaviour suite: running when this was written; the result is in the catch-up pull request.
+- Full behaviour suite: 430 passed, 4 skipped (local). CI then failed once on the Phase 2 full-screen map test; fixed below.
+- The full-screen map's cross was cut off by the map's grow (a clip to its old place) for the first part of the move, so a
+  tap there landed on the page underneath and closing was lost; CI's click hit that window. The cross is now hidden while
+  the map grows or shrinks and fades in when the move ends (`where-the-matches` master, copied to all three prototypes).
 - Annotations: the plan panel's note was updated in #776; no other note described the old outlines or square buttons.
 - `DESIGN.md` and the three history logs updated. An orphaned `.v2-p1-roadtrips` rule removed from `v2/v2-phase1.css`.
 
@@ -46,4 +49,3 @@ Dated notes are at the end of `docs/history/phase-1.md`, `phase-2.md` and `exper
 
 - Phase 2's "Going with friends?" card is still outlined.
 - The masters still have `#444` fallbacks for the soft grey.
-- The Phase 2 full-screen map test (open, then tap again to close) failed once in CI and never locally; cause unknown.

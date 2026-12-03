@@ -175,3 +175,5 @@ versions.
   share-options and social masters); cards, tags and fields stay square, and Drop goal is unchanged. From the shared masters,
   Go beyond regions and Where the matches are cards lose their outlines (match cards are tinted, your team's keeps a 2px ink
   ring), and Social's Visit buttons are underlined text links.
+- The full-screen map's cross is hidden while the map grows or shrinks, and fades in when it ends: during the move it sat
+  outside the cut and a tap on it was lost (the cause of the map test's occasional CI failure). All three prototypes.
