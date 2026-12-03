@@ -150,3 +150,5 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   and a place's sheet, from where they stay (its centre point). Names are labels only. `planRows()` in `v1-third-half.js` gives
   each row its `ll`; a row without one (a trip to Barrington Tops) is left out. Under each place, Add to maps now shows its
   suburb or stadium, never the travel line.
+- Asked for: Open the whole route in Google Maps leaves out things not placed on a day yet (Drop goal saves, places saved from
+  the map). They stay under Add to maps, each with its own links. Phase 1 has no days, so its route is unchanged.

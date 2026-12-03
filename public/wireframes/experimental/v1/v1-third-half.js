@@ -3813,7 +3813,9 @@
   function labelOf(it) { return it.title; }
   // Where it is, for the line under its name in Add to maps: a product's or place's suburb (never a travel line)
   function areaOf(it) { return it.kind === 'product' || it.kind === 'poi' ? it.place || '' : ''; }
-  function mapsUrl() { return MAPS ? MAPS.route(planRows().filter(function (r) { return r.ll; })) : null; }
+  // The route runs through what is on a day, in date order; things not placed yet (at 999) stay under Add to maps but out of
+  // the route (3 Dec 2026, asked for), as they have no place in its order
+  function mapsUrl() { return MAPS ? MAPS.route(planRows().filter(function (r) { return r.ll && r.at < 999; })) : null; }
   /* ---------- Add to calendar (22 Nov): a link per event, no .ics file ----------
      Each match or dated thing gets its own Google Calendar and Outlook link. Matches start at kick-off (Sydney time,
      so the times hold for someone in another time zone) and last two hours; a match still to be confirmed, a dated
