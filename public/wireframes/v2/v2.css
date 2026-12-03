@@ -172,6 +172,8 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 .v2-sv-note { margin: 0 0 var(--space-2); font-size: .8125rem; line-height: 1.4; color: var(--c-ink-2); }
 .v2-sv-list--matches + .v2-sv-list { margin-top: var(--space-5); }
 .v2-sv-row--match { grid-template-columns: 72px minmax(0, 1fr); }
+/* An interstate match: the name, then the Interstate tag (the page's dashed pill), wrapping under it if the name is long */
+.v2-sv-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); }
 .v2-sv-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft, rgba(17, 17, 17, .14)); }
 .v2-sv-pic { position: relative; display: block; width: 72px; height: 54px; overflow: hidden; background-color: #d8d6cc; background-size: cover; background-position: center; }
 .v2-sv-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

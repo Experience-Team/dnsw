@@ -176,10 +176,15 @@ test.describe('Version 2', () => {
     await expect(rows.locator('b').first()).toHaveText('France v USA');   // by date
     const lines = await sv.locator('.v2-sv-row--match .v2-sv-line').allTextContents();
     expect(lines).toEqual([
-      'Sat 2 Oct, 5:45pm Sydney time \u00b7 Docklands Stadium, Melbourne (Fan Zones and Villages TBA)',
-      'Sat 9 Oct, 7:45pm Sydney time \u00b7 Brisbane Stadium, Brisbane (Fan Zones and Villages TBA)',
+      'Sat 2 Oct, 5:45pm Sydney time (Fan Zones and Villages TBA)',   // outside NSW, where it is played is left out (3 Dec 2026)
+      'Sat 9 Oct, 7:45pm Sydney time (Fan Zones and Villages TBA)',
       'Sun 17 Oct, 7:45pm Sydney time \u00b7 Sydney Football Stadium, Sydney',
     ]);
+    // the two interstate matches carry the dashed Interstate tag by the name; the NSW one doesn't
+    const tags = sv.locator('.v2-sv-row--match .tp-tag--away');
+    await expect(tags).toHaveText(['Interstate', 'Interstate']);
+    expect(await tags.first().evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe('dashed');
+    await expect(rows.nth(2).locator('.tp-tag')).toHaveCount(0);
     await expect(sv.locator('.v2-sv-row--match .v2-sv-rm')).toHaveCount(0);
     // Clear all clears only what was added, and says the matches stay
     await sv.locator('#v2-sv-clear').click();
@@ -191,7 +196,7 @@ test.describe('Version 2', () => {
     // Copy plan lists them under Matches
     await sv.locator('#v2-sv-share').click();
     await sv.locator('[data-ss="copy"]').click();
-    await expect(sv.locator('#v2-ss-pre')).toContainText('Matches\n- France v USA: Sat 2 Oct, 5:45pm Sydney time');
+    await expect(sv.locator('#v2-ss-pre')).toContainText('Matches\n- France v USA (interstate): Sat 2 Oct, 5:45pm Sydney time (Fan Zones and Villages TBA)');
     await sv.locator('#v2-sv-x').click();
     await expect(sv).toBeHidden();
     // a switch swaps them: Scotland has no NSW match, so every one has the bracket
@@ -199,7 +204,8 @@ test.describe('Version 2', () => {
     await expect(btn.locator('.v2-pb-n')).toHaveText('3');
     await btn.click();
     await expect(rows.locator('b')).toHaveText(['Scotland v Uruguay', 'Ireland v Scotland', 'Scotland v Portugal']);
-    for (const l of await sv.locator('.v2-sv-line').allTextContents()) expect(l).toMatch(/\(Fan Zones and Villages TBA\)$/);
+    for (const l of await sv.locator('.v2-sv-line').allTextContents()) expect(l).toMatch(/Sydney time \(Fan Zones and Villages TBA\)$/);
+    await expect(sv.locator('.tp-tag--away')).toHaveCount(3);
     await sv.locator('#v2-sv-x').click();
     // Follow no team takes them out; with nothing added the button goes
     await page.locator('#v2-p1-pick [data-v2-clear]').click();
