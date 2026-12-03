@@ -82,7 +82,7 @@
 .rb-t-w { display: none; }
 .rb-d.is-card .rb-t-w { display: block; }
 .rb-d.is-card .rb-t { font-size: .875rem; }
-.rb-t .tp-dc-flags { display: inline-flex; gap: 2px; }
+.rb-t .tp-dc-flags { display: inline-flex; flex-basis: 100%; gap: 2px; margin-bottom: 2px; } /* the flags on their own line, the name below (3 Dec 2026) */
 .rb-t .tp-fl { display: block; width: 18px; height: auto; }
 .rb-t--free .rb-t-n { color: var(--c-ink-2); font-weight: var(--fw-reg, 400); }
 /* Days away from the trip's levels */
@@ -141,7 +141,9 @@
 .rb-things { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 .rb-it { display: flex; gap: var(--space-2); align-items: flex-start; min-width: 0; }
 .rb-it-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
-.rb-it--m > .tp-dc-flags { flex: none; display: inline-flex; gap: 2px; padding-top: 3px; }
+/* A match: the flags sit above its name, so the name lines up with the text around it (3 Dec 2026) */
+.rb-it--m { flex-direction: column; gap: var(--space-1); }
+.rb-it--m > .tp-dc-flags { flex: none; display: inline-flex; gap: 2px; }
 .rb-it--m .tp-fl { display: block; width: 20px; height: auto; }
 .rb-img { flex: none; width: 44px; height: 44px; border-radius: 6px; }
 .rb-nm { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); }
