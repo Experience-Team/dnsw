@@ -168,3 +168,8 @@ never ran.
 ## Where the matches are: a stadium pin opens its details (3 Dec 2026)
 
 - Asked for: on Where the matches are's map, a tap on a stadium pin opens a sheet with the stadium's picture, its host city and its NSW matches by date (teams, kick-off in Sydney time, Tickets on the official site), the team picked's marked Your team. It no longer narrows the list; the city and later-rounds filters stay. Made in the master and copied to every prototype.
+
+## Section links: the labels (3 Dec 2026)
+
+- Asked for: the section links read Highlights, Pick a team, Matches, Play Drop Goal, Go beyond, FAQs, At a glance,
+  Social, Share your plan, Get updates. Two changed: Drop goal is now Play Drop Goal, and Updates is now Get updates.
