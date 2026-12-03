@@ -75,7 +75,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(page.locator(`${$('-list')} li.is-yours`)).toHaveCount(0);
     });
 
-    test('the filters: all, Sydney, Newcastle and later rounds, and a stadium pin narrows the list until its chip is taken off', async ({ page }) => {
+    test('the filters: all, Sydney, Newcastle and later rounds', async ({ page }) => {
       await open(page);
       await chip(page, 'Sydney').click(); await expect(rows(page)).toHaveCount(13);
       await chip(page, 'Newcastle').click(); await expect(rows(page)).toHaveCount(4);
@@ -83,12 +83,36 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(rows(page).first()).toContainText('Teams to be decided');
       await expect(rows(page).first()).toContainText('Round of 16');
       await chip(page, /^All/).click(); await expect(rows(page)).toHaveCount(17);
+    });
+
+    // A stadium pin opens the stadium's details (3 Dec 2026; until then it narrowed the list): its matches in NSW by date, the team
+    // picked's marked, each with Tickets. The list stays as it was; the cross, Escape or a tap outside close it, focus back on the pin
+    test('a stadium pin opens its details: the stadium and its matches, and the list stays as it was', async ({ page }) => {
+      await open(page);
+      await settled(page);
+      const before = await rows(page).count(), sh = page.locator(`.${id}-sheet`);
       await pin(page, 'Newcastle Stadium').click();
-      await expect(rows(page)).toHaveCount(4);
-      await expect(pin(page, 'Newcastle Stadium')).toHaveAttribute('aria-pressed', 'true');
-      await page.locator(`${$('-filters')} .is-venue`).click();
-      await expect(rows(page)).toHaveCount(17);
-      await expect(page.locator(`${$('-filters')} [aria-pressed="true"]`)).toHaveText('All (17)');
+      await expect(sh).toBeVisible();
+      await expect(page.locator(`#${id}-sh-k`)).toHaveText('Stadium');
+      await expect(page.locator(`#${id}-sh-title`)).toHaveText('Newcastle Stadium');
+      await expect(page.locator(`#${id}-sh-title`)).toBeFocused();
+      await expect(sh.locator(`.${id}-sh-ms > li`)).toHaveCount(4);
+      await expect(sh.locator(`.${id}-sh-ms a.${id}-m-tix`)).toHaveCount(4);
+      expect(await sh.locator(`.${id}-sh-ms .${id}-m-d`).allTextContents()).toEqual(['Sun 3 Oct', 'Mon 4 Oct', 'Mon 11 Oct', 'Sun 17 Oct']);
+      await page.keyboard.press('Escape');
+      await expect(sh).toBeHidden();
+      await expect(pin(page, 'Newcastle Stadium')).toBeFocused();
+      await expect(rows(page)).toHaveCount(before);                                   // the list is not narrowed
+      // the team picked's matches are marked (France: one NSW match, so theirs is the one pin lit)
+      await follow(page, 'France');
+      await expect(rows(page)).toHaveCount(1);                                        // the list follows France first
+      await settled(page);
+      await pin(page, 'Sydney Football Stadium').locator(`.${id}-pin-n`).click();   // its name: zoomed out, Olympic Park's pin sits close by
+      await expect(sh.locator(`.${id}-sh-ms .${id}-m.is-yours`)).toHaveCount(1);
+      await expect(sh.locator(`.${id}-sh-ms .${id}-m.is-yours`)).toContainText('France v Samoa');
+      await expect(sh).toContainText('1 of them France');
+      await page.locator(`[data-${id}-sh-x]`).click();
+      await expect(sh).toBeHidden();
     });
 
     test('on a phone the filters are one row that runs to the screen\'s edges, and the filter that is on stays in view', async ({ page }) => {
@@ -96,9 +120,8 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       const g = await page.evaluate((s) => { const f = document.querySelector(s), ph = document.getElementById('tp-phone').getBoundingClientRect(), r = f.getBoundingClientRect();
         return { rows: new Set([...f.children].map((c) => Math.round(c.getBoundingClientRect().top))).size, left: Math.round(r.left - ph.left), right: Math.round(ph.right - r.right) }; }, $('-filters'));
       expect(g).toEqual({ rows: 1, left: 0, right: 0 });
-      // A stadium chip at the end scrolls the row; taking it off brings the chosen filter back into view
-      await pin(page, 'Stadium Australia').click();
-      await page.locator(`${$('-filters')} .is-venue`).click();
+      // The last chip scrolls the row; the filter that is on stays in view
+      await chip(page, 'Later rounds').click();
       await expect.poll(() => page.locator(`${$('-filters')} [aria-pressed="true"]`).evaluate((b) => { const r = b.getBoundingClientRect(), f = b.parentElement.getBoundingClientRect(); return r.left >= f.left && r.right <= f.right; })).toBe(true);
     });
 
@@ -141,7 +164,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
     });
 
     // Full screen (2 Dec 2026): the icon in the map's corner opens it over the whole screen with the page behind out of reach; the cross
-    // or Escape puts it back where it was, focus returns to the icon, and a pin still narrows the list
+    // or Escape puts it back where it was, focus returns to the icon, and a pin's sheet stacks over it
     for (const size of [PHONE, WIDE]) {
       test(`the map opens full screen and closes back into its place (${size.width} wide)`, async ({ page }) => {
         await open(page, 'reset', size);
@@ -157,8 +180,12 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         const box = await map.boundingBox(), phone = await page.locator('#tp-phone').boundingBox();
         expect([box.x, box.y, box.width, box.height].map(Math.round)).toEqual([phone.x, phone.y, phone.width, phone.height].map(Math.round));
         expect(await page.locator('#tp-phone .tp-body').evaluate((b) => b.inert)).toBe(true);
+        // a pin's details sheet stacks over the full screen map; closing it leaves the map open (check 10)
         await pin(page, 'Newcastle Stadium').click();
-        await expect(page.locator($('-count'))).toHaveText('Showing 4 of 17 matches in NSW.');
+        await expect(page.locator(`.${id}-sheet`)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(page.locator(`.${id}-sheet`)).toBeHidden();
+        await expect(btn).toHaveAccessibleName('Close the full screen map');
         await page.keyboard.press('Escape');
         await expect(btn).toHaveAccessibleName('Show the map full screen');
         await expect(btn).toBeFocused();
@@ -231,10 +258,10 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         expect(await scale(), 'Ideas off zooms in').toBeGreaterThan(wide);
         await page.locator(`[data-${id}-layer="ideas"]`).click(); await settled(page);
         expect(await scale(), 'Ideas on zooms back out').toBeCloseTo(wide, 0);
-        // Picking Newcastle still zooms in to that city
-        await pin(page, 'Newcastle Stadium').click(); await settled(page);
+        // Showing only Newcastle still zooms in to that city
+        await chip(page, 'Newcastle').click(); await settled(page);
         expect(await scale()).toBeGreaterThan(wide);
-        await pin(page, 'Newcastle Stadium').click(); await settled(page);
+        await chip(page, /^All/).click(); await settled(page);
         // Every idea shown can be tapped: none sits inside a stadium pin's tap area
         await expect(page.locator(`${$('-map')} .${id}-dots`)).not.toHaveClass(/is-out/);
         const clash = await page.evaluate((id) => {
