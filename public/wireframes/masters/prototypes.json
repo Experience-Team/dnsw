@@ -73,7 +73,7 @@
       },
       "why": {
         "layers": "The map's Ideas and Fan zones and pubs layers and a pin's details sheet: Phase 1 only from 1 Dec 2026; in every prototype since 2 Dec 2026 (asked for), so the home page map is the same everywhere.",
-        "tokens": "SPOTG is the fan-spots component's global (Experimental keeps Phase 2's v1FanSpots). WMADD: Add on a pin's sheet, only in Phase 1, whose Your plan keeps ideas and fan spots; Phase 2's and Experimental's plans keep ideas against days, so their pin sheets show the details without Add. VENUE: the page's venue-name lookup (window.cnVenue, concepts-fixtures.js), so pins, match cards and a stadium's sheet use the venue's one name; null in Phase 2, which keeps its short pin labels (Olympic Park, Moore Park, Newcastle) and the fixture's name (3 Dec 2026). WMSPLIT: the filters split into whose matches, a Later rounds switch and city buttons on the map, with rectangle stadium pins and pill idea pins (3 Dec 2026, after testing); false in Phase 2, which keeps its one row of filters and round pins. WMCROSS: hides the full-screen map's cross while the map grows or shrinks (3 Dec 2026); ':not(*)' in Phase 2, which is frozen, so its cross stays as it was. WMPINCH: pinch to zoom the map, and drag it once zoomed in (3 Dec 2026, asked for); false in Phase 2, which is frozen. WMMULTI: the map, list and filters follow every team picked, not only the first (3 Dec 2026, asked for); false in Phase 1, which follows one team."
+        "tokens": "SPOTG is the fan-spots component's global (Experimental keeps Phase 2's v1FanSpots). WMADD: Add on a pin's sheet, in Phase 1, whose Your plan keeps ideas and fan spots, and in Experimental (3 Dec 2026), whose plan supplies its own Add through window.exMapAdd; Phase 2's plan keeps ideas against days, so its pin sheets show the details without Add. VENUE: the page's venue-name lookup (window.cnVenue, concepts-fixtures.js), so pins, match cards and a stadium's sheet use the venue's one name; null in Phase 2, which keeps its short pin labels (Olympic Park, Moore Park, Newcastle) and the fixture's name (3 Dec 2026). WMSPLIT: the filters split into whose matches, a Later rounds switch and city buttons on the map, with rectangle stadium pins and pill idea pins (3 Dec 2026, after testing); false in Phase 2, which keeps its one row of filters and round pins. WMCROSS: hides the full-screen map's cross while the map grows or shrinks (3 Dec 2026); ':not(*)' in Phase 2, which is frozen, so its cross stays as it was. WMPINCH: pinch to zoom the map, and drag it once zoomed in (3 Dec 2026, asked for); false in Phase 2, which is frozen. WMMULTI: the map, list and filters follow every team picked, not only the first (3 Dec 2026, asked for); false in Phase 1, which follows one team."
       },
       "settings": {
         "phase1": {
@@ -101,7 +101,7 @@
         "experimental": {
           "tokens": {
             "SPOTG": "v1",
-            "WMADD": "false",
+            "WMADD": "true",
             "VENUE": "window.cnVenue",
             "WMSPLIT": "true",
             "WMCROSS": "",

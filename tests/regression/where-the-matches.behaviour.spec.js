@@ -453,24 +453,33 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
           await page.locator(`[data-${id}-dot="${key}"] i`).click({ timeout: 2000 });
         }).toPass({ timeout: 20000 });
         await expect(page.locator(`#${id}-sh-title`)).toBeFocused();
-        // Add under the picture, on the right, only where the page's plan keeps what a pin adds (the token WMADD: Phase 1, since
-        // 2 Dec 2026); in Phase 2 and Experimental the sheet shows the details, and Escape still goes back to the pin
+        // Add under the picture, on the right, only where the page's plan keeps what a pin adds (the token WMADD: Phase 1 since
+        // 2 Dec 2026, Experimental since 3 Dec); in Phase 2 the sheet shows the details, and Escape still goes back to the pin
         if (!WMADD) {
           await expect(page.locator(`.${p.prefix}is-row .${p.prefix}add`)).toHaveCount(0);
           await page.keyboard.press('Escape');
           await expect(page.locator(`[data-${id}-dot="${key}"]`)).toBeFocused();
           return;
         }
-        const g = await page.evaluate((id) => { const a = document.querySelector(`.${id.split('-')[0]}-is-row .${id.split('-')[0]}-add`).getBoundingClientRect(), i = document.querySelector(`.${id.split('-')[0]}-is-img`).getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; }, id);
+        const g = await page.evaluate((id) => { const a = document.querySelector(`.${id.split('-')[0]}-is-row :is(.${id.split('-')[0]}-add, [data-map-add])`).getBoundingClientRect(), i = document.querySelector(`.${id.split('-')[0]}-is-img`).getBoundingClientRect(); return { right: Math.round(i.right - a.right), below: Math.round(a.top - i.bottom) }; }, id);
         expect(g.right).toBe(0);
         expect(g.below).toBeGreaterThanOrEqual(0);
         expect(g.below).toBeLessThan(24);
-        const add = page.locator(`.${p.prefix}is-row .${p.prefix}add`);
+        // Experimental draws its plan's own Add (window.exMapAdd, data-map-add), which saves into its plan (3 Dec 2026)
+        const add = page.locator(`.${p.prefix}is-row :is(.${p.prefix}add, [data-map-add])`);
         await add.click();
         await expect(add).toHaveAttribute('aria-pressed', 'true');
         await page.keyboard.press('Escape');
         await expect(page.locator(`[data-${id}-dot="${key}"]`)).toBeFocused();
         await expect(page.locator(`[data-${id}-dot="${key}"]`)).toHaveClass(/is-added/);
+        // and it is in the plan: a press again takes it back out
+        if (p.prefix === 'ex-') {
+          expect(await page.evaluate((k) => window.tpPicker.state.added.some((x) => x.id === 'i:' + k.slice(5)), key)).toBe(true);
+          await page.locator(`[data-${id}-dot="${key}"] i`).click();
+          await add.click();
+          await expect(add).toHaveAttribute('aria-pressed', 'false');
+          expect(await page.evaluate((k) => window.tpPicker.state.added.some((x) => x.id === 'i:' + k.slice(5)), key)).toBe(false);
+        }
       });
 
       // 3 Dec 2026, after testing: a stadium pin read as an idea pin. Stadiums are rectangles, ideas pills, and the key matches
