@@ -203,7 +203,8 @@
             "NAME": "Phase 1",
             "TABLE": "false",
             "FOCUSRING": "\n<link rel=\"stylesheet\" href=\"../no-focus-ring.css\" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->",
-            "VENUE": "window.cnVenue"
+            "VENUE": "window.cnVenue",
+            "LOGOFOOT": "true"
           }
         },
         "phase2": {
@@ -215,7 +216,8 @@
             "NAME": "Phase 2",
             "TABLE": "true",
             "FOCUSRING": "",
-            "VENUE": "null"
+            "VENUE": "null",
+            "LOGOFOOT": "false"
           }
         },
         "experimental": {
@@ -227,13 +229,14 @@
             "NAME": "Experimental",
             "TABLE": "true",
             "FOCUSRING": "",
-            "VENUE": "window.cnVenue"
+            "VENUE": "window.cnVenue",
+            "LOGOFOOT": "true"
           }
         }
       },
       "why": {
         "all": "Drop goal, in its own frame. From Phase 2's copy (2 Dec 2026, agreed): the 28 Nov playtest changes reach every prototype. The practice kick in its own frame (banner, steps, finger or pointer, lights off then on) was Experimental only, then went to all three (3 Dec 2026, asked for).",
-        "tokens": "PLAY and SAVED are the page's own objects the game talks to; STORE is the page's storage prefix, so the game's keys sit with the page's and Reset clears them (Experimental's page files Phase 2's flow-c: keys under its own exp:, so its keys are exp:flow-c:; until 2 Dec 2026 its game used flow-c: alone, so it never saw the page's plan and its count stayed at 0); NAME is the tab title; FOCUSRING is Phase 1's temporary stylesheet that hides focus rings for the video. TABLE: whether the nation table shows, with Share the table and a goal's +3 and points; off in Phase 1 (2 Dec 2026, asked for), where they are taken out of the game. VENUE: the venue-name lookup (window.cnVenue, concepts-fixtures.js), so the result card's match line and travel line use each stadium's one name; null in Phase 2, which keeps them as they were (3 Dec 2026).",
+        "tokens": "PLAY and SAVED are the page's own objects the game talks to; STORE is the page's storage prefix, so the game's keys sit with the page's and Reset clears them (Experimental's page files Phase 2's flow-c: keys under its own exp:, so its keys are exp:flow-c:; until 2 Dec 2026 its game used flow-c: alone, so it never saw the page's plan and its count stayed at 0); NAME is the tab title; FOCUSRING is Phase 1's temporary stylesheet that hides focus rings for the video. TABLE: whether the nation table shows, with Share the table and a goal's +3 and points; off in Phase 1 (2 Dec 2026, asked for), where they are taken out of the game. VENUE: the venue-name lookup (window.cnVenue, concepts-fixtures.js), so the result card's match line and travel line use each stadium's one name; null in Phase 2, which keeps them as they were (3 Dec 2026). LOGOFOOT: the logo bottom right and a wider Invite your mates (3 Dec 2026, asked for); false in Phase 2, which is frozen.",
         "dest": "The folder each prototype's page already loads the game from."
       }
     },

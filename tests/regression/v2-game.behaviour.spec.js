@@ -29,16 +29,22 @@ test.describe('Version 2', () => {
     });
   }
 
-  test('Invite your mates to play: on a phone in the page it wraps to two lines beside the logo, centred on Back\'s row', async ({ page }) => {
+  // 3 Dec 2026, asked for: the logo sits bottom right, and Invite your mates takes the top row's room, on one line from beside
+  // Back to beside How to play, centred on Back's row
+  test('Invite your mates to play: on a phone in the page it runs on one line between Back and How to play; the logo is bottom right', async ({ page }) => {
     await openGame(page, 'Wales');
     const g = inGame(page), btn = g.locator('#dg-share');
     await expect(btn).toBeVisible();
-    const b = await btn.boundingBox(), back = await page.locator('#v2-play-close').boundingBox();
-    const logo = await g.locator('.dg-logo').boundingBox();
-    expect(b.height).toBe(44);                                                      // two lines
+    const b = await btn.boundingBox(), back = await page.locator('#v2-play-close').boundingBox(), frame = await page.locator('#v2-game').boundingBox();
+    const logo = await g.locator('.dg-logo').boundingBox(), foot = await g.locator('#dg-head').boundingBox();
+    expect(b.height).toBe(36);                                                      // one line
     expect(Math.abs((b.y + b.height / 2) - (back.y + back.height / 2))).toBeLessThanOrEqual(1);
-    expect(b.x - (logo.x + logo.width)).toBeGreaterThanOrEqual(12);                 // clear of the logo
-    await expect(g.locator('.dg-share-a')).toHaveText('Invite your mates');
+    expect(b.x - (back.x + back.width)).toBeGreaterThanOrEqual(12);                 // clear of Back
+    expect(b.width).toBeGreaterThan(200);
+    await expect(g.locator('#dg-share-t')).toHaveText('Invite your mates to play');
+    expect(Math.round(frame.x + frame.width - (logo.x + logo.width))).toBe(16);    // bottom right, 16px in
+    expect(Math.round(frame.y + frame.height - (logo.y + logo.height))).toBe(16);
+    expect(logo.y).toBeGreaterThanOrEqual(foot.y + foot.height);                    // clear of the foot's words
   });
 
   test('Drop goal: with reduced motion the result shows straight away', async ({ page }) => {
