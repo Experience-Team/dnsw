@@ -137,7 +137,7 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 
 | Component | Copy in this prototype | Copied from | Copied | Differs by |
 | --- | --- | --- | --- | --- |
-| Where the matches are (the map and match list) | `v2-where-the-matches.js`, `.css`, drawn into `#v2-wm` | `../masters/where-the-matches/`, made from this prototype's own section | 1 Dec 2026 | settings only (prefix `v2-`, heading `h2`) |
+| Where the matches are (the map and match list) | `v2-where-the-matches.js`, `.css`, drawn into `#v2-wm` | `../masters/where-the-matches/`, made from this prototype's own section | 1 Dec 2026 | settings only (prefix `v2-`, heading `h2`); the split filters with Later rounds beside the count (`WMSPLIT`) and pinch to zoom (`WMPINCH`), 3 Dec 2026; one team only (`WMMULTI` false) |
 | Its layers add-on (Ideas, Fan zones and pubs, a pin's sheet) | `v2-where-the-matches-layers.js`, `.css` | `../masters/where-the-matches/` | 1 Dec 2026 | Phase 1 only (agreed 1 Dec 2026) |
 | The drawn NSW base map | `v2-nsw-basemap.js` (`window.v2BaseMap`) | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
 | Fan spots (sample fan zones, villages and pubs) | `v2-fanspots.js` | `../masters/fan-spots/` | 2 Dec 2026 | none |

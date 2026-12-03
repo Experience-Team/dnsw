@@ -264,3 +264,9 @@ Asked for after testing: on a match day a morning was filled and the afternoon s
 - Annotations now describe the split filters, the pin shapes and the precincts for the team picked.
 - A test checks one name per venue: a venue renamed in the data shows the new name on the pins, the cards and the stadium sheet.
 - Handover: `docs/handovers/handover-tester-feedback-3-dec.md`.
+
+### 3 Dec 2026: Home teams, the map, Drop goal (catch-up)
+
+- The hero meets the header in the phone frame too. The team grid stays after a pick; several teams, with Clear teams; Pick another team in a sheet on phones. The map, precincts and share follow every team; Drop goal keeps the first.
+- Where the matches are: pinch to zoom; Later rounds beside a shorter count. Copy plan: For group chat. Drop goal: logo bottom right, wider Invite your mates, a picture for every result.
+- Handover: `docs/handovers/handover-home-teams-map-drop-goal-3-dec.md`.

@@ -258,3 +258,9 @@ never ran.
 - Annotations now describe the split filters, the pin shapes and unselecting the team picked.
 - A test checks one name per venue across the pins, cards and stadium sheet. Phase 2 keeps its own names.
 - Handover: `docs/handovers/handover-tester-feedback-3-dec.md`.
+
+### 3 Dec 2026: Home teams, the map, Drop goal (catch-up)
+
+- Where the matches are: pinch to zoom; Later rounds beside a shorter count, with a smaller switch. Still one team (`WMMULTI` false).
+- Copy plan: For group chat. Drop goal: the logo bottom right, a wider Invite your mates, a picture for every result.
+- Handover: `docs/handovers/handover-home-teams-map-drop-goal-3-dec.md`.

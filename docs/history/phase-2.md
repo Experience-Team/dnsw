@@ -185,3 +185,9 @@ versions.
 - Phase 2 is frozen: the full-screen map's cross fix (hidden while the map moves) is switched off here by the
   where-the-matches master's `WMCROSS` token, so Phase 2's cross shows and behaves as it did. Its map test now presses
   close once the map has finished opening.
+
+### 3 Dec 2026: Home teams, the map, Drop goal (catch-up)
+
+- Asked for despite the freeze: the team grid stays after a pick; several teams can be followed, with Clear teams; on phones, Pick another team opens the grid in a sheet with a Save bar. The map and list follow every team (`WMMULTI`).
+- Pinch and the Later rounds change are off here (`WMPINCH` false, `WMSPLIT` false).
+- Handover: `docs/handovers/handover-home-teams-map-drop-goal-3-dec.md`.
