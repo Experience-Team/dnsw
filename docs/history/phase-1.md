@@ -117,3 +117,14 @@ never ran.
   game closes. Changed in the Play section master and copied to Phase 1, Phase 2 and Experimental.
 - Your plan's empty state keeps its own Play now and Or see all the places; only Home's pair went. Its link style moved into
   `v2/v2.css`.
+
+## Critique fixes, and a team pick fills Your plan (2 to 3 Dec 2026)
+
+- From the Phase 1 critique (#756): the articles stay first and the same for everyone (a requirement, now in CLAUDE.md and
+  the critique ignore list); the double load of the how-to-play snippet fixed (also in Phase 2 and Experimental); a
+  subheading under the articles, "Ideas for your trip. Tap Add on any you'd like to keep in your plan."; a key under the
+  map, and inside it at full screen; a pin's name opens its sheet as its mark does; "To be sourced" on the empty picture
+  frames; focus rings hidden while videos are made.
+- A team pick puts its pool matches in Your plan (#761), first and by date, drawn from the pick rather than stored. A match
+  outside NSW shows the dashed Interstate tag by its name and "(Fan Zones and Villages TBA)" in place of its venue. No
+  Remove on match rows; Clear all leaves them; the button counts them and bumps on a new pick.
