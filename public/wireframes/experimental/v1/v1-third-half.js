@@ -3966,8 +3966,36 @@
     if (later.length) { lines.push('', 'Not placed yet:'); later.forEach(function (it) { lines.push('- ' + it.title); }); }
     return lines.join('\n');
   }
+  /* For group chat (3 Dec 2026, asked for): short enough to read in a chat, one line each with an emoji to scan by: the days in
+     NSW, the matches with when and where, what is planned on which day, the rest by name, and a link that opens the plan.
+     Copy is a placeholder */
+  function groupText() {
+    var t = trip(), lines = ['\uD83C\uDFC9 Rugby World Cup 2027 in NSW \uD83C\uDFC9'];
+    if (t && t.from && t.to) lines.push('\uD83D\uDCC5 In NSW ' + tp.isoRange(t.from, t.to));
+    var ms = tp.own() ? tp.userMatches() : [], rows = [];
+    if (ms.length) {
+      lines.push('', 'The matches (Sydney time)');
+      ms.forEach(function (m) { var f = m.f; lines.push('\uD83C\uDFDF\uFE0F ' + f.d + ', ' + (f.k || TBC_L) + ' \u00B7 ' + matchName(f) + ' \u00B7 ' + VN(f.v)); });
+    }
+    state.added.forEach(function (it) {
+      if (it.kind === 'match' || it.kind === 'kick' || it.unplaced) return;
+      var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
+      var when = it.kind === 'trip' && it.nights ? spanLabel(it.start, it.start + it.nights) : it.day;
+      rows.push({ at: at, line: (it.kind === 'trip' ? '\uD83E\uDDF3 ' : '\uD83D\uDCA1 ') + when + ' \u00B7 ' + it.title });
+    });
+    rows.sort(function (a, b) { return a.at - b.at; });
+    var later = tp.waiting().concat(tp.kicks());
+    if (rows.length || later.length) {
+      lines.push('', 'While we\u2019re there');
+      rows.forEach(function (r) { lines.push(r.line); });
+      later.forEach(function (it) { lines.push('\uD83D\uDCCC ' + it.title + ' (day to be decided)'); });
+    }
+    lines.push('', 'Who\u2019s in? The whole plan: ' + planLink());
+    return lines.join('\n');
+  }
   var FORMATS = [
     { id: 'detailed', chip: 'Detailed', text: function () { return planText(); }, label: 'Your plan in full', msg: 'Copied. Paste it into a note, an email or a chat.' },
+    { id: 'group', chip: 'For group chat', text: function () { return groupText(); }, label: 'Short, with a link to your plan', msg: 'Copied. Paste it into your group chat.' },
     { id: 'compact', chip: 'Compact', text: function () { return compactText(); }, label: 'One line each', msg: 'Copied. Paste it into a note, an email or a chat.' },
     { id: 'ai', chip: 'For AI assistant', text: function () { return aiText(); }, label: 'Your plan with a short request', msg: 'Copied. Paste it into your AI assistant.' }
   ];
