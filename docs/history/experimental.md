@@ -187,3 +187,25 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   Drop goal's result card and Sydney Olympic Park's summary ("Visit Stadium Australia"). The map pins now show the venue's
   name instead of the precinct (Olympic Park, Moore Park, Newcastle). The precinct names (Sydney Olympic Park, Moore Park)
   stay as titles of the precinct cards and the host city sheet, as they name the area, not the stadium.
+
+## One current stay and one set of days (3 Dec 2026)
+
+Asked for after testing: a tester moved from Surry Hills to Bondi and moved their arrival day with the opening sentence, and one
+idea card then read both "from Bondi" and "from Surry Hills", while the copied plan and the route kept Surry Hills.
+
+- **Stay.** An added idea used to save its travel line ("35 min walk from Surry Hills") with it, so the stay was copied into every
+  saved idea. That copy reached the plan's rows, the item sheet's Where, the copied plan in each format, the table, the calendar
+  file, the share link and, before the maps-links change, the route (which searched that text). An idea now saves no place:
+  `tp.itemPlace(it)` (`v1/v1-third-half.js`) works its travel line out from the current stay each time it is read, and
+  `v1/v1-teams.js` strips the old line from saves and shared links as they load. The route never includes the stay; it runs
+  through the plan's stops by their coordinates.
+- **Days.** When the first or last day changes (`tpPicker.onDays`, called by `setTrip`), each added idea that no longer sits on
+  free time inside the days is placed again by the ideas engine (`reflowDays`), the same way Add places it; one with no room left
+  goes to the waiting list. Ideas still on free time stay where they are. Matches, screenings and anything tied to a match keep
+  their own dates. The free-days count and timeline follow, as they read the trip. No toast says ideas moved; the days toast
+  already confirms the change.
+- `tests/regression/experimental-plan.behaviour.spec.js` ("changing where you stay and your first day leaves no trace of the old
+  ones") starts in Surry Hills on 13 Oct, adds three ideas, moves to Bondi and to 14 Oct, then checks the page, the Your plan
+  sheet, every copied and shared output and the decoded share link. It allows Surry Hills only as an idea on Home's map, in the
+  getting-around note and in the list of places, and 13 Oct only as a plain date in the calendars.
+- Phase 2 is untouched: none of these files is shared with it.

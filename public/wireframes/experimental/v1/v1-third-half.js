@@ -1596,6 +1596,26 @@
   tp.ideasForDay = ideasForDay;
   function itemNeed(it) { return ilNeed({ dur: it.dur || it.kindLabel }); }
   function ilItem(i, c) { return { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(c.d), slots: c.slots, area: i.area, when: c.when, need: ilNeed(i), dur: i.dur }; }
+  /* When the days change (3 Dec 2026, asked for: a tester moved their arrival day and an idea stayed on the old one, "outside
+     your days"): every added idea whose morning or afternoon is no longer free inside the new days is placed again by the same
+     engine, on the first free day that fits (one in the same area first), or goes to Saved, not placed yet when none does. An
+     option (on a busy day, no blocks) moves with its day only when that day is now outside. Ideas still free where they are stay
+     put. Matches, screenings and things tied to a match keep their date: it is the match's. Runs inside tp.setTrip, before it saves. */
+  function reflowDays() {
+    var g0 = stayGrid(); if (!g0) return;
+    state.added.slice().forEach(function (it) {
+      if (String(it.id).indexOf('i:') !== 0 || it.unplaced) return;
+      var g = stayGrid(it.id), rowOf = {}; g.rows.forEach(function (r) { rowOf[r.d] = r; });
+      var d0 = tp.dayOf(it.day), inside = d0 >= g.a && d0 <= g.z;
+      var ok = it.slots ? it.slots.every(function (x) { var r = rowOf[x.d]; return r && r[x.b] && r[x.b].s === 'free'; }) : inside;
+      if (ok) return;
+      var iid = it.id.slice(2), idea = IDEAS.filter(function (x) { return x.id === iid; })[0];
+      var c = idea ? ilFit(idea, g) : null;
+      if (c && !c.reason) { it.day = dayLabel(c.d); it.slots = c.slots; it.when = c.when; delete it.opt; it.kindLabel = idea.dur || it.kindLabel.replace(/ · option$/, ''); }
+      else { it.day = ''; it.unplaced = true; delete it.slots; delete it.when; delete it.opt; }
+    });
+  }
+  tp.onDays(reflowDays);
   function ilLoad() { try { var a = JSON.parse(localStorage.getItem('tp-liked-v1') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
   function ilSave() { try { localStorage.setItem('tp-liked-v1', JSON.stringify(ilLiked)); } catch (e) {} }
   var ilLiked = ilLoad(), ilMoving = false, ilPrevFree = null;
@@ -2374,6 +2394,13 @@
     if (!out.length && it.place) out.push(it.place);
     return out;
   };
+  /* Where an added item is, as a line: an idea's travel time from where they stay now (an added idea keeps no copy of it,
+     v1-teams.js bare(), 3 Dec 2026), anything else its own place (a suburb, a stadium, a fan zone) */
+  function itemPlace(it) {
+    if (it && String(it.id || '').indexOf('i:') === 0) { var iid = it.id.slice(2).replace(/@.*$/, ''), idea = IDEAS.filter(function (x) { return x.id === iid; })[0]; if (idea) return howLine(idea); }
+    return it && it.place || '';
+  }
+  tp.itemPlace = itemPlace;
   tp.goOne = function (m) { return goOne(m); };
   tp.itemLL = function (it) { return addedLL(it); }; // where an added item is (26 Nov 2026: the plan's map)
   tp.venueLL = function (v) { return GEO && GEO.venues[v] ? GEO.venues[v] : null; };
@@ -2490,7 +2517,7 @@
     h += '<p class="tp-pm-type">' + esc(it.kindLabel || 'Added') + '</p>';
     h += '<h2 class="cn-pp-title provenance-gap" id="tp-pm-title">' + esc(it.title) + '</h2>';
     h += '<dl class="pl-option-facts cn-pp-facts tp-pm-summary"><div><dt>When</dt><dd>' + esc(it.endDay ? (it.when || it.day + ' to ' + it.endDay) + ', ' + it.nights + (it.nights === 1 ? ' night' : ' nights') : it.day) + (it.matchName ? ', for ' + esc(it.matchName) : '') + '</dd></div>' +
-      (it.place ? '<div><dt>Where</dt><dd><span class="provenance-gap">' + esc(it.place) + '</span></dd></div>' : '') +
+      (itemPlace(it) ? '<div><dt>Where</dt><dd><span class="provenance-gap">' + esc(itemPlace(it)) + '</span></dd></div>' : '') +
       (it.note ? '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(it.note) + '</span></dd></div>' : '') + '</dl>';
     if (cl) {
       var who = cl.filter(function (c) { return !c.closed; }), shut = cl.some(function (c) { return c.closed; });
@@ -3678,12 +3705,12 @@
       things.forEach(function (it) {
         // A longer trip is a span: "Tue 12 to Thu 14 Oct: Hunter Valley (2 nights)"
         if (it.kind === 'trip') { var c = tp.clashes()[it.id]; lines.push('- ' + (it.nights ? spanLabel(it.start, it.start + it.nights) : it.day) + ': ' + it.title + (it.nights ? ' (' + it.nights + (it.nights === 1 ? ' night' : ' nights') + ')' : ' (day trip)') + (c ? ' [clashes with ' + c.map(function (x) { return x.name + ', ' + x.day; }).join('; ') + ']' : '')); return; }
-        lines.push('- ' + it.day + ': ' + it.title + (it.place ? ', ' + it.place : '') + (it.matchName ? ' (for ' + it.matchName + ')' : ''));
+        lines.push('- ' + it.day + ': ' + it.title + (itemPlace(it) ? ', ' + itemPlace(it) : '') + (it.matchName ? ' (for ' + it.matchName + ')' : ''));
       });
     }
     if (waiting.length) {
       lines.push('', 'Saved, not placed yet' + (stay() ? ' (no free day fits these yet):' : ' (they go into free days once you set your days):'));
-      waiting.forEach(function (it) { lines.push('- ' + it.title + (it.place ? ', ' + it.place : '')); });
+      waiting.forEach(function (it) { lines.push('- ' + it.title + (itemPlace(it) ? ', ' + itemPlace(it) : '')); });
     }
     if (kicks.length) {
       lines.push('', 'Saved, not placed yet, from ' + PLAY + ' (plan a day there yourself):');
@@ -3765,12 +3792,12 @@
     state.added.forEach(function (it) {
       if (it.kind === 'match') return;
       if (it.kind === 'kick') { var kl = tp.kickLine(it); rows.push({ at: 999, date: 'Not placed yet', time: '', what: it.title, kind: KIND.kick, where: kl, place: it.title, ll: stopLLOf(it), label: it.title, note: 'Saved from ' + PLAY }); return; }
-      if (it.unplaced) { rows.push({ at: 999, date: 'Not placed yet', time: '', what: it.title, kind: KIND[it.kind] || 'Place', where: it.place || '', place: it.place || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: 'Saved from the map' }); return; }
+      if (it.unplaced) { rows.push({ at: 999, date: 'Not placed yet', time: '', what: it.title, kind: KIND[it.kind] || 'Place', where: itemPlace(it) || '', place: itemPlace(it) || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: 'Saved from the map' }); return; }
       var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
       var trip = it.kind === 'trip', c = trip && tp.clashes()[it.id];
       rows.push({ at: at, date: trip && it.nights ? spanLabel(it.start, it.start + it.nights) : it.day, time: '', what: it.title,
         kind: trip ? (it.nights ? 'Longer trip (' + it.nights + (it.nights === 1 ? ' night)' : ' nights)') : 'Day trip') : (KIND[it.kind] || 'Added'),
-        where: trip ? it.title + (it.place ? ' (' + it.place + ')' : '') : it.place || '', place: trip ? it.title : it.place || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: c ? 'Clashes with ' + c.map(function (x) { return x.name + ', ' + x.day; }).join('; ') : (it.matchName ? 'For ' + it.matchName : '') });
+        where: trip ? it.title + (itemPlace(it) ? ' (' + itemPlace(it) + ')' : '') : itemPlace(it) || '', place: trip ? it.title : itemPlace(it) || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: c ? 'Clashes with ' + c.map(function (x) { return x.name + ', ' + x.day; }).join('; ') : (it.matchName ? 'For ' + it.matchName : '') });
     });
     return rows.sort(function (a, b) { return a.at - b.at; });
   }
@@ -3840,7 +3867,7 @@
       if (d == null || isNaN(d) || d < 0 || d > 60) return;
       var trip = it.kind === 'trip', n = trip && it.nights ? it.nights : 0;
       out.push({ d: d, what: it.title + (trip ? (n ? ' (' + n + (n === 1 ? ' night)' : ' nights)') : ' (day trip)') : ''), when: (n ? spanLabel(d, d + n) : it.day || dayLabel(d)) + ', all day',
-        where: it.place || (trip ? it.title : ''), at: null, days: n + 1, note: 'From your Rugby World Cup 2027 plan.' + (it.matchName ? ' For ' + it.matchName + '.' : '') });
+        where: itemPlace(it) || (trip ? it.title : ''), at: null, days: n + 1, note: 'From your Rugby World Cup 2027 plan.' + (it.matchName ? ' For ' + it.matchName + '.' : '') });
     });
     return out.sort(function (a, b) { return a.d - b.d || (a.at || 0) - (b.at || 0); });
   }
@@ -3874,7 +3901,7 @@
       if (it.kind === 'match' || it.kind === 'kick' || it.unplaced) return;
       var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
       var when = it.kind === 'trip' && it.nights ? spanLabel(it.start, it.start + it.nights) : it.day;
-      rows.push({ at: at, k: 1, line: when + ': ' + it.title + (it.kind === 'trip' ? (it.nights ? ' (' + it.nights + (it.nights === 1 ? ' night)' : ' nights)') : ' (day trip)') : (it.place ? ', ' + it.place : '')) });
+      rows.push({ at: at, k: 1, line: when + ': ' + it.title + (it.kind === 'trip' ? (it.nights ? ' (' + it.nights + (it.nights === 1 ? ' night)' : ' nights)') : ' (day trip)') : (itemPlace(it) ? ', ' + itemPlace(it) : '')) });
     });
     rows.sort(function (a, b) { return a.at - b.at || a.k - b.k; });
     if (rows.length) { lines.push(''); rows.forEach(function (r) { lines.push('- ' + r.line); }); }

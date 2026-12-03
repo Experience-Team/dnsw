@@ -94,6 +94,13 @@
   // Drop goal's saves (Stage 2): their own line in Saved, not placed yet, and where each route starts (see kickLine)
   var KICK_NOTE = 'Places from ' + ((window.TP_WORDS || {}).dropGoal || 'Drop goal') + ' stay here; plan a day there yourself.';
   var KICK_FROM = { sydney: 'Sydney', newcastle: 'Newcastle' };
+  /* An idea's travel line ("35 min walk from Surry Hills") depends on where they stay, so an added idea keeps none
+     (3 Dec 2026, asked for: after a change of stay one card read both Bondi and Surry Hills, and the copied plan and the
+     share link kept the old place). Its line is worked out from the stay as it is now: tp.itemPlace in v1-third-half.js.
+     A plan saved before this, or opened from a link, loses the copy as it loads. */
+  function bare(it) { if (it && typeof it.id === 'string' && it.id.indexOf('i:') === 0 && 'place' in it) { it = Object.assign({}, it); delete it.place; } return it; }
+  function placeOf(it) { return window.tpPicker && window.tpPicker.itemPlace ? window.tpPicker.itemPlace(it) : it.place || ''; }
+  var daysHook = null;   // the ideas engine (v1-third-half.js) re-places what no longer fits when the days change
   var state = { picked: [], tickets: [], tab: 'yours', added: [], trip: null, interstate: false, view: 'fan', nswMark: true, notGoing: [] }; // nswMark: the NSW tag shows on team cards always (26 Nov 2026; the Plays in NSW switch is gone)
   try {
     if (/[?&]reset\b/.test(location.search)) localStorage.removeItem(KEY);
@@ -109,7 +116,7 @@
     if (rec && rec.view === 'grid') state.view = 'grid';
     // Matches they said No to on Going to this match? (the question is not asked again for those)
     if (rec && Array.isArray(rec.notGoing)) state.notGoing = rec.notGoing.filter(function (x) { return typeof x === 'string'; });
-    if (rec && Array.isArray(rec.added)) state.added = rec.added.filter(function (x) { return x && typeof x.id === 'string' && typeof x.day === 'string'; });
+    if (rec && Array.isArray(rec.added)) state.added = rec.added.filter(function (x) { return x && typeof x.id === 'string' && typeof x.day === 'string'; }).map(bare);
     // The trip: your days (from, to), where you are staying (base) and who is coming (party), each optional. Saved before
     // as a Visiting / local / not sure answer: a local becomes base local; not sure is dropped; days are kept
     // I'm a local is no longer offered (24 Nov): a saved local answer is dropped, as normTrip does with base 'local'
@@ -1619,7 +1626,7 @@
       if (!wm.length) wn = '';
       var wa = !wm.length ? '' : (!own() ? '<button type="button" class="tp-link" data-wait-team>Add team</button>' : '') + (confirmed ? '' : '<button type="button" class="tp-link" data-wait-days>Set your days</button>');
       var wh = wl.length ? '<h4 class="tp-tl-wait-h" id="tp-tl-wait-h">Saved, not placed yet</h4><ul>' + wl.map(function (it) {
-        return '<li><span class="tp-tl-wait-t">' + (it.poi ? '<button type="button" class="tp-link tp-place-link" data-open="poi:' + esc(it.poi) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' : esc(it.title)) + (it.kind === 'kick' ? (function (l) { return l ? '<span>, ' + esc(l) + '</span>' : ''; })(kickLine(it)) : it.fixed ? '<span>, ' + esc(it.fixed) + '</span>' : it.place ? '<span>, ' + esc(it.place) + '</span>' : '') + '</span><button type="button" class="tp-link" data-wait-rm="' + esc(it.id) + '">Remove<span class="visually-hidden"> ' + esc(it.title) + '</span></button></li>';
+        return '<li><span class="tp-tl-wait-t">' + (it.poi ? '<button type="button" class="tp-link tp-place-link" data-open="poi:' + esc(it.poi) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' : esc(it.title)) + (it.kind === 'kick' ? (function (l) { return l ? '<span>, ' + esc(l) + '</span>' : ''; })(kickLine(it)) : it.fixed ? '<span>, ' + esc(it.fixed) + '</span>' : placeOf(it) ? '<span>, ' + esc(placeOf(it)) + '</span>' : '') + '</span><button type="button" class="tp-link" data-wait-rm="' + esc(it.id) + '">Remove<span class="visually-hidden"> ' + esc(it.title) + '</span></button></li>';
       }).join('') + '</ul>' + (wn ? '<p class="tp-tl-wait-n">' + wn + '</p>' : '') + (wk.length ? '<p class="tp-tl-wait-n">' + esc(KICK_NOTE) + '</p>' : '') + (wa ? '<p class="tp-tl-wait-a">' + wa + '</p>' : '') : '';
       if (tlWait.innerHTML !== wh) tlWait.innerHTML = wh;
     }
@@ -2211,6 +2218,7 @@
   /* ---------- Added items and the trip answer: used by the Where to watch, Suits your 3rd half and question sections
      (concepts-third-half.js) through window.tpPicker. Saved on this device with the picks. ---------- */
   function addItem(it, quiet) {
+    it = bare(it);
     if (state.added.some(function (x) { return x.id === it.id; })) return false;
     // Saved with no team and no days (18 Nov): a thing tied to a date (a screening, a match day idea) waits with the
     // other saves until days are set; setting days puts it on its own date (concepts-third-half.js, slotSaved)
@@ -2233,7 +2241,11 @@
   function setTrip(t) {
     // The second place stays while the first is the same one, whoever sets the days or the party (27 Nov 2026)
     if (t && !('base2' in t) && state.trip && state.trip.base2 && t.base === state.trip.base) t = Object.assign({}, t, { base2: state.trip.base2 });
-    state.trip = normTrip(t); save(); changed();
+    var was = state.trip;
+    state.trip = normTrip(t);
+    var a = was || {}, b = state.trip || {};
+    if (daysHook && (a.from !== b.from || a.to !== b.to)) daysHook();
+    save(); changed();
   }
   // The added item travels from the button that added it to the plan bar, then the badge pops
   /* Where the dot lands (28 Nov 2026): on the day it was added to, in the timeline, not on the words Your plan. Open (the desktop
@@ -2347,7 +2359,7 @@
     say('Prototype reset. No teams picked.');
   });
 
-  window.tpPicker = { relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
+  window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
     flyToBar: flyToBar, tlLand: tlLand, tlSettle: tlSettle, say: say, allMatches: allMatches, inferTrip: inferTrip, closeTimeline: function () { if (tlOpen) tlSetOpen(false); }, openTimeline: function (focusSel) { tlSetOpen(true); var el = focusSel && tlPanel.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }, side: side, esc: esc, list: list, countPhrase: countPhrase, nswFig: nswFig, isoRange: isoRange, isoDay: isoDay, dayOf: dayOf, reduce: reduce, body: body,
     rugby: function () { return isPicked(RUGBY); }, picked: function () { return state.picked.length > 0; }, own: own,
     // For the match page (concepts-third-half.js): the match by its key, whether a team is picked, picking a team
