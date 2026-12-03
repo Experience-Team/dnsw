@@ -103,7 +103,8 @@ What it has:
 - **The pick:** the team's card in the colourway (flag, a countdown to their next NSW match, their matches by date with In NSW
   or Interstate tags); For [team] tags on the headings of sections that change; the team's flag on its rows in the match list.
 - **The map:** switches for Ideas (on from the start) and Fan zones and pubs (sample, `v2-fanspots.js`); a pin opens a details
-  sheet in Phase 2's layout with Add under the picture; Add puts the idea or fan spot in Your plan (kinds `v2idea`, `v2spot`).
+  sheet in Phase 2's layout with Add under the picture; Add puts the idea or fan spot in Your plan (kinds `v2idea`, `v2spot`). A stadium pin opens
+  the stadium's sheet: its picture, host city and its matches with Tickets, the team picked's marked (3 Dec 2026).
 - **Your plan:** a pick puts the team's matches in it (see `v2-saved.js` below); the button bumps on a new pick and its badge
   counts the matches and what was added.
 - **Take your plan with you:** the card, Share and export options (Phase 2's options; Share is left out on the desktop layout),

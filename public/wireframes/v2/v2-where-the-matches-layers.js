@@ -1,5 +1,5 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:0151509f0954 copy:4547ae06d145 */
-/* Where the matches are, add-on: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:0784f6258609 copy:78edce98b3b3 */
+/* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
    One master, which no page loads: it is copied with the component (npm run component:copy; where-the-matches.js lists the
@@ -126,6 +126,17 @@
       '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(s.opens) + '</span></dd></div>' +
       '<div><dt>What&rsquo;s on</dt><dd><span class="provenance-gap">' + esc((s.has || []).join(', ')) + '</span></dd></div></dl>';
   }
+  /* A stadium's details (3 Dec 2026, asked for: a stadium pin used to narrow the list). Its picture, the stadium and where it
+     is, then its matches in NSW by date as the list draws them, with the team picked's marked. Only the fixtures' own data */
+  var VEN_PIC = { 'Sydney Football Stadium': 'home-stadium-moore-park', 'Stadium Australia': 'home-stadium-olympic-park', 'Newcastle Stadium': 'home-stadium-newcastle' };   // in assets/images
+  function venueHTML(v) {
+    var ms = core.atVenue(v), f0 = ms[0] || {}, city = core.cityOf(f0), cur = current(), n = ms.length;
+    var mine = cur ? ms.filter(function (f) { return f.t && f.t.split(' v ').indexOf(cur) > -1; }).length : 0;
+    return '<img class="v2-wm-sh-img v2-wm-sh-pic" src="assets/images/' + VEN_PIC[v] + '.webp" alt="" width="1200" height="675" decoding="async">' +
+      '<h2 class="v2-wm-sh-t" id="v2-wm-sh-title" tabindex="-1">' + esc(v) + '</h2>' +
+      '<p class="v2-wm-sh-why">' + esc((f0.p && f0.p !== city ? f0.p + ', ' : '') + city) + '. ' + n + (n === 1 ? ' match' : ' matches') + ' here' + (mine ? ', ' + mine + ' of them ' + cur + '\u2019s' : '') + '.</p>' +
+      '<h3 class="v2-wm-sh-h">Matches here</h3><ul class="v2-wm-sh-ms">' + ms.map(core.card).join('') + '</ul>';
+  }
   var IS = window.v2IdeaSheet;
   var sh = null, shScrim = null, shOpener = null, shWas = [], shOpen = false;
   function buildSheet() {
@@ -163,10 +174,11 @@
     if (!sh) buildSheet();
     if (shOpen) return;
     var k = key.slice(0, key.indexOf(':')), id = key.slice(key.indexOf(':') + 1), d, s;
-    if (k === 'idea') { d = DEST.filter(function (x) { return x.id === id; })[0]; if (!d) return; }
+    if (k === 'venue') { if (!core.atVenue(id).length) return; }
+    else if (k === 'idea') { d = DEST.filter(function (x) { return x.id === id; })[0]; if (!d) return; }
     else { s = SPOTS.filter(function (x) { return x.id === id; })[0]; if (!s) return; }
-    sh.querySelector('#v2-wm-sh-k').textContent = d ? 'Idea near the matches' : (SKIND[s.kind] || 'Fan zone');
-    sh.querySelector('#v2-wm-sh-body').innerHTML = d ? ideaHTML(d) : spotHTML(s);
+    sh.querySelector('#v2-wm-sh-k').textContent = k === 'venue' ? 'Stadium' : d ? 'Idea near the matches' : (SKIND[s.kind] || 'Fan zone');
+    sh.querySelector('#v2-wm-sh-body').innerHTML = k === 'venue' ? venueHTML(id) : d ? ideaHTML(d) : spotHTML(s);
     sh.querySelector('#v2-wm-sh-body').scrollTop = 0;
     shOpen = true; shOpener = opener || document.activeElement;
     shWas = [].filter.call(phone.children, function (el) { return el !== sh && el !== shScrim; }).map(function (el) { var w = el.inert; el.inert = true; return [el, w]; });
@@ -177,7 +189,7 @@
     } else if (sh.animate) sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
     if (tp.toastHide) tp.toastHide(true);   // a toast belongs to the screen it appeared on (check 11)
     sh.querySelector('#v2-wm-sh-title').focus({ preventScroll: true });
-    tp.say((d ? d.title : s.name) + ', details opened.');
+    tp.say((k === 'venue' ? id : d ? d.title : s.name) + ', details opened.');
   }
   function closeSheet() {
     if (!shOpen) return;
@@ -235,6 +247,9 @@
       }
       var dot = e.target.closest('[data-v2-wm-dot]');
       if (dot) { openSheet(dot.getAttribute('data-v2-wm-dot'), dot); return true; }
+      // A stadium pin opens the stadium's details (3 Dec 2026)
+      var pin = e.target.closest('[data-v2-wm-venue]');
+      if (pin) { openSheet('venue:' + pin.getAttribute('data-v2-wm-venue'), pin); return true; }
       return false;
     },
     fit: function () { positionDots(); },

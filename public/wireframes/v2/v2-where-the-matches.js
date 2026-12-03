@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:396106ca229e copy:b366ed34e689 */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:7f112ebd2e37 copy:b57e0d96231b */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -10,7 +10,8 @@
    What it draws, into its one placeholder on the page, <section class="tp-home-sec" id="v2-wm"></section>: the heading and a
    line that follows the team, a drawn map of the three NSW stadiums with a pin each (the count of matches in the list), filters
    (all, the team's, Sydney, Newcastle, later rounds) and the NSW matches as a row of cards that scrolls sideways (date, teams,
-   venue and city, kick-off in Sydney time, a quiet Tickets link), with a dot per card underneath (2 Dec 2026). A pin narrows the list to its stadium and its chip takes that off. The map fits the pins on
+   venue and city, kick-off in Sydney time, a quiet Tickets link), with a dot per card underneath (2 Dec 2026). A stadium pin opens the stadium's details in a sheet: its matches in NSW (3 Dec 2026,
+   asked for; until then a pin narrowed the list to its stadium). The sheet is the layers add-on's, which every prototype has. The map fits the pins on
    show; labels sit on the side with room and stay inside; the base map's own names show only where the zoom and room allow.
    The map opens full screen from the icon in its corner (2 Dec 2026, the same pattern as Phase 2's trip map): it grows from where
    it sits to fill the screen, and shrinks back into its place when closed with the cross, Escape or the icon again.
@@ -81,6 +82,7 @@
       return '<span class="v2-wm-m-tm">' + (fl ? '<span class="v2-wm-m-fl" aria-hidden="true">' + fl + '</span>' : '') + esc(n) + '</span>';
     }).join(' v ');
   }
+  function card(f) { return matchRow(f).replace(/<\/li>$/, '<a class="v2-wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }
   function matchRow(f) {
     var later = !isPool(f), cur = current(), yours = !!cur && sidesOf(f).indexOf(cur) > -1;
     return '<li class="v2-wm-m' + (yours ? ' is-yours' : '') + '"><span class="v2-wm-m-d">' + esc(f.d) + '</span>' +
@@ -91,7 +93,7 @@
 
   /* ---------- The map and the match list ---------- */
   var mapEl = $('v2-wm-map'), filtersEl = $('v2-wm-filters'), listEl = $('v2-wm-list'), countEl = $('v2-wm-count'), matchesIntro = $('v2-wm-intro');
-  var filter = 'all', venueFilter = null;
+  var filter = 'all';
   var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
   var VENUES = ['Sydney Football Stadium', 'Stadium Australia', 'Newcastle Stadium'];
   var BM = window.v2BaseMap || { bounds: { lon0: 149.041, lon1: 154.495, lat0: -34.507, lat1: -32.196 }, land: '', lakes: '', names: [] };
@@ -103,7 +105,9 @@
      settled map (placed: screen boxes already used), state() after any change to the picker's state */
   var addons = (window.v2MatchesAddons || []).slice();
   var api = { map: null, pinsBox: null, px: function (ll) { return px(ll); }, view: function () { return lastView; }, placeNames: function (still) { placeNames(still); }, refit: function () { fitMap(true); },
-    current: current, nswOf: nswOf, venues: function () { return VENUES.slice(); }, geo: GEO, tp: tp, esc: esc, reduce: reduce, phone: phone };
+    current: current, nswOf: nswOf, venues: function () { return VENUES.slice(); }, short: SHORT, cityOf: cityOf,
+    // a stadium's NSW matches by date, as the list draws them (with Tickets): the layers add-on's stadium sheet shows them
+    atVenue: function (v) { return NSW.filter(function (f) { return f.v === v; }); }, card: function (f) { return card(f); }, geo: GEO, tp: tp, esc: esc, reduce: reduce, phone: phone };
   function chips() {
     var cur = current(), list = [['all', 'All (' + NSW.length + ')']];
     if (cur && nswOf(cur).length) list.push(['team', cur + ' (' + nswOf(cur).length + ')']);
@@ -113,7 +117,6 @@
   function visible() {
     var cur = current();
     return NSW.filter(function (f) {
-      if (venueFilter && f.v !== venueFilter) return false;
       if (filter === 'team') return cur && sidesOf(f).indexOf(cur) > -1;
       if (filter === 'sydney') return cityOf(f) === 'Sydney';
       if (filter === 'newcastle') return cityOf(f) === 'Newcastle';
@@ -126,7 +129,7 @@
     if (!cs.some(function (c) { return c[0] === filter; })) filter = 'all';
     filtersEl.innerHTML = cs.map(function (c) {
       return '<button type="button" class="v2-wm-chip" data-v2-wm-filter="' + c[0] + '" aria-pressed="' + (c[0] === filter ? 'true' : 'false') + '">' + esc(c[1]) + '</button>';
-    }).join('') + (venueFilter ? '<button type="button" class="v2-wm-chip is-venue" data-v2-wm-filter="venue" aria-label="Show every stadium again">' + esc(SHORT[venueFilter]) + '<span aria-hidden="true"> ×</span></button>' : '');
+    }).join('');
     keepChip();
   }
   // On a phone the filters are one row that scrolls sideways: the filter that is on stays in view (the row moves, never the page)
@@ -142,7 +145,7 @@
     var vs = visible(), cur = current(), note = '';
     if (cur && !nswOf(cur).length) note = esc(cur) + ' have no matches in NSW, so every NSW match is shown. ';
     countEl.innerHTML = note + 'Showing ' + vs.length + ' of ' + NSW.length + ' matches in NSW.';
-    listEl.innerHTML = vs.map(function (f) { return matchRow(f).replace(/<\/li>$/, '<a class="v2-wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }).join('') ||
+    listEl.innerHTML = vs.map(card).join('') ||
       '<li class="v2-wm-m-none">No matches for this filter.</li>';
     if (animate) stagger([].slice.call(listEl.children), 28, 220);
     carousel();
@@ -206,11 +209,8 @@
     // Add-ons (the layers) draw over the map here; they get the map, the pins' box and the core's helpers
     addons.forEach(function (x) { if (x.build) x.build(api); });
     mapEl.addEventListener('click', function (e) {
-      // An add-on takes a tap that is its own (a switch, a pin of its own) before the stadium pins see it
-      if (addons.some(function (x) { return x.click && x.click(e); })) return;
-      var p = e.target.closest('[data-v2-wm-venue]'); if (!p) return;
-      var v = p.getAttribute('data-v2-wm-venue'); venueFilter = venueFilter === v ? null : v;
-      renderFilters(); renderList(true); fitMap(true);
+      // The add-ons take the taps: the layers add-on's switches and pins, and a stadium pin, which opens its details sheet
+      addons.some(function (x) { return x.click && x.click(e); });
     });
     if (window.ResizeObserver) new ResizeObserver(function () { if (mapEl.clientWidth) fitMap(false); }).observe(mapEl);
     buildFull();
@@ -319,10 +319,9 @@
     VENUES.forEach(function (v) {
       var b = pinEls[v], p = px(GEO.venues[v]), n = counts[v] || 0;
       b.style.left = ((p[0] - x0) / vw * 100).toFixed(2) + '%'; b.style.top = ((p[1] - y0) / vh * 100).toFixed(2) + '%';
-      b.classList.toggle('is-off', !n); b.classList.toggle('is-on', venueFilter === v);
-      b.setAttribute('aria-pressed', venueFilter === v ? 'true' : 'false');
+      b.classList.toggle('is-off', !n);
       b.querySelector('.v2-wm-pin-c').textContent = n ? ' ' + n : '';
-      b.setAttribute('aria-label', SHORT[v] + ', ' + plural(n, 'match', 'matches') + (venueFilter === v ? '. Showing only this stadium' : '. Show only this stadium'));
+      b.setAttribute('aria-label', SHORT[v] + ', ' + plural(n, 'match', 'matches') + '. Details');
       b.tabIndex = n ? 0 : -1;
       if (n) b.removeAttribute('aria-hidden'); else b.setAttribute('aria-hidden', 'true');
     });
@@ -379,17 +378,17 @@
   filtersEl.addEventListener('click', function (e) {
     var c = e.target.closest('[data-v2-wm-filter]'); if (!c) return;
     var f = c.getAttribute('data-v2-wm-filter');
-    if (f === 'venue') venueFilter = null; else filter = f;
+    filter = f;
     renderFilters(); renderList(true); fitMap(true);
-    var again = filtersEl.querySelector('[data-v2-wm-filter="' + (f === 'venue' ? filter : f) + '"]'); if (again) again.focus({ preventScroll: true });
+    var again = filtersEl.querySelector('[data-v2-wm-filter="' + f + '"]'); if (again) again.focus({ preventScroll: true });
   });
 
   /* ---------- Redraw for the team picked ---------- */
   var shown;   // the team the list was last drawn for (null: none; undefined: not drawn yet)
   function render(animate) {
     var cur = current(), changed = shown !== cur;
-    // A new team starts on its own matches when it has some in NSW, and every stadium again
-    if (changed) { filter = cur && nswOf(cur).length ? 'team' : 'all'; venueFilter = null; }
+    // A new team starts on its own matches when it has some in NSW
+    if (changed) filter = cur && nswOf(cur).length ? 'team' : 'all';
     shown = cur;
     renderIntro(); renderFilters(); renderList(animate && changed);
     // The map fits after the list has taken its place: the pins that stay lit are the ones in it

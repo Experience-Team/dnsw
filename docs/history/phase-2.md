@@ -126,3 +126,7 @@ versions.
 - Asked for: the game's heading on Home is Play Drop Goal on phones and desktop, in place of Play on phones and Drop Goal
   on desktop. Set in the Play section master; each page's words no longer overwrite it (the capsule tab still says Play
   on phones).
+
+## Where the matches are: a stadium pin opens its details (3 Dec 2026)
+
+- Asked for: on Where the matches are's map, a tap on a stadium pin opens a sheet with the stadium's picture, its host city and its NSW matches by date (teams, kick-off in Sydney time, Tickets on the official site), the team picked's marked Your team. It no longer narrows the list; the city and later-rounds filters stay. Made in the master and copied to every prototype.
