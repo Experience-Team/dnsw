@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.css for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:aac4776de30f copy:aac4776de30f */
+/* COPY of masters/drop-goal/game.css for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:3e8e1415d887 copy:3e8e1415d887 */
 /* Drop goal: the kick screen. High fidelity follows docs/drop-goal-style.png (right) and the reference
    picture of 25 Nov 2026 (the pitch, posts, bar and call to kick); the wireframe keeps the same layout in greys.
    Every colour is a token here, set per theme. The pitch is a shade deeper than the reference's #67a356, so the
@@ -392,3 +392,55 @@ html:is([data-phase="goal"], [data-phase="result"]):not(.is-practice):not(.is-de
 /* Copying was blocked: the line and the link, selected, to copy by hand */
 .dg-share-line { position: absolute; top: 60px; right: var(--pad-x); z-index: 2; width: min(320px, calc(100% - 2 * var(--pad-x))); margin: 0; padding: 8px 12px; border-radius: 8px; background: #fff; color: #111; font: 400 14px/1.4 var(--ui); overflow-wrap: anywhere; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); user-select: text; -webkit-user-select: text; cursor: text; }
 .dg-share-line[hidden] { display: none; }
+
+/* ---------- The practice kick's frame (PRACFRAME, .is-pf; 3 Dec 2026, asked for, Experimental only) ----------
+   The practice is a dim training ground with no floodlights. A yellow banner runs across the pitch under the top row:
+   Practice kick on the left, Skip practice on the right, and one line under it. A dashed yellow border runs round the
+   game. The headline counts the steps, and a finger (a pointer with a mouse) shows where to press. When Now for real
+   comes up the floodlights come on: the pitch goes to its match colour and two lamps show at the top corners, over 0.6s.
+   Flat colour only; with reduced motion it switches at once */
+:root { --pitch-dim: #4f6b48; }
+.is-pf .dg { transition: background-color .6s ease; }
+.is-pf .dg-scene { transition: filter .6s ease; }
+/* into the dim it switches at once (the transition is the lit state's: only the lights coming on fade) */
+.is-pf.is-practice:not(.is-handover) .dg { background-color: var(--pitch-dim); transition: none; }
+.is-pf.is-practice:not(.is-handover) .dg-scene { filter: brightness(.86) saturate(.5); transition: none; }
+
+/* The floodlights: a pole and a lamp head of six lamps, at the top corners, leaning in */
+.dg-flood { display: none; }
+.is-pf:not(.is-demo) .dg-flood { display: block; position: absolute; top: 0; width: 56px; height: 72px; pointer-events: none; transition: opacity .6s ease; }
+.is-pf.is-practice:not(.is-handover) .dg-flood { opacity: 0; transition: none; }
+.dg-flood::before { content: ''; position: absolute; left: 6px; top: 0; width: 44px; height: 30px; border-radius: 3px; background-color: #2d3a33;
+  background-image: radial-gradient(circle, #fff6d6 0 5px, transparent 5.5px); background-size: 14px 14px; background-position: 1px 1px; }
+.dg-flood::after { content: ''; position: absolute; left: 26px; top: 30px; width: 4px; height: 42px; background: #2d3a33; }
+.dg-flood--l { left: -10px; transform: rotate(-14deg); transform-origin: 50% 0; }
+.dg-flood--r { right: -10px; transform: rotate(14deg); transform-origin: 50% 0; }
+.in-page .dg-flood { top: 56px; }
+
+/* The banner: the panel's parts, laid across the pitch */
+.is-pf .dg-prac { left: 0; right: 0; width: auto; padding: 0; background: none; color: var(--on-pitch); display: none;
+  grid-template-columns: 1fr auto; grid-template-areas: "h s" "p p"; }
+.is-pf.is-practice .dg-prac { display: grid; }
+.is-pf.is-handover .dg-prac { display: none; }
+.is-pf .dg-prac-h { grid-area: h; padding: 12px 0 12px var(--pad-x); background: var(--yellow); color: var(--on-yellow); font-size: 20px; }
+.is-pf .dg-prac .dg-link { grid-area: s; align-self: stretch; padding: 0 var(--pad-x) 0 16px; background: var(--yellow); color: var(--on-yellow); font-size: 14px; }
+.is-pf .dg-prac-p { grid-area: p; margin: 10px 0 0; padding: 0 var(--pad-x); font: 600 15px/1.3 var(--ui); text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+
+/* The dashed border round the game while the practice is on */
+.is-pf .dg::after { content: ''; position: absolute; inset: 6px; border: 3px dashed var(--yellow); border-radius: 14px; pointer-events: none; opacity: 0; z-index: 3; }
+.is-pf.is-practice:not(.is-handover) .dg::after { opacity: 1; }
+
+/* The steps: sentence case, sized to hold on one line */
+.is-pf.is-practice .dg-head { text-transform: none; font-size: clamp(20px, 6vw, 28px); line-height: clamp(30px, 10.5vw, 42px); }
+@media (min-width: 900px) and (min-height: 700px) { .is-pf.is-practice .dg-head { font-size: 36px; line-height: 56px; } }
+.is-pf.is-practice .dg-head.is-now { font-size: clamp(20px, 6vw, 28px); }
+@media (min-width: 900px) and (min-height: 700px) { .is-pf.is-practice .dg-head.is-now { font-size: 36px; } }
+
+/* The finger (touch) or pointer (mouse), on the ball: the ring on it, the label above it */
+.dg-tap-f { display: none; }
+.is-pf.is-practice .dg-tap.is-on { display: block; position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; opacity: 1; pointer-events: none; font-style: normal; z-index: 2; }
+.is-pf.is-practice .dg-tap.is-glide { transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.is-pf .dg-tap-f { position: absolute; left: 50%; top: 50%; margin: -2px 0 0 -14px; font-size: 34px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3)); }
+.is-pf:not(.is-click) .dg-tap.is-on .dg-tap-f { display: block; }
+.is-pf.is-practice .dg-tap.is-on .dg-tap-l { top: auto; bottom: calc(100% + 6px); }
+@media (prefers-reduced-motion: reduce) { .is-pf .dg, .is-pf .dg-scene, .is-pf .dg-flood, .is-pf.is-practice .dg-tap.is-glide { transition: none; } }

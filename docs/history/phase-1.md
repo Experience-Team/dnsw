@@ -189,3 +189,8 @@ never ran.
   was removed from `v2/v2-view.js`, with the button's style.
 - Decided: desktop keeps its result card as it is (no Kick again pill), and the invite button's one pop after the first
   goal stays.
+
+## Drop goal: the practice caption clears once the kick is taken (3 Dec 2026)
+
+- Asked for: after the practice kick the caption still said Still waiting. Tap to kick. under Kicked. It now clears as
+  soon as the kick is taken. Set in the Drop goal master and copied to every prototype.

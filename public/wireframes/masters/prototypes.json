@@ -190,7 +190,8 @@
             "STORE": "v2:",
             "NAME": "Phase 1",
             "TABLE": "false",
-            "FOCUSRING": "\n<link rel=\"stylesheet\" href=\"../no-focus-ring.css\" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->"
+            "FOCUSRING": "\n<link rel=\"stylesheet\" href=\"../no-focus-ring.css\" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->",
+            "PRACFRAME": "false"
           }
         },
         "phase2": {
@@ -201,7 +202,8 @@
             "STORE": "flow-c:",
             "NAME": "Phase 2",
             "TABLE": "true",
-            "FOCUSRING": ""
+            "FOCUSRING": "",
+            "PRACFRAME": "false"
           }
         },
         "experimental": {
@@ -212,14 +214,16 @@
             "STORE": "exp:flow-c:",
             "NAME": "Experimental",
             "TABLE": "true",
-            "FOCUSRING": ""
+            "FOCUSRING": "",
+            "PRACFRAME": "true"
           }
         }
       },
       "why": {
         "all": "Drop goal, in its own frame. From Phase 2's copy (2 Dec 2026, agreed): the 28 Nov playtest changes reach every prototype.",
         "tokens": "PLAY and SAVED are the page's own objects the game talks to; STORE is the page's storage prefix, so the game's keys sit with the page's and Reset clears them (Experimental's page files Phase 2's flow-c: keys under its own exp:, so its keys are exp:flow-c:; until 2 Dec 2026 its game used flow-c: alone, so it never saw the page's plan and its count stayed at 0); NAME is the tab title; FOCUSRING is Phase 1's temporary stylesheet that hides focus rings for the video. TABLE: whether the nation table shows, with Share the table and a goal's +3 and points; off in Phase 1 (2 Dec 2026, asked for), where they are taken out of the game.",
-        "dest": "The folder each prototype's page already loads the game from."
+        "dest": "The folder each prototype's page already loads the game from.",
+        "PRACFRAME": "The practice kick's frame (3 Dec 2026, asked for, Experimental only): a full-width Practice kick banner, a dashed border, Step 1 of 2 and Step 2 of 2, a finger or pointer showing where to press, and a dim training pitch whose floodlights come on with Now for real. Off, the practice keeps its small yellow panel."
       }
     },
     "go-beyond": {

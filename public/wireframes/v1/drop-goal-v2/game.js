@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:5983ac50ece0 copy:9fa58bed641f */
+/* COPY of masters/drop-goal/game.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:3124fa03ed97 copy:8eee96dd6784 */
 /* Drop goal: the kick screen.
    Mechanic: concept lab card 10 (dnsw-discovery-gallery, concept-lab/cards/5c-dropgoal.html), ported unchanged except
    the kick window (see T): the timings, how a kick is judged (contact), the two miss lines, the next ball arriving with a pass, and a tap at
@@ -220,6 +220,10 @@
      A setting (TABLE, prototypes.json; 2 Dec 2026): off in Phase 1, where the table, Share the table and the goal's +3 and
      points are taken out of the page, not hidden. Goals are still counted, for the line at rest after a few goals. */
   const TABLE = true;
+  /* PRACFRAME (3 Dec 2026, Experimental only): the practice kick in its own frame. A banner across the pitch, a dashed
+     border, Step 1 of 2 and Step 2 of 2 for the headline, a finger (a pointer with a mouse) on where to press, and a dim
+     training pitch whose floodlights come on with Now for real (game.css, .is-pf). Off, the small yellow panel stays */
+  const PF = false;
   if (!TABLE) $('dg-table').remove();
   const SEEDS = [['Ireland', 63], ['France', 54], ['Fiji', 48], ['Japan', 45], ['Samoa', 39], ['South Africa', 36]];
   const MINE0 = 41;                                          /* your nation's sample score before your kicks */
@@ -267,14 +271,17 @@
   /* kicked: the word after the second tap, so Kick now is not still lit while the ball is in the air. late: nobody
      tapped. got and start: the practice kick's own result, and the handover that follows it (28 Nov 2026) */
   const HEAD = { drop: `${Wd} to drop`, kick: `${Wd} to kick`, now: 'Kick now', goal: 'Goal', wait: `${Wd} now to kick`,
-    kicked: 'Kicked', late: 'Too late', got: 'Got it', start: `${Wd} to start` };
+    kicked: 'Kicked', late: 'Too late', got: 'Got it', start: `${Wd} to start`,
+    /* PRACFRAME: the practice counts its two presses instead (s2w: the ball waiting, lit as Kick now is) */
+    s1: `Step 1 of 2: ${wd} to drop`, s2: `Step 2 of 2: ${wd} to kick`, s2w: `Step 2 of 2: ${wd} to kick` };
   let headIs = '';
   function setHead(state) {
     if (state === true) state = 'goal'; else if (!state) state = 'drop';
+    if (PF && prac) state = state === 'drop' ? 's1' : state === 'wait' ? 's2w' : (state === 'kick' || state === 'now') ? 's2' : state;
     if (state === headIs) return;
     /* Set as the reference has it, TAP To Kick: the press in capitals, the rest with a capital each (game.css) */
     headIs = state; head.innerHTML = HEAD[state].replace(/^(Tap|Click)\b/, '<b>$1</b>');
-    head.classList.toggle('is-goal', state === 'goal'); head.classList.toggle('is-now', state === 'now' || state === 'wait');
+    head.classList.toggle('is-goal', state === 'goal'); head.classList.toggle('is-now', state === 'now' || state === 'wait' || state === 's2w');
     /* GOAL lands with a small pop; the other words change at once, as the taps are timed against them */
     if (state === 'goal' && head.animate && !reduce.matches) head.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 360, easing: 'cubic-bezier(.2,.7,.2,1)' });
   }
@@ -296,6 +303,37 @@
      left waiting past where a real kick would have gone. Both say so and why; the practice still lets the kick through */
   let pracSoon = false;
   const page = fn => { try { if (parent !== window && parent.sbPlay && parent.sbPlay[fn]) return parent.sbPlay[fn](); } catch (x) {} };
+  /* PRACFRAME: the finger (a pointer with a mouse) on where to press. Step 1 on the ball in the kicker's hands, step 2 on
+     the ball waiting at the bounce; gone once the kick is taken. A small, calm press every 1.2s with the ring pulsing in
+     time; still with reduced motion. Hidden from screen readers (the spoken prompts say it) */
+  const guide = { el: $('dg-tap'), on: false, anims: [] };
+  if (PF && !DEMO) {
+    $('dg-prac').querySelector('.dg-prac-h').textContent = 'Practice kick';
+    $('dg-prac').querySelector('.dg-prac-p').textContent = 'Doesn\u2019t count. The ball waits for you.';
+  }
+  function guidePlace() {
+    if (!guide.on) return;
+    const b = ballG.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    guide.el.style.transform = `translate(${(b.left + b.width / 2 - s.left).toFixed(1)}px, ${(b.top + b.height / 2 - s.top).toFixed(1)}px)`;
+  }
+  function guideShow(n) {
+    if (!PF || DEMO) return;
+    const first = !guide.on;
+    $('dg-tap-l').textContent = (CLICK ? 'Click ' : 'Tap ') + n;
+    guide.el.classList.toggle('is-glide', !first && !reduce.matches);
+    guide.on = true; guide.el.classList.add('is-on'); guidePlace();
+    if (guide.anims.length || reduce.matches || !guide.el.animate) return;
+    const press = [{ transform: 'translateY(0)' }, { transform: 'translateY(5px)', offset: .4 }, { transform: 'translateY(0)', offset: .8 }, { transform: 'translateY(0)' }];
+    const o = { duration: 1200, iterations: Infinity, easing: 'ease-in-out' };
+    guide.anims = [$('dg-tap-f').animate(press, o), guide.el.querySelector('.dg-tap-cur').animate(press, o),
+      $('dg-tap-ring').animate([{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(1.14)', opacity: .55, offset: .4 }, { transform: 'scale(1)', opacity: .9, offset: .8 }, { transform: 'scale(1)', opacity: .9 }], o)];
+  }
+  function guideHide() {
+    if (!guide.on) return;
+    guide.on = false; guide.el.classList.remove('is-on', 'is-glide');
+    guide.anims.forEach(a => a.cancel()); guide.anims = [];
+  }
+  addEventListener('resize', guidePlace);
   function startPractice() {
     if (DEMO) return;
     timers = []; D.passing = false; D.prac = false; R.reset(); hideFrame(); setPose('ready'); markAt(T.release); spotAt(0, false);
@@ -304,8 +342,9 @@
     pracSoon = false; page('practiceStart');   // the page puts its How to play button away until the game is ready
     const m = `${Wd} to drop the ball. It will wait for you at the bounce.`;
     hold(m); say('Practice kick. It doesn\u2019t count. ' + m);
+    requestAnimationFrame(() => { if (prac === 'drop') guideShow(1); });
   }
-  function endPractice() { prac = null; nowCard(false); document.documentElement.classList.remove('is-practice'); page('practiceDone'); }
+  function endPractice() { guideHide(); prac = null; nowCard(false); document.documentElement.classList.remove('is-practice'); page('practiceDone'); }
   /* The handover (28 Nov 2026): the practice is over and the game starts. One card says so, in the middle of the pitch;
      the nation table, the kicker's line and How to play come in only once it has gone. A tap starts the game (not for
      the first half second, so a tap meant for the practice never skips it); left alone, it starts itself */
@@ -483,7 +522,7 @@
     poseTo('drop', T.release + 0.3, E.out);
     markAt(T.release);
     setHint(prac ? 'The ball will wait for you at the bounce.' : `Now ${wd} again as it bounces.`, true); setHead('kick');
-    D.prac = false; if (prac === 'drop') prac = 'falling';
+    D.prac = false; if (prac === 'drop') { prac = 'falling'; guideHide(); }
     start();
   }
   function dropBallAt(t) {
@@ -555,7 +594,7 @@
       /* The practice kick: the ball stops at the bounce, in the middle of the KICK zone, and waits. Nothing is timed */
       if (prac === 'falling' && t >= T.bounce + T.perfect) {
         dropBallAt(T.bounce + T.perfect); markAt(T.bounce + T.perfect); spotAt(T.bounce + T.perfect, true);
-        prac = 'wait'; setPhase('wait'); setHead('wait');
+        prac = 'wait'; setPhase('wait'); setHead('wait'); guideShow(2);
         const m = `The ball is at the bounce. ${Wd} now to kick.`;
         setHint(pracSoon ? `It has bounced now: ${wd} to kick.` : 'It\u2019s waiting for you at the bounce. Kick now.', true); say(m);
         /* left waiting: a nudge, never a telling-off (28 Nov 2026). The panel says the ball waits, so the practice does
@@ -675,6 +714,7 @@
     if (phase === 'wait') {                                  /* practice: the kick, from the middle of the zone, at normal speed */
       const tt = T.bounce + T.perfect;
       prac = 'kicked'; setPhase('drop'); t0 = now - tt * 1000; kick(tt); D.prac = true; start();
+      guideHide(); setHint('');   /* the kick is taken: Still waiting must not stay up under Kicked (3 Dec 2026) */
       return;
     }
     if (phase === 'hold') drop();
