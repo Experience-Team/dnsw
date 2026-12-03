@@ -385,9 +385,11 @@
   // The question sequence on a phone (30 Nov 2026): the teams step always shows the grid; the saved Fan/Grid choice for Home is left as it is
   function fcGrid() { return !!phoneEl && phoneEl.classList.contains('fc-full') && phoneEl.getAttribute('data-fc') === 'teams'; }
   function grid() { return state.view === 'grid' || fcGrid(); }
+  /* Columns are shares of the box's width, worked out by the browser (3 Dec 2026): a grid placed before the box had its
+     final width (Safari, on load) piled every card at the left edge, and nothing measured is needed now */
   function slotGrid(k) {
-    var w = (fan2Wrap.clientWidth - G.x0 * 2 - G.gap * (G.cols - 1)) / G.cols, row = Math.floor(k / G.cols), col = k % G.cols;
-    return { left: G.x0 + col * (w + G.gap), top: G.y0 + row * (G.h + G.gap), w: w, h: G.h, ox: w / 2, oy: G.h / 2, a: 0, z: k };
+    var row = Math.floor(k / G.cols), col = k % G.cols, w = '((100% - ' + (G.x0 * 2 + G.gap * (G.cols - 1)) + 'px) / ' + G.cols + ')';
+    return { css: true, left: 'calc(' + G.x0 + 'px + ' + col + ' * (' + w + ' + ' + G.gap + 'px))', top: G.y0 + row * (G.h + G.gap), w: 'calc' + w, h: G.h, origin: '50% 50%', a: 0, z: k };
   }
   /* The grid's places come from the wrap's width. If it was laid out while hidden (width 0: on a phone the cards could all sit
      piled at the left edge when the questions first opened, 30 Nov 2026), lay it out again once it has a width, and whenever
@@ -400,6 +402,8 @@
   function sync2(animate) {
     if (!cards2) return;
     var vis = seq.filter(function (i) { return true; }), n = vis.length;
+    // The grid fills the box: drop any width and offset the wider fan left on it (3 Dec 2026)
+    if (grid() && fan2) { fan2.style.width = ''; fan2.style.right = ''; fan2.style.left = ''; fan2Wrap.classList.add('is-grid'); }
     f2Focus = Math.max(0, Math.min(n - 1, f2Focus));
     cards2.forEach(function (b, i) {
       var k = vis.indexOf(i), c = CARDS[i], on = isPicked(c);
@@ -410,9 +414,9 @@
       if (k < 0) return; // a card out of the hand (In NSW on) keeps its last place and fades
       var sl = grid() ? slotGrid(k) : slot2(k, n);
       if (!animate) b.style.transition = 'none';
-      b.style.left = sl.left.toFixed(1) + 'px'; b.style.top = sl.top.toFixed(1) + 'px';
-      b.style.width = sl.w.toFixed(1) + 'px'; b.style.height = sl.h.toFixed(1) + 'px';
-      b.style.transformOrigin = sl.ox.toFixed(1) + 'px ' + sl.oy.toFixed(1) + 'px';
+      b.style.left = sl.css ? sl.left : sl.left.toFixed(1) + 'px'; b.style.top = sl.top.toFixed(1) + 'px';
+      b.style.width = sl.css ? sl.w : sl.w.toFixed(1) + 'px'; b.style.height = sl.h.toFixed(1) + 'px';
+      b.style.transformOrigin = sl.origin || sl.ox.toFixed(1) + 'px ' + sl.oy.toFixed(1) + 'px';
       b._a = sl.a; b._lift = on && !grid() ? -10 : 0;
       b.style.transform = 'rotate(' + (sl.a + (grid() ? 0 : HOLD.deg)) + 'deg) translateY(' + b._lift + 'px)';
       b.style.zIndex = sl.z;
