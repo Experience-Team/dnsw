@@ -258,3 +258,9 @@ Asked for after testing: on a match day a morning was filled and the afternoon s
   the planner at the step reached (`v1-teams.js`: `syncBar` and `tlSetOpen`). Once the questions are answered it opens the
   plan as before. Experimental's own file, so Phase 2 is untouched.
 - Test: `experimental-home.behaviour.spec.js` ("Your plan's bar on Home opens the planner", 390 and 1440 wide).
+
+### 3 Dec 2026: catch-up for the tester feedback
+
+- Annotations now describe the split filters, the pin shapes and the precincts for the team picked.
+- A test checks one name per venue: a venue renamed in the data shows the new name on the pins, the cards and the stadium sheet.
+- Handover: `docs/handovers/handover-tester-feedback-3-dec.md`.
