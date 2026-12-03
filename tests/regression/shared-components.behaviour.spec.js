@@ -81,7 +81,7 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   const p = settings('drop-goal', key);
   const at = (q) => `/wireframes/${p.dir}/${p.dest}/index.html${q}`;
   const kick = (page) => page.evaluate(() => { const k = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })); k(); setTimeout(k, 760); });
-  test(`Drop goal, in ${p.name}: Share copies a link to the game in the team's kit, with a line that follows the goals`, async ({ page }) => {
+  test(`Drop goal, in ${p.name}: Share copies a link to the game, with a line that follows the goals`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(at('?team=Wales'));
     await expect(page.locator('#dg-head')).toBeVisible();
@@ -96,7 +96,7 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
     await expect(page.locator('#dg-share-t')).toHaveText('Link copied');
     await expect(page.locator('#dg-share-t')).toHaveText('Invite your mates to play', { timeout: 4000 });
     let got = await page.evaluate(() => window.__clip.pop());
-    expect(got).toMatch(/^Can you slot a drop goal for Wales\? .+ https?:\/\/\S+\/index\.html\?team=Wales$/);
+    expect(got).toMatch(/^Can you slot a drop goal for Wales\? .+ https?:\/\/\S+\/index\.html\?invite$/);
     expect(await page.evaluate(() => window.__dg2.phase())).not.toBe('falling');   // the press did not drop the ball
     // a goal: the line names it and where it landed
     await kick(page);
@@ -112,8 +112,8 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
     await page.evaluate(() => { window.__ok = false; });
     await btn.click();
     await expect(page.locator('#dg-share-t')).toHaveText('Copy it below');
-    await expect(page.locator('#dg-share-line')).toContainText('index.html?team=Wales');
-    expect(await page.evaluate(() => getSelection().toString())).toContain('team=Wales');
+    await expect(page.locator('#dg-share-line')).toContainText('index.html?invite');
+    expect(await page.evaluate(() => getSelection().toString())).toContain('?invite');
   });
   test(`Drop goal, in ${p.name}: on a phone Share opens the phone's share options; the demo has no Share`, async ({ page }) => {
     await page.setViewportSize(PHONE);
@@ -125,12 +125,28 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
     await page.goto(at('?team=Japan'));
     await page.locator('#dg-share').click();
     const d = await page.evaluate(() => window.__shared);
-    expect(d.url).toMatch(/\/index\.html\?team=Japan$/);
+    expect(d.url).toMatch(/\/index\.html\?invite$/);   // no team: the friend picks their own
     expect(d.text).toContain('Japan');
     expect(d.title).toBe('Drop goal: can you slot it?');
     await page.goto(at('?demo&team=Japan'));
     await expect(page.locator('#dg-head')).toBeVisible();
     await expect(page.locator('#dg-share')).toHaveCount(0);
+  });
+  test(`Drop goal, in ${p.name}: a shared link opens the page's game, which asks for a team, then gives the practice kick`, async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(at('?invite'));
+    await page.waitForURL(/prototype-pick-your-team\.html\?phase=[^&]+&view=kick$/);
+    const shell = page.url();
+    const ph = { 'Phase 1': '1', 'Phase 2': '2', Experimental: 'experimental' }[p.name];
+    expect(shell).toContain(`?phase=${ph}&`);
+    const frame = () => page.frames().find((f) => f.url().includes(p.page));
+    await expect.poll(() => !!frame()).toBe(true);
+    const card = frame().locator('[data-step="team"] button').filter({ hasText: 'Japan' }).filter({ visible: true }).first();
+    await expect(card).toBeVisible({ timeout: 8000 });
+    await card.click();
+    const game = () => page.frames().find((f) => f.url().includes(`/${p.dir}/${p.dest}/index.html?team=Japan`));
+    await expect.poll(() => !!game(), { timeout: 8000 }).toBe(true);
+    await expect.poll(() => game().evaluate(() => window.__dg2 && window.__dg2.practice()), { timeout: 8000 }).toBe('drop');
   });
   test(`Drop goal, in ${p.name}: a shared link shows a preview, its picture on the public site and in the assets`, async ({ page, request }) => {
     await page.goto(at(''));

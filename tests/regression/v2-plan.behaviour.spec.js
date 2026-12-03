@@ -65,7 +65,7 @@ test.describe('Version 2', () => {
     await sv.locator('#v2-sv-cyes').click();
     await expect(rows).toHaveCount(0);
     await expect(sv.locator('.v2-sv-empty')).toBeVisible();
-    await expect(sv.locator('.v2-sv-empty button')).toHaveText(['Play now', 'Or see all the places']);
+    await expect(sv.locator('.v2-sv-empty button')).toHaveCount(0);   // Play now and Or see all the places were removed (3 Dec 2026)
     await expect(sv.locator('#v2-sv-undo')).toBeVisible();
     await expect(sv.locator('#v2-sv-share')).toHaveCount(0);
     // Undo brings both back; cleared again, Escape closes, and with the plan button gone (and the menu out of sight) nothing is left to take focus

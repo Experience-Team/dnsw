@@ -173,3 +173,19 @@ never ran.
 
 - Asked for: the section links read Highlights, Pick a team, Matches, Play Drop Goal, Go beyond, FAQs, At a glance,
   Social, Share your plan, Get updates. Two changed: Drop goal is now Play Drop Goal, and Updates is now Get updates.
+
+## Drop goal: an invite link opens the team pick, then the practice kick (3 Dec 2026)
+
+- Asked for: a shared link must not drop a friend straight into the game in the sharer's team. Invite your mates to play
+  now shares the game's address with ?invite and no team. Opened by a person, it goes on to the prototype's page with the
+  game up (?phase=…&view=kick): a newcomer is asked Who are you kicking for?, then gets the practice kick, as on a first
+  visit. Messaging apps still show the game's preview picture, as they read it from the game's own page. Set in the
+  Drop goal master and copied to every prototype.
+
+## Your plan, empty: no Play now or Or see all the places (3 Dec 2026)
+
+- Asked for: as on Home, the empty Your plan no longer offers Play now or Or see all the places. It keeps its one line,
+  and Back to the game when it is opened over the game. The places-only view of the game, which only that button opened,
+  was removed from `v2/v2-view.js`, with the button's style.
+- Decided: desktop keeps its result card as it is (no Kick again pill), and the invite button's one pop after the first
+  goal stays.

@@ -130,3 +130,11 @@ versions.
 ## Where the matches are: a stadium pin opens its details (3 Dec 2026)
 
 - Asked for: on Where the matches are's map, a tap on a stadium pin opens a sheet with the stadium's picture, its host city and its NSW matches by date (teams, kick-off in Sydney time, Tickets on the official site), the team picked's marked Your team. It no longer narrows the list; the city and later-rounds filters stay. Made in the master and copied to every prototype.
+
+## Drop goal: an invite link opens the team pick, then the practice kick (3 Dec 2026)
+
+- Asked for: a shared link must not drop a friend straight into the game in the sharer's team. Invite your mates to play
+  now shares the game's address with ?invite and no team. Opened by a person, it goes on to the prototype's page with the
+  game up (?phase=…&view=kick): a newcomer is asked Who are you kicking for?, then gets the practice kick, as on a first
+  visit. Messaging apps still show the game's preview picture, as they read it from the game's own page. Set in the
+  Drop goal master and copied to every prototype.
