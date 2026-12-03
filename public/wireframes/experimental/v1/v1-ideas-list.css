@@ -84,12 +84,22 @@
 
 /* A free half day's Add an idea, and its list in place; the other half of a full-day idea (3 Dec 2026) */
 .v1-bd-c .v1-bd-add { margin-left: var(--space-3); min-height: 24px; vertical-align: baseline; }
-.v1-bd-fl { margin-top: var(--space-2); }
-.v1-bd-fl .rb-move-h { margin-bottom: var(--space-1); }
-.v1-bd-fll { list-style: none; margin: 0; padding: 0; }
-.v1-bd-fi { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--c-line-soft); font-weight: var(--fw-semi); }
-.v1-bd-fi:first-child { border-top: 0; }
-.v1-bd-fi .rb-act { flex: none; }
+.v1-bd-fl { margin: var(--space-3) 0 var(--space-1) calc(-76px - var(--space-2)); } /* the list takes the block's full width, under its label */
+.v1-bd-fl .rb-move-h { margin-bottom: var(--space-1); font-weight: var(--fw-regular, 400); }
+
+/* One compact row for an idea inside the plan (3 Dec 2026, Experimental): a square picture, the title (it opens the idea's
+   details) and one line, Add on the right. Used by Add an idea in the Your plan sheet and the places near the stadium on the
+   plan page; Ideas for your free time keeps its full card for browsing. Square corners, rows split by a soft rule */
+.v1-ir-list { list-style: none; margin: 0; padding: 0; }
+.v1-ir { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft); }
+.v1-ir:first-child { border-top: 0; padding-top: var(--space-2); }
+.v1-ir-img { display: block; width: 56px; height: 56px; border-radius: 0; }
+.v1-ir-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.v1-ir-t { appearance: none; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.3; text-align: left; }
+button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; cursor: pointer; }
+.v1-ir-t:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.v1-ir-k { font-size: var(--fs-xs); line-height: 1.35; color: var(--c-ink-2); }
+.v1-ir .tp-add { justify-self: end; }
 .v1-bd-tk { color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
 .v1-bd-tt { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
 
@@ -178,6 +188,7 @@
 /* Choose a day, and the 14px reassurance line (30 Nov 2026) */
 .v1-ic-act { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
 .v1-ic-later { margin: 0; font-size: 14px; line-height: 1.4; color: var(--c-ink-2); }
+.v1-il-first + .v1-ic-later { margin: calc(var(--space-3) * -1) 0 var(--space-4); } /* said once, under the intro (3 Dec 2026) */
 .v1-ic-day { font-size: inherit; }
 .v1-ic-day b { font-weight: var(--fw-bold); }
 .v1-lk-row .v1-ic-act { grid-column: 1 / -1; grid-row: 2; }

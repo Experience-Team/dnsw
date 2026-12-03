@@ -7,7 +7,7 @@
      its neighbours shrink to slivers). Pinch it, or use the quiet wedge and its minus and plus under it;
    - what the level adds (later rounds in NSW; or the chosen day's details);
    - one row for every day of the trip, always: the date, what is on, the time, how far from where they stay, and for an
-     added thing Change day and Remove; a free day says so, with Suggest ideas.
+     added thing Change day and Remove; each free morning, afternoon or whole day has Add an idea.
    The ribbon and the list stay in step: a row zooms the ribbon to its day, and zooming the ribbon to a day brings its row
    into view. The old timeline (a strip of 44 columns, a hint line and the day's card under it) is gone.
    Nothing here invents data. Distances are straight lines from the places they say they stay, and travel and fan zone
@@ -23,7 +23,7 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Oct', 'Nov'];
   var NDAYS = 44, PAD = 16, SLIVER = 20, OUT_W = 12, KO_TOP = 92, KO_ROW = 20, koRows = 1;
-  var moving = null, flashIds = [], ideasOpen = {}, ideasMore = {};
+  var moving = null, flashIds = [];
   function dateOf(d) { return new Date(Date.UTC(2027, 9, 1 + d)); }
   function dayLabel(d) { var x = dateOf(d); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth() - 9]; }
   function spanLabel(a, z) {
@@ -156,22 +156,6 @@
       '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + (x.k === 'watch' ? ' · to watch in NSW' : '') + '</span><span class="rb-m2">' + esc(where) + '</span>' + (f.a ? '' : distHtml(tp.venueLL(f.v))) + '</div></li>';
   }
 
-  /* ---------- Ideas: the free time, opened in place ---------- */
-  function ideasHtml(day) {
-    var info = tp.ideasInline ? tp.ideasInline(day.d) : null;
-    if (!info || !info.count) return ''; // nothing fits: the button is not drawn either (30 Nov 2026)
-    var shown = info.cards.slice(0, 3), rest = info.cards.slice(3), open = !!ideasMore[day.d];
-    return '<div class="v1p-ideas rb-ideas" id="rb-ideas-' + day.d + '"><div class="tp-pcs">' + shown.join('') + (open ? rest.join('') : '') + '</div>' +
-      (rest.length ? '<button type="button" class="tp-link v1p-showmore" data-v1p-more="' + day.d + '" aria-expanded="' + open + '">' + (open ? 'Show fewer' : 'Show more') + '</button>' : '') + '</div>';
-  }
-  // Suggest ideas only where something can come back (30 Nov 2026): a day with a free block that an idea fits
-  function hasIdeas(day) { return !!(day.inTrip && tp.ideasForDay && tp.ideasForDay(day.d).length); }
-  function ideasBtn(day) {
-    if (!hasIdeas(day)) return '';
-    var open = !!ideasOpen[day.d];
-    return '<button type="button" class="rb-suggest" data-v1p-ideas="' + day.d + '" aria-expanded="' + open + '" aria-controls="rb-ideas-' + day.d + '">' + (open ? 'Hide ideas' : 'Suggest ideas') + '<span class="visually-hidden"> for ' + esc(dayLabel(day.d)) + '</span></button>';
-  }
-
   /* ---------- The ribbon ---------- */
   var M0 = null, sel = null, autoSel = false, level = 1, tNow = 1, anim = null, raf = 0, gest = null;
   var shell, head, ribbon, view, track, rangeEl, zoomEl, detailEl, listEl, outEl, countEl, selTag, bandEl, koEl, monEl;
@@ -180,8 +164,7 @@
   var I_PLUS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var I_MINUS = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function build() {
-    root.innerHTML = '<div class="rb-top"><p class="rb-s" id="rb-s1"></p><p class="rb-s" id="rb-s2"></p></div>' +
-      '<div class="rb-out" id="rb-out"></div>' +
+    root.innerHTML = '<div class="rb-out" id="rb-out"></div>' +
       '<section class="rb" id="rb" aria-label="Your days, as a ribbon">' +
       '<div class="rb-view" id="rb-view"><div class="rb-track" id="rb-track" role="group" aria-label="Your days, 1 October to 13 November. Left and right arrows move between days."></div></div>' +
       '<div class="rb-zoomrow"><button type="button" class="rb-zb" data-rb-step="-1" aria-label="Zoom out">' + I_MINUS + '</button>' +
@@ -190,7 +173,6 @@
       '<div class="rb-detail" id="rb-detail"></div><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
     shell = root.querySelector('.rb'); view = root.querySelector('#rb-view'); track = root.querySelector('#rb-track'); rangeEl = root.querySelector('#rb-range'); zoomEl = root.querySelector('.rb-zoom');
     detailEl = root.querySelector('#rb-detail'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out');
-    L.register(root.querySelector('#rb-s1'), root.querySelector('#rb-s2'), 'rb-', true);
     view.addEventListener('scroll', edges, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(function () { if (!anim && !gest) { layout(tNow, null, true); fitCard(); } }).observe(view);
     rangeEl.addEventListener('input', function () { gestStart(true); gestMove(+rangeEl.value / 50); });
@@ -410,16 +392,16 @@
     if (mc && !(aw && !mc.ring)) h += '<p class="rb-p' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
     if (aw) h += '<p class="rb-p">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : ''); // the nearest fan zone, with Add (30 Nov 2026)
     if (!day.has) {
-      h += '<p class="rb-p">' + esc(dayLabel(d)) + ' is free.</p>' + (day.inTrip ? '<p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '') : '');
+      // One way to add (3 Dec 2026, Experimental): each free morning, afternoon or whole day has its own Add an idea
+      var fb = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d) : '';
+      h += fb || '<p class="rb-p">' + esc(dayLabel(d)) + ' is free.</p>';
       return h + '<p class="rb-acts-row">' + pageLink(d) + '</p></div>';
     }
     var plainD = ths.filter(function (x) { return !(x.it && x.it.slots); });
     if (plainD.length) h += '<ul class="rb-things">' + plainD.map(function (x) { return thingHtml(x, day, false); }).join('') + '</ul>';
     if (day.inTrip && tp.dayBlocks) h += tp.dayBlocks(d);
-    if (aw && day.inTrip) h += '<p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : ''); // a watch day is free in NSW (30 Nov 2026)
     if (nm.length) {
-      var m = nm[0], f = m.f, kick = f.k, r = K.goRoute(f), vv = G && G.venues[f.v];
-      if (hasIdeas(day)) h += '<p class="rb-p">' + (kick ? 'Free time before the ' + esc(kick) + ' kick-off.' : 'Free time before the match.') + '</p><p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : ''); // only when the match leaves a block free
+      var m = nm[0], f = m.f, r = K.goRoute(f), vv = G && G.venues[f.v];
       if (r && r.mins) {
         tp.goOne(m); // registers the Getting there and back sheet
         // One travel time on a match day (30 Nov 2026): the match row's "30 to 45 min away" stays; this second one is gone
@@ -433,7 +415,7 @@
       }
       h += '<p class="rb-acts-row">' + pageLink(d) + '<button type="button" class="rb-act" data-dc-mrm="' + esc(m.key) + '">' + window.tpIcons.remove + '<span>Remove match</span><span class="visually-hidden">: ' + esc(mName(f)) + ', ' + esc(f.d) + '</span></button></p>';
     } else {
-      h += (day.inTrip && !aw ? '<p class="rb-acts-row">' + ideasBtn(day) + '</p>' + (ideasOpen[d] ? ideasHtml(day) : '') : '') + '<p class="rb-acts-row">' + pageLink(d) + '</p>';
+      h += '<p class="rb-acts-row">' + pageLink(d) + '</p>';
     }
     return h + '</div>';
   }
@@ -450,8 +432,7 @@
       '<button type="button" class="rb-r-date" data-rb-row="' + d + '" aria-label="' + esc(dayLabel(d)) + ', show on the ribbon"><b>' + x.getUTCDate() + '</b><small>' + WD[x.getUTCDay()] + '</small></button><div class="rb-r-b">';
     var blk = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d) : '';
     if (!day.has) {
-      h += (blk ? '<p class="rb-r-k">Free day</p>' + blk : '<p class="rb-r-free">' + esc(dayLabel(d)) + ' is free</p>') + ideasBtn(day);
-      if (ideasOpen[d] && !(on)) h += ideasHtml(day);
+      h += blk ? '<p class="rb-r-k">Free day</p>' + blk : '<p class="rb-r-free">' + esc(dayLabel(d)) + ' is free</p>';
     } else {
       h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
       var mc = tp.matchClash ? tp.matchClash(d) : null;
@@ -460,8 +441,6 @@
       var plain = ths.filter(function (q) { return !(q.it && q.it.slots); });
       if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true); }).join('') + '</ul>';
       h += blk;
-      if (aw && day.inTrip) { h += ideasBtn(day); if (ideasOpen[d] && !on) h += ideasHtml(day); } // a watch day is free in NSW (30 Nov 2026)
-      if (day.inTrip && !day.ms.length && ideasOpen[d] && !on) h += ideasHtml(day);
     }
     return h + '</div></li>';
   }
@@ -658,7 +637,7 @@
     outNote = at && at.note || ''; render(); if (!M0 || !M0.n) return;
     outEl.innerHTML = outNote ? '<p class="tp-dc-out">' + esc(outNote) + '</p>' : '';
     var d = at && at.day != null ? Math.max(0, Math.min(NDAYS - 1, at.day)) : null;
-    sel = d; autoSel = false; ideasOpen = {}; ideasMore = {}; moving = null;
+    sel = d; autoSel = false; moving = null;
     var l = d === null ? 1 : 2; level = l; tNow = l;
     var ws = widthsFor(l); layout(l, scrollFor(l, ws), false); detailEl.innerHTML = detailHtml(); syncSel(); syncRange(); fitCard();
     // The view's width is known once the sheet is up; settle again then
@@ -697,12 +676,6 @@
     }
     if (ds.rbRow) { var rd = +ds.rbRow; if (level === 2 && sel === rd) { select(rd, false); return; } select(rd, true); return; }
     if (ds.zPage !== undefined) { closeWide(false); pageDay(+ds.zPage); return; } // the page is behind the full width timeline: it closes first
-    if (ds.v1pIdeas) {
-      var di = +ds.v1pIdeas; ideasOpen[di] = !ideasOpen[di]; render();
-      var nb = root.querySelector('[data-v1p-ideas="' + di + '"]' + (inDetail(b) ? '' : '')); var again = (inDetail(b) ? detailEl : listEl).querySelector('[data-v1p-ideas="' + di + '"]') || nb; if (again) again.focus({ preventScroll: true });
-      tp.say(ideasOpen[di] ? 'Ideas for ' + dayLabel(di) + ' opened.' : 'Ideas closed.'); return;
-    }
-    if (ds.v1pMore) { var dm = +ds.v1pMore; ideasMore[dm] = !ideasMore[dm]; render(); var mb = root.querySelector('[data-v1p-more="' + dm + '"]'); if (mb) mb.focus({ preventScroll: true }); return; }
     if (ds.dcOpen) { tp.openSheet('item:' + ds.dcOpen, b); return; }
     if (ds.dcMatch) { tp.openSheet('match:' + ds.dcMatch, b); return; }
     if (ds.dcMove) {
@@ -761,9 +734,14 @@
     wm.innerHTML = '<div class="rb-wide-scrim" data-wide-close></div>' +
       '<div class="rb-wide-box" role="dialog" aria-modal="true" aria-labelledby="rb-wide-h"><div class="rb-wide-head"><h3 id="rb-wide-h" tabindex="-1">Your plan</h3>' +
       '<button type="button" class="cn-close rb-wide-x" data-wide-close aria-label="Close the full width timeline"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
-      '<div class="rb-wide-body"></div></div>';
+      '<div class="rb-wide-body"></div>' +
+      // Share and export at the view's foot (3 Dec 2026, Experimental): the rail's own button is behind the view, out of reach
+      '<div class="rb-wide-foot"><button type="button" class="tp-tl-share rb-wide-share" aria-haspopup="dialog" aria-controls="tp-ss">Share and export options</button></div></div>';
     phoneEl().appendChild(wm);
-    wm.addEventListener('click', function (e) { if (e.target.closest('[data-wide-close]')) closeWide(true); });
+    wm.addEventListener('click', function (e) {
+      if (e.target.closest('[data-wide-close]')) closeWide(true);
+      var sh = e.target.closest('.rb-wide-share'); if (sh && tp.openShare) tp.openShare(sh);
+    });
   }
   function openWide(opener) {
     if (!wideOk() || !M0 || !M0.n || building()) return;
@@ -772,6 +750,7 @@
     wmOpener = opener || null; wmHome = root.parentNode; wmNext = root.nextSibling;
     wm.querySelector('.rb-wide-body').appendChild(root);
     wm.hidden = false;
+    var rs = document.getElementById('tp-tl-share'); wm.querySelector('.rb-wide-foot').hidden = !rs || rs.hidden; // only when there is something to share
     var ph = phoneEl(), bd = ph.querySelector('.cn-body'), tl = document.getElementById('tp-tl');
     wm._was = [[bd, bd && bd.inert], [tl, tl && tl.inert]]; wm._was.forEach(function (q) { if (q[0]) q[0].inert = true; });
     if (!reduce.matches && wm.animate) { wm.querySelector('.rb-wide-box').animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, .8, .2, 1)' }); wm.querySelector('.rb-wide-scrim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }); }
@@ -812,12 +791,11 @@
     openOn: openOn,
     focusCurrent: function () { var b = sel !== null && track ? track.querySelector('[data-z="' + sel + '"]') : null; if (b) b.focus({ preventScroll: true }); },
     same: function (el) {
-      var ds = el.dataset || {}, k = ['v1pIdeas', 'dcOpen', 'dcMatch', 'dcMove', 'dcMrm', 'z'].filter(function (x) { return ds[x] !== undefined; })[0];
+      var ds = el.dataset || {}, k = ['dcOpen', 'dcMatch', 'dcMove', 'dcMrm', 'z'].filter(function (x) { return ds[x] !== undefined; })[0];
       var hit = k ? root.querySelector('[data-' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + '="' + CSS.escape(ds[k]) + '"]') : null;
-      if (!hit && k === 'v1pIdeas') { var r = listEl && listEl.querySelector('.rb-row[data-d="' + ds.v1pIdeas + '"] .rb-r-date'); hit = r; }
       return hit;
     },
-    addButton: function (d) { return root.querySelector('[data-v1p-ideas="' + d + '"]'); },
+    addButton: function (d) { return root.querySelector('[data-bd-fill="' + d + 'all"], [data-bd-fill="' + d + 'am"], [data-bd-fill="' + d + 'pm"]'); }, // the day's first Add an idea
     flash: function (ids) { flashIds = ids.slice(); render(); setTimeout(function () { root.querySelectorAll('.rb-it.is-flash').forEach(function (el) { el.classList.remove('is-flash'); }); }, 1600); }
   };
   render();

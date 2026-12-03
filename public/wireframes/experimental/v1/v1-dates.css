@@ -118,5 +118,6 @@
 .v1-dm-card.is-nsw { background: color-mix(in srgb, var(--c-accent) 12%, var(--c-surface)); border-color: color-mix(in srgb, var(--c-accent) 40%, var(--c-line)); }
 .v1-dm-card .v1-dm-n { font-weight: var(--fw-semi); }
 .v1-dm-card.is-nsw .v1-dm-n { font-weight: var(--fw-bold); }
-/* On the desktop website the column has its own edges, so the carousel stops at them (as the card decks do) */
-@media (min-width: 1024px) { .pv-device #tp-phone .v1-dm-c { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } }
+/* On the desktop website the carousel starts on its column's left edge and runs on to the window's right edge (3 Dec 2026,
+   Experimental, check 6: it had stopped at the column); --dm-br is measured in v1-third-half.js */
+@media (min-width: 1024px) { .pv-device #tp-phone .v1-dm-c { margin: 0 calc(-1 * var(--dm-br, 0px)) 0 0; padding: 2px var(--dm-br, 0px) var(--space-2) 0; scroll-padding-inline: 0; } }

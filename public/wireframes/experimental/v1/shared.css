@@ -3160,13 +3160,10 @@ body.cp-page code { font: inherit; }
    is read) */
 .tp-tl-exp { position: absolute; top: 10px; right: 16px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 12px; border: var(--bw-2) solid var(--c-line-ink); border-radius: var(--radius-pill); background: var(--c-surface); font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1; white-space: nowrap; }
 .tp-tl-word { display: block; }
-.tp-tl-word.is-pop { animation: cn-pop var(--dur-small) var(--ease-spring); }
 .tp-tl-sum { right: 16px; }
 .tp-tl-label { max-width: calc(100% - var(--tl-word-w, 140px) - 12px); }
 .tp-tl-exp svg { transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
 .tp-tl.is-open .tp-tl-exp svg { transform: rotate(180deg); }
-.tp-tl-badge { position: absolute; top: -7px; right: -9px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--c-accent); color: var(--c-on-accent); font-size: var(--fs-2xs); font-weight: var(--fw-bold); line-height: 1; box-shadow: 0 0 0 2px var(--c-surface); animation: cn-pop var(--dur-small) var(--ease-spring); }
-.tp-tl-badge[hidden] { display: none; }
 /* The mini strip, with the tournament's end dates either side of it on one row (no row under it) */
 .tp-tl-strip { position: absolute; left: 58px; right: 68px; top: 68px; height: 8px; }
 .tp-tl-strip-axis { position: absolute; left: 0; right: 0; top: 3.5px; height: 1px; background: var(--c-fill-strong); }
@@ -5282,13 +5279,11 @@ span.tp-map-arrow { display: block; }
    results and Your plan). Only the page on its own (the phone view, ?phone, and the viewer's new-tab button)
    at 1024px and wider; the viewer's 390px phone and narrow windows keep the phone layout.
    - One content width: 1280px at most, centred, 32px from the window edge at the least (--wide-pad).
-   - Your plan becomes a rail on the right (--rail-w, 48px from the content). It starts beside the team picker and
-     follows the page down under the section nav; concepts-teams.js sets its top (--rail-top) and height.
-   - The header and the hero run the full content width, over the rail's column; everything below the hero sits
-     in the main column, left of the rail.
+   - Your plan floats centred at the foot of the window (3 Dec 2026: it was a rail on the right), so everything runs
+     the full content width.
    ========================================================================================================== */
 @media (min-width: 1024px) {
-  .pv-device #tp-phone { --wide-pad: max(32px, calc((100vw - 1280px) / 2)); --rail-w: 360px; --rail-gap: 48px; --rail-span: calc(var(--rail-w) + var(--rail-gap)); }
+  .pv-device #tp-phone { --wide-pad: max(32px, calc((100vw - 1280px) / 2)); --rail-span: 0px; }
   .pv-device #tp-phone > .cn-body { padding: 0 calc(var(--wide-pad) + var(--rail-span)) var(--space-9) var(--wide-pad); scrollbar-gutter: stable; }
 
   /* Header: logo and lockup at the content edges, the rule under it across the window */
@@ -5336,33 +5331,28 @@ span.tp-map-arrow { display: block; }
   /* The sections below line up with the main column (their phone side margins go) */
   .pv-device #tp-phone :is(.tp-sec, .tp-ask, .tp-plan) { margin-inline: 0; }
 
-  /* Your plan: a rail, not a sheet. The bar is its heading; open, the timeline shows under it in the rail, and the
-     page stays usable beside it (no scrim) */
-  .pv-device #tp-phone .tp-tl { left: auto; right: calc(var(--wide-pad) + var(--sbw, 0px)); bottom: auto; top: var(--rail-top, 160px); width: var(--rail-w); border: var(--bw-1) solid var(--c-line); border-radius: 12px; background: var(--c-surface); box-shadow: var(--shadow-1); overflow: hidden; transform: none; transition: opacity .24s ease-out, visibility 0s linear .24s; opacity: 0; }
+  /* Your plan on the desktop website (3 Dec 2026, Experimental): on every tab as on Home, the content takes the full
+     width and the plan bar floats centred at the foot of the window, closed until opened; opened, the plan rises above
+     it. The page stays usable beside it (no scrim). It was a rail on the right, which left an empty column under the
+     collapsed bar the whole way down the page */
+  .pv-device #tp-phone > .cn-body { padding-bottom: 160px; }
+  .pv-device #tp-phone .tp-tl { top: auto; bottom: 24px; left: 0; right: var(--sbw, 0px); margin-inline: auto; width: min(560px, calc(100% - 64px)); border: var(--bw-1) solid var(--c-line); border-radius: 12px; background: var(--c-surface); box-shadow: var(--shadow-2); overflow: hidden; transform: none; transition: opacity .24s ease-out, visibility 0s linear .24s; opacity: 0; }
   .pv-device #tp-phone .tp-tl.is-on { transform: none; opacity: 1; transition: opacity .24s ease-out, visibility 0s; }
   .pv-device #tp-phone .tp-tl.is-on.is-open { transform: none; }
   .pv-device #tp-phone .tp-tl-bar { border-top: 0; border-radius: 0; }
   .pv-device #tp-phone .tp-tl-grab { display: none; }
   .pv-device #tp-phone .tp-tl:not(.is-open) .tp-tl-panel { display: none; }
-  .pv-device #tp-phone .tp-tl.is-open .tp-tl-panel { border-top: var(--bw-1) solid var(--c-line-soft); }
+  .pv-device #tp-phone .tp-tl.is-open .tp-tl-panel { max-height: var(--tl-p); overflow: auto; border-top: var(--bw-1) solid var(--c-line-soft); }
   .pv-device #tp-phone .tp-tl-scrim { display: none; }
-  .pv-device #tp-phone .tp-tl.is-on.is-gliding { transition: top .36s cubic-bezier(.4, 0, .2, 1), opacity .24s ease-out, visibility 0s; }
 }
 
-/* Home on the desktop website (19 Nov): the content takes the full width (no rail beside it), and the plan bar, shown
-   once a team is picked, floats centred at the foot of the window, closed until opened; opened, the plan rises above it */
+/* Home on the desktop website (19 Nov): a wide frame for the hero video, so it fits the window */
 @media (min-width: 1024px) {
-  .pv-device #tp-phone.is-home { --rail-span: 0px; }
-  .pv-device #tp-phone.is-home > .cn-body { padding-bottom: 160px; }
-  .pv-device #tp-phone.is-home .tp-home-video { aspect-ratio: 16 / 7; } /* full width: a wide frame, so the hero fits the window */
-  .pv-device #tp-phone.is-home .tp-tl { top: auto; bottom: 24px; left: 0; right: var(--sbw, 0px); margin-inline: auto; width: min(560px, calc(100% - 64px)); box-shadow: var(--shadow-2); }
-  .pv-device #tp-phone.is-home .tp-tl.is-on.is-gliding { transition: opacity .24s ease-out, visibility 0s; }
-  .pv-device #tp-phone.is-home .tp-tl.is-open .tp-tl-panel { max-height: var(--tl-p); overflow: auto; }
+  .pv-device #tp-phone.is-home .tp-home-video { aspect-ratio: 16 / 7; }
 }
 
-/* Narrower desktops (1024 to 1279px): a slimmer rail, and the team picker's intro sits above the hand, not beside it */
+/* Narrower desktops (1024 to 1279px): the team picker's intro sits above the hand, not beside it */
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .pv-device #tp-phone { --rail-w: 300px; --rail-gap: var(--space-6); }
   .pv-device #tp-phone .tp-pick { grid-template-columns: minmax(0, 1fr); }
   .pv-device #tp-phone .tp-pick > :is(#tp-pick-title, #tp-util, #tp-picker, #tp-ask) { grid-column: 1; grid-row: auto; }
   .pv-device #tp-phone .tp-pick > #tp-pick-title { max-width: 32rem; }
@@ -5719,11 +5709,11 @@ span.tp-map-arrow { display: block; }
 .tp-more.no-btn { margin-top: 0; }
 .cn-phone > .cn-body .tp-more.no-btn > #tp-ask:not([hidden]), .tp-more.no-btn > #tp-ask:not([hidden]) { margin-top: var(--space-5); }
 .tp-more-btn[hidden] { display: none; }
-/* Option C's floating foot on the desktop layout (24 Nov): the plan is a rail beside the page there, not a bar under
-   the foot, so the foot stays at the bottom, as wide as the page column */
+/* Option C's floating foot on the desktop layout (24 Nov): no plan bar shows during the questions, so the foot stays at
+   the bottom */
 @media (min-width: 1024px) {
   .pv-device #tp-phone[data-fc]:has(.tp-tl.is-on) .tp-fc-foot { transform: none; }
-  .pv-device #tp-phone[data-fc]:not(.is-home):not(.is-kick) .tp-fc-foot { right: calc(var(--rail-w, 0px) + 2 * var(--wide-pad, 0px)); padding-inline: var(--wide-pad, var(--space-4)); }
+  .pv-device #tp-phone[data-fc]:not(.is-home):not(.is-kick) .tp-fc-foot { padding-inline: var(--wide-pad, var(--space-4)); }
 }
 /* Option C after the flow (24 Nov): Your matches is the first thing under the hero (the hand and the answers live in the
    open plan), so its section gap stacked on the picker's own 24px top padding read as 92px. 48px in all, the gap

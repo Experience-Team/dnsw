@@ -11,12 +11,15 @@ test.describe('Experimental: ideas, Choose a day and the waiting list', () => {
     await toPlan(page);
     const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
     await expect(card.locator('.v1-ic-goes')).toContainText('Suggested:');
-    const later = card.locator('.v1-ic-later');
-    await expect(later).toHaveText('You can change this later');
+    // Said once under the intro (3 Dec 2026), not on every card
+    await expect(card.locator('.v1-ic-later')).toHaveCount(0);
+    const later = page.locator('.v1-ic-later');
+    await expect(later).toHaveCount(1);
+    await expect(later).toHaveText('Each idea comes with a suggested day. You can change it later.');
     expect(await later.evaluate((e) => getComputedStyle(e).fontSize)).toBe('14px');
     await card.locator('.tp-add').click();
     await expect(page.locator('.v1-ic:not(.v1-ic--trip)').first()).toHaveClass(/is-done/);
-    await expect(page.locator('#tp-tl-toggle')).toContainText('0.5 of');
+    await expect(page.locator('#tp-tl-toggle')).toContainText('½ of');
   });
 
   test('the day opens a calendar; picking a day and Use this day changes the suggestion', async ({ page }) => {
@@ -44,8 +47,9 @@ test.describe('Experimental: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#v1-pc-sum')).toContainText('as an option');
     await page.locator('[data-pc-ok]').click();
     await page.locator('.v1-ic:not(.v1-ic--trip):not(.is-done) .tp-add').first().click();
-    await expect(page.locator('#tp-tl-toggle')).toContainText('0.5 of');   // still one block used
-    await expect(page.locator('#tp-tl-toggle')).toContainText('2 added');
+    await expect(page.locator('#tp-tl-toggle')).toContainText('½ of');   // still one block used
+    await expect(page.locator('#tp-tl-toggle')).not.toContainText('added');   // one count only, no badge (3 Dec 2026)
+    await expect(page.locator('#tp-tl-badge')).toHaveCount(0);
   });
 
   test('the waiting list: the day opens Your plan at the list, and Add to… opens the calendar over it', async ({ page }) => {
@@ -55,7 +59,6 @@ test.describe('Experimental: ideas, Choose a day and the waiting list', () => {
     await page.getByText('Plan your 3rd half', { exact: true }).first().click();
     const rows = page.locator('.v1-lk-row');
     await expect(rows).toHaveCount(2);
-    await expect(rows.first().locator('.v1-ic-later')).toHaveText('You can change this later');
     await rows.first().locator('[data-wl-plan]').click();
     await expect(page.locator('#v1-bd-lh')).toBeVisible();
     await page.locator('[data-bd-addto]').first().click();
@@ -122,7 +125,7 @@ test.describe('Experimental: the plan (30 Nov 2026)', () => {
     await expect(later).toContainText('teams to be decided');
   });
 
-  test('ideas: suggestions are spread and dated; the sheet’s Suggest ideas places an add; no “Added to” in the bar', async ({ page }) => {
+  test('ideas: suggestions are spread and dated; a free day’s Add an idea places an add; no “Added to” in the bar', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
     const goes = (await page.locator('.v1-ic:not(.v1-ic--trip) .v1-ic-goes').allInnerTexts()).map((t) => t.replace(/:\s*change.*$/s, '').trim());
     expect(goes[0]).toMatch(/Suggested: \w{3} \d{1,2} Oct/);
@@ -132,20 +135,21 @@ test.describe('Experimental: the plan (30 Nov 2026)', () => {
     await expect(page.locator('#tp-tl-value')).not.toContainText('Added to');
     await page.locator('#tp-tl-toggle').click();
     await page.locator('#rb-track .rb-d[data-z="13"]').click();   // Thu 14 Oct
-    await page.locator('#rb-detail .rb-suggest').click();
-    const name = await page.locator('#rb-detail .tp-pc-title').first().innerText();
-    await page.locator('#rb-detail .tp-add').first().click();
+    await expect(page.locator('#rb-detail .rb-suggest')).toHaveCount(0);   // Suggest ideas is gone (3 Dec 2026)
+    await page.locator('#rb-detail [data-bd-fill]').first().click();
+    const name = await page.locator('#rb-detail .v1-bd-fl .v1-ir-t').first().innerText();
+    await page.locator('#rb-detail .v1-bd-fl .tp-add').first().click();
     await expect(page.locator('#rb-detail .v1-bd-blocks')).toContainText(name);
   });
 
-  test('a match day keeps one travel time; a day with no free block draws no Suggest ideas', async ({ page }) => {
+  test('a match day keeps one travel time; a day with no free block draws no Add an idea', async ({ page }) => {
     await toPlanWith(page, ['Wales', 'Fiji', 'Italy'], 'Fri 1 Oct', 'Sat 30 Oct');
     await page.locator('#tp-tl-toggle').click();
     await page.locator('#rb-track .rb-d[data-z="15"]').click();   // Sat 16 Oct, England v Wales
     await expect(page.locator('#rb-detail')).not.toContainText('Travel from');
     await expect(page.locator('#rb-detail')).toContainText('min away');
     await page.locator('#rb-track .rb-d[data-z="16"]').click();   // Sun 17 Oct, Italy v Georgia at 12:15pm takes both blocks
-    await expect(page.locator('#rb-detail .rb-suggest')).toHaveCount(0);
+    await expect(page.locator('#rb-detail [data-bd-fill]')).toHaveCount(0);
     // Mon 4 Oct, Fiji v Spain at 2:15pm, has one slot before the match (3 Dec 2026), so ideas fit it
     expect(await page.evaluate(() => [1, 2, 3, 5, 18].every((d) => window.tpPicker.ideasForDay(d).length > 0))).toBe(true);
   });
@@ -335,7 +339,7 @@ test.describe('Experimental: one current stay and one set of days', () => {
     expect((await ideas()).length).toBe(3);
     expect((await ideas()).some((x) => x.day === 'Wed 13 Oct')).toBe(true);   // the arrival afternoon has one
     expect(await mentions(page)).toEqual(expect.arrayContaining(['copied detailed', 'share', 'share link']));   // the check sees the old ones
-    const freeBefore = (await page.evaluate(() => document.body.innerText.match(/[\d.]+ of [\d.]+ free days? planned/)[0]));
+    const freeBefore = (await page.evaluate(() => document.body.innerText.match(/[\d½]+ of [\d½]+ free days? planned/)[0]));
 
     // Bondi, from the opening sentence's place
     await page.locator('button.v1-nar-b[data-go-stay]:visible').first().click();
@@ -360,7 +364,7 @@ test.describe('Experimental: one current stay and one set of days', () => {
       expect(it.slots.some((s) => s.d === 13 && s.b === 'am')).toBe(false);   // the arrival morning is not free time
     }
     // The free-time count follows the days: a day fewer
-    const freeAfter = await page.evaluate(() => document.body.innerText.match(/[\d.]+ of [\d.]+ free days? planned/)[0]);
+    const freeAfter = await page.evaluate(() => document.body.innerText.match(/[\d½]+ of [\d½]+ free days? planned/)[0]);
     expect(Number(freeAfter.split(' of ')[1].split(' ')[0])).toBe(Number(freeBefore.split(' of ')[1].split(' ')[0]) - 1);
     // Nothing on the page, in the Your plan sheet or in anything copied or shared mentions Surry Hills or 13 Oct
     expect(await mentions(page)).toEqual([]);
@@ -395,7 +399,8 @@ test.describe('Experimental: free halves that look free can be filled', () => {
     // England v Wales, Sat 16 Oct at 7:45pm: one free slot before the match, the rest the match's
     expect(await blocks(page, 15)).toBe('Before the match Free Add an idea Afternoon Taken by the match');
     // A full-day idea holding only a morning (an older save): the afternoon is taken by it, never Free, and counts as used
-    const free = () => page.evaluate(() => document.body.innerText.match(/([\d.]+) of [\d.]+ free days? planned/)[1]);
+    // The bar writes halves as ½ (3 Dec 2026)
+    const free = () => page.evaluate(() => document.body.innerText.match(/([\d½]+) of [\d½]+ free days? planned/)[1].replace(/^(\d*)½$/, (m, n) => String(Number(n || 0) + 0.5)));
     const before = Number(await free());
     await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-taronga-mosman', kind: 'place', idea: 'day', title: 'Taronga Zoo and Balmoral', kindLabel: 'Full day', day: 'Sun 17 Oct', slots: [{ d: 16, b: 'am' }], when: 'Sun 17 Oct morning', need: 'full', dur: 'Full day' }));
     await settled(page);
@@ -410,14 +415,86 @@ test.describe('Experimental: free halves that look free can be filled', () => {
     await add.scrollIntoViewIfNeeded(); await add.click(); await settled(page);
     const list = page.locator('.v1-bd-fl:visible');
     await expect(list.locator('.rb-move-h')).toHaveText(/nearest to Newtown and King Street first/);
-    const mins = await list.locator('.v1-bd-fi').evaluateAll((li) => li.map((x) => x.querySelector('.v1-bd-fn').textContent));
+    const mins = await list.locator('.v1-ir-k').allTextContents();
     expect(mins.length).toBeGreaterThan(1);
     expect(mins.every((t) => /from Newtown and King Street/.test(t))).toBe(true);
-    const first = await list.locator('.v1-bd-fn').first().evaluate((x) => x.firstChild.textContent);
+    const first = await list.locator('.v1-ir-t').first().textContent();
     await list.locator('button[data-bd-put]').first().click(); await settled(page);
     const placed = await page.evaluate((t) => window.tpPicker.state.added.find((x) => x.title === t), first);
     expect(placed.slots).toEqual([{ d: 13, b: 'pm' }]);
     expect(await blocks(page, 13)).not.toMatch(/Free/);
     await expect(page.locator('.v1-bd-fl:visible')).toHaveCount(0);
+  });
+});
+
+// The planner panel critique (3 Dec 2026): one count, no repeated sentences, compact idea rows, the bar at the foot on desktop
+test.describe('Experimental: the plan panel, trimmed (3 Dec 2026)', () => {
+  test.use({ viewport: PHONE });
+
+  test('the sheet does not repeat the page’s sentences and has no Suggest ideas; the pill reads Your plan', async ({ page }) => {
+    await toPlan(page);
+    await expect(page.locator('#tp-tl-word')).toHaveText('Your plan');
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await expect(page.locator('#tp-tl-panel .rb-top')).toHaveCount(0);
+    await expect(page.locator('.rb-suggest, .v1p-ideas')).toHaveCount(0);
+  });
+
+  test('an all-day free slot offers Add an idea, listed as compact rows with square pictures', async ({ page }) => {
+    await toPlan(page);
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#rb-track .rb-d[data-z="13"]').click();   // Thu 14 Oct, a free day
+    await settled(page);
+    const fill = page.locator('#rb-detail [data-bd-fill$="all"]');
+    await expect(fill).toHaveCount(1);
+    await fill.click();
+    await settled(page);
+    const list = page.locator('#rb-detail .v1-bd-fl');
+    await expect(list.locator('.rb-move-h')).toHaveText('Ideas that fit Thu 14 Oct');
+    const rows = list.locator('.v1-ir');
+    expect(await rows.count()).toBeGreaterThan(0);
+    const img = rows.first().locator('.v1-ir-img');
+    expect(await img.evaluate((e) => { const s = getComputedStyle(e); return [Math.round(e.getBoundingClientRect().width), s.borderTopLeftRadius]; })).toEqual([56, '0px']);
+    // Fill toggle again closes the list
+    await fill.click();
+    await expect(page.locator('#rb-detail .v1-bd-fl')).toHaveCount(0);
+  });
+
+  test('the ideas near the stadium are compact rows too', async ({ page }) => {
+    await toPlan(page);
+    const near = page.locator('[data-nar-near]:visible').first();
+    await near.scrollIntoViewIfNeeded();
+    await near.click();
+    await settled(page);
+    await expect(page.locator('.v1-nc-list .v1-ir').first()).toBeVisible();
+    expect(await page.locator('.v1-nc-list .v1-ir-img').first().evaluate((e) => Math.round(e.getBoundingClientRect().width))).toBe(56);
+    await expect(page.locator('.v1-nc')).toHaveCount(0);
+  });
+});
+
+test.describe('Experimental: the plan bar on desktop (3 Dec 2026)', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('on the Plan tab the bar floats at the page foot, as on Home, and closes with a cross; full width has Share in its foot', async ({ page }) => {
+    await toPlan(page);
+    await settled(page);
+    const bar = await page.locator('#tp-tl').evaluate((e) => { const r = e.getBoundingClientRect(); return { b: Math.round(innerHeight - r.bottom), w: Math.round(r.width) }; });
+    expect(bar.b).toBe(24);
+    expect(bar.w).toBeLessThanOrEqual(560);
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    const close = page.locator('#tp-tl-close');
+    await expect(close).toHaveAttribute('aria-label', 'Close your plan');
+    await expect(close.locator('.cn-x')).toBeVisible();
+    await page.locator('#tp-tl-expand').click();
+    await settled(page);
+    const share = page.locator('.rb-wide-share');
+    await expect(share).toBeVisible();
+    await share.click();
+    await expect(page.getByRole('dialog').last()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await settled(page);
+    // Focus goes back to the Share button that opened the sheet, and the full width view stays open
+    expect(await page.evaluate(() => document.activeElement.classList.contains('rb-wide-share'))).toBe(true);
   });
 });
