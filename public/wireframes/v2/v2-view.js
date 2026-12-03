@@ -154,8 +154,6 @@
   function syncHow() { if (howB) howB.hidden = pracOn || cardOn || crossOff; }
   // a game loaded afresh (a new kicker) starts with no practice and no card
   if (frame) frame.addEventListener('load', function () { pracOn = false; cardOn = false; });
-  var seeB = document.getElementById('v2-kick-places');
-  if (seeB) seeB.addEventListener('click', function () { openPlaces(seeB); });
   window.v2Play = { open: openGame, places: openPlaces, close: closeGame, isOpen: function () { return isOpen; }, reload: loadGame, focus: focusGame, enter: enter,
     // During the practice kick How to play is put away; it comes back, fading in, when the game is ready
     practiceStart: function () { pracOn = true; syncHow(); },
@@ -169,11 +167,11 @@
     // A result card on a phone has its own close cross: Back steps aside while the card is up (v2/drop-goal/result.js)
     back: function (show) { cardUp = !show; if (closeBtn) closeBtn.hidden = crossOff || cardUp; } };
 
-  // Play now, and anything else that asks for the game or the planner by its old tab name
+  // The how-to-play picture, and anything else that asks for the game or the planner by its old tab name
   phone.addEventListener('click', function (e) {
     var b = e.target.closest('[data-view]'); if (!b || !phone.contains(b)) return;
-    // The how-to-play picture is not a control of its own: focus goes back to Play now when the game closes
-    go(b.dataset.view, b.matches('button, a') ? b : document.querySelector('#tp-home-kick button.tp-home-cta'));
+    // The how-to-play picture is the way in (3 Dec 2026: Play now was removed): focus goes back to it when the game closes
+    go(b.dataset.view, b.matches('button, a') ? b : document.getElementById('v2-demo-hit'));
   });
 
   /* ---------- The game's saves, merged into the page's copy of the saved state ---------- */
@@ -218,6 +216,6 @@
      again (24 Nov) */
   if (/[?&]view=kick\b/.test(location.search)) {
     try { var u = new URL(location.href); u.searchParams.delete('view'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } catch (e) {}
-    openGame(document.querySelector('#tp-home-kick button.tp-home-cta'), true);
+    openGame(document.getElementById('v2-demo-hit'), true);
   }
 })();

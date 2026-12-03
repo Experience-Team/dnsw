@@ -1,8 +1,9 @@
-/* COPY of masters/play-section/play-section.js for Phase 2 (sb-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:358f3e67945a copy:68a871757d96 */
+/* COPY of masters/play-section/play-section.js for Phase 2 (sb-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:30f4e338f262 copy:5748ef887c72 */
 /* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home. The game playing itself in a small
-   frame (how to play), the line that says the same in words, Play now, and Or see all the places. Draws into the page's
-   <section class="tp-home-sec" id="tp-home-kick"> and runs straight after it, so the page's own script (the game layer:
-   sbPlay) finds Play now, the picture's tap area and #sb-kick-places when it binds them.
+   frame (how to play) and the line that says the same in words. The picture is the way in: a tap or click on it opens the
+   game (3 Dec 2026: Play now and Or see all the places were removed, as "click to drop" is call to action enough). Draws
+   into the page's <section class="tp-home-sec" id="tp-home-kick"> and runs straight after it, so the page's own script (the
+   game layer: sbPlay) finds the picture's button, #sb-demo-hit, when it binds it.
    Tokens: sb- the class and id prefix (v2-, sb-), sb the global prefix (sbDemoSync, which the game layer calls when it
    opens and closes), h3 the heading level, sbPlay the page's game layer, tpPicker the team picker, v1/drop-goal-v2/index.html the game's
    page, relative to the prototype's page.
@@ -14,19 +15,14 @@
   var sec = document.getElementById('tp-home-kick');
   if (!sec) return;
   sec.setAttribute('aria-labelledby', 'tp-home-kick-title');
-  var ARR = '<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
   sec.innerHTML =
     '<h3 class="tp-sec-title" id="tp-home-kick-title"><span class="tp-on-phone">Play</span><span class="tp-on-desk">Drop Goal</span></h3>' +
     '<p class="tp-home-intro">Line up your kick and go for goal. Wherever the ball lands is your next idea for somewhere to go in Sydney or NSW. Keep kicking to find more.</p>' +
     '<div class="tp-home-kick-img sb-demo" id="sb-demo" tabindex="-1">' +
       '<iframe class="sb-demo-frame" id="sb-demo-frame" title="Drop goal playing itself, to show how" aria-hidden="true" tabindex="-1"></iframe>' +
-      '<span class="sb-demo-hit" id="sb-demo-hit" data-view="kick" aria-hidden="true"></span>' +
+      '<button type="button" class="sb-demo-hit" id="sb-demo-hit" data-view="kick" aria-label="Play Drop goal"></button>' +
     '</div>' +
-    '<p class="sb-demo-how" id="sb-demo-how"><strong>How to play:</strong> tap to drop the ball, then tap again as it bounces.</p>' +
-    '<div class="sb-kick-acts">' +
-      '<button type="button" class="tp-home-cta" data-view="kick">Play now' + ARR + '</button>' +
-      '<button type="button" class="sb-kick-places" id="sb-kick-places">Or see all the places</button>' +
-    '</div>';
+    '<p class="sb-demo-how" id="sb-demo-how"><strong>How to play:</strong> tap to drop the ball, then tap again as it bounces.</p>';
 
   // The demo starts once the page's picker and game layer have run (they load after this)
   function start() {

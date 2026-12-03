@@ -187,7 +187,7 @@
                of masters/where-the-matches made with npm run component:copy (1 Dec 2026). Change the master, not the copies -->
           <section class="tp-home-sec" id="v2-wm"></section>
 
-          <!-- Drop goal (shown as Play on phones; the route is ?view=kick): Play now opens Version 2's own game over the whole screen (#v2-play) -->
+          <!-- Drop goal (shown as Play on phones; the route is ?view=kick): the how-to-play picture opens Version 2's own game over the whole screen (#v2-play) -->
           <section class="tp-home-sec" id="tp-home-kick"></section><!-- Play: drawn by v2/v2-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
           <script src="v2/v2-play-section.js"></script>
 
@@ -298,7 +298,7 @@
           </footer>
         </div>
       </div>
-      <!-- Drop goal, over the whole screen (24 Nov): opened by Play now. The game is
+      <!-- Drop goal, over the whole screen (24 Nov): opened by the how-to-play picture. The game is
            Version 2's own (v2/drop-goal/), in a frame, so its scripts never load in this page; the frame's address carries
            the picked teams (?team=). The close cross sits top right, 16px from the edge (check 7); Escape and the
            phone's back button close it too, and focus goes back to what opened it. Script: v2/v2-view.js. -->
@@ -540,16 +540,15 @@
       'Data: accounts, stories and posts are gap fields (contract section 21), invented sample content here. Empty states: no accounts hides the section, an account with no stories is a plain button with no ring, no posts hides the row.',
       'Reduced motion: a story does not advance by itself and the progress bar is static; tap to move on.'
     ] },
-    { sel: '#tp-home-kick', title: 'Play now', points: [
+    { sel: '#tp-home-kick', title: 'Drop goal on Home', points: [
       'How to play: in place of the still, the game plays itself once: a ring marks each of the two taps, the words go Tap to drop, Tap to kick, Kick now, Goal, and a place shows between the posts. The line under it says the same in words. A tap on it opens the game.',
       'Design: it plays once each time the section comes into view, then rests on Tap to drop. With a mouse, moving onto it plays it again. There is no Replay button: after a game it read as replay the game. Reduced motion: it stays still. It saves nothing and uses up no place.',
-      'Play now opens Drop goal over the whole screen, where the person is; the page behind does not move, and it is where it was when the game closes.',
-      'Try it: Back at the top left, Escape or the phone\u2019s back button closes the game, and focus goes back to Play now. Closing with a result card open puts the card away, so the game opens again on the pitch.',
-      'Or see all the places: a quieter second action beside Play now opens the list of places over the whole screen, without the pitch, the team screen or the practice kick, so nobody has to play to see them. No team is needed. Its cross, Escape and Back return to Home.',
+      'The picture is the way in: a tap or click on it opens Drop goal over the whole screen, where the person is; the page behind does not move, and it is where it was when the game closes. There is no Play now or Or see all the places button under it (removed 3 Dec 2026): the click-to-drop picture is call to action enough.',
+      'Try it: Back at the top left, Escape or the phone\u2019s back button closes the game, and focus goes back to the picture. Closing with a result card open puts the card away, so the game opens again on the pitch.',
       'Address: ?view=kick opens the game once. It is taken off the address, so refreshing shows Home.'
     ] },
     { sel: '#v2-ob', title: 'Team screen', points: [
-      'Teams: a team is compulsory before playing, an agreed exception to asking for as little as possible (CLAUDE.md, experience principle 2), because what a goal lands on depends on the team. With any team picked on Home this screen is not shown, and the first one picked is the kicker. With none, it comes first by every route (Play now, the menu, the how-to-play picture, ?view=kick).',
+      'Teams: a team is compulsory before playing, an agreed exception to asking for as little as possible (CLAUDE.md, experience principle 2), because what a goal lands on depends on the team. With any team picked on Home this screen is not shown, and the first one picked is the kicker. With none, it comes first by every route (the how-to-play picture, the menu, ?view=kick).',
       'Try it: one tap. Tapping a card picks that team, Kicking for [team] shows for about half a second, and the pitch opens. There is no Continue and nothing to confirm. No team? Pick the one you\u2019d like to follow.',
       'Design: the team cards live on this screen (1 Dec 2026), on the pitch, and pick the same team as Pick a team on Home. Here a tap only ever chooses.',
       'Change: on the pitch, Kicking for [team] \u00b7 Change opens this screen again. A tap makes that team the kicker and keeps any other teams picked on Home.'
@@ -573,7 +572,7 @@
       'Back, not a cross: the game has Back with an arrow at the top left, and How to play (?) at the top right, which opens a short card that offers the practice kick. While a result card is up How to play steps aside, and on phones Back does too: Kick again takes its place, top left, and goes back to the field (the card\u2019s own close cross was removed on 3 Dec 2026).',
       'The reveal: a place with no picture shows its name on the team\u2019s colour between the posts, and as a poster in the card\u2019s picture space. Stand-in pictures are marked as stand-ins.',
       'The caption above the bar is typed out quickly each time it changes, to draw the eye, except a line the next tap is timed against, which shows at once. Reduced motion shows every line at once.',
-      'Or see the places shows on the pitch after three misses in a row, so nobody has to score to see them; Home also has Or see all the places. The buttons say Add and Added, the same word as the articles.',
+      'Or see the places shows on the pitch after three misses in a row, so nobody has to score to see them; Your plan, when empty, also has Or see all the places. The buttons say Add and Added, the same word as the articles.',
       'Design: at rest, the line above the bar says what a goal lands on for this team (a place near where they play, or their watch party). It is the one place everyone sees it, now the rules screen is gone.',
       'Design: the kick window opens as the ball lands and stays open for 0.3s (card 10\u2019s was 0.2s, starting just before the bounce, so a tap reacting to the bounce always came up short).',
       'Places: the first picked team, the kicker, decides what a goal lands on. A team that plays in NSW: towns and things to do near where it plays (Sydney, Newcastle, or both, two from the next match\u2019s city for every one from the other), with its next NSW match beside the place (teams, date, kick-off, stadium, from the fixtures). No place repeats until every place in the set has been shown.',

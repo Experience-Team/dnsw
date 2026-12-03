@@ -162,7 +162,6 @@ test.describe('Version 2', () => {
     await page.evaluate(() => localStorage.setItem('v2ob-seen', '1'));
     const ob = page.locator('#v2-ob');
     const routes = {
-      'Play now': () => playNow(page).click(),
       'the how-to-play picture': () => page.locator('#v2-demo-hit').click(),
       '?view=kick': () => page.goto(v2url('hifi', 'view=kick')),
     };

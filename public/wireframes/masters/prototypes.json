@@ -393,7 +393,7 @@
         }
       },
       "why": {
-        "all": "Home's Play section: how to play (the game playing itself), Play now and Or see all the places. From Phase 1's (2 Dec 2026, asked for): Phase 2 and Experimental take its intro line and its desktop layout (the words in 4 columns, the picture in 8).",
+        "all": "Home's Play section: how to play (the game playing itself), which opens the game when tapped (Play now and Or see all the places removed 3 Dec 2026). From Phase 1's (2 Dec 2026, asked for): Phase 2 and Experimental take its intro line and its desktop layout (the words in 4 columns, the picture in 8).",
         "phase2": "Phase 2 and Experimental keep their sb- ids and classes and sbDemoSync, which their game layer (sb-play.js) and tests use.",
         "experimental": "As Phase 2.",
         "tokens": "PLAY is the page's game layer (its isOpen); GAME is the game's page, relative to the prototype's page."

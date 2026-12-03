@@ -1,7 +1,8 @@
 /* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home. The game playing itself in a small
-   frame (how to play), the line that says the same in words, Play now, and Or see all the places. Draws into the page's
-   <section class="tp-home-sec" id="tp-home-kick"> and runs straight after it, so the page's own script (the game layer:
-   __PLAY__) finds Play now, the picture's tap area and #__P__kick-places when it binds them.
+   frame (how to play) and the line that says the same in words. The picture is the way in: a tap or click on it opens the
+   game (3 Dec 2026: Play now and Or see all the places were removed, as "click to drop" is call to action enough). Draws
+   into the page's <section class="tp-home-sec" id="tp-home-kick"> and runs straight after it, so the page's own script (the
+   game layer: __PLAY__) finds the picture's button, #__P__demo-hit, when it binds it.
    Tokens: __P__ the class and id prefix (v2-, sb-), __G__ the global prefix (__G__DemoSync, which the game layer calls when it
    opens and closes), __H__ the heading level, __PLAY__ the page's game layer, __PICKER__ the team picker, __GAME__ the game's
    page, relative to the prototype's page.
@@ -13,19 +14,14 @@
   var sec = document.getElementById('tp-home-kick');
   if (!sec) return;
   sec.setAttribute('aria-labelledby', 'tp-home-kick-title');
-  var ARR = '<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
   sec.innerHTML =
     '<__H__ class="tp-sec-title" id="tp-home-kick-title"><span class="tp-on-phone">Play</span><span class="tp-on-desk">Drop Goal</span></__H__>' +
     '<p class="tp-home-intro">Line up your kick and go for goal. Wherever the ball lands is your next idea for somewhere to go in Sydney or NSW. Keep kicking to find more.</p>' +
     '<div class="tp-home-kick-img __P__demo" id="__P__demo" tabindex="-1">' +
       '<iframe class="__P__demo-frame" id="__P__demo-frame" title="Drop goal playing itself, to show how" aria-hidden="true" tabindex="-1"></iframe>' +
-      '<span class="__P__demo-hit" id="__P__demo-hit" data-view="kick" aria-hidden="true"></span>' +
+      '<button type="button" class="__P__demo-hit" id="__P__demo-hit" data-view="kick" aria-label="Play Drop goal"></button>' +
     '</div>' +
-    '<p class="__P__demo-how" id="__P__demo-how"><strong>How to play:</strong> tap to drop the ball, then tap again as it bounces.</p>' +
-    '<div class="__P__kick-acts">' +
-      '<button type="button" class="tp-home-cta" data-view="kick">Play now' + ARR + '</button>' +
-      '<button type="button" class="__P__kick-places" id="__P__kick-places">Or see all the places</button>' +
-    '</div>';
+    '<p class="__P__demo-how" id="__P__demo-how"><strong>How to play:</strong> tap to drop the ball, then tap again as it bounces.</p>';
 
   // The demo starts once the page's picker and game layer have run (they load after this)
   function start() {

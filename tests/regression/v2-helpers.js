@@ -41,7 +41,8 @@ export async function score(page, f) {
 export const demoOf = (page) => page.frame({ url: /drop-goal\/index\.html\?demo&/ });   // Home's snippet (?demo&team=), not the onboarding's (?demo=taps)
 // The team screen and the practice kick (24 Nov, the practice-kick brief). These run with a mouse, so the game says
 // Click; the touch test is below
-export const playNow = (page) => page.locator('#tp-home-kick button.tp-home-cta');
+// The way into the game from Home: the how-to-play picture (Play now was removed on 3 Dec 2026)
+export const playNow = (page) => page.locator('#v2-demo-hit');
 export const game = (page) => frameOf(page);
 export const state = (f) => f.evaluate(() => ({ phase: window.__dg2.phase(), practice: window.__dg2.practice(), head: document.getElementById('dg-head').textContent,
   hint: document.getElementById('dg-hint').textContent, goals: window.__dg2.goals(), place: window.__dg2.place(), rot: sessionStorage.getItem('v2:dg-rotation') }));
