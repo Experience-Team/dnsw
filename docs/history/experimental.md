@@ -173,6 +173,61 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   come on with Now for real.
 - The `PRACFRAME` setting is retired, along with the small yellow Practice panel it switched back to. The test bed's
   toggle is now "The practice kick", which starts the practice in any prototype.
+- Asked for: Open the whole route in Google Maps leaves out things not placed on a day yet (Drop goal saves, places saved from
+  the map). They stay under Add to maps, each with its own links. Phase 1 has no days, so its route is unchanged.
+
+## One name per venue (3 Dec 2026)
+
+- Asked for: a card showed "Stadium Australia" and "Accor Stadium" for the same venue. Every venue now has one name, kept in
+  one place: `cnVenueName` in `concepts-fixtures.js` (the fixtures master), read through `cnVenue(v)`. The default is the
+  non-sponsor name (Stadium Australia, Sydney Football Stadium, Newcastle Stadium), to be confirmed with the team. A match's
+  `v` stays the key; only what people see goes through the lookup (`VN()` in each script). Covers cards, the host city sheet
+  (its Accor Stadium highlight is now titled with the venue's name), the venue lines on the precinct list (`v1-phase.js`), the map's
+  pins and stadium sheet, the narrative map, Add to maps and the route labels, the copied text, the FAQ's transport answer,
+  Drop goal's result card and Sydney Olympic Park's summary ("Visit Stadium Australia"). The map pins now show the venue's
+  name instead of the precinct (Olympic Park, Moore Park, Newcastle). The precinct names (Sydney Olympic Park, Moore Park)
+  stay as titles of the precinct cards and the host city sheet, as they name the area, not the stadium.
+
+## One current stay and one set of days (3 Dec 2026)
+
+Asked for after testing: a tester moved from Surry Hills to Bondi and moved their arrival day with the opening sentence, and one
+idea card then read both "from Bondi" and "from Surry Hills", while the copied plan and the route kept Surry Hills.
+
+- **Stay.** An added idea used to save its travel line ("35 min walk from Surry Hills") with it, so the stay was copied into every
+  saved idea. That copy reached the plan's rows, the item sheet's Where, the copied plan in each format, the table, the calendar
+  file, the share link and, before the maps-links change, the route (which searched that text). An idea now saves no place:
+  `tp.itemPlace(it)` (`v1/v1-third-half.js`) works its travel line out from the current stay each time it is read, and
+  `v1/v1-teams.js` strips the old line from saves and shared links as they load. The route never includes the stay; it runs
+  through the plan's stops by their coordinates.
+- **Days.** When the first or last day changes (`tpPicker.onDays`, called by `setTrip`), each added idea that no longer sits on
+  free time inside the days is placed again by the ideas engine (`reflowDays`), the same way Add places it; one with no room left
+  goes to the waiting list. Ideas still on free time stay where they are. Matches, screenings and anything tied to a match keep
+  their own dates. The free-days count and timeline follow, as they read the trip. No toast says ideas moved; the days toast
+  already confirms the change.
+- `tests/regression/experimental-plan.behaviour.spec.js` ("changing where you stay and your first day leaves no trace of the old
+  ones") starts in Surry Hills on 13 Oct, adds three ideas, moves to Bondi and to 14 Oct, then checks the page, the Your plan
+  sheet, every copied and shared output and the decoded share link. It allows Surry Hills only as an idea on Home's map, in the
+  getting-around note and in the list of places, and 13 Oct only as a plain date in the calendars.
+- Phase 2 is untouched: none of these files is shared with it.
+
+## Free halves that look free can be filled (3 Dec 2026)
+
+Asked for after testing: on a match day a morning was filled and the afternoon said Free, but nothing could be added there.
+
+- **A full-day idea is the whole day.** Wherever a full-day (or longer) idea holds one half of a day, the other half is taken by
+  it too (`stayGrid` in `v1/v1-third-half.js`): counted as used, offered to nothing, and shown in the Your plan sheet as "Taken by
+  [idea], full day". Ideas added through Add already took both halves; this covers older saves and any other way in.
+- **A free half has Add an idea.** In the Your plan sheet a Free morning, afternoon or Before the match has Add an idea, which opens
+  in place the half-day ideas still to add, nearest first to what is on the other half of that day (the morning's place for an
+  afternoon), or to where they stay when the other half holds no place. Add puts the idea on that block. All day Free keeps the
+  day's Suggest ideas.
+- **A match day's time before kick-off is one slot.** From 8am to three hours before the earliest kick-off, when that is at least
+  three hours: Before the match. A 2:15pm kick-off now has that slot (it had none); a 12:15pm kick-off still takes the whole day.
+  A screening they added makes a match day the same way. Suggestions read "Sat 16 Oct before the match".
+- All new copy is placeholder for the copywriter: "Taken by [idea], full day", "Add an idea", "Half-day ideas, nearest to [place]
+  first", "Before the match", "Free before the match".
+- Tests: `tests/regression/experimental-plan.behaviour.spec.js` ("free halves that look free can be filled"); "a match day keeps one
+  travel time" now uses the 12:15pm match for a day with no free block.
 
 ## Pill buttons and fewer card outlines (3 Dec 2026)
 
@@ -180,3 +235,5 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   share-options and social masters); cards, tags and fields stay square, and Drop goal is unchanged. From the shared masters,
   Go beyond regions and Where the matches are cards lose their outlines (match cards are tinted, your team's keeps a 2px ink
   ring), and Social's Visit buttons are underlined text links.
+- The full-screen map's cross is hidden while the map grows or shrinks and fades in when the move ends, so a tap on it is
+  never lost (where-the-matches master; off in Phase 2, which is frozen).

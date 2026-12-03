@@ -6,6 +6,8 @@
    day block (tp.narMatchBody). Transport, route, address and place-to-stay details here are sample data, marked Sample. */
 (function () {
   'use strict';
+  // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
+  function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var tp = window.tpPicker, phone = document.getElementById('tp-phone');
   if (!tp || !phone || !tp.narKit || !window.cnGeo) return;
   var K = tp.narKit, G = window.cnGeo, esc = tp.esc, body = tp.body, reduce = tp.reduce;
@@ -108,9 +110,9 @@
     if (p.kind === 'added') { var x = p.items[0], id = String(x.id); return x.kind === 'poi' ? 'poi:' + x.poi : id.indexOf('i:') === 0 ? 'idea:' + id : 'item:' + id; }
     if (p.kind === 'spot' || p.kind === 'fan') return 'fs:' + (p.spot || p.fan).id;
     if (p.kind === 'stadium' || p.kind === 'maybe' || p.kind === 'extra') {
-      var ms = nswMatches().filter(function (m) { return m.f.v === p.label; }).concat(K.koOnDays().filter(function (m) { return m.f.v === p.label; }));
-      if (p.kind === 'extra') (tp.narRoutes ? tp.narRoutes() : []).forEach(function (r) { if (r.venue === p.label && r.m) ms.push(r.m); });
-      return ms.length === 1 ? 'match:' + ms[0].key : 'city:' + p.label;
+      var ms = nswMatches().filter(function (m) { return m.f.v === p.lit; }).concat(K.koOnDays().filter(function (m) { return m.f.v === p.lit; }));
+      if (p.kind === 'extra') (tp.narRoutes ? tp.narRoutes() : []).forEach(function (r) { if (r.venue === p.lit && r.m) ms.push(r.m); });
+      return ms.length === 1 ? 'match:' + ms[0].key : 'city:' + p.lit;
     }
     return '';
   }
@@ -129,13 +131,13 @@
     var extras = [];
     if (sw.plan) {
       var seenV = {};
-      going().forEach(function (x) { if (!seenV[x.venue] && G.venues[x.venue]) { seenV[x.venue] = 1; add({ kind: x.maybe ? 'maybe' : 'stadium', key: x.venue, lit: x.venue, label: x.venue, ll: G.venues[x.venue], own: 1, going: 1 }); } });
+      going().forEach(function (x) { if (!seenV[x.venue] && G.venues[x.venue]) { seenV[x.venue] = 1; add({ kind: x.maybe ? 'maybe' : 'stadium', key: x.venue, lit: x.venue, label: VN(x.venue), ll: G.venues[x.venue], own: 1, going: 1 }); } });
       if (watchTeams().length) { var fz = watchFan(); if (fz) add({ kind: 'fan', key: 'fan|' + fz.name, lit: fz.name, label: fz.name, ll: fz.ll, own: 1, going: 1, fan: fz }); }
       // Another match while they are here, in the other city: its ground, and the stops on the way (sample), joined by a dashed route
       (tp.narRoutes ? tp.narRoutes() : []).forEach(function (r) {
         if (!G.venues[r.venue] || !showExtra(r) || seenV[r.venue]) return;
         var far = K.placesOf().some(function (n) { return G.places[n] && K.kmBetween(G.places[n], G.venues[r.venue]) > NEAR_KM; }), st = far ? r.stops : [];
-        seenV[r.venue] = 1; add({ kind: 'extra', key: r.venue, lit: r.venue, label: r.venue, ll: G.venues[r.venue], own: 1, going: 1, stops: st.map(function (x) { return 'stop|' + x.name; }) });
+        seenV[r.venue] = 1; add({ kind: 'extra', key: r.venue, lit: r.venue, label: VN(r.venue), ll: G.venues[r.venue], own: 1, going: 1, stops: st.map(function (x) { return 'stop|' + x.name; }) });
         st.forEach(function (x) { add({ kind: 'stop', key: 'stop|' + x.name, label: x.name, ll: x.ll, own: 1 }); });
       });
       // Anything they have added that has a place
@@ -591,7 +593,7 @@
   function kickText(f) { return f.k ? 'Kick-off ' + esc(f.k) + '.' : 'Kick-off time to be confirmed.'; }
   function sentence(m) {
     var f = m.f;
-    return '<p class="v1-md-s">Your <button type="button" class="v1-nar-b" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(K.matchName(f)) + '</button> is at ' + esc(f.v) + ', ' + esc(f.p) + '. ' + kickText(f) + '</p>';
+    return '<p class="v1-md-s">Your <button type="button" class="v1-nar-b" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(K.matchName(f)) + '</button> is at ' + esc(VN(f.v)) + ', ' + esc(f.p) + '. ' + kickText(f) + '</p>';
   }
   /* ---------- A match day as the story of the day (30 Nov 2026, Experimental) ----------
      One opening sentence, then a timeline in time order: a moment per dot, a small grey time label above each, plain sentences
@@ -625,7 +627,7 @@
     if (open) {
       // The food and things to do near the ground (no places to stay on a match day)
       var tab = state.tab[b.key] === 'do' ? 'do' : 'food', cards = tab === 'do' ? todo : food, more = !!state.more[b.key], shown = more ? cards : cards.slice(0, 2);
-      h += '<div class="v1-md-sw tp-seg" role="group" aria-label="Near ' + esc(f.v) + '">' + [['food', 'Food and drink'], ['do', 'Things to do']].map(function (t) {
+      h += '<div class="v1-md-sw tp-seg" role="group" aria-label="Near ' + esc(VN(f.v)) + '">' + [['food', 'Food and drink'], ['do', 'Things to do']].map(function (t) {
         return '<button type="button" class="tp-seg-btn v1-md-tab" data-nar-tab="' + esc(b.key + '|' + t[0]) + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>';
       }).join('') + '</div>';
       h += cards.length ? '<div class="v1-nc-row">' + shown.map(function (c) { return cardHtml(c, f); }).join('') + '</div>' : '<p class="tp-empty">Nothing listed here is open on ' + esc(f.d) + ' yet.</p>';
@@ -641,7 +643,7 @@
     var h = mc ? '<p class="v1-md-s v1-md-clash">' + esc(mc.line) + '. Choose the one you’re going to and remove the other.</p>' : '';
     // 1. The opening sentence: the match, today or tonight, the ground, and how far from where they stay
     var np = K.nearerPlace(venue), pp = np && G.places[np], tt = travelPhrase(pp && vv ? K.ttBetween(pp, vv) : ''), two = K.placesOf().length > 1;
-    h += '<p class="v1-md-s v1-tl-open">It’s ' + matchLink(m) + (ko === null ? '' : ko < 17 * 60 ? ' today' : ' tonight') + ' at ' + esc(venue) +
+    h += '<p class="v1-md-s v1-tl-open">It’s ' + matchLink(m) + (ko === null ? '' : ko < 17 * 60 ? ' today' : ' tonight') + ' at ' + esc(VN(venue)) +
       (tt ? ', ' + tt + ' from ' + (two && np ? esc(np) : 'where you’re staying') + '. ' + K.sampleTag : '.') + '</p>';
     // 2. The timeline
     var out = [];
@@ -660,7 +662,7 @@
     // Kick-off: the one filled dot, in a box with the match, the ground and how to get there
     tp.goOne(m); // registers the Getting there and back sheet
     ms.forEach(function (x) {
-      out.push(moment(x.f.k ? 'Kick-off ' + x.f.k : 'Kick-off', '<div class="v1-tl-ko"><p class="v1-tl-s">' + matchLink(x) + '</p><p class="v1-tl-v">' + esc(x.f.v) + ', ' + esc(x.f.p) + '</p>' +
+      out.push(moment(x.f.k ? 'Kick-off ' + x.f.k : 'Kick-off', '<div class="v1-tl-ko"><p class="v1-tl-s">' + matchLink(x) + '</p><p class="v1-tl-v">' + esc(VN(x.f.v)) + ', ' + esc(x.f.p) + '</p>' +
         '<p class="v1-tl-acts"><button type="button" class="tp-link" data-open="go:' + esc(x.key) + '" aria-haspopup="dialog">Getting there and back<span class="visually-hidden">, ' + esc(K.matchName(x.f)) + '</span></button>' +
         '<button type="button" class="tp-link" data-nar-onmap="' + esc(x.f.v) + '">Show on map</button></p></div>', 'v1-tl-m--ko'));
     });

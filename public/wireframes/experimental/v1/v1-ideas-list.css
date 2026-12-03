@@ -82,6 +82,15 @@
 .v1-bd-lk { padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft); }
 .v1-bd-lt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
 
+/* A free half day's Add an idea, and its list in place; the other half of a full-day idea (3 Dec 2026) */
+.v1-bd-c .v1-bd-add { margin-left: var(--space-3); min-height: 24px; vertical-align: baseline; }
+.v1-bd-fl { margin-top: var(--space-2); }
+.v1-bd-fl .rb-move-h { margin-bottom: var(--space-1); }
+.v1-bd-fll { list-style: none; margin: 0; padding: 0; }
+.v1-bd-fi { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--c-line-soft); font-weight: var(--fw-semi); }
+.v1-bd-fi:first-child { border-top: 0; }
+.v1-bd-fi .rb-act { flex: none; }
+.v1-bd-tk { color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
 .v1-bd-tt { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
 
 /* Where you're staying on a phone: the place is a native select (30 Nov 2026), styled like the search box it replaces */

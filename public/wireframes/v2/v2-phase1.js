@@ -10,6 +10,8 @@
    sample until checked against the official schedule. Region lines that are not confirmed are marked sample. */
 (function () {
   'use strict';
+  // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
+  function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var tp = window.v2Picker, phone = document.getElementById('tp-phone');
   if (!tp || !phone) return;
   var FX = window.cnFixtures || [], VC = window.cnVenueCity || {}, TRIPS = window.cnTrips || [];
@@ -68,7 +70,7 @@
   var shown = undefined;   // shown: the team the sections were last drawn for (null: none)
   function plainRow(f) {
     var teams = isPool(f) ? f.t : 'Teams to be decided';
-    var where = f.a ? f.v + ', ' + f.a : f.v + ', ' + cityOf(f);
+    var where = f.a ? VN(f.v) + ', ' + f.a : VN(f.v) + ', ' + cityOf(f);
     return '<li class="v2-p1-pm"><span class="v2-p1-pm-d">' + esc(f.d) + '</span> <span class="v2-p1-pm-t">' + esc(teams) + '</span> <span class="v2-p1-pm-w">' + esc(where) + ', ' + esc(kick(f)) + '</span></li>';
   }
   function gridHTML(cur) {
@@ -98,7 +100,7 @@
       var c = countdown(nx);
       h += '<p class="v2-p1-card-k">' + (nx.a ? 'Next match' : 'Next in NSW') + '</p>' +
         '<p class="v2-p1-card-n"><span class="v2-p1-card-big">' + c.big + '</span> ' + c.rest + '</p>' +
-        '<p class="v2-p1-card-w">' + esc(nx.d) + ', ' + esc(kick(nx)) + '<br>' + esc(nx.v) + ', ' + esc(cityOf(nx)) + '</p>';
+        '<p class="v2-p1-card-w">' + esc(nx.d) + ', ' + esc(kick(nx)) + '<br>' + esc(VN(nx.v)) + ', ' + esc(cityOf(nx)) + '</p>';
     } else {
       h += '<p class="v2-p1-card-n">' + esc(n) + '’s group matches have been played.</p>';
     }
@@ -203,7 +205,7 @@
     cardEl.innerHTML = '<p class="v2-p1-sc-t">Your plan</p>' +
       '<p class="v2-p1-sc-r">' + (src ? '<img class="v2-p1-sc-fl" src="' + src + '" alt="' + esc(cur) + '" width="24" height="16">' : '') +
       (bits.length ? esc(bits.join(', ')) : 'Nothing in it yet. Pick a team and their matches come in, or add articles, ideas and places from this page.') + '</p>' +
-      (nx ? '<p class="v2-p1-sc-n">Next: ' + esc(nx.t) + ', ' + esc(nx.d) + (nx.k ? ', ' + esc(nx.k) : '') + ', ' + esc(nx.v) + '</p>' : '');
+      (nx ? '<p class="v2-p1-sc-n">Next: ' + esc(nx.t) + ', ' + esc(nx.d) + (nx.k ? ', ' + esc(nx.k) : '') + ', ' + esc(VN(nx.v)) + '</p>' : '');
   }
   (function () {
     var b = $('v2-p1-share-btn'); if (!b) return;

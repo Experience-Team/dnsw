@@ -169,11 +169,19 @@ versions.
 - The `PRACFRAME` setting is retired, along with the small yellow Practice panel it switched back to. The test bed's
   toggle is now "The practice kick", which starts the practice in any prototype.
 
+## One name per venue: unchanged (3 Dec 2026)
+
+- Phase 1 and Experimental only. The masters Phase 2 shares take a `VENUE` token
+  (prototypes.json: where-the-matches, faqs, drop-goal), `null` in Phase 2, so its pins keep Olympic Park, Moore Park and
+  Newcastle, its FAQ keeps "Accor Stadium (Stadium Australia)" and Drop goal its own names. The fixtures master gained
+  `cnVenueName` and a `venue: true` flag on the Accor Stadium highlight, which Phase 2's code does not read. Checked against
+  the previous version: every string and label on the page the same, with and without a team.
 ## Pill buttons and fewer card outlines (3 Dec 2026)
 
 - Asked for with Phase 1's tightening: action buttons are pills (`--radius-btn` in `hifi.css` and the where-the-matches,
   share-options and social masters); cards, tags and fields stay square, and Drop goal is unchanged. From the shared masters,
   Go beyond regions and Where the matches are cards lose their outlines (match cards are tinted, your team's keeps a 2px ink
   ring), and Social's Visit buttons are underlined text links.
-- The full-screen map's cross is hidden while the map grows or shrinks, and fades in when it ends: during the move it sat
-  outside the cut and a tap on it was lost (the cause of the map test's occasional CI failure). All three prototypes.
+- Phase 2 is frozen: the full-screen map's cross fix (hidden while the map moves) is switched off here by the
+  where-the-matches master's `WMCROSS` token, so Phase 2's cross shows and behaves as it did. Its map test now presses
+  close once the map has finished opening.

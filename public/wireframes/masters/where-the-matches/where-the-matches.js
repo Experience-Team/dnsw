@@ -86,7 +86,7 @@
     var later = !isPool(f), cur = current(), yours = !!cur && sidesOf(f).indexOf(cur) > -1;
     return '<li class="__P__wm-m' + (yours ? ' is-yours' : '') + '"><span class="__P__wm-m-d">' + esc(f.d) + '</span>' +
       '<span class="__P__wm-m-t">' + (later ? 'Teams to be decided<span class="__P__wm-m-s">' + esc(f.s) + '</span>' : teamsHtml(f)) + '</span>' +
-      '<span class="__P__wm-m-w">' + esc(f.v) + ', ' + esc(cityOf(f)) + '</span>' +
+      '<span class="__P__wm-m-w">' + esc(NAME(f.v)) + ', ' + esc(cityOf(f)) + '</span>' +
       '<span class="__P__wm-m-k provenance-gap">' + esc(kick(f)) + '</span></li>';
   }
 
@@ -94,6 +94,11 @@
   var mapEl = $('__P__wm-map'), filtersEl = $('__P__wm-filters'), listEl = $('__P__wm-list'), countEl = $('__P__wm-count'), matchesIntro = $('__P__wm-intro');
   var filter = 'all';
   var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
+  /* One name per venue (3 Dec 2026, asked for): VENUE is the page's venue-name lookup (window.cnVenue, concepts-fixtures.js)
+     in Phase 1 and Experimental, so a pin and a card use the venue's one name; null in Phase 2, which keeps its short pin
+     labels and the fixture's name (prototypes.json). */
+  function NAME(v) { var f = __VENUE__; return f ? f(v) : v; }
+  function PIN(v) { var f = __VENUE__; return f ? f(v) : SHORT[v]; }
   var VENUES = ['Sydney Football Stadium', 'Stadium Australia', 'Newcastle Stadium'];
   var BM = window.__G__BaseMap || { bounds: { lon0: 149.041, lon1: 154.495, lat0: -34.507, lat1: -32.196 }, land: '', lakes: '', names: [] };
   var IW = 2000, IH = 1000;   // the base map's own space (the nsw-basemap package)
@@ -104,7 +109,7 @@
      settled map (placed: screen boxes already used), state() after any change to the picker's state */
   var addons = (window.__G__MatchesAddons || []).slice();
   var api = { map: null, pinsBox: null, px: function (ll) { return px(ll); }, view: function () { return lastView; }, placeNames: function (still) { placeNames(still); }, refit: function () { fitMap(true); },
-    current: current, nswOf: nswOf, venues: function () { return VENUES.slice(); }, short: SHORT, cityOf: cityOf,
+    current: current, nswOf: nswOf, venues: function () { return VENUES.slice(); }, short: SHORT, name: NAME, cityOf: cityOf,
     // a stadium's NSW matches by date, as the list draws them (with Tickets): the layers add-on's stadium sheet shows them
     atVenue: function (v) { return NSW.filter(function (f) { return f.v === v; }); }, card: function (f) { return card(f); }, geo: GEO, tp: tp, esc: esc, reduce: reduce, phone: phone };
   function chips() {
@@ -202,7 +207,7 @@
     var pins = mapEl.querySelector('.__P__wm-pins');
     VENUES.forEach(function (v) {
       var b = document.createElement('button'); b.type = 'button'; b.className = '__P__wm-pin'; b.setAttribute('data-__P__wm-venue', v);
-      b.innerHTML = '<span class="__P__wm-pin-i" aria-hidden="true"></span><span class="__P__wm-pin-l"><span class="__P__wm-pin-n">' + esc(SHORT[v]) + '</span><span class="__P__wm-pin-c"></span></span>';
+      b.innerHTML = '<span class="__P__wm-pin-i" aria-hidden="true"></span><span class="__P__wm-pin-l"><span class="__P__wm-pin-n">' + esc(PIN(v)) + '</span><span class="__P__wm-pin-c"></span></span>';
       pins.appendChild(b); pinEls[v] = b;
     });
     // Add-ons (the layers) draw over the map here; they get the map, the pins' box and the core's helpers
@@ -320,7 +325,7 @@
       b.style.left = ((p[0] - x0) / vw * 100).toFixed(2) + '%'; b.style.top = ((p[1] - y0) / vh * 100).toFixed(2) + '%';
       b.classList.toggle('is-off', !n);
       b.querySelector('.__P__wm-pin-c').textContent = n ? ' ' + n : '';
-      b.setAttribute('aria-label', SHORT[v] + ', ' + plural(n, 'match', 'matches') + '. Details');
+      b.setAttribute('aria-label', PIN(v) + ', ' + plural(n, 'match', 'matches') + '. Details');
       b.tabIndex = n ? 0 : -1;
       if (n) b.removeAttribute('aria-hidden'); else b.setAttribute('aria-hidden', 'true');
     });
@@ -343,6 +348,25 @@
       var l = p.b.querySelector('.__P__wm-pin-l').getBoundingClientRect();
       if (l.left < box.left + 2 || l.right > box.right - 2) { p.b.classList.remove('is-l', 'is-r'); p.b.classList.add(p.side === 'l' ? 'is-r' : 'is-l'); }
     });
+    /* The venue's full name (VENUE, 3 Dec 2026) can be too long for either side: zoomed in on Sydney, Sydney Football
+       Stadium's label left the map on the right and would cover Stadium Australia on the left. Such a label sits under its pin
+       instead, nudged sideways to stay inside. Phase 2's short labels (VENUE null) never need it, so it is left out there */
+    if (!__VENUE__) return;
+    // Worked out from where each pin is heading (the pins glide, so a measure now would see them on the way)
+    var lab = function (p) { return p.b.querySelector('.__P__wm-pin-l'); }, done = [];
+    ps.forEach(function (p) { p.b.classList.remove('is-d'); lab(p).style.removeProperty('--lx'); });
+    ps.forEach(function (p) {
+      var el = lab(p), w = el.offsetWidth, h = el.offsetHeight, px = box.width * p.x / 100, py = box.height * p.y / 100;
+      var at = function (side) { var x = side === 'r' ? px + 14 : side === 'l' ? px - 14 - w : px - w / 2, y = py + (side === 'd' ? 14 : -13); return { side: side, l: x, r: x + w, t: y, b: y + h }; };
+      var fits = function (c) { return c.l >= 2 && c.r <= box.width - 2 && !done.some(function (o) { return c.l < o.r && o.l < c.r && c.t < o.b && o.t < c.b; }); };
+      var c = [at(p.side), at(p.side === 'l' ? 'r' : 'l')].filter(fits)[0];
+      if (!c) {
+        c = at('d'); var dx = c.l < 4 ? 4 - c.l : c.r > box.width - 4 ? box.width - 4 - c.r : 0;
+        if (dx) { el.style.setProperty('--lx', dx.toFixed(1) + 'px'); c.l += dx; c.r += dx; }
+      }
+      p.b.classList.remove('is-l', 'is-r'); p.b.classList.add('is-' + c.side);
+      done.push(c);
+    });
   }
   /* The base map's own names, quiet and never tappable: only those the zoom allows, dropped wherever a pin, its label or another name already is.
      Placed once the pins have settled (they glide), so what is measured is where things are */
@@ -358,7 +382,7 @@
         var t = p.getBoundingClientRect(); placed.push([t.left, t.top, t.right, t.bottom]);   // its whole tap area, so no idea sits where a tap would reach the stadium
       });
       addons.forEach(function (x) { if (x.place) x.place(placed, box); });
-      var said = {}; VENUES.forEach(function (x) { said[SHORT[x].toLowerCase()] = 1; });
+      var said = {}; VENUES.forEach(function (x) { said[PIN(x).toLowerCase()] = 1; });
       var out = '';
       BM.names.slice().sort(function (a, b) { return (a[5] === 'c' ? 0 : 1) - (b[5] === 'c' ? 0 : 1); }).forEach(function (n) {
         if (s < n[3] || s >= n[4] || said[n[0].toLowerCase()]) return;

@@ -14,6 +14,8 @@
    only; nothing is booked here. State and the plan live in concepts-teams.js (window.tpPicker). */
 (function () {
   'use strict';
+  // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
+  function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var TBC = (window.TP_WORDS || {}).timeTbc || 'Time to be confirmed', TBC_L = TBC.charAt(0).toLowerCase() + TBC.slice(1); // A2 (21 Nov): concepts-words.js
   var WHY = (window.TP_WORDS || {}).setDaysWhy || 'Set dates and the ideas below fit around your matches.'; // B2 (21 Nov)
   // Option B (?flow=a, 23 Nov): Your days shows under the hand before any team is picked, worded for no team
@@ -204,9 +206,9 @@
     var km = ll ? kmBetween(sp.ll, ll) : null, wk = km !== null ? Math.max(3, Math.round(km * 13)) : null, tt = ttBetween(sp.ll, ll);
     // "Before and after" only within a 20 minute walk of the ground; further, it is the nearest one and how far (28 Nov 2026)
     if (wk !== null && wk <= 20) return '<p class="v1-fan-near"><span class="v1-fan-k">Before and after</span> ' + esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
-      ' \u00b7 ' + tt + ' from ' + esc(f.v) + ' ' + SAMPLE_TAG + '</p>';
+      ' \u00b7 ' + tt + ' from ' + esc(VN(f.v)) + ' ' + SAMPLE_TAG + '</p>';
     return '<p class="v1-fan-near"><span class="v1-fan-k">Nearest fan zone:</span> ' + esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
-      (tt ? ', ' + tt + ' from ' + esc(f.v) : '') + ' ' + SAMPLE_TAG + '</p>';
+      (tt ? ', ' + tt + ' from ' + esc(VN(f.v)) : '') + ' ' + SAMPLE_TAG + '</p>';
   }
   tp.fanNear = fanNearHtml;
   /* A day's heading on the plan page (27 Nov 2026): the date as a small tile, so the days can be scanned down the page, and
@@ -230,7 +232,7 @@
      day reads "[stage] is on, teams to be decided" with Add; once added it is one of their matches and a match day. */
   function koItem(m) {
     var f = m.f, id = 'm:' + m.key;
-    ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
+    ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: VN(f.v) + ', ' + f.p };
     return id;
   }
   function koAddHtml(m) { return addBtn(koItem(m), matchName(m.f) + ', ' + m.f.d); }
@@ -261,7 +263,7 @@
   };
   function koBody(b) {
     var m = b.ms[0], f = m.f;
-    return '<p class="tp-blk-note">' + esc(koName(f)) + ' is on at ' + esc(f.v) + ', ' + esc(f.p) + ', ' + esc(f.k || TBC_L) + '. Teams to be decided, so we haven\u2019t assumed you\u2019re going.</p>' +
+    return '<p class="tp-blk-note">' + esc(koName(f)) + ' is on at ' + esc(VN(f.v)) + ', ' + esc(f.p) + ', ' + esc(f.k || TBC_L) + '. Teams to be decided, so we haven\u2019t assumed you\u2019re going.</p>' +
       '<div class="v1-ko-add">' + koAddHtml(m) + '</div>';
   }
   /* A watch day (30 Nov 2026): one of their matches is interstate, so the nearest fan zone to where they stay is offered to watch it,
@@ -457,7 +459,7 @@
   // Walking or transit time to the stadium (fixture-only, not in the contract), preferred over km; km only as a fallback
   function travel(dv, venue) {
     if (!dv) return '';
-    var to = venue ? esc(venue) : (dv.label || 'the stadium');
+    var to = venue ? esc(VN(venue)) : (dv.label || 'the stadium');
     if (dv.walking_minutes && dv.walking_minutes <= 20) return dv.walking_minutes + ' min walk to ' + to;
     if (dv.transit_minutes) return dv.transit_minutes + ' min by public transport to ' + to;
     return TT.label({ walk: dv.km * 13, pt: 10 + dv.km * 2.4, car: 5 + dv.km * 1.8 }) + ' from ' + to;
@@ -630,11 +632,11 @@
   }
   // The schematic route: stops on a line, each leg styled by how you travel it. Not to scale.
   function goMap(r) {
-    var h = '<figure class="tp-go-map-f"><ol class="tp-go-map" aria-label="Route from ' + esc(r.from) + ' to ' + esc(r.venue) + '">';
+    var h = '<figure class="tp-go-map-f"><ol class="tp-go-map" aria-label="Route from ' + esc(r.from) + ' to ' + esc(VN(r.venue)) + '">';
     h += '<li class="tp-go-stop is-end"><span class="tp-go-dot" aria-hidden="true"></span><span class="tp-go-stop-n">' + esc(r.from) + '</span>' + (r.fromDefault ? '' : '<span class="tp-go-stop-s">Where you’re staying</span>') + '</li>';
     r.legs.forEach(function (l) {
       h += '<li class="tp-go-leg is-' + l.mode + '"><span class="tp-go-seg" aria-hidden="true"></span><span class="tp-go-leg-t provenance-gap">' + esc(l.label ? l.label : l.mode === 'train' && r.far && l.intercity ? 'Regional coach' : l.mode === 'train' && l.intercity ? 'Intercity train' : LEG[l.mode]) + '' + ', ' + (l.mins ? 'about ' + mins(l.mins) : TBC_L) + '</span></li>';
-      h += '<li class="tp-go-stop' + (l.gates ? ' is-end is-venue' : '') + '"><span class="tp-go-dot" aria-hidden="true"></span><span class="tp-go-stop-n">' + esc(l.to) + '</span></li>';
+      h += '<li class="tp-go-stop' + (l.gates ? ' is-end is-venue' : '') + '"><span class="tp-go-dot" aria-hidden="true"></span><span class="tp-go-stop-n">' + esc(VN(l.to)) + '</span></li>';
     });
     return h + '</ol><figcaption class="tp-go-cap">Schematic, not to scale</figcaption></figure>';
   }
@@ -644,7 +646,7 @@
     h += '<div class="plan-modal-body tp-pm-go">';
     h += '<p class="tp-pm-type">' + esc(f.d) + '</p>';
     h += '<h2 class="cn-pp-title" id="tp-pm-title">Getting there and back</h2>';
-    h += '<p class="cn-pp-venue">' + esc(matchName(f)) + ', ' + esc(f.k || TBC_L) + ', ' + esc(f.v) + '</p>';
+    h += '<p class="cn-pp-venue">' + esc(matchName(f)) + ', ' + esc(f.k || TBC_L) + ', ' + esc(VN(f.v)) + '</p>';
     h += '<p class="tp-go-ph" role="note">The stops are real. The times and event-day services are sample details.</p>' + (r.venue === 'Stadium Australia' && r.legs.length > 1 ? '<p class="tp-go-p">On major event days, direct trains also run from Central to Olympic Park.</p>' : '');
     h += goMap(r);
     h += '<h3 class="cn-pp-h">Getting there</h3><dl class="pl-option-facts cn-pp-facts">' +
@@ -698,7 +700,7 @@
       });
       h += '</div>';
     });
-    if (!any) h += '<p class="tp-empty">Nothing listed near ' + esc(f.v) + ' is open on ' + esc(f.d) + ' yet.</p>';
+    if (!any) h += '<p class="tp-empty">Nothing listed near ' + esc(VN(f.v)) + ' is open on ' + esc(f.d) + ' yet.</p>';
     // A local makes a day of it: the attractions around that stadium, and on a weekend the other weekend day too
     if (M.local) {
       h += '<h5 class="tp-grp">Make a day of it</h5>';
@@ -996,7 +998,7 @@
   // One row: the match, where and when, and Add. B adds one line of suggestion and has no Add
   function aoRow(st, withDay) {
     var m = st.m, f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v), line = '';
-    ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
+    ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: VN(f.v) + ', ' + f.p };
     if (st.state === 'B') line = '<span class="v1-ao-r">Catch it on the big screen at ' + esc(st.fan.name) + ' before your match. ' + SAMPLE_TAG + '</span>';
     return '<li class="v1-ao-i' + (st.state === 'B' ? ' v1-ao-i--b' : '') + '"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
       '<span class="v1-ao-w">' + (withDay ? esc(dayLabel(m.day)) + ' · ' : '') + esc(where) + (ko ? ' · teams to be decided' : '') + (f.k ? ' · ' + esc(f.k) : '') + '</span>' + line + '</span>' +
@@ -1006,7 +1008,7 @@
      plan as a full-day idea for that day (so the day is full); the card opens the match, where the match itself can be added */
   function tripItem(st) {
     var m = st.m, f = m.f, d = m.day, city = CITY[cityOf(f.v)] || f.p;
-    return { id: 'mt:' + m.key, kind: 'place', idea: 'day', title: 'Day trip to ' + city + ' for ' + matchName(f), kindLabel: 'Full day', dur: 'Full day', need: 'full', place: f.v + ', ' + f.p, day: dayLabel(d),
+    return { id: 'mt:' + m.key, kind: 'place', idea: 'day', title: 'Day trip to ' + city + ' for ' + matchName(f), kindLabel: 'Full day', dur: 'Full day', need: 'full', place: VN(f.v) + ', ' + f.p, day: dayLabel(d),
       slots: [{ d: d, b: 'am' }, { d: d, b: 'pm' }], when: dayLabel(d), area: cityOf(f.v) };
   }
   tp.tripC = function () {
@@ -1023,7 +1025,7 @@
       '<span class="ph-img v1-ic-img"' + imgKey(f.v) + ' aria-hidden="true"></span>' +
       '<span class="v1-ic-t"><span class="v1-ic-tag">Full day</span>' + (tt ? '<span class="v1-ic-tt">' + esc(tt) + '</span>' : '') + '</span>' +
       '<span class="v1-ic-n">' + esc(it.title) + '</span>' +
-      '<span class="v1-ic-d">' + esc(matchName(f)) + ' is on at ' + esc(f.v) + (f.k ? ', kick-off ' + esc(f.k) : '') + '. It takes the whole of ' + esc(it.day) + '.' + (r ? ' Travel times are a sample.' : '') + '</span></button>' +
+      '<span class="v1-ic-d">' + esc(matchName(f)) + ' is on at ' + esc(VN(f.v)) + (f.k ? ', kick-off ' + esc(f.k) : '') + '. It takes the whole of ' + esc(it.day) + '.' + (r ? ' Travel times are a sample.' : '') + '</span></button>' +
       '<div class="v1-ic-row"><p class="v1-ic-goes">' + (on ? 'On' : 'Goes on') + ' <b>' + esc(it.day) + '</b></p>' + addBtn(key, it.title + ' on ' + it.day) + '</div></li>';
   }
   function dayTripCard(st) {
@@ -1177,7 +1179,7 @@
     return h;
   }
   function heading(b) {
-    if (b.kind === 'match') { var m = b.ms.filter(hasTicket)[0] || b.ms[0], f = m.f; return { when: dayLabel(b.day) + ' · Match day', what: matchName(f) + ', ' + (f.k || TBC_L) + ', ' + f.v + (hasTicket(m) ? ' (your ticket)' : '') }; }
+    if (b.kind === 'match') { var m = b.ms.filter(hasTicket)[0] || b.ms[0], f = m.f; return { when: dayLabel(b.day) + ' · Match day', what: matchName(f) + ', ' + (f.k || TBC_L) + ', ' + VN(f.v) + (hasTicket(m) ? ' (your ticket)' : '') }; }
     if (b.kind === 'free') { var n = b.z - b.a + 1; return { when: n + (n === 1 ? ' free day' : ' free days') + ' · ' + spanLabel(b.a, b.z), what: b.between ? 'Between Newcastle and Sydney' : 'From ' + (basePlace() || CITY[b.base]) }; }
     if (b.kind === 'ko') return { when: dayLabel(b.day) + ' · Later round', what: koName(b.ms[0].f) + ' is on · teams to be decided' };
     if (b.kind === 'watch') return { when: dayLabel(b.day) + ' \u00b7 Watch day', what: (b.ms.length > 1 ? manyLine(b.ms) : kickLine(b.ms[0])) + '. Here\u2019s where to watch' };
@@ -1261,7 +1263,7 @@
   var AWAY_LL = { Brisbane: [-27.47, 153.02], Melbourne: [-37.81, 144.96], Adelaide: [-34.93, 138.6], Perth: [-31.95, 115.86], Townsville: [-19.26, 146.82] };
   function hash(str) { var n = 7; for (var i = 0; i < str.length; i++) n = (n * 31 + str.charCodeAt(i)) % 100003; return n; }
   function homeLL() { var n = basePlace(); return n && GEO && GEO.places[n] ? { ll: GEO.places[n], name: n, home: true } : null; }
-  function stadiumLL(v) { return GEO && GEO.venues[v] ? { ll: GEO.venues[v], name: v } : null; }
+  function stadiumLL(v) { return GEO && GEO.venues[v] ? { ll: GEO.venues[v], name: VN(v) } : null; }
   // Without a base: the stadium of the nearest match in time, in that city
   function nearStadium(d, city) {
     var best = null;
@@ -1321,7 +1323,7 @@
       var m = b.ms.filter(hasTicket)[0] || b.ms[0], f = m.f, sl = stadiumLL(f.v);
       r.anchor = sl; r.place = CITY[cityOf(f.v)]; r.kicker = dl + ' \u00b7 Match day';
       // Match day is the hero of the walk-through (16 Nov): the teams with their stripes, kick-off and venue lead the card
-      r.title = matchName(f) + ', ' + (f.k ? f.k + ' kick-off' : 'kick-off to be confirmed') + ', ' + f.v;
+      r.title = matchName(f) + ', ' + (f.k ? f.k + ' kick-off' : 'kick-off to be confirmed') + ', ' + VN(f.v);
       r.hero = { teams: f.t ? f.t.split(' v ') : [], k: f.k, v: f.v, ticket: hasTicket(m) };
       if (b.ms.length > 1) r.note = 'Also that day: ' + b.ms.filter(function (x) { return x !== m; }).map(function (x) { return matchName(x.f); }).join(', ');
       r.lead = goOne(m) + fanNearHtml(m.f);
@@ -1338,7 +1340,7 @@
       r.pins = venuesFor(b.ms).map(function (c) { return { key: 'w:' + c.j + ':' + evKey(b.ms), open: 'w:' + c.j + ':' + evKey(b.ms), title: c.sp.name, kindLabel: SPOT_TYPE[c.sp.type] || 'Screening', ll: GEO && GEO.watch[c.j] }; }).filter(function (x) { return x.ll; });
     } else if (st.kind === 'ko') {
       var kf = b.ms[0].f;
-      r.anchor = stadiumLL(kf.v) || home || nearStadium(d, cityOf(kf.v)); r.place = kf.v;
+      r.anchor = stadiumLL(kf.v) || home || nearStadium(d, cityOf(kf.v)); r.place = VN(kf.v);
       r.kicker = dl + ' \u00b7 Later round'; r.title = koName(kf) + ' is on \u00b7 teams to be decided';
       r.body = koBody(b);
     } else if (st.kind === 'half') {
@@ -1420,7 +1422,9 @@
      match. A half day idea is one block, a full day both blocks of one day, two days or more both blocks of two free days in a row.
      An idea goes on a day that already has an idea in the same area if it fits there, otherwise the first gap in date order that fits.
      Nothing is ever moved or tidied: removing an idea just frees its blocks. A block's use is read from each added idea's slots. */
-  var AM = [480, 720], PM = [720, 1080], MATCH_PAD = 180, BN = { am: 'morning', pm: 'afternoon' };
+  var AM = [480, 720], PM = [720, 1080], MATCH_PAD = 180, PRE_MIN = 180, BN = { am: 'morning', pm: 'afternoon' };
+  // A block's name: Before the match on a match day (its one free slot), otherwise morning or afternoon. Placeholder copy (3 Dec 2026)
+  function partOf(c, b) { return c && c.pre ? 'before the match' : BN[b]; }
   function stayGrid(ex) {
     var M = model(); if (!M || !M.range) return null;
     var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {};
@@ -1431,29 +1435,45 @@
       var r = { d: d, am: { s: 'free' }, pm: { s: 'free' } }, ms = by[d];
       if (a === z) r.am.s = r.pm.s = 'off'; else { if (d === a) r.am.s = 'off'; if (d === z) r.pm.s = 'off'; }
       if (ms === 'away') r.am.s = r.pm.s = 'off';
-      else if (ms) ms.forEach(function (m) {
-        var k = kickMins(m.f && m.f.k), lo = k === null ? AM[0] : k - MATCH_PAD, hi = k === null ? PM[1] : k + MATCH_PAD;
-        if (lo < AM[1] && hi > AM[0] && (r.am.s === 'free' || r.am.s === 'match')) { r.am.s = 'match'; (r.am.m = r.am.m || []).push(m); }
-        if (lo < PM[1] && hi > PM[0] && (r.pm.s === 'free' || r.pm.s === 'match')) { r.pm.s = 'match'; (r.pm.m = r.pm.m || []).push(m); }
-      });
-      // A screening they added (watching a match at a fan zone, 30 Nov 2026) takes the blocks around kick-off as a match does
+      /* A match day (3 Dec 2026, asked for after testing): the time before kick-off is one slot, Before the match, when there are
+         at least PRE_MIN minutes from the morning's start to MATCH_PAD before kick-off; the rest of the day is the match's. A
+         screening they added (watching a match at a fan zone, 30 Nov 2026) makes a match day the same way. The earliest kick-off
+         counts; one with no time yet takes the whole day. */
+      var on = [], scr = null;
+      if (ms && ms !== 'away') ms.forEach(function (m) { on.push(kickMins(m.f && m.f.k)); });
       state.added.forEach(function (x) {
         if (x.id === ex || x.kind !== 'screening' || !x.kick || tp.dayOf(x.day) !== d) return;
         var k = kickMins(x.kick); if (k === null) return;
-        var lo = k - MATCH_PAD, hi = k + MATCH_PAD;
-        if (lo < AM[1] && hi > AM[0] && r.am.s === 'free') r.am = { s: 'match', w: x };
-        if (lo < PM[1] && hi > PM[0] && r.pm.s === 'free') r.pm = { s: 'match', w: x };
+        on.push(k); if (!scr) scr = x;
       });
+      if (on.length) {
+        var k0 = on.indexOf(null) > -1 ? null : Math.min.apply(null, on), pre = k0 === null ? 0 : k0 - MATCH_PAD - AM[0];
+        var mk = function () { var c = { s: 'match' }; if (ms && ms !== 'away') c.m = ms.slice(); else c.w = scr; return c; };
+        if (r.am.s === 'free') r.am = pre >= PRE_MIN ? { s: 'free', pre: true } : mk();
+        if (r.pm.s === 'free') r.pm = mk();
+      }
       rows.push(r); rowOf[d] = r;
     }
     state.added.forEach(function (x) {
       if (x.id === ex) return;
-      (x.slots || []).forEach(function (sl) { var r = rowOf[sl.d]; if (r && r[sl.b] && r[sl.b].s === 'free') r[sl.b] = { s: 'used', id: x.id, area: x.area || '', k: x.slots.indexOf(sl) }; });
+      (x.slots || []).forEach(function (sl) { var r = rowOf[sl.d]; if (r && r[sl.b] && r[sl.b].s === 'free') r[sl.b] = { s: 'used', id: x.id, area: x.area || '', k: x.slots.indexOf(sl), pre: r[sl.b].pre }; });
     });
     state.added.forEach(function (x) {   // ideas added before blocks existed (the plan sheet's): a half day takes a block, a day both
       if (x.id === ex || x.slots || x.opt || x.kind === 'match' || !(x.idea === 'half' || x.idea === 'day')) return;
       var r = rowOf[tp.dayOf(x.day)]; if (!r) return;
-      ['am', 'pm'].some(function (b) { if (r[b].s === 'free') { r[b] = { s: 'used', id: x.id, area: '' }; return x.idea === 'half'; } return false; });
+      ['am', 'pm'].some(function (b) { if (r[b].s === 'free') { r[b] = { s: 'used', id: x.id, area: '', pre: r[b].pre }; return x.idea === 'half'; } return false; });
+    });
+    /* A full-day idea is the whole day (3 Dec 2026, asked for after testing: a morning held a full-day idea and the afternoon
+       still said Free, but nothing could go there). Wherever such an idea holds one half of a day, the other half, if free, is
+       taken by it too: counted as used, offered to nothing, and shown as taken by that idea. */
+    state.added.forEach(function (x) {
+      if (x.id === ex || x.opt || !(x.slots || x.idea === 'day')) return;
+      if ((x.need || itemNeed(x)) === 'half' && x.idea !== 'day') return;
+      rows.forEach(function (r) {
+        var A = r.am, P = r.pm;
+        if (A.s === 'used' && A.id === x.id && P.s === 'free') r.pm = { s: 'used', id: x.id, area: x.area || '', taken: true };
+        else if (P.s === 'used' && P.id === x.id && A.s === 'free') r.am = { s: 'used', id: x.id, area: x.area || '', taken: true, pre: A.pre };
+      });
     });
     return { rows: rows, matches: nm, a: a, z: z };
   }
@@ -1467,7 +1487,7 @@
   }
   function ilChoices(i, g) {
     var need = ilNeed(i), free = [], opts = [], fd = {};
-    if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'free') { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + BN[b], note: capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
+    if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'free') { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b), note: r[b].pre ? 'Free before the match' : capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
     else ilCands(need, g).forEach(function (c) { c.note = need === 'two' ? 'Two whole days free' : 'Whole day free'; free.push(c); fd[c.d] = 1; });
     g.rows.forEach(function (r) {
       if (fd[r.d] || (r.am.s === 'off' && r.pm.s === 'off')) return;
@@ -1517,7 +1537,7 @@
     });
     var dayChoices = cur && by[cur.d] ? by[cur.d].free : [];
     h += '<div class="v1-pc-foot">';
-    if (dayChoices.length > 1) h += '<div class="v1-pc-blk" role="group" aria-label="Which part of the day">' + dayChoices.map(function (c, k) { return '<button type="button" class="v1-pc-bt" data-pc-blk="' + k + '" aria-pressed="' + sameChoice(c, cur) + '">' + esc(capFirst(BN[c.slots[0].b])) + '</button>'; }).join('') + '</div>';
+    if (dayChoices.length > 1) h += '<div class="v1-pc-blk" role="group" aria-label="Which part of the day">' + dayChoices.map(function (c, k) { return '<button type="button" class="v1-pc-bt" data-pc-blk="' + k + '" aria-pressed="' + sameChoice(c, cur) + '">' + esc(capFirst(c.part || BN[c.slots[0].b])) + '</button>'; }).join('') + '</div>';
     h += '<p class="v1-pc-sum" id="v1-pc-sum">' + (cur ? 'Goes on <b>' + esc(cur.when) + '</b>' + (cur.opt ? ' as an option' : '') : 'Tap a day') + '</p><button type="button" class="v1-pc-ok" data-pc-ok' + (cur ? '' : ' disabled') + '>' + (pickMode === 'add' ? 'Add to your plan' : 'Use this day') + '</button></div>';
     return h;
   }
@@ -1536,7 +1556,7 @@
     var rows = g.rows, cand = [];
     function whole(r) { return !!r && r.am.s === 'free' && r.pm.s === 'free'; }
     rows.forEach(function (r, k) {
-      if (need === 'half') { ['am', 'pm'].some(function (b) { if (r[b].s !== 'free') return false; cand.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + BN[b] }); return true; }); }
+      if (need === 'half') { ['am', 'pm'].some(function (b) { if (r[b].s !== 'free') return false; cand.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b) }); return true; }); }
       else if (need === 'full') { if (whole(r)) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }], when: whenDay(r.d) }); }
       else if (whole(r) && whole(rows[k + 1])) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }, { d: r.d + 1, b: 'am' }, { d: r.d + 1, b: 'pm' }], when: whenTwo(r.d) });
     });
@@ -1594,6 +1614,26 @@
   tp.ideasForDay = ideasForDay;
   function itemNeed(it) { return ilNeed({ dur: it.dur || it.kindLabel }); }
   function ilItem(i, c) { return { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(c.d), slots: c.slots, area: i.area, when: c.when, need: ilNeed(i), dur: i.dur }; }
+  /* When the days change (3 Dec 2026, asked for: a tester moved their arrival day and an idea stayed on the old one, "outside
+     your days"): every added idea whose morning or afternoon is no longer free inside the new days is placed again by the same
+     engine, on the first free day that fits (one in the same area first), or goes to Saved, not placed yet when none does. An
+     option (on a busy day, no blocks) moves with its day only when that day is now outside. Ideas still free where they are stay
+     put. Matches, screenings and things tied to a match keep their date: it is the match's. Runs inside tp.setTrip, before it saves. */
+  function reflowDays() {
+    var g0 = stayGrid(); if (!g0) return;
+    state.added.slice().forEach(function (it) {
+      if (String(it.id).indexOf('i:') !== 0 || it.unplaced) return;
+      var g = stayGrid(it.id), rowOf = {}; g.rows.forEach(function (r) { rowOf[r.d] = r; });
+      var d0 = tp.dayOf(it.day), inside = d0 >= g.a && d0 <= g.z;
+      var ok = it.slots ? it.slots.every(function (x) { var r = rowOf[x.d]; return r && r[x.b] && r[x.b].s === 'free'; }) : inside;
+      if (ok) return;
+      var iid = it.id.slice(2), idea = IDEAS.filter(function (x) { return x.id === iid; })[0];
+      var c = idea ? ilFit(idea, g) : null;
+      if (c && !c.reason) { it.day = dayLabel(c.d); it.slots = c.slots; it.when = c.when; delete it.opt; it.kindLabel = idea.dur || it.kindLabel.replace(/ · option$/, ''); }
+      else { it.day = ''; it.unplaced = true; delete it.slots; delete it.when; delete it.opt; }
+    });
+  }
+  tp.onDays(reflowDays);
   function ilLoad() { try { var a = JSON.parse(localStorage.getItem('tp-liked-v1') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
   function ilSave() { try { localStorage.setItem('tp-liked-v1', JSON.stringify(ilLiked)); } catch (e) {} }
   var ilLiked = ilLoad(), ilMoving = false, ilPrevFree = null;
@@ -1733,7 +1773,7 @@
      what is placed, the match and what is unavailable; tap an idea for Move to and Remove) and the Waiting list (Add to
      the days with room, or why nothing fits). Move and Remove are the same actions the day cards use, so the strip, the summary
      and the ideas list follow. */
-  var bdEl = document.getElementById('v1-bd'), bdOpen = '', bdMoving = '';
+  var bdEl = document.getElementById('v1-bd'), bdOpen = '', bdMoving = '', bdFill = '';
   function bdMatchText(ms) { return (ms || []).map(function (m) { var f = m.f || {}; return (isKo(f) ? koName(f) + ', teams to be decided' : matchName(f)) + (f.k ? ', ' + f.k : ''); }).join('; '); }
   function bdIdea(id, g, key, day) {
     var it = addedItem(id); if (!it) return '';
@@ -1753,16 +1793,46 @@
   // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
   function bdBlocks(r, g) {
     var segs = [], first = r.d === g.a, last = r.d === g.z, A = r.am, P = r.pm;
-    function same(x, y) { return x.s === y.s && (x.s !== 'used' || x.id === y.id); }
-    if (same(A, P)) segs.push({ lab: 'All day', c: A }); else { segs.push({ lab: 'Morning', c: A }); segs.push({ lab: 'Afternoon', c: P }); }
+    function same(x, y) { return x.s === y.s && !x.pre && !y.pre && (x.s !== 'used' || (x.id === y.id && !x.taken && !y.taken)); }
+    if (same(A, P)) segs.push({ lab: 'All day', c: A }); else { segs.push({ lab: A.pre ? 'Before the match' : 'Morning', c: A, b: 'am' }); segs.push({ lab: 'Afternoon', c: P, b: 'pm' }); }
     return '<ul class="v1-bd-blocks">' + segs.map(function (sg) {
       var c = sg.c, body;
-      if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
+      // The other half of a full-day idea's day (3 Dec 2026): taken by it, never Free. Placeholder copy
+      if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); body = '<span class="v1-bd-tk">Taken by ' + esc(tk ? tk.title : 'an idea') + ', ' + esc(((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase()) + '</span>'; }
+      else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
       else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : 'Taken by the match') + '</span>';
       else if (c.s === 'off') body = '<span class="v1-bd-off">Not available' + (sg.lab === 'All day' ? '' : first && sg.lab === 'Morning' ? ', before you arrive' : last && sg.lab === 'Afternoon' ? ', after you leave' : '') + '</span>';
-      else body = '<span class="v1-bd-free">Free</span>';
-      return '<li class="v1-bd-b is-' + c.s + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
+      else body = '<span class="v1-bd-free">Free</span>' + bdFillHtml(r, sg.b, sg.lab);
+      return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
     }).join('') + '</ul>';
+  }
+  /* A free half day has its own way in (3 Dec 2026, asked for after testing: an afternoon said Free and nothing showed how to fill
+     it). Add an idea opens, in place, the half-day ideas that fit, nearest first to what is on the other half of that day (the
+     morning's place for an afternoon), or to where they stay when the other half holds no place. Add puts the idea on exactly
+     that block. A block that is the whole day (All day) has no b and keeps the day's Suggest ideas. Placeholder copy. */
+  function bdFillList(r, b) {
+    var o = r[b === 'am' ? 'pm' : 'am'], oi = o && o.s === 'used' ? addedItem(o.id) : null, from = oi ? addedLL(oi) : null;
+    var list = IDEAS.filter(function (i) { return !i.watch && ilNeed(i) === 'half' && !added('i:' + i.id); }).map(function (i) {
+      var ll = i.ll || (window.cnGeo && window.cnGeo.ideas[i.id]);
+      return { i: i, ll: ll, k: from && ll ? kmBetween(from, ll) : ilFastest(i) };
+    });
+    list.sort(function (x, y) { return x.k - y.k || x.i.title.localeCompare(y.i.title); });
+    return { from: oi && from ? oi : null, from2: from, list: list };
+  }
+  function bdFillHtml(r, b, lab) {
+    if (!b) return '';
+    var key = r.d + b, f = bdFillList(r, b); if (!f.list.length) return '';
+    var open = bdFill === key, part = lab.toLowerCase();
+    var h = ' <button type="button" class="rb-act v1-bd-add" data-bd-fill="' + key + '" aria-expanded="' + open + '">' + window.tpIcons.add + '<span>Add an idea</span><span class="visually-hidden"> for ' + esc(dayLabel(r.d)) + ', ' + esc(part) + '</span></button>';
+    if (!open) return h;
+    var sh = f.list.slice(0, 5);
+    h += '<div class="v1-bd-fl" role="group" aria-label="Half-day ideas for ' + esc(dayLabel(r.d) + ', ' + part) + '"><p class="rb-move-h">Half-day ideas, nearest to ' + esc(f.from ? f.from.title : basePlace() || 'where you’re staying') + ' first</p><ul class="v1-bd-fll">' +
+      sh.map(function (x) {
+        var tt = f.from2 && x.ll ? ttBetween(f.from2, x.ll) : '', line = tt ? tt + ' from ' + f.from.title : ideaTT(x.i);
+        return '<li class="v1-bd-fi"><span class="v1-bd-fn">' + esc(x.i.title) + (line ? '<span class="v1-bd-tt">' + esc(line) + '</span>' : '') + '</span>' +
+          '<button type="button" class="rb-act" data-bd-put="' + esc(x.i.id) + '" data-bd-at="' + key + '">' + window.tpIcons.add + '<span>Add</span><span class="visually-hidden">: ' + esc(x.i.title) + ', ' + esc(dayLabel(r.d) + ' ' + part) + '</span></button></li>';
+      }).join('') + '</ul></div>';
+    return h;
   }
   tp.dayBlocks = function (d) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g) : ''; };
   tp.freeLine = function () { var g = IDEAS.length ? stayGrid() : null; return g ? sbSummary(g) : null; };
@@ -1793,7 +1863,16 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put]'); if (!b) return; var d = b.dataset;
+    if (d.bdFill) { bdFill = bdFill === d.bdFill ? '' : d.bdFill; renderBlk(bdFill ? '[data-bd-put]' : '[data-bd-fill="' + d.bdFill + '"]'); return; }
+    if (d.bdPut) {
+      var at = /^(\d+)(am|pm)$/.exec(d.bdAt), idea = IDEAS.filter(function (x) { return x.id === d.bdPut; })[0], g = stayGrid(), row = g && at && g.rows.filter(function (x) { return x.d === +at[1]; })[0];
+      if (!idea || !row || row[at[2]].s !== 'free') return;
+      var c = { d: row.d, slots: [{ d: row.d, b: at[2] }], when: whenDay(row.d) + ' ' + partOf(row[at[2]], at[2]) };
+      bdFill = ''; tp.addItem(ilItem(idea, c)); render(true);
+      tp.say(idea.title + ' added to ' + c.when + '.');
+      renderBlk('[data-bd-open="' + CSS.escape('i:' + idea.id + '@' + row.d) + '"]'); return;
+    }
     if (d.bdOpen) { bdMoving = ''; bdOpen = bdOpen === d.bdOpen ? '' : d.bdOpen; renderBlk('[data-bd-open="' + CSS.escape(d.bdOpen) + '"]'); return; }
     if (d.bdMove) { bdMoving = bdMoving === d.bdMove ? '' : d.bdMove; renderBlk(bdMoving ? '[data-bd-to]' : '[data-bd-move="' + CSS.escape(d.bdMove) + '"]'); return; }
     if (d.bdTo) {
@@ -2072,7 +2151,7 @@
     h += '<div class="plan-modal-img ph-img"' + imgKey(p.title) + ' role="img" aria-label="' + esc(IMG(p.title)) + '"></div><div class="plan-modal-body">';
     h += '<p class="tp-pm-type provenance-gap">' + esc(PTYPE[p.type] || 'Product') + '</p>';
     h += '<h2 class="cn-pp-title" id="tp-pm-title">' + esc(p.title) + '</h2>';
-    h += '<p class="cn-pp-venue">' + esc(p.address.suburb) + ' \u00b7 near ' + esc(f.v) + ', ' + esc(f.d) + '</p>';
+    h += '<p class="cn-pp-venue">' + esc(p.address.suburb) + ' \u00b7 near ' + esc(VN(f.v)) + ', ' + esc(f.d) + '</p>';
     h += '<p class="tp-pm-why provenance-gap">' + esc(x.why) + '</p>';
     h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
       '<div><dt>Getting there</dt><dd><span class="provenance-gap">' + travel(p.distance_to_venue, f.v) + '</span></dd></div>' +
@@ -2155,7 +2234,7 @@
     h += '<dl class="pl-option-facts cn-pp-facts tp-pm-summary">' +
       '<div><dt>Date</dt><dd>' + esc(f.d) + '</dd></div>' +
       '<div><dt>Kick-off</dt><dd>' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + '</dd></div>' +
-      '<div><dt>Venue</dt><dd>' + esc(f.v) + '</dd></div>' +
+      '<div><dt>Venue</dt><dd>' + esc(VN(f.v)) + '</dd></div>' +
       '<div><dt>City</dt><dd>' + esc(f.p) + (f.a ? ' (interstate)' : ', NSW') + '</dd></div></dl>';
     // Another match of the picked teams kicks off at the same time (20 Nov, tp.clashWith in concepts-teams.js)
     var cw = tp.clashWith ? tp.clashWith(m) : [];
@@ -2286,7 +2365,7 @@
           its.push({ key: 'mp:' + q.id + ':' + f.d, open: 'poi:' + q.id, title: q.title, type: q.cat, time: 'Open ' + f.d, ll: q.ll, d: dist(q.ll, at), made: true });
         });
         its.sort(function (x, y) { return x.d - y.d || x.title.localeCompare(y.title); });
-        var st = { key: sk, day: m.day, kind: 'match', ms: [m], label: f.d + ' · ' + f.v, ll: at, items: its };
+        var st = { key: sk, day: m.day, kind: 'match', ms: [m], label: f.d + ' · ' + VN(f.v), ll: at, items: its };
         seen[sk] = st; out.push(st);
       } else {
         var ws = [];
@@ -2372,6 +2451,13 @@
     if (!out.length && it.place) out.push(it.place);
     return out;
   };
+  /* Where an added item is, as a line: an idea's travel time from where they stay now (an added idea keeps no copy of it,
+     v1-teams.js bare(), 3 Dec 2026), anything else its own place (a suburb, a stadium, a fan zone) */
+  function itemPlace(it) {
+    if (it && String(it.id || '').indexOf('i:') === 0) { var iid = it.id.slice(2).replace(/@.*$/, ''), idea = IDEAS.filter(function (x) { return x.id === iid; })[0]; if (idea) return howLine(idea); }
+    return it && it.place || '';
+  }
+  tp.itemPlace = itemPlace;
   tp.goOne = function (m) { return goOne(m); };
   tp.itemLL = function (it) { return addedLL(it); }; // where an added item is (26 Nov 2026: the plan's map)
   tp.venueLL = function (v) { return GEO && GEO.venues[v] ? GEO.venues[v] : null; };
@@ -2488,7 +2574,7 @@
     h += '<p class="tp-pm-type">' + esc(it.kindLabel || 'Added') + '</p>';
     h += '<h2 class="cn-pp-title provenance-gap" id="tp-pm-title">' + esc(it.title) + '</h2>';
     h += '<dl class="pl-option-facts cn-pp-facts tp-pm-summary"><div><dt>When</dt><dd>' + esc(it.endDay ? (it.when || it.day + ' to ' + it.endDay) + ', ' + it.nights + (it.nights === 1 ? ' night' : ' nights') : it.day) + (it.matchName ? ', for ' + esc(it.matchName) : '') + '</dd></div>' +
-      (it.place ? '<div><dt>Where</dt><dd><span class="provenance-gap">' + esc(it.place) + '</span></dd></div>' : '') +
+      (itemPlace(it) ? '<div><dt>Where</dt><dd><span class="provenance-gap">' + esc(itemPlace(it)) + '</span></dd></div>' : '') +
       (it.note ? '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(it.note) + '</span></dd></div>' : '') + '</dl>';
     if (cl) {
       var who = cl.filter(function (c) { return !c.closed; }), shut = cl.some(function (c) { return c.closed; });
@@ -2533,17 +2619,17 @@
     var trips = TRIPS.filter(function (t) { return t.kind === 'day' && t.bases.indexOf(c.base) > -1; }).sort(byTravel(c.base));
     var h = '<div class="plan-modal-img ph-img" data-img="' + esc(c.img) + '" role="img" aria-label="' + esc(IMG(c.title)) + '"></div><div class="plan-modal-body tp-pm-city">';
     h += '<h2 class="cn-pp-title" id="tp-pm-title">' + esc(c.title) + '</h2>';
-    h += '<p class="cn-pp-venue">' + esc(v) + ' \u00b7 ' + ms.length + (ms.length === 1 ? ' match' : ' matches') + '</p>';
+    h += '<p class="cn-pp-venue">' + esc(VN(v)) + ' \u00b7 ' + ms.length + (ms.length === 1 ? ' match' : ' matches') + '</p>';
     // Highlights of the area (19 Nov, gap field highlights, §16): none, no heading
     var hl = (window.cnHostHighlights || {})[v] || [];
     if (hl.length) h += '<h3 class="cn-pp-h">Highlights</h3><ul class="tp-city-hl">' + hl.map(function (x) {
-      return '<li><span class="tp-city-hl-t provenance-gap">' + esc(x.title) + '</span><span class="tp-city-hl-p provenance-gap">' + esc(x.text) + '</span></li>';
+      return '<li><span class="tp-city-hl-t provenance-gap">' + esc(x.venue ? VN(v) : x.title) + '</span><span class="tp-city-hl-p provenance-gap">' + esc(x.text) + '</span></li>';
     }).join('') + '</ul>';
     h += '<h3 class="cn-pp-h">Match day</h3><ol class="tp-ko-list">' + ms.map(function (m) {
       var f = m.f;
       return '<li><button type="button" class="tp-ko-row" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog"><span class="tp-ko-d">' + esc(f.d) + (f.k ? ', ' + esc(f.k) : '') + '</span><span class="tp-ko-s">' + esc(f.t || f.s.replace(/ \(\d+\)$/, '')) + '</span><span class="tp-ko-v">' + esc(f.t ? f.s : 'Teams known when the pools finish') + '</span></button></li>';
     }).join('') + '</ol>';
-    h += '<p class="tp-city-ph">[One line on getting to ' + esc(v) + ' by public transport]</p>';
+    h += '<p class="tp-city-ph">[One line on getting to ' + esc(VN(v)) + ' by public transport]</p>';
     h += '<h3 class="cn-pp-h">Near the stadium</h3>' + (pois.length ? '<ul class="tp-ko-list">' + pois.map(function (q) {
       return '<li><button type="button" class="tp-ko-row" data-open="poi:' + esc(q.id) + '" aria-haspopup="dialog"><span class="tp-ko-s">' + esc(q.title) + '</span><span class="tp-ko-v">' + esc(q.cat) + ' \u00b7 ' + esc(q.area) + '</span></button></li>';
     }).join('') + '</ul>' : '<p class="tp-city-empty">Nothing listed near this stadium yet.</p>');
@@ -2628,11 +2714,11 @@
     h += '<h2 class="cn-pp-title" id="tp-pm-title">' + (c ? esc(c.name) + '\u2019s way through' : LR_C + ' in NSW') + '</h2>';
     if (mine) {
       var pos = /(\w+) Pool /.exec(mine.t.split(' v ').filter(function (x) { return x.indexOf(c.pool) > -1; })[0])[1];
-      h += '<p class="tp-ko-lead">If ' + esc(c.name) + ' finishes ' + (pos === '2nd' ? 'second' : pos === '1st' ? 'first' : esc(pos)) + ' in ' + esc(c.pool) + ', its Round of 16 match is in Sydney: <b>' + esc(mine.d) + (mine.k ? ', ' + esc(mine.k) : '') + ', ' + esc(mine.v) + '</b> (' + esc(mine.t) + ').</p>';
+      h += '<p class="tp-ko-lead">If ' + esc(c.name) + ' finishes ' + (pos === '2nd' ? 'second' : pos === '1st' ? 'first' : esc(pos)) + ' in ' + esc(c.pool) + ', its Round of 16 match is in Sydney: <b>' + esc(mine.d) + (mine.k ? ', ' + esc(mine.k) : '') + ', ' + esc(VN(mine.v)) + '</b> (' + esc(mine.t) + ').</p>';
     } else if (c) h += '<p class="tp-ko-lead">' + esc(c.name) + '\u2019s Round of 16 would be interstate. If it goes through, the semi-finals and the final are in Sydney.</p>';
     h += '<p class="tp-ko-note">' + LR_C + ' in NSW, all in Sydney. Teams are known when the pools finish.</p><ol class="tp-ko-list">' + ko.map(function (f) {
       var hit = mine && f === mine;
-      var mk = f.d + '|' + (f.t || f.s), row = '<span class="tp-ko-d">' + esc(f.d) + (f.k ? ', ' + esc(f.k) : '') + '</span><span class="tp-ko-s">' + esc(f.s.replace(/ \(\d+\)$/, '')) + (f.t ? ': ' + esc(f.t) : '') + '</span><span class="tp-ko-v">' + esc(f.v) + '</span>';
+      var mk = f.d + '|' + (f.t || f.s), row = '<span class="tp-ko-d">' + esc(f.d) + (f.k ? ', ' + esc(f.k) : '') + '</span><span class="tp-ko-s">' + esc(f.s.replace(/ \(\d+\)$/, '')) + (f.t ? ': ' + esc(f.t) : '') + '</span><span class="tp-ko-v">' + esc(VN(f.v)) + '</span>';
       return '<li' + (hit ? ' class="is-hit"' : '') + '>' + (tp.match(mk) ? '<button type="button" class="tp-ko-row" data-open="match:' + esc(mk) + '" aria-haspopup="dialog">' + row + '</button>' : row) + '</li>';
     }).join('') + '</ol></div>';
     return h;
@@ -2747,7 +2833,7 @@
     if (!rows.length) return '';
     return '<p class="v1-caltip-d">' + esc(dayLabel(d)) + '</p>' + rows.map(function (m) {
       var f = m.f;
-      return '<p class="v1-caltip-m"><b>' + esc(matchName(f)) + '</b>' + (isKo(f) && !f.t ? ' <span>teams to be decided</span>' : '') + '<span>' + esc(f.v + (f.p ? ', ' + f.p : '')) + '</span><span>' + esc(f.k ? f.k + ' Sydney time' : TBC) + '</span></p>';
+      return '<p class="v1-caltip-m"><b>' + esc(matchName(f)) + '</b>' + (isKo(f) && !f.t ? ' <span>teams to be decided</span>' : '') + '<span>' + esc(VN(f.v) + (f.p ? ', ' + f.p : '')) + '</span><span>' + esc(f.k ? f.k + ' Sydney time' : TBC) + '</span></p>';
     }).join('');
   }
   function tipHide() {
@@ -3030,7 +3116,7 @@
     var mb = e.target.closest('[data-pm-match]');
     if (mb) {
       var key = mb.dataset.pmMatch, f = tp.match(key).f, id = matchId(key), on = !added(id);
-      if (on) tp.addItem({ id: id, kind: 'match', key: key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p });
+      if (on) tp.addItem({ id: id, kind: 'match', key: key, title: matchName(f), kindLabel: 'Match', day: f.d, place: VN(f.v) + ', ' + f.p });
       else tp.removeItem(id);
       said(on ? matchName(f) + ' is on your plan, ' + f.d + '.' : matchName(f) + ' is off your plan.');
       pmRefresh('[data-pm-match]');
@@ -3667,7 +3753,7 @@
       lines.push('', 'Matches (kick-off times are Sydney time):');
       tp.userMatches().forEach(function (m) {
         var f = m.f;
-        lines.push('- ' + f.d + ', ' + (f.k || TBC_L) + ': ' + matchName(f) + ', ' + f.v + ', ' + f.p + (f.a ? ' (interstate)' : '') + (hasTicket(m) ? ' (ticket)' : ''));
+        lines.push('- ' + f.d + ', ' + (f.k || TBC_L) + ': ' + matchName(f) + ', ' + VN(f.v) + ', ' + f.p + (f.a ? ' (interstate)' : '') + (hasTicket(m) ? ' (ticket)' : ''));
       });
     }
     var things = state.added.filter(function (it) { return it.kind !== 'match' && !it.unplaced; }), waiting = tp.waiting(), kicks = tp.kicks();
@@ -3676,12 +3762,12 @@
       things.forEach(function (it) {
         // A longer trip is a span: "Tue 12 to Thu 14 Oct: Hunter Valley (2 nights)"
         if (it.kind === 'trip') { var c = tp.clashes()[it.id]; lines.push('- ' + (it.nights ? spanLabel(it.start, it.start + it.nights) : it.day) + ': ' + it.title + (it.nights ? ' (' + it.nights + (it.nights === 1 ? ' night' : ' nights') + ')' : ' (day trip)') + (c ? ' [clashes with ' + c.map(function (x) { return x.name + ', ' + x.day; }).join('; ') + ']' : '')); return; }
-        lines.push('- ' + it.day + ': ' + it.title + (it.place ? ', ' + it.place : '') + (it.matchName ? ' (for ' + it.matchName + ')' : ''));
+        lines.push('- ' + it.day + ': ' + it.title + (itemPlace(it) ? ', ' + itemPlace(it) : '') + (it.matchName ? ' (for ' + it.matchName + ')' : ''));
       });
     }
     if (waiting.length) {
       lines.push('', 'Saved, not placed yet' + (stay() ? ' (no free day fits these yet):' : ' (they go into free days once you set your days):'));
-      waiting.forEach(function (it) { lines.push('- ' + it.title + (it.place ? ', ' + it.place : '')); });
+      waiting.forEach(function (it) { lines.push('- ' + it.title + (itemPlace(it) ? ', ' + itemPlace(it) : '')); });
     }
     if (kicks.length) {
       lines.push('', 'Saved, not placed yet, from ' + PLAY + ' (plan a day there yourself):');
@@ -3756,19 +3842,19 @@
     var rows = [];
     if (tp.own()) tp.userMatches().forEach(function (m) {
       var f = m.f;
-      rows.push({ at: m.day, date: f.d, time: f.k || 'To be confirmed', what: matchName(f), kind: 'Match', where: f.v + ', ' + f.p, place: f.a ? '' : f.v + ', ' + f.p,
-        ll: f.a ? null : tp.venueLL(f.v), label: f.v, area: f.v,
+      rows.push({ at: m.day, date: f.d, time: f.k || 'To be confirmed', what: matchName(f), kind: 'Match', where: VN(f.v) + ', ' + f.p, place: f.a ? '' : VN(f.v) + ', ' + f.p,
+        ll: f.a ? null : tp.venueLL(f.v), label: VN(f.v), area: VN(f.v),
         note: [hasTicket(m) ? 'Ticket' : '', f.a ? 'Interstate' : ''].filter(Boolean).join(', ') });
     });
     state.added.forEach(function (it) {
       if (it.kind === 'match') return;
       if (it.kind === 'kick') { var kl = tp.kickLine(it); rows.push({ at: 999, date: 'Not placed yet', time: '', what: it.title, kind: KIND.kick, where: kl, place: it.title, ll: stopLLOf(it), label: it.title, note: 'Saved from ' + PLAY }); return; }
-      if (it.unplaced) { rows.push({ at: 999, date: 'Not placed yet', time: '', what: it.title, kind: KIND[it.kind] || 'Place', where: it.place || '', place: it.place || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: 'Saved from the map' }); return; }
+      if (it.unplaced) { rows.push({ at: 999, date: 'Not placed yet', time: '', what: it.title, kind: KIND[it.kind] || 'Place', where: itemPlace(it) || '', place: itemPlace(it) || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: 'Saved from the map' }); return; }
       var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
       var trip = it.kind === 'trip', c = trip && tp.clashes()[it.id];
       rows.push({ at: at, date: trip && it.nights ? spanLabel(it.start, it.start + it.nights) : it.day, time: '', what: it.title,
         kind: trip ? (it.nights ? 'Longer trip (' + it.nights + (it.nights === 1 ? ' night)' : ' nights)') : 'Day trip') : (KIND[it.kind] || 'Added'),
-        where: trip ? it.title + (it.place ? ' (' + it.place + ')' : '') : it.place || '', place: trip ? it.title : it.place || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: c ? 'Clashes with ' + c.map(function (x) { return x.name + ', ' + x.day; }).join('; ') : (it.matchName ? 'For ' + it.matchName : '') });
+        where: trip ? it.title + (itemPlace(it) ? ' (' + itemPlace(it) + ')' : '') : itemPlace(it) || '', place: trip ? it.title : itemPlace(it) || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: c ? 'Clashes with ' + c.map(function (x) { return x.name + ', ' + x.day; }).join('; ') : (it.matchName ? 'For ' + it.matchName : '') });
     });
     return rows.sort(function (a, b) { return a.at - b.at; });
   }
@@ -3795,6 +3881,8 @@
      product its suburb, which Google Maps turned into a business. A suburb, area or region is a fixed centre point in the data.
      Something with no coordinates is left out of the maps rather than searched for by name. */
   var MAPS = window.exMaps;
+  // The fixture's venue key for a venue's shown name (its place line uses the shown name, cnVenueName)
+  function venueKey(name) { var N = window.cnVenueName || {}; return Object.keys(N).filter(function (k) { return N[k] === name; })[0] || name; }
   function stopLLOf(it) {
     var G = GEO || {}, id = String(it.id || '').replace(/@.*$/, ''), m;
     if (it.kind === 'kick') return MAPS && MAPS.dropGoal({ id: it.kick && it.kick.place, name: it.title });
@@ -3806,14 +3894,16 @@
       return fs ? fs.ll : null;
     }
     if (it.kind === 'screening') { var f = window.v1FanByName && window.v1FanByName(it.title); return f ? f.ll : null; }
-    if ((m = /^mt:(.+)$/.exec(id))) return tp.venueLL(String(it.place || '').split(', ')[0]);   // a day trip to a match
+    if ((m = /^mt:(.+)$/.exec(id))) return tp.venueLL(venueKey(String(it.place || '').split(', ')[0]));   // a day trip to a match
     return G.ideas && G.ideas[id.replace(/^i:/, '')] || null;
   }
   // The place's name for a stop's label (the idea, product, fan zone or trip region), never its travel line
   function labelOf(it) { return it.title; }
   // Where it is, for the line under its name in Add to maps: a product's or place's suburb (never a travel line)
   function areaOf(it) { return it.kind === 'product' || it.kind === 'poi' ? it.place || '' : ''; }
-  function mapsUrl() { return MAPS ? MAPS.route(planRows().filter(function (r) { return r.ll; })) : null; }
+  // The route runs through what is on a day, in date order; things not placed yet (at 999) stay under Add to maps but out of
+  // the route (3 Dec 2026, asked for), as they have no place in its order
+  function mapsUrl() { return MAPS ? MAPS.route(planRows().filter(function (r) { return r.ll && r.at < 999; })) : null; }
   /* ---------- Add to calendar (22 Nov): a link per event, no .ics file ----------
      Each match or dated thing gets its own Google Calendar and Outlook link. Matches start at kick-off (Sydney time,
      so the times hold for someone in another time zone) and last two hours; a match still to be confirmed, a dated
@@ -3825,7 +3915,7 @@
     if (tp.own()) tp.userMatches().forEach(function (m) {
       var f = m.f, k = /^(\d{1,2}):(\d{2})\s*(am|pm)$/i.exec(f.k || ''), at = null;
       if (k) { var h = (+k[1] % 12) + (/pm/i.test(k[3]) ? 12 : 0); at = Date.UTC(2027, 9, 1 + m.day, h - SYD(m.day), +k[2]); }
-      out.push({ d: m.day, what: matchName(f), when: f.d + ', ' + (f.k ? f.k + ' Sydney time' : TBC_L), where: f.v + ', ' + f.p, at: at, mins: 120, days: 1,
+      out.push({ d: m.day, what: matchName(f), when: f.d + ', ' + (f.k ? f.k + ' Sydney time' : TBC_L), where: VN(f.v) + ', ' + f.p, at: at, mins: 120, days: 1,
         note: 'Rugby World Cup 2027 match' + (f.s && f.t ? ', ' + f.s : '') + '. Kick-off is Sydney time.' + (hasTicket(m) ? ' You have a ticket.' : '') });
     });
     state.added.forEach(function (it) {
@@ -3834,7 +3924,7 @@
       if (d == null || isNaN(d) || d < 0 || d > 60) return;
       var trip = it.kind === 'trip', n = trip && it.nights ? it.nights : 0;
       out.push({ d: d, what: it.title + (trip ? (n ? ' (' + n + (n === 1 ? ' night)' : ' nights)') : ' (day trip)') : ''), when: (n ? spanLabel(d, d + n) : it.day || dayLabel(d)) + ', all day',
-        where: it.place || (trip ? it.title : ''), at: null, days: n + 1, note: 'From your Rugby World Cup 2027 plan.' + (it.matchName ? ' For ' + it.matchName + '.' : '') });
+        where: itemPlace(it) || (trip ? it.title : ''), at: null, days: n + 1, note: 'From your Rugby World Cup 2027 plan.' + (it.matchName ? ' For ' + it.matchName + '.' : '') });
     });
     return out.sort(function (a, b) { return a.d - b.d || (a.at || 0) - (b.at || 0); });
   }
@@ -3862,13 +3952,13 @@
     if (t && t.from && t.to) lines.push('In NSW ' + tp.isoRange(t.from, t.to));
     var rows = [];
     if (tp.own()) tp.userMatches().forEach(function (m) {
-      var f = m.f; rows.push({ at: m.day, k: 0, line: f.d + ', ' + (f.k || TBC_L) + ': ' + matchName(f) + ', ' + f.v });
+      var f = m.f; rows.push({ at: m.day, k: 0, line: f.d + ', ' + (f.k || TBC_L) + ': ' + matchName(f) + ', ' + VN(f.v) });
     });
     state.added.forEach(function (it) {
       if (it.kind === 'match' || it.kind === 'kick' || it.unplaced) return;
       var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
       var when = it.kind === 'trip' && it.nights ? spanLabel(it.start, it.start + it.nights) : it.day;
-      rows.push({ at: at, k: 1, line: when + ': ' + it.title + (it.kind === 'trip' ? (it.nights ? ' (' + it.nights + (it.nights === 1 ? ' night)' : ' nights)') : ' (day trip)') : (it.place ? ', ' + it.place : '')) });
+      rows.push({ at: at, k: 1, line: when + ': ' + it.title + (it.kind === 'trip' ? (it.nights ? ' (' + it.nights + (it.nights === 1 ? ' night)' : ' nights)') : ' (day trip)') : (itemPlace(it) ? ', ' + itemPlace(it) : '')) });
     });
     rows.sort(function (a, b) { return a.at - b.at || a.k - b.k; });
     if (rows.length) { lines.push(''); rows.forEach(function (r) { lines.push('- ' + r.line); }); }
@@ -3946,7 +4036,7 @@
     }
     var rows = others.map(function (m) {
       var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v);
-      ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p };
+      ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: VN(f.v) + ', ' + f.p };
       var open = '<button type="button" class="tp-link v1-also-open" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button>';
       return '<li><span class="v1-also-d">' + esc(dayLabel(m.day)) + '</span><span class="v1-also-b">' + open + '<span class="v1-also-w">' + esc(where) + (ko ? ' · teams to be decided' : '') + '</span></span>' +
         addBtn(id, matchName(f) + ', ' + f.d) + '</li>';

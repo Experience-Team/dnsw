@@ -123,9 +123,10 @@ test.describe('Experimental: the plan (30 Nov 2026)', () => {
     await page.locator('#rb-track .rb-d[data-z="15"]').click();   // Sat 16 Oct, England v Wales
     await expect(page.locator('#rb-detail')).not.toContainText('Travel from');
     await expect(page.locator('#rb-detail')).toContainText('min away');
-    await page.locator('#rb-track .rb-d[data-z="3"]').click();    // Mon 4 Oct, Fiji v Spain at 2:15pm takes both blocks
+    await page.locator('#rb-track .rb-d[data-z="16"]').click();   // Sun 17 Oct, Italy v Georgia at 12:15pm takes both blocks
     await expect(page.locator('#rb-detail .rb-suggest')).toHaveCount(0);
-    expect(await page.evaluate(() => [1, 2, 5, 18].every((d) => window.tpPicker.ideasForDay(d).length > 0))).toBe(true);
+    // Mon 4 Oct, Fiji v Spain at 2:15pm, has one slot before the match (3 Dec 2026), so ideas fit it
+    expect(await page.evaluate(() => [1, 2, 3, 5, 18].every((d) => window.tpPicker.ideasForDay(d).length > 0))).toBe(true);
   });
 
   test('a watch day: “Watch day”, the fan zone offer, and once added it takes the blocks around kick-off', async ({ page }) => {
@@ -254,5 +255,148 @@ test.describe('Experimental: second match on a day, and the match day timeline',
     await expect(day.locator('.v1-tl-when')).toHaveText(['Afternoon', 'From 5pm', 'Kick-off 7:45pm', 'After the match']);
     await expect(day.locator('.v1-tl-m').last()).not.toContainText('fan zone');
     await expect(day).not.toContainText('Italy v Georgia');   // no Also on in NSW line (D removed)
+  });
+});
+
+// 3 Dec 2026, asked for after testing: a tester moved from Surry Hills to Bondi and moved their arrival day with the opening
+// sentence, and one idea card read both "from Bondi" and "from Surry Hills" while the copied plan and the route kept the old
+// place. Everything that reads where they stay, or their days, now reads the one current value: an added idea keeps no copy
+// of its travel line (v1-teams.js bare(), tp.itemPlace), and an idea no longer free in the new days is placed again.
+test.describe('Experimental: one current stay and one set of days', () => {
+  test.use({ viewport: PHONE });
+  const OLD = /Surry Hills|13 Oct|2027-10-13|-33\.885(,|%2C)151\.211/;   // the old stay by name and by its point, the old first day
+  // Everything a person could read, follow or take away: the page's text, labels and links (what renders), every copied
+  // format, the table, the calendar and maps lists, the route, the share text and the share link's saved plan
+  async function mentions(page) {
+    return page.evaluate((src) => {
+      const R = new RegExp(src), hits = [];
+      // Not the stay or the days: Surry Hills as an idea on Home's map, in the getting-around note and in the list of places to
+      // stay; and 13 Oct as a plain date in a calendar or as an empty day on the ribbon, which shows the whole tournament
+      const fine = (el, v) => el.closest('.ex-wm-dot, .tp-gl-p, .tp-place-opt') || (el.closest('.tp-cal-d, .rb-d') && /^\w{3} 13 Oct(, outside your days)?$/.test(v));
+      const walk = (n) => {
+        if (n.nodeType === 3) { if (R.test(n.data) && n.parentElement.checkVisibility() && !fine(n.parentElement, n.data.trim())) hits.push('text: ' + n.data.trim()); return; }
+        if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE)$/.test(n.tagName)) return;
+        if (n.checkVisibility()) for (const a of ['aria-label', 'href', 'title', 'data-why']) { const v = n.getAttribute(a); if (v && R.test(decodeURIComponent(v)) && !fine(n, v)) hits.push(a + ': ' + v); }
+        n.childNodes.forEach(walk);
+      };
+      walk(document.getElementById('tp-phone'));
+      const sh = window.__shares[window.__shares.length - 1];
+      sh.formats.forEach((f) => { if (R.test(f.text())) hits.push('copied ' + f.id); });
+      for (const k of ['table', 'cal', 'places', 'route', 'share']) { const v = JSON.stringify(sh[k]()); if (R.test(decodeURIComponent(v))) hits.push(k); }
+      const code = new URL(sh.link()).searchParams.get('plan');
+      if (R.test(decodeURIComponent(escape(atob(code.replace(/-/g, '+').replace(/_/g, '/')))))) hits.push('share link');
+      return hits;
+    }, OLD.source);
+  }
+
+  test('changing where you stay and your first day leaves no trace of the old ones', async ({ page }) => {
+    await page.addInitScript(() => { window.__shares = []; let v; Object.defineProperty(window, 'tpShare', { configurable: true, get: () => v, set(x) { v = x; const c = x.create; x.create = (s) => { window.__shares.push(s); return c(s); }; } }); });
+    // Wales, 13 to 20 Oct, staying in Surry Hills (found through Or find a place in NSW)
+    await page.goto(URL);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await page.locator('.tp-card2:visible', { hasText: /Wales/ }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
+    await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: /Or find a place in NSW/ }).click();
+    await page.locator('input[type=search]:visible').last().fill('Surry');
+    await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
+    await page.getByRole('button', { name: /See your plan/ }).click();
+    await expect(page.locator('#v1-ideas')).toBeAttached();
+    await settled(page);
+    // Three ideas, each with its own Add
+    for (let k = 0; k < 3; k++) {
+      const add = page.locator('button.tp-add[aria-pressed="false"][data-item^="i:"]:visible').first();
+      await add.scrollIntoViewIfNeeded(); await add.click(); await settled(page);
+    }
+    const ideas = () => page.evaluate(() => window.tpPicker.state.added.filter((x) => x.id.startsWith('i:')));
+    expect((await ideas()).length).toBe(3);
+    expect((await ideas()).some((x) => x.day === 'Wed 13 Oct')).toBe(true);   // the arrival afternoon has one
+    expect(await mentions(page)).toEqual(expect.arrayContaining(['copied detailed', 'share', 'share link']));   // the check sees the old ones
+    const freeBefore = (await page.evaluate(() => document.body.innerText.match(/[\d.]+ of [\d.]+ free days? planned/)[0]));
+
+    // Bondi, from the opening sentence's place
+    await page.locator('button.v1-nar-b[data-go-stay]:visible').first().click();
+    await page.getByRole('dialog').getByRole('combobox', { name: /choose a place in NSW/ }).selectOption('Bondi');
+    await settled(page);
+    await page.keyboard.press('Escape'); await settled(page);
+    // Arriving a day later, from the opening sentence's dates
+    await page.locator('button.v1-nar-b[data-nar-days]:visible').first().click();
+    await page.getByRole('dialog').locator('button[aria-label^="Thu 14 Oct"]').first().click();
+    await page.getByRole('dialog').locator('button[aria-label^="Wed 20 Oct"]').first().click();
+    await page.getByRole('dialog').getByRole('button', { name: /Use these dates/ }).click();
+    await settled(page);
+
+    expect(await page.evaluate(() => window.tpPicker.state.trip)).toMatchObject({ from: '2027-10-14', to: '2027-10-20', base: 'Bondi' });
+    await expect(page.locator('button.v1-nar-b[data-nar-days]:visible').first()).toHaveText('Thu 14 Oct and Wed 20 Oct');
+    // The three ideas are still in the plan, each on a free half day inside the new days, and none keeps a travel line
+    const after = await ideas();
+    expect(after.length).toBe(3);
+    for (const it of after) {
+      expect(it.place).toBeUndefined();
+      expect(['Thu 14 Oct', 'Fri 15 Oct', 'Sun 17 Oct', 'Mon 18 Oct', 'Tue 19 Oct', 'Wed 20 Oct']).toContain(it.day);
+      expect(it.slots.some((s) => s.d === 13 && s.b === 'am')).toBe(false);   // the arrival morning is not free time
+    }
+    // The free-time count follows the days: a day fewer
+    const freeAfter = await page.evaluate(() => document.body.innerText.match(/[\d.]+ of [\d.]+ free days? planned/)[0]);
+    expect(Number(freeAfter.split(' of ')[1].split(' ')[0])).toBe(Number(freeBefore.split(' of ')[1].split(' ')[0]) - 1);
+    // Nothing on the page, in the Your plan sheet or in anything copied or shared mentions Surry Hills or 13 Oct
+    expect(await mentions(page)).toEqual([]);
+    await page.locator('#tp-tl-toggle, .tp-tl-exp').first().click();
+    await settled(page);
+    expect(await mentions(page)).toEqual([]);
+    const copied = await page.evaluate(() => window.__shares[window.__shares.length - 1].formats[0].text());
+    expect(copied).toContain('Staying in Bondi');
+    expect(copied).toMatch(/from Bondi/);
+  });
+});
+
+// 3 Dec 2026, asked for after testing: on a match day a morning was filled, the afternoon said Free, and nothing could go there.
+// The screen never looks open when it isn't: a full-day idea's other half is taken by it; a free half has Add an idea, with the
+// half-day ideas nearest the other half's place first; and a match day's time before kick-off is one slot.
+test.describe('Experimental: free halves that look free can be filled', () => {
+  test.use({ viewport: PHONE });
+  const blocks = (page, d) => page.evaluate((x) => window.tpPicker.dayBlocks(x).replace(/<span class="visually-hidden">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), d);
+  test('a full-day idea takes the whole day, a match day has one slot before kick-off, and Add an idea fills a free half', async ({ page }) => {
+    await page.goto(URL);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await page.locator('.tp-card2:visible', { hasText: /Wales/ }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
+    await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: /Or find a place in NSW/ }).click();
+    await page.locator('input[type=search]:visible').last().fill('Surry');
+    await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
+    await page.getByRole('button', { name: /See your plan/ }).click();
+    await settled(page);
+    // England v Wales, Sat 16 Oct at 7:45pm: one free slot before the match, the rest the match's
+    expect(await blocks(page, 15)).toBe('Before the match Free Add an idea Afternoon Taken by the match');
+    // A full-day idea holding only a morning (an older save): the afternoon is taken by it, never Free, and counts as used
+    const free = () => page.evaluate(() => document.body.innerText.match(/([\d.]+) of [\d.]+ free days? planned/)[1]);
+    const before = Number(await free());
+    await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-taronga-mosman', kind: 'place', idea: 'day', title: 'Taronga Zoo and Balmoral', kindLabel: 'Full day', day: 'Sun 17 Oct', slots: [{ d: 16, b: 'am' }], when: 'Sun 17 Oct morning', need: 'full', dur: 'Full day' }));
+    await settled(page);
+    expect(await blocks(page, 16)).toMatch(/^Morning Taronga Zoo and Balmoral( [^A]*)? Afternoon Taken by Taronga Zoo and Balmoral, full day$/);
+    expect(Number(await free())).toBe(before + 1);
+    // A half-day idea in a morning: the afternoon's Add an idea lists half-day ideas nearest that morning's place first
+    await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-newtown', kind: 'place', idea: 'half', title: 'Newtown and King Street', kindLabel: 'Half day', day: 'Thu 14 Oct', slots: [{ d: 13, b: 'am' }], when: 'Thu 14 Oct morning', need: 'half', dur: 'Half day' }));
+    await settled(page);
+    await page.locator('#tp-tl-toggle, .tp-tl-exp').first().click();
+    await settled(page);
+    const add = page.locator('button.v1-bd-add:visible', { hasText: 'Add an idea' }).filter({ has: page.locator('text=Thu 14 Oct, afternoon') });
+    await add.scrollIntoViewIfNeeded(); await add.click(); await settled(page);
+    const list = page.locator('.v1-bd-fl:visible');
+    await expect(list.locator('.rb-move-h')).toHaveText(/nearest to Newtown and King Street first/);
+    const mins = await list.locator('.v1-bd-fi').evaluateAll((li) => li.map((x) => x.querySelector('.v1-bd-fn').textContent));
+    expect(mins.length).toBeGreaterThan(1);
+    expect(mins.every((t) => /from Newtown and King Street/.test(t))).toBe(true);
+    const first = await list.locator('.v1-bd-fn').first().evaluate((x) => x.firstChild.textContent);
+    await list.locator('button[data-bd-put]').first().click(); await settled(page);
+    const placed = await page.evaluate((t) => window.tpPicker.state.added.find((x) => x.title === t), first);
+    expect(placed.slots).toEqual([{ d: 13, b: 'pm' }]);
+    expect(await blocks(page, 13)).not.toMatch(/Free/);
+    await expect(page.locator('.v1-bd-fl:visible')).toHaveCount(0);
   });
 });

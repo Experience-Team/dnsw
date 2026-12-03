@@ -10,6 +10,8 @@
       below always shows. Coordinates are made up (concepts-geo.js), except the three stadiums. Reworked 15 Nov 2026. */
 (function () {
   'use strict';
+  // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
+  function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var tp = window.tpPicker, GEO = window.cnGeo;
   if (!tp || !GEO || typeof tp.mapPlan !== 'function') return;
   var B = GEO.bounds, IW = 2000, IH = 1000, BAR = 88;
@@ -316,7 +318,7 @@
     return (t.length ? '<div class="tp-map-band" aria-hidden="true">' + t.map(bandHtml).join('') + '</div>' : '') +
       '<div class="tp-map-card-top"><p class="tp-map-kick">' + esc(c.kicker) + (x.ticket ? ' \u00b7 Your ticket' : '') + '</p><button type="button" class="tp-link tp-map-aslist" data-mlist>See as a list</button></div>' +
       '<h4 class="tp-map-card-h tp-map-match-h" tabindex="-1">' + who + '</h4>' +
-      '<p class="tp-map-match-m">' + esc((x.k ? x.k + ' kick-off' : 'Kick-off to be confirmed') + ' \u00b7 ' + x.v) + '</p>';
+      '<p class="tp-map-match-m">' + esc((x.k ? x.k + ' kick-off' : 'Kick-off to be confirmed') + ' \u00b7 ' + VN(x.v)) + '</p>';
   }
   var sheetOpen = false, collapsedH = 0;
   function cardHtml(i) {

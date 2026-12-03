@@ -41,7 +41,8 @@ Dated notes are at the end of `docs/history/phase-1.md`, `phase-2.md` and `exper
 - Full behaviour suite: 430 passed, 4 skipped (local). CI then failed once on the Phase 2 full-screen map test; fixed below.
 - The full-screen map's cross was cut off by the map's grow (a clip to its old place) for the first part of the move, so a
   tap there landed on the page underneath and closing was lost; CI's click hit that window. The cross is now hidden while
-  the map grows or shrinks and fades in when the move ends (`where-the-matches` master, copied to all three prototypes).
+  the map grows or shrinks and fades in when the move ends, in Phase 1 and Experimental. Phase 2 is frozen (CLAUDE.md, 3 Dec),
+  so the master's `WMCROSS` token switches it off there (`:not(*)`), and the map test presses close once the map has opened.
 - Annotations: the plan panel's note was updated in #776; no other note described the old outlines or square buttons.
 - `DESIGN.md` and the three history logs updated. An orphaned `.v2-p1-roadtrips` rule removed from `v2/v2-phase1.css`.
 
@@ -49,3 +50,9 @@ Dated notes are at the end of `docs/history/phase-1.md`, `phase-2.md` and `exper
 
 - Phase 2's "Going with friends?" card is still outlined.
 - The masters still have `#444` fallbacks for the soft grey.
+
+## To decide
+
+- #776 (pill buttons, borderless Go beyond and match cards, Social's Visit links) changed Phase 2 too. It merged before the
+  Phase 2 freeze reached main (#779, the same day). If Phase 2 should look as it did before #776, that needs tokens or
+  per-prototype settings in those masters and Phase 2's `hifi.css` and `v1-quiet.css`; not done, awaiting the user.

@@ -1,4 +1,4 @@
-/* COPY of masters/faqs/faqs.js for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:b38ef1839b79 copy:b38ef1839b79 */
+/* COPY of masters/faqs/faqs.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:5ce6637cf62e copy:5f480ed42751 */
 /* Rugby World Cup 2027 FAQs (answers supplied 22 Nov 2026; the master since 2 Dec 2026, from Phase 1's copy). Draws the questions into
    the page's #tp-faq, each opening and closing on its own. The page's own script runs after it and can open one (the fan
    festivals link). Needs nothing from the page but #tp-faq. */
@@ -10,6 +10,12 @@
 
   /* The questions and answers as the user gave them, links included. An answer is a list of paragraphs; [text](url)
      marks a link, which opens in a new tab and says so to screen readers. */
+  /* The stadiums, by the one name each goes by (3 Dec 2026, asked for): VENUE is the page's venue-name lookup
+     (window.cnVenue, concepts-fixtures.js) in Phase 1 and Experimental; null in Phase 2, which keeps the answer as supplied
+     (prototypes.json). */
+  var VN = null;
+  var STADIUMS = VN ? VN('Sydney Football Stadium') + ', ' + VN('Stadium Australia') + ' and ' + VN('Newcastle Stadium') :
+    'Sydney Football Stadium, Accor Stadium (Stadium Australia) and Newcastle Stadium';
   var FAQ = [
     ['How can I buy Rugby World Cup 2027 tickets?', [
       'Tickets are on sale now, subject to availability, and only through official [Rugby World Cup 2027](https://rwc2027.rugbyworldcup.com/) ticketing channels.']],
@@ -18,7 +24,7 @@
     ['What can I do before or after a match?', [
       'Make match day part of a bigger NSW trip: Sydney’s [harbour](https://www.sydney.com/destinations/sydney/sydney-city/sydney-harbour), [beaches](https://www.sydney.com/things-to-do/beaches-and-water-activities), [dining](https://www.sydney.com/things-to-do/food-and-drink) and [neighbourhoods](https://www.sydney.com/destinations), or Newcastle’s [best beaches](https://www.visitnsw.com/articles/different-ways-to-play-at-newcastles-best-beaches), [hikes](https://www.visitnsw.com/articles/best-hikes-and-walks-in-newcastle) and [food and drink](https://www.visitnsw.com/articles/food-and-drink-experiences-in-newcastle). There is also time for a [day trip](https://www.sydney.com/articles/best-day-trips-from-sydney).']],
     ['How do I get to Rugby World Cup 2027 matches in NSW?', [
-      'Public transport is the easy way to get to matches in Sydney and Newcastle. Plan your journey to Sydney Football Stadium, Accor Stadium (Stadium Australia) and Newcastle Stadium with the Transport for NSW [Trip Planner](https://transportnsw.info/trip-planner); event transport details come closer to the tournament. Hiring a car? See [car hire and driving in NSW](https://www.sydney.com/travel-information/car-rentals-and-driving).']],
+      'Public transport is the easy way to get to matches in Sydney and Newcastle. Plan your journey to ' + STADIUMS + ' with the Transport for NSW [Trip Planner](https://transportnsw.info/trip-planner); event transport details come closer to the tournament. Hiring a car? See [car hire and driving in NSW](https://www.sydney.com/travel-information/car-rentals-and-driving).']],
     ['Can I visit both Sydney and Newcastle during the tournament?', [
       'Yes. They are around 160km apart, by train or on a road trip through the [Central Coast](https://www.visitnsw.com/destinations/central-coast) and [Hunter Valley](https://www.visitnsw.com/destinations/hunter/hunter-valley).']],
     ['What else can I see and do in NSW during Rugby World Cup 2027?', [
