@@ -224,8 +224,6 @@
   function syncHow() { if (howB) howB.hidden = pracOn || cardOn || crossOff; }
   // a game loaded afresh (a new kicker) starts with no practice and no card
   if (frame) frame.addEventListener('load', function () { pracOn = false; cardOn = false; });
-  var seeB = document.getElementById('sb-kick-places');
-  if (seeB) seeB.addEventListener('click', function () { openPlaces(seeB); });
   window.sbPlay = { open: openGame, places: openPlaces, close: closeGame, isOpen: function () { return isOpen; }, reload: loadGame, focus: focusGame, enter: enter,
     // During the practice kick How to play is put away; it comes back, fading in, when the game is ready
     practiceStart: function () { pracOn = true; syncHow(); },
@@ -260,6 +258,6 @@
      again (24 Nov) */
   if (/[?&]view=kick\b/.test(location.search)) {
     try { var u = new URL(location.href); u.searchParams.delete('view'); history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash); } catch (e) {}
-    openGame(document.querySelector('#tp-home-kick button.tp-home-cta'), true);
+    openGame(document.getElementById('sb-demo-hit'), true);
   }
 })();

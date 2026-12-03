@@ -259,7 +259,7 @@
                npm run component:copy (1 Dec 2026). Change the master, not the copies -->
           <section class="tp-home-sec" id="v1-wm"></section>
 
-          <!-- Drop goal (shown as Play on phones; the route is ?view=kick): Play now opens the game over the whole screen (#sb-play), brought over from Version 2 on 27 Nov 2026 -->
+          <!-- Drop goal (shown as Play on phones; the route is ?view=kick): the how-to-play picture opens the game over the whole screen (#sb-play), brought over from Version 2 on 27 Nov 2026 -->
           <section class="tp-home-sec" id="tp-home-kick"></section><!-- Play: drawn by v1/sb-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
           <script src="v1/sb-play-section.js"></script>
           <!-- Make more of match day (Phase 2): the venue precincts, a team's first -->
@@ -686,7 +686,7 @@
           <button type="button" class="tp-pill" id="tp-cc-go">Clear plan</button>
         </div>
       </div>
-      <!-- Drop goal over the whole screen (27 Nov 2026, from Version 2): opened by Play now, the picture and the Play tab. The
+      <!-- Drop goal over the whole screen (27 Nov 2026, from Version 2): opened by the picture and the Play tab. The
            game is Version 1's own copy (v1/drop-goal-v2/), in a frame. Script: v1/sb-play.js. -->
       <div class="sb-play" id="sb-play" role="dialog" aria-modal="true" aria-label="Drop goal" hidden>
         <iframe class="sb-game" id="sb-game" title="Drop goal: drop the ball, then kick it through the posts"></iframe>
@@ -958,7 +958,7 @@
     ] },
     { sel: "#tp-faq", title: "Home: FAQs, updates, share and footer", points: [
       "Seven questions, each opening on its own; the answer glides open. Links in answers open in a new tab.",
-      "See all FAQs and Plan your 3rd half scroll within Home, and their labels say so. Play now opens the Play tab.",
+      "See all FAQs and Plan your 3rd half scroll within Home, and their labels say so.",
       "Updates asks for an email only. Empty or badly formed: an error under the field. Valid: a confirmation in place. Nothing is sent in the prototype.",
       "Share this page opens the phone’s share sheet. On desktop it copies the link and the button itself says Link copied for a few seconds (a toast would cover the button).",
       "The footer is the sydney.com one: two newsletter sign-ups, the Acknowledgement of Country, social links, four link groups and the copyright line. Two groups a row on phones, four on desktop.",
@@ -1500,8 +1500,7 @@
     // Play
     { sel: "#tp-home-kick", title: "Home: Play (Drop goal)", points: [
       "The picture is the game playing itself once each time the section comes into view, with Tap 1 and Tap 2 marked; with a mouse, moving onto it plays it again. The line under it says the same in words.",
-      "Play now, the picture and the Play tab all open Drop goal over the whole screen, where the person is. The page behind does not move.",
-      "Or see all the places opens the game’s list of places without the pitch, so nobody has to play to see them. No team is needed.",
+      "The picture and the Play tab open Drop goal over the whole screen, where the person is. The page behind does not move. There is no Play now or Or see all the places button under the picture (removed 3 Dec 2026): the click-to-drop picture is call to action enough.",
       "Wording: the intro says Drop the ball and kick it through the posts. It used to say Line up your kick, which promised aiming.",
       "Try it: ?view=kick opens the game once; it comes off the address, so a refresh shows Home.",
       "Reduced motion: the picture stays still."

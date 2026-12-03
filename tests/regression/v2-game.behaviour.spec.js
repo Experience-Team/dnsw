@@ -43,7 +43,7 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following Japan');
     expect(await page.evaluate(() => Object.keys(localStorage))).toContain('v2:tp-pick-v1');
     expect(await page.evaluate(() => Object.keys(localStorage))).not.toContain('tp-pick-v1');
-    await page.locator('#tp-home-kick button.tp-home-cta').click();
+    await page.locator('#v2-demo-hit').click();
     await expect(page.locator('#v2-play')).toBeVisible();
     await expect.poll(() => frameOf(page).evaluate(() => window.__dg2 && window.__dg2.team())).toBe('Japan');
     await page.locator('#v2-play-close').click();
@@ -51,7 +51,7 @@ test.describe('Version 2', () => {
     await Promise.all([page.waitForEvent('load'), page.locator('#tp-reset').click()]);
     await expect(page.locator('.tp-card2[aria-pressed="true"]')).toHaveCount(0);
     // no team again: Play now asks for one
-    await page.locator('#tp-home-kick button.tp-home-cta').click();
+    await page.locator('#v2-demo-hit').click();
     await expect(page.locator('#v2-ob .v2-ob-h')).toHaveText('Who are you kicking for?');
   });
 

@@ -308,8 +308,8 @@
     if (t.closest('#v2-sv-share')) { toLevel('share'); return; }
     if (go) {
       var what = go.dataset.svGo; close();
-      if (what === 'play' && window.v2Play) window.v2Play.open(document.querySelector('#tp-home-kick button.tp-home-cta'));
-      if (what === 'places' && window.v2Play) window.v2Play.places(document.getElementById('v2-kick-places'));
+      if (what === 'play' && window.v2Play) window.v2Play.open(document.getElementById('v2-demo-hit'));
+      if (what === 'places' && window.v2Play) window.v2Play.places(document.getElementById('v2-demo-hit'));
       return;
     }
     shareClick(e);

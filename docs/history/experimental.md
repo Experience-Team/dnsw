@@ -96,3 +96,9 @@ Four Drop goal photos it was missing were copied into `assets/`, its links to th
   again is a white pill with an arrow, in the Back button's style and position (top left, 16px in), and it takes the person
   back to the field. The card fills the screen under it, its coloured frame leaving room at the top. Desktop is unchanged.
 - The result card's own close cross (phones, top right) was removed the same day, as asked: Kick again is the way back.
+
+## Home: no Play now or Or see all the places (3 Dec 2026)
+
+- Asked for: Play now and Or see all the places are gone from Home's Play section, as "click to drop" is call to action
+  enough. The how-to-play picture is now a button (Play Drop goal) that opens the game, and focus goes back to it when the
+  game closes. Changed in the Play section master and copied to Phase 1, Phase 2 and Experimental.

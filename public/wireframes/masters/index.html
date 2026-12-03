@@ -280,8 +280,8 @@
             { k: 'demo', label: 'How to play: the game plays itself once', where: 'all three, the Play section on Home' },
             { k: 'table', label: 'Nation table', where: 'Phase 2 and Experimental' },
             { k: 'focus', label: 'Focus rings hidden', where: 'Phase 1, for the video' }] } },
-        { name: 'Play section', src: 'play-section/', what: 'Home\u2019s section for Drop goal: the game playing itself once to show how, Play now, and Or see all the places.',
-          quiet: 'Play now and the picture open the Drop goal master (its own card); here they do nothing. Also set per prototype, with nothing to see: the id and class prefix (v2- in Phase 1, sb- in Phase 2 and Experimental), the heading level, and the game page and layer it opens.',
+        { name: 'Play section', src: 'play-section/', what: 'Home\u2019s section for Drop goal: the game playing itself once to show how, which is also the way in: a tap or click opens the game.',
+          quiet: 'The picture opens the Drop goal master (its own card); here they do nothing. Also set per prototype, with nothing to see: the id and class prefix (v2- in Phase 1, sb- in Phase 2 and Experimental), the heading level, and the game page and layer it opens.',
           bed: { c: 'play-section', sel: '#tp-home-kick', toggles: [
             { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' }] } },
         { name: 'Header', src: 'header/', what: 'The site header: the host city lockup far left, The Third Half logo far right, on phones and on desktop.',
@@ -317,7 +317,7 @@
         { name: 'Rugby World Cup 2027 at a glance', what: 'Three short facts: the dates and cities, fan zones and fan villages, and transport.', live: same('#tp-home-glance') },
         { name: 'Footer', what: 'Sydney.com’s links and the acknowledgement.', live: same('footer.tp-home-foot') },
         { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, phase2: yourPlan2, experimental: yourPlan2 } },
-        { name: 'Drop goal, opened', what: 'The game’s full-screen layer, from Play now. With no team picked it starts on the team screen, Who are you kicking for?', sheet: { phase1: kick('v2Play'), phase2: kick('sbPlay'), experimental: kick('sbPlay') } }
+        { name: 'Drop goal, opened', what: 'The game’s full-screen layer, from the Play section's picture. With no team picked it starts on the team screen, Who are you kicking for?', sheet: { phase1: kick('v2Play'), phase2: kick('sbPlay'), experimental: kick('sbPlay') } }
       ] },
     { id: 'two', title: 'Phase 2 and Experimental', short: 'Phase 2 and Experimental',
       intro: 'Not in Phase 1. Experimental began as a copy of Phase 2, so these are in both.',

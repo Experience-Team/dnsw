@@ -1,4 +1,4 @@
-// Version 2 (Phase 1), Home: its sections, the header, Play now, Or see all the places, How to play and Pick a team.
+// Version 2 (Phase 1), Home: its sections, the header, the Play section's picture (the way into the game), How to play and Pick a team.
 // Split from v2.behaviour.spec.js on 2 Dec 2026; every test keeps its name. Every test also fails on a console error (helpers.js).
 import { test, expect, SIZES, PAGE, settled } from './helpers.js';
 import { V2, v2url, frameOf, openGame, kickAt, inGame, seePlaces, score, demoOf, playNow, game, state, pitchClick, WIDE, PHONE, openGameAt, showCard, planBtn, sheet, homeWithPlan } from './v2-helpers.js';
@@ -33,16 +33,16 @@ test.describe('Version 2', () => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
     await expect(page.locator('#v2-menu-btn, #v2-menu')).toHaveCount(0);
-    await playNow(page).click();                                   // the game opens from Home's own button
+    await playNow(page).click();                                   // the game opens from Home's how-to-play picture
     await expect(page.locator('#v2-play')).toBeVisible();
     await page.locator('#v2-play-close').click();
     await expect(page.locator('#v2-play')).toBeHidden();
   });
 
-  test('Play now opens the game over the whole screen, and the cross, Escape and Back each close it where the person was', async ({ page }) => {
+  test('The how-to-play picture opens the game over the whole screen, and the cross, Escape and Back each close it where the person was', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
-    const play = page.locator('#tp-home-kick button.tp-home-cta'), layer = page.locator('#v2-play'), body = page.locator('#tp-phone .cn-body');
+    const play = page.locator('#v2-demo-hit'), layer = page.locator('#v2-play'), body = page.locator('#tp-phone .cn-body');
     await play.scrollIntoViewIfNeeded();
     const y = await body.evaluate((e) => e.scrollTop), at = (await play.boundingBox()).y;
     for (const leave of [() => page.locator('#v2-play-close').click(), () => page.keyboard.press('Escape'), () => page.goBack()]) {
@@ -110,7 +110,7 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-play')).toBeVisible();
     await expect.poll(() => d.evaluate(() => window.__dg2.phase())).toBe('hold');
     await page.locator('#v2-play-close').click();
-    await expect(page.locator('#tp-home-kick button.tp-home-cta')).toBeFocused();
+    await expect(page.locator('#v2-demo-hit')).toBeFocused();
   });
 
   test('How to play: with reduced motion the snippet stays still', async ({ page }) => {
@@ -169,30 +169,19 @@ test.describe('Version 2', () => {
     });
   }
 
-  test('Or see all the places opens the list without the game or a team, and its cross and Escape go back to Home', async ({ page }) => {
+  test('The Play section has no Play now or Or see all the places: the picture is the way in, and focus goes back to it', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    const link = page.locator('#v2-kick-places'), layer = page.locator('#v2-play'), g = inGame(page);
-    for (const leave of [() => g.locator('#dg-pl-close').click(), () => page.keyboard.press('Escape')]) {
-      await link.click();
-      await expect(layer).toBeVisible();
-      await expect(g.locator('#dg-places')).toBeVisible();
-      await expect(g.locator('#dg-pl-title')).toHaveText('The places · Sample');
-      await expect(g.locator('#dg-pl-body .dg-pl-row')).toHaveCount(10);   // no team: every place, nothing behind See all
-      await expect(g.locator('#dg-pl-all')).toHaveCount(0);
-      // no team screen, and only the list's own cross
-      await expect(page.locator('#v2-ob')).toBeHidden();
-      await expect(page.locator('#v2-play-close')).toBeHidden();
-      await expect(page.locator('#v2-play-how')).toBeHidden();
-      await expect(g.locator('#dg-pl-title')).toBeFocused();
-      await leave();
-      await expect(layer).toBeHidden();
-      await expect(link).toBeFocused();
-    }
-    // the game still needs a team
-    await playNow(page).click();
+    const sec = page.locator('#tp-home-kick');
+    await expect(sec.locator('.tp-home-cta')).toHaveCount(0);
+    await expect(sec.getByText('Or see all the places')).toHaveCount(0);
+    const hit = page.locator('#v2-demo-hit');
+    await expect(hit).toHaveAttribute('aria-label', 'Play Drop goal');
+    await hit.click();
     await expect(page.locator('#v2-ob .v2-ob-h')).toHaveText('Who are you kicking for?');
-    await expect(page.locator('#v2-play-close')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#v2-play')).toBeHidden();
+    await expect(hit).toBeFocused();
   });
 
   test('A link that opens the game opens it once: refreshing shows Home', async ({ page }) => {
