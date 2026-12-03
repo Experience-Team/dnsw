@@ -1922,7 +1922,7 @@
     if (asking) on = false;
     // Option C (concepts-flow-c.js): while the questions are being asked the bar shows the plan building up, but it does
     // not open yet (the user's call, 23 Nov)
-    var fcLock = !!(window.tpFlowC && window.tpFlowC.step()), lockMoved = fcLock !== tl.classList.contains('is-locked');
+    var fcLock = !!(window.tpFlowC && window.tpFlowC.step());
     tl.classList.toggle('is-locked', fcLock);
     // 28 Nov 2026 (sandbox): on a wide screen the rail shows the plan building up while the questions are asked: the sentences
     // fill in, the ribbon and the days follow, with no share options. On a phone the bar stays collapsed
@@ -1931,10 +1931,13 @@
     if (isPicked(RUGBY)) { var wl = bld ? 'Following all teams' : 'Every NSW match'; if (tlLabel.textContent !== wl) tlLabel.textContent = wl; } // the bar's words are drawn before the questions' step is known, so the step sets this too
     var pen = document.getElementById('tp-tl-editteams'); if (pen) pen.hidden = !(bld && window.tpFlowC.step() !== 'teams'); // the pencil to change the teams: from the dates step on
     if (skipEl) skipEl.hidden = !on || fcLock; // the skip link only points somewhere while the bar is up
-    if (on === tlOn) { if (lockMoved) tl.inert = !on || stackSolo || (fcLock && !bld); return; }
+    // On Home the bar takes a tap while the questions wait: it goes to the planner at the step reached (3 Dec 2026: a tester
+    // tapped it and nothing happened, as it was inert until all three were answered)
+    var dead = !on || stackSolo || (fcLock && !bld && !phoneEl.classList.contains('is-home'));
+    if (on === tlOn) { if (tl.inert !== dead) tl.inert = dead; return; }
     tlOn = on;
     tl.classList.toggle('is-on', on);
-    tl.inert = !on || stackSolo || (fcLock && !bld); // behind the team list opened from the page, it waits
+    tl.inert = dead; // behind the team list opened from the page, it waits
     notesOnly();
   }
   var barIntro = false, barRaf = 0;
@@ -1967,7 +1970,11 @@
   function tlSetOpen(open, focusBack) {
     if (open === tlOpen) return;
     // The plan does not open until all three questions are answered (27 Nov 2026): every way of opening it comes through here
-    if (open && window.tpFlowC && window.tpFlowC.step()) return;
+    if (open && window.tpFlowC && window.tpFlowC.step()) {
+      // from Home, the bar goes to the planner, where the questions carry on from the step reached (3 Dec 2026)
+      if (phoneEl.classList.contains('is-home') && window.tpView) window.tpView.go('plan');
+      return;
+    }
     if (!open && stackEl) stackClose(false); // a sheet stacked over the plan goes with it
     if (!open) tlZoom(false);
     if (!open && tlFreeOpen !== null) tlFreeShow(null);

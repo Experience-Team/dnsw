@@ -250,3 +250,11 @@ Asked for after testing: on a match day a morning was filled and the afternoon s
   plan keeps ideas against days, and those 42 map ideas and 7 regions are not all ideas the planner knows.
 - Tests: `where-the-matches.behaviour.spec.js` (split filters and pin shapes, run where `WMSPLIT` is true),
   `experimental-home.behaviour.spec.js` ("the team picked, and the precincts for it"), `v2-phase1.behaviour.spec.js`.
+
+## Your plan's bar on Home opens the planner (3 Dec 2026)
+
+- Reported: the planner didn't open. With a team picked, Your plan's bar shows at the foot of Home, but it stayed inert until
+  the planner's three questions were answered, so a tap went through to the page behind. On Home a tap on it now goes to
+  the planner at the step reached (`v1-teams.js`: `syncBar` and `tlSetOpen`). Once the questions are answered it opens the
+  plan as before. Experimental's own file, so Phase 2 is untouched.
+- Test: `experimental-home.behaviour.spec.js` ("Your plan's bar on Home opens the planner", 390 and 1440 wide).

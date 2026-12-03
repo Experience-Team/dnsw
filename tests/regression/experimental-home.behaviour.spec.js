@@ -120,3 +120,20 @@ test.describe('Experimental: the team picked, and the precincts for it', () => {
     await expect(page.locator('#v1-p-venues .v1-p-venue-tag')).toHaveCount(0);
   });
 });
+
+// 3 Dec 2026: with a team picked, Your plan's bar shows at the foot of Home, but it was inert until the planner's three
+// questions were answered, so a tap went through to the page. On Home it now takes you to the planner, at the step reached
+test.describe('Experimental: Your plan\'s bar on Home opens the planner', () => {
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`with a team picked and the questions not yet answered (${size.width} wide)`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
+      await page.locator('#v1-p-pick [data-v1-team="Uruguay"]').click();
+      const bar = page.locator('#tp-tl-toggle');
+      await expect(bar).toBeVisible();
+      await bar.click();
+      await expect(page.getByText('Step 1 of 3')).toBeVisible();
+      expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Uruguay']);   // the team carries over
+    });
+  }
+});
