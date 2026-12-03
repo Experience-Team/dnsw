@@ -36,6 +36,11 @@
 #tp-phone .__P__wm-map-hold { margin-top: var(--space-4); }
 #tp-phone .__P__wm-map.is-full { position: absolute; inset: 0; z-index: 550; margin: 0; aspect-ratio: auto; border-radius: 0; }
 #tp-phone .__P__wm-map.is-full .__P__wm-full { top: var(--space-4); right: var(--space-4); }
+/* While the map grows or shrinks it is cut to the move, which hides the corner where the cross sits: the cross is hidden and takes
+   no taps until the move ends, then fades in, so a tap never lands on the page underneath (3 Dec 2026). WMCROSS is empty, or
+   :not(*) in Phase 2, which is frozen and keeps its cross as it was */
+#tp-phone .__P__wm-map.is-grow__WMCROSS__ .__P__wm-full { visibility: hidden; opacity: 0; transition: none; }
+#tp-phone .__P__wm-map.is-full:not(.is-grow)__WMCROSS__ .__P__wm-full { transition: opacity .16s var(--ease-out), background-color .18s var(--ease-out), transform .12s var(--ease-out); }
 #tp-phone .__P__wm-map .__P__wm-sw { max-width: calc(100% - 60px); }
 #tp-phone .__P__wm-map.is-full .__P__wm-sw { top: var(--space-4); left: var(--space-4); max-width: calc(100% - 96px); }
 #tp-phone .__P__wm-map.is-grow :is(.__P__wm-map-img, .__P__wm-pin, .__P__wm-dot) { transition-duration: .42s; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }

@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:c3e9ae9127b3 copy:9e209f4decba */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:80591ff5c056 copy:f99fef760f61 */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v1- is the prototype's prefix and c its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -37,6 +37,11 @@
 #tp-phone .v1-wm-map-hold { margin-top: var(--space-4); }
 #tp-phone .v1-wm-map.is-full { position: absolute; inset: 0; z-index: 550; margin: 0; aspect-ratio: auto; border-radius: 0; }
 #tp-phone .v1-wm-map.is-full .v1-wm-full { top: var(--space-4); right: var(--space-4); }
+/* While the map grows or shrinks it is cut to the move, which hides the corner where the cross sits: the cross is hidden and takes
+   no taps until the move ends, then fades in, so a tap never lands on the page underneath (3 Dec 2026). WMCROSS is empty, or
+   :not(*) in Phase 2, which is frozen and keeps its cross as it was */
+#tp-phone .v1-wm-map.is-grow:not(*) .v1-wm-full { visibility: hidden; opacity: 0; transition: none; }
+#tp-phone .v1-wm-map.is-full:not(.is-grow):not(*) .v1-wm-full { transition: opacity .16s var(--ease-out), background-color .18s var(--ease-out), transform .12s var(--ease-out); }
 #tp-phone .v1-wm-map .v1-wm-sw { max-width: calc(100% - 60px); }
 #tp-phone .v1-wm-map.is-full .v1-wm-sw { top: var(--space-4); left: var(--space-4); max-width: calc(100% - 96px); }
 #tp-phone .v1-wm-map.is-grow :is(.v1-wm-map-img, .v1-wm-pin, .v1-wm-dot) { transition-duration: .42s; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }

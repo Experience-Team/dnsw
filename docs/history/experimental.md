@@ -228,3 +228,12 @@ Asked for after testing: on a match day a morning was filled and the afternoon s
   first", "Before the match", "Free before the match".
 - Tests: `tests/regression/experimental-plan.behaviour.spec.js` ("free halves that look free can be filled"); "a match day keeps one
   travel time" now uses the 12:15pm match for a day with no free block.
+
+## Pill buttons and fewer card outlines (3 Dec 2026)
+
+- Asked for with Phase 1's tightening: action buttons are pills (`--radius-btn` in `hifi.css` and the where-the-matches,
+  share-options and social masters); cards, tags and fields stay square, and Drop goal is unchanged. From the shared masters,
+  Go beyond regions and Where the matches are cards lose their outlines (match cards are tinted, your team's keeps a 2px ink
+  ring), and Social's Visit buttons are underlined text links.
+- The full-screen map's cross is hidden while the map grows or shrinks and fades in when the move ends, so a tap on it is
+  never lost (where-the-matches master; off in Phase 2, which is frozen).

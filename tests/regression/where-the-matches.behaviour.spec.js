@@ -196,6 +196,9 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         expect(await page.locator('#tp-phone .tp-body').evaluate((b) => b.inert)).toBe(false);
         await btn.click();
         await expect(btn).toHaveAccessibleName('Close the full screen map');
+        // Close once the map has finished opening, as a person sees it: while it grows the cross sits outside the cut, and
+        // Phase 2 (frozen, 3 Dec 2026) still shows it then, so a press at that moment would land on the page underneath
+        await expect(map).not.toHaveClass(/is-grow/);
         await btn.click();
         await expect(btn).toHaveAccessibleName('Show the map full screen');
       });

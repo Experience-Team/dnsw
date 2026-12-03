@@ -7,6 +7,7 @@ What is here, and where a new document goes. The prototypes' own READMEs (`publi
 
 | Document | What it is |
 | --- | --- |
+| `handovers/handover-phase-1-tightening-3-dec.md` | Phase 1 tightening and pill buttons, 3 Dec 2026 |
 | `product-data-contract.md` | The source of truth for every product page field: what exists in live data, what is a `gap` (fixtures only) and what is `unverified` (CLAUDE.md). |
 | `jtbd-itinerary.md` | Jobs to be done for building a Rugby World Cup itinerary; changes are checked against it. |
 | `drop-goal-brief.md`, `drop-goal-style.png` | The Drop goal brief and its style reference. |
