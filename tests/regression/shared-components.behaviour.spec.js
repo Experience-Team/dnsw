@@ -357,7 +357,12 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       expect(want.length).toBe(9);
       const tiles = page.locator('#tp-reads > .tp-read');
       await expect(tiles).toHaveCount(want.length);
-      for (const [i, [title, dek, img]] of want.entries()) {
+      // Each page sets its own order: Experimental's Home puts Roy and HG under the day trips (3 Dec 2026), so find each by its title
+      const shown = await tiles.locator('.tp-read-t').allTextContents();
+      expect([...shown].sort()).toEqual(want.map((w) => w[0]).sort());
+      if (key === 'experimental') expect(shown.indexOf('10 questions with Roy and HG')).toBe(shown.indexOf('4 carless day trips within hours of your next match') + 1);
+      for (const [title, dek, img] of want) {
+        const i = shown.indexOf(title);
         await expect(tiles.nth(i).locator('.tp-read-t')).toHaveText(title);
         await expect(tiles.nth(i).locator('.tp-read-s')).toHaveText(dek);
         await expect(tiles.nth(i).locator('.tp-read-img--none')).toHaveCount(img ? 0 : 1);
@@ -368,7 +373,7 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       // and the frame says the picture is still to come, so it isn't read as a broken image (2 Dec 2026)
       expect(await page.locator('#tp-reads .tp-read-img--none').evaluateAll((els) => els.map((e) => getComputedStyle(e, '::after').content))).toEqual(['"To be sourced"', '"To be sourced"']);
       await tiles.first().locator('.tp-read-a').click();
-      await expect(page.locator('#tp-article .tp-art-h')).toHaveText(want[0][0]);
+      await expect(page.locator('#tp-article .tp-art-h')).toHaveText(shown[0]);
       await expect(page.locator('#tp-article .tp-art-tbc')).toHaveText('[The full article is to come.]');
       await expect(page.locator('#tp-article .tp-art-aeo')).toHaveCount(0);
     });
