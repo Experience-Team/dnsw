@@ -1,4 +1,4 @@
-/* COPY of masters/articles/articles.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:dc58694f101c copy:2ecb0abc717b */
+/* COPY of masters/articles/articles.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:1fd41db4ff4d copy:bdea64c0dd82 */
 /* The article grid, Some Post-Match Highlights on Home (2 Dec 2026). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
    Tokens: v2 the prototype's global prefix, v2- its class prefix, and this component's own SPOTG (prototypes.json): the
@@ -20,6 +20,9 @@
      matches at, so the articles about them are taken out of the page's list (the grid, ?a= links and the plan all read it)
      until it has (prototypes.json) */
   if (!false) window.TP_ARTICLES = ARTS = ARTS.filter(function (a) { return ['newcastle-pubs-watch-the-match', 'fan-zones'].indexOf(a.slug) < 0; });
+  /* and the sells that name a pub or villages lose that phrase there (3 Dec 2026, approved), the article kept */
+  var TRIM = { '72-hours-george-gregan': [', the sports pub with the best view and', ' and'], 'carless-day-trips': [' and charming coastal villages', ''] };
+  if (!false) ARTS.forEach(function (a) { var t = TRIM[a.slug]; if (t && a.dek) a.dek = a.dek.replace(t[0], t[1]); });
   function tbc(a) { return !a.body || !a.body.length; }
   function tile(a, after) {
     var pic = a.img ? '<span class="ph-img tp-read-img" data-img="' + esc(a.img) + '" style="aspect-ratio:' + a.r + '" aria-hidden="true"></span>'
