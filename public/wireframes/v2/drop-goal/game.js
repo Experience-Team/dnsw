@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:1b6fa21ccffd copy:0658d4f29809 */
+/* COPY of masters/drop-goal/game.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:5983ac50ece0 copy:ace7bee53a30 */
 /* Drop goal: the kick screen.
    Mechanic: concept lab card 10 (dnsw-discovery-gallery, concept-lab/cards/5c-dropgoal.html), ported unchanged except
    the kick window (see T): the timings, how a kick is judged (contact), the two miss lines, the next ball arriving with a pass, and a tap at
@@ -377,7 +377,7 @@
 
   const stage = $('dg');
 
-  /* ---------- Invite your mates to play (Share the game, 3 Dec 2026): a link to this game, dressed in the kicker's team, and a line to go with it.
+  /* ---------- Invite your mates to play (Share the game, 3 Dec 2026): a link to the game and a line to go with it.
      On a phone the phone's own share options (the link shows its preview in the message: index.html's og tags); with a
      mouse, or where a phone has none, the line and the link are copied. The button itself confirms (Link copied), not a
      toast, which would sit over it (check 11). If copying is blocked, the line shows under the button, selected ---------- */
@@ -386,7 +386,10 @@
     if (DEMO) { btn.remove(); line.remove(); return; }
     let t = 0, nudged = false;
     const words = label.innerHTML;
-    const url = () => { const u = new URL(location.href); u.search = ''; u.hash = ''; if (team) u.searchParams.set('team', team); return u.toString(); };
+    /* The link is this game with ?invite (3 Dec 2026). Messaging apps read its preview from index.html, and a person who opens
+       it is sent on to the prototype page with the game up, which asks a newcomer who they are kicking for, then gives the
+       practice kick (index.html's first script). So it carries no team and none of the sharer's own state */
+    const url = () => { const u = new URL(location.href); u.search = '?invite'; u.hash = ''; return u.toString(); };
     function text() {
       const g = `${goals} drop ${goals === 1 ? 'goal' : 'goals'}`;
       if (team && goals && D.place) return `I just slotted ${g} for ${team}. The last one landed on ${D.place.name}. Think you can beat that? 🏉`;
