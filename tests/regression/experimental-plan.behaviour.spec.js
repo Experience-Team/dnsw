@@ -123,9 +123,10 @@ test.describe('Experimental: the plan (30 Nov 2026)', () => {
     await page.locator('#rb-track .rb-d[data-z="15"]').click();   // Sat 16 Oct, England v Wales
     await expect(page.locator('#rb-detail')).not.toContainText('Travel from');
     await expect(page.locator('#rb-detail')).toContainText('min away');
-    await page.locator('#rb-track .rb-d[data-z="3"]').click();    // Mon 4 Oct, Fiji v Spain at 2:15pm takes both blocks
+    await page.locator('#rb-track .rb-d[data-z="16"]').click();   // Sun 17 Oct, Italy v Georgia at 12:15pm takes both blocks
     await expect(page.locator('#rb-detail .rb-suggest')).toHaveCount(0);
-    expect(await page.evaluate(() => [1, 2, 5, 18].every((d) => window.tpPicker.ideasForDay(d).length > 0))).toBe(true);
+    // Mon 4 Oct, Fiji v Spain at 2:15pm, has one slot before the match (3 Dec 2026), so ideas fit it
+    expect(await page.evaluate(() => [1, 2, 3, 5, 18].every((d) => window.tpPicker.ideasForDay(d).length > 0))).toBe(true);
   });
 
   test('a watch day: “Watch day”, the fan zone offer, and once added it takes the blocks around kick-off', async ({ page }) => {
@@ -348,5 +349,54 @@ test.describe('Experimental: one current stay and one set of days', () => {
     const copied = await page.evaluate(() => window.__shares[window.__shares.length - 1].formats[0].text());
     expect(copied).toContain('Staying in Bondi');
     expect(copied).toMatch(/from Bondi/);
+  });
+});
+
+// 3 Dec 2026, asked for after testing: on a match day a morning was filled, the afternoon said Free, and nothing could go there.
+// The screen never looks open when it isn't: a full-day idea's other half is taken by it; a free half has Add an idea, with the
+// half-day ideas nearest the other half's place first; and a match day's time before kick-off is one slot.
+test.describe('Experimental: free halves that look free can be filled', () => {
+  test.use({ viewport: PHONE });
+  const blocks = (page, d) => page.evaluate((x) => window.tpPicker.dayBlocks(x).replace(/<span class="visually-hidden">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), d);
+  test('a full-day idea takes the whole day, a match day has one slot before kick-off, and Add an idea fills a free half', async ({ page }) => {
+    await page.goto(URL);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await page.locator('.tp-card2:visible', { hasText: /Wales/ }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
+    await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
+    await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: /Or find a place in NSW/ }).click();
+    await page.locator('input[type=search]:visible').last().fill('Surry');
+    await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
+    await page.getByRole('button', { name: /See your plan/ }).click();
+    await settled(page);
+    // England v Wales, Sat 16 Oct at 7:45pm: one free slot before the match, the rest the match's
+    expect(await blocks(page, 15)).toBe('Before the match Free Add an idea Afternoon Taken by the match');
+    // A full-day idea holding only a morning (an older save): the afternoon is taken by it, never Free, and counts as used
+    const free = () => page.evaluate(() => document.body.innerText.match(/([\d.]+) of [\d.]+ free days? planned/)[1]);
+    const before = Number(await free());
+    await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-taronga-mosman', kind: 'place', idea: 'day', title: 'Taronga Zoo and Balmoral', kindLabel: 'Full day', day: 'Sun 17 Oct', slots: [{ d: 16, b: 'am' }], when: 'Sun 17 Oct morning', need: 'full', dur: 'Full day' }));
+    await settled(page);
+    expect(await blocks(page, 16)).toMatch(/^Morning Taronga Zoo and Balmoral( [^A]*)? Afternoon Taken by Taronga Zoo and Balmoral, full day$/);
+    expect(Number(await free())).toBe(before + 1);
+    // A half-day idea in a morning: the afternoon's Add an idea lists half-day ideas nearest that morning's place first
+    await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-newtown', kind: 'place', idea: 'half', title: 'Newtown and King Street', kindLabel: 'Half day', day: 'Thu 14 Oct', slots: [{ d: 13, b: 'am' }], when: 'Thu 14 Oct morning', need: 'half', dur: 'Half day' }));
+    await settled(page);
+    await page.locator('#tp-tl-toggle, .tp-tl-exp').first().click();
+    await settled(page);
+    const add = page.locator('button.v1-bd-add:visible', { hasText: 'Add an idea' }).filter({ has: page.locator('text=Thu 14 Oct, afternoon') });
+    await add.scrollIntoViewIfNeeded(); await add.click(); await settled(page);
+    const list = page.locator('.v1-bd-fl:visible');
+    await expect(list.locator('.rb-move-h')).toHaveText(/nearest to Newtown and King Street first/);
+    const mins = await list.locator('.v1-bd-fi').evaluateAll((li) => li.map((x) => x.querySelector('.v1-bd-fn').textContent));
+    expect(mins.length).toBeGreaterThan(1);
+    expect(mins.every((t) => /from Newtown and King Street/.test(t))).toBe(true);
+    const first = await list.locator('.v1-bd-fn').first().evaluate((x) => x.firstChild.textContent);
+    await list.locator('button[data-bd-put]').first().click(); await settled(page);
+    const placed = await page.evaluate((t) => window.tpPicker.state.added.find((x) => x.title === t), first);
+    expect(placed.slots).toEqual([{ d: 13, b: 'pm' }]);
+    expect(await blocks(page, 13)).not.toMatch(/Free/);
+    await expect(page.locator('.v1-bd-fl:visible')).toHaveCount(0);
   });
 });
