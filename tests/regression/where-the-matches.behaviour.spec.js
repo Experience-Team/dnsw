@@ -195,6 +195,19 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       expect(await g()).toEqual({ oneLine: true, beside: true, right: true, middle: true });
     });
 
+    // 3 Dec 2026 (asked for): whose matches sits between the intro and the map, so the cards follow straight on from the map
+    // (WMSPLIT); without it the filters stay under the map (Phase 2, frozen)
+    test(`the whose-matches choice sits ${SPLIT ? 'above' : 'under'} the map, on a phone and on desktop`, async ({ page }) => {
+      for (const size of [PHONE, WIDE]) {
+        await open(page, 'reset', size);
+        await follow(page, 'France');
+        await settled(page);
+        const g = await page.evaluate((id) => { const top = (s) => document.getElementById(id + s).getBoundingClientRect(), i = top('-intro'), f = top('-filters'), m = top('-map'), c = top('-count');
+          return { afterIntro: f.top >= i.bottom, aboveMap: f.bottom <= m.top, countUnderMap: c.top >= m.bottom }; }, id);
+        expect(g).toEqual(SPLIT ? { afterIntro: true, aboveMap: true, countUnderMap: true } : { afterIntro: true, aboveMap: false, countUnderMap: true });
+      }
+    });
+
     if (!SPLIT) test('on a phone the filters are one row that runs to the screen\'s edges, and the filter that is on stays in view', async ({ page }) => {
       await open(page);
       const g = await page.evaluate((s) => { const f = document.querySelector(s), ph = document.getElementById('tp-phone').getBoundingClientRect(), r = f.getBoundingClientRect();
