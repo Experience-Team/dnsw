@@ -137,3 +137,11 @@ never ran.
   half"), with one empty line in the card and the sheet: "Nothing in it yet. Pick a team and their matches come in, or add
   articles, ideas and places from this page."
 - An interstate match in Your plan shows its city again, before "(Fan Zones and Villages TBA)", and keeps the Interstate tag.
+
+## Section links (3 Dec 2026)
+
+- A row of section links, asked for, kept as a master (`masters/section-links/`) so Phase 2 and Experimental can take a copy
+  later. Not there at the top of the page; it comes down in step with the scroll once the articles reach the top half of the
+  screen. The link of the section being read is marked and kept in view; a link glides the page to its section.
+- The page's own jumps leave room for it, and the pick's glide now stops at Follow no team, just above the team card, so
+  that stays in view under the row.

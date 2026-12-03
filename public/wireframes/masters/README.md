@@ -19,6 +19,7 @@ own files) and a fix made once reaches every copy when it is copied.
 | `sheet-frame/` | The sheet frame every planner sheet opens in (`#tp-pm`): the panel, scrim, bar, grabber, Save bar, drilling down and back, the stacked form over the plan, closing. Each page draws what a sheet holds and hands it to the frame (`window.__G__SheetFrame`) | no (no planner sheets) | yes | yes |
 | `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan | yes, from the plan |
 | `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes | yes |
+| `section-links/` | Section links: a row of links to the page's sections, pinned to the top once the page is scrolled into, marking the section being read (`#__P__sl`; each page marks its sections with `data-__P__sl`) | yes | not yet | not yet |
 
 Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card,
 Pick a team and the picker, Your plan, and the footer and hero (written into each page's HTML).

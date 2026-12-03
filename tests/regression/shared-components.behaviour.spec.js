@@ -3,6 +3,7 @@
 // component gains its tests. Each prototype's own spec keeps what is about its page around the component.
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { settled } from './helpers.js';
 
 const CFG = JSON.parse(readFileSync(new URL('../../public/wireframes/masters/prototypes.json', import.meta.url), 'utf8'));
 const PHONE = { width: 390, height: 844 };
@@ -267,6 +268,53 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       await expect(page.locator('#tp-article .tp-art-h')).toHaveText(want[0][0]);
       await expect(page.locator('#tp-article .tp-art-tbc')).toHaveText('[The full article is to come.]');
       await expect(page.locator('#tp-article .tp-art-aeo')).toHaveCount(0);
+    });
+  });
+}
+
+// Section links (masters/section-links, 3 Dec 2026; Phase 1 first): hidden at the top of the page, they come down with the scroll,
+// mark the section being read and keep its link in view, and a link takes the page to its section, under the bar
+for (const key of Object.keys(CFG.components['section-links'].in)) {
+  const p = settings('section-links', key), P = p.prefix;
+  test.describe(`Section links, in ${p.name}`, () => {
+    test('appear on scroll, follow the page, and a link goes to its section', async ({ page }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto(`/wireframes/${p.page}?phone`);
+      const nav = page.locator(`#${P}sl`), body = page.locator('#tp-phone .cn-body');
+      await settled(page);
+      await expect(nav).toBeHidden();                                              // not there at the top of the page
+      const labels = await nav.locator('a').evaluateAll((as) => as.map((a) => a.textContent));
+      expect(labels.length).toBeGreaterThan(3);
+      // a person's scroll down into the page: the bar comes down, and the first section's link is marked
+      await page.mouse.move(200, 400);
+      for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(50); }
+      await settled(page);
+      await expect(nav).toBeVisible();
+      expect((await nav.boundingBox()).y).toBe(0);
+      // further down, a later section's link is marked, and the row has scrolled to keep it in view
+      await body.evaluate((b) => b.scrollTo(0, b.scrollHeight * 0.75));
+      await settled(page);
+      const on = nav.locator('a[aria-current="location"]');
+      await expect(on).toHaveCount(1);
+      expect(labels.indexOf(await on.textContent())).toBeGreaterThan(2);
+      const box = await on.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width);
+      // nothing scrolls the page sideways
+      expect(await body.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+      // a link: the page goes to its section, which shows under the bar, and the link is marked
+      const second = nav.locator('a').nth(1), id = (await second.getAttribute('href')).slice(1);
+      await second.click();
+      await settled(page);
+      await expect(second).toHaveAttribute('aria-current', 'location');
+      const top = await page.locator(`#${id}`).evaluate((s) => s.getBoundingClientRect().top);
+      const navBottom = (await nav.boundingBox()).height;
+      expect(top).toBeGreaterThanOrEqual(navBottom);
+      expect(top).toBeLessThan(navBottom + 48);
+      // back to the top: the bar goes again
+      await body.evaluate((b) => b.scrollTo(0, 0));
+      await settled(page);
+      await expect(nav).toBeHidden();
     });
   });
 }

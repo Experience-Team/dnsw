@@ -59,6 +59,7 @@
 <link rel="stylesheet" href="v2/v2-where-the-matches-layers.css" />
 <link rel="stylesheet" href="v2/v2-idea-sheet.css" />
 <link rel="stylesheet" href="v2/v2-articles.css" /><!-- the article grid: a copy of masters/articles --><!-- an idea's details sheet: a copy of masters/idea-sheet -->
+<link rel="stylesheet" href="v2/v2-section-links.css" /><!-- Section links: a copy of masters/section-links (3 Dec 2026) -->
 <link rel="stylesheet" href="v2/v2-device.css" />
 <link rel="stylesheet" href="v2/no-focus-ring.css" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->
 </head>
@@ -167,7 +168,7 @@
           <!-- Articles (19 Nov; pages 22 Nov): a masonry grid of dummy stories, the first section under the hero (23 Nov; it was under the team picker), built by
                concepts-home.js from concepts-articles.js. A card opens its article here (#tp-article), in place of Home's
                sections, and the address gains ?a=<slug>. -->
-          <section class="tp-home-sec" id="tp-home-reads" aria-labelledby="tp-home-reads-title">
+          <section class="tp-home-sec" id="tp-home-reads" data-v2-sl="Highlights" aria-labelledby="tp-home-reads-title">
             <h2 class="tp-sec-title" id="tp-home-reads-title">Some Post-Match Highlights</h2>
             <p class="tp-home-intro">Ideas for your trip. Tap Add on any you'd like to keep in your plan.</p>
             <ul class="tp-reads" id="tp-reads"></ul>
@@ -175,7 +176,7 @@
 
           <!-- Pick a team (Phase 1, 29 Nov 2026): all 24 teams in one grid, one tap picks, no confirm step. Once picked the
                section is "You're following [team]" with a Change link and their matches. Drawn and run by v2/v2-phase1.js -->
-          <section class="tp-home-sec v2-p1-team" id="v2-p1-team" aria-labelledby="v2-p1-team-title">
+          <section class="tp-home-sec v2-p1-team" id="v2-p1-team" data-v2-sl="Pick a team" aria-labelledby="v2-p1-team-title">
             <h2 class="tp-sec-title" id="v2-p1-team-title" tabindex="-1">Pick a team</h2>
             <p class="tp-home-intro" id="v2-p1-team-intro">Tap your team and this page fits itself around them. Teams marked NSW play matches here.</p>
             <div class="v2-p1-pick" id="v2-p1-pick"></div>
@@ -185,21 +186,21 @@
           <!-- Where the matches are (the map and the match list): the where-the-matches component draws into this placeholder and follows
                the team picked. It is v2/v2-where-the-matches.js and .css, with the layers add-on (v2/v2-where-the-matches-layers.*), copies
                of masters/where-the-matches made with npm run component:copy (1 Dec 2026). Change the master, not the copies -->
-          <section class="tp-home-sec" id="v2-wm"></section>
+          <section class="tp-home-sec" id="v2-wm" data-v2-sl="Matches"></section>
 
           <!-- Drop goal (shown as Play on phones; the route is ?view=kick): the how-to-play picture opens Version 2's own game over the whole screen (#v2-play) -->
-          <section class="tp-home-sec" id="tp-home-kick"></section><!-- Play: drawn by v2/v2-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
+          <section class="tp-home-sec" id="tp-home-kick" data-v2-sl="Drop goal"></section><!-- Play: drawn by v2/v2-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
           <script src="v2/v2-play-section.js"></script>
 
           <!-- Go beyond the match (Phase 1): regions and road trips, each a card linking out to its page, in a row that scrolls
                sideways (30 Nov 2026). It runs to the screen's edge on a phone and the window's edge on desktop -->
-          <section class="tp-home-sec v2-p1-beyond" id="v2-p1-beyond" aria-labelledby="v2-p1-beyond-title">
+          <section class="tp-home-sec v2-p1-beyond" id="v2-p1-beyond" data-v2-sl="Go beyond" aria-labelledby="v2-p1-beyond-title">
             <h2 class="tp-sec-title" id="v2-p1-beyond-title">Go beyond the match</h2>
             <p class="tp-home-intro">Between matches there is a lot of NSW within reach of Sydney and Newcastle.</p>
             <ul class="v2-p1-regions" id="v2-p1-regions" aria-label="Regions and road trips"></ul>
           </section>
 
-          <section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title">
+          <section class="tp-home-sec" id="tp-home-faq" data-v2-sl="FAQs" aria-labelledby="tp-home-faq-title">
             <h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2>
             <div class="tp-faq" id="tp-faq"></div>
           </section>
@@ -207,7 +208,7 @@
                above the FAQs (the map now follows the team cards), and a carousel on phones: one card at a time with the
                next one peeking, and dots under it (v2/v2.css, v2/v2-view.js). See all FAQs is hidden here, as the FAQs
                are the next thing on the page -->
-          <section class="tp-home-sec" id="tp-home-glance" aria-labelledby="tp-home-glance-title">
+          <section class="tp-home-sec" id="tp-home-glance" data-v2-sl="At a glance" aria-labelledby="tp-home-glance-title">
             <h2 class="tp-sec-title" id="tp-home-glance-title">Rugby World Cup 2027 at a glance</h2>
             <!-- At a glance as three cards (Figma 388:6855, 19 Nov), in the prototype's own colours: chalk, the colourway,
                  ink. Stacked on a phone, each led by a big picture; landscape on the desktop website, picture left, text
@@ -244,7 +245,7 @@
           <!-- FAQs: the six questions from Figma, with the answers the user supplied on 22 Nov (concepts-home.js) -->
           <!-- Sydney on social (25 Nov 2026): stories and posts from our Sydney, and a way to visit the accounts. Gap fields, invented
                sample content (docs/product-data-contract.md §21). Drawn and run by v2/v2-social.js and v2/v2-social.css; the viewer it opens is built there too -->
-          <section class="tp-home-sec v2-soc" id="v2-soc" aria-labelledby="v2-soc-title" hidden>
+          <section class="tp-home-sec v2-soc" id="v2-soc" data-v2-sl="Social" aria-labelledby="v2-soc-title" hidden>
             <h2 class="tp-sec-title" id="v2-soc-title">Sydney on social</h2>
             <p class="tp-home-intro">Stories and posts from our Sydney. Follow along for what&rsquo;s on around the matches.</p>
             <p class="tp-home-ph v2-soc-sample">[Sample stories and posts until the accounts are connected]</p>
@@ -257,7 +258,7 @@
                Take your plan with you (30 Nov 2026, from the wireframe): a card saying what the plan holds, then Share and export
                options, which opens Your plan at its share step (v2/v2-saved.js), and where the plan is kept. The card is drawn by
                v2/v2-phase1.js. Phase 1's plan has no days and no place to stay, so the card has neither -->
-          <section class="tp-home-sec" id="tp-home-share" aria-labelledby="tp-home-share-title">
+          <section class="tp-home-sec" id="tp-home-share" data-v2-sl="Share your plan" aria-labelledby="tp-home-share-title">
             <h2 class="tp-sec-title" id="tp-home-share-title">Take your plan with you</h2>
             <p class="tp-home-intro">Send it to whoever you&rsquo;re travelling with, put the matches in your calendar, or keep a copy for the trip.</p>
             <div class="v2-p1-sharecard" id="v2-p1-sharecard"></div>
@@ -265,7 +266,7 @@
             <p class="v2-p1-device">Your plan is saved on this device only.</p>
           </section>
           <!-- Updates: email only (principle 2); consent wording to come -->
-          <section class="tp-home-sec" id="tp-home-news" aria-labelledby="tp-home-news-title">
+          <section class="tp-home-sec" id="tp-home-news" data-v2-sl="Updates" aria-labelledby="tp-home-news-title">
             <h2 class="tp-sec-title" id="tp-home-news-title">Get Rugby World Cup updates</h2>
             <p class="tp-home-intro">Match-day tips, things to do around the matches and offers in Sydney and NSW, sent to your inbox.</p>
             <form class="tp-news" id="tp-news" novalidate>
@@ -455,6 +456,7 @@
 <script src="v2/v2-where-the-matches.js"></script>
 <script src="v2/v2-go-beyond.js"></script>
 <script src="v2/v2-phase1.js"></script><!-- Phase 1 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, Your plan) -->
+<script src="v2/v2-section-links.js"></script><!-- Section links (3 Dec 2026): a copy of masters/section-links. After the page's own scripts, so the sections it links are drawn. Each linked section has data-v2-sl="Label" -->
 <script>
 /* Reset prototype and ?reset: clear every key this version saved (v2:, in both stores), leaving the viewer's own
    settings and Options A to C alone, then reload as a first visit. */
@@ -489,6 +491,7 @@
       'Your plan (24 Nov): a simple saved list. The old day-by-day planner was removed on 2 Dec 2026 (it never showed in Phase 1); picks and saves are kept as before.',
       'Design: Every NSW match is not a choice in Version 2 (January brief): the I\u2019m just here for the rugby link is gone from Home, and a saved one counts as no team.',
       'Wording: the cards say Tap a card to pick your team, then England picked: 3 matches, 2 in NSW. Their matches are in your plan. A pick puts the team\u2019s matches in Your plan (2 Dec 2026), and the Your plan button bumps if it was already showing.',
+      'Section links (3 Dec 2026, asked for): a row of links to the sections (Highlights, Pick a team, Matches, Drop goal, Go beyond, FAQs, At a glance, Social, Share your plan, Updates). Not there at the top of the page; once the articles reach the top half of the screen, the row comes down from the top in step with the scroll and stays pinned. It scrolls sideways, and as the page scrolls the link of the section being read is marked with the dark pill, which glides to it, and kept in the middle of the row. A link glides the page to its section, under the row. A copy of the Section links master (masters/section-links), so Phase 2 and Experimental can take it later.',
       'Header: the host city lockup is far left and the Third Half logo beside it, on phones and on desktop. On desktop, Your plan sits at the far right of the header once something is added.',
       'Add: every article in Some Post-Match Highlights, and the open article, has an Add button. A dot flies to the Your plan button, which bumps as its count goes up. Pressing Added takes it out again.',
       'Desktop: the page is on 12 columns with 24px gutters (26 Nov 2026) and only the hero picture runs edge to edge. Sections are 48px apart, with 96px after the hero. Phones are as before.',

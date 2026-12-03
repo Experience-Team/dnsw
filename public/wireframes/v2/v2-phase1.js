@@ -141,7 +141,9 @@
   // The same scroll as the picker's goTo (under the section nav, 24px clear), without moving focus: the card has no heading
   function toCard() {
     var card = $('v2-p1-card'); if (!card || !body) return;
+    var clear = pick.querySelector('[data-v2-clear]'); if (clear && clear.getBoundingClientRect().top < card.getBoundingClientRect().top) card = clear;   // Follow no team, just above the card, stays in view (under the section links since 3 Dec 2026)
     var nav = document.querySelector('#tp-phone .tp-cap-wrap'), top = nav ? nav.offsetHeight + 24 : 16;
+    if (window.v2SectionLinks) top = Math.max(top, window.v2SectionLinks.inset());   // clear of the section links (3 Dec 2026)
     body.scrollTo({ top: body.scrollTop + card.getBoundingClientRect().top - body.getBoundingClientRect().top - top, behavior: reduce.matches ? 'auto' : 'smooth' });
   }
   // Follow no team: the page stays put and the change lands below, so one toast says so, with a link there (check 11)
