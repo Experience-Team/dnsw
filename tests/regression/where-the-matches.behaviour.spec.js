@@ -215,6 +215,33 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       expect(await page.locator($('-list')).evaluate((l) => l.scrollLeft)).toBe(0);
     });
 
+    // One name per venue (3 Dec 2026): the pins, the match cards and a stadium's sheet all take the venue's name from one place,
+    // cnVenueName in concepts-fixtures.js (the token VENUE). Renamed there, every one follows. Phase 2 (VENUE null) keeps its
+    // short pin labels and the fixture's name, as it is frozen
+    test('one name per venue: renamed in the data, the pins, cards and stadium sheet all follow', async ({ page }) => {
+      const VENUE = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.VENUE;
+      await page.route('**/concepts-fixtures.js', async (route) => {
+        const r = await route.fetch(); const body = (await r.text()).replace("'Stadium Australia': 'Stadium Australia'", "'Stadium Australia': 'Renamed Park'");
+        await route.fulfill({ response: r, body });
+      });
+      await open(page);
+      await settled(page);
+      const label = await pin(page, 'Stadium Australia').locator(`.${id}-pin-n`).innerText();
+      const cards = await page.locator(`${$('-list')} > li.${id}-m`).allInnerTexts();
+      await pin(page, 'Stadium Australia').click();
+      const title = await page.locator(`#${id}-sh-title`).innerText();
+      if (VENUE === 'null') {
+        expect(label).toContain('Olympic Park');
+        expect(title).toBe('Stadium Australia');
+        expect(cards.some((t) => t.includes('Renamed Park'))).toBe(false);
+      } else {
+        expect(label).toContain('Renamed Park');
+        expect(title).toBe('Renamed Park');
+        expect(cards.filter((t) => t.includes('Renamed Park')).length).toBeGreaterThan(0);
+        expect(cards.some((t) => t.includes('Stadium Australia'))).toBe(false);
+      }
+    });
+
     test('on desktop, Previous and Next move the row a card at a time and stop at either end', async ({ page }) => {
       await open(page, 'reset', WIDE);
       const prev = page.getByRole('button', { name: 'Previous matches' }), next = page.getByRole('button', { name: 'Next matches' });

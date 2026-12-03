@@ -252,3 +252,9 @@ never ran.
 - Tapping the team picked unselects it, as Follow no team does; focus stays on the team.
 - Every idea already had Add here (map pins, Go beyond the match, Drop goal's places), so nothing changed for that point.
 - Placeholder labels: "[Team]'s matches", "All matches", "Later rounds", the Sydney and Newcastle map buttons.
+
+### 3 Dec 2026: catch-up for the tester feedback
+
+- Annotations now describe the split filters, the pin shapes and unselecting the team picked.
+- A test checks one name per venue across the pins, cards and stadium sheet. Phase 2 keeps its own names.
+- Handover: `docs/handovers/handover-tester-feedback-3-dec.md`.
