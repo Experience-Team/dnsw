@@ -354,6 +354,18 @@ for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
       await expect(sheet.locator('.tp-pm-type')).toHaveCount(T.KIND === 'true' ? 1 : 0);
       await expect(sheet.locator('.tp-pm-why')).toHaveCount(T.FIT === 'true' ? 1 : 0);
       if (T.FIT === 'true') await expect(sheet.locator('.tp-pm-why')).toHaveText(/^Fits /);
+      // STACK (Phase 1, 3 Dec 2026): the name sits in the row, level with Add, and Getting there sits above its text; ISFOOT is the
+      // room under the sheet's last line
+      const L = await sheet.evaluate((s, P) => {
+        const row = s.querySelector(`.${P}-is-row`), t = row.querySelector('.cn-pp-title'), a = row.lastElementChild.getBoundingClientRect();
+        const dt = s.querySelector('.cn-pp-facts dt').getBoundingClientRect(), dd = s.querySelector('.cn-pp-facts dd').getBoundingClientRect();
+        const r = t && t.getBoundingClientRect();
+        return { inRow: !!t, mid: r ? Math.abs((r.top + r.bottom) / 2 - (a.top + a.bottom) / 2) : null, above: dd.top >= dt.bottom - 1, foot: getComputedStyle(s).paddingBottom };
+      }, P);
+      expect(L.inRow).toBe(T.STACK === 'true' && T.KIND !== 'true');
+      if (L.inRow) expect(L.mid).toBeLessThanOrEqual(12);
+      expect(L.above).toBe(T.STACK === 'true');
+      expect(L.foot).toBe(T.ISFOOT);
     });
   });
 }

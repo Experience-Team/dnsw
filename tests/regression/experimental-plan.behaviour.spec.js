@@ -498,3 +498,36 @@ test.describe('Experimental: the plan bar on desktop (3 Dec 2026)', () => {
     expect(await page.evaluate(() => document.activeElement.classList.contains('rb-wide-share'))).toBe(true);
   });
 });
+
+// No toast while the Plan questions are open (4 Dec 2026, asked for): whatever raises one, and one raised on Home goes when they
+// come up; once the questions are answered, toasts show again
+test.describe('Experimental: no toasts in the questions', () => {
+  test.use({ viewport: PHONE });
+
+  test('a toast from Home goes when the questions open, none shows during them, and they come back after', async ({ page }) => {
+    await page.goto(URL);
+    const toast = page.locator('.tp-toast');
+    const team = page.locator('#tp-phone [data-v1-team]:visible').first();
+    await team.scrollIntoViewIfNeeded();
+    await team.click();
+    await team.click();
+    await expect(toast).toBeVisible();   // The page now shows every team.
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await expect(page.locator('#tp-fc')).toBeVisible();
+    await expect(toast).toBeHidden();
+    await page.evaluate(() => window.tpPicker.toast('A toast raised during the questions.'));
+    await expect(toast).toBeHidden();
+    await page.locator('button:visible', { hasText: /Wales/ }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await page.locator('button.tp-cal-d[aria-label="Wed 13 Oct"]:visible').click();
+    await page.locator('button.tp-cal-d[aria-label="Wed 20 Oct"]:visible').click();
+    await expect(toast).toBeHidden();
+    await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
+    await expect(toast).toBeHidden();
+    await page.getByRole('button', { name: /See your plan/ }).click();
+    await expect(page.locator('#v1-ideas')).toBeAttached();
+    await page.evaluate(() => window.tpPicker.toast('A toast after the questions.'));
+    await expect(toast).toBeVisible();
+  });
+});
