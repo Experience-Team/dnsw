@@ -1821,7 +1821,7 @@
       if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); body = '<span class="v1-bd-tk">Taken by ' + esc(tk ? tk.title : 'an idea') + ', ' + esc(((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase()) + '</span>'; }
       else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
       else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : 'Taken by the match') + '</span>';
-      else if (c.s === 'off') body = '<span class="v1-bd-off">Not available' + (sg.lab === 'All day' ? '' : first && sg.lab === 'Morning' ? ', before you arrive' : last && sg.lab === 'Afternoon' ? ', after you leave' : '') + '</span>';
+      else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : 'Not available' + (sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? ', after you leave' : '')) + '</span>';
       else body = '<span class="v1-bd-free">Free</span>' + bdFillHtml(r, sg.b, sg.lab);
       return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
     }).join('') + '</ul>';
