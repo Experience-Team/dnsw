@@ -143,7 +143,7 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 | Fan spots (sample fan zones, villages and pubs) | `v2-fanspots.js` | `../masters/fan-spots/` | 2 Dec 2026 | none |
 | The match fixtures and the data around them | `concepts-fixtures.js` (name kept) | `../masters/fixtures/` (from Phase 2's copy) | 2 Dec 2026 | none |
 | Sydney on social | `v2-social.js` and `.css`, and its data `concepts-social.js` | `../masters/social/` (from Phase 2's copy) | 2 Dec 2026 | classes `v2-soc`, global `v2Social` |
-| Drop goal (the game, in its own frame) | `drop-goal/` (the whole folder) | `../masters/drop-goal/` (from Phase 2's copy) | 2 Dec 2026 | tokens: the page's game and plan objects, storage prefix `v2:`, tab title, and the temporary focus-ring sheet |
+| Drop goal (the game, in its own frame) | `drop-goal/` (the whole folder) | `../masters/drop-goal/` (from Phase 2's copy) | 2 Dec 2026 | tokens: the page's game and plan objects, storage prefix `v2:`, tab title, and the temporary sheet that hides focus states (every one since 4 Dec 2026) |
 | Go beyond the match | `v2-go-beyond.js`, `.css` | `../masters/go-beyond/` (from Phase 1's copy) | 2 Dec 2026 | ids `v2-p1-`, card titles `h3` |
 | Idea sheet (an idea's details, from a map pin) | `v2-idea-sheet.js`, `.css` | `../masters/idea-sheet/` (from Phase 2's sheet) | 2 Dec 2026 | no kind or fit line (`KIND`, `FIT` false); Add is Phase 1's own |
 | Some Post-Match Highlights (the article grid) and the fan zones article | `concepts-articles.js` (name kept), `v2-articles.js`, `.css` | `../masters/articles/` | 2 Dec 2026 | global `v2Articles`; fan spots `v2FanSpots` (`SPOTG`); Add on each tile is this page's |
