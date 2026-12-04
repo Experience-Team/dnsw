@@ -296,7 +296,7 @@
       },
       "why": {
         "all": "The article grid, Some Post-Match Highlights on Home: the articles (heads and sells supplied by the user on 2 Dec 2026) and their tile. Each page keeps its own article page around it (Phase 1 adds Add; the fan zones article, opened from At a glance's card and left out of the grid with grid: false, is in every prototype since 2 Dec 2026).",
-        "tokens": "SPOTG is the fan-spots component's global, for the fan zones article's cards (Phase 2 keeps the old Phase 2's v1FanSpots). FANS: false in Phase 1 (3 Dec 2026, asked for), which leaves out the fan zones article until there is fan zone data (Best Newcastle pubs to watch the match was put back on 4 Dec 2026, asked for), and drops the phrases naming a pub or villages from the George Gregan and day trips sells; true in Phase 2."
+        "tokens": "SPOTG is the fan-spots component's global, for the fan zones article's cards (Phase 2 keeps the old Phase 2's v1FanSpots). FANS: false in Phase 1 (3 Dec 2026, asked for), which leaves out the fan zones article until there is fan zone data (Best Newcastle pubs to watch the match was put back on 4 Dec 2026, asked for). Every sell keeps its full official copy (4 Dec 2026, asked for). True in Phase 2."
       },
       "settings": {
         "phase1": {
