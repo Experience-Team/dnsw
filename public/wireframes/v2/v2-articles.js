@@ -1,4 +1,4 @@
-/* COPY of masters/articles/articles.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:28f604efc33d copy:4eace199541b */
+/* COPY of masters/articles/articles.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:ee1006c92c13 copy:ff82067c09b2 */
 /* The article grid, Some Post-Match Highlights on Home (2 Dec 2026). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
    Tokens: v2 the prototype's global prefix, v2- its class prefix, and this component's own (prototypes.json): SPOTG, the
@@ -16,10 +16,10 @@
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var ARTS = window.TP_ARTICLES || [];
-  /* FANS (3 Dec 2026, asked for): false in Phase 1, which has no data yet for fan zones, villages or pubs to watch the
-     matches at, so the articles about them are taken out of the page's list (the grid, ?a= links and the plan all read it)
-     until it has (prototypes.json) */
-  if (!false) window.TP_ARTICLES = ARTS = ARTS.filter(function (a) { return ['newcastle-pubs-watch-the-match', 'fan-zones'].indexOf(a.slug) < 0; });
+  /* FANS (3 Dec 2026, asked for): false in Phase 1, which has no data yet for fan zones and villages, so the fan zones article is
+     taken out of the page's list (the grid, ?a= links and the plan all read it) until it has (prototypes.json). Best Newcastle
+     pubs to watch the match stays: it is an article, not watch data (put back 4 Dec 2026, asked for) */
+  if (!false) window.TP_ARTICLES = ARTS = ARTS.filter(function (a) { return a.slug !== 'fan-zones'; });
   /* and the sells that name a pub or villages lose that phrase there (3 Dec 2026, approved), the article kept */
   var TRIM = { '72-hours-george-gregan': [', the sports pub with the best view and', ' and'], 'carless-day-trips': [' and charming coastal villages', ''] };
   if (!false) ARTS.forEach(function (a) { var t = TRIM[a.slug]; if (t && a.dek) a.dek = a.dek.replace(t[0], t[1]); });

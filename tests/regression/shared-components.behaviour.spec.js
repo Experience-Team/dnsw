@@ -367,7 +367,7 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       await page.setViewportSize(PHONE);
       await page.goto(`/wireframes/${p.page}?phone&reset`);
       const want = await page.evaluate(() => window.TP_ARTICLES.filter((a) => a.grid !== false).map((a) => [a.title, a.dek, !!a.img]));
-      expect(want.length).toBe(p.tokens.FANS === 'false' ? 8 : 9);   // Phase 1 leaves out the Newcastle pubs article until it has the data (3 Dec 2026)
+      expect(want.length).toBe(9);   // Phase 1 put Best Newcastle pubs to watch the match back on 4 Dec 2026
       // TEXT (4 Dec 2026): a tile with no picture is text only, with a rule above it, in Phase 1 and Experimental; Phase 2 keeps the frame
       const text = p.tokens.TEXT === 'true', none = text ? 0 : want.filter((w) => !w[2]).length;
       const tiles = page.locator('#tp-reads > .tp-read');
