@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="hifi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+<title>Phase 2, archived 4 Dec 2026 · RWC prototypes</title>
+<!-- ARCHIVED COPY (2026-12-04, from commit b23b349). Never edit this folder; see ../../index.html and CLAUDE.md.
+     This is the prototype viewer cut down to Phase 2 alone: the other tabs and their frames are taken out, the line
+     under the tab says it is archived, and the panel's View archive and View components links are left out (they would
+     point outside this folder). Archive only: scripts/restore-archive.mjs never copies it back.
+     The prototype viewer (25 Nov 2026): Version 1 and Version 2 as tabs of one page. Each version is still its own
+     page, shown in a frame: prototype-pick-your-team-v1-frame.html (was this address; Options A and B are archived, see
+     docs/archive-options-a-b.md) and prototype-pick-your-team-v2-frame.html (the old Version 2 address redirects here).
+     Nothing of either version is shared or merged. ?phase=1 (default), ?phase=2 or ?phase=experimental picks the tab, named as in the nav (an old ?version=1, 2 or 3 is rewritten to it); every other flag
+     (?phone, ?theme, ?reset, ?view, ?team) and the #hash go on to the version shown. ?flow=a or ?flow=c is dropped:
+     Version 1 is what was Option C. Both frames stay loaded once opened, so a tab keeps its place when you come back.
+     Reviewer page (29 Nov 2026, Figma: Rugby World Cup, nodes 544:5117 and 544:7530): a left panel (dark in the design, warm paper with ink text since 30 Nov 2026 so it sits back from the phone). This page owns its
+     top: the title and one row for each prototype (Phase 2 is Version 1, Phase 1 is Version 2, Experimental is to be
+     confirmed and not yet a link), each with a line on what it has. The rest of the panel is each version's own: when a
+     frame loads, this page restyles that panel (a style it adds to the frame, sh-panel-style), moves the version's
+     description into its annotations (an About block at the top), and puts View archive and View components beside the Annotations switch.
+     With Annotations on, only the shown prototype's row stays above the annotations, as in the design. -->
+<link rel="stylesheet" href="shared.css" />
+<link rel="stylesheet" href="themes/hifi.css" />
+<style>
+  html, body { height: 100%; margin: 0; }
+  .sh-page { --sh-bar: 0px; position: relative; padding: 0; height: 100vh; height: 100dvh; overflow: hidden; background: #fff; color: #1a1a1a; }
+  /* The bar sits over the stage, and the frames start below it (--sh-bar, set by the script). A phone view has no bar */
+  .sh-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: #fff; border-bottom: 1px solid #d1d1d1; }
+  /* A phone view (30 Nov 2026): no bar. The prototypes are in each version's Settings menu (the cog, with Reset prototype),
+     which reads them from this page (pvShellPicks) and switches with pvShellShow, so the version fills the screen */
+  body.sh-page.sh-device .sh-bar { display: none; }
+  /* Short bar (a phone view, or a window under 900px): the prototypes as small buttons, and a line under them */
+  .sh-title { display: none; }
+  .sh-tabs { display: flex; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); }
+  .sh-tab { flex: 1 1 0; max-width: 240px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1); min-height: 36px; padding: var(--space-2) var(--space-3); box-sizing: border-box; border: 1px solid #2666d9; border-radius: 12px; background: #fff; color: #2666d9; font-size: .875rem; line-height: 1.2; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+  .sh-tab.is-active { background: #2666d9; color: #fff; }
+  @media (hover: hover) { .sh-tab:not(.is-active):hover { background: #f2f6fd; } }
+  .sh-tab:focus-visible { outline: 2px solid #005EA2; outline-offset: 2px; }
+  .sh-tab-d, .sh-tab.sh-tab--soon { display: none; }
+  .sh-tab-clip, .sh-tab-pad { display: contents; } /* only the reviewer panel below needs them (the rows fold away with the grid trick) */
+  .sh-note { margin: 0; padding: 0 var(--space-4) var(--space-3); font-size: .8125rem; line-height: 1.4; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* A window that shows the viewer (the version's left panel and its phone): the reviewer panel. This bar is the top of it
+     (title and a row for each prototype); the version's own panel is restyled to match below it, and leaves room for this
+     bar (--pv-shell-room, set in the frame), so it takes nothing from the phone's height. Figma 544:5117, 544:7530 */
+  @media (min-width: 900px) {
+    body:not(.sh-device) .sh-bar { right: auto; width: 460px; background: #f5f2eb; color: #1c1b19; border-bottom: 0; }
+    body:not(.sh-device) .sh-bar ::selection { background: rgba(28, 27, 25, .14); }
+    body:not(.sh-device) .sh-frame { top: 0; height: 100%; background: #232323; }
+    body:not(.sh-device) { background: #232323; } /* charcoal behind the phone (30 Nov 2026) */
+    body:not(.sh-device)::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 460px; background: #f5f2eb; } /* the panel's paper, behind the frame, so the panel is never charcoal while a version loads */
+    body:not(.sh-device) .sh-title { display: block; margin: 0; padding: 32px 24px 24px; border-bottom: 1px solid rgba(28, 27, 25, .12); font: 600 26px/1.4 'IBM Plex Sans Condensed', system-ui, sans-serif; letter-spacing: -.3px; }
+    body:not(.sh-device) .sh-tabs { flex-direction: column; gap: 0; padding: 0; }
+    /* Each row is a grid of one row that folds to nothing (1fr to 0fr, no measuring) when Annotations opens, while it fades, so the
+       panel below it rises with it. Fast and decelerating on the way in (the arrival), quicker on the way out. Rows that are folded
+       leave the tab order and the screen readers (visibility) once the fold ends */
+    body:not(.sh-device) .sh-tab, body:not(.sh-device) .sh-tab--soon { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; justify-content: normal; align-items: stretch; gap: 0; flex: none; max-width: none; min-height: 0; padding: 0; border: 0; border-bottom: 0 solid rgba(28, 27, 25, .12); border-radius: 0; background: transparent; color: #1c1b19; letter-spacing: -.2px; font-family: 'IBM Plex Sans', 'IBM Plex Sans Condensed', system-ui, sans-serif; visibility: visible; transition: grid-template-rows .42s cubic-bezier(.16, 1, .3, 1), opacity .3s cubic-bezier(.16, 1, .3, 1), border-bottom-width .42s cubic-bezier(.16, 1, .3, 1), background-color .22s cubic-bezier(.16, 1, .3, 1), color .22s cubic-bezier(.16, 1, .3, 1), border-color .22s cubic-bezier(.16, 1, .3, 1), visibility 0s; }
+    body:not(.sh-device) .sh-tab-clip { display: block; min-height: 0; overflow: hidden; }
+    body:not(.sh-device) .sh-tab-pad { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 16px 24px; }
+    body:not(.sh-device) .sh-tab.is-active { background: rgba(28, 27, 25, .06); color: #1c1b19; }
+    body:not(.sh-device) .sh-tab-t { font-size: 18px; font-weight: 600; line-height: 1.4; }
+    body:not(.sh-device) .sh-tab-d { display: block; font-size: 15px; font-weight: 400; line-height: 1.4; opacity: .66; transition: opacity .22s cubic-bezier(.16, 1, .3, 1); }
+    body:not(.sh-device) .sh-tab.is-active .sh-tab-d { opacity: .8; }
+    body:not(.sh-device) .sh-tab--soon { cursor: default; }
+    @media (hover: hover) { body:not(.sh-device) .sh-tab:not(.is-active):hover { background: rgba(28, 27, 25, .035); } }
+    body:not(.sh-device) .sh-tab:focus-visible { outline: 2px solid #1c1b19; outline-offset: -4px; }
+        body:not(.sh-device) .sh-note { display: none; }
+    /* Annotations on: only the prototype being shown stays above them */
+    body:not(.sh-device).sh-notes-on .sh-tab:not(.is-active), body:not(.sh-device).sh-notes-on .sh-tab--soon { grid-template-rows: 0fr; opacity: 0; border-bottom-width: 0; visibility: hidden; pointer-events: none; transition: grid-template-rows .32s cubic-bezier(.4, 0, .2, 1), opacity .16s cubic-bezier(.4, 0, .2, 1), border-bottom-width .32s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .32s; }
+    /* First paint, and a version that opens with its annotations already on, show their state without moving into it */
+    body.sh-still .sh-tab, body.sh-still .sh-tab * { transition: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      /* No travel: the rows swap, and the colours and fades that say what changed stay short */
+      body:not(.sh-device) .sh-tab, body:not(.sh-device) .sh-tab--soon { transition: opacity .15s linear, background-color .15s linear, color .15s linear, grid-template-rows 0s, border-bottom-width 0s, visibility 0s; }
+      body:not(.sh-device).sh-notes-on .sh-tab:not(.is-active), body:not(.sh-device).sh-notes-on .sh-tab--soon { transition: opacity .15s linear, grid-template-rows 0s .15s, border-bottom-width 0s .15s, visibility 0s linear .15s; }
+    }
+  }
+  @media (min-width: 900px) and (max-width: 960px) { body:not(.sh-device)::before { width: 360px; } body:not(.sh-device) .sh-bar { width: 360px; } body:not(.sh-device) .sh-tab-pad, body:not(.sh-device) .sh-title { padding-inline: var(--space-4); } } /* the panel is narrower here */
+  .sh-stage { position: absolute; inset: 0; }
+  .sh-frame { position: absolute; top: var(--sh-bar); left: 0; width: 100%; height: calc(100% - var(--sh-bar)); border: 0; background: #fff; } /* an iframe does not stretch between top and bottom, so it has its height */
+  /* The version not showing stays loaded, at full size, so it keeps its place and is never re-measured */
+  .sh-frame[inert] { visibility: hidden; }
+  /* A version is kept out of sight while it loads and until its panel has been restyled here (prep, below), then fades in, so
+     nobody sees its own panel, the description text or the old colours for a moment (30 Nov 2026). Reduced motion: no fade */
+  .sh-frame { transition: opacity .3s cubic-bezier(.16, 1, .3, 1); }
+  .sh-frame.sh-wait { opacity: 0; transition: none; }
+  @media (prefers-reduced-motion: reduce) { .sh-frame { transition: none; } }
+</style>
+</head>
+<body class="sh-page sh-still">
+<script>document.body.classList.toggle('sh-device', /[?&]phone\b/.test(location.search) || matchMedia('(pointer: coarse) and (max-width: 500px)').matches); // as the version decides (pv-device.js)</script>
+<header class="sh-bar">
+  <h1 class="sh-title">RWC Third Half Prototypes</h1>
+  <nav class="sh-tabs" aria-label="Prototypes">
+    <a class="sh-tab" href="?phase=2" data-version="1"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Phase 2</span><span class="sh-tab-d">Contains the full functionality of the trip planner</span></span></span></a>
+  </nav>
+  <p class="sh-note" id="sh-note"></p>
+</header>
+<main class="sh-stage">
+  <iframe class="sh-frame" id="sh-f1" title="Phase 2: Pick your team, full functionality" data-src="prototype-pick-your-team-v1-frame.html"></iframe>
+</main>
+<script>(function () {
+  var NOTE = { 1: "Archived 4 Dec 2026. A frozen copy." };
+  var tabs = [].slice.call(document.querySelectorAll('.sh-tab[data-version]')), note = document.getElementById('sh-note');
+  var frames = { 1: document.getElementById('sh-f1') }, NS = [1];
+  // The tabs are named in the address as they are in the nav (30 Nov 2026): ?phase=1, ?phase=2, ?phase=experimental. Inside this page
+  // a prototype keeps its old number (data-version, the frames' ids): 1 is Phase 2, 2 is Phase 1, 3 is Experimental. An old ?version=1, 2 or 3
+  // (and ?flow=) is rewritten to the new name below, keeping every other flag, and a name that is not one of the three opens Phase 1
+  var PHASE = { 1: '2', 2: '1', 3: 'experimental' }, OF = { '1': 2, '2': 1, 'experimental': 3 };
+  function asked() {
+    var q = location.search.slice(1).split('&'), ph = null, ver = null;
+    q.forEach(function (x) { var m = /^(phase|version)=(.*)$/.exec(x); if (m) { if (m[1] === 'phase') ph = ph === null ? m[2].toLowerCase() : ph; else ver = ver === null ? m[2] : ver; } });
+    if (ph !== null && OF[ph]) return OF[ph];
+    if (ph === null && ver !== null) return { '1': 1, '2': 2, '3': 3 }[ver] || 2;
+    return 2;
+  }
+  var first = 1, hash = location.hash; // Phase 1 (version 2) is the default (29 Nov 2026)
+  // Every flag except the tab and the retired ?flow goes on to the version shown, with the #hash on the first one
+  function rest() { return location.search.slice(1).split('&').filter(function (x) { return x && !/^(phase|version|flow)=/.test(x); }); }
+  // Out of sight until the panel is restyled; a frame that never reports still shows after a short wait
+  var holdT = {};
+  function hold(n) { frames[n].classList.add('sh-wait'); clearTimeout(holdT[n]); holdT[n] = setTimeout(function () { release(n); }, 3000); }
+  function release(n) { clearTimeout(holdT[n]); requestAnimationFrame(function () { requestAnimationFrame(function () { frames[n].classList.remove('sh-wait'); }); }); }
+  function load(n) {
+    var f = frames[n];
+    if (f.getAttribute('src')) return;
+    hold(n);
+    f.setAttribute('src', f.getAttribute('data-src') + (rest().length ? '?' + rest().join('&') : '') + (n === first ? hash : ''));
+  }
+  // On a phone (or ?phone) there is no bar (30 Nov 2026), so the bar no longer moves with the scrolling: the scroll-away code is gone
+  var page = document.body, bar = document.querySelector('.sh-bar'), current = first;
+  // In a window that shows the viewer the bar sits over the top of the version's left panel, and the version leaves room
+  // for it: the frame reads this when it loads (window.pvShellRoom) and it is kept up to date here
+  var wide = matchMedia('(min-width: 900px)');
+  function room() { return !page.classList.contains('sh-device') && wide.matches ? bar.offsetHeight : 0; }
+  window.pvShellRoom = room;
+  function syncRoom() { NS.forEach(function (n) { try { frames[n].contentDocument.documentElement.style.setProperty('--pv-shell-room', room() + 'px'); } catch (e) {} }); }
+  function measure() { page.style.setProperty('--sh-bar', bar.offsetHeight + 'px'); syncRoom(); }
+  wide.addEventListener('change', syncRoom);
+  // Each version's own panel, made to match this one (see the note at the top). Runs again whenever a frame loads
+  // (Reset reloads it) and does nothing twice. A frame that cannot be reached just keeps its own panel
+  var PANEL = [
+    '.pv-framed:not(.pv-device), .pv-framed:not(.pv-device) body { background: #232323; }',
+    '.pv-framed:not(.pv-device) .pv-side { background: #f5f2eb; color: #1c1b19; border-right: 1px solid rgba(28, 27, 25, .1); }',
+    '.pv-framed:not(.pv-device) .pv-concept { flex: 1 1 0; min-height: 0; padding: 0; border: 0; display: flex; flex-direction: column; }',
+    '.pv-framed:not(.pv-device) .pv-concept-head, .pv-framed:not(.pv-device) .pv-switches--test, .pv-framed:not(.pv-device) .pv-arc, .pv-framed:not(.pv-device) .v2-arc { display: none; }',
+    '.pv-framed:not(.pv-device) .pv-notes.cn-notes { order: 1; flex: 1 1 0; min-height: 0; height: auto; max-width: none; margin: 0; padding: 16px 24px; border: 0; border-top: 1px solid rgba(28, 27, 25, .12); border-radius: 0; background: #fff; color: #1c1b19; }',
+    '.pv-framed:not(.pv-device) .pv-switches:not(.pv-switches--test) { order: 2; margin: 0; padding: 16px 24px; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(28, 27, 25, .12); }',
+    '.pv-framed:not(.pv-device) .pv-concept { justify-content: flex-end; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch { color: #1c1b19; font: 500 15px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.2px; padding: 8px 0; gap: 8px; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track { box-sizing: border-box; background: transparent; border: 1px solid rgba(28, 27, 25, .5); }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track::after { top: 1px; left: 1px; background: #1c1b19; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch[aria-checked="true"] .cn-switch-track { background: #1c1b19; border-color: #1c1b19; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch[aria-checked="true"] .cn-switch-track::after { background: #f5f2eb; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch:focus-visible, .pv-framed:not(.pv-device) .sh-archive:focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; }',
+    '.pv-framed:not(.pv-device) .sh-archive { color: #1c1b19; font: 500 15px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.2px; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: rgba(28, 27, 25, .45); text-underline-offset: 3px; text-underline-position: from-font; padding: 8px 0; }',
+    '.pv-framed:not(.pv-device) .sh-about { margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(17, 17, 17, .15); }',
+    '.pv-framed:not(.pv-device) .sh-about .pv-h2 { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.4; }',
+    '.pv-framed:not(.pv-device) .sh-about .pv-p { margin-top: 8px; }',
+    '.pv-framed:not(.pv-device) .pv-qr { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 25px 24px 24px; border: 0; background: transparent; color: #1c1b19; }',
+    '.pv-framed:not(.pv-device) .pv-qr-title { font: 500 15px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.2px; white-space: nowrap; }',
+    '.pv-framed:not(.pv-device) .pv-qr-acts { margin: 0; gap: 6px; }',
+    '.pv-framed:not(.pv-device) .pv-qr-open { display: none; }',
+    '.pv-framed:not(.pv-device) .pv-qr-show { display: inline-flex; }',
+    '.pv-framed:not(.pv-device) .pv-qr-btn { box-sizing: border-box; border: 1px solid rgba(28, 27, 25, .28); background: transparent; color: #1c1b19; font: 400 13px/19.5px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.078px; padding: 0 16px; }',
+    '.pv-framed:not(.pv-device) .pv-qr-copy.is-copied, .pv-framed:not(.pv-device) .pv-qr-show[aria-expanded="true"] { background: rgba(28, 27, 25, .07); color: #1c1b19; }',
+    '@media (hover: hover) { .pv-framed:not(.pv-device) .pv-qr-copy:not(.is-copied):hover, .pv-framed:not(.pv-device) .pv-qr-show[aria-expanded="false"]:hover { background: rgba(28, 27, 25, .05); } }',
+    '.pv-framed:not(.pv-device) .pv-qr-btn:focus-visible { outline: 2px solid #1c1b19; outline-offset: 2px; }',
+    '.pv-framed:not(.pv-device) .pv-qr-url { display: none; }',
+    '.pv-framed:not(.pv-device) .pv-qr-pop { position: absolute; left: 24px; bottom: calc(100% + 8px); z-index: 5; display: flex; align-items: center; gap: 16px; width: 320px; padding: 16px; border-radius: 12px; background: #fff; color: #1a1a1a; box-shadow: var(--shadow-3); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity var(--dur-small) var(--ease-out), transform var(--dur-small) var(--ease-out), visibility 0s linear var(--dur-small); }',
+    '.pv-framed:not(.pv-device) .pv-qr.is-open .pv-qr-pop { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }',
+    '.pv-framed:not(.pv-device) .pv-qr-pop .pv-qr-code { flex: none; }',
+    '.pv-framed:not(.pv-device) .pv-qr-pop .pv-qr-p { margin: 0; color: #333; }',
+    // The annotations slide up into place as they open, and settle down and fade as they close (the box is always laid out; the
+    // frame's script only sets hidden, so the hidden state is drawn here instead of display: none). Arrivals decelerate, exits are quicker
+    '.pv-framed:not(.pv-device) .pv-notes.cn-notes { transition: transform .5s cubic-bezier(.16, 1, .3, 1), opacity .34s cubic-bezier(.16, 1, .3, 1), visibility 0s; }',
+    '.pv-framed:not(.pv-device) .pv-notes.cn-notes[hidden] { display: block !important; opacity: 0; transform: translateY(28px); visibility: hidden; pointer-events: none; transition: transform .24s cubic-bezier(.4, 0, .2, 1), opacity .16s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .24s; }',
+    '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track { transition: background-color .22s cubic-bezier(.16, 1, .3, 1); }',
+    '.pv-framed:not(.pv-device) .sh-archive { transition: opacity .16s cubic-bezier(.16, 1, .3, 1); }',
+    '@media (hover: hover) { .pv-framed:not(.pv-device) .sh-archive:hover { opacity: .72; } }',
+    '.pv-framed:not(.pv-device) .pv-qr-btn { transition: background-color .16s cubic-bezier(.16, 1, .3, 1), color .16s cubic-bezier(.16, 1, .3, 1), transform .12s cubic-bezier(.16, 1, .3, 1); }',
+    '.pv-framed:not(.pv-device) .pv-qr-btn:active { transform: scale(.96); }',
+    '@media (prefers-reduced-motion: reduce) { .pv-framed:not(.pv-device) .pv-qr-pop { transform: none !important; transition-duration: 1ms !important; } .pv-framed:not(.pv-device) .pv-notes.cn-notes, .pv-framed:not(.pv-device) .pv-notes.cn-notes[hidden] { transform: none; transition: opacity .15s linear, visibility 0s linear .15s; } .pv-framed:not(.pv-device) .pv-qr-btn:active { transform: none; } }'
+  ].join('\n');
+  var notesOn = { 1: false, 2: false, 3: false };
+  function applyNotes() { page.classList.toggle('sh-notes-on', !!notesOn[current]); }
+  function prep(n) {
+    var d; try { d = frames[n].contentDocument; } catch (e) { return; }
+    if (!d || !d.head || !d.body) return;
+    // Reset (and any reload) starts the frame over: hold it again until the next load has been restyled
+    if (!d.__shHold) { d.__shHold = true; try { d.defaultView.addEventListener('pagehide', function () { hold(n); }); } catch (e) {} }
+    if (!d.getElementById('sh-panel-style')) { var st = d.createElement('style'); st.id = 'sh-panel-style'; st.textContent = PANEL; d.head.appendChild(st); }
+    var notes = d.getElementById('cn-notes'), concept = d.querySelector('.pv-concept'), sw = d.querySelector('.pv-switches');
+    // The description of the prototype lives in its annotations now, as an About block above them
+    if (notes && concept && !notes.querySelector('.sh-about')) {
+      var about = d.createElement('div'); about.className = 'sh-about';
+      [].slice.call(concept.querySelectorAll('.pv-h2, .pv-p')).forEach(function (el) { about.appendChild(el); });
+      notes.insertBefore(about, notes.firstChild);
+    }
+    // View archive sits beside the Annotations switch (it was a quiet link at the foot of the panel)
+    var arc = null; // archived copy: no View archive or View components links, which would lead outside this folder
+    if (arc && sw && !sw.contains(arc)) { arc.textContent = 'View archive'; arc.classList.add('sh-archive'); sw.appendChild(arc); }
+    // View components (2 Dec 2026) sits beside it and opens the components page in masters/, which links back here
+    if (arc && sw && !d.getElementById('sh-components')) {
+      var cmp = d.createElement('a'); cmp.id = 'sh-components'; cmp.className = 'sh-archive'; cmp.target = '_top'; cmp.textContent = 'View components';
+      cmp.href = new URL('masters/', location.href).href; sw.insertBefore(cmp, arc.nextSibling);
+    }
+    // Which rows show above the panel depends on whether its annotations are on
+    var tg = d.getElementById('cn-notes-toggle');
+    if (tg) {
+      var read = function () { notesOn[n] = tg.getAttribute('aria-checked') === 'true'; if (n === current) applyNotes(); };
+      if (window.MutationObserver) new MutationObserver(read).observe(tg, { attributes: true, attributeFilter: ['aria-checked'] });
+      read();
+    }
+  }
+  function settled() { if (page.classList.contains('sh-still')) requestAnimationFrame(function () { requestAnimationFrame(function () { page.classList.remove('sh-still'); }); }); }
+  NS.forEach(function (n) { frames[n].addEventListener('load', function () { prep(n); syncRoom(); if (n === current) settled(); release(n); }); });
+  setTimeout(settled, 2500); // a frame that cannot be reached still leaves the still state
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(bar);
+  measure();
+  function show(n) {
+    current = n;
+    load(n);
+    NS.forEach(function (k) { frames[k].inert = k !== n; frames[k].setAttribute('aria-hidden', k === n ? 'false' : 'true'); });
+    tabs.forEach(function (a) {
+      var on = Number(a.getAttribute('data-version')) === n;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    note.textContent = NOTE[n];
+    applyNotes();
+    try { history.replaceState(history.state, '', location.pathname + '?' + ['phase=' + PHASE[n]].concat(rest()).join('&') + (n === first ? hash : '')); } catch (e) {}
+  }
+  // For the Settings menu inside a version on a phone: the prototypes in nav order, the one showing marked, and a way to show one.
+  // Picked from that menu, focus goes to the shown version's own Settings icon, so it is not left in a frame that is now out of reach
+  window.pvShellPicks = function () { return tabs.map(function (a) { var n = Number(a.getAttribute('data-version')); return { n: n, name: a.querySelector('.sh-tab-t').textContent, on: n === current }; }); };
+  window.pvShellShow = function (n, fromMenu) {
+    if (!frames[n]) return;
+    show(n);
+    if (!fromMenu) return;
+    // A version opened for the first time is still loading: its icon gets focus once it is there
+    var cogOf = function () { try { return frames[n].contentDocument.getElementById('tp-dev-set'); } catch (e) { return null; } };
+    var to = function () { var c = cogOf(); if (c) { frames[n].focus(); c.focus({ preventScroll: true }); } };
+    if (cogOf() && frames[n].contentDocument.readyState === 'complete') to(); else frames[n].addEventListener('load', to, { once: true });
+  };
+  tabs.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; // open in a new tab as usual
+      e.preventDefault();
+      show(Number(a.getAttribute('data-version')));
+    });
+  });
+  show(first);
+})();</script>
+</body>
+</html>
