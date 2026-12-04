@@ -60,7 +60,7 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 
 | Component | Copy in this prototype | Copied from | Copied | Differs by |
 | --- | --- | --- | --- | --- |
-| Where the matches are (the map and match list) | `v1/ex-where-the-matches.js`, `.css`, drawn into `#ex-wm` | `../masters/where-the-matches/` (from Phase 1's section) | 1 Dec 2026 | settings only (prefix `ex-`, heading `h3`); the layers add-on since 2 Dec 2026, without Add on a pin's sheet (`WMADD` false) |
+| Where the matches are (the map and match list) | `v1/ex-where-the-matches.js`, `.css`, drawn into `#ex-wm` | `../masters/where-the-matches/` (from Phase 1's section) | 1 Dec 2026 | settings only (prefix `ex-`, heading `h3`); the layers add-on since 2 Dec 2026, with Add on a pin's sheet; the split filters with Later rounds beside the count, pinch to zoom, and every team picked, not only the first (`WMMULTI`), all 3 Dec 2026 |
 | The drawn NSW base map | `v1/ex-nsw-basemap.js` (`window.exBaseMap`), also read by the trip map | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
 | Fan spots (sample fan zones, villages and pubs) | `v1/v1-fanspots.js` | `../masters/fan-spots/` | 2 Dec 2026 | file and global keep `v1-` / `v1FanSpots` |
 | The match fixtures and the data around them | `concepts-fixtures.js` (name kept) | `../masters/fixtures/` (from Phase 2's copy) | 2 Dec 2026 | none |

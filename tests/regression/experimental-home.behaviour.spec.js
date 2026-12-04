@@ -178,6 +178,21 @@ test.describe('Experimental: Pick another team', () => {
   });
 });
 
+// 3 Dec 2026 (asked for, Figma 591:3347): on Home the tabs float over the top of the hero picture, and the picture starts
+// straight under the header, on a phone and in the phone frame beside the viewer on a desktop
+test.describe('Experimental: the hero meets the header', () => {
+  for (const [size, q] of [[{ width: 390, height: 844 }, '?phone&theme=hifi&reset'], [{ width: 1440, height: 900 }, '?theme=hifi&reset']]) {
+    test(`the tabs sit over the picture, which butts up against the header (${size.width} wide)`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/wireframes/experimental/frame.html' + q);
+      await expect(page.locator('#tp-phone .tp-home-hero')).toBeVisible();
+      const g = await page.evaluate(() => { const ph = document.getElementById('tp-phone'), n = ph.querySelector('.tp-cap-wrap').getBoundingClientRect(), h = ph.querySelector('.tp-home-hero').getBoundingClientRect(), t = ph.querySelector('.tp-top').getBoundingClientRect();
+        return { butts: Math.abs(h.top - t.bottom) <= 1, over: n.top > h.top && n.top < h.bottom }; });
+      expect(g).toEqual({ butts: true, over: true });
+    });
+  }
+});
+
 // 3 Dec 2026 (asked for): on Drop goal's team step the line under the heading sits as far from the heading as from the cards,
 // on a phone (the grid) and on desktop (the fan), and the grid keeps a margin either side of the cards
 test.describe('Experimental: Drop goal\'s team step (3 Dec 2026)', () => {
