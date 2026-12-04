@@ -1,4 +1,4 @@
-/* COPY of masters/idea-sheet/idea-sheet.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:da950621e82c copy:d100eabad37e */
+/* COPY of masters/idea-sheet/idea-sheet.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:2c3a7af51272 copy:ddf22a4827a2 */
 /* An idea's details sheet (2 Dec 2026, from Phase 2's sheet for an idea: v1/v1-third-half.js ideaDetail and the #tp-pm bar).
    One master, in masters/idea-sheet/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- idea-sheet <prototype>
@@ -7,12 +7,12 @@
    false and false, true or false, whether the kind line (Half-day idea · Sydney) and the fit line (Fits Sat 2 Oct: …)
    show. Phase 1 has neither: it has no days or plan to work them out from. true: the name level with Add (where there is no
    kind line) and each Practical details label above its text; true in Phase 1 only (3 Dec 2026). 40px: the room under the
-   links at the foot of the sheet: 40px in Phase 1 (3 Dec 2026, asked for), 16px in Phase 2 and Experimental.
+   links at the foot of the sheet: 40px in Phase 1 (3 Dec 2026, asked for), 16px in Experimental.
 
    window.v2IdeaSheet:
    - bar(o): the sheet's top bar: a back arrow (o.back, its attribute; left out when none), the kind of sheet (o.kindId, the
-     element the page writes it into) and the close cross (o.close, its attribute). Phase 2 and Experimental's every sheet
-     uses it, as their #tp-pm; Phase 1's map pins' sheet too.
+     element the page writes it into) and the close cross (o.close, its attribute). Experimental's every sheet
+     uses it, as its #tp-pm; Phase 1's map pins' sheet too.
    - body(o): what an idea's sheet holds, in this order: the picture (o.img, the name its picture is filed under, or the title; and o.imgLabel), the kind line
      (o.kind) with Add on the right (o.add, the page's own button: each prototype's plan works its own way), the name (o.title,
      o.titleGap when it is a placeholder), the fit line (o.fit), Practical details (o.getting, the Getting there answer, and
@@ -45,7 +45,7 @@
     var url = o.url, site = url ? (/visitnsw\.com/.test(url) ? 'visitnsw.com' : 'sydney.com') : (o.outside ? 'visitnsw.com' : 'sydney.com');
     var sample = !url; if (sample) url = 'https://www.' + site + '/';
     // With the maps-links component (Phase 1 and Experimental, 3 Dec 2026) directions go by coordinates: o.ll, the place, and
-    // o.fromLL, where they stay; a place with no coordinates gets no directions link. Phase 2 has no copy and keeps its text link
+    // o.fromLL, where they stay; a place with no coordinates gets no directions link. A page without it keeps the text link
     var M = window.v2Maps, from = o.from || '', dir;
     if (M) { dir = M.directions(o.fromLL, o.ll); if (!o.fromLL) from = ''; }
     else dir = 'https://www.google.com/maps/dir/?api=1' + (from ? '&origin=' + encodeURIComponent(from + ', NSW, Australia') : '') + '&destination=' + encodeURIComponent(o.title + (o.where ? ', ' + o.where : '') + ', NSW, Australia');

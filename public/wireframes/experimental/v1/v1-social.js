@@ -1,4 +1,4 @@
-/* COPY of masters/social/social.js for Experimental (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:7b9df0ecc114 copy:0e5660f0ff6c */
+/* COPY of masters/social/social.js for Experimental (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:76e0e144bd46 copy:5bf8b8f2ba6b */
 /* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy). The Home section (#tp-soc): a ring for each account that has
    stories, a row of recent posts and a Visit button for each account; and the viewer, over the whole phone, which plays an
    account's stories or shows one post. Data: window.cnSocial (concepts-social.js, all gap fields, invented sample content;
@@ -18,14 +18,7 @@
   /* FANS: false in Phase 1, which hides pubs to watch the matches at until it has the data (3 Dec 2026, approved), so the
      Marrickville pub crawl post is left out there (prototypes.json) */
   if (!true) posts = posts.filter(function (p) { return !/\bpub/i.test(p.caption || ''); });
-  /* NSWSOC: Visit NSW's accounts beside Sydney's (4 Dec 2026, asked for) in Phase 1 and Experimental; false in Phase 2, which
-     is frozen, so its accounts, stories and posts stay Sydney's only (prototypes.json) */
-  if (!true) {
-    var nswIds = accounts.filter(function (a) { return a.nsw; }).map(function (a) { return a.id; });
-    accounts = accounts.filter(function (a) { return !a.nsw; });
-    stories = stories.filter(function (s) { return nswIds.indexOf(s.account) < 0; });
-    posts = posts.filter(function (p) { return nswIds.indexOf(p.account) < 0; });
-  }
+  // Visit NSW's accounts sit beside Sydney's (4 Dec 2026, asked for)
   if (!accounts.length) return; // empty state: nothing to follow, so the section stays hidden
   sec.hidden = false;
   var STORE = 'tp-soc-v1', MS = 5000;

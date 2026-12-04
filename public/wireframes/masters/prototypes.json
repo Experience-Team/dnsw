@@ -11,16 +11,6 @@
       "flow": "v2",
       "heading": "h2"
     },
-    "phase2": {
-      "name": "Phase 2",
-      "page": "prototype-pick-your-team-v1-frame.html",
-      "dir": "v1",
-      "prefix": "v1-",
-      "global": "v1",
-      "picker": "tpPicker",
-      "flow": "c",
-      "heading": "h3"
-    },
     "experimental": {
       "name": "Experimental",
       "page": "experimental/frame.html",
@@ -39,7 +29,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "why": {
@@ -64,50 +53,25 @@
         "phase1": [
           "layers"
         ],
-        "phase2": [
-          "layers"
-        ],
         "experimental": [
           "layers"
         ]
       },
       "why": {
         "layers": "The map's Ideas and Fan zones and pubs layers and a pin's details sheet: Phase 1 only from 1 Dec 2026; in every prototype since 2 Dec 2026 (asked for), so the home page map is the same everywhere.",
-        "tokens": "SPOTG is the fan-spots component's global (Experimental keeps Phase 2's v1FanSpots). WMADD: Add on a pin's sheet, in Phase 1, whose Your plan keeps ideas and fan spots, and in Experimental (3 Dec 2026), whose plan supplies its own Add through window.exMapAdd; Phase 2's plan keeps ideas against days, so its pin sheets show the details without Add. VENUE: the page's venue-name lookup (window.cnVenue, concepts-fixtures.js), so pins, match cards and a stadium's sheet use the venue's one name; null in Phase 2, which keeps its short pin labels (Olympic Park, Moore Park, Newcastle) and the fixture's name (3 Dec 2026). WMSPLIT: the filters split into whose matches, a Later rounds switch and city buttons on the map, with rectangle stadium pins and pill idea pins (3 Dec 2026, after testing); false in Phase 2, which keeps its one row of filters and round pins. WMCROSS: hides the full-screen map's cross while the map grows or shrinks (3 Dec 2026); ':not(*)' in Phase 2, which is frozen, so its cross stays as it was. WMPINCH: pinch to zoom the map, and drag it once zoomed in (3 Dec 2026, asked for); false in Phase 2, which is frozen. WMMULTI: the map, list and filters follow every team picked, not only the first (3 Dec 2026, asked for); false in Phase 1, which follows one team. FANS: the Fan zones and pubs layer; false in Phase 1 (3 Dec 2026, asked for), which has no fan zone or pub data yet, true in Phase 2 (frozen) and Experimental."
+        "tokens": "SPOTG is the fan-spots component's global (Experimental keeps Phase 2's v1FanSpots). WMMULTI: the map, list and filters follow every team picked, not only the first (3 Dec 2026, asked for); false in Phase 1, which follows one team. FANS: the Fan zones and pubs layer; false in Phase 1 (3 Dec 2026, asked for), which has no fan zone or pub data yet; true in Experimental."
       },
       "settings": {
         "phase1": {
           "tokens": {
             "SPOTG": "v2",
-            "WMADD": "true",
-            "VENUE": "window.cnVenue",
-            "WMSPLIT": "true",
-            "WMCROSS": "",
-            "WMPINCH": "true",
             "WMMULTI": "false",
             "FANS": "false"
-          }
-        },
-        "phase2": {
-          "tokens": {
-            "SPOTG": "v1",
-            "WMADD": "false",
-            "VENUE": "null",
-            "WMSPLIT": "false",
-            "WMCROSS": ":not(*)",
-            "WMPINCH": "false",
-            "WMMULTI": "true",
-            "FANS": "true"
           }
         },
         "experimental": {
           "tokens": {
             "SPOTG": "v1",
-            "WMADD": "true",
-            "VENUE": "window.cnVenue",
-            "WMSPLIT": "true",
-            "WMCROSS": "",
-            "WMPINCH": "true",
             "WMMULTI": "true",
             "FANS": "true"
           }
@@ -120,7 +84,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
@@ -141,7 +104,6 @@
       "keepNames": true,
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "why": {
@@ -160,41 +122,28 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
-        "phase2": {
-          "prefix": "tp-",
-          "global": "tp",
-          "filePrefix": "v1-",
-          "tokens": {
-            "FANS": "true",
-            "NSWSOC": "false"
-          }
-        },
         "experimental": {
           "prefix": "tp-",
           "global": "tp",
           "filePrefix": "v1-",
           "tokens": {
-            "FANS": "true",
-            "NSWSOC": "true"
+            "FANS": "true"
           }
         },
         "phase1": {
           "tokens": {
-            "FANS": "false",
-            "NSWSOC": "true"
+            "FANS": "false"
           }
         }
       },
       "why": {
         "all": "Sydney on social, its viewer and its sample data. From Phase 2's copy (2 Dec 2026), whose Visit links open the real Instagram and TikTok accounts in a new tab; Phase 1's were placeholders until then.",
-        "phase2": "Phase 2 and Experimental keep their tp-soc classes, tpSocial global and v1-social.js file names, which their pages and tests use.",
-        "experimental": "As Phase 2.",
+        "experimental": "Experimental keeps its tp-soc classes, tpSocial global and v1-social.js file names (from Phase 2), which its page and tests use.",
         "keepNames": "concepts-social.js is the data file the pages load by that name.",
-        "tokens": "FANS: false in Phase 1 (3 Dec 2026, approved), which leaves out the Marrickville pub crawl post while pubs to watch the matches at are hidden; true in Phase 2 (frozen) and Experimental. NSWSOC: Visit NSW's Instagram and TikTok beside Sydney's (4 Dec 2026, asked for), true in Phase 1 and Experimental; false in Phase 2 (frozen), which keeps Sydney's two accounts only."
+        "tokens": "FANS: false in Phase 1 (3 Dec 2026, approved), which leaves out the Marrickville pub crawl post while pubs to watch the matches at are hidden; true in Experimental."
       }
     },
     "drop-goal": {
@@ -211,7 +160,6 @@
       "folder": true,
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
@@ -224,25 +172,7 @@
             "NAME": "Phase 1",
             "TABLE": "false",
             "FOCUSRING": "\n<link rel=\"stylesheet\" href=\"../no-focus-ring.css\" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->",
-            "VENUE": "window.cnVenue",
-            "LOGOFOOT": "true",
-            "DGFILL": "true",
             "FANS": "false"
-          }
-        },
-        "phase2": {
-          "dest": "drop-goal-v2",
-          "tokens": {
-            "PLAY": "sbPlay",
-            "SAVED": "sbSaved",
-            "STORE": "flow-c:",
-            "NAME": "Phase 2",
-            "TABLE": "true",
-            "FOCUSRING": "",
-            "VENUE": "null",
-            "LOGOFOOT": "false",
-            "DGFILL": "false",
-            "FANS": "true"
           }
         },
         "experimental": {
@@ -254,16 +184,13 @@
             "NAME": "Experimental",
             "TABLE": "true",
             "FOCUSRING": "\n<link rel=\"stylesheet\" href=\"../no-focus-ring.css\" /><!-- TEMPORARY: hides every focus state for the videos; remove before production -->",
-            "VENUE": "window.cnVenue",
-            "LOGOFOOT": "true",
-            "DGFILL": "true",
             "FANS": "true"
           }
         }
       },
       "why": {
         "all": "Drop goal, in its own frame. From Phase 2's copy (2 Dec 2026, agreed): the 28 Nov playtest changes reach every prototype. The practice kick in its own frame (banner, steps, finger or pointer, lights off then on) was Experimental only, then went to all three (3 Dec 2026, asked for).",
-        "tokens": "PLAY and SAVED are the page's own objects the game talks to; STORE is the page's storage prefix, so the game's keys sit with the page's and Reset clears them (Experimental's page files Phase 2's flow-c: keys under its own exp:, so its keys are exp:flow-c:; until 2 Dec 2026 its game used flow-c: alone, so it never saw the page's plan and its count stayed at 0); NAME is the tab title; FOCUSRING is the temporary stylesheet that hides focus states for the videos: Phase 1's, and Experimental's own copy since 4 Dec 2026 (asked for); empty in Phase 2, which is frozen. TABLE: whether the nation table shows, with Share the table and a goal's +3 and points; off in Phase 1 (2 Dec 2026, asked for), where they are taken out of the game. VENUE: the venue-name lookup (window.cnVenue, concepts-fixtures.js), so the result card's match line and travel line use each stadium's one name; null in Phase 2, which keeps them as they were (3 Dec 2026). LOGOFOOT: the logo bottom right and a wider Invite your mates (3 Dec 2026, asked for); false in Phase 2, which is frozen. DGFILL: every place and watch party without a picture takes the closest match, marked stand-in (3 Dec 2026, asked for); false in Phase 2, which is frozen and keeps the poster. FANS: whether there are places to watch the matches; false in Phase 1 (3 Dec 2026, asked for), which has no fan zone, village or pub data yet, so a team with no NSW match gets no watch parties and a goal lands on places in Sydney and Newcastle. True in Phase 2 (frozen) and Experimental. Set it to true in Phase 1 when the data comes.",
+        "tokens": "PLAY and SAVED are the page's own objects the game talks to; STORE is the page's storage prefix, so the game's keys sit with the page's and Reset clears them (Experimental's page files Phase 2's flow-c: keys under its own exp:, so its keys are exp:flow-c:; until 2 Dec 2026 its game used flow-c: alone, so it never saw the page's plan and its count stayed at 0); NAME is the tab title; FOCUSRING is the temporary stylesheet that hides focus states for the videos: Phase 1's, and Experimental's own copy since 4 Dec 2026 (asked for). TABLE: whether the nation table shows, with Share the table and a goal's +3 and points; off in Phase 1 (2 Dec 2026, asked for), where they are taken out of the game. FANS: whether there are places to watch the matches; false in Phase 1 (3 Dec 2026, asked for), which has no fan zone, village or pub data yet, so a team with no NSW match gets no watch parties and a goal lands on places in Sydney and Newcastle. True in Experimental. Set it to true in Phase 1 when the data comes.",
         "dest": "The folder each prototype's page already loads the game from."
       }
     },
@@ -274,7 +201,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
@@ -283,13 +209,6 @@
             "B": "v2-p1",
             "H2": "h3",
             "ADD": "<button type=\"button\" class=\"v2-add\" data-v2-add=\"region:{id}\"></button>"
-          }
-        },
-        "phase2": {
-          "tokens": {
-            "B": "v1-p",
-            "H2": "h4",
-            "ADD": ""
           }
         },
         "experimental": {
@@ -302,7 +221,7 @@
       },
       "why": {
         "all": "Go beyond the match: regions and road trips. From Phase 1's copy (2 Dec 2026, agreed): every prototype has the travel line and the row that runs edge to edge.",
-        "tokens": "B is the id and class stem each page already uses for its Home sections (v2-p1, v1-p); H2 is the card title's heading level, one under the section's. ADD is the page's Add button for a region (2 Dec 2026): Phase 1's, which its Your plan reads; empty in Phase 2 and Experimental, whose plans keep days and ideas, not regions."
+        "tokens": "B is the id and class stem each page already uses for its Home sections (v2-p1, v1-p); H2 is the card title's heading level, one under the section's. ADD is the page's Add button for a region (2 Dec 2026): Phase 1's, which its Your plan reads; empty in Experimental, whose plan keeps days and ideas, not regions."
       }
     },
     "faqs": {
@@ -311,29 +230,20 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "why": {
         "all": "Rugby World Cup 2027 FAQs: the six questions and answers supplied on 22 Nov 2026, the same everywhere. The footer and hero stay in each page's HTML (agreed 2 Dec 2026).",
-        "tokens": "VENUE: the page's venue-name lookup (window.cnVenue, concepts-fixtures.js), so the transport answer names each stadium by its one name; null in Phase 2, which keeps the answer as supplied (Phase 2 must not change, 3 Dec 2026). FANS: false in Phase 1 (3 Dec 2026, asked for), which leaves out the fan festivals question until there is fan zone data; true in Phase 2 (frozen) and Experimental."
+        "tokens": "FANS: false in Phase 1 (3 Dec 2026, asked for), which leaves out the fan festivals question until there is fan zone data; true in Experimental."
       },
       "settings": {
         "phase1": {
           "tokens": {
-            "VENUE": "window.cnVenue",
             "FANS": "false"
-          }
-        },
-        "phase2": {
-          "tokens": {
-            "VENUE": "null",
-            "FANS": "true"
           }
         },
         "experimental": {
           "tokens": {
-            "VENUE": "window.cnVenue",
             "FANS": "true"
           }
         }
@@ -346,7 +256,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
@@ -356,14 +265,6 @@
             "FIT": "false",
             "STACK": "true",
             "ISFOOT": "40px"
-          }
-        },
-        "phase2": {
-          "tokens": {
-            "KIND": "true",
-            "FIT": "true",
-            "STACK": "false",
-            "ISFOOT": "16px"
           }
         },
         "experimental": {
@@ -376,8 +277,8 @@
         }
       },
       "why": {
-        "all": "An idea’s details sheet: its top bar and what it holds, from Phase 2’s sheet (2 Dec 2026, agreed). Phase 2 and Experimental open it from their plan; Phase 1 from an idea pin on the map. Each page passes its own text and its own Add button, as each plan works its own way.",
-        "tokens": "KIND and FIT: whether the kind line (Half-day idea · Sydney) and the fit line (Fits Sat 2 Oct: …) show. Off in Phase 1, which has no days or plan to work them out from (agreed 2 Dec 2026). STACK: the name level with Add where there is no kind line, and each Practical details label above its text; ISFOOT: the room at the sheet's foot, 40px. Both Phase 1 only (3 Dec 2026, asked for); Phase 2 is frozen and Experimental keeps Phase 2's layout."
+        "all": "An idea’s details sheet: its top bar and what it holds, from Phase 2’s sheet (2 Dec 2026, agreed). Experimental opens it from its plan; Phase 1 from an idea pin on the map. Each page passes its own text and its own Add button, as each plan works its own way.",
+        "tokens": "KIND and FIT: whether the kind line (Half-day idea · Sydney) and the fit line (Fits Sat 2 Oct: …) show. Off in Phase 1, which has no days or plan to work them out from (agreed 2 Dec 2026). STACK: the name level with Add where there is no kind line, and each Practical details label above its text; ISFOOT: the room at the sheet's foot, 40px. Both Phase 1 only (3 Dec 2026, asked for); Experimental keeps Phase 2's layout."
       }
     },
     "articles": {
@@ -391,33 +292,23 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "why": {
         "all": "The article grid, Some Post-Match Highlights on Home: the articles (heads and sells supplied by the user on 2 Dec 2026) and their tile. Each page keeps its own article page around it (Phase 1 adds Add; the fan zones article, opened from At a glance's card and left out of the grid with grid: false, is in every prototype since 2 Dec 2026).",
-        "tokens": "SPOTG is the fan-spots component's global, for the fan zones article's cards (Experimental keeps Phase 2's v1FanSpots). FANS: false in Phase 1 (3 Dec 2026, asked for), which leaves out the fan zones article until there is fan zone data (Best Newcastle pubs to watch the match was put back on 4 Dec 2026, asked for), and drops the phrases naming a pub or villages from the George Gregan and day trips sells; true in Phase 2 (frozen) and Experimental. TEXT: true in Phase 1 and Experimental (4 Dec 2026, asked for), where a tile with no picture yet is text only, with a 1px rule above it and 12px under the rule, instead of the empty \"To be sourced\" frame; false in Phase 2 (frozen), which keeps the frame. The components page's test bed switches it."
+        "tokens": "SPOTG is the fan-spots component's global, for the fan zones article's cards (Experimental keeps Phase 2's v1FanSpots). FANS: false in Phase 1 (3 Dec 2026, asked for), which leaves out the fan zones article until there is fan zone data (Best Newcastle pubs to watch the match was put back on 4 Dec 2026, asked for), and drops the phrases naming a pub or villages from the George Gregan and day trips sells; true in Experimental."
       },
       "settings": {
         "phase1": {
           "tokens": {
             "SPOTG": "v2",
-            "FANS": "false",
-            "TEXT": "true"
-          }
-        },
-        "phase2": {
-          "tokens": {
-            "SPOTG": "v1",
-            "FANS": "true",
-            "TEXT": "false"
+            "FANS": "false"
           }
         },
         "experimental": {
           "tokens": {
             "SPOTG": "v1",
-            "FANS": "true",
-            "TEXT": "true"
+            "FANS": "true"
           }
         }
       }
@@ -429,7 +320,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "why": {
@@ -443,7 +333,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
@@ -451,14 +340,6 @@
           "tokens": {
             "PLAY": "v2Play",
             "GAME": "v2/drop-goal/index.html"
-          }
-        },
-        "phase2": {
-          "prefix": "sb-",
-          "global": "sb",
-          "tokens": {
-            "PLAY": "sbPlay",
-            "GAME": "v1/drop-goal-v2/index.html"
           }
         },
         "experimental": {
@@ -471,9 +352,8 @@
         }
       },
       "why": {
-        "all": "Home's Play section: how to play (the game playing itself), which opens the game when tapped (Play now and Or see all the places removed 3 Dec 2026). From Phase 1's (2 Dec 2026, asked for): Phase 2 and Experimental take its intro line and its desktop layout (the words in 4 columns, the picture in 8).",
-        "phase2": "Phase 2 and Experimental keep their sb- ids and classes and sbDemoSync, which their game layer (sb-play.js) and tests use.",
-        "experimental": "As Phase 2.",
+        "all": "Home's Play section: how to play (the game playing itself), which opens the game when tapped (Play now and Or see all the places removed 3 Dec 2026). From Phase 1's (2 Dec 2026, asked for): Experimental takes its intro line and its desktop layout (the words in 4 columns, the picture in 8).",
+        "experimental": "Experimental keeps its sb- ids and classes and sbDemoSync (from Phase 2), which its game layer (sb-play.js) and tests use.",
         "tokens": "PLAY is the page's game layer (its isOpen); GAME is the game's page, relative to the prototype's page."
       }
     },
@@ -483,7 +363,6 @@
         "sheet-frame.css"
       ],
       "in": {
-        "phase2": [],
         "experimental": []
       },
       "why": {
@@ -499,7 +378,7 @@
         "phase1": []
       },
       "why": {
-        "all": "Section links (3 Dec 2026, asked for): a row of links to the page’s sections, pinned to the top once the page is scrolled into, in step with the page. Phase 1 only for now; kept as a master so Phase 2 and Experimental can take a copy later. Each page marks the sections to link with data-<prefix>sl=\"Label\"."
+        "all": "Section links (3 Dec 2026, asked for): a row of links to the page’s sections, pinned to the top once the page is scrolled into, in step with the page. Phase 1 only for now; kept as a master so Experimental can take a copy later. Each page marks the sections to link with data-<prefix>sl=\"Label\"."
       }
     },
     "share-options": {
@@ -509,15 +388,9 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
-        "phase2": {
-          "prefix": "tp-",
-          "global": "tp",
-          "filePrefix": "v1-"
-        },
         "experimental": {
           "prefix": "tp-",
           "global": "tp",
@@ -526,8 +399,7 @@
       },
       "why": {
         "all": "Share and export options (3 Dec 2026, asked for): the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, and the rule that Share (the phone's own share options) shows on phones only. From Phase 2's (agreed 3 Dec 2026), so Phase 1 takes its icons, the panel under a row, the toast and Send again. Each page keeps the sheet the options open in and what its plan holds (the text formats, table, calendar and maps lists, link), handed over as src.",
-        "phase2": "Phase 2 and Experimental keep their tp-ss ids and classes and the v1- file name, which their pages, annotations and tests use.",
-        "experimental": "As Phase 2."
+        "experimental": "Experimental keeps its tp-ss ids and classes and the v1- file name (from Phase 2), which its page, annotations and tests use."
       }
     },
     "maps-links": {
@@ -539,15 +411,15 @@
         "experimental": []
       },
       "why": {
-        "all": "Every Google Maps and Apple Maps link the plan builds (3 Dec 2026, asked for after testing): each stop by its coordinates, a suburb or region by a fixed centre point, the name only a label. Phase 1 and Experimental only: Phase 2 must not change, so it has no copy, and the idea sheet and the map layers keep their old text links where window.__G__Maps is missing."
+        "all": "Every Google Maps and Apple Maps link the plan builds (3 Dec 2026, asked for after testing): each stop by its coordinates, a suburb or region by a fixed centre point, the name only a label. Phase 1 and Experimental."
       }
     }
   },
   "why": {
     "prefix": "Each prototype's own class, id and file prefix, so its copies never clash with another's. Experimental has its own (ex-) for components since 1 Dec 2026; the rest of Experimental still shares v1- with Phase 2.",
     "global": "Each prototype's own global names (v2Matches, v1BaseMap), for the same reason.",
-    "picker": "The team picker each page already has: Phase 1's is its own copy (v2Picker); Phase 2 and Experimental keep the original name (tpPicker).",
+    "picker": "The team picker each page already has: Phase 1's is its own copy (v2Picker); Experimental keeps the original name (tpPicker).",
     "flow": "The page's data-flow attribute, which the component's desktop rules repeat so they outrank the page's own desktop layout (shared.css).",
-    "heading": "Each page's heading levels: Phase 1's Home sections are h2 under its one h1; Phase 2's and Experimental's are h3."
+    "heading": "Each page's heading levels: Phase 1's Home sections are h2 under its one h1; Experimental's are h3."
   }
 }

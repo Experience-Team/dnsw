@@ -9,7 +9,7 @@ window.cnSocial = {
     { id: 'ig', platform: 'instagram', name: 'Sydney', handle: '@sydney', url: 'https://instagram.com/sydney' },
     { id: 'tt', platform: 'tiktok', name: 'Sydney', handle: '@sydney', url: 'https://tiktok.com/@sydney' },
     // 4 Dec 2026 (asked for): Visit NSW's accounts beside Sydney's, so the section covers NSW as its heading says. Handles and
-    // links are sample until confirmed. nsw marks them: the NSWSOC token leaves them out in Phase 2, which is frozen
+    // links are sample until confirmed. nsw marks them
     { id: 'ig-nsw', platform: 'instagram', name: 'NSW', handle: '@visitnsw', url: 'https://instagram.com/visitnsw', nsw: true },
     { id: 'tt-nsw', platform: 'tiktok', name: 'NSW', handle: '@visitnsw', url: 'https://tiktok.com/@visitnsw', nsw: true }
   ],

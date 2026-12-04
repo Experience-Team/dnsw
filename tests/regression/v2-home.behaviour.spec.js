@@ -1,6 +1,6 @@
 // Version 2 (Phase 1), Home: its sections, the header, the Play section's picture (the way into the game), How to play and Pick a team.
 // Split from v2.behaviour.spec.js on 2 Dec 2026; every test keeps its name. Every test also fails on a console error (helpers.js).
-import { test, expect, SIZES, PAGE, settled } from './helpers.js';
+import { test, expect, SIZES, settled } from './helpers.js';
 import { V2, v2url, frameOf, openGame, kickAt, inGame, seePlaces, score, demoOf, playNow, game, state, pitchClick, WIDE, PHONE, openGameAt, showCard, planBtn, sheet, homeWithPlan } from './v2-helpers.js';
 
 test.describe('Version 2', () => {

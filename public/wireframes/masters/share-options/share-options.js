@@ -3,7 +3,7 @@
    made with
      npm run component:copy -- share-options <prototype>
    and npm run component:check reports where copies differ. Change the master, then copy it into every prototype that has it.
-   Tokens: __P__ the class and id prefix (Phase 2 and Experimental keep tp-, the names their pages and tests already use), __G__
+   Tokens: __P__ the class and id prefix (Experimental keeps tp-, the names its page and tests already use), __G__
    the global prefix.
 
    What it holds: the options in three groups, the same on every device but one row. Share (the phone's own share options) is
@@ -18,7 +18,7 @@
    ticks its row and says so in a toast that stays with the sheet (sticky at its foot). Where copying is blocked, the text
    shows selected under the options.
 
-   What each page keeps: the sheet the options open in (Phase 1 drills down inside Your plan; Phase 2 and Experimental stack a
+   What each page keeps: the sheet the options open in (Phase 1 drills down inside Your plan; Experimental stacks a
    sheet over the open plan), and what the plan holds, as each plan works its own way. It hands that over as `src`:
      formats: [{ id, chip, label, text(), msg }]  Copy plan's formats, the first the default
      share(): { title, text, url }                what the phone's share options get
@@ -27,11 +27,11 @@
      fileName(ext): string                        the table's file name
      cal(): [{ what, when, google, outlook }]     Add to calendar, in date order; calEmpty, the line when there is none
      places(): [{ what, when, google, apple }]    Add to maps: each place's own links, by coordinates (maps-links); or
-               [{ what, when, q }]               q, a search, place and region (Phase 2). mapsEmpty; route(): the
+               [{ what, when, q }]               q, a search, place and region. mapsEmpty; route(): the
                                                   whole route in Google Maps, or null
      scroller: the element that scrolls the options, so what opens is brought into view
-     toast: optional, the page's own toast element to use instead of the one drawn here (Phase 2 and Experimental keep
-                                                  theirs, outside the options at the sheet's foot, 3 Dec 2026, so it sits
+     toast: optional, the page's own toast element to use instead of the one drawn here (Experimental keeps
+                                                  its own, outside the options at the sheet's foot, 3 Dec 2026, so it sits
                                                   exactly where it always has)
 
    window.__G__Share.create(src) returns { el, reset(), refresh() }: the page puts el in its sheet once, calls reset() each time

@@ -16,12 +16,9 @@
   The one folder the prototypes share is `public/wireframes/assets/` (pictures and fonts). Files are only ever added to it,
   under new names; never changed or removed, as every prototype and the archive use them.
   `tests/regression/components.behaviour.spec.js` fails if a prototype loads any other file from outside its own folder.
-- **Phase 2 is frozen (from 3 Dec 2026, until the user says otherwise).** No change may alter what Phase 2 (`?phase=2`)
-  shows or does. When a fix touches something Phase 2 also uses (a master it has a copy of, shared data, a shared script or
-  test), keep Phase 2 on its current behaviour with a flag or a phase check rather than leaving it out of the fix, and say
-  in the report where that was done. For example, one name per venue is switched off in Phase 2 by setting its `VENUE`
-  token to null in `prototypes.json`. Check Phase 2 before handing over any change to shared code, even when the brief
-  doesn't mention it.
+- **The old Phase 2 is archived (4 Dec 2026).** It lives only at `public/wireframes/archive/2026-12-04/phase-2/`. The live
+  prototype has Phase 1 and Phase 2 (the folder `experimental/`, named Experimental until 4 Dec 2026), and `?phase=2` and old
+  `?phase=experimental` links open Phase 2. A master change is copied to those two only.
 - Archive folders are never edited. A snapshot under `public/wireframes/archive/<date>/<version>/` stays exactly as it
   was archived: no fixes, no tidying, no find-and-replace across the repo that reaches into it. Each copy loads only
   files inside its own folder and keeps its saved state under its own storage prefix, and
@@ -79,7 +76,7 @@ stay as they are: don't remove them, and don't spend time on them when they fail
 
 **Focus states stay hidden (from 3 Dec 2026, widened 4 Dec, until the user says otherwise).** Every visible focus state
 (outlines, rings drawn as shadows, focus borders and the phone's tap flash) stays hidden in every prototype being filmed
-(Phase 1 and Experimental), as they get in the way of the videos. Each has its own `no-focus-ring.css`. When a control or a
+(Phase 1 and Phase 2, the folder `experimental/`), as they get in the way of the videos. Each has its own `no-focus-ring.css`. When a control or a
 new prototype is added, check it shows no focus state. Don't remove them, don't list visible focus as a gap in critiques,
 audits or handovers, and don't spend time on focus-ring styling.
 

@@ -385,7 +385,7 @@
     var t = team(); if (!t) return [];
     return (window.cnFixtures || []).filter(function (f) { return f.t && /^Pool /.test(f.s) && f.t.split(' v ').indexOf(t) > -1; }).sort(function (a, b) { return dateOf(a) - dateOf(b); });
   }
-  /* Copy link (30 Nov 2026, as Phase 2 has it): a link ending ?plan=... carries this plan (the team and everything saved) as it
+  /* Copy link (30 Nov 2026, as Phase 2 had it): a link ending ?plan=... carries this plan (the team and everything saved) as it
      is now; opening it puts the plan in that browser (the restore runs first in the page) */
   function planLink() {
     var rec = {};

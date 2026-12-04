@@ -1,7 +1,7 @@
 /* The article grid, Some Post-Match Highlights on Home (2 Dec 2026). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
    Tokens: __G__ the prototype's global prefix, __P__ its class prefix, and this component's own (prototypes.json): SPOTG, the
-   fan-spots component's global; FANS; and TEXT, which makes a tile with no picture yet text only.
+   fan-spots component's global; and FANS.
 
    window.__G__Articles:
    - tile(a, after): one tile, a link to its article (?a=<slug>): the picture (an empty frame where none is supplied yet), the
@@ -23,13 +23,11 @@
   var TRIM = { '72-hours-george-gregan': [', the sports pub with the best view and', ' and'], 'carless-day-trips': [' and charming coastal villages', ''] };
   if (!__FANS__) ARTS.forEach(function (a) { var t = TRIM[a.slug]; if (t && a.dek) a.dek = a.dek.replace(t[0], t[1]); });
   function tbc(a) { return !a.body || !a.body.length; }
-  /* TEXT (4 Dec 2026, asked for): true in Phase 1 and Experimental, where a tile with no picture yet is text only, with a rule
-     above it, rather than an empty "To be sourced" frame; false in Phase 2 (frozen), which keeps the frame */
-  var TEXT = __TEXT__;
+  /* A tile with no picture yet is text only, with a rule above it, rather than an empty "To be sourced" frame (4 Dec 2026,
+     asked for) */
   function tile(a, after) {
-    var text = !a.img && TEXT;
-    var pic = a.img ? '<span class="ph-img tp-read-img" data-img="' + esc(a.img) + '" style="aspect-ratio:' + a.r + '" aria-hidden="true"></span>'
-      : text ? '' : '<span class="tp-read-img tp-read-img--none" style="aspect-ratio:' + a.r + '" aria-hidden="true"></span>';
+    var text = !a.img;
+    var pic = a.img ? '<span class="ph-img tp-read-img" data-img="' + esc(a.img) + '" style="aspect-ratio:' + a.r + '" aria-hidden="true"></span>' : '';
     return '<li class="tp-read' + (text ? ' tp-read--text' : '') + '"><a class="tp-read-a" href="?a=' + esc(a.slug) + '" data-read="' + esc(a.slug) + '">' + pic +
       '<span class="tp-read-cat">' + esc(a.cat) + '</span><span class="tp-read-t">' + esc(a.title) + '</span>' +
       '<span class="tp-read-s">' + esc(a.dek) + '</span>' +

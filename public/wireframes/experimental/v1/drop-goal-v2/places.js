@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/places.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:1e51c5a680f6 copy:d1c0ed13a8c5 */
+/* COPY of masters/drop-goal/places.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:bdd708f8676f copy:bdd708f8676f */
 /* Drop goal: the places a goal can land in (24 Nov 2026). Edit this list freely.
    Data contract §19 (destinations), every field `gap`: fixtures only. Places are precincts, areas and standalone
    attractions, never a business: DNSW does not favour one product over another.
@@ -53,8 +53,8 @@ window.DG2Places = [
     travel: 'About 25 min by car from Newcastle Stadium', image: 'sydneycom_water-activities-in-sydney_3.jpg', stand_in: true }
 ];
 /* Every result has a picture (3 Dec 2026, asked for): a place with none takes the closest match from ../assets/images, marked
-   stand_in so it shows as sample. DGFILL is off in Phase 2, which is frozen and keeps the poster. */
-if (true) {
+   stand_in so it shows as sample. */
+{
   const fill = { 'hunter-valley': '172783_Audrey_Wilkinson_Pokolbin_DNSW_DT_0.webp', 'nobbys-beach': 'lighthouse-beach.webp' };
   (window.DG2Places || []).forEach(p => { if (!p.image && fill[p.id]) { p.image = fill[p.id]; p.stand_in = true; } });
 }

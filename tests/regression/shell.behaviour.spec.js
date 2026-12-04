@@ -1,5 +1,6 @@
-// The prototype viewer (public/wireframes/prototype-pick-your-team.html, 25 Nov 2026): Version 1 and Version 2 as tabs of
-// one page, each version still its own page shown in a frame. Smoke tests: the tabs, the full and reduced banner, the old
+// The prototype viewer (public/wireframes/prototype-pick-your-team.html, 25 Nov 2026): Phase 1 (Version 2) and Phase 2 as tabs of
+// one page, each still its own page shown in a frame. The old Phase 2 (Version 1, frame #sh-f1) was archived on 4 Dec 2026, and
+// Experimental (#sh-f3, the folder experimental/), the copy of it still worked on, took its name and ?phase=2 the same day. Smoke tests: the tabs, the full and reduced banner, the old
 // addresses redirecting, and each version keeping its place when you tab away and back.
 import { test, expect } from './helpers.js';
 
@@ -13,28 +14,27 @@ test.describe('Prototype viewer', () => {
   test('opens on Phase 1 (Version 2), first in the nav, with each prototype saying what it has', async ({ page }) => {
     await page.goto(VIEWER);
     await expect(page).toHaveURL(/prototype-pick-your-team\.html\?phase=1$/);
-    expect(await page.locator('.sh-tab').evaluateAll((a) => a.map((e) => e.querySelector('.sh-tab-t').textContent))).toEqual(['Phase 1', 'Phase 2', 'Experimental']);
+    expect(await page.locator('.sh-tab').evaluateAll((a) => a.map((e) => e.querySelector('.sh-tab-t').textContent))).toEqual(['Phase 1', 'Phase 2']);
     await expect(tab(page, 2)).toHaveAttribute('aria-current', 'page');
     await expect(tab(page, 2)).toContainText('Simplified version that we could release sooner');
-    await expect(tab(page, 1)).toContainText('Phase 2');
-    await expect(tab(page, 1)).toContainText('Contains the full functionality of the trip planner');
-    await expect(tab(page, 1)).not.toHaveAttribute('aria-current', 'page');
-    // Experimental (30 Nov 2026) is a link to its own copy of Phase 2
-    await expect(tab(page, 3)).toContainText('Experimental');
-    await expect(tab(page, 3)).toContainText('A copy of Phase 2 to explore changes on its own');
+    await expect(tab(page, 1)).toHaveCount(0);                                   // Phase 2, archived 4 Dec 2026
+    await expect(page.locator('#sh-f1')).toHaveCount(0);
+    // Phase 2 (Experimental from 30 Nov to 4 Dec 2026) is a link to its own copy of the old Phase 2
+    await expect(tab(page, 3)).toHaveAttribute('href', '?phase=2');
+    await expect(tab(page, 3)).toContainText('Phase 2');
+    await expect(tab(page, 3)).toContainText('Contains the full functionality of the trip planner');
     expect(await tab(page, 3).evaluate((e) => e.tagName)).toBe('A');
     await expect(page.locator('#sh-note')).toHaveText(/Simplified version that we could release sooner/);
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
-    // Phase 2 (Version 1) is not loaded until its tab is opened
-    expect(await page.locator('#sh-f1').getAttribute('src')).toBeNull();
+    // Phase 2 is not loaded until its tab is opened
+    expect(await page.locator('#sh-f3').getAttribute('src')).toBeNull();
   });
 
-  test('?phase=experimental opens Experimental, a copy of Phase 2 that files its saves under its own prefix and shares no file with the others', async ({ page }) => {
-    await page.goto(VIEWER + '?phase=experimental&reset');
+  test('?phase=2 opens Phase 2, the copy of the old Phase 2 in experimental/, which files its saves under its own prefix and shares no file with the others', async ({ page }) => {
+    await page.goto(VIEWER + '?phase=2&reset');
     await expect(tab(page, 3)).toHaveAttribute('aria-current', 'page');
     await expect(frame(page, 3).locator('#v1-p-team')).toBeVisible();          // Phase 2's Home, in its own folder
     expect(await page.locator('#sh-f2').getAttribute('src')).toBeNull();
-    expect(await page.locator('#sh-f1').getAttribute('src')).toBeNull();
     await frame(page, 3).locator('#v1-p-pick button').first().click();
     const keys = await page.evaluate(() => Object.keys(localStorage));
     expect(keys.some((k) => k.startsWith('exp:'))).toBe(true);
@@ -44,29 +44,35 @@ test.describe('Prototype viewer', () => {
     expect(srcs.filter((u) => !/^https?:/.test(u) && /^\.\.\//.test(u))).toEqual([]);
   });
 
-  test('?phase=2 opens Phase 2 and leaves Phase 1 unloaded', async ({ page }) => {
+  // Experimental took the name Phase 2 on 4 Dec 2026: a link shared before then (?phase=experimental) opens it as ?phase=2
+  test('?phase=experimental, an old Experimental link, opens Phase 2 and leaves Phase 1 unloaded', async ({ page }) => {
     await page.goto(`${VIEWER}?phase=2`);
-    await expect(tab(page, 1)).toHaveAttribute('aria-current', 'page');
+    await expect(page).toHaveURL(/prototype-pick-your-team\.html\?phase=2$/);
+    await expect(tab(page, 3)).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#sh-note')).toHaveText(/Contains the full functionality of the trip planner/);
-    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
+    await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
     expect(await page.locator('#sh-f2').getAttribute('src')).toBeNull();
   });
 
   // 29 Nov 2026 (Figma 544:5117, 544:7530): the description of each prototype moved into its annotations
+  // Phase 1 has no description since 4 Dec 2026 (its old Version 2 text was removed, asked for), so it gets no About block
   test('the description is in the annotations: out of sight until Annotations is on, and only the shown prototype keeps its row', async ({ page }) => {
-    for (const n of [1, 2]) {
-      await page.goto(`${VIEWER}?phase=${({1:'2',2:'1',3:'experimental'})[n]}`);
+    for (const n of [2, 3]) {
+      await page.goto(`${VIEWER}?phase=${({ 2: '1', 3: '2' })[n]}`);
       const f = frame(page, n);
       await expect(f.locator('#tp-phone')).toBeVisible();
       await expect(f.locator('.sh-about')).toBeHidden();                       // annotations off: no description beside the panel
-      await expect(page.locator('.sh-tab:visible')).toHaveCount(3);              // Phase 1, Phase 2, Experimental
+      await expect(page.locator('.sh-tab:visible')).toHaveCount(2);              // Phase 1, Phase 2
       await f.locator('#cn-notes-toggle').click();
-      await expect(f.locator('#cn-notes .sh-about')).toBeVisible();
-      await expect(f.locator('#cn-notes .sh-about')).toContainText('Phone size only');
+      if (n === 2) await expect(f.locator('.sh-about')).toHaveCount(0);
+      else {
+        await expect(f.locator('#cn-notes .sh-about')).toBeVisible();
+        await expect(f.locator('#cn-notes .sh-about')).toContainText('Phone size only');
+      }
       await expect(page.locator('.sh-tab:visible')).toHaveCount(1);
       await expect(tab(page, n)).toBeVisible();
       await f.locator('#cn-notes-toggle').click();
-      await expect(page.locator('.sh-tab:visible')).toHaveCount(3);
+      await expect(page.locator('.sh-tab:visible')).toHaveCount(2);
     }
   });
 
@@ -75,14 +81,16 @@ test.describe('Prototype viewer', () => {
     await expect(tab(page, 2)).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#sh-note')).toHaveText(/Simplified version that we could release sooner/);
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
-    expect(await page.locator('#sh-f1').getAttribute('src')).toBeNull();
+    expect(await page.locator('#sh-f3').getAttribute('src')).toBeNull();
   });
 
-  // Old ?version= links (30 Nov 2026) are rewritten to the nav names: version 1 was Phase 2, 2 was Phase 1, 3 is Experimental. Flags and the #hash carry on
+  // Old ?version= links (30 Nov 2026) are rewritten to the nav names: version 2 was Phase 1, 3 is Phase 2. Flags and the #hash carry on.
+  // The old Phase 2's ?version=1 opens Phase 2, as do Experimental's ?phase=experimental links (4 Dec 2026)
   for (const [from, to, n] of [
-    ['?version=1', '?phase=2', 1], ['?version=2', '?phase=1', 2], ['?version=3', '?phase=experimental', 3],
-    ['?version=1&theme=hifi&phone', '?phase=2&theme=hifi&phone', 1], ['?theme=hifi&version=2&view=kick', '?phase=1&theme=hifi&view=kick', 2],
-    ['?version=9', '?phase=1', 2], ['?phase=nonsense', '?phase=1', 2], ['?phase=Experimental', '?phase=experimental', 3], ['?phase=2&version=2', '?phase=2', 1],
+    ['?version=1', '?phase=2', 3], ['?version=2', '?phase=1', 2], ['?version=3', '?phase=2', 3],
+    ['?version=1&theme=hifi&phone', '?phase=2&theme=hifi&phone', 3], ['?theme=hifi&version=2&view=kick', '?phase=1&theme=hifi&view=kick', 2],
+    ['?version=9', '?phase=1', 2], ['?phase=nonsense', '?phase=1', 2], ['?phase=Experimental', '?phase=2', 3],
+    ['?phase=experimental', '?phase=2', 3], ['?phase=2&version=2', '?phase=2', 3],
   ]) {
     test(`${from} is rewritten to ${to}`, async ({ page }) => {
       await page.goto(`${VIEWER}${from}#tp-ov`);
@@ -91,8 +99,8 @@ test.describe('Prototype viewer', () => {
     });
   }
 
-  test('each prototype\'s own links back to the viewer name its tab, Experimental included', async ({ page }) => {
-    for (const [phase, n] of [['1', 2], ['2', 1], ['experimental', 3]]) {
+  test('each prototype\'s own links back to the viewer name its tab, Phase 2 included', async ({ page }) => {
+    for (const [phase, n] of [['1', 2], ['2', 3]]) {
       await page.goto(`${VIEWER}?phase=${phase}&theme=hifi`);
       await expect(frame(page, n).locator('#pv-desktop')).toHaveAttribute('href', new RegExp(`/wireframes/prototype-pick-your-team\\.html\\?phase=${phase}&phone`));
     }
@@ -111,43 +119,43 @@ test.describe('Prototype viewer', () => {
     test(`${from} lands on ${to}`, async ({ page }) => {
       await page.goto(`${from}#tp-ov`);
       await expect(page).toHaveURL(new RegExp(`prototype-pick-your-team\\.html${to.replace(/[?&]/g, (c) => '\\' + c)}#tp-ov$`));
-      const n = to.includes('phase=1') ? 2 : 1;
+      const n = to.includes('phase=1') ? 2 : 3;
       await expect(tab(page, n)).toHaveAttribute('aria-current', 'page');
     });
   }
 
   test('tabbing keeps each version where it was, and the URL follows the tab', async ({ page }) => {
     await page.goto(`${VIEWER}?phase=2&theme=hifi`);
-    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
-    await page.frame({ url: /v1-frame/ }).evaluate(() => { window.__mark = 'v1'; });
+    await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
+    await page.frame({ url: /experimental\/frame/ }).evaluate(() => { window.__mark = 'ex'; });
     await tab(page, 2).click();
     await expect(page).toHaveURL(/\?phase=1&theme=hifi$/);
     await expect(tab(page, 2)).toHaveAttribute('aria-current', 'page');
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
-    await expect(page.locator('#sh-f1')).toHaveJSProperty('inert', true);
+    await expect(page.locator('#sh-f3')).toHaveJSProperty('inert', true);
     await expect(page.locator('#sh-f2')).toHaveJSProperty('inert', false);
     await page.frame({ url: /v2-frame/ }).evaluate(() => { window.__mark = 'v2'; });
-    await tab(page, 1).click();
+    await tab(page, 3).click();
     await expect(page).toHaveURL(/\?phase=2&theme=hifi$/);
-    expect(await page.frame({ url: /v1-frame/ }).evaluate(() => window.__mark)).toBe('v1');
+    expect(await page.frame({ url: /experimental\/frame/ }).evaluate(() => window.__mark)).toBe('ex');
     expect(await page.frame({ url: /v2-frame/ }).evaluate(() => window.__mark)).toBe('v2');
-    await expect(page.locator('#sh-note')).toHaveText(/Contains the full functionality/);
+    await expect(page.locator('#sh-note')).toHaveText(/Contains the full functionality of the trip planner/);
   });
 
   test('inside the viewer each version drops its own tabs and cross links', async ({ page }) => {
     await page.goto(`${VIEWER}?phase=2`);
     await tab(page, 2).click();
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
-    await expect(frame(page, 1).locator('.pv-tabs')).toBeHidden();
-    await expect(frame(page, 1).locator('.pv-v2link')).toBeHidden();
+    await expect(frame(page, 3).locator('.pv-tabs')).toBeHidden();
+    await expect(frame(page, 3).locator('.pv-v2link')).toBeHidden();
     await expect(frame(page, 2).locator('.pv-tabs')).toBeHidden();
-    await expect(frame(page, 2).locator('.v2-v1link')).toBeHidden();
+    await expect(frame(page, 2).locator('.v2-v1link')).toHaveCount(0);   // Phase 1's Open Version 1 went with Phase 2 (4 Dec 2026)
   });
 
   test('Open in desktop opens the viewer on the same tab, not the bare page', async ({ page }) => {
     await page.goto(`${VIEWER}?phase=2&theme=hifi`);
-    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
-    await expect(frame(page, 1).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?phase=2&phone&flow=c$/);
+    await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
+    await expect(frame(page, 3).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?phase=2&phone/);
     await tab(page, 2).click();
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
     await expect(frame(page, 2).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?phase=1&phone$/);
@@ -156,7 +164,7 @@ test.describe('Prototype viewer', () => {
   test('on a phone the tabs, tags and line fit on 390 wide, with nothing scrolling sideways', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${VIEWER}?phase=2&theme=hifi`);
-    for (const n of [1, 2]) {
+    for (const n of [2, 3]) {
       await tab(page, n).click();
       const m = await page.evaluate(() => {
         const note = document.getElementById('sh-note');
@@ -179,7 +187,7 @@ test.describe('Prototype viewer', () => {
     await expect(page.locator('.sh-bar')).toBeHidden();
     expect(await page.evaluate(() => Math.round(document.getElementById('sh-f2').getBoundingClientRect().top))).toBe(0);
     await cog(page, 2).click();
-    await expect(picks(page, 2)).toHaveText(['Phase 1', 'Phase 2', 'Experimental']);
+    await expect(picks(page, 2)).toHaveText(['Phase 1', 'Phase 2']);
     await expect(picks(page, 2).nth(0)).toHaveAttribute('aria-current', 'page');
     await expect(frame(page, 2).locator('#tp-dev-menu #tp-reset')).toBeVisible();
     // Picking the one showing only closes the menu
@@ -187,27 +195,25 @@ test.describe('Prototype viewer', () => {
     await expect(frame(page, 2).locator('#tp-dev-menu')).toBeHidden();
     // Picking another shows it, with focus on its own cog, and the address follows
     await cog(page, 2).click();
-    await picks(page, 2).nth(2).click();
+    await picks(page, 2).nth(1).click();
     await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
-    await expect(page).toHaveURL(/phase=experimental/);
+    await expect(page).toHaveURL(/phase=2/);
     await expect(cog(page, 3)).toBeFocused();
     await cog(page, 3).click();
-    await expect(picks(page, 3).nth(2)).toHaveAttribute('aria-current', 'page');
-    await picks(page, 3).nth(1).click();
-    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
-    await expect(page).toHaveURL(/phase=2/);
+    await expect(picks(page, 3).nth(1)).toHaveAttribute('aria-current', 'page');
     // Back to a version already open: its menu ticks it, not the one it showed when it was built
-    await cog(page, 1).click();
-    await picks(page, 1).nth(0).click();
+    await picks(page, 3).nth(0).click();
+    await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
+    await expect(page).toHaveURL(/phase=1/);
     await cog(page, 2).click();
     await expect(picks(page, 2).nth(0)).toHaveAttribute('aria-current', 'page');
-    await expect(picks(page, 2).nth(2)).not.toHaveAttribute('aria-current', 'page');
+    await expect(picks(page, 2).nth(1)).not.toHaveAttribute('aria-current', 'page');
   });
 
   test('the bar stays put when the version is not filling the screen (a desktop window)', async ({ page }) => {
     await page.goto(`${VIEWER}?phase=2&theme=hifi`);
-    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
-    await page.frame({ url: /v1-frame/ }).evaluate(() => { document.querySelector('.tp-body').scrollTop = 800; });
+    await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
+    await page.frame({ url: /experimental\/frame/ }).evaluate(() => { document.querySelector('.tp-body').scrollTop = 800; });
     await page.waitForTimeout(600);
     expect((await page.evaluate(() => document.body.style.getPropertyValue('--sh-off'))) || '0px').toBe('0px');
   });
@@ -217,9 +223,9 @@ test.describe('Prototype viewer', () => {
     for (const [w, h, panel] of [[1518, 832, 460], [1280, 800, 460], [940, 700, 360]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(`${VIEWER}?phase=2&theme=hifi`);
-      await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
+      await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
       const m = await page.evaluate(() => {
-        const fr = document.getElementById('sh-f1'), f = fr.contentDocument, bar = document.querySelector('.sh-bar').getBoundingClientRect();
+        const fr = document.getElementById('sh-f3'), f = fr.contentDocument, bar = document.querySelector('.sh-bar').getBoundingClientRect();
         const ph = f.getElementById('tp-phone').getBoundingClientRect(), c = f.querySelector('.pv-concept').getBoundingClientRect();
         return { frameTop: fr.getBoundingClientRect().top, frameH: fr.getBoundingClientRect().height, barW: bar.width, barBottom: bar.bottom, conceptTop: c.top, phoneBottomGap: fr.getBoundingClientRect().height - ph.bottom };
       });
@@ -233,19 +239,19 @@ test.describe('Prototype viewer', () => {
 
   test('a phone view that fills a wide window has no bar either', async ({ page }) => {
     await page.goto(`${VIEWER}?phase=2&phone`);
-    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
+    await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
     await expect(page.locator('.sh-bar')).toBeHidden();
-    expect(await page.evaluate(() => document.getElementById('sh-f1').getBoundingClientRect().top)).toBe(0);
-    await cog(page, 1).click();
-    await expect(picks(page, 1)).toHaveText(['Phase 1', 'Phase 2', 'Experimental']);
+    expect(await page.evaluate(() => document.getElementById('sh-f3').getBoundingClientRect().top)).toBe(0);
+    await cog(page, 3).click();
+    await expect(picks(page, 3)).toHaveText(['Phase 1', 'Phase 2']);
   });
   // The phone sits in a phone (a 7px grey body, rounded corners, side buttons) in the desktop viewer; the screen inside is as
   // tall as it was without the phone, so the frame never shortens it; a phone view has none
   test('the desktop viewer draws the phone in a phone and the screen is not shortened', async ({ page }) => {
-    for (const version of [1, 2]) {
+    for (const version of [2, 3]) {
       for (const [w, h] of [[1518, 832], [1280, 800]]) {
         await page.setViewportSize({ width: w, height: h });
-        await page.goto(`${VIEWER}?theme=hifi&phase=${({1:'2',2:'1',3:'experimental'})[version]}`);
+        await page.goto(`${VIEWER}?theme=hifi&phase=${({ 2: '1', 3: '2' })[version]}`);
         await expect(frame(page, version).locator('#tp-phone')).toBeVisible();
         const m = await page.evaluate(() => {
           const f = document.querySelector('.sh-frame:not([inert])').contentDocument, body = f.querySelector('.pv-phone'), c = getComputedStyle(body), scr = f.getElementById('tp-phone').getBoundingClientRect(), outer = body.getBoundingClientRect();
@@ -262,7 +268,7 @@ test.describe('Prototype viewer', () => {
     }
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${VIEWER}?phase=2&theme=hifi&phone`);
-    await expect(frame(page, 1).locator('#tp-phone')).toBeVisible();
+    await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
     expect(await page.evaluate(() => { const f = document.querySelector('.sh-frame:not([inert])').contentDocument, b = f.querySelector('.pv-phone'); return b ? getComputedStyle(b).paddingLeft : '0px'; })).toBe('0px');
   });
 });

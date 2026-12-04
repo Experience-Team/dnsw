@@ -1,4 +1,4 @@
-/* COPY of masters/fixtures/concepts-fixtures.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:0dd2d3a794c1 copy:0dd2d3a794c1 */
+/* COPY of masters/fixtures/concepts-fixtures.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:c97cda1014f2 copy:c97cda1014f2 */
 /* Placeholder fixtures for the Concepts timeline: the 44 matches in the RWC page's fixture list
    (pages/rugby-world-cup.html, #rwc-fixtures), trimmed. d date, t teams (null for knockout matches not yet drawn),
    s stage, v venue, p precinct, k kick-off (Sydney time), a city when the match is outside NSW.
@@ -65,7 +65,7 @@ window.cnVenueCity = { 'Sydney Football Stadium': 'Sydney', 'Stadium Australia':
    the name people see. The default is the non-sponsor name, as tournament venues often drop sponsor names (Stadium
    Australia, not Accor Stadium; Sydney Football Stadium, not Allianz Stadium; Newcastle Stadium, not McDonald Jones
    Stadium). To be confirmed with the team: changing a value here renames the venue everywhere in Phase 1 and
-   Experimental. Phase 2 does not read it (Phase 2 must not change). cnVenue(v) gives the name for a venue key, or the key
+   Experimental. cnVenue(v) gives the name for a venue key, or the key
    itself for one not listed (an interstate stadium). */
 window.cnVenueName = { 'Stadium Australia': 'Stadium Australia', 'Sydney Football Stadium': 'Sydney Football Stadium', 'Newcastle Stadium': 'Newcastle Stadium' };
 window.cnVenue = function (v) { return (window.cnVenueName && window.cnVenueName[v]) || v; };
@@ -357,7 +357,7 @@ window.cnMatchTravel = (function () {
 
 /* Highlights of the area around each NSW stadium, for Home's host city sheets (19 Nov 2026). Copy supplied by the user
    and summarised; proposed contract field highlights (gap, docs/product-data-contract.md §16). Prototype data only.
-   venue: true marks the stadium itself: Phase 1 and Experimental title it with cnVenue (its one name); Phase 2 keeps title. */
+   venue: true marks the stadium itself: Phase 1 and Experimental title it with cnVenue (its one name). */
 window.cnHostHighlights = {
   'Stadium Australia': [
     { title: 'Accor Stadium', venue: true, text: 'Built for the 2000 Olympics, with room for 82,500. Major sport and concerts, and where Cathy Freeman won gold.' },

@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/watch-parties.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:8168d2841b56 copy:f0207346ba3a */
+/* COPY of masters/drop-goal/watch-parties.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:3d4e498890f1 copy:3d4e498890f1 */
 /* Drop goal: watch parties (24 Nov 2026, the January brief). Edit this list freely.
    For a team with no match in NSW, a goal lands on one of that team's watch parties, on the same card as a place.
    SAMPLE DATA, ALL OF IT: no watch party data exists, so every record here is invented for the prototype and shows in
@@ -66,8 +66,8 @@ window.DG2Parties = [
     summary: "Watch England v Zimbabwe on the waterfront at Honeysuckle, a few minutes from Newcastle Interchange. Free, with places to eat along the promenade.", image: null, sample: true }
 ];
 /* Every result has a picture (3 Dec 2026, asked for): a site with none takes the closest match from ../assets/images, marked
-   stand_in so it shows as sample. DGFILL is off in Phase 2, which is frozen and keeps the poster. */
-if (true) {
+   stand_in so it shows as sample. */
+{
   const fill = {
     'Darling Harbour live site': 'sydneycom_outdoor-cinemas-sydney_2.jpeg',
     'The Rocks fan site': 'dg-the-rocks.webp',

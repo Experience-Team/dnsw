@@ -1,10 +1,10 @@
 // Stacking (25 Nov 2026): the team cards (the hand, each card with its own z-index of up to 43) must never paint over what is
 // meant to sit above the page as it scrolls under it: the capsule nav (Version 1) and the menu (Version 2), both sticky
-// at the top of the screen. Opens each version's own page as a phone view at 390 wide and scrolls through the hand.
+// at the top of the screen. Opens each version's own page as a phone view at 390 wide and scrolls through the hand. Version 1
+// (Phase 2) was archived on 4 Dec 2026, so only Version 2 (Phase 1) is left.
 import { test, expect } from './helpers.js';
 
 const VERSIONS = [
-  { name: 'Version 1', page: '/wireframes/prototype-pick-your-team-v1-frame.html' },
   { name: 'Version 2', page: '/wireframes/prototype-pick-your-team-v2-frame.html' },
 ];
 

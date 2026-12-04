@@ -1,8 +1,8 @@
 /* Maps links (3 Dec 2026, asked for after testing): every Google Maps and Apple Maps link Phase 1 and Experimental build.
    One master, in masters/maps-links/, which no page loads. Each prototype that has it keeps its own copy, made with
      npm run component:copy -- maps-links <prototype>
-   Phase 2 has no copy, so the links it builds stay as they were (the idea sheet and the map's layers fall back to their own
-   links when window.__G__Maps is missing).
+   A page without a copy keeps its own links: the idea sheet and the map's layers fall back to text links when window.__G__Maps
+   is missing.
 
    The rule. A stop is sent as its coordinates (lat,lng), never as text: a search for "Surry Hills" or for a line of travel
    time ("15 to 30 min away from Surry Hills, NSW") lands on a business or on nothing, and DNSW does not favour one business

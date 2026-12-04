@@ -211,15 +211,8 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
   .pv-device #tp-phone.is-home > .cn-body { padding-bottom: 0; }
   .pv-device #tp-phone .tp-home-foot { padding-bottom: var(--space-8); } /* wide: the copyright line is short and on the left, clear of Your plan at the bottom right, so the usual 64px */
 }
-/* Viewer panel: the Version 1 block sits in the panel's gutter, set out like the same block in Options A to C */
-.v2-v1link { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-6); border-top: 1px solid #d1d1d1; }
-.v2-v1link-title { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
-.v2-v1link-p { margin: 2px 0 0; font-size: .875rem; line-height: 1.45; color: #333; }
-.v2-v1link-go { flex: none; text-decoration: none; }
-@media (max-width: 960px) { .v2-v1link { padding-inline: var(--space-4); } }
-@media (max-height: 860px) and (min-width: 801px) { .v2-v1link { padding-block: var(--space-3); } .v2-v1link-p { display: none; } }
-/* Inside the prototype viewer (25 Nov 2026) its tabs replace this page's own tabs and the way back to Version 1 */
-.pv-framed .pv-header, .pv-framed .pv-tabs, .pv-framed .v2-v1link { display: none; }
+/* Inside the prototype viewer (25 Nov 2026) its tabs replace this page's own tabs */
+.pv-framed .pv-header, .pv-framed .pv-tabs { display: none; }
 .pv-framed:not(.pv-device) .pv-side { padding-top: var(--pv-shell-room, 0px); } /* the viewer's tabs sit over the top of this panel */
 /* Stacking (25 Nov 2026): the team cards each carry a z-index of up to 43 (the fan stacks bottom row on top), and were compared with
    the page itself, so scrolling the hand under the sticky nav (z-index 40: the capsule in Version 1, the menu in Version 2) painted

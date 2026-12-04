@@ -10,15 +10,14 @@ const SOC = CFG.components.social;
 const VERSIONS = Object.keys(SOC.in).map((k) => {
   const p = { ...CFG.prototypes[k], ...((SOC.settings || {})[k] || {}) };
   // Where the viewer (prototype-pick-your-team.html) shows it: its ?phase= and its frame
-  const viewer = { phase1: { phase: '1', frame: 'sh-f2' }, phase2: { phase: '2', frame: 'sh-f1' }, experimental: { phase: 'experimental', frame: 'sh-f3' } }[k];
-  // Its heading: Sydney & NSW on social in Phase 1 and Experimental (3 Dec 2026); Phase 2 is frozen on Sydney on social
-  const title = k === 'phase2' ? 'Sydney on social' : 'Sydney & NSW on social';
+  const viewer = { phase1: { phase: '1', frame: 'sh-f2' }, experimental: { phase: '2', frame: 'sh-f3' } }[k];
+  // Its heading: Sydney & NSW on social in Phase 1 and Experimental (3 Dec 2026)
+  const title = 'Sydney & NSW on social';
   // FANS false (Phase 1, 3 Dec 2026): the Marrickville pub crawl post (9 Nov, the last) is left out while pubs to watch the
   // matches at are hidden, so the last post is After dark in the west (12 Nov)
   const fans = !(p.tokens && p.tokens.FANS === 'false');
-  // NSWSOC (4 Dec 2026): Visit NSW's Instagram and TikTok beside Sydney's, with their stories and a Hunter post (the newest, so
-  // first in the row), in Phase 1 and Experimental; Phase 2 is frozen on Sydney's two accounts
-  const nsw = !!(p.tokens && p.tokens.NSWSOC === 'true');
+  // Visit NSW's Instagram and TikTok beside Sydney's (4 Dec 2026), with their stories and a Hunter post (the newest, so first in the row)
+  const nsw = true;
   return { name: p.name, page: '/wireframes/' + p.page, pf: p.prefix.replace(/-$/, ''), file: p.page, viewer, title, nsw, d: nsw ? ['23 Nov', '21 Nov', '19 Nov'] : ['21 Nov', '19 Nov', '17 Nov'], c2: nsw ? 'Newcastle’s ocean baths' : 'Where Sydney eats', n: (fans ? 6 : 5) + (nsw ? 1 : 0), last: fans ? '9 Nov' : '12 Nov' };
 });
 

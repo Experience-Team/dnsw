@@ -1,4 +1,4 @@
-/* COPY of masters/social/concepts-social.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:1459bbeaefa3 copy:1459bbeaefa3 */
+/* COPY of masters/social/concepts-social.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:93798785a1e1 copy:93798785a1e1 */
 /* Sydney on social (25 Nov 2026): fixtures for Version 1 and Version 2's Sydney on social module. Data only, read only
    by both (like concepts-fixtures.js); nothing here runs. Every field is a gap field (docs/product-data-contract.md §21)
    and none exists in live data, so all of it is invented sample content: the accounts, handles, links, pictures,
@@ -10,7 +10,7 @@ window.cnSocial = {
     { id: 'ig', platform: 'instagram', name: 'Sydney', handle: '@sydney', url: 'https://instagram.com/sydney' },
     { id: 'tt', platform: 'tiktok', name: 'Sydney', handle: '@sydney', url: 'https://tiktok.com/@sydney' },
     // 4 Dec 2026 (asked for): Visit NSW's accounts beside Sydney's, so the section covers NSW as its heading says. Handles and
-    // links are sample until confirmed. nsw marks them: the NSWSOC token leaves them out in Phase 2, which is frozen
+    // links are sample until confirmed. nsw marks them
     { id: 'ig-nsw', platform: 'instagram', name: 'NSW', handle: '@visitnsw', url: 'https://instagram.com/visitnsw', nsw: true },
     { id: 'tt-nsw', platform: 'tiktok', name: 'NSW', handle: '@visitnsw', url: 'https://tiktok.com/@visitnsw', nsw: true }
   ],

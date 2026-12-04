@@ -26,7 +26,7 @@
   });
 })();</script>
 <script>(function () {
-  /* Copy link (Share and export options, 30 Nov 2026, as Phase 2 has it): a link ending ?plan=... carries the plan as it was when
+  /* Copy link (Share and export options, 30 Nov 2026, as Phase 2 had it): a link ending ?plan=... carries the plan as it was when
      the link was copied (the team and everything saved). Opening it puts that plan in this browser, in place of any plan here,
      before anything reads it (filed under v2: by the script above); the code then comes off the address, so a refresh keeps
      later changes. A link that can't be read is ignored. Made by v2/v2-saved.js (planLink). */
@@ -84,12 +84,6 @@
        the same tabs, links only. -->
   <nav class="pv-tabs" aria-label="Prototypes"><a class="pv-tab is-active" href="prototype-pick-your-team-v2.html" aria-current="page">Version 2</a><span class="pv-tab v2-tab-soon" aria-disabled="true">Iterations<span class="visually-hidden">, none saved yet</span></span></nav>
   <div class="pv-concept">
-    <div class="pv-concept-head">
-      <h2 class="pv-h2">Pick your team: Version 2</h2>
-    </div>
-    <p class="pv-p">Separate from Options A, B and C, with its own saved picks. Built to the January brief: a team comes first, then what a goal shows for that team. A team that plays in NSW gets places near its stadium and its next NSW match; a team that doesn&rsquo;t gets its watch parties in NSW. The planner is not in Version 2 yet, so the plan bar and the buttons that lead to it are hidden.</p>
-    <p class="pv-p">Iterations will show as tabs beside Version 2 once they are saved.</p>
-    <p class="pv-p">Phone size only. Places are real; their hours and prices are indicative. Pink marks data not yet confirmed.</p>
     <div class="pv-switches">
       <button type="button" class="cn-switch pv-switch" id="cn-notes-toggle" role="switch" aria-checked="false"><span class="cn-switch-track" aria-hidden="true"></span>Annotations</button>
     </div>
@@ -102,16 +96,6 @@
       <p class="cn-notes-todo" id="cn-notes-todo"></p>
     </section>
   </div>
-  <!-- For reviewers (24 Nov): the way back to Version 1 (Options A to C, prototype-pick-your-team.html), the same block
-       Options A to C show here for Version 2. Above View on your phone, in its style. Not in the tabs or the phone
-       Settings menu, which stay Version 2's own. -->
-  <section class="v2-v1link" aria-labelledby="v2-v1link-title">
-    <div>
-      <h3 class="v2-v1link-title" id="v2-v1link-title">Version 1</h3>
-      <p class="v2-v1link-p">The first Pick your team prototype: Options A, B and C.</p>
-    </div>
-    <a class="pv-qr-btn v2-v1link-go" href="prototype-pick-your-team.html?phase=2">Open Version 1</a>
-  </section>
   <section class="pv-qr" id="pv-qr" aria-labelledby="pv-qr-title">
     <!-- On short windows the code and its line open as a popover from the QR code button, so the annotations keep room -->
     <div class="pv-qr-pop" id="pv-qr-pop">
@@ -515,7 +499,7 @@
     { sel: '#tp-home-reads', title: 'Some Post-Match Highlights', points: [
       'Requirement: the articles are the first thing below the hero and intro, and they are the same for everyone. Picking a team never changes them.',
       'Wording (2 Dec 2026): the line under the heading, Ideas for your trip. Tap Add on any you\u2019d like to keep in your plan., says what the Add buttons are for before anyone has a plan.',
-      'An article with no picture yet is text only, with a 1px rule above it so it reads as a tile of its own (4 Dec 2026; it used to show an empty To be sourced frame, which Phase 2 keeps).',
+      'An article with no picture yet is text only, with a 1px rule above it so it reads as a tile of its own (4 Dec 2026; it used to show an empty To be sourced frame).',
       'Hidden in Phase 1 (3 Dec 2026, asked for): Phase 1 has no data for fan zones, villages or pubs to watch the matches at, so the fan zones article and At a glance\u2019s fan zones card are left out. Best Newcastle pubs to watch the match stays in the grid (put back 4 Dec 2026, asked for). The George Gregan and day trips sells drop the phrases naming a pub and villages, and Sydney on social leaves out the Marrickville pub crawl post. They come back when the data does (window.v2Fans and FANS in masters/prototypes.json).'
     ] },
     { sel: '#v2-p1-team', title: 'Pick a team', points: [

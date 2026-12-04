@@ -1,4 +1,4 @@
-/* COPY of masters/articles/articles.css for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:ed7df15753d3 copy:f3cd59c44174 */
+/* COPY of masters/articles/articles.css for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:d499c3203802 copy:3047122ac413 */
 /* The article grid, styles (2 Dec 2026). One master, which no page loads: it is copied with npm run component:copy. The tiles'
    other styles (.tp-read, -img, -cat, -t, -m) are each page's own, the same in every prototype. */
 
@@ -8,7 +8,7 @@
 #tp-phone .tp-read-img--none { display: flex; align-items: center; justify-content: center; width: 100%; margin-bottom: 4px; border-radius: var(--radius-md); background: var(--c-surface-2, #efebe2); box-shadow: inset 0 0 0 1px var(--c-line-soft, rgba(17, 17, 17, .12)); }
 /* No picture supplied yet: say so, so an approver doesn't read the empty frame as a broken image (2 Dec 2026) */
 #tp-phone .tp-read-img--none::after { content: "To be sourced"; font-size: var(--fs-sm, 13px); line-height: 1.3; color: var(--c-ink-3, #625d55); }
-/* Text only (TEXT, 4 Dec 2026): a tile with no picture yet keeps a 1px rule above it and room under the rule, so it reads as
+/* Text only (4 Dec 2026): a tile with no picture yet keeps a 1px rule above it and room under the rule, so it reads as
    a tile of its own beside the ones with pictures */
 #tp-phone .tp-read--text { padding-top: var(--space-3, 12px); border-top: var(--bw-1, 1px) solid var(--c-line, rgba(17, 17, 17, .24)); }
 /* An article still to come: its page says so under the picture */

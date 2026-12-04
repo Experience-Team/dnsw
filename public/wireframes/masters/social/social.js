@@ -17,14 +17,7 @@
   /* FANS: false in Phase 1, which hides pubs to watch the matches at until it has the data (3 Dec 2026, approved), so the
      Marrickville pub crawl post is left out there (prototypes.json) */
   if (!__FANS__) posts = posts.filter(function (p) { return !/\bpub/i.test(p.caption || ''); });
-  /* NSWSOC: Visit NSW's accounts beside Sydney's (4 Dec 2026, asked for) in Phase 1 and Experimental; false in Phase 2, which
-     is frozen, so its accounts, stories and posts stay Sydney's only (prototypes.json) */
-  if (!__NSWSOC__) {
-    var nswIds = accounts.filter(function (a) { return a.nsw; }).map(function (a) { return a.id; });
-    accounts = accounts.filter(function (a) { return !a.nsw; });
-    stories = stories.filter(function (s) { return nswIds.indexOf(s.account) < 0; });
-    posts = posts.filter(function (p) { return nswIds.indexOf(p.account) < 0; });
-  }
+  // Visit NSW's accounts sit beside Sydney's (4 Dec 2026, asked for)
   if (!accounts.length) return; // empty state: nothing to follow, so the section stays hidden
   sec.hidden = false;
   var STORE = '__P__soc-v1', MS = 5000;

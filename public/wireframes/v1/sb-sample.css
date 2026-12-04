@@ -1,3 +1,0 @@
-/* High fidelity carries no Sample wording (28 Nov 2026): the tags, the notes and the made-up-data lines are hidden. They live in the
-   annotations: with Annotations on they show again (and the pink wash marks the data). Low fidelity is unchanged. */
-html[data-theme="hifi"] #tp-stage:not(.has-notes) :is(.v1-sample, .tp-soc-sample, .tp-go-ph, .v1-sample-note) { display: none; }

@@ -11,7 +11,6 @@ const TRIPS = ['trip-seal-rocks-1n', 'trip-seal-rocks-2n', 'trip-port-stephens-1
 const PICS = ['seal-rocks', 'port-stephens', 'the-entrance', 'hawkesbury', 'ku-ring-gai-chase-national-park', 'sydney-action-park', 'sydney-zoo', 'bowral'];
 const PAGES = [
   ['Phase 1', 'prototype-pick-your-team-v2-frame.html', 'public/wireframes/assets/images/'],
-  ['Phase 2', 'prototype-pick-your-team-v1-frame.html', 'public/wireframes/assets/images/'],
   ['Experimental', 'experimental/frame.html', 'public/wireframes/experimental/assets/images/'],
 ];
 
