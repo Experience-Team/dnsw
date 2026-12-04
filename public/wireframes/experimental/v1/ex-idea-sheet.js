@@ -1,4 +1,4 @@
-/* COPY of masters/idea-sheet/idea-sheet.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:2c3a7af51272 copy:68d8570de334 */
+/* COPY of masters/idea-sheet/idea-sheet.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:2c3a7af51272 copy:68d8570de334 */
 /* An idea's details sheet (2 Dec 2026, from Phase 2's sheet for an idea: v1/v1-third-half.js ideaDetail and the #tp-pm bar).
    One master, in masters/idea-sheet/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- idea-sheet <prototype>

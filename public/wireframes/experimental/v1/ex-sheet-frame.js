@@ -1,4 +1,4 @@
-/* COPY of masters/sheet-frame/sheet-frame.js for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:1694d2d6b2b1 copy:ec1e2e2ec32d */
+/* COPY of masters/sheet-frame/sheet-frame.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:1694d2d6b2b1 copy:ec1e2e2ec32d */
 /* The sheet frame (master, 2 Dec 2026; from Phase 2's planner, where it was the same in Experimental). One sheet element
    for every sheet in the planner: the panel, its scrim, the bar (cross, back arrow, kind line), the grabber, the Save bar,
    drilling down and back, the stacked form over the plan, and closing with focus back to what opened it. What goes inside

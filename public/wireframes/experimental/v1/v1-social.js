@@ -1,4 +1,4 @@
-/* COPY of masters/social/social.js for Experimental (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:76e0e144bd46 copy:5bf8b8f2ba6b */
+/* COPY of masters/social/social.js for Phase 2 (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:76e0e144bd46 copy:5bf8b8f2ba6b */
 /* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy). The Home section (#tp-soc): a ring for each account that has
    stories, a row of recent posts and a Visit button for each account; and the viewer, over the whole phone, which plays an
    account's stories or shows one post. Data: window.cnSocial (concepts-social.js, all gap fields, invented sample content;

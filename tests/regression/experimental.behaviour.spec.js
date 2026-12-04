@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import { settled } from './helpers.js';
 import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 
-test.describe('Experimental: question steps on a phone', () => {
+test.describe('Phase 2: question steps on a phone', () => {
   test.use({ viewport: PHONE });
 
   test('each question is full screen: no header, tab bar or Grid / Fan row, Back top left, teams as a grid', async ({ page }) => {
@@ -43,7 +43,7 @@ test.describe('Experimental: question steps on a phone', () => {
   });
 });
 
-test.describe('Experimental: the question steps (30 Nov 2026)', () => {
+test.describe('Phase 2: the question steps (30 Nov 2026)', () => {
   test.use({ viewport: PHONE });
 
   test('no Skip on any step, no plan bar during the questions, and the step top stays pinned while it scrolls', async ({ page }) => {
@@ -79,7 +79,7 @@ test.describe('Experimental: the question steps (30 Nov 2026)', () => {
   });
 });
 
-test.describe('Experimental: the questions on desktop (30 Nov 2026)', () => {
+test.describe('Phase 2: the questions on desktop (30 Nov 2026)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('no rail during the questions; the answer column shares the tabs’ centre; the rail is back once the plan opens', async ({ page }) => {

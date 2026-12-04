@@ -96,7 +96,7 @@ test.describe('Archive', () => {
   }
 
   // The working page is Experimental, the copy of Version 1 (Phase 2) still worked on, since Phase 2 was archived (4 Dec 2026)
-  for (const copy of ['v1', 'v1-b']) test(`2026-11-26/${copy} keeps its saved picks apart from the working Experimental`, async ({ page }) => {
+  for (const copy of ['v1', 'v1-b']) test(`2026-11-26/${copy} keeps its saved picks apart from the working Phase 2`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     // A pick in the working prototype
     await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi');

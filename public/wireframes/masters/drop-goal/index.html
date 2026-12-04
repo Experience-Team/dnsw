@@ -16,7 +16,7 @@
   try { top = parent === window; } catch (e) { top = false; }
   if (inv && top) {
     var w = location.pathname.indexOf('/wireframes/');
-    var ph = { 'Phase 1': '1', 'Experimental': '2' }['__NAME__'] || '1';
+    var ph = { 'Phase 1': '1', 'Phase 2': '2' }['__NAME__'] || '1';
     if (w > -1) { location.replace(location.pathname.slice(0, w) + '/wireframes/prototype-pick-your-team.html?phase=' + ph + '&view=kick'); return; }
   }
   var d = document.documentElement, q = location.search, t = 'hifi';

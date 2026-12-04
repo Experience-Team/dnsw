@@ -1,4 +1,4 @@
-/* COPY of masters/faqs/faqs.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:6450c2012cf3 copy:cfd6a9cbe601 */
+/* COPY of masters/faqs/faqs.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:6450c2012cf3 copy:cfd6a9cbe601 */
 /* Rugby World Cup 2027 FAQs (answers supplied 22 Nov 2026; the master since 2 Dec 2026, from Phase 1's copy). Draws the questions into
    the page's #tp-faq, each opening and closing on its own. The page's own script runs after it and can open one (the fan
    festivals link). Needs nothing from the page but #tp-faq. */

@@ -1,4 +1,4 @@
-/* COPY of masters/maps-links/maps-links.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:77027f242f3a copy:967ad17b3a22 */
+/* COPY of masters/maps-links/maps-links.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:77027f242f3a copy:967ad17b3a22 */
 /* Maps links (3 Dec 2026, asked for after testing): every Google Maps and Apple Maps link Phase 1 and Experimental build.
    One master, in masters/maps-links/, which no page loads. Each prototype that has it keeps its own copy, made with
      npm run component:copy -- maps-links <prototype>

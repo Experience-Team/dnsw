@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:2c04447596f5 copy:6d078c3602f0 */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:2c04447596f5 copy:6d078c3602f0 */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>

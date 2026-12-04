@@ -1,4 +1,4 @@
-/* COPY of masters/share-options/share-options.js for Experimental (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:3c309c6d615f copy:7081cad210b7 */
+/* COPY of masters/share-options/share-options.js for Phase 2 (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:3c309c6d615f copy:7081cad210b7 */
 /* Share and export options (3 Dec 2026, from Phase 2's Save & share sheet: the #tp-ss markup in its page and the Save & share
    block of v1/v1-third-half.js). One master, in masters/share-options/, which no page loads. Each prototype has its own copy,
    made with

@@ -1,4 +1,4 @@
-/* COPY of masters/header/header.js for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:eb6a929d2c10 copy:9879cc6e8cb7 */
+/* COPY of masters/header/header.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:eb6a929d2c10 copy:9879cc6e8cb7 */
 /* The site header (2 Dec 2026; the master from Phase 1's): the host city lockup far left, The Third Half logo far right, on
    phones and on desktop. Draws them into the page's <header class="tp-top" id="ex-top">, and runs straight after it in the
    page, so anything that adds to the header later (the settings cog, Reset, Phase 1's Your plan slot) finds them there.
