@@ -12,6 +12,8 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
   const p = CFG.prototypes[key], id = `${p.prefix}wm`;
   const WMADD = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.WMADD === 'true';   // Add on a pin's sheet
   // WMSPLIT (3 Dec 2026, after testing): whose matches, a Later rounds switch and city buttons on the map, in place of one row of chips
+  // FANS: the Fan zones and pubs layer; false in Phase 1, which has no fan zone or pub data yet (3 Dec 2026, asked for)
+  const FANS = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.FANS !== 'false';
   const SPLIT = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.WMSPLIT === 'true';
   const url = (extra = 'reset') => `/wireframes/${p.page}?${['phone', 'theme=hifi', extra].filter(Boolean).join('&')}`;
   const $ = (s) => `#${id}${s}`;
@@ -461,12 +463,15 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         await page.locator($('-map')).scrollIntoViewIfNeeded();
         const layer = (k) => page.locator(`[data-${id}-layer="${k}"]`);
         await expect(layer('ideas')).toHaveAttribute('aria-pressed', 'true');
-        await expect(layer('fans')).toHaveAttribute('aria-pressed', 'false');
+        if (FANS) await expect(layer('fans')).toHaveAttribute('aria-pressed', 'false');
+        else await expect(layer('fans')).toHaveCount(0);
         const shown = (k) => page.locator(`.${id}-dot.is-${k}:not(.is-away):not(.is-under)`);
         await expect.poll(() => shown('idea').count()).toBeGreaterThan(2);
         await expect(page.locator(`.${id}-dot.is-spot`)).toHaveCount(0);
-        await layer('fans').click();
-        await expect.poll(() => shown('spot').count()).toBeGreaterThan(0);
+        if (FANS) {
+          await layer('fans').click();
+          await expect.poll(() => shown('spot').count()).toBeGreaterThan(0);
+        }
         // the map has settled before a pin is chosen (the names are placed once the pins stop moving)
         await expect(page.locator(`${$('-map')} .${id}-dots`)).not.toHaveClass(/is-out/);
         // A pin's names are placed after the pins stop, which can hide a pin under a name a moment later (is-under), so choose one
@@ -539,10 +544,12 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         await expect.poll(items).toEqual(['Stadium and its matches', 'Idea', ...plan]);
         const keyBox = await page.locator(`.${id}-key:not(.is-in)`).boundingBox(), mapBox = await page.locator($('-map')).boundingBox();
         expect(keyBox.y).toBeGreaterThanOrEqual(mapBox.y + mapBox.height);
-        await layer('fans').click();
-        await expect.poll(items).toEqual(['Stadium and its matches', 'Idea', 'Fan zone', 'Pub or club', ...plan]);
+        if (FANS) {
+          await layer('fans').click();
+          await expect.poll(items).toEqual(['Stadium and its matches', 'Idea', 'Fan zone', 'Pub or club', ...plan]);
+        }
         await layer('ideas').click();
-        await layer('fans').click();
+        if (FANS) await layer('fans').click();
         await expect.poll(items).toEqual(['Stadium and its matches']);
         // full screen, the same key sits inside the map at its foot, and goes again when the map closes
         await layer('ideas').click();

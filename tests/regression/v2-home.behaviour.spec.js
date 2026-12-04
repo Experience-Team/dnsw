@@ -147,13 +147,15 @@ test.describe('Version 2', () => {
     await expect(dots).toHaveCount(cards);
     await expect(page.locator('#v2-gl-dots [aria-current="true"]')).toHaveCount(1);
     await expect(dots.first()).toHaveAttribute('aria-current', 'true');
-    // a dot takes the row to its card, and the current dot follows
-    await dots.nth(2).click();
-    await expect(dots.nth(2)).toHaveAttribute('aria-current', 'true');
-    await expect(page.locator('#v2-gl-dots [aria-current="true"]')).toHaveCount(1);
-    expect(await row.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+    // a dot takes the row to its card, and the current dot follows (two cards in Phase 1 while the fan zones card is hidden,
+    // 3 Dec 2026)
     await dots.last().click();
     await expect(dots.last()).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('#v2-gl-dots [aria-current="true"]')).toHaveCount(1);
+    expect(await row.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+    await dots.first().click();
+    await expect(dots.first()).toHaveAttribute('aria-current', 'true');
+    await expect(row).not.toContainText(/fan zone|village/i);
   });
 
   for (const [name, size] of [['a phone', PHONE], ['desktop', WIDE]]) {

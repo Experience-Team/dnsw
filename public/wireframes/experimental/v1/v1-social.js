@@ -1,4 +1,4 @@
-/* COPY of masters/social/social.js for Experimental (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:5661e3e05256 copy:a74c9411c1b0 */
+/* COPY of masters/social/social.js for Experimental (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:0e811320fb2f copy:a382ec656ce0 */
 /* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy). The Home section (#tp-soc): a ring for each account that has
    stories, a row of recent posts and a Visit button for each account; and the viewer, over the whole phone, which plays an
    account's stories or shows one post. Data: window.cnSocial (concepts-social.js, all gap fields, invented sample content;
@@ -15,6 +15,9 @@
   var D = window.cnSocial || {}, sec = document.getElementById('tp-soc'), phone = document.getElementById('tp-phone');
   if (!sec || !phone) return;
   var accounts = D.accounts || [], stories = D.stories || [], posts = D.posts || [];
+  /* FANS: false in Phase 1, which hides pubs to watch the matches at until it has the data (3 Dec 2026, approved), so the
+     Marrickville pub crawl post is left out there (prototypes.json) */
+  if (!true) posts = posts.filter(function (p) { return !/\bpub/i.test(p.caption || ''); });
   if (!accounts.length) return; // empty state: nothing to follow, so the section stays hidden
   sec.hidden = false;
   var STORE = 'tp-soc-v1', MS = 5000;

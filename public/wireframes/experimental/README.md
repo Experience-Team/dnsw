@@ -21,6 +21,10 @@ A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own
 - **Waiting list.** Ideas that did not fit; its day link opens Your plan at the list and Add to… opens Choose a day.
 - **Questions on a phone** are full screen, with Back top left and the teams as a grid (`.fc-full` on `#tp-phone`).
 - **Fan zones** are an article page (`?a=fan-zones`) linked from Home.
+- **No toasts in the questions** (4 Dec 2026): `toast()` in `v1/v1-teams.js` shows nothing while a question step is on screen
+  (`tpFlowC.step()` and `#tp-fc` showing), and closes one raised on Home when the questions come up.
+- **Focus states hidden for the videos** (4 Dec 2026, temporary): `v1/no-focus-ring.css`, loaded by `frame.html` and, through
+  the `FOCUSRING` token, by Drop goal. Delete both before production (WCAG 2.4.7).
 
 ### The plan and the questions
 

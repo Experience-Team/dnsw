@@ -1,4 +1,4 @@
-/* COPY of masters/faqs/faqs.js for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:5ce6637cf62e copy:d85489820518 */
+/* COPY of masters/faqs/faqs.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:5461eb4299f1 copy:2ddf0ab366a8 */
 /* Rugby World Cup 2027 FAQs (answers supplied 22 Nov 2026; the master since 2 Dec 2026, from Phase 1's copy). Draws the questions into
    the page's #tp-faq, each opening and closing on its own. The page's own script runs after it and can open one (the fan
    festivals link). Needs nothing from the page but #tp-faq. */
@@ -39,6 +39,9 @@
     }
     return out + esc(t.slice(last));
   }
+  /* FANS (3 Dec 2026, asked for): false in Phase 1, which has no data yet for fan zones, villages or places to watch the
+     matches, so the fan festivals question is left out there until it has (prototypes.json) */
+  if (!true) FAQ = FAQ.filter(function (f) { return !/fan festival/i.test(f[0]); });
   faq.innerHTML = FAQ.map(function (f, i) {
     return '<div class="tp-faq-i"><h4 class="tp-faq-h"><button type="button" class="tp-faq-q" id="tp-faq-q' + i + '" aria-expanded="false" aria-controls="tp-faq-a' + i + '"><span>' + esc(f[0]) + '</span>' +
       '<svg class="tp-faq-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button></h4>' +

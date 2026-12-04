@@ -1,0 +1,83 @@
+/* COPY of masters/where-the-matches/where-the-matches-layers.css for Phase 2 (v1-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:2c7e749c30f8 copy:d2a12921d209 */
+/* Where the matches are, add-on styles: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's
+   v2/v2-phase1.css). Copied with the add-on (where-the-matches-layers.js). */
+/* ---------- The map's layers (30 Nov 2026): switches over the map, and idea and fan spot pins ---------- */
+#tp-phone .v1-wm-pins { z-index: 2; pointer-events: none; }   /* the layer lets taps through to the idea pins under it; its pins take their own */
+#tp-phone .v1-wm-pin:not(.is-off) { pointer-events: auto; }
+#tp-phone .v1-wm-sw { position: absolute; left: var(--space-2); top: var(--space-2); z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 16px); }
+#tp-phone .v1-wm-swb { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px 0 8px; border: 1px solid var(--c-ink); border-radius: var(--radius-btn, 999px); background: var(--c-surface, #faf7f0); color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; box-shadow: 0 1px 4px rgba(17, 17, 17, .18); }
+#tp-phone .v1-wm-swb i { flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1.5px solid var(--c-ink); border-radius: 2px; background: no-repeat center / 10px 10px; }
+#tp-phone .v1-wm-swb[aria-pressed="true"] i { background-color: var(--c-ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.8 5.2l2.2 2.2 4.2-4.6' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#tp-phone .v1-wm-swb:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+@media (hover: hover) { #tp-phone .v1-wm-swb:hover { background-color: var(--c-surface-2, #f1ece1); } }
+#tp-phone .v1-wm-dots { position: absolute; inset: 0; z-index: 1; }
+#tp-phone .v1-wm-dot { position: absolute; width: 0; height: 0; padding: 0; margin: 0; border: 0; background: none; color: var(--c-ink); font: inherit; cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; transition: left .8s cubic-bezier(.16, 1, .3, 1), top .8s cubic-bezier(.16, 1, .3, 1); }
+#tp-phone .v1-wm-dot i { position: absolute; left: -6px; top: -6px; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--c-ink); box-shadow: 0 0 0 1.5px #fff; transition: transform .2s cubic-bezier(.4, 0, .2, 1), background-color .2s linear; }
+#tp-phone .v1-wm-dot i::after { content: ""; position: absolute; inset: -8px; }   /* a 28px target round a 12px mark */
+#tp-phone .v1-wm-dot.is-fz i { border-radius: 2px; transform: rotate(45deg); }
+#tp-phone .v1-wm-dot.is-pub i { border-radius: 2px; }
+#tp-phone .v1-wm-dot.is-added i { background: var(--c-ink); }   /* in Your plan */
+#tp-phone .v1-wm-dot b { position: absolute; left: 10px; top: -10px; padding: 1px 6px; border-radius: 3px; background: color-mix(in srgb, var(--c-surface, #faf7f0) 92%, transparent); color: var(--c-ink); font-size: .75rem; font-weight: 400; line-height: 18px; white-space: nowrap; transition: opacity .35s var(--ease-out); }   /* the name is part of the pin's button: a tap on it opens the pin, as a tap on the mark does (2 Dec 2026) */
+#tp-phone .v1-wm-dot-e { margin-right: 4px; font-size: .6875rem; transition: none; }   /* the idea pins' lightbulb, before the name (2 Dec 2026); it shows and hides with its label, never animating on its own (a page-wide reduced-motion rule otherwise gave it a 1ms visibility transition) */
+#tp-phone .v1-wm-dot.is-l b { left: auto; right: 10px; }
+#tp-phone .v1-wm-dot.no-l b { display: none; }
+#tp-phone .v1-wm-dots.is-out b { opacity: 0; pointer-events: none; }   /* names fading out while the map moves take no taps */
+#tp-phone .v1-wm-dot.is-away, #tp-phone .v1-wm-dot.is-under { visibility: hidden; pointer-events: none; }
+#tp-phone .v1-wm-dot:focus-visible { outline: none; }
+#tp-phone .v1-wm-dot:focus-visible i { outline: 2px solid var(--c-ink); outline-offset: 3px; }
+#tp-phone .v1-wm-dot:active i { transform: scale(.88); }
+#tp-phone .v1-wm-dot.is-fz:active i { transform: rotate(45deg) scale(.88); }
+#tp-phone .v1-wm-map.is-still .v1-wm-dot { transition: none; }
+/* The key under the map (2 Dec 2026): each mark drawn as it is on the map, at the same size, then its name */
+#tp-phone .v1-wm-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: .75rem; line-height: 18px; color: var(--c-ink-2, #3d3a35); }
+#tp-phone .v1-wm-key-i { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#tp-phone .v1-wm-key-m { flex: none; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--c-ink); }
+#tp-phone .v1-wm-key-m.is-stadium { width: 14px; height: 14px; border: 2px solid #fff; background: var(--c-accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+#tp-phone .v1-wm-key-m.is-fz { margin: 0 2px; border-radius: 2px; transform: rotate(45deg); }
+#tp-phone .v1-wm-key-m.is-pub { border-radius: 2px; }
+#tp-phone .v1-wm-key-m.is-added { background: var(--c-ink); }
+/* Full screen, the key sits inside the map at its foot, on a panel like the switches; the one under the map is out of sight then */
+#tp-phone .v1-wm-key.is-in { display: none; }
+#tp-phone .v1-wm-map.is-full .v1-wm-key.is-in { display: flex; position: absolute; left: var(--space-4); bottom: var(--space-4); z-index: 3; max-width: calc(100% - 32px); margin: 0; padding: 6px 12px; border-radius: var(--radius-md, 8px); background: color-mix(in srgb, var(--c-surface, #faf7f0) 94%, transparent); box-shadow: 0 1px 4px rgba(17, 17, 17, .18); }
+
+/* ---------- A pin's details sheet (30 Nov 2026): Phase 2's layout, with Add under the picture on the right ---------- */
+#tp-phone .v1-wm-scrim { position: absolute; inset: 0; z-index: 590; background: rgba(17, 17, 17, .5); }
+#tp-phone .v1-wm-scrim[hidden], #tp-phone .v1-wm-sheet[hidden] { display: none; }
+#tp-phone .v1-wm-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 600; display: flex; flex-direction: column; max-height: 88%; max-width: 560px; margin-inline: auto; background: var(--c-surface, #faf7f0); color: var(--c-ink); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 32px rgba(17, 17, 17, .22); }
+#tp-phone .v1-wm-sh-grab { flex: none; display: grid; place-items: center; width: 100%; height: 24px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+#tp-phone .v1-wm-sh-grab i { width: 36px; height: 4px; border-radius: 2px; background: #8c8c8c; opacity: .5; }
+#tp-phone .v1-wm-sh-grab:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+#tp-phone .v1-wm-sh-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5) var(--space-5) var(--space-6); }
+#tp-phone .v1-wm-sh-body:has(> .tp-pm-idea) { padding: 0; }   /* an idea's sheet is the idea-sheet component's, with its own padding */
+#tp-phone .v1-wm-sh-img { display: block; aspect-ratio: 16 / 9; background-color: var(--c-surface-3, #e7e0d2); }
+#tp-phone .v1-wm-sh-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); }
+#tp-phone :is(.v1-wm-sh-row, .v1-is-row) .v1-add { flex: none; margin: 0; min-height: 36px; padding: 0 16px 0 14px; font-size: .875rem; }
+#tp-phone .v1-wm-sh-type { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
+#tp-phone .v1-wm-sh-t { margin: var(--space-2) 0 0; font-size: 1.75rem; font-weight: var(--fw-semi); line-height: 1.15; outline: none; }
+#tp-phone .v1-wm-sh-why { margin: var(--space-3) 0 0; font-size: 1.0625rem; line-height: 1.45; }
+#tp-phone .v1-wm-sh-h { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-base); font-weight: var(--fw-bold); }
+#tp-phone .v1-wm-sh-facts { margin: 0; display: grid; gap: var(--space-2); }
+#tp-phone .v1-wm-sh-facts > div { display: grid; grid-template-columns: minmax(96px, 30%) 1fr; gap: var(--space-3); }
+#tp-phone .v1-wm-sh-facts dt { color: var(--c-ink-soft, #444); }
+#tp-phone .v1-wm-sh-facts dd { margin: 0; display: grid; gap: var(--space-1); line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  #tp-phone .v1-wm-dot, #tp-phone .v1-wm-dot i, #tp-phone .v1-wm-dot b { transition: none; }
+}
+/* A stadium's details (3 Dec 2026): its matches in NSW as a list down the sheet, divided by soft rules rather than the boxes of the
+   row on the page; the venue line is the sheet's own title, so the cards leave it out */
+#tp-phone .v1-wm-sh-pic { width: 100%; height: auto; object-fit: cover; }
+#tp-phone .v1-wm-sh-pic + .v1-wm-sh-t { margin-top: var(--space-4); }
+#tp-phone .v1-wm-sh-ms { list-style: none; margin: 0; padding: 0; }
+#tp-phone .v1-wm-sh-ms .v1-wm-m { flex: none; width: auto; min-height: 0; padding: var(--space-4) 0; border: 0; border-top: 1px solid var(--c-line-soft, rgba(17, 17, 17, .12)); background: none; box-shadow: none; }
+#tp-phone .v1-wm-sh-ms .v1-wm-m:first-child { border-top: 0; padding-top: 0; }
+#tp-phone .v1-wm-sh-ms .v1-wm-m-w { display: none; }
+#tp-phone .v1-wm-sh-ms .v1-wm-m-tix { display: inline-flex; align-items: center; margin: 0 0 calc(-1 * var(--space-2)); padding-top: 0; } /* its 36px tap height centred on the text, the extra below taken back so the gaps either side of a rule match */
+#tp-phone .v1-wm-sh-ms .v1-wm-m.is-yours .v1-wm-m-t::after { content: 'Your team'; display: inline-block; margin-left: var(--space-2); padding: 1px 6px; border: 1px solid var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); vertical-align: 2px; }
+
+/* An idea is a pill and a stadium a rectangle, in the map and in its key (3 Dec 2026, Phase 1 and Experimental: the root's is-split) */
+#tp-phone .v1-wm.is-split .v1-wm-dot.is-idea i { left: -8px; top: -4px; width: 16px; height: 8px; border-radius: 999px; }
+#tp-phone .v1-wm.is-split .v1-wm-key-m.is-stadium { width: 18px; height: 13px; border-width: 2px; border-radius: 3px; }
+#tp-phone .v1-wm.is-split .v1-wm-key-m.is-idea, #tp-phone .v1-wm.is-split .v1-wm-key-m.is-added { width: 16px; height: 8px; border-radius: 999px; }
+#tp-phone .v1-wm.is-split .v1-wm-dot.is-idea b { left: 12px; }   /* clear of the wider pill, as the name is clear of a round pin */
+#tp-phone .v1-wm.is-split .v1-wm-dot.is-idea.is-l b { left: auto; right: 12px; }

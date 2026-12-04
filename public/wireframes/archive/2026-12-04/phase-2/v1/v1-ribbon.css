@@ -1,0 +1,241 @@
+/* THE YOUR PLAN SHEET, redesigned (28 Nov 2026, sandbox only). Built by v1/v1-plan.js (it replaces v1-zoom.css's timeline).
+   The sentences head the sheet, then a ribbon of days at three levels, a quiet wedge, what the level adds, and a row a day. */
+
+/* The old heading's parts give way to the sentences: the title stays for screen readers and focus, the Edit button, the
+   Change teams link and the days line are gone (the sentences are those controls) */
+#tp-phone .tp-tl-head { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#tp-phone #tp-tl-teams, #tp-phone #tp-tl-daysline, #tp-phone .tp-tl-head > .tp-fc { display: none !important; }
+
+.rb-top { margin: var(--space-2) 0 0; }
+.rb-s { margin: 0 0 var(--space-2); font-size: 18px; line-height: 1.4; }
+.rb-s:empty { display: none; }
+.rb-s .v1-nar-b { text-align: left; }
+.rb-counts { margin: var(--space-2) 0 0; font-size: var(--fs-md); color: var(--c-ink-2); }
+.rb-out:empty { display: none; }
+
+/* ---- The ribbon: runs to the sheet's edges, its first day on the margin; only it scrolls sideways ---- */
+.rb { --rb-h: 110px; position: relative; margin: var(--space-4) 0 0; }
+.rb-view { position: relative; margin: 0 calc(-1 * var(--space-4)); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+.rb-view::-webkit-scrollbar { display: none; }
+.rb-track { position: relative; display: flex; box-sizing: border-box; min-width: 100%; height: var(--rb-h); padding: 0 16px; }
+@media (prefers-reduced-motion: no-preference) { .rb-track { transition: height .22s ease-out; } }
+.rb::before, .rb::after { content: ""; position: absolute; top: 0; z-index: 3; width: 24px; height: var(--rb-h); pointer-events: none; opacity: 0; transition: opacity .15s linear; }
+.rb::before { left: calc(-1 * var(--space-4)); background: linear-gradient(to right, var(--c-surface), transparent); }
+.rb::after { right: calc(-1 * var(--space-4)); background: linear-gradient(to left, var(--c-surface), transparent); }
+.rb.can-l::before, .rb.can-r::after { opacity: 1; }
+.rb-axis { position: absolute; left: 16px; right: 16px; top: 74px; height: 1px; background: var(--c-fill-strong); opacity: var(--t0, 0); pointer-events: none; }
+/* Months: a rule where each begins, the name sticking to the left edge while the month is in view */
+.rb-mo { position: absolute; left: 0; top: 0; width: 100%; height: 20px; pointer-events: none; z-index: 2; }
+.rb-mon { position: absolute; top: 0; height: 20px; border-left: 1px solid var(--c-line-soft); box-sizing: border-box; }
+.rb-mon b { position: sticky; left: 20px; display: inline-block; padding-left: 4px; font-size: .75rem; font-weight: var(--fw-semi); line-height: 20px; color: var(--c-ink-2); white-space: nowrap; }
+/* The whole tournament: the trip a block on the axis, named; the later rounds in NSW named above it */
+.rb-band { position: absolute; top: 62px; height: 26px; z-index: 0; border: var(--bw-1) solid var(--c-accent-line); border-radius: 6px; background: var(--c-accent-soft, rgba(255, 80, 0, .08)); pointer-events: none; opacity: var(--t0, 0); }
+.rb-band b { position: absolute; left: 0; top: 100%; margin-top: 2px;  font-size: .75rem; font-weight: var(--fw-semi); color: var(--c-ink); white-space: nowrap; }
+.rb-ko { position: absolute; left: 0; top: 24px; width: 100%; height: 66px; pointer-events: none; z-index: 1; opacity: var(--t0, 0); }
+.rb-kn { position: absolute; display: block; height: 17px; }
+.rb-kn > span { position: relative; z-index: 1; display: block; padding: 0 5px; border-radius: 3px; background: var(--c-surface); font-size: .75rem; font-weight: var(--fw-semi); line-height: 17px; white-space: nowrap; text-align: center; box-shadow: inset 0 0 0 1px var(--c-line-ink); }
+.rb-kn > i { position: absolute; top: 17px; width: 1px; margin-left: -.5px; background: var(--c-line-ink); }
+.rb-kn > i::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--c-ink); }
+.rb-selTag { position: absolute; top: 24px; z-index: 4; padding: 0 6px; border-radius: 3px; background: var(--c-ink); color: var(--c-on-dark, #fff); font-size: .75rem; font-weight: var(--fw-semi); line-height: 18px; white-space: nowrap; pointer-events: none; }
+.rb-selTag[hidden] { display: none; }
+/* A day */
+.rb-d { position: relative; flex: none; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; box-sizing: border-box; height: 100%; margin: 0; padding: 20px 0 0; border: 0; border-radius: 6px; background: none; color: var(--c-ink); font: inherit; text-align: center; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.rb-d::before { content: ""; position: absolute; left: 1px; right: 1px; top: 20px; bottom: 0; z-index: 0; border-radius: 6px; pointer-events: none; }
+.rb-d.is-tiny::before { background: none !important; }
+.rb-d.is-tiny.is-sel::before { background: var(--c-fill-soft) !important; }
+.rb-d.is-in::before { background: color-mix(in srgb, var(--c-fill-soft) 45%, transparent); }
+.rb-d.is-has.is-in::before { background: var(--c-fill-soft); }
+.rb-d.is-sel::before { background: var(--c-fill-soft); box-shadow: inset 0 0 0 2px var(--c-ink); }
+.rb-d:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; z-index: 2; }
+@media (hover: hover) { .rb-d:not(.is-sel):hover::before { background: color-mix(in srgb, var(--c-fill-soft) 80%, transparent); } }
+/* The label is above the selection's fill, never under it, at every level; it is shown from a width where two digits fit */
+.rb-lbl { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 32px; line-height: 1; opacity: var(--o-lbl, 1); pointer-events: none; }
+.rb-d.is-out .rb-lbl { opacity: calc(var(--o-lbl, 1) * .5); }
+.rb-lbl b { font-size: .75rem; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.rb-lbl small { margin-top: 2px; font-size: .75rem; font-weight: var(--fw-semi); text-transform: uppercase; letter-spacing: .02em; color: var(--c-ink-2); }
+.rb-wd3 { display: none; }
+.rb-d.is-wide .rb-wd1, .rb-d.is-card .rb-wd1 { display: none; }
+.rb-d.is-wide .rb-wd3, .rb-d.is-card .rb-wd3 { display: inline; }
+.rb-d.is-card .rb-lbl { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 0 10px; }
+.rb-d.is-card .rb-lbl small { margin: 0; }
+.rb-body { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 4px 6px; }
+.rb-d.is-card .rb-body { align-items: stretch; padding: 4px 10px 8px; text-align: left; }
+.rb-d.is-sliver .rb-body, .rb-d.is-sliver .rb-lbl { padding-left: 0; padding-right: 0; }
+.rb-mks { margin-top: var(--mky, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 20px; }
+.rb-d.is-card .rb-mks { display: none; }
+.rb-m { flex: none; display: block; box-sizing: border-box; width: var(--mk, 10px); height: var(--mk, 10px); border-radius: 50%; background: var(--c-fill-strong); }
+.rb-m--away { background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line-strong); }
+.rb-m--tbd { background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
+.rb-m--watch { background: transparent; border: 1.5px dashed var(--c-line-strong); }
+.rb-m--item, .rb-m--night { border-radius: 2px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line-ink); }
+.rb-m--more { height: 3px; border-radius: 2px; }
+.rb-m--empty { border: 1.5px dotted var(--c-line-ink); background: transparent; }
+.rb-m--out { background: transparent; }
+/* What is on: the names where they fit (every word, whole), else the kind. They cross-fade as the cell widens */
+.rb-kind, .rb-names { display: none; }
+.rb-d:not(.is-sliver) .rb-kind, .rb-d:not(.is-sliver) .rb-names { display: flex; flex-direction: column; gap: 2px; }
+.rb-kind { align-items: center; opacity: var(--o-kind, 0); font-size: .75rem; font-weight: var(--fw-semi); line-height: 1.15; color: var(--c-ink); }
+.rb-kind i { font-style: normal; white-space: nowrap; }
+.rb-kind i[hidden] { display: none; }
+.rb-names { position: absolute; left: 4px; right: 4px; top: 26px; align-items: stretch; opacity: var(--o-name, 0); text-align: left; pointer-events: none; }
+.rb-d.is-card .rb-names { position: static; gap: 8px; }
+.rb-d.is-card .rb-kind { display: none !important; }
+.rb-t { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; font-size: .75rem; line-height: 1.2; }
+.rb-t-n { font-weight: var(--fw-semi); white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; color: var(--c-ink); }
+.rb-t-m, .rb-t-w { width: 100%; color: var(--c-ink-2); }
+.rb-t-w { display: none; }
+.rb-d.is-card .rb-t-w { display: block; }
+.rb-d.is-card .rb-t { font-size: .875rem; }
+.rb-t .tp-dc-flags { display: inline-flex; gap: 2px; }
+.rb-t .tp-fl { display: block; width: 18px; height: auto; }
+.rb-t--free .rb-t-n { color: var(--c-ink-2); font-weight: var(--fw-reg, 400); }
+/* Days away from the trip's levels */
+.rb-d.is-out .rb-body { opacity: .55; }
+
+/* ---- The wedge, quiet: a third of its old height, muted, under the ribbon, with minus and plus at its ends ---- */
+.rb-zoomrow { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1, 4px); }
+.rb-zb { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--c-ink-2); cursor: pointer; }
+.rb-zb svg { width: 14px; height: 14px; display: block; }
+.rb-zb:disabled { opacity: .35; cursor: default; }
+.rb-zb:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+@media (hover: hover) { .rb-zb:not(:disabled):hover { background: color-mix(in srgb, var(--c-ink) 8%, transparent); color: var(--c-ink); } }
+.rb-zoom { --zp: 50%; position: relative; flex: 1 1 auto; min-width: 0; height: 24px; }
+.rb-wedge { position: absolute; left: 8px; right: 8px; top: 50%; height: 7px; transform: translateY(-50%); background: linear-gradient(to right, var(--c-ink-3, #8a8a8a) var(--zp), var(--c-fill-strong) var(--zp)); opacity: .75; clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.rb-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: pan-y; }
+.rb-range::-webkit-slider-runnable-track { height: 24px; background: transparent; }
+.rb-range::-moz-range-track { height: 24px; background: transparent; }
+.rb-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: 4px; box-sizing: border-box; border: 1.5px solid var(--c-ink-2); border-radius: 50%; background: var(--c-surface); }
+.rb-range::-moz-range-thumb { width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid var(--c-ink-2); border-radius: 50%; background: var(--c-surface); }
+.rb-range:focus-visible { outline: none; }
+.rb-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.rb-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+/* ---- What the level adds, and the day's details ---- */
+.rb-detail:empty { display: none; }
+.rb-detail { margin-top: var(--space-4); }
+.rb-det { padding: var(--space-3) 0 0; border-top: var(--bw-1) solid var(--c-line-soft); }
+.rb-h { margin: 0 0 var(--space-2); font-size: var(--fs-md); font-weight: var(--fw-heavy); }
+.rb-h:focus { outline: none; }
+.rb-p { margin: 0 0 var(--space-2); font-size: var(--fs-md); line-height: 1.45; }
+.rb-after { margin: 0 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-semi); }
+.rb-later { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.rb-later li { display: grid; gap: 2px; }
+.rb-later span { color: var(--c-ink-2); font-size: var(--fs-md); }
+.rb-later em { font-style: normal; font-weight: var(--fw-semi); color: var(--c-ink); }
+.rb-note { margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.rb-acts-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0; }
+.rb-page { text-align: left; }
+.rb-fz { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-2) 0; }
+.rb-fz .rb-p { margin: 0; }
+.rb-warn { color: var(--c-danger); }
+.rb-none { margin: var(--space-2) 0 0; color: var(--c-ink-2); }
+.rb-suggest { appearance: none; min-height: 36px; padding: 0 var(--space-3); border: var(--bw-1) solid var(--c-line-ink); border-radius: 999px; background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); cursor: pointer; }
+.rb-suggest:focus-visible, .rb-act:focus-visible, .rb-nm--b:focus-visible, .rb-r-date:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.rb-p .rb-suggest { vertical-align: middle; margin-left: var(--space-1, 4px); }
+
+/* ---- The list: one row a day ---- */
+.rb-list { list-style: none; margin: var(--space-5) 0 0; padding: 0; }
+.rb-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--space-3); padding: var(--space-3) 0; border-top: var(--bw-1) solid var(--c-line-soft); cursor: pointer; }
+.rb-row:first-child { border-top: 0; padding-top: 0; }
+.rb-row.is-sel { background: color-mix(in srgb, var(--c-fill-soft) 55%, transparent); box-shadow: -16px 0 0 color-mix(in srgb, var(--c-fill-soft) 55%, transparent), 16px 0 0 color-mix(in srgb, var(--c-fill-soft) 55%, transparent); }
+.rb-r-date { appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 2px solid var(--c-ink); border-radius: 50%; background: var(--c-surface); color: var(--c-ink); font: inherit; cursor: pointer; }
+.rb-row.is-free .rb-r-date { border-style: dotted; }
+.rb-r-date b { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1; font-variant-numeric: tabular-nums; }
+.rb-r-date small { margin-top: 2px; font-size: .75rem; font-weight: var(--fw-semi); line-height: 1; text-transform: uppercase; letter-spacing: .03em; }
+.rb-r-b { min-width: 0; }
+.rb-r-k { margin: 0 0 var(--space-1, 4px); font-size: .75rem; font-weight: var(--fw-semi); text-transform: uppercase; letter-spacing: .04em; color: var(--c-ink-2); }
+.rb-r-free { margin: 0 0 var(--space-2); padding-top: 10px; font-size: var(--fs-md); font-weight: var(--fw-semi); }
+.rb-things { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.rb-it { display: flex; gap: var(--space-2); align-items: flex-start; min-width: 0; }
+.rb-it-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.rb-it--m > .tp-dc-flags { flex: none; display: inline-flex; gap: 2px; padding-top: 3px; }
+.rb-it--m .tp-fl { display: block; width: 20px; height: auto; }
+.rb-img { flex: none; width: 44px; height: 44px; border-radius: 6px; }
+.rb-nm { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); }
+.rb-nm--b { appearance: none; background: none; border: 0; padding: 0; margin: 0; text-align: left; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--c-accent); cursor: pointer; align-self: flex-start; }
+.rb-m2 { font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.rb-clash { color: var(--c-danger); }
+.rb-acts { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4); margin-top: var(--space-1, 4px); }
+.rb-act { appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rb-act .tp-ico, .rb-act svg { width: 16px; height: 16px; flex: none; }
+.rb-move { margin-top: var(--space-2); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.rb-move-h { flex: 0 0 100%; margin: 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.rb-move-none { margin: var(--space-1, 4px) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.rb-it.is-flash { animation: rb-flash 1.4s ease-out; }
+@keyframes rb-flash { 0%, 40% { background: color-mix(in srgb, var(--c-accent) 18%, transparent); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .rb-it.is-flash { animation: none; background: color-mix(in srgb, var(--c-accent) 14%, transparent); } }
+.rb-row .v1p-ideas, .rb-det .v1p-ideas { margin-top: var(--space-2); }
+
+/* ---- The card that will be sent, above Share and export options ---- */
+.rb-card-wrap { margin: var(--space-5) 0 0; }
+.rb-card-wrap[hidden] { display: none; }
+.rb-card { display: flex; flex-direction: column; overflow: hidden; border: var(--bw-1) solid var(--c-line); border-radius: 10px; background: var(--c-surface); }
+.rb-card-band { display: block; height: 8px; }
+.rb-card-b { padding: var(--space-3); }
+.rb-card-k { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-md); font-weight: var(--fw-heavy); }
+.rb-card-k .tp-fl { display: block; width: 22px; height: auto; }
+.rb-card-d { margin: 2px 0 var(--space-2); font-size: var(--fs-sm); color: var(--c-ink-2); }
+.rb-card-m { list-style: none; margin: 0 0 var(--space-2); padding: 0; font-size: var(--fs-sm); }
+.rb-card-m li { padding: 1px 0; font-weight: var(--fw-semi); }
+.rb-card-m li span { font-weight: var(--fw-reg, 400); color: var(--c-ink-2); }
+.rb-card-none { font-weight: var(--fw-reg, 400); color: var(--c-ink-2); }
+.rb-card-c { margin: 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+
+/* ---- While the questions are asked (desktop rail, 28 Nov 2026): the plan building up, no share options ---- */
+.rb-slot { display: inline; padding: 0 2px; border-bottom: 2px dotted var(--c-line-ink); color: var(--c-ink-2); }
+.rb-fill { font-weight: var(--fw-semi); color: var(--c-ink); }
+@media (prefers-reduced-motion: no-preference) { .rb-fill { animation: rb-fill 1.2s ease-out; } }
+@keyframes rb-fill { 0% { background: color-mix(in srgb, var(--c-accent) 22%, transparent); } 100% { background: transparent; } }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-tl.is-building .tp-tl-panel { display: flex; height: auto; max-height: var(--tl-p); margin-top: 0; opacity: 1; border-top: var(--bw-1) solid var(--c-line-soft); padding-bottom: var(--space-5); }
+  .pv-device #tp-phone .tp-tl.is-building :is(.tp-tl-foot, .tp-tl-clear, .rb-card-wrap, .tp-tl-exp, .tp-tl-close, .tp-tl-strip, .tp-tl-end) { display: none; }
+  .pv-device #tp-phone .tp-tl.is-building :is(.rb-suggest, .rb-acts, .rb-page, .rb-ideas, .rb-fz, .tp-tl-prompt, .tp-tl-rugby, .tp-tl-addteam, .tp-tl-inter, .rb-counts) { display: none !important; }
+  .pv-device #tp-phone .tp-tl.is-building .tp-tl-bar { cursor: default; }
+}
+
+/* ---- Knockout rounds: a quiet dashed mark with a tiny k, so they read as not yet on (28 Nov 2026) ---- */
+.rb-m--ko { display: grid; place-items: center; color: var(--c-ink-3, #8a8a8a); opacity: .65; border: 1px dashed currentColor; background: transparent !important; box-shadow: none !important; border-radius: 50%; }
+.rb-m--ko b { display: none; font-size: .75rem; font-weight: var(--fw-semi); line-height: 1; font-style: normal; }
+.rb-d.is-wide .rb-m--ko { width: 18px; height: 18px; border-radius: 4px; }
+.rb-d.is-wide .rb-m--ko b { display: block; }
+.rb-kn > span { border-style: dashed; color: var(--c-ink-2); box-shadow: none; border: 1px dashed var(--c-line-strong); }
+.rb-kn > i { opacity: .5; }
+.rb-ko-p { color: var(--c-ink-2); }
+.rb-ko-p b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border: 1px dashed currentColor; border-radius: 4px; font-size: .75rem; line-height: 1; vertical-align: 1px; }
+
+/* ---- The timeline at full width (desktop only): a button at the right of the zoom control and a modal across the window ---- */
+.rb-wide[hidden] { display: none; }
+.rb-wide { position: absolute; inset: 0; z-index: 100; }
+.rb-wide-scrim { position: absolute; inset: 0; background: var(--c-scrim-soft, rgba(0, 0, 0, .4)); }
+.rb-wide-box { position: absolute; inset: 0; margin: auto; width: calc(100% - 64px); height: fit-content; max-height: calc(100% - 96px); overflow: auto; box-sizing: border-box; padding: var(--space-4) var(--space-4) var(--space-5); border: var(--bw-1) solid var(--c-line); border-radius: 16px; background: var(--c-surface); box-shadow: 0 24px 64px rgba(17, 17, 17, .24); }
+.rb-wide-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.rb-wide-head h3 { margin: 0; font-size: var(--fs-lg-2); font-weight: var(--fw-heavy); letter-spacing: -.01em; }
+.rb-wide-head h3:focus { outline: none; }
+.rb-wide-x { flex: none; }
+.rb-wide-body { margin-top: var(--space-3); }
+.rb-wide-body .rb-top, .rb-wide-body .rb-detail, .rb-wide-body .rb-list { max-width: 48rem; }
+@media (min-width: 1024px) { .pv-device #tp-phone .tp-tl.is-building :is(.rb-detail, .rb-list) { display: none; } } /* the questions: only the sentences, counts and timeline; the rest is for the main plan */
+
+/* The pencil to change the teams, top right of the rail's bar, from the dates step on (28 Nov 2026) */
+.tp-tl-editteams { display: none; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:not([hidden]) { position: absolute; z-index: 4; top: 12px; right: 12px; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--c-ink); cursor: pointer; }
+  .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+}
+@media (min-width: 1024px) and (hover: hover) { .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:hover { background: color-mix(in srgb, var(--c-ink) 8%, transparent); } }
+
+/* The rail collapses (desktop, 28 Nov 2026): the bar's chevron points down while it is collapsed, the cross becomes a chevron up */
+.tp-tl-chev { display: none; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone:not(.is-home) .tp-tl .tp-tl-exp svg { transform: rotate(180deg); }
+  .pv-device #tp-phone:not(.is-home) .tp-tl.is-open .tp-tl-exp svg { transform: none; }
+  .pv-device #tp-phone:not(.is-home) #tp-tl-close .cn-x { display: none; }
+  .pv-device #tp-phone:not(.is-home) #tp-tl-close .tp-tl-chev { display: block; }
+}
+
+/* The full width button sits in the rail's header, to the left of the collapse chevron (desktop, 28 Nov 2026) */
+.tp-tl-expand { display: none; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone:not(.is-home) #tp-tl.is-open:not(.is-building) > .tp-tl-expand { position: absolute; z-index: 3; top: var(--space-4); right: calc(var(--space-4) + 36px + var(--space-2)); display: inline-grid; margin: 0; }
+}
+

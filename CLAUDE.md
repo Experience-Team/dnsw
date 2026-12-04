@@ -39,7 +39,7 @@
   rehomed before the old team selector went. Tests check what actually renders, not just what lacks the hidden attribute.
 - **Phase 1 is a January release with little logic.** The articles come first below the hero and intro, and they are
   the same for everyone: a team pick never changes them. The team picker filters the matches, puts that team's matches
-  in Your plan (those outside NSW marked (Fan Zones and Villages TBA)) and sets the team in Drop goal. Don't propose
+  in Your plan (those outside NSW show their city; where to watch them waits for data) and sets the team in Drop goal. Don't propose
   moving or personalising the articles, or features Phase 1 has no data for (where to watch for teams with no NSW
   match, tickets); record them in the annotations as later phases instead.
 - The prototypes are for approval, not a development hand-off. Spend the time on what an approver sees: it looks and
@@ -77,8 +77,10 @@ build, check, test or fix reduced-motion behaviour, and don't list it as owed in
 mentions reduced motion (checks 4, 10 and 11, the catch-up list), skip that part. Existing reduced-motion code and tests
 stay as they are: don't remove them, and don't spend time on them when they fail.
 
-**Focus rings stay hidden (from 3 Dec 2026, until the user says otherwise).** `no-focus-ring.css` stays loaded because
-the rings get in the way of the videos being made. Don't remove it, don't list visible focus as a gap in critiques,
+**Focus states stay hidden (from 3 Dec 2026, widened 4 Dec, until the user says otherwise).** Every visible focus state
+(outlines, rings drawn as shadows, focus borders and the phone's tap flash) stays hidden in every prototype being filmed
+(Phase 1 and Experimental), as they get in the way of the videos. Each has its own `no-focus-ring.css`. When a control or a
+new prototype is added, check it shows no focus state. Don't remove them, don't list visible focus as a gap in critiques,
 audits or handovers, and don't spend time on focus-ring styling.
 
 **During a session**
@@ -107,7 +109,10 @@ Keep it short:
 - One commit and one push per message from the user. Several small changes in one message are built and checked
   together.
 - Reports say what changed, what to look at, and anything to decide.
-- Don't report preview builds. Send the phone link once, when the build that's needed is ready.
+- Don't report preview builds as they progress. When a pushed change's preview is ready, send one push notification with
+  the preview link to the page that changed (from the Vercel project in Previews, using the address Vercel reports), and
+  give the same link in chat. One notification per push, never for a build that failed or is still running; a failed build
+  is fixed first, then the notification is sent for the build that works.
 
 **Catch-up, before a handoff**
 

@@ -14,6 +14,9 @@
   var D = window.cnSocial || {}, sec = document.getElementById('__P__soc'), phone = document.getElementById('tp-phone');
   if (!sec || !phone) return;
   var accounts = D.accounts || [], stories = D.stories || [], posts = D.posts || [];
+  /* FANS: false in Phase 1, which hides pubs to watch the matches at until it has the data (3 Dec 2026, approved), so the
+     Marrickville pub crawl post is left out there (prototypes.json) */
+  if (!__FANS__) posts = posts.filter(function (p) { return !/\bpub/i.test(p.caption || ''); });
   if (!accounts.length) return; // empty state: nothing to follow, so the section stays hidden
   sec.hidden = false;
   var STORE = '__P__soc-v1', MS = 5000;

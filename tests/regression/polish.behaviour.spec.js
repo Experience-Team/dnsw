@@ -119,3 +119,26 @@ test.describe('25 Nov changes', () => {
     }
   });
 });
+
+// Every focus state hidden for the videos (4 Dec 2026, asked for) in Phase 1 and Experimental, each with its own no-focus-ring.css:
+// tabbing through the page shows no outline and no ring drawn as a shadow. Phase 2 is frozen and keeps its rings (test above)
+for (const [name, url] of [['Phase 1', '/wireframes/prototype-pick-your-team-v2-frame.html?phone&reset'], ['Experimental', '/wireframes/experimental/frame.html?phone&reset']]) {
+  test(`${name}: tabbing shows no focus state`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(url);
+    await expect(page.locator('link[href*="no-focus-ring"]')).toHaveCount(1);
+    const rings = [];
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Tab');
+      const r = await page.evaluate(() => {
+        const a = document.activeElement; if (!a || a === document.body) return null;
+        const c = getComputedStyle(a), b = getComputedStyle(a, '::before');
+        const ring = (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0) || /0px 0px 0px [1-9]/.test(c.boxShadow) || /0px 0px 0px [1-9]/.test(b.boxShadow);
+        return ring ? a.className || a.tagName : null;
+      });
+      if (r) rings.push(r);
+    }
+    expect(rings).toEqual([]);
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('button')).webkitTapHighlightColor)).toBe('rgba(0, 0, 0, 0)');
+  });
+}

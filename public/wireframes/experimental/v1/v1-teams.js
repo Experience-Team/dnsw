@@ -2433,7 +2433,14 @@
   /* key: a toast that repeats as someone adjusts something (setting days) passes one; while a toast with the same key
      is showing, the new one updates it in place, without the flash, and its six seconds start again */
   var toastKey = '';
+  // The Plan questions are showing: a step is open and its block is on screen (the Plan tab)
+  function asking() { var q = document.getElementById('tp-fc'); return !!(window.tpFlowC && window.tpFlowC.step && window.tpFlowC.step() && q && q.getClientRects().length); }
+  // and a toast raised before them (on Home) goes when they show, after the tap that brought them up
+  document.addEventListener('click', function () { requestAnimationFrame(function () { if (!toastEl.hidden && asking()) toastHide(true); }); });
   function toast(text, action, key) {
+    /* No toast while the Plan questions are open, whatever raised it (4 Dec 2026, asked for): the questions confirm each answer
+       where it is given, and a toast there got in the way */
+    if (asking()) { if (!toastEl.hidden) toastHide(true); return; }
     var quiet = !toastEl.hidden && !!key && key === toastKey;
     toastKey = key || '';
     toastEl.querySelector('.tp-toast-txt').textContent = text;
