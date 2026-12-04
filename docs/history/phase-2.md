@@ -197,3 +197,11 @@ too. A master change is now copied to Phase 1 and Experimental only. To bring Ph
 (`npm run archive:restore -- 2026-12-04/phase-2`). The restore will report one file that differs from `b23b349`:
 `v1/drop-goal-v2/index.html`, whose invite link the snapshot points at the viewer by a relative path, `../../`, instead of
 one from the site root. It opens the same page either way.
+
+**4 Dec 2026, later: Experimental is now Phase 2.** In the viewer the Experimental tab is named Phase 2, with the old Phase 2's
+line, "Contains the full functionality of the trip planner", and `?phase=2` opens it; `?phase=experimental` links open it
+too. Its folder, files, `ex-` and `v1-` names and `exp:` storage keep the name Experimental. The settings in
+`masters/prototypes.json` that only the archived Phase 2 used were taken out with the code they switched (where-the-matches:
+`WMADD`, `VENUE`, `WMSPLIT`, `WMCROSS`, `WMPINCH`, and the one row of filters `WMSPLIT` kept; Drop goal: `VENUE`, `LOGOFOOT`,
+`DGFILL`; FAQs: `VENUE`; articles: `TEXT`, with the components page's Empty frames switch). `scripts/archive-snapshot.mjs`
+now takes either tab: `npm run archive:snapshot -- <date>/<name> --phase 1` or `--phase 2`.

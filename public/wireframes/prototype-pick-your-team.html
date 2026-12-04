@@ -7,7 +7,7 @@
 <!-- The prototype viewer (25 Nov 2026): Version 1 and Version 2 as tabs of one page. Each version is still its own
      page, shown in a frame: prototype-pick-your-team-v1-frame.html (was this address; Options A and B are archived, see
      docs/archive-options-a-b.md) and prototype-pick-your-team-v2-frame.html (the old Version 2 address redirects here).
-     Nothing of either version is shared or merged. ?phase=1 (default) or ?phase=experimental picks the tab, named as in the nav (an old ?version=2 or 3 is rewritten to it); every other flag
+     Nothing of either version is shared or merged. ?phase=1 (default) or ?phase=2 picks the tab, named as in the nav (an old ?version=2 or 3 is rewritten to it); every other flag
      (?phone, ?theme, ?reset, ?view, ?team) and the #hash go on to the version shown. ?flow=a or ?flow=c is dropped:
      Version 1 is what was Option C. Both frames stay loaded once opened, so a tab keeps its place when you come back.
      Reviewer page (29 Nov 2026, Figma: Rugby World Cup, nodes 544:5117 and 544:7530): a left panel (dark in the design, warm paper with ink text since 30 Nov 2026 so it sits back from the phone). This page owns its
@@ -17,8 +17,9 @@
      description into its annotations (an About block at the top), and puts View archive and View components beside the Annotations switch.
      With Annotations on, only the shown prototype's row stays above the annotations, as in the design. -->
 <!-- Phase 2 retired (4 Dec 2026): its tab, its frame (prototype-pick-your-team-v1-frame.html) and its folder (v1/) are gone.
-     A frozen copy is in the archive (archive/2026-12-04/phase-2/). An old ?phase=2 or ?version=1 link opens Experimental,
-     the copy of Phase 2 that is still worked on, and the address is rewritten to ?phase=experimental. -->
+     A copy is in the archive (archive/2026-12-04/phase-2/). Experimental, the copy of Phase 2 that is still worked on, is now
+     the Phase 2 tab (4 Dec 2026, asked for): ?phase=2 opens it, and an old ?phase=experimental or ?version=1 link is rewritten
+     to ?phase=2. Its folder and files keep the name experimental/. -->
 <link rel="stylesheet" href="shared.css" />
 <link rel="stylesheet" href="themes/hifi.css" />
 <style>
@@ -92,24 +93,24 @@
   <h1 class="sh-title">RWC Third Half Prototypes</h1>
   <nav class="sh-tabs" aria-label="Prototypes">
     <a class="sh-tab" href="?phase=1" data-version="2"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Phase 1</span><span class="sh-tab-d">Simplified version that we could release sooner</span></span></span></a>
-    <!-- Experimental (30 Nov 2026): a copy of Phase 2 in its own folder (experimental/), to be edited on its own -->
-    <a class="sh-tab" href="?phase=experimental" data-version="3"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Experimental</span><span class="sh-tab-d">A copy of Phase 2 to explore changes on its own</span></span></span></a>
+    <!-- Phase 2 (named Experimental from 30 Nov to 4 Dec 2026): a copy of the old Phase 2 in its own folder (experimental/) -->
+    <a class="sh-tab" href="?phase=2" data-version="3"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Phase 2</span><span class="sh-tab-d">Contains the full functionality of the trip planner</span></span></span></a>
   </nav>
   <p class="sh-note" id="sh-note"></p>
 </header>
 <main class="sh-stage">
   <iframe class="sh-frame" id="sh-f2" title="Phase 1: Pick your team, reduced functionality" data-src="prototype-pick-your-team-v2-frame.html"></iframe>
-  <iframe class="sh-frame" id="sh-f3" title="Experimental: a copy of Phase 2" data-src="experimental/frame.html"></iframe>
+  <iframe class="sh-frame" id="sh-f3" title="Phase 2: the full trip planner" data-src="experimental/frame.html"></iframe>
 </main>
 <script>(function () {
-  var NOTE = { 2: 'Simplified version that we could release sooner', 3: 'A copy of Phase 2 to explore changes on its own' };
+  var NOTE = { 2: 'Simplified version that we could release sooner', 3: 'Contains the full functionality of the trip planner' };
   var tabs = [].slice.call(document.querySelectorAll('.sh-tab[data-version]')), note = document.getElementById('sh-note');
   var frames = { 2: document.getElementById('sh-f2'), 3: document.getElementById('sh-f3') }, NS = [2, 3];
-  // The tabs are named in the address as they are in the nav (30 Nov 2026): ?phase=1, ?phase=experimental. Inside this page
-  // a prototype keeps its old number (data-version, the frames' ids): 2 is Phase 1, 3 is Experimental (1 was Phase 2, retired 4 Dec 2026).
-  // An old ?version= (and ?flow=) is rewritten to the new name below, keeping every other flag. Phase 2's old addresses (?phase=2,
-  // ?version=1) open Experimental, and a name that is not one of these opens Phase 1
-  var PHASE = { 2: '1', 3: 'experimental' }, OF = { '1': 2, '2': 3, 'experimental': 3 };
+  // The tabs are named in the address as they are in the nav (30 Nov 2026): ?phase=1, ?phase=2. Inside this page a prototype
+  // keeps its old number (data-version, the frames' ids): 2 is Phase 1, 3 is Phase 2 (the folder experimental/; 1 was the old
+  // Phase 2, archived 4 Dec 2026). An old ?version= (and ?flow=) or ?phase=experimental is rewritten to the new name below,
+  // keeping every other flag, and a name that is not one of these opens Phase 1
+  var PHASE = { 2: '1', 3: '2' }, OF = { '1': 2, '2': 3, 'experimental': 3 };
   function asked() {
     var q = location.search.slice(1).split('&'), ph = null, ver = null;
     q.forEach(function (x) { var m = /^(phase|version)=(.*)$/.exec(x); if (m) { if (m[1] === 'phase') ph = ph === null ? m[2].toLowerCase() : ph; else ver = ver === null ? m[2] : ver; } });

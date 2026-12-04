@@ -536,7 +536,7 @@ test.describe('Version 2', () => {
   test('Goal reveal: every place and watch party has a picture, a closest match marked stand-in where there is none', async ({ page }) => {
     const f = await openGame(page, 'Wales');
     const g = inGame(page);
-    // Every result has a picture (3 Dec 2026, asked for; DGFILL, off in Phase 2, which keeps the poster)
+    // Every result has a picture (3 Dec 2026, asked for)
     expect(await f.evaluate(() => [...window.DG2Places, ...window.DG2Parties].filter((p) => !p.image).map((p) => p.id))).toEqual([]);
     for (const [id, name, stand] of [['hunter-valley', 'Hunter Valley', true], ['newcastle-baths', null, false]]) {
       await showCard(f, id, 'Wales');

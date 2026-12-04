@@ -1,14 +1,16 @@
 # Experimental
 
-A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own. It is the third tab of the viewer,
-`../prototype-pick-your-team.html?phase=experimental`; its page is `frame.html`.
+A copy of Phase 2 (Version 1) made on 30 Nov 2026 so it can be edited on its own. Phase 2 itself was archived on 4 Dec 2026
+(`../archive/2026-12-04/phase-2/`), and since then this folder is the viewer's Phase 2 tab,
+`../prototype-pick-your-team.html?phase=2` (the older `?phase=experimental` opens it too); its page is `frame.html`. The
+folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the name Experimental.
 
-- Everything it loads is inside this folder (copied, not shared), so editing it never changes Phase 1, Phase 2 or the
+- Everything it loads is inside this folder (copied, not shared), so editing it never changes Phase 1, the archive or the
   sandbox, and their changes never reach it. Edit the copies here; do not point it at a file outside the folder.
   It has its own `assets/` too. `tests/regression/components.behaviour.spec.js`
   fails if it loads a file from outside this folder.
 - Its saved state is filed under `exp:` in the browser's storage (the block at the top of `frame.html`), apart from
-  Phase 1 (`v2:`) and Phase 2 (`flow-c:`). Reset clears only its own keys.
+  Phase 1 (`v2:`) and the archived copies (`arc-<date>-<name>:`). Reset clears only its own keys.
 - Do not run the archive snapshot on this folder's files: it is a working prototype, not a snapshot.
 
 ## What it holds (30 Nov 2026)

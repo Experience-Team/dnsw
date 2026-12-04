@@ -1,6 +1,6 @@
 /* An idea's details sheet, styles (2 Dec 2026, from Phase 2's sheet: v1/shared.css, hifi.css and v1-plan.css as they render it).
    One master, which no page loads: it is copied with npm run component:copy (idea-sheet.js lists the tokens). The values are
-   Phase 2's own, so they change nothing there; they give the same look wherever else the sheet is used (Phase 1's map pins). */
+   Phase 2's as it was, so Experimental looks the same; they give that look wherever else the sheet is used (Phase 1's map pins). */
 
 /* The top bar: the kind of sheet on the left, the close cross in a soft round on the right (check 7: top right) */
 #tp-phone .__P__is-bar { padding-top: 20px; padding-bottom: 10px; border-radius: 16px 16px 0 0; }

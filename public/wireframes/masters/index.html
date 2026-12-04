@@ -203,7 +203,7 @@
 (function () {
   var P = {
     phase1: { name: 'Phase 1', cls: 'p1', page: '../prototype-pick-your-team-v2-frame.html', shell: '../prototype-pick-your-team.html?phase=1' },
-    experimental: { name: 'Experimental', cls: 'ex', page: '../experimental/frame.html', shell: '../prototype-pick-your-team.html?phase=experimental' },
+    experimental: { name: 'Experimental', cls: 'ex', page: '../experimental/frame.html', shell: '../prototype-pick-your-team.html?phase=2' },
     // The test bed (bed.html) draws a master on its own, with the settings and scenarios switched on in its card
     bed: { name: 'the test bed', cls: '', page: 'bed.html' }
   };
@@ -306,10 +306,9 @@
             { k: 'zoom', label: 'Zoomed in on Sydney', where: 'both, when the map shows a team\u2019s Sydney matches' }] } },
         { name: 'Match fixtures', src: 'fixtures/', what: 'The 52-match schedule and the data around it.', in: ALL, how: 'Data only: read by Where the matches are, Go beyond the match and Drop goal.' },
         { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL, how: 'Data only: shows on the map when Fan zones and pubs is on in Where the matches are (both since 2 Dec 2026), in the fan zones article, and in Experimental\u2019s planner.' },
-        { name: 'Some Post-Match Highlights', src: 'articles/', what: 'The article grid: each tile with its picture, title and sell. A tile with no picture yet is text only, with a rule above it (Phase 1 and Experimental). Also the fan zones article, opened from At a glance and kept out of the grid.',
+        { name: 'Some Post-Match Highlights', src: 'articles/', what: 'The article grid: each tile with its picture, title and sell. A tile with no picture yet is text only, with a rule above it. Also the fan zones article, opened from At a glance and kept out of the grid.',
           quiet: 'Phase 1 leaves out the fan zones article until there is data for it. Each page adds its own article page around the grid (Phase 1 adds Add). Also set per prototype, with nothing to see: the fan spots\u2019 global.',
-          bed: { c: 'articles', sel: '#tp-home-reads', toggles: [
-            { k: 'frames', label: 'Empty frames instead of text-only tiles', where: 'no prototype now: only Phase 2 used it (archived 4 Dec 2026)' }] } },
+          bed: { c: 'articles', sel: '#tp-home-reads', toggles: [] } },
         { name: 'Idea sheet', src: 'idea-sheet/', what: 'An idea\u2019s details: the picture, Add, the name, Practical details, the description and the links out, in the sheet\u2019s top bar. Phase 1 shows no kind line or fit line (it has no days to work them out from), and its Add is its own.', in: ALL, how: 'Opens from an idea pin on the map in Where the matches are (all three), and from an idea in the planner (Experimental: see Idea for a free day below).' },
         { name: 'Maps links', src: 'maps-links/', what: 'Every Google Maps and Apple Maps link the plan builds: each place sent as its coordinates, a suburb or region as a fixed centre point, the name only a label, so nothing lands on a business. Nothing to see on its own.', in: ['phase1', 'experimental'], how: 'Code only: Add to maps and Open the whole route in Google Maps (Share and export options), and Get directions in an idea\u2019s and a place\u2019s sheet. Phase 2 has no copy and keeps its own links (3 Dec 2026).' }
       ] },

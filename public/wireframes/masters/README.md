@@ -94,7 +94,7 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   `team()`.
 - Needs from the page: the picker (`state.picked`, `teams`, `esc`, `flag`, `say`), `cnFixtures` and `cnVenueCity`,
   `cnGeo.venues`, and the base map (`__G__BaseMap`, from `nsw-basemap`).
-- **The layers add-on** (Phase 1 only from 1 Dec 2026; every prototype since 2 Dec 2026, with Add on a pin's sheet only where `WMADD` is true, Phase 1): the Ideas and Fan zones and pubs switches, their pins (an idea's name has a lightbulb before it, 2 Dec 2026) and a pin's
+- **The layers add-on** (Phase 1 only from 1 Dec 2026; every prototype since 2 Dec 2026, with Add on a pin's sheet): the Ideas and Fan zones and pubs switches, their pins (an idea's name has a lightbulb before it, 2 Dec 2026) and a pin's
   details sheet with Add. A key under the map names the marks for the layers on show (`__P__wm-key`, drawn by `drawKey()`;
   inside the map too while it is full screen), and a pin's name opens its sheet as its mark does (2 Dec 2026).
   A stadium pin opens a sheet too (3 Dec 2026; until then it narrowed the list): the stadium's picture
@@ -112,8 +112,10 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   window's on desktop, where the map runs across the column above it, wider than tall), with a dot per card under it (`#__P__wm-pager`,
   the card at the row's start marked) and, where there's a mouse, Previous and Next beside the dots. The dots are named
   `pager` and `pg` because the layers add-on already uses `__P__wm-dot` for its map pins.
-- From Phase 1's copy, with two things made the same everywhere on 1 Dec 2026: the team's flag on its rows, and on a phone the
-  filters in one row that scrolls sideways to the screen's edges, keeping the filter that is on in view.
+- From Phase 1's copy, with the team's flag on its rows made the same everywhere on 1 Dec 2026. The filters split by what they
+  mean (3 Dec 2026): whose matches above the map, Later rounds as a switch beside the count, and Sydney and Newcastle as buttons
+  on the map that move it to that city's stadiums. (The one row of filters, All, a team, Sydney, Newcastle and Later rounds, went
+  with Phase 2 on 4 Dec 2026.)
 - The map opens full screen (2 Dec 2026, the pattern of Phase 2's trip map): an icon in its top right corner, then a layer over
   the whole screen (`.__P__wm-map.is-full`, moved into `#tp-phone` while open) with the cross in the same corner, 16px in. It
   grows from where it sat and shrinks back; Escape closes it, focus returns to the icon, and the page behind is inert while it
@@ -130,20 +132,19 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 
 ## An idea's details sheet
 
-- From Phase 2's sheet for an idea (2 Dec 2026). `window.__G__IdeaSheet.bar(o)` draws the sheet's top bar (Phase 2's and
-  Experimental's every sheet, `#tp-pm`, and Phase 1's map pins' sheet); `body(o)` what an idea's sheet holds; `out(o)` the
+- From Phase 2's sheet for an idea (2 Dec 2026). `window.__G__IdeaSheet.bar(o)` draws the sheet's top bar (Experimental's every sheet, `#tp-pm`, and Phase 1's map pins' sheet); `body(o)` what an idea's sheet holds; `out(o)` the
   links out. Each page passes the text and its own Add button, as each plan works its own way; `idea-sheet.js` lists the fields.
 - Settings: `KIND` and `FIT` (tokens) show the kind line and the fit line. Off in Phase 1, which has no days or plan to work them
   out from.
-- The styles are Phase 2's values, so they change nothing in Phase 2 or Experimental (checked pixel for pixel on 2 Dec 2026).
+- The styles are Phase 2's values as it was, so they changed nothing in Experimental (checked pixel for pixel on 2 Dec 2026).
 
 ## The article grid
 
 - The articles (`concepts-articles.js`, `window.TP_ARTICLES`) and their tile (`window.__G__Articles.tile(a, after)`, `grid()`,
   `tbc(a)`). Each page keeps its own article page and calls the tile; Phase 1 passes its Add button as `after`.
-- Heads and sells supplied by the user on 2 Dec 2026. An article with no picture yet has `img: null` and shows an empty frame;
-  one still to come has an empty `body`, no read time, and its page says the full article is to come. The empty frame says
-  "To be sourced" (`articles.css`, 2 Dec 2026), so it isn't read as a broken picture.
+- Heads and sells supplied by the user on 2 Dec 2026. An article with no picture yet has `img: null`: its tile is text only, with a rule
+  above it (4 Dec 2026), and its page shows an empty frame that says "To be sourced" (`articles.css`, 2 Dec 2026), so it isn't
+  read as a broken picture. One still to come has an empty `body`, no read time, and its page says the full article is to come.
 - Pictures go in `assets/images/` under new names, and in each prototype's own image list (`pv-device.js`, `IMG_FILES`).
   Experimental keeps its own copies of the pictures, in `experimental/assets/images/`.
 - An article out of the grid sets `grid: false`: the fan zones article (in every prototype since 2 Dec 2026), opened from At a
@@ -159,21 +160,21 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 - **Phone and desktop.** Share opens the phone's own share options, so it is for phones only: on the desktop layout (`html.pv-device`,
   1024px or wider) the stylesheet leaves it out (`__P__ss-li--phone`) and the group starts at Copy link. The viewer's phone
   frame on a desktop screen is a phone, so keeps it. Everything else is the same on both.
-- **What each page keeps.** The sheet the options open in (Phase 1 drills down inside Your plan; Phase 2 and Experimental stack
+- **What each page keeps.** The sheet the options open in (Phase 1 drills down inside Your plan; Experimental stacks
   `#tp-ss` over the open plan) and what its plan holds, handed over as `src` (listed in `share-options.js`): Copy plan's formats
-  (Phase 1: Plain text and For AI assistant; Phase 2 and Experimental add Compact, a line per day), the share text, the link,
+  (Phase 1: Plain text and For AI assistant; Experimental adds Compact, a line per day), the share text, the link,
   the table, the calendar and maps lists and the route. `create(src)` returns `el`, which the page puts in its sheet once,
   `reset()`, called each time the sheet opens, and `refresh()`, when the plan changes while the options show.
-- Phase 2 and Experimental keep their `tp-ss` ids and classes (the prefix `tp-`, file `v1-share-options.js`), which their pages and
-  tests use, and keep their own toast at the sheet's foot (`src.toast`, 3 Dec 2026: Phase 2 must not change). The styles are
-  Phase 2's own values, so nothing changed there (checked pixel for pixel against main on 3 Dec 2026).
+- Experimental keeps its `tp-ss` ids and classes (the prefix `tp-`, file `v1-share-options.js`), which its page and tests use,
+  and its own toast at the sheet's foot (`src.toast`, 3 Dec 2026). The styles are Phase 2's values as it was, so nothing changed
+  in Experimental (checked pixel for pixel against main on 3 Dec 2026).
 
 ## Go beyond the match
 
 - Each card leads with a picture of the place (2 Dec 2026), from the picture library (`img` in the component's REGIONS),
   edge to edge across the top of the card.
 - Add on each card where the prototype's plan keeps places: the token `ADD`, the page's own Add button with `{id}` for the
-  region's id (Phase 1: `data-v2-add="region:<id>"`, which `v2/v2-saved.js` keeps as `v2region:<id>`); empty in Phase 2 and
+  region's id (Phase 1: `data-v2-add="region:<id>"`, which `v2/v2-saved.js` keeps as `v2region:<id>`); empty in
   Experimental. The regions are `window.__G__Regions`, for the plan to name what was added.
 
 ## Maps links
@@ -187,6 +188,6 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 - The official formats: Google `maps/search/?api=1&query=`, `maps/dir/?api=1&origin=&destination=&waypoints=` (up to nine
   waypoints; Google's phone apps show the first three) and Apple `maps.apple.com/?ll=&q=` (q the pin's label).
 - Used by Share and export options (each page hands in ready-made links, `google` and `apple`), the idea sheet's Get directions
-  (`o.ll`, `o.fromLL`) and the map layers' idea sheet. Phase 2 has no copy: Phase 2 must not change (asked for, 3 Dec 2026), so
-  the idea sheet and the layers keep their old text links where `window.__G__Maps` is missing, and its share list passes `q`.
+  (`o.ll`, `o.fromLL`) and the map layers' idea sheet. A page without a copy keeps
+  the old text links: the idea sheet and the layers fall back to them where `window.__G__Maps` is missing.
 

@@ -168,8 +168,6 @@
       // The Play section's demo plays Drop goal from this test bed; the game reads ?demo and ?team= anywhere in the address
       if (name === 'play-section') Object.assign(p.tokens, { PLAY: 'mbPlay', GAME: 'masters/bed.html?c=drop-goal&g=' });
       if (name === 'drop-goal') Object.assign(p.tokens, { PLAY: 'mbPlay', SAVED: 'mbSaved', STORE: 'mb:', NAME: 'Test bed', FOCUSRING: on('focus') ? '\n<link rel="stylesheet" href="../../v2/no-focus-ring.css" />' : '', TABLE: on('table') ? 'true' : 'false' });
-      // The article grid with the empty "To be sourced" frames, as Phase 2 has them (frames)
-      if (name === 'articles') p.tokens.TEXT = on('frames') ? 'false' : 'true';
       return p;
     }
     // Drop goal is a page of its own: its files are filled and written in here, with its folder as the base for pictures and fonts

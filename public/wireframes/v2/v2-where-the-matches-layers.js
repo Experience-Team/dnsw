@@ -1,15 +1,14 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:39068d2f35a4 copy:4428fcfcc7f4 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:660dcd7aaff9 copy:a88a5fa2bf3e */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
-   30 Nov 2026, whose layers came from Phase 2's trip map). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
+   30 Nov 2026). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
    One master, which no page loads: it is copied with the component (npm run component:copy; where-the-matches.js lists the
    tokens). Load the copy BEFORE the component's own script, which picks it up from window.v2MatchesAddons.
    Needs from the page, besides what the component needs: window.cnDestinations (the ideas), window.v2FanSpots and
    window.v2FanKinds (sample fan zones and pubs; the token SPOTG is the fan-spots component's global, v1 in Experimental),
-   the idea-sheet component (window.v2IdeaSheet), and, where the token WMADD is true, either a Your plan that reads
+   the idea-sheet component (window.v2IdeaSheet), and either a Your plan that reads
    data-v2-add buttons (idea:<id>, spot:<id>) and keeps what is added in the picker's state.added as v2idea:<id> and
-   v2spot:<id> (Phase 1), or window.v2MapAdd, the page's own Add (Experimental, 3 Dec 2026; see hook() below). Where WMADD
-   is false (Phase 2: its plan keeps ideas against days) a pin's sheet has no Add. */
+   v2spot:<id> (Phase 1), or window.v2MapAdd, the page's own Add (Experimental, 3 Dec 2026; see hook() below). */
 (function () {
   'use strict';
   var tp = window.v2Picker;
@@ -32,7 +31,6 @@
   // FANS: false in Phase 1, which has no fan zone or pub data yet (3 Dec 2026, asked for), so the layer is left out there
   if (!false) LAYERS = LAYERS.filter(function (x) { return x[0] !== 'fans'; });
   var GEO = window.cnGeo, GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.v2FanSpots || [], SKIND = window.v2FanKinds || {};
-  var ADD = true;   // Add on a pin's sheet: only where the page's plan keeps what a pin adds (prototypes.json)
   var dotsEl = null, swEl = null;
   function dotItems() {
     var out = [];
@@ -120,7 +118,7 @@
     return '<div class="plan-modal-body tp-pm-idea">' + IS.body({
       img: d.title, imgLabel: 'Picture: ' + d.title, title: d.title, titleId: 'v2-wm-sh-title',
       kind: (d.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + ({ sydney: 'Sydney', newcastle: 'Newcastle' }[d.city] || ''),   // shown where the idea sheet's KIND is on
-      add: ADD ? addHtml('idea', d.id) : '',
+      add: addHtml('idea', d.id),
       getting: '<span class="provenance-gap">' + esc(d.travel || 'Getting there to be confirmed') + '</span>' + (d.getting ? '<span class="provenance-gap tp-idea-get">' + esc(d.getting) + '</span>' : ''),
       desc: d.summary,
       out: { title: d.title, url: d.url, outside: d.city !== 'sydney' || d.kind === 'day', ll: GEOI[d.id] }   // ll: directions by coordinates, where the prototype has maps-links
@@ -129,7 +127,7 @@
   function spotHTML(s) {
     var k = SKIND[s.kind] || 'Fan zone';
     return '<div class="ph-img v2-wm-sh-img" data-img="' + esc(slugImg(s.name)) + '" role="img" aria-label="Picture: ' + esc(s.name) + '"></div>' +
-      '<div class="v2-wm-sh-row"><p class="v2-wm-sh-type">' + esc(k) + ' · Sample</p>' + (ADD ? addHtml('spot', s.id) : '') + '</div>' +
+      '<div class="v2-wm-sh-row"><p class="v2-wm-sh-type">' + esc(k) + ' · Sample</p>' + addHtml('spot', s.id) + '</div>' +
       '<h2 class="v2-wm-sh-t provenance-gap" id="v2-wm-sh-title" tabindex="-1">' + esc(s.name) + '</h2>' +
       '<p class="v2-wm-sh-why provenance-gap">' + esc(s.suburb + (s.addr ? ' · ' + s.addr : '')) + '</p>' +
       '<h3 class="v2-wm-sh-h">Practical details</h3><dl class="v2-wm-sh-facts">' +
@@ -226,7 +224,7 @@
     var rows = [['stadium', 'Stadium and its matches']];
     if (layer.ideas) rows.push(['idea', 'Idea']);
     if (layer.fans) rows.push(['fz', 'Fan zone'], ['pub', 'Pub or club']);
-    if (ADD && (layer.ideas || layer.fans)) rows.push(['added', 'In your plan']);
+    if (layer.ideas || layer.fans) rows.push(['added', 'In your plan']);
     var h = rows.map(function (r) { return '<li class="v2-wm-key-i"><i class="v2-wm-key-m is-' + r[0] + '" aria-hidden="true"></i>' + r[1] + '</li>'; }).join('');
     keyEl.innerHTML = h; if (keyIn) keyIn.innerHTML = h;
   }

@@ -1,6 +1,6 @@
-/* COPY of masters/nsw-basemap/nsw-basemap.js for Experimental (ex-), made 2026-12-01 by npm run component:copy. Don't edit: change the master and copy again. master:7c8ca869fda0 copy:19dfe7cbc617 */
-/* The drawn NSW base map (1 Dec 2026), used by Where the matches are and by Phase 2's trip map. From Phase 1's v2/v2-basemap.js,
-   the same data as Phase 2's v1/v1-basemap.js with its bounds kept in the data. One master, which no page loads: copy it with
+/* COPY of masters/nsw-basemap/nsw-basemap.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:0038373fe04e copy:5da70a909cf8 */
+/* The drawn NSW base map (1 Dec 2026), used by Where the matches are and by Experimental's trip map. From Phase 1's v2/v2-basemap.js,
+   the same data as Phase 2's v1/v1-basemap.js was, with its bounds kept in the data. One master, which no page loads: copy it with
    npm run component:copy -- nsw-basemap <prototype>. ex is the prototype's global prefix (v2BaseMap). */
 /* The trip map's drawn base map (27 Nov 2026), sandbox only: the coast from Wollongong to Port Stephens, Sydney Harbour, Botany Bay,
    Lake Macquarie and the Hunter, as outlines, with the few place names that give context. It replaces the stretched picture, so it is
