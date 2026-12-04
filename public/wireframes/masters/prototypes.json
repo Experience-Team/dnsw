@@ -350,25 +350,31 @@
         "phase1": {
           "tokens": {
             "KIND": "false",
-            "FIT": "false"
+            "FIT": "false",
+            "STACK": "true",
+            "ISFOOT": "40px"
           }
         },
         "phase2": {
           "tokens": {
             "KIND": "true",
-            "FIT": "true"
+            "FIT": "true",
+            "STACK": "false",
+            "ISFOOT": "16px"
           }
         },
         "experimental": {
           "tokens": {
             "KIND": "true",
-            "FIT": "true"
+            "FIT": "true",
+            "STACK": "false",
+            "ISFOOT": "16px"
           }
         }
       },
       "why": {
         "all": "An idea’s details sheet: its top bar and what it holds, from Phase 2’s sheet (2 Dec 2026, agreed). Phase 2 and Experimental open it from their plan; Phase 1 from an idea pin on the map. Each page passes its own text and its own Add button, as each plan works its own way.",
-        "tokens": "KIND and FIT: whether the kind line (Half-day idea · Sydney) and the fit line (Fits Sat 2 Oct: …) show. Off in Phase 1, which has no days or plan to work them out from (agreed 2 Dec 2026)."
+        "tokens": "KIND and FIT: whether the kind line (Half-day idea · Sydney) and the fit line (Fits Sat 2 Oct: …) show. Off in Phase 1, which has no days or plan to work them out from (agreed 2 Dec 2026). STACK: the name level with Add where there is no kind line, and each Practical details label above its text; ISFOOT: the room at the sheet's foot, 40px. Both Phase 1 only (3 Dec 2026, asked for); Phase 2 is frozen and Experimental keeps Phase 2's layout."
       }
     },
     "articles": {

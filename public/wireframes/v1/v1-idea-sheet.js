@@ -1,11 +1,13 @@
-/* COPY of masters/idea-sheet/idea-sheet.js for Phase 2 (v1-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:07063aba243d copy:2c132c44850f */
+/* COPY of masters/idea-sheet/idea-sheet.js for Phase 2 (v1-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:da950621e82c copy:f043dead8e7c */
 /* An idea's details sheet (2 Dec 2026, from Phase 2's sheet for an idea: v1/v1-third-half.js ideaDetail and the #tp-pm bar).
    One master, in masters/idea-sheet/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- idea-sheet <prototype>
    and npm run component:check reports where copies differ. Change the master, then copy it into every prototype that has it.
    Tokens: v1- the prototype's class prefix, v1 its global prefix, and this component's own (prototypes.json):
    true and true, true or false, whether the kind line (Half-day idea · Sydney) and the fit line (Fits Sat 2 Oct: …)
-   show. Phase 1 has neither: it has no days or plan to work them out from.
+   show. Phase 1 has neither: it has no days or plan to work them out from. false: the name level with Add (where there is no
+   kind line) and each Practical details label above its text; true in Phase 1 only (3 Dec 2026). 16px: the room under the
+   links at the foot of the sheet: 40px in Phase 1 (3 Dec 2026, asked for), 16px in Phase 2 and Experimental.
 
    window.v1IdeaSheet:
    - bar(o): the sheet's top bar: a back arrow (o.back, its attribute; left out when none), the kind of sheet (o.kindId, the
@@ -23,6 +25,9 @@
 (function () {
   'use strict';
   var SHOW_KIND = true, SHOW_FIT = true;
+  /* STACK (3 Dec 2026, asked for; Phase 1): each Practical details label sits above its text rather than beside it. Where
+     there is no kind line (Phase 1), the name takes its place, level with Add, rather than a line of its own */
+  var STACK = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   // The picture's key: the name, in lower case with dashes (assets/images by that name)
   function slug(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -50,10 +55,12 @@
   function body(o) {
     var h = '<div class="plan-modal-img ph-img tp-idea-img v1-is-img" data-img="' + esc(slug(o.img || o.title)) + '" role="img" aria-label="' + esc(o.imgLabel || 'Picture: ' + o.title) + '"></div>';
     // The kind and Add in one row under the picture, Add on the right (30 Nov 2026), so Add is in view without scrolling
-    h += '<div class="tp-pm-typerow v1-is-row' + (SHOW_KIND ? '' : ' is-bare') + '">' + (SHOW_KIND ? '<p class="tp-pm-type">' + esc(o.kind) + '</p>' : '') + (o.add || '') + '</div>';
-    h += '<h2 class="cn-pp-title' + (o.titleGap ? ' provenance-gap' : '') + '" id="' + (o.titleId || 'tp-pm-title') + '" tabindex="-1">' + esc(o.title) + '</h2>';
+    var title = '<h2 class="cn-pp-title' + (o.titleGap ? ' provenance-gap' : '') + '" id="' + (o.titleId || 'tp-pm-title') + '" tabindex="-1">' + esc(o.title) + '</h2>';
+    var inRow = !SHOW_KIND && STACK;   // the name level with Add (Phase 1)
+    h += '<div class="tp-pm-typerow v1-is-row' + (SHOW_KIND ? '' : inRow ? ' is-named' : ' is-bare') + '">' + (SHOW_KIND ? '<p class="tp-pm-type">' + esc(o.kind) + '</p>' : inRow ? title : '') + (o.add || '') + '</div>';
+    if (!inRow) h += title;
     if (SHOW_FIT && o.fit) h += '<p class="tp-pm-why provenance-gap">' + esc(o.fit) + '</p>';
-    h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
+    h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts' + (STACK ? ' is-stacked' : '') + '">' +
       '<div><dt>Getting there</dt><dd>' + o.getting + '</dd></div>' + (o.facts || '') + '</dl>';
     h += o.desc ? '<p class="cn-pp-text provenance-gap tp-idea-desc' + (o.descTbc ? ' tp-placeholder' : '') + '">' + esc(o.desc) + '</p>' : '';
     return h + (o.acts || '') + out(o.out);
