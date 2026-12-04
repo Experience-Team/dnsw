@@ -267,14 +267,14 @@
       '<div class="v1-ko-add">' + koAddHtml(m) + '</div>';
   }
   /* A watch day (30 Nov 2026): one of their matches is interstate, so the nearest fan zone to where they stay is offered to watch it,
-     "Watch it at [fan zone], [kick-off]" with Add. Added, it takes the blocks around kick-off as a match does (stayGrid). Sample
+     "Watch it at [fan zone]" with Add (no time: the match line above has it, 4 Dec 2026). Added, it takes the blocks around kick-off as a match does (stayGrid). Sample
      fan zones (v1-fanspots.js). */
   function fanOfferId(m) { var g = window.cnGeo, first = basePlace(), sp = nearestFan((first && g && g.places[first]) || (g && g.places['Sydney CBD'])); return sp ? { sp: sp, id: 'w:' + sp.id + ':' + m.key } : null; }
   function fanOffer(m) {
     var o = fanOfferId(m); if (!o) return '';
     var sp = o.sp, f = m.f, name = matchName(f);
     ITEMS[o.id] = { id: o.id, kind: 'screening', title: sp.name, kindLabel: 'Fan zone', place: sp.suburb, note: '', day: f.d, matchName: name, kick: f.k || '' };
-    return '<div class="v1-fo"><p class="v1-fo-l">Watch it at <b>' + esc(sp.name) + '</b>, ' + esc(f.k || TBC_L) + '<span class="visually-hidden">: ' + esc(name) + '</span></p>' + addBtn(o.id, sp.name + ' for ' + name + ' on ' + f.d) + '</div>';
+    return '<div class="v1-fo"><p class="v1-fo-l">Watch it at <b>' + esc(sp.name) + '</b><span class="visually-hidden">: ' + esc(name) + '</span></p>' + addBtn(o.id, sp.name + ' for ' + name + ' on ' + f.d) + '</div>';
   }
   // The offers for one day: each interstate match of theirs that day (the sheet's day detail and row, and the plan page's watch block)
   tp.fanOffers = function (d) { return tp.watchMatches().filter(function (m) { return m.day === d && m.f.a; }).map(fanOffer).join(''); };
@@ -1821,7 +1821,7 @@
       if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); body = '<span class="v1-bd-tk">Taken by ' + esc(tk ? tk.title : 'an idea') + ', ' + esc(((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase()) + '</span>'; }
       else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
       else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : 'Taken by the match') + '</span>';
-      else if (c.s === 'off') body = '<span class="v1-bd-off">Not available' + (sg.lab === 'All day' ? '' : first && sg.lab === 'Morning' ? ', before you arrive' : last && sg.lab === 'Afternoon' ? ', after you leave' : '') + '</span>';
+      else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : 'Not available' + (sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? ', after you leave' : '')) + '</span>';
       else body = '<span class="v1-bd-free">Free</span>' + bdFillHtml(r, sg.b, sg.lab);
       return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
     }).join('') + '</ul>';
