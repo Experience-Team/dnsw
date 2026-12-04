@@ -177,6 +177,18 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       expect(await g()).toEqual({ oneLine: true, beside: true, right: true, middle: true });
     });
 
+    // 3 Dec 2026 (asked for): whose matches sits between the intro and the map, so the cards follow straight on from the map
+    test('the whose-matches choice sits above the map, on a phone and on desktop', async ({ page }) => {
+      for (const size of [PHONE, WIDE]) {
+        await open(page, 'reset', size);
+        await follow(page, 'France');
+        await settled(page);
+        const g = await page.evaluate((id) => { const top = (s) => document.getElementById(id + s).getBoundingClientRect(), i = top('-intro'), f = top('-filters'), m = top('-map'), c = top('-count');
+          return { afterIntro: f.top >= i.bottom, aboveMap: f.bottom <= m.top, countUnderMap: c.top >= m.bottom }; }, id);
+        expect(g).toEqual({ afterIntro: true, aboveMap: true, countUnderMap: true });
+      }
+    });
+
     // The matches as a row of cards with a dot per card (2 Dec 2026): the row runs to the screen's edge, the first card lines up
     // with the margin, the dot follows the card at the row's start, and a filter starts the row again with a dot per card
     test('the matches are a row of cards that scrolls sideways, with a dot per card', async ({ page }) => {

@@ -195,10 +195,12 @@
     if (!d.__shHold) { d.__shHold = true; try { d.defaultView.addEventListener('pagehide', function () { hold(n); }); } catch (e) {} }
     if (!d.getElementById('sh-panel-style')) { var st = d.createElement('style'); st.id = 'sh-panel-style'; st.textContent = PANEL; d.head.appendChild(st); }
     var notes = d.getElementById('cn-notes'), concept = d.querySelector('.pv-concept'), sw = d.querySelector('.pv-switches');
-    // The description of the prototype lives in its annotations now, as an About block above them
-    if (notes && concept && !notes.querySelector('.sh-about')) {
+    // The description of the prototype lives in its annotations now, as an About block above them. A prototype with no
+    // description (Phase 1, whose old Version 2 text was removed on 4 Dec 2026) gets no About block
+    var said = concept ? [].slice.call(concept.querySelectorAll('.pv-h2, .pv-p')) : [];
+    if (notes && said.length && !notes.querySelector('.sh-about')) {
       var about = d.createElement('div'); about.className = 'sh-about';
-      [].slice.call(concept.querySelectorAll('.pv-h2, .pv-p')).forEach(function (el) { about.appendChild(el); });
+      said.forEach(function (el) { about.appendChild(el); });
       notes.insertBefore(about, notes.firstChild);
     }
     // View archive sits beside the Annotations switch (it was a quiet link at the foot of the panel)

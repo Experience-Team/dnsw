@@ -55,6 +55,7 @@ test.describe('Prototype viewer', () => {
   });
 
   // 29 Nov 2026 (Figma 544:5117, 544:7530): the description of each prototype moved into its annotations
+  // Phase 1 has no description since 4 Dec 2026 (its old Version 2 text was removed, asked for), so it gets no About block
   test('the description is in the annotations: out of sight until Annotations is on, and only the shown prototype keeps its row', async ({ page }) => {
     for (const n of [2, 3]) {
       await page.goto(`${VIEWER}?phase=${({ 2: '1', 3: '2' })[n]}`);
@@ -63,8 +64,11 @@ test.describe('Prototype viewer', () => {
       await expect(f.locator('.sh-about')).toBeHidden();                       // annotations off: no description beside the panel
       await expect(page.locator('.sh-tab:visible')).toHaveCount(2);              // Phase 1, Phase 2
       await f.locator('#cn-notes-toggle').click();
-      await expect(f.locator('#cn-notes .sh-about')).toBeVisible();
-      await expect(f.locator('#cn-notes .sh-about')).toContainText('Phone size only');
+      if (n === 2) await expect(f.locator('.sh-about')).toHaveCount(0);
+      else {
+        await expect(f.locator('#cn-notes .sh-about')).toBeVisible();
+        await expect(f.locator('#cn-notes .sh-about')).toContainText('Phone size only');
+      }
       await expect(page.locator('.sh-tab:visible')).toHaveCount(1);
       await expect(tab(page, n)).toBeVisible();
       await f.locator('#cn-notes-toggle').click();

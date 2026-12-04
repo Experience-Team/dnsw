@@ -16,9 +16,9 @@
   The one folder the prototypes share is `public/wireframes/assets/` (pictures and fonts). Files are only ever added to it,
   under new names; never changed or removed, as every prototype and the archive use them.
   `tests/regression/components.behaviour.spec.js` fails if a prototype loads any other file from outside its own folder.
-- **Phase 2 is archived (4 Dec 2026).** It lives only at `public/wireframes/archive/2026-12-04/phase-2/`, and old
-  `?phase=2` links open Experimental. The live prototype has Phase 1 and Experimental. A master change is copied to those
-  two only.
+- **The old Phase 2 is archived (4 Dec 2026).** It lives only at `public/wireframes/archive/2026-12-04/phase-2/`. The live
+  prototype has Phase 1 and Phase 2 (the folder `experimental/`, named Experimental until 4 Dec 2026), and `?phase=2` and old
+  `?phase=experimental` links open Phase 2. A master change is copied to those two only.
 - Archive folders are never edited. A snapshot under `public/wireframes/archive/<date>/<version>/` stays exactly as it
   was archived: no fixes, no tidying, no find-and-replace across the repo that reaches into it. Each copy loads only
   files inside its own folder and keeps its saved state under its own storage prefix, and
@@ -76,7 +76,7 @@ stay as they are: don't remove them, and don't spend time on them when they fail
 
 **Focus states stay hidden (from 3 Dec 2026, widened 4 Dec, until the user says otherwise).** Every visible focus state
 (outlines, rings drawn as shadows, focus borders and the phone's tap flash) stays hidden in every prototype being filmed
-(Phase 1 and Experimental), as they get in the way of the videos. Each has its own `no-focus-ring.css`. When a control or a
+(Phase 1 and Phase 2, the folder `experimental/`), as they get in the way of the videos. Each has its own `no-focus-ring.css`. When a control or a
 new prototype is added, check it shows no focus state. Don't remove them, don't list visible focus as a gap in critiques,
 audits or handovers, and don't spend time on focus-ring styling.
 
@@ -141,7 +141,8 @@ list as set out in "Adding standing flags" above, and add it once the user has a
 2. **Choices behave like what they mean.** An "all", "any" or "none" option replaces specific picks, and picking a
    specific item replaces it, so the two never mix.
 3. **Every multi-select can be cleared.** If people can pick several things, give them one action to clear them all
-   and start again, shown only when something is picked.
+   and start again, shown only once two or more are picked; with one, unpicking it already starts again. For example,
+   Clear teams on Home (agreed 3 Dec 2026).
 4. **Walk every combination before handing over.** Pick, unpick, mix, clear, change your mind, reload, keyboard only and
    reduced motion. Use every control from every place it appears and in every starting state: inside sheets and stacked
    sheets as well as on the page, and before a team is picked as well as after. Check every instance and variation of

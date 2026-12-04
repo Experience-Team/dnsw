@@ -499,6 +499,26 @@ test.describe('Experimental: the plan bar on desktop (3 Dec 2026)', () => {
   });
 });
 
+// 3 Dec 2026 (asked for): on a phone the bar is 96px, so its end dates clear the rounded corners of a real phone; the desktop
+// layout keeps 88px. The open panel still starts 66px below the bar's top on both.
+test.describe('Experimental: room under the plan bar\'s end dates (3 Dec 2026)', () => {
+  for (const [name, size, h] of [['a phone', PHONE, 96], ['desktop', { width: 1440, height: 900 }, 88]]) {
+    test(`on ${name} the bar is ${h}px, the end dates sit clear of its foot, and the panel starts where it did`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await toPlan(page);
+      await settled(page);
+      const g = await page.locator('#tp-tl').evaluate((tl) => { const b = tl.querySelector('.tp-tl-bar').getBoundingClientRect();
+        return { h: Math.round(b.height), gaps: [...tl.querySelectorAll('.tp-tl-end')].filter((e) => e.offsetParent).map((e) => Math.round(b.bottom - e.getBoundingClientRect().bottom)) }; });
+      expect(g.h).toBe(h);
+      for (const gap of g.gaps) expect(gap).toBeGreaterThanOrEqual(h === 96 ? 16 : 8);
+      await page.locator('#tp-tl-toggle').click();
+      await settled(page);
+      const off = await page.locator('#tp-tl').evaluate((tl) => Math.round(tl.querySelector('.tp-tl-panel').getBoundingClientRect().top - tl.querySelector('.tp-tl-bar').getBoundingClientRect().top));
+      expect(off).toBe(66);
+    });
+  }
+});
+
 // No toast while the Plan questions are open (4 Dec 2026, asked for): whatever raises one, and one raised on Home goes when they
 // come up; once the questions are answered, toasts show again
 test.describe('Experimental: no toasts in the questions', () => {

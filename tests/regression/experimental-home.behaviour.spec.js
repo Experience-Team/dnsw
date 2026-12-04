@@ -177,3 +177,24 @@ test.describe('Experimental: Pick another team', () => {
     await expect(page.locator('#v1-p-pick [data-open="team"]')).toBeHidden();
   });
 });
+
+// 3 Dec 2026 (asked for): on Drop goal's team step the line under the heading sits as far from the heading as from the cards,
+// on a phone (the grid) and on desktop (the fan), and the grid keeps a margin either side of the cards
+test.describe('Experimental: Drop goal\'s team step (3 Dec 2026)', () => {
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`the intro line sits evenly between the heading and the cards (${size.width} wide)`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/wireframes/experimental/frame.html?flow=c&phone&reset');
+      const k = page.locator('#tp-home-kick [data-view="kick"]').first();
+      await k.scrollIntoViewIfNeeded();
+      await k.click();
+      await expect(page.locator('#sb-ob')).toBeVisible();
+      await settled(page);
+      const g = await page.evaluate(() => { const pn = document.querySelector('.sb-ob-panel--team'), r = (e) => e.getBoundingClientRect(), h = r(pn.querySelector('.sb-ob-h')), p = r(pn.querySelector('.sb-ob-p')),
+        w = pn.querySelector('.tp-fan2-wrap'), cards = [...w.querySelectorAll('[data-team], button')].map(r), top = Math.min(...cards.map((c) => c.top)), wr = r(w), ph = r(document.getElementById('sb-ob'));
+        return { above: Math.round(p.top - h.bottom), below: Math.round(top - p.bottom), grid: w.classList.contains('is-grid'), sides: w.classList.contains('is-grid') ? [Math.round(Math.min(...cards.map((c) => c.left)) - ph.left), Math.round(ph.right - Math.max(...cards.map((c) => c.right)))] : null }; });
+      expect(Math.abs(g.above - g.below)).toBeLessThanOrEqual(2);
+      if (g.grid) for (const s of g.sides) expect(s).toBeGreaterThanOrEqual(8);
+    });
+  }
+});
