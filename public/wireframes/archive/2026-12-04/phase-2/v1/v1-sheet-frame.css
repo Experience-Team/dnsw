@@ -1,0 +1,47 @@
+/* COPY of masters/sheet-frame/sheet-frame.css for Phase 2 (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:6572af9118aa copy:6572af9118aa */
+/* The sheet frame (master, 2 Dec 2026; sheet-frame.js). Loaded before the page's own stylesheet, where these rules sat
+   until then, so the page's later rules for what goes inside a sheet still win as they did. The bar, the body (.cn-pp,
+   .cn-bar, .cn-pp-body), the grabber (.cn-grabber) and the stacked form over the plan (.tp-stack) are the page's own
+   patterns; this file is what makes them the sheet. */
+
+/* Above the timeline bar (100) and the flying item (120) */
+.cn-pp.tp-pm { z-index: 140; }
+.tp-pm .cn-pp-body:focus { outline: none; }
+
+/* A sheet from the bottom, over a scrim (a full page has no scrim on a phone) */
+.tp-pm-scrim { position: absolute; inset: 0; z-index: 139; background: rgba(0,0,0,.4); animation: tp-fade-in .24s ease-out; }
+.tp-pm-scrim[hidden] { display: none; }
+.cn-pp.tp-pm.is-sheet { inset: auto 0 0 0; max-height: 88%; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,.18); }
+.cn-pp.tp-pm.is-sheet::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--c-fill-mid); }
+.cn-pp.tp-pm.is-sheet .cn-bar { padding-top: var(--space-3); border-radius: 16px 16px 0 0; }
+.cn-pp.tp-pm.is-sheet .cn-pp-body { padding-bottom: var(--space-4); }
+.cn-pp.tp-pm.is-sheet.is-open { animation: tp-sheet-up .36s cubic-bezier(.2, .8, .2, 1); }
+@keyframes tp-sheet-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .cn-pp.tp-pm.is-sheet.is-open, .tp-pm-scrim { animation: tp-fade-in .15s linear; } }
+
+/* Stacked over the plan (#tp-pm.is-stacked): rounded top, a grabber, the stack's motion */
+.tp-pm .tp-pm-grab { display: none; }
+.tp-pm.is-stacked { border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-3); padding-top: 14px; overflow: hidden; }
+.tp-pm.is-stacked .tp-pm-grab { display: block; }
+.cn-pp.tp-pm.is-stacked.is-open { animation: none; } /* the stack's slide, not the page's own entrance */
+
+/* Save: pinned to the sheet's foot once something changes */
+.tp-pm-save { flex: none; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); background: var(--c-surface); border-top: var(--bw-1) solid var(--c-line-soft); box-shadow: 0 -6px 12px -8px rgba(0,0,0,.18); position: relative; z-index: 2; }
+.tp-pm-save[hidden] { display: none; }
+.tp-pm-save-said { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
+.tp-pm-save .tp-pill { flex: none; }
+.tp-pm.has-save .tp-pm-said { display: none; } /* the line moves into the bar */
+
+/* Page sheets' bar: the grabber, then the cross 16px from the top right (check 7), with even space below the grabber (as
+   the stacked sheets already were) */
+.cn-pp.tp-pm.is-sheet .cn-bar { height: auto; padding-top: 20px; padding-bottom: 10px; }
+
+/* More detail inside a sheet drills down (CLAUDE.md check 10): the back arrow mirrors the close cross, top left; the
+   level being left is a still picture under (or, going back, over) the body while the new one slides across */
+.cn-pp.tp-pm { overflow: hidden; }
+.cn-pp.tp-pm .tp-pm-back[hidden] { display: none; }
+.cn-pp.tp-pm .cn-pp-body { position: relative; z-index: 1; background: var(--c-surface); }
+.cn-pp.tp-pm .tp-pm-snap { position: absolute; left: 0; right: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--c-surface); }
+/* Page sheets have a real grabber too (drag it down to go back a level, or close) */
+.cn-pp.tp-pm.is-sheet::before { content: none; }
+.tp-pm.is-sheet .tp-pm-grab { display: block; }

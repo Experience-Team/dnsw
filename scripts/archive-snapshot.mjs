@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Archives Version 1 as a frozen copy: public/wireframes/archive/<date>/<name>/. The inverse of restore-archive.mjs.
+// Archives Phase 2 (Version 1's page, prototype-pick-your-team-v1-frame.html) as a frozen copy: public/wireframes/archive/<date>/<name>/. The inverse of restore-archive.mjs.
 //
 //   npm run archive:snapshot -- 2026-11-26/v1-b             take it
 //   npm run archive:snapshot -- 2026-11-26/v1-b --dry-run   say what would be copied, change nothing
@@ -76,6 +76,12 @@ for (const dir of ['assets/images', 'flags']) {
     if (['"', "'", '`'].some((q) => loaded.includes(q + base + q) || loaded.includes(q + f + q))) wanted.add(f);
   }
 }
+// Phase 2's own folder (v1/) comes whole, without the notes: the page builds some names in code (a flag per team,
+// v1/flags/<team>.svg) and opens its own copy of Drop goal in a frame (v1/drop-goal-v2/index.html), which the search
+// above cannot see (4 Dec 2026)
+if (existsSync(join(WIRE, 'v1'))) for (const f of walk('v1')) if (!/\.md$/i.test(f)) wanted.add(f);
+// The viewer's own styles (shared.css, themes/hifi.css), which the viewer page loads before any frame
+for (const tok of [...readFileSync(join(WIRE, VIEWER), 'utf8').matchAll(/<link[^>]+href="([^"]+\.css)"/g)].map((m) => m[1])) { const r = resolveRef(tok, VIEWER); if (r) wanted.add(r); }
 // The Drop goal game sits in an iframe (drop-goal/index.html): its whole folder comes, without the notes
 if (existsSync(join(WIRE, 'drop-goal'))) for (const f of walk('drop-goal')) if (!/\.md$/i.test(f)) wanted.add(f);
 const files = [...wanted].sort();
@@ -115,34 +121,54 @@ function withBlock(f, src) {
   return src.replace(m[0], m[0] + BLOCK);
 }
 
-// 3. The viewer, cut down to Version 1 alone (archive only: restore-archive.mjs never copies it back)
+// 3. The viewer, cut down to Phase 2 alone (archive only: restore-archive.mjs never copies it back). Phase 2's page is
+// prototype-pick-your-team-v1-frame.html (the viewer still calls it version 1 inside, data-version="1" and #sh-f1).
+// Updated 4 Dec 2026 for the viewer's phase tabs (Phase 1, Phase 2, Experimental); the 26 and 29 Nov snapshots were
+// taken from the older two-tab viewer.
 function viewerPage(src) {
   const once = (a, b, n = 1) => { const c = src.split(a).length - 1; if (c !== n) fail(`${VIEWER}: expected ${n} of ${JSON.stringify(a.slice(0, 70))}, found ${c}. The viewer has changed: update scripts/archive-snapshot.mjs.`); src = src.split(a).join(b); };
-  once('<title>Pick your team · RWC prototypes</title>', `<title>Version 1, archived ${HUMAN} · RWC prototypes</title>`);
+  const cut = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a); if (a < 0 || b < 0 || src.indexOf(from, a + 1) > -1) fail(`${VIEWER}: could not find one ${JSON.stringify(from.slice(0, 70))}. The viewer has changed: update scripts/archive-snapshot.mjs.`); src = src.slice(0, a) + src.slice(b + to.length); };
+  once('<title>Pick your team · RWC prototypes</title>', `<title>Phase 2, archived ${HUMAN} · RWC prototypes</title>`);
   once('<!-- The prototype viewer (25 Nov 2026): Version 1 and Version 2 as tabs of one page. Each version is still its own',
-    `<!-- ARCHIVED COPY (${DATE}, from commit ${commit}). Never edit this folder; see ../../index.html and CLAUDE.md.\n     This is the prototype viewer cut down to Version 1 alone: the other tab and its frame are taken out, and the\n     line under the tab says it is archived. Archive only: scripts/restore-archive.mjs never copies it back.\n     The prototype viewer (25 Nov 2026): Version 1 and Version 2 as tabs of one page. Each version is still its own`);
-  once('    <a class="sh-tab" href="?version=2" data-version="2">Version 2<span class="sh-tag sh-tag--reduced">Reduced functionality</span></a>\n', '');
-  once('  <iframe class="sh-frame" id="sh-f2" title="Version 2: Pick your team, reduced functionality" data-src="prototype-pick-your-team-v2-frame.html"></iframe>\n', '');
-  once("var NOTE = { 1: 'Planner, tickets, days, map and your plan.', 2: 'Home, Drop goal and a saved list. No planner yet.' };", `var NOTE = { 1: "Archived ${HUMAN}. A frozen copy." };`);
-  once("var frames = { 1: document.getElementById('sh-f1'), 2: document.getElementById('sh-f2') };\n  var first = /(^|&)version=2(&|$)/.test(location.search.slice(1)) ? 2 : 1, hash = location.hash;",
-    "var frames = { 1: document.getElementById('sh-f1') }, NS = [1];\n  var first = 1, hash = location.hash;");
-  once('[1, 2].forEach(', 'NS.forEach(', 3);
-  once('frames[1].contentWindow === win ? 1 : frames[2].contentWindow === win ? 2 : 0', 'frames[1].contentWindow === win ? 1 : 0');
+    `<!-- ARCHIVED COPY (${DATE}, from commit ${commit}). Never edit this folder; see ../../index.html and CLAUDE.md.\n     This is the prototype viewer cut down to Phase 2 alone: the other tabs and their frames are taken out, the line\n     under the tab says it is archived, and the panel's View archive and View components links are left out (they would\n     point outside this folder). Archive only: scripts/restore-archive.mjs never copies it back.\n     The prototype viewer (25 Nov 2026): Version 1 and Version 2 as tabs of one page. Each version is still its own`);
+  cut('    <a class="sh-tab" href="?phase=1" data-version="2">', '</a>\n');
+  cut('    <!-- Experimental (30 Nov 2026)', '-->\n');
+  cut('    <a class="sh-tab" href="?phase=experimental" data-version="3">', '</a>\n');
+  cut('  <iframe class="sh-frame" id="sh-f2"', '</iframe>\n');
+  cut('  <iframe class="sh-frame" id="sh-f3"', '</iframe>\n');
+  once("var NOTE = { 1: 'Contains the full functionality of the trip planner', 2: 'Simplified version that we could release sooner', 3: 'A copy of Phase 2 to explore changes on its own' };", `var NOTE = { 1: "Archived ${HUMAN}. A frozen copy." };`);
+  once("var frames = { 1: document.getElementById('sh-f1'), 2: document.getElementById('sh-f2'), 3: document.getElementById('sh-f3') };", "var frames = { 1: document.getElementById('sh-f1') }, NS = [1];");
+  once('var first = asked(), hash = location.hash;', 'var first = 1, hash = location.hash;');
+  once('[1, 2, 3].forEach(', 'NS.forEach(', 3);
+  once("var arc = d.querySelector('.pv-arc a, .v2-arc a');", 'var arc = null; // archived copy: no View archive or View components links, which would lead outside this folder');
   return src;
+}
+
+// Phase 2's Drop goal (v1/drop-goal-v2/index.html) sends a shared invite link, opened on its own, to the viewer by its
+// address from the site root, which would leave the copy. In the copy it goes to the copy's own viewer, by a path from
+// the file's folder, which also works if the copy is ever restored (4 Dec 2026)
+const INVITE = [
+  "    var w = location.pathname.indexOf('/wireframes/');\n",
+  "    if (w > -1) { location.replace(location.pathname.slice(0, w) + '/wireframes/prototype-pick-your-team.html?phase=' + ph + '&view=kick'); return; }\n",
+];
+function ownInvite(f, src) {
+  if (f !== 'v1/drop-goal-v2/index.html') return src;
+  if (INVITE.some((l) => src.split(l).length !== 2)) fail(`${f}: the invite redirect has changed: update scripts/archive-snapshot.mjs.`);
+  return src.replace(INVITE[0], '').replace(INVITE[1], "    location.replace('../../prototype-pick-your-team.html?phase=' + ph + '&view=kick'); return;\n");
 }
 
 // 4. Write it
 const out = new Map();
-for (const f of files) out.set(f, /\.html$/i.test(f) ? Buffer.from(withBlock(f, readFileSync(join(WIRE, f), 'utf8'))) : readFileSync(join(WIRE, f)));
+for (const f of files) out.set(f, /\.html$/i.test(f) ? Buffer.from(withBlock(f, ownInvite(f, readFileSync(join(WIRE, f), 'utf8')))) : readFileSync(join(WIRE, f)));
 out.set(VIEWER, Buffer.from(viewerPage(readFileSync(join(WIRE, VIEWER), 'utf8'))));
 const sha256 = {}; for (const [f, b] of [...out].sort(([a], [b]) => (a < b ? -1 : 1))) sha256[f] = createHash('sha256').update(b).digest('hex');
 const manifest = {
-  date: DATE, version: 'Version 1', folder: which, sourceCommit: commit, storagePrefix: PREFIX, open: `${VIEWER}?version=1`,
+  date: DATE, version: 'Phase 2', folder: which, sourceCommit: commit, storagePrefix: PREFIX, open: `${VIEWER}?version=1`,
   archiveOnly: [VIEWER, 'archive.json'], restoreStrips: 'the <!-- archive:start --> to <!-- archive:end --> block in each .html file',
   files, sha256,
 };
 const bytes = [...out.values()].reduce((n, b) => n + b.length, 0);
-console.log(`Version 1 at ${commit}: ${files.length} files + the viewer, ${(bytes / 1048576).toFixed(1)} MB, prefix ${PREFIX}`);
+console.log(`Phase 2 at ${commit}: ${files.length} files + the viewer, ${(bytes / 1048576).toFixed(1)} MB, prefix ${PREFIX}`);
 if (dry) { console.log(files.join('\n')); process.exit(0); }
 for (const [f, b] of out) { const dst = join(SNAP, f); mkdirSync(dirname(dst), { recursive: true }); writeFileSync(dst, b); }
 writeFileSync(join(SNAP, 'archive.json'), JSON.stringify(manifest, null, 2) + '\n');
@@ -154,8 +180,8 @@ if (!flag('--no-index')) {
   if (at < 0) fail('archive/index.html: no <li class="snap"> to put the new entry before');
   const li = `    <li class="snap">
       <div>
-        <p class="snap-name">Version 1, ${NAME}<span class="tag tag--full">Full functionality</span></p>
-        <p class="snap-meta">The planner as built on ${HUMAN}, with its own scripts. Archived ${HUMAN}, from commit ${commit}.</p>
+        <p class="snap-name">Phase 2<span class="tag tag--full">Full functionality</span></p>
+        <p class="snap-meta">The full trip planner as it stood when Phase 2 was retired. Archived ${HUMAN}, from commit ${commit}.</p>
       </div>
       <a class="open" href="${which}/${VIEWER}?version=1">Open</a>
     </li>
