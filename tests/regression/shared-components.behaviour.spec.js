@@ -363,12 +363,13 @@ for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
 for (const key of Object.keys(CFG.components.articles.in)) {
   const p = settings('articles', key);
   test.describe(`Article grid, in ${p.name}`, () => {
-    test('the articles show with their sells, empty frames where no picture is supplied, and the article page says it is to come', async ({ page }) => {
+    test('the articles show with their sells, text only or empty frames where no picture is supplied, and the article page says it is to come', async ({ page }) => {
       await page.setViewportSize(PHONE);
       await page.goto(`/wireframes/${p.page}?phone&reset`);
       const want = await page.evaluate(() => window.TP_ARTICLES.filter((a) => a.grid !== false).map((a) => [a.title, a.dek, !!a.img]));
       expect(want.length).toBe(p.tokens.FANS === 'false' ? 8 : 9);   // Phase 1 leaves out the Newcastle pubs article until it has the data (3 Dec 2026)
-      const none = want.filter((w) => !w[2]).length;
+      // TEXT (4 Dec 2026): a tile with no picture is text only, with a rule above it, in Phase 1 and Experimental; Phase 2 keeps the frame
+      const text = p.tokens.TEXT === 'true', none = text ? 0 : want.filter((w) => !w[2]).length;
       const tiles = page.locator('#tp-reads > .tp-read');
       await expect(tiles).toHaveCount(want.length);
       // Each page sets its own order: Experimental's Home puts Roy and HG under the day trips (3 Dec 2026), so find each by its title
@@ -379,13 +380,17 @@ for (const key of Object.keys(CFG.components.articles.in)) {
         const i = shown.indexOf(title);
         await expect(tiles.nth(i).locator('.tp-read-t')).toHaveText(title);
         await expect(tiles.nth(i).locator('.tp-read-s')).toHaveText(dek);
-        await expect(tiles.nth(i).locator('.tp-read-img--none')).toHaveCount(img ? 0 : 1);
+        await expect(tiles.nth(i).locator('.tp-read-img--none')).toHaveCount(img || text ? 0 : 1);
+        await expect(tiles.nth(i).locator('.tp-read-img')).toHaveCount(img || !text ? 1 : 0);
+        await expect(tiles.nth(i)).toHaveClass(!img && text ? /tp-read--text/ : /^tp-read$/);
         await expect(tiles.nth(i).locator('.tp-read-m')).toHaveCount(0);   // every article is still to come
       }
       // no picture supplied: nothing paints a stand-in into the empty frame
       expect(await page.locator('#tp-reads .tp-read-img--none').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage))).toEqual(Array(none).fill('none'));
       // and the frame says the picture is still to come, so it isn't read as a broken image (2 Dec 2026)
       expect(await page.locator('#tp-reads .tp-read-img--none').evaluateAll((els) => els.map((e) => getComputedStyle(e, '::after').content))).toEqual(Array(none).fill('"To be sourced"'));
+      // a text-only tile has a 1px rule above it and room under the rule
+      if (text) for (const st of await page.locator('#tp-reads .tp-read--text').evaluateAll((els) => els.map((e) => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderTopStyle, getComputedStyle(e).paddingTop]))) expect(st).toEqual(['1px', 'solid', '12px']);
       await tiles.first().locator('.tp-read-a').click();
       await expect(page.locator('#tp-article .tp-art-h')).toHaveText(shown[0]);
       await expect(page.locator('#tp-article .tp-art-tbc')).toHaveText('[The full article is to come.]');

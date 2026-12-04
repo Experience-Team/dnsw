@@ -85,6 +85,7 @@
     'where-the-matches': '<section class="tp-home-sec" id="v2-wm"></section>',
     'go-beyond': '<section class="tp-home-sec v2-p1-beyond" id="v2-p1-beyond" aria-labelledby="v2-p1-beyond-title"><h2 class="tp-sec-title" id="v2-p1-beyond-title">Go beyond the match</h2><p class="tp-home-intro">Between matches there is a lot of NSW within reach of Sydney and Newcastle.</p><ul class="v2-p1-regions" id="v2-p1-regions" aria-label="Regions and road trips"></ul></section>',
     'share-options': '<section class="tp-home-sec" id="mb-so" aria-labelledby="mb-so-title"><h2 class="tp-sec-title" id="mb-so-title">Share and export options</h2></section>',
+    'articles': '<section class="tp-home-sec" id="tp-home-reads" aria-labelledby="tp-home-reads-title"><h2 class="tp-sec-title" id="tp-home-reads-title">Some Post-Match Highlights</h2><ul class="tp-reads" id="tp-reads"></ul></section>',
     'faqs': '<section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title"><h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2><div class="tp-faq" id="tp-faq"></div></section>',
     'sheet-frame': '<section class="tp-home-sec" id="mb-sf"><h2 class="tp-sec-title">A page under the sheet</h2><p class="tp-home-intro">The sheet frame on its own, with three sample levels: Open a sheet, follow its link to drill down, and mark a change to see the Save bar.</p><p style="margin-top: 16px"><button type="button" class="tp-pill tp-pill--dark" data-mb-open="one">Open a sheet</button></p></section>',
     // Section links: a page of sample sections, each marked with the label its link shows (as a page marks its own)
@@ -167,6 +168,8 @@
       // The Play section's demo plays Drop goal from this test bed; the game reads ?demo and ?team= anywhere in the address
       if (name === 'play-section') Object.assign(p.tokens, { PLAY: 'mbPlay', GAME: 'masters/bed.html?c=drop-goal&g=' });
       if (name === 'drop-goal') Object.assign(p.tokens, { PLAY: 'mbPlay', SAVED: 'mbSaved', STORE: 'mb:', NAME: 'Test bed', FOCUSRING: on('focus') ? '\n<link rel="stylesheet" href="../../v2/no-focus-ring.css" />' : '', TABLE: on('table') ? 'true' : 'false' });
+      // The article grid with the empty "To be sourced" frames, as Phase 2 has them (frames)
+      if (name === 'articles') p.tokens.TEXT = on('frames') ? 'false' : 'true';
       return p;
     }
     // Drop goal is a page of its own: its files are filled and written in here, with its folder as the base for pictures and fonts
@@ -208,6 +211,7 @@
       if (!window.v2Picker) picker();
       if (C === 'where-the-matches' && window.v2Matches && window.v2Matches.render) window.v2Matches.render(false);
       if (C === 'nsw-basemap') baseMap();
+      if (C === 'articles' && window.v2Articles) document.getElementById('tp-reads').innerHTML = window.v2Articles.grid().map(function (a) { return window.v2Articles.tile(a); }).join('');
       if (C === 'sheet-frame') sheetDemo();
       // Share and export options with a sample plan, as a page hands over what its plan holds
       if (C === 'share-options' && window.v2Share) {
