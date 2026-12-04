@@ -77,8 +77,10 @@ build, check, test or fix reduced-motion behaviour, and don't list it as owed in
 mentions reduced motion (checks 4, 10 and 11, the catch-up list), skip that part. Existing reduced-motion code and tests
 stay as they are: don't remove them, and don't spend time on them when they fail.
 
-**Focus rings stay hidden (from 3 Dec 2026, until the user says otherwise).** `no-focus-ring.css` stays loaded because
-the rings get in the way of the videos being made. Don't remove it, don't list visible focus as a gap in critiques,
+**Focus states stay hidden (from 3 Dec 2026, widened 4 Dec, until the user says otherwise).** Every visible focus state
+(outlines, rings drawn as shadows, focus borders and the phone's tap flash) stays hidden in every prototype being filmed
+(Phase 1 and Experimental), as they get in the way of the videos. Each has its own `no-focus-ring.css`. When a control or a
+new prototype is added, check it shows no focus state. Don't remove them, don't list visible focus as a gap in critiques,
 audits or handovers, and don't spend time on focus-ring styling.
 
 **During a session**
