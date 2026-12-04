@@ -1,4 +1,4 @@
-/* COPY of masters/fixtures/concepts-fixtures.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:c97cda1014f2 copy:c97cda1014f2 */
+/* COPY of masters/fixtures/concepts-fixtures.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:c97cda1014f2 copy:c97cda1014f2 */
 /* Placeholder fixtures for the Concepts timeline: the 44 matches in the RWC page's fixture list
    (pages/rugby-world-cup.html, #rwc-fixtures), trimmed. d date, t teams (null for knockout matches not yet drawn),
    s stage, v venue, p precinct, k kick-off (Sydney time), a city when the match is outside NSW.

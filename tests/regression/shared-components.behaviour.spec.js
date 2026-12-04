@@ -147,7 +147,7 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
     await page.goto(at('?invite'));
     await page.waitForURL(/prototype-pick-your-team\.html\?phase=[^&]+&view=kick$/);
     const shell = page.url();
-    const ph = { 'Phase 1': '1', Experimental: '2' }[p.name];   // the viewer's tab, ?phase=2 since 4 Dec 2026
+    const ph = { 'Phase 1': '1', 'Phase 2': '2' }[p.name];   // the viewer's tab, ?phase=2 since 4 Dec 2026
     expect(shell).toContain(`?phase=${ph}&`);
     const frame = () => page.frames().find((f) => f.url().includes(p.page));
     await expect.poll(() => !!frame()).toBe(true);

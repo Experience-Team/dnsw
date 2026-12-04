@@ -1,4 +1,4 @@
-/* COPY of masters/play-section/play-section.js for Experimental (sb-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:5dd2d6a6202e copy:11dbd3624bce */
+/* COPY of masters/play-section/play-section.js for Phase 2 (sb-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:5dd2d6a6202e copy:11dbd3624bce */
 /* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home, headed Play Drop Goal on phones
    and desktop (3 Dec 2026, asked for; it was Play on phones and Drop Goal on desktop, set by each page's words). The game playing itself in a small
    frame (how to play) and the line that says the same in words. The picture is the way in: a tap or click on it opens the

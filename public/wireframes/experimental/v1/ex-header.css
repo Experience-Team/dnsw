@@ -1,4 +1,4 @@
-/* COPY of masters/header/header.css for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:51a57f3b36a4 copy:b1f9ae88dd91 */
+/* COPY of masters/header/header.css for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:51a57f3b36a4 copy:b1f9ae88dd91 */
 /* The site header (2 Dec 2026; the master from Phase 1's): the host city lockup far left, the Third Half logo far right.
    Rules carry the page's data-flow (c) so they outrank the page's own header rules (shared.css). */
 html[data-flow="c"] #tp-phone .tp-top { justify-content: space-between; gap: var(--space-3); padding-right: var(--space-5); }

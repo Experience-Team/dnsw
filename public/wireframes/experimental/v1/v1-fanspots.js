@@ -1,4 +1,4 @@
-/* COPY of masters/fan-spots/fanspots.js for Experimental (v1-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:e0c0ca454113 copy:a99f35178c28 */
+/* COPY of masters/fan-spots/fanspots.js for Phase 2 (v1-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:e0c0ca454113 copy:a99f35178c28 */
 /* SAMPLE fan zones, fan villages and watch parties (26 Nov 2026). The master (2 Dec 2026): every prototype with fan zones and pubs has a copy. Every detail here is made up for the
    prototype and marked Sample wherever it shows: the venue names are the invented ones already in cnWatchVenues
    (concepts-fixtures.js), the suburbs and coordinates are real so the pins fall in the right place, and the transport,

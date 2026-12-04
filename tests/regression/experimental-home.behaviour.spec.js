@@ -6,7 +6,7 @@ import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 
 // 1 Dec 2026: the sections that render on Home, in order, on a phone and on desktop. The retired sections (the first planner
 // sections, All matches and the old Play section) are removed; on desktop two of them had shown while they were only hidden
-test.describe('Experimental: Home shows the agreed sections, in order', () => {
+test.describe('Phase 2: Home shows the agreed sections, in order', () => {
   const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0)
     .map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
   const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v1-p-team', 'ex-wm', 'tp-home-kick', 'v1-p-venues', 'v1-p-beyond', 'tp-home-faq',
@@ -26,7 +26,7 @@ test.describe('Experimental: Home shows the agreed sections, in order', () => {
 });
 
 // Where you're staying on a phone (30 Nov 2026): a field that opens a sheet with the search pinned at its top, so people can type
-test.describe('Experimental: find a place in a sheet on a phone', () => {
+test.describe('Phase 2: find a place in a sheet on a phone', () => {
   test.use({ viewport: PHONE, hasTouch: true });
   async function toStay(page) {
     await page.goto(URL);
@@ -72,7 +72,7 @@ test.describe('Experimental: find a place in a sheet on a phone', () => {
 
 // 3 Dec 2026, after testing. Tapping the team picked unselects it; Make more of match day leads with the team's precinct, tagged
 // "[Team] play here" (not a border that reads as a choice), the others under a closed Other match precincts; with no team, all of them
-test.describe('Experimental: the team picked, and the precincts for it', () => {
+test.describe('Phase 2: the team picked, and the precincts for it', () => {
   const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
   const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-list > li').first()).toBeAttached(); };
   const top = (page) => page.locator('#v1-p-venues-list > li');
@@ -127,7 +127,7 @@ test.describe('Experimental: the team picked, and the precincts for it', () => {
 
 // 3 Dec 2026: with a team picked, Your plan's bar shows at the foot of Home, but it was inert until the planner's three
 // questions were answered, so a tap went through to the page. On Home it now takes you to the planner, at the step reached
-test.describe('Experimental: Your plan\'s bar on Home opens the planner', () => {
+test.describe('Phase 2: Your plan\'s bar on Home opens the planner', () => {
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     test(`with a team picked and the questions not yet answered (${size.width} wide)`, async ({ page }) => {
       await page.setViewportSize(size);
@@ -144,7 +144,7 @@ test.describe('Experimental: Your plan\'s bar on Home opens the planner', () => 
 
 // 3 Dec 2026 (asked for): on a phone, Pick another team sits above Plan around your matches and opens the team grid in a
 // sheet where the person is; picks add or take off teams, with a Save bar, and the page holds still. Not on desktop
-test.describe('Experimental: Pick another team', () => {
+test.describe('Phase 2: Pick another team', () => {
   const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
   test('a tap on a team keeps the grid and glides to their matches; Pick another team opens the grid in a sheet', async ({ page }) => {
     await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
@@ -180,7 +180,7 @@ test.describe('Experimental: Pick another team', () => {
 
 // 3 Dec 2026 (asked for, Figma 591:3347): on Home the tabs float over the top of the hero picture, and the picture starts
 // straight under the header, on a phone and in the phone frame beside the viewer on a desktop
-test.describe('Experimental: the hero meets the header', () => {
+test.describe('Phase 2: the hero meets the header', () => {
   for (const [size, q] of [[{ width: 390, height: 844 }, '?phone&theme=hifi&reset'], [{ width: 1440, height: 900 }, '?theme=hifi&reset']]) {
     test(`the tabs sit over the picture, which butts up against the header (${size.width} wide)`, async ({ page }) => {
       await page.setViewportSize(size);
@@ -195,7 +195,7 @@ test.describe('Experimental: the hero meets the header', () => {
 
 // 3 Dec 2026 (asked for): on Drop goal's team step the line under the heading sits as far from the heading as from the cards,
 // on a phone (the grid) and on desktop (the fan), and the grid keeps a margin either side of the cards
-test.describe('Experimental: Drop goal\'s team step (3 Dec 2026)', () => {
+test.describe('Phase 2: Drop goal\'s team step (3 Dec 2026)', () => {
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     test(`the intro line sits evenly between the heading and the cards (${size.width} wide)`, async ({ page }) => {
       await page.setViewportSize(size);

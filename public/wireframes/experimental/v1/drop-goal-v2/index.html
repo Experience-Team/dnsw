@@ -1,4 +1,4 @@
-<!-- COPY of masters/drop-goal/index.html for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:9d92d33c02b3 copy:c0076283d5c0 -->
+<!-- COPY of masters/drop-goal/index.html for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:5dd0999e23aa copy:1399c4fe7af4 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +17,7 @@
   try { top = parent === window; } catch (e) { top = false; }
   if (inv && top) {
     var w = location.pathname.indexOf('/wireframes/');
-    var ph = { 'Phase 1': '1', 'Experimental': '2' }['Experimental'] || '1';
+    var ph = { 'Phase 1': '1', 'Phase 2': '2' }['Phase 2'] || '1';
     if (w > -1) { location.replace(location.pathname.slice(0, w) + '/wireframes/prototype-pick-your-team.html?phase=' + ph + '&view=kick'); return; }
   }
   var d = document.documentElement, q = location.search, t = 'hifi';
@@ -33,7 +33,7 @@
   // The logo sits bottom right and Invite your mates is wider (3 Dec 2026, asked for)
   d.classList.add('logo-foot');
 })();</script>
-<title>Drop goal · Experimental</title>
+<title>Drop goal · Phase 2</title>
 <!-- The preview a shared link shows in a message (3 Dec 2026): messaging apps need the picture's full address, so it is loaded
      from the public wireframes site, dnsw-phi.vercel.app (agreed 3 Dec 2026). The picture is in ../../assets/images/ -->
 <meta name="description" content="Drop the ball, then kick it as it bounces. Two taps, one drop goal: can you put it through the posts?" />

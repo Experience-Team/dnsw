@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/result.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:4f2066c84f1c copy:61fe103cc8d5 */
+/* COPY of masters/drop-goal/result.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:4f2066c84f1c copy:61fe103cc8d5 */
 /* Drop goal: which place a goal lands in, the result screen, See the places, and Save.
    docs/drop-goal-brief.md (Result screen, Places). Style: docs/drop-goal-style.png (left).
    - The person's places come from where their picked teams play in NSW (the match fixtures, ../concepts-fixtures.js):

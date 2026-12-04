@@ -1,4 +1,4 @@
-<!-- COPY of masters/drop-goal/index.html for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:9d92d33c02b3 copy:73b4271b41d6 -->
+<!-- COPY of masters/drop-goal/index.html for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:5dd0999e23aa copy:ef27689aea0a -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +17,7 @@
   try { top = parent === window; } catch (e) { top = false; }
   if (inv && top) {
     var w = location.pathname.indexOf('/wireframes/');
-    var ph = { 'Phase 1': '1', 'Experimental': '2' }['Phase 1'] || '1';
+    var ph = { 'Phase 1': '1', 'Phase 2': '2' }['Phase 1'] || '1';
     if (w > -1) { location.replace(location.pathname.slice(0, w) + '/wireframes/prototype-pick-your-team.html?phase=' + ph + '&view=kick'); return; }
   }
   var d = document.documentElement, q = location.search, t = 'hifi';

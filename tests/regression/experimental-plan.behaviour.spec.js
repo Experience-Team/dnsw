@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import { settled } from './helpers.js';
 import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 
-test.describe('Experimental: ideas, Choose a day and the waiting list', () => {
+test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   test.use({ viewport: PHONE });
 
   test('a card suggests a day, says it can change, and Add places it', async ({ page }) => {
@@ -77,7 +77,7 @@ test.describe('Experimental: ideas, Choose a day and the waiting list', () => {
   });
 });
 
-test.describe('Experimental: Your plan sheet', () => {
+test.describe('Phase 2: Your plan sheet', () => {
   test.use({ viewport: PHONE });
 
   test('the trip card preview and counts line are gone and Share is a neutral button', async ({ page }) => {
@@ -92,7 +92,7 @@ test.describe('Experimental: Your plan sheet', () => {
   });
 });
 
-test.describe('Experimental: Copy plan for a group chat (3 Dec 2026)', () => {
+test.describe('Phase 2: Copy plan for a group chat (3 Dec 2026)', () => {
   test.use({ viewport: PHONE });
 
   test('For group chat sits next to Detailed: the days, the matches, what is added and a link to the plan', async ({ page }) => {
@@ -113,7 +113,7 @@ test.describe('Experimental: Copy plan for a group chat (3 Dec 2026)', () => {
   });
 });
 
-test.describe('Experimental: the plan (30 Nov 2026)', () => {
+test.describe('Phase 2: the plan (30 Nov 2026)', () => {
   test.use({ viewport: PHONE });
 
   test('the later rounds sit on their own quiet line, named without a comma', async ({ page }) => {
@@ -208,7 +208,7 @@ test.describe('Experimental: the plan (30 Nov 2026)', () => {
 });
 
 // Another NSW match on one of their days (30 Nov 2026): the big screen (B) or a day trip (C), else nothing; the match day as a timeline
-test.describe('Experimental: second match on a day, and the match day timeline', () => {
+test.describe('Phase 2: second match on a day, and the match day timeline', () => {
   test.use({ viewport: PHONE });
   const states = (page) => page.evaluate(() => { const tp = window.tpPicker, t = tp.state.trip, o = {}; for (let d = tp.isoDay(t.from); d <= tp.isoDay(t.to); d++) tp.secondOn(d).forEach((s) => { o[s.m.f.t] = s.state; }); return o; });
   // Test-only fixture change: England v Wales moved onto France's day at Stadium Australia, at the kick-off given
@@ -287,7 +287,7 @@ test.describe('Experimental: second match on a day, and the match day timeline',
 // sentence, and one idea card read both "from Bondi" and "from Surry Hills" while the copied plan and the route kept the old
 // place. Everything that reads where they stay, or their days, now reads the one current value: an added idea keeps no copy
 // of its travel line (v1-teams.js bare(), tp.itemPlace), and an idea no longer free in the new days is placed again.
-test.describe('Experimental: one current stay and one set of days', () => {
+test.describe('Phase 2: one current stay and one set of days', () => {
   test.use({ viewport: PHONE });
   const OLD = /Surry Hills|13 Oct|2027-10-13|-33\.885(,|%2C)151\.211/;   // the old stay by name and by its point, the old first day
   // Everything a person could read, follow or take away: the page's text, labels and links (what renders), every copied
@@ -380,7 +380,7 @@ test.describe('Experimental: one current stay and one set of days', () => {
 // 3 Dec 2026, asked for after testing: on a match day a morning was filled, the afternoon said Free, and nothing could go there.
 // The screen never looks open when it isn't: a full-day idea's other half is taken by it; a free half has Add an idea, with the
 // half-day ideas nearest the other half's place first; and a match day's time before kick-off is one slot.
-test.describe('Experimental: free halves that look free can be filled', () => {
+test.describe('Phase 2: free halves that look free can be filled', () => {
   test.use({ viewport: PHONE });
   const blocks = (page, d) => page.evaluate((x) => window.tpPicker.dayBlocks(x).replace(/<span class="visually-hidden">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), d);
   test('a full-day idea takes the whole day, a match day has one slot before kick-off, and Add an idea fills a free half', async ({ page }) => {
@@ -428,7 +428,7 @@ test.describe('Experimental: free halves that look free can be filled', () => {
 });
 
 // The planner panel critique (3 Dec 2026): one count, no repeated sentences, compact idea rows, the bar at the foot on desktop
-test.describe('Experimental: the plan panel, trimmed (3 Dec 2026)', () => {
+test.describe('Phase 2: the plan panel, trimmed (3 Dec 2026)', () => {
   test.use({ viewport: PHONE });
 
   test('the sheet does not repeat the page’s sentences and has no Suggest ideas; the pill reads Your plan', async ({ page }) => {
@@ -472,7 +472,7 @@ test.describe('Experimental: the plan panel, trimmed (3 Dec 2026)', () => {
   });
 });
 
-test.describe('Experimental: the plan bar on desktop (3 Dec 2026)', () => {
+test.describe('Phase 2: the plan bar on desktop (3 Dec 2026)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('on the Plan tab the bar floats at the page foot, as on Home, and closes with a cross; full width has Share in its foot', async ({ page }) => {
@@ -501,7 +501,7 @@ test.describe('Experimental: the plan bar on desktop (3 Dec 2026)', () => {
 
 // 3 Dec 2026 (asked for): on a phone the bar is 96px, so its end dates clear the rounded corners of a real phone; the desktop
 // layout keeps 88px. The open panel still starts 66px below the bar's top on both.
-test.describe('Experimental: room under the plan bar\'s end dates (3 Dec 2026)', () => {
+test.describe('Phase 2: room under the plan bar\'s end dates (3 Dec 2026)', () => {
   for (const [name, size, h] of [['a phone', PHONE, 96], ['desktop', { width: 1440, height: 900 }, 88]]) {
     test(`on ${name} the bar is ${h}px, the end dates sit clear of its foot, and the panel starts where it did`, async ({ page }) => {
       await page.setViewportSize(size);
@@ -521,7 +521,7 @@ test.describe('Experimental: room under the plan bar\'s end dates (3 Dec 2026)',
 
 // No toast while the Plan questions are open (4 Dec 2026, asked for): whatever raises one, and one raised on Home goes when they
 // come up; once the questions are answered, toasts show again
-test.describe('Experimental: no toasts in the questions', () => {
+test.describe('Phase 2: no toasts in the questions', () => {
   test.use({ viewport: PHONE });
 
   test('a toast from Home goes when the questions open, none shows during them, and they come back after', async ({ page }) => {

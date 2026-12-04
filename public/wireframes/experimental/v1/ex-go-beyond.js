@@ -1,4 +1,4 @@
-/* COPY of masters/go-beyond/go-beyond.js for Experimental (ex-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:ae88157592bd copy:d0052378ad37 */
+/* COPY of masters/go-beyond/go-beyond.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:ae88157592bd copy:d0052378ad37 */
 /* Go beyond the match (30 Nov 2026; the master since 2 Dec 2026, from Phase 1's copy): regions and road trips, each a card that
    links out to its page, in a row that scrolls sideways. It runs to the screen's edge on a phone and the window's edge on desktop,
    the first card lined up with the section's heading. Draws into #v1-p-regions in the page's #v1-p-beyond section.

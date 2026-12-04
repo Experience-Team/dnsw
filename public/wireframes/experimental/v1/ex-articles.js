@@ -1,4 +1,4 @@
-/* COPY of masters/articles/articles.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:dbae8534a3f7 copy:8010d339f389 */
+/* COPY of masters/articles/articles.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:dbae8534a3f7 copy:8010d339f389 */
 /* The article grid, Some Post-Match Highlights on Home (2 Dec 2026). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
    Tokens: ex the prototype's global prefix, ex- its class prefix, and this component's own (prototypes.json): SPOTG, the

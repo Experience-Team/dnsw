@@ -56,7 +56,7 @@ test.describe('25 Nov changes', () => {
 
 // Every focus state hidden for the videos (4 Dec 2026, asked for) in Phase 1 and Experimental, each with its own no-focus-ring.css:
 // tabbing through the page shows no outline and no ring drawn as a shadow. Phase 2 is frozen and keeps its rings (test above)
-for (const [name, url] of [['Phase 1', '/wireframes/prototype-pick-your-team-v2-frame.html?phone&reset'], ['Experimental', '/wireframes/experimental/frame.html?phone&reset']]) {
+for (const [name, url] of [['Phase 1', '/wireframes/prototype-pick-your-team-v2-frame.html?phone&reset'], ['Phase 2', '/wireframes/experimental/frame.html?phone&reset']]) {
   test(`${name}: tabbing shows no focus state`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(url);

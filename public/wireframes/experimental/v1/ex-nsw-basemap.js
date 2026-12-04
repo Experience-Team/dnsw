@@ -1,4 +1,4 @@
-/* COPY of masters/nsw-basemap/nsw-basemap.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:0038373fe04e copy:5da70a909cf8 */
+/* COPY of masters/nsw-basemap/nsw-basemap.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:0038373fe04e copy:5da70a909cf8 */
 /* The drawn NSW base map (1 Dec 2026), used by Where the matches are and by Experimental's trip map. From Phase 1's v2/v2-basemap.js,
    the same data as Phase 2's v1/v1-basemap.js was, with its bounds kept in the data. One master, which no page loads: copy it with
    npm run component:copy -- nsw-basemap <prototype>. ex is the prototype's global prefix (v2BaseMap). */

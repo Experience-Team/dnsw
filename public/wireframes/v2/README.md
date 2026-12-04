@@ -2,8 +2,9 @@
 
 > **Where it lives (25 Nov 2026).** Version 2 is a tab of the prototype viewer, `../prototype-pick-your-team.html?phase=1`.
 > Its own page is `../prototype-pick-your-team-v2-frame.html`, which the viewer shows in a frame; `../prototype-pick-your-team-v2.html`
-> redirects to the viewer. Inside the viewer the page hides its own tabs, title and the Open Version 1 block (`.pv-framed`).
-> Version 1 is labelled full functionality and Version 2 reduced. Everything below still applies to the frame page.
+> redirects to the viewer. Inside the viewer the page hides its own tabs and title (`.pv-framed`).
+> Since 4 Dec 2026 the viewer's tabs are Phase 1 (this) and Phase 2 (the folder `../experimental/`); the old Phase 2 is
+> archived at `../archive/2026-12-04/phase-2/`. Everything below still applies to the frame page.
 
 `../prototype-pick-your-team-v2.html` is a fresh Pick your team prototype, kept separate from Options A, B and C
 (`../prototype-pick-your-team.html`). It uses the same styles, components and data, and none of their behaviour.
@@ -14,12 +15,12 @@
 | --- | --- |
 | Version 2's own styles and scripts live in this folder (`v2/`), and their classes, ids and globals start `v2-` (`v2` for globals, e.g. `window.v2Notes`). | Nothing here can change Options A to C. |
 | Phase 1 loads only files in this folder, plus the shared picture and font library `../assets/` (2 Dec 2026). Its own copies of what it used to share: `shared.css`, `hifi.css` (was `themes/hifi.css`), `no-focus-ring.css`, `pv-device.js`, `vendor/qrcode.js`, `flags/`, and the data `concepts-destinations.js`, `concepts-words.js`, `concepts-articles.js`, `concepts-geo.js`, `concepts-social.js` (with `concepts-fixtures.js`, already here). Change the copy here; never point the page at a file outside this folder. `tests/regression/components.behaviour.spec.js` fails if it loads one. | A change to a shared file would change every version at once. |
-| `../assets/` is shared and add-only: add new files under new names, never change or remove one, as other pages use them. | Copying 21MB of pictures into each prototype is what left Experimental with missing photos. |
+| `../assets/` is shared and add-only: add new files under new names, never change or remove one, as other pages use them. | Copying 21MB of pictures into each prototype is what left Phase 2 (then called Experimental) with missing photos. |
 | The data files are read only. If Phase 1 needs a field they don't have, check `docs/product-data-contract.md` first and ask (CLAUDE.md). | The data contract is the source of truth. |
 | A behaviour script from Options A to C (`concepts-teams.js`, `concepts-third-half.js`, `concepts-map.js`, `concepts-plan.js`, `concepts-home.js`, `concepts-flow-c.js`) is never loaded by Version 2. Copy it here as `v2-*.js` if needed. | Those scripts change with Options A to C. |
 | Saved state is filed under `v2:` in this browser's storage (the first script in the page's head does it), and Reset clears only `v2:` keys. | Testing one version never changes another's picks. |
 | The phone keeps the id `tp-phone`, so components copied across keep their shared styles. Version 2 sets `data-flow="v2"` on `<html>` for anything that must differ. | Copied components look right without restyling. |
-| Version 2's tabs show only Version 2 and its iterations. The two versions link to each other once each, from the left panel above View on your phone (Open Version 2 there, Open Version 1 here; 24 Nov, the user's ask), and nowhere else: not in either's tabs or phone Settings menu. | The two are reviewed separately, and Version 2 stays a fresh start. |
+| Phase 1 links to no other version from its own page. Its Open Version 1 block went when the old Phase 2 was archived (4 Dec 2026); the viewer's tabs are the only way between Phase 1 and Phase 2. | Each phase is reviewed on its own. |
 
 The regression suite checks both directions on every PR: `tests/regression/v2*.behaviour.spec.js` (by area since 2 Dec 2026: setup in `v2.behaviour`, then `v2-home`, `v2-team-screen`, `v2-game`, `v2-plan` and `v2-phase1`, with shared helpers in `v2-helpers.js`) and
 `tests/regression/v2.visual.spec.js` cover Version 2, and the existing specs cover Options A to C. A change meant for
