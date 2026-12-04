@@ -385,6 +385,10 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       // Each page sets its own order: Experimental's Home puts Roy and HG under the day trips (3 Dec 2026), so find each by its title
       const shown = await tiles.locator('.tp-read-t').allTextContents();
       expect([...shown].sort()).toEqual(want.map((w) => w[0]).sort());
+      // every sell is the official copy in full, in every prototype (4 Dec 2026)
+      const sells = (await tiles.locator('.tp-read-s').allTextContents()).join(' ');
+      expect(sells).toContain('the sports pub with the best view and a far-from-the-crowds beach');
+      expect(sells).toContain('sleepy beaches and charming coastal villages');
       if (key === 'experimental') expect(shown.indexOf('10 questions with Roy and HG')).toBe(shown.indexOf('4 carless day trips within hours of your next match') + 1);
       for (const [title, dek, img] of want) {
         const i = shown.indexOf(title);

@@ -1,4 +1,4 @@
-/* COPY of masters/articles/articles.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:dbae8534a3f7 copy:8010d339f389 */
+/* COPY of masters/articles/articles.js for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:39a9dd3d73f2 copy:aec9fe66f78d */
 /* The article grid, Some Post-Match Highlights on Home (2 Dec 2026). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
    Tokens: ex the prototype's global prefix, ex- its class prefix, and this component's own (prototypes.json): SPOTG, the
@@ -20,9 +20,7 @@
      taken out of the page's list (the grid, ?a= links and the plan all read it) until it has (prototypes.json). Best Newcastle
      pubs to watch the match stays: it is an article, not watch data (put back 4 Dec 2026, asked for) */
   if (!true) window.TP_ARTICLES = ARTS = ARTS.filter(function (a) { return a.slug !== 'fan-zones'; });
-  /* and the sells that name a pub or villages lose that phrase there (3 Dec 2026, approved), the article kept */
-  var TRIM = { '72-hours-george-gregan': [', the sports pub with the best view and', ' and'], 'carless-day-trips': [' and charming coastal villages', ''] };
-  if (!true) ARTS.forEach(function (a) { var t = TRIM[a.slug]; if (t && a.dek) a.dek = a.dek.replace(t[0], t[1]); });
+  /* Every sell is the official copy in full, in every prototype (4 Dec 2026, asked for) */
   function tbc(a) { return !a.body || !a.body.length; }
   /* A tile with no picture yet is text only, with a rule above it, rather than an empty "To be sourced" frame (4 Dec 2026,
      asked for) */
