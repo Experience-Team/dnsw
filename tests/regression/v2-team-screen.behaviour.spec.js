@@ -1,6 +1,6 @@
 // Version 2 (Phase 1), Drop goal's team screen and the practice kick.
 // Split from v2.behaviour.spec.js on 2 Dec 2026; every test keeps its name. Every test also fails on a console error (helpers.js).
-import { test, expect, SIZES, PAGE, settled } from './helpers.js';
+import { test, expect, SIZES, settled } from './helpers.js';
 import { V2, v2url, frameOf, openGame, kickAt, inGame, seePlaces, score, demoOf, playNow, game, state, pitchClick, WIDE, PHONE, openGameAt, showCard, planBtn, sheet, homeWithPlan } from './v2-helpers.js';
 
 test.describe('Version 2', () => {
@@ -132,7 +132,7 @@ test.describe('Version 2', () => {
     await expect(ob).toBeHidden({ timeout: 3000 });
     expect(await page.evaluate(() => window.v2Picker.state.picked.join())).toBe('Scotland,Wales,Japan');
     await expect.poll(() => game(page).evaluate(() => window.__dg2 && window.__dg2.team())).toBe('Scotland');
-    await expect(g.locator('#dg-hint')).toHaveText('A goal lands on a watch party for Scotland in NSW.');
+    await expect(g.locator('#dg-hint')).toHaveText('A goal lands on somewhere to go in Sydney or NSW.');   // no watch parties in Phase 1 (3 Dec 2026)
     // Home shows all three picked
     await page.locator('#v2-play-close').click();
     await expect(page.locator('#tp-picker .tp-card2[aria-pressed="true"]')).toHaveCount(3);

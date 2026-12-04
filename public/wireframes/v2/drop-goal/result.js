@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/result.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:59763a682d92 copy:b60757da1c66 */
+/* COPY of masters/drop-goal/result.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:4f2066c84f1c copy:313a7f793a74 */
 /* Drop goal: which place a goal lands in, the result screen, See the places, and Save.
    docs/drop-goal-brief.md (Result screen, Places). Style: docs/drop-goal-style.png (left).
    - The person's places come from where their picked teams play in NSW (the match fixtures, ../concepts-fixtures.js):
@@ -28,17 +28,19 @@
   const MON = { Oct: 9, Nov: 10 };
   const dateOf = f => { const m = /(\d+) (\w+)/.exec(f.d); return Date.UTC(2027, MON[m[2]], +m[1]); };
   const cityOf = f => (f.v === 'Newcastle Stadium' ? 'newcastle' : 'sydney');
-  /* One name per venue (3 Dec 2026, asked for): VENUE is the venue-name lookup (window.cnVenue, ../concepts-fixtures.js) in
-     Phase 1 and Experimental, so the match line and a place's travel line name each stadium by its one name; null in Phase 2,
-     which keeps the names as they were (prototypes.json) */
-  const VN = v => { const n = window.cnVenue; return n ? n(v) : v; };
-  const VNT = s => { const n = window.cnVenue; return n && s ? Object.keys(window.cnVenueName || {}).reduce((t, k) => t.split(k).join(n(k)), s) : s; };
+  /* One name per venue (3 Dec 2026, asked for): the venue-name lookup (window.cnVenue, ../concepts-fixtures.js), so the match
+     line and a place's travel line name each stadium by its one name */
+  const VN = v => window.cnVenue(v);
+  const VNT = s => (s ? Object.keys(window.cnVenueName || {}).reduce((t, k) => t.split(k).join(VN(k)), s) : s);
   const matchesOf = teams => FIX.filter(f => f.t.split(' v ').some(t => teams.indexOf(t) > -1)).sort((a, b) => dateOf(a) - dateOf(b));
   function nextOf(ms) { const today = Date.now(); return ms.find(m => dateOf(m) + 864e5 > today) || ms[0] || null; }
 
   /* The kicker's watch parties, when the kicker's team has no match in NSW; otherwise none, and a goal lands on places */
+  /* FANS (3 Dec 2026, asked for): false in Phase 1, which has no data yet for places to watch the matches, so a team with no
+     NSW match gets no watch parties and a goal lands on places in Sydney and Newcastle instead (prototypes.json) */
   function partiesFor(teams) {
     const t = teams[0];
+    if (!false) return [];
     return t && !matchesOf([t]).length ? PARTIES.filter(p => p.team === t) : [];
   }
   /* The kicker's next NSW match, beside a place: "England v Wales · Sat 16 Oct, 7:45pm · Stadium Australia".

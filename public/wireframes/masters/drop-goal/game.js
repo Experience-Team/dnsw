@@ -286,7 +286,9 @@
   /* What a goal lands on, said where people look before each kick: the line above the bar, at rest (it was the rules
      screen's third tip until the practice kick replaced that screen) */
   const LANDS = !team ? 'A goal lands on somewhere to go in Sydney or NSW.'
-    : R.partiesFor(teams).length ? `A goal lands on a watch party for ${team} in NSW.` : `A goal lands on a place near where ${team} play.`;
+    : R.partiesFor(teams).length ? `A goal lands on a watch party for ${team} in NSW.`
+    : !__FANS__ && !R.matchLine(teams) ? 'A goal lands on somewhere to go in Sydney or NSW.'   /* no NSW match, no watch parties (FANS) */
+    : `A goal lands on a place near where ${team} play.`;
 
   /* ---------- the practice kick (first time, and from the page's ? button) ----------
      One kick with nothing timed: Tap to drop, the ball drops and stops at the bounce with the bar in the KICK zone,

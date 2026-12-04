@@ -1,0 +1,7 @@
+# Search tools (ripgrep, and editors and agents that use it) skip these by default. Git does not read this file, so
+# nothing here is untracked or left out of a deploy.
+#
+# The archive holds frozen copies of earlier prototype versions (public/wireframes/archive/<date>/<version>/), which are
+# never edited (CLAUDE.md). Skipping them keeps repo-wide searches to the live prototypes and keeps find-and-replace out
+# of the archive. To search it on purpose: rg --no-ignore <pattern> public/wireframes/archive
+public/wireframes/archive/

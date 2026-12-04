@@ -387,9 +387,12 @@
   function grid() { return state.view === 'grid' || fcGrid(); }
   /* Columns are shares of the box's width, worked out by the browser (3 Dec 2026): a grid placed before the box had its
      final width (Safari, on load) piled every card at the left edge, and nothing measured is needed now */
+  /* In the game the grid has a margin either side (3 Dec 2026), so its cards are narrower and Hong Kong China takes three lines:
+     there they are 16px taller, to keep the same room under the name as the others */
+  function gridH() { return fan2Wrap && fan2Wrap.closest('.sb-ob') ? G.h + 16 : G.h; }
   function slotGrid(k) {
     var row = Math.floor(k / G.cols), col = k % G.cols, w = '((100% - ' + (G.x0 * 2 + G.gap * (G.cols - 1)) + 'px) / ' + G.cols + ')';
-    return { css: true, left: 'calc(' + G.x0 + 'px + ' + col + ' * (' + w + ' + ' + G.gap + 'px))', top: G.y0 + row * (G.h + G.gap), w: 'calc' + w, h: G.h, origin: '50% 50%', a: 0, z: k };
+    return { css: true, left: 'calc(' + G.x0 + 'px + ' + col + ' * (' + w + ' + ' + G.gap + 'px))', top: G.y0 + row * (gridH() + G.gap), w: 'calc' + w, h: gridH(), origin: '50% 50%', a: 0, z: k };
   }
   /* The grid's places come from the wrap's width. If it was laid out while hidden (width 0: on a phone the cards could all sit
      piled at the left edge when the questions first opened, 30 Nov 2026), lay it out again once it has a width, and whenever
@@ -398,7 +401,7 @@
     var gw = 0;
     new ResizeObserver(function () { var w = fan2Wrap.clientWidth; if (!w || w === gw) return; gw = w; if (cards2 && grid()) sync2(false); }).observe(fan2Wrap);
   })();
-  function gridHeight(n) { return G.y0 * 2 + Math.ceil(n / G.cols) * (G.h + G.gap) - G.gap; }
+  function gridHeight(n) { return G.y0 * 2 + Math.ceil(n / G.cols) * (gridH() + G.gap) - G.gap; }
   function sync2(animate) {
     if (!cards2) return;
     var vis = seq.filter(function (i) { return true; }), n = vis.length;
@@ -1340,7 +1343,8 @@
     route: '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 12.5c0-3 4-2.5 4-5.5S3 4 5.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10.5" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 2.5h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     pin: '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 13s4.5-4.3 4.5-7.5a4.5 4.5 0 0 0-9 0C2.5 8.7 7 13 7 13z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="5.5" r="1.5" fill="currentColor"/></svg>'
   };
-  var DAYS = 44, DAYW = 40, PADX = 28, BAR = 88;
+  var DAYS = 44, DAYW = 40, PADX = 28;
+  function barH() { var b = tl.querySelector(".tp-tl-bar"); return (b && b.offsetHeight) || 88; } // 96 on phones, 88 on desktop (shared.css --tl-bar)
   var tlOn = false, tlOpen = false, tlSel = -1, tlSelItem = null;
   // Free days on the axis: a + per free day (from Your days, in order), opening that day's ideas inside the sheet
   var tlFreeInfo = [], tlFreeEls = {}, tlPerDay = {}, tlFreeOpen = null, tlSelFree = null;
@@ -1870,7 +1874,7 @@
     tlFit();
   }
   function tlFit() {
-    var h = wide() ? phoneEl.clientHeight - railTop - BAR - 24 : phoneEl.clientHeight - BAR - TL_STRIP;
+    var h = wide() ? phoneEl.clientHeight - railTop - barH() - 24 : phoneEl.clientHeight - barH() - TL_STRIP;
     tl.style.setProperty('--tl-p', Math.max(wide() ? 160 : 260, h) + 'px');
   }
   tlFit();
@@ -2429,7 +2433,14 @@
   /* key: a toast that repeats as someone adjusts something (setting days) passes one; while a toast with the same key
      is showing, the new one updates it in place, without the flash, and its six seconds start again */
   var toastKey = '';
+  // The Plan questions are showing: a step is open and its block is on screen (the Plan tab)
+  function asking() { var q = document.getElementById('tp-fc'); return !!(window.tpFlowC && window.tpFlowC.step && window.tpFlowC.step() && q && q.getClientRects().length); }
+  // and a toast raised before them (on Home) goes when they show, after the tap that brought them up
+  document.addEventListener('click', function () { requestAnimationFrame(function () { if (!toastEl.hidden && asking()) toastHide(true); }); });
   function toast(text, action, key) {
+    /* No toast while the Plan questions are open, whatever raised it (4 Dec 2026, asked for): the questions confirm each answer
+       where it is given, and a toast there got in the way */
+    if (asking()) { if (!toastEl.hidden) toastHide(true); return; }
     var quiet = !toastEl.hidden && !!key && key === toastKey;
     toastKey = key || '';
     toastEl.querySelector('.tp-toast-txt').textContent = text;

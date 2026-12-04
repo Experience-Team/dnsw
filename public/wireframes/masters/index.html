@@ -6,7 +6,7 @@
 <title>Rugby World Cup 2027 components</title>
 <!--
   Components in the Rugby World Cup 2027 prototypes (2 Dec 2026; redesigned after the critique the same day). One page that shows
-  every component of Phase 1, Phase 2 and Experimental, grouped by where it appears: first the ones in all three, last the ones
+  every component of Phase 1 and Phase 2, grouped by where it appears: first the ones in both, last the ones
   only one prototype has. It wears the prototypes' own kit (chalk, ink, square corners, 1px rules, IBM Plex Sans Condensed and
   Plex Mono from ../assets/fonts) so it reads as their spec sheet.
   - Finding things: a rail on wide windows lists every component, the one in view marked as you scroll; on narrower ones a Jump to
@@ -176,7 +176,7 @@
 <header class="mast">
   <a class="back" href="../prototype-pick-your-team.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>All prototypes</span></a>
   <h1>Rugby World Cup 2027 components</h1>
-  <p>Every part of Phase 1, Phase 2 and Experimental, live from the prototypes. Switching a setting or opening a sheet only looks: nothing is added or saved.</p>
+  <p>Every part of Phase 1 and Phase 2, live from the prototypes. Switching a setting or opening a sheet only looks: nothing is added or saved.</p>
 </header>
 <div class="bar" id="bar">
   <div class="bar-in">
@@ -203,18 +203,17 @@
 (function () {
   var P = {
     phase1: { name: 'Phase 1', cls: 'p1', page: '../prototype-pick-your-team-v2-frame.html', shell: '../prototype-pick-your-team.html?phase=1' },
-    phase2: { name: 'Phase 2', cls: 'p2', page: '../prototype-pick-your-team-v1-frame.html', shell: '../prototype-pick-your-team.html?phase=2' },
-    experimental: { name: 'Experimental', cls: 'ex', page: '../experimental/frame.html', shell: '../prototype-pick-your-team.html?phase=experimental' },
+    experimental: { name: 'Phase 2', cls: 'ex', page: '../experimental/frame.html', shell: '../prototype-pick-your-team.html?phase=2' },
     // The test bed (bed.html) draws a master on its own, with the settings and scenarios switched on in its card
     bed: { name: 'the test bed', cls: '', page: 'bed.html' }
   };
-  var ALL3 = ['phase1', 'phase2', 'experimental'], TWO = ['phase2', 'experimental'];
-  function same(sel) { return { phase1: sel, phase2: sel, experimental: sel }; }
-  function both(fn) { return { phase2: fn, experimental: fn }; }
+  var ALL = ['phase1', 'experimental'], EXP = ['experimental'];
+  function same(sel) { return { phase1: sel, experimental: sel }; }
+  function exp(fn) { return { experimental: fn }; }
 
   // Sheets are opened inside the prototype's page the way the page opens them itself, and shown as the whole screen, over the
   // page. Opening a sheet only looks: nothing is added and nothing saved. Each opener returns false until the page is ready.
-  // Phase 2 and Experimental open a detail sheet from any element with data-open in the phone (v1-third-half.js), so the
+  // Phase 2 open a detail sheet from any element with data-open in the phone (v1-third-half.js), so the
   // gallery adds one for a moment and taps it.
   function dataOpen(id) {
     return function (w, d) {
@@ -226,7 +225,7 @@
       return true;
     };
   }
-  // Your plan in Phase 2 and Experimental belongs to the Plan your 3rd half tab. The page remembers its tab for the browser
+  // Your plan in Phase 2 belongs to the Plan your 3rd half tab. The page remembers its tab for the browser
   // tab (sessionStorage, which the frames share with this page), so the tab kept before is put back straight after, and the
   // other frames still open on Home.
   function plan2(w) {
@@ -260,99 +259,101 @@
   // or, for parts that only show after a team is picked or a sheet opens, the prototypes it is in (in) and how to reach it.
   var GROUPS = [
     { id: 'shared', title: 'Shared masters', short: 'Shared masters',
-      intro: 'In all three prototypes, drawn once from their own files. Switch a setting on to see it; the line under each says where it shows.',
+      intro: 'In both prototypes, drawn once from their own files. Switch a setting on to see it; the line under each says where it shows.',
       items: [
         { name: 'Where the matches are', src: 'where-the-matches/', what: 'The map and the match list, with filters. Draws the NSW base map and reads the match fixtures.',
-          quiet: 'Also set per prototype, with nothing to see: the class prefix (v2- in Phase 1, v1- in Phase 2, ex- in Experimental) and the heading level (h2 in Phase 1, h3 in Phase 2 and Experimental).',
+          quiet: 'Also set per prototype, with nothing to see: the class prefix (v2- in Phase 1, ex- in Phase 2) and the heading level (h2 in Phase 1, h3 in Phase 2).',
           bed: { c: 'where-the-matches', sel: '#v2-wm', toggles: [
             { k: 'layers', label: 'Map layers: Ideas, and Fan zones and pubs', where: 'Phase 1' },
-            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' }] } },
+            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'both, once a team is picked' }] } },
         { name: 'Homepage map', src: 'where-the-matches/', what: 'The map from Where the matches are, on its own: the drawn NSW map with a pin for each stadium, and its button to go full screen. The match list under it is in the card above.',
-          quiet: 'Part of the Where the matches are master, so the same in all three apart from Map layers (Phase 1). Also set per prototype, with nothing to see: the class prefix (v2- in Phase 1, v1- in Phase 2, ex- in Experimental).',
+          quiet: 'Part of the Where the matches are master, so the same in both apart from Map layers (Phase 1). Also set per prototype, with nothing to see: the class prefix (v2- in Phase 1, ex- in Phase 2).',
           bed: { c: 'where-the-matches', sel: '#v2-wm .v2-wm-map', screen: function (st) { return !!st.full; }, toggles: [
             { k: 'layers', label: 'Map layers: Ideas, and Fan zones and pubs', where: 'Phase 1' },
-            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' },
-            { k: 'full', label: 'Map full screen', where: 'all three, after tapping the expand button' }] } },
+            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'both, once a team is picked' },
+            { k: 'full', label: 'Map full screen', where: 'both, after tapping the expand button' }] } },
         { name: 'Drop goal', src: 'drop-goal/', what: 'The game, in its own frame. With no team picked it opens on the team screen, Who are you kicking for?',
-          quiet: 'Also set per prototype, with nothing to see: where it saves (v2: in Phase 1, flow-c: in Phase 2, exp:flow-c: in Experimental), its tab title and the page it talks to.',
+          quiet: 'Also set per prototype, with nothing to see: where it saves (v2: in Phase 1, exp:flow-c: in Phase 2), its tab title and the page it talks to.',
           bed: { c: 'drop-goal', screen: true, toggles: [
-            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' },
-            { k: 'demo', label: 'How to play: the game plays itself once', where: 'all three, the Play section on Home' },
-            { k: 'table', label: 'Nation table', where: 'Phase 2 and Experimental' },
-            { k: 'practice', label: 'The practice kick: banner, steps, finger, lights off', where: 'all three, the first time the game opens' },
+            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'both, once a team is picked' },
+            { k: 'demo', label: 'How to play: the game plays itself once', where: 'both, the Play section on Home' },
+            { k: 'table', label: 'Nation table', where: 'Phase 2' },
+            { k: 'practice', label: 'The practice kick: banner, steps, finger, lights off', where: 'both, the first time the game opens' },
             { k: 'focus', label: 'Focus rings hidden', where: 'Phase 1, for the video' }] } },
         { name: 'Play section', src: 'play-section/', what: 'Home\u2019s section for Drop goal: the game playing itself once to show how, which is also the way in: a tap or click opens the game.',
-          quiet: 'The picture opens the Drop goal master (its own card); here they do nothing. Also set per prototype, with nothing to see: the id and class prefix (v2- in Phase 1, sb- in Phase 2 and Experimental), the heading level, and the game page and layer it opens.',
+          quiet: 'The picture opens the Drop goal master (its own card); here they do nothing. Also set per prototype, with nothing to see: the id and class prefix (v2- in Phase 1, sb- in Phase 2), the heading level, and the game page and layer it opens.',
           bed: { c: 'play-section', sel: '#tp-home-kick', toggles: [
-            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'all three, once a team is picked' }] } },
+            { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'both, once a team is picked' }] } },
         { name: 'Header', src: 'header/', what: 'The site header: the host city lockup far left, The Third Half logo far right, on phones and on desktop.',
-          quiet: 'No setting changes what you see. Set per prototype: the header\u2019s id (v2-top in Phase 1, v1-top in Phase 2, ex-top in Experimental). Phase 2\u2019s and Experimental\u2019s section tabs sit under it on a phone and between the two on desktop; they are each page\u2019s own.',
+          quiet: 'No setting changes what you see. Set per prototype: the header\u2019s id (v2-top in Phase 1, ex-top in Phase 2). Phase 2\u2019s section tabs sit under it on a phone and between the two on desktop; they are each page\u2019s own.',
           bed: { c: 'header', sel: '#v2-top', toggles: [] } },
         { name: 'Go beyond the match', src: 'go-beyond/', what: 'Regions and road trips in a row of cards that runs to the screen edge.',
-          quiet: 'No setting changes what you see. Set per prototype: the section\u2019s id stem (v2-p1 in Phase 1, v1-p in Phase 2 and Experimental) and the card title\u2019s heading level.',
+          quiet: 'No setting changes what you see. Set per prototype: the section\u2019s id stem (v2-p1 in Phase 1, v1-p in Phase 2) and the card title\u2019s heading level.',
           bed: { c: 'go-beyond', sel: '#v2-p1-beyond', toggles: [] } },
         { name: 'Rugby World Cup 2027 FAQs', src: 'faqs/', what: 'The six questions and answers, each opening on its own.',
-          quiet: 'No settings: the same in all three.',
+          quiet: 'No settings: the same in both.',
           bed: { c: 'faqs', sel: '#tp-home-faq', toggles: [] } },
         { name: 'Share and export options', src: 'share-options/', what: 'The options for taking your plan away, in three groups: Share (the phone\u2019s own share options, phones only) and Copy link; Email and Copy plan; calendar and maps links, a table and a spreadsheet copy. Copy plan, the calendar and maps open under their row. Drawn here with a sample plan.',
-          quiet: 'Share shows on phones only: on desktop the group starts at Copy link. Each prototype opens the options in its own sheet (Phase 1 drills down inside Your plan; Phase 2 and Experimental stack a sheet over the open plan) and hands over what its plan holds: Phase 1\u2019s Copy plan has Plain text and For AI assistant, Phase 2\u2019s and Experimental\u2019s add Compact, a line per day. Set per prototype, with nothing to see: the prefix (v2-ss in Phase 1, tp-ss in Phase 2 and Experimental).',
+          quiet: 'Share shows on phones only: on desktop the group starts at Copy link. Each prototype opens the options in its own sheet (Phase 1 drills down inside Your plan; Phase 2 stacks a sheet over the open plan) and hands over what its plan holds: Phase 1\u2019s Copy plan has Plain text and For AI assistant, Phase 2\u2019s add Compact, a line per day. Set per prototype, with nothing to see: the prefix (v2-ss in Phase 1, tp-ss in Phase 2).',
           bed: { c: 'share-options', sel: '#mb-so', toggles: [] } },
         { name: 'Sydney on social', src: 'social/', what: 'Stories and posts in a row, and the viewer that opens over the page.',
-          quiet: 'Also set per prototype, with nothing to see: the class prefix (v2-soc in Phase 1, tp-soc in Phase 2 and Experimental) and file names.',
+          quiet: 'Also set per prototype, with nothing to see: the class prefix (v2-soc in Phase 1, tp-soc in Phase 2) and file names.',
           bed: { c: 'social', sel: '#v2-soc', screen: function (st) { return !!st.viewer; }, toggles: [
-            { k: 'viewer', label: 'Viewer open, on the first post', where: 'all three, after tapping a post or story' }] } },
+            { k: 'viewer', label: 'Viewer open, on the first post', where: 'both, after tapping a post or story' }] } },
         { name: 'NSW base map', src: 'nsw-basemap/', what: 'The drawn map of the coast, harbours, lakes and place names, from Wollongong to Port Stephens. Drawn here in the map\u2019s own styles, without pins.',
-          quiet: 'Data the maps draw: Where the matches are on Home in all three, and Phase 2\u2019s and Experimental\u2019s trip map. A place name shows only between its least and most zoom. Also set per prototype, with nothing to see: its global name (v2BaseMap in Phase 1, v1BaseMap in Phase 2, exBaseMap in Experimental).',
+          quiet: 'Data the maps draw: Where the matches are on Home in both, and Phase 2\u2019s trip map. A place name shows only between its least and most zoom. Also set per prototype, with nothing to see: its global name (v2BaseMap in Phase 1, exBaseMap in Phase 2).',
           bed: { c: 'nsw-basemap', sel: '#v2-bm', toggles: [
-            { k: 'zoom', label: 'Zoomed in on Sydney', where: 'all three, when the map shows a team\u2019s Sydney matches' }] } },
-        { name: 'Match fixtures', src: 'fixtures/', what: 'The 52-match schedule and the data around it.', in: ALL3, how: 'Data only: read by Where the matches are, Go beyond the match and Drop goal.' },
-        { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL3, how: 'Data only: shows on the map when Fan zones and pubs is on in Where the matches are (all three since 2 Dec 2026), in the fan zones article, and in Phase 2\u2019s and Experimental\u2019s planner.' },
-        { name: 'Some Post-Match Highlights', src: 'articles/', what: 'The article grid: nine articles, each tile with its picture (an empty frame until one is supplied), title and sell. Also the fan zones article, opened from At a glance and kept out of the grid.', live: same('#tp-home-reads') },
-        { name: 'Idea sheet', src: 'idea-sheet/', what: 'An idea\u2019s details: the picture, Add, the name, Practical details, the description and the links out, in the sheet\u2019s top bar. Phase 1 shows no kind line or fit line (it has no days to work them out from), and its Add is its own.', in: ALL3, how: 'Opens from an idea pin on the map in Where the matches are (all three), and from an idea in the planner (Phase 2 and Experimental: see Idea for a free day below).' },
+            { k: 'zoom', label: 'Zoomed in on Sydney', where: 'both, when the map shows a team\u2019s Sydney matches' }] } },
+        { name: 'Match fixtures', src: 'fixtures/', what: 'The 52-match schedule and the data around it.', in: ALL, how: 'Data only: read by Where the matches are, Go beyond the match and Drop goal.' },
+        { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL, how: 'Data only: shows on the map when Fan zones and pubs is on in Where the matches are (both since 2 Dec 2026), in the fan zones article, and in Phase 2\u2019s planner.' },
+        { name: 'Some Post-Match Highlights', src: 'articles/', what: 'The article grid: each tile with its picture, title and sell. A tile with no picture yet is text only, with a rule above it. Also the fan zones article, opened from At a glance and kept out of the grid.',
+          quiet: 'Phase 1 leaves out the fan zones article until there is data for it. Each page adds its own article page around the grid (Phase 1 adds Add). Also set per prototype, with nothing to see: the fan spots\u2019 global.',
+          bed: { c: 'articles', sel: '#tp-home-reads', toggles: [] } },
+        { name: 'Idea sheet', src: 'idea-sheet/', what: 'An idea\u2019s details: the picture, Add, the name, Practical details, the description and the links out, in the sheet\u2019s top bar. Phase 1 shows no kind line or fit line (it has no days to work them out from), and its Add is its own.', in: ALL, how: 'Opens from an idea pin on the map in Where the matches are (all three), and from an idea in the planner (Phase 2: see Idea for a free day below).' },
         { name: 'Maps links', src: 'maps-links/', what: 'Every Google Maps and Apple Maps link the plan builds: each place sent as its coordinates, a suburb or region as a fixed centre point, the name only a label, so nothing lands on a business. Nothing to see on its own.', in: ['phase1', 'experimental'], how: 'Code only: Add to maps and Open the whole route in Google Maps (Share and export options), and Get directions in an idea\u2019s and a place\u2019s sheet. Phase 2 has no copy and keeps its own links (3 Dec 2026).' }
       ] },
     { id: 'own', title: 'Each prototype’s own', short: 'Each prototype’s own',
-      intro: 'In all three prototypes, but each keeps its own version. Pick a prototype on a card, or see all three side by side.',
+      intro: 'In both prototypes, but each keeps its own version. Pick a prototype on a card, or see both side by side.',
       items: [
         { name: 'Hero', what: 'The picture and headline at the top of Home.', live: same('.tp-home-hero') },
         { name: 'Welcome', what: 'Welcome to The Third Half and its intro.', live: same('#tp-home-welcome') },
-        { name: 'Pick a team', what: 'Pick the team to follow. Phase 1 rewrites the page around it; Phase 2 and Experimental also keep their planner teams.', live: { phase1: '#v2-p1-team', phase2: '#v1-p-team', experimental: '#v1-p-team' } },
-        { name: 'Share card', what: 'Phase 1: Take your plan with you. Phase 2 and Experimental: Going with friends?', live: same('#tp-home-share') },
+        { name: 'Pick a team', what: 'Pick the team to follow. Phase 1 rewrites the page around it; Phase 2 also keeps its planner teams.', live: { phase1: '#v2-p1-team', experimental: '#v1-p-team' } },
+        { name: 'Share card', what: 'Phase 1: Take your plan with you. Phase 2: Going with friends?', live: same('#tp-home-share') },
         { name: 'Get Rugby World Cup updates', what: 'The newsletter sign-up.', live: same('#tp-home-news') },
         { name: 'Rugby World Cup 2027 at a glance', what: 'Three short facts: the dates and cities, fan zones and fan villages, and transport.', live: same('#tp-home-glance') },
         { name: 'Footer', what: 'Sydney.com’s links and the acknowledgement.', live: same('footer.tp-home-foot') },
-        { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s and Experimental’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, phase2: yourPlan2, experimental: yourPlan2 } },
-        { name: 'Drop goal, opened', what: 'The game’s full-screen layer, from the Play section\u2019s picture. With no team picked it starts on the team screen, Who are you kicking for?', sheet: { phase1: kick('v2Play'), phase2: kick('sbPlay'), experimental: kick('sbPlay') } }
+        { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, experimental: yourPlan2 } },
+        { name: 'Drop goal, opened', what: 'The game’s full-screen layer, from the Play section\u2019s picture. With no team picked it starts on the team screen, Who are you kicking for?', sheet: { phase1: kick('v2Play'), experimental: kick('sbPlay') } }
       ] },
-    { id: 'two', title: 'Phase 2 and Experimental', short: 'Phase 2 and Experimental',
-      intro: 'Not in Phase 1. Experimental began as a copy of Phase 2, so these are in both.',
+    { id: 'two', title: 'Phase 2', short: 'Phase 2',
+      intro: 'Not in Phase 1. Phase 2 (named Experimental until 4 Dec 2026) began as a copy of the old Phase 2, which was archived that day.',
       items: [
         { name: 'Sheet frame', src: 'sheet-frame/', what: 'The one sheet every planner sheet below opens in: the panel and its dark area, the bar with the cross and back arrow, the grabber, drilling down and back, and the Save bar once something changes. Shown with three sample levels; what each sheet holds is each prototype’s own (the cards below).',
           quiet: 'Tap Where to watch it to drill down, Make a change for the Save bar; the cross, the dark area, Escape or the grabber close or go back. Stacked over Your plan it takes the plan’s own stacked form, which the test bed has no plan to show: see Pick your teams below. On desktop a sheet is a modal in the middle of the window.',
           bed: { c: 'sheet-frame', screen: true, toggles: [
-            { k: 'drill', label: 'Drilled down one level', where: 'Phase 2 and Experimental, a link inside a sheet' },
-            { k: 'save', label: 'A change made: the Save bar', where: 'Phase 2 and Experimental, the match sheet and others that change your plan' }] } },
-        { name: 'Section bar', what: 'The row of section links under the top bar.', live: { phase2: '#tp-cap', experimental: '#tp-cap' } },
-        { name: 'Make more of match day', what: 'Things to do around the matches.', live: { phase2: '#v1-p-venues', experimental: '#v1-p-venues' } },
-        { name: 'The planner', what: 'Which teams are you following?, Your trip, Where to watch, Around the NSW matches, Fan zones and fan villages, and the plan’s day by day view and ribbon.', in: TWO, how: 'Opens from Plan around your matches on Pick a team, once a team is picked.' },
-        { name: 'Idea for a free day', what: 'Sheet. An idea’s details, with Add. Opens from an idea in the planner, Your plan or the map.', sheet: both(dataOpen(function (w) { return 'idea:i:' + w.cnFreeIdeas[0].id + '@0'; })) },
-        { name: 'Ideas for a free day', what: 'Sheet. The ideas that fit a free day, from Your plan.', sheet: both(ideasDay) },
-        { name: 'Match', what: 'Sheet. A match’s details: tickets, where to watch and what is around it.', sheet: both(dataOpen('match:Sun 3 Oct|Japan v Samoa')) },
-        { name: 'Host city', what: 'Sheet. A stadium’s host city, from the map.', sheet: both(dataOpen('city:Sydney Football Stadium')) },
-        { name: 'Near the stadium', what: 'Sheet. A place near a stadium or fan village.', sheet: both(dataOpen('poi:poi-sa-1')) },
-        { name: 'Your days', what: 'Sheet. The calendar for the days in NSW, with Use these dates.', sheet: both(dataOpen('days')) },
-        { name: 'Where to watch in NSW', what: 'Sheet. The fan zones and pubs showing a team’s matches.', sheet: both(dataOpen('wt:Australia')) },
-        { name: 'Around the NSW matches', what: 'Sheet. A place to eat, drink or visit on a match day.', sheet: both(dataOpen('p:ph-ncl-cafe:Sun 3 Oct')) },
-        { name: 'Pub or club', what: 'Sheet. A place showing the match, from Where to watch.', sheet: both(dataOpen('w:3:Fri 1 Oct|Australia v Hong Kong China')) },
-        { name: 'Getting there and back', what: 'Sheet. Match day transport to and from the stadium.', sheet: both(dataOpen('go:Sun 3 Oct|Japan v Samoa')) },
-        { name: 'Pick your teams', what: 'Stacked sheet over Your plan: the teams the planner follows.', sheet: both(inPlan('#tp-tl-pick')) },
-        { name: 'Add team', what: 'Stacked sheet over Your plan: add another team.', sheet: both(inPlan('#tp-tl-addteam')) },
-        { name: 'Clear your plan?', what: 'Stacked sheet over Your plan, the confirm step. It only shows once something is in the plan. (Share and export options, stacked the same way, is a shared master above.)', in: TWO, how: 'Opens from Your plan once something is added.' }
+            { k: 'drill', label: 'Drilled down one level', where: 'Phase 2, a link inside a sheet' },
+            { k: 'save', label: 'A change made: the Save bar', where: 'Phase 2, the match sheet and others that change your plan' }] } },
+        { name: 'Section bar', what: 'The row of section links under the top bar.', live: { experimental: '#tp-cap' } },
+        { name: 'Make more of match day', what: 'Things to do around the matches.', live: { experimental: '#v1-p-venues' } },
+        { name: 'The planner', what: 'Which teams are you following?, Your trip, Where to watch, Around the NSW matches, Fan zones and fan villages, and the plan’s day by day view and ribbon.', in: EXP, how: 'Opens from Plan around your matches on Pick a team, once a team is picked.' },
+        { name: 'Idea for a free day', what: 'Sheet. An idea’s details, with Add. Opens from an idea in the planner, Your plan or the map.', sheet: exp(dataOpen(function (w) { return 'idea:i:' + w.cnFreeIdeas[0].id + '@0'; })) },
+        { name: 'Ideas for a free day', what: 'Sheet. The ideas that fit a free day, from Your plan.', sheet: exp(ideasDay) },
+        { name: 'Match', what: 'Sheet. A match’s details: tickets, where to watch and what is around it.', sheet: exp(dataOpen('match:Sun 3 Oct|Japan v Samoa')) },
+        { name: 'Host city', what: 'Sheet. A stadium’s host city, from the map.', sheet: exp(dataOpen('city:Sydney Football Stadium')) },
+        { name: 'Near the stadium', what: 'Sheet. A place near a stadium or fan village.', sheet: exp(dataOpen('poi:poi-sa-1')) },
+        { name: 'Your days', what: 'Sheet. The calendar for the days in NSW, with Use these dates.', sheet: exp(dataOpen('days')) },
+        { name: 'Where to watch in NSW', what: 'Sheet. The fan zones and pubs showing a team’s matches.', sheet: exp(dataOpen('wt:Australia')) },
+        { name: 'Around the NSW matches', what: 'Sheet. A place to eat, drink or visit on a match day.', sheet: exp(dataOpen('p:ph-ncl-cafe:Sun 3 Oct')) },
+        { name: 'Pub or club', what: 'Sheet. A place showing the match, from Where to watch.', sheet: exp(dataOpen('w:3:Fri 1 Oct|Australia v Hong Kong China')) },
+        { name: 'Getting there and back', what: 'Sheet. Match day transport to and from the stadium.', sheet: exp(dataOpen('go:Sun 3 Oct|Japan v Samoa')) },
+        { name: 'Pick your teams', what: 'Stacked sheet over Your plan: the teams the planner follows.', sheet: exp(inPlan('#tp-tl-pick')) },
+        { name: 'Add team', what: 'Stacked sheet over Your plan: add another team.', sheet: exp(inPlan('#tp-tl-addteam')) },
+        { name: 'Clear your plan?', what: 'Stacked sheet over Your plan, the confirm step. It only shows once something is in the plan. (Share and export options, stacked the same way, is a shared master above.)', in: EXP, how: 'Opens from Your plan once something is added.' }
       ] },
-    { id: 'only', title: 'One prototype only', short: 'One prototype only', intro: 'Phase 2 has nothing of its own: Experimental began as a copy of it.', only: true,
+    { id: 'only', title: 'One prototype only', short: 'One prototype only', intro: 'Parts only Phase 1 has.', only: true,
       items: [
         { name: 'Idea near the matches', who: 'phase1', src: 'where-the-matches/ (the layers add-on)', what: 'Sheet. A map pin’s details, with Add. Opens from an Ideas or Fan zones and pubs pin on the map.', sheet: { phase1: function (w) { if (!w.v2MatchesSheet) return false; w.v2MatchesSheet.open('idea:syd-manly-ferry', null); return true; } } },
-        { name: 'Section links', who: 'phase1', src: 'section-links/', what: 'A row of links to the page\u2019s sections, pinned to the top once the page is scrolled into. It comes down in step with the scroll, the link of the section being read is marked and kept in view as the page scrolls, and a link glides the page to its section. Kept as a master so Phase 2 and Experimental can take a copy later.',
+        { name: 'Section links', who: 'phase1', src: 'section-links/', what: 'A row of links to the page\u2019s sections, pinned to the top once the page is scrolled into. It comes down in step with the scroll, the link of the section being read is marked and kept in view as the page scrolls, and a link glides the page to its section. Kept as a master so Phase 2 can take a copy later.',
           quiet: 'Each page marks the sections to link, with the label each shows (data-v2-sl in Phase 1). Shown here on sample sections.',
           bed: { c: 'section-links', screen: true, toggles: [
             { k: 'at', label: 'Scrolled into the page: the links showing', where: 'Phase 1, once the page is scrolled into' }] } },
@@ -616,7 +617,7 @@
     var gh = el('div', 'group-h'), h2 = el('h2', null, g.title); h2.id = g.id + '-h';
     sec.setAttribute('aria-labelledby', h2.id);
     gh.appendChild(h2); if (g.intro) gh.appendChild(el('p', null, g.intro)); sec.appendChild(gh);
-    var items = g.only ? g.items.slice().sort(function (a, b) { return ALL3.indexOf(a.who) - ALL3.indexOf(b.who); }) : g.items;
+    var items = g.only ? g.items.slice().sort(function (a, b) { return ALL.indexOf(a.who) - ALL.indexOf(b.who); }) : g.items;
     items.forEach(function (it) { sec.appendChild(card(it)); });
     main.appendChild(sec);
 

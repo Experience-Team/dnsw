@@ -1,11 +1,11 @@
-<!-- COPY of masters/drop-goal/index.html for Experimental (ex-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:1400b94d0b39 copy:da07e7e70f6e -->
+<!-- COPY of masters/drop-goal/index.html for Experimental (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:9d92d33c02b3 copy:c0076283d5c0 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <!-- Drop goal: the kick screen (24 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy, masters/drop-goal/). Each
-     prototype shows its own copy in a frame (Phase 1: v2/drop-goal/, Phase 2 and Experimental: v1/drop-goal-v2/), and it
+     prototype shows its own copy in a frame (Phase 1: v2/drop-goal/, Experimental: v1/drop-goal-v2/), and it
      works opened on its own. Style: docs/drop-goal-style.png (right). Mechanic: concept lab card 10, ported unchanged
      (game.js). ?team=<name> dresses the kicker and the ball in that team's colours (default kit without); always high
      fidelity (low fidelity was removed on 29 Nov 2026). It talks to its page through window.sbPlay and window.sbSaved,
@@ -17,7 +17,7 @@
   try { top = parent === window; } catch (e) { top = false; }
   if (inv && top) {
     var w = location.pathname.indexOf('/wireframes/');
-    var ph = { 'Phase 1': '1', 'Phase 2': '2', 'Experimental': 'experimental' }['Experimental'] || '1';
+    var ph = { 'Phase 1': '1', 'Experimental': '2' }['Experimental'] || '1';
     if (w > -1) { location.replace(location.pathname.slice(0, w) + '/wireframes/prototype-pick-your-team.html?phase=' + ph + '&view=kick'); return; }
   }
   var d = document.documentElement, q = location.search, t = 'hifi';
@@ -30,8 +30,8 @@
   // In the page's layer, its Back button sits top left: the logo, the kicker's line and Kick again make room
   else try { if (parent !== window && parent.sbPlay) d.classList.add('in-page'); } catch (e) {}
   if (matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)').matches) d.classList.add('is-click');
-  // The logo sits bottom right and Invite your mates is wider (3 Dec 2026, asked for; LOGOFOOT, false in Phase 2, which is frozen)
-  if (true) d.classList.add('logo-foot');
+  // The logo sits bottom right and Invite your mates is wider (3 Dec 2026, asked for)
+  d.classList.add('logo-foot');
 })();</script>
 <title>Drop goal · Experimental</title>
 <!-- The preview a shared link shows in a message (3 Dec 2026): messaging apps need the picture's full address, so it is loaded
@@ -47,6 +47,7 @@
 <meta property="og:image:alt" content="A rugby player about to drop the ball for a kick at the posts, on a green pitch, with The Third Half logo." />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="game.css" />
+<link rel="stylesheet" href="../no-focus-ring.css" /><!-- TEMPORARY: hides every focus state for the videos; remove before production -->
 </head>
 <body>
 <main class="dg" id="dg" tabindex="0" role="button"

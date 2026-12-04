@@ -1,4 +1,4 @@
-/* COPY of masters/articles/concepts-articles.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:c7bfe71af586 copy:2e9af57e9938 */
+/* COPY of masters/articles/concepts-articles.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:c7bfe71af586 copy:2e9af57e9938 */
 /* ARTICLES for Some Post-Match Highlights on Home (the article grid). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
 

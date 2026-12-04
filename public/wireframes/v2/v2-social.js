@@ -1,4 +1,4 @@
-/* COPY of masters/social/social.js for Phase 1 (v2-), made 2026-12-02 by npm run component:copy. Don't edit: change the master and copy again. master:ee9d88176b3c copy:eebbe9fa124f */
+/* COPY of masters/social/social.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:76e0e144bd46 copy:51fd4f2dc570 */
 /* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy). The Home section (#v2-soc): a ring for each account that has
    stories, a row of recent posts and a Visit button for each account; and the viewer, over the whole phone, which plays an
    account's stories or shows one post. Data: window.cnSocial (concepts-social.js, all gap fields, invented sample content;
@@ -15,6 +15,10 @@
   var D = window.cnSocial || {}, sec = document.getElementById('v2-soc'), phone = document.getElementById('tp-phone');
   if (!sec || !phone) return;
   var accounts = D.accounts || [], stories = D.stories || [], posts = D.posts || [];
+  /* FANS: false in Phase 1, which hides pubs to watch the matches at until it has the data (3 Dec 2026, approved), so the
+     Marrickville pub crawl post is left out there (prototypes.json) */
+  if (!false) posts = posts.filter(function (p) { return !/\bpub/i.test(p.caption || ''); });
+  // Visit NSW's accounts sit beside Sydney's (4 Dec 2026, asked for)
   if (!accounts.length) return; // empty state: nothing to follow, so the section stays hidden
   sec.hidden = false;
   var STORE = 'v2-soc-v1', MS = 5000;
@@ -66,12 +70,14 @@
   }).join('');
   visit.innerHTML = accounts.map(function (a) {
     var p = LABEL[a.platform] || a.platform;
-    return '<a class="v2-soc-btn" ' + visitHref(a) + ' data-soc-visit="' + a.id + '">' + (ICON[a.platform] || '') + 'Visit ' + esc(p) + EXT + (a.url ? NEWTAB : '') + '</a>';
+    // With two accounts on one platform (Sydney and NSW, 4 Dec 2026) each button names its account: Visit Sydney on Instagram
+    var two = accounts.some(function (b) { return b !== a && b.platform === a.platform; });
+    return '<a class="v2-soc-btn" ' + visitHref(a) + ' data-soc-visit="' + a.id + '">' + (ICON[a.platform] || '') + 'Visit ' + (two ? esc(a.name) + ' on ' : '') + esc(p) + EXT + (a.url ? NEWTAB : '') + '</a>';
   }).join('');
 
   function visitNote(id, into) {
     var a = acc(id) || {}, p = LABEL[a.platform] || '';
-    into.textContent = 'Placeholder link: it goes to the Sydney ' + p + ' account once the address is confirmed.';
+    into.textContent = 'Placeholder link: it goes to the ' + (a.name || 'Sydney') + ' ' + p + ' account once the address is confirmed.';
     clearTimeout(into._t); into._t = setTimeout(function () { into.textContent = ''; }, 4000);
   }
 
@@ -80,7 +86,7 @@
   function build() {
     layer = document.createElement('div');
     layer.className = 'v2-soc-layer'; layer.id = 'v2-soc-layer'; layer.hidden = true; layer.tabIndex = -1;
-    layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'Sydney on social');
+    layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); var tt = document.getElementById('v2-soc-title'); layer.setAttribute('aria-label', tt ? tt.textContent.trim() : 'Sydney on social');   // named as its section's heading (3 Dec 2026)
     layer.innerHTML = '<div id="v2-soc-view"></div><p class="visually-hidden" id="v2-soc-live" aria-live="polite"></p>' +
       '<button type="button" class="v2-soc-ctl v2-soc-pause" id="v2-soc-pause" aria-label="Pause">' + PAUSE + '</button>' +
       '<button type="button" class="v2-soc-ctl v2-soc-nav v2-soc-pprev" id="v2-soc-pprev" aria-label="Previous post" hidden>' + CHEV_L + '</button>' +

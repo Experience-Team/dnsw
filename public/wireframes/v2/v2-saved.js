@@ -21,6 +21,7 @@
   if (!tp || !phone) return;
   var state = tp.state, esc = tp.esc, reduce = tp.reduce || matchMedia('(prefers-reduced-motion: reduce)');
   var PLACES = window.DG2Places || [], PARTIES = window.DG2Parties || [], ARTS = window.TP_ARTICLES || [];
+  var FANS_OFF = window.v2Fans === false;   // fan zones, villages and pubs hidden in Phase 1 until there is data (3 Dec 2026)
   var DESTS = window.cnDestinations || [], SPOTS = window.v2FanSpots || [], SPOT_KIND = window.v2FanKinds || {};   // ideas and fan spots from the map (30 Nov 2026)
   function slugImg(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   var FIX = (window.cnFixtures || []).filter(function (f) { return !f.a && f.t; });
@@ -60,6 +61,7 @@
       return { id: it.id, type: 'Idea', name: dd.title, line: (dd.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[dd.city], place: { kind: 'idea', host_city: dd.city, travel: dd.travel, ll: ((window.cnGeo || {}).ideas || {})[dd.id] }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(dd.title)) + '" aria-hidden="true"></span>' };
     }
     if (it.kind === 'v2spot') {
+      if (FANS_OFF) return null;   // no fan zones or pubs in Phase 1 yet (window.v2Fans)
       var sp = SPOTS.filter(function (x) { return x.id === it.ref; })[0]; if (!sp) return null;
       return { id: it.id, type: 'Fan zone or pub', name: sp.name, line: (SPOT_KIND[sp.kind] || 'Fan zone') + ' · ' + sp.suburb + ' (sample)', place: { kind: 'spot', host_city: sp.city, location: sp.name + ', ' + sp.suburb, ll: sp.ll }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(sp.name)) + '" aria-hidden="true"></span>' };
     }
@@ -77,6 +79,7 @@
     var pic = p.image ? '<span class="v2-sv-pic" aria-hidden="true"><img src="' + IMG + encodeURIComponent(p.image) + '" alt="" loading="lazy"></span>'
       : '<span class="v2-sv-pic v2-sv-pic--poster" style="background:' + c.bg + '" aria-hidden="true"><i style="background:' + c.band + '"></i></span>';
     if (p.kind === 'watch') {
+      if (FANS_OFF) return null;   // nor watch parties
       var f = fixtureOf(p);
       return { id: it.id, type: 'Watch party', name: p.name, line: p.match.d + ': ' + p.match.t + ' · ' + (p.location || 'Location to be confirmed'), place: p, fix: f, pic: pic };
     }
@@ -90,7 +93,7 @@
       var city = f.a || (window.cnVenueCity || {})[f.v] || f.p || '';
       return { id: 'match:' + f.d + ':' + f.t, type: 'Match', name: f.t, fix: f, fixed: true,
         // outside NSW where it is played isn't relevant (3 Dec 2026): the name carries an Interstate tag instead
-        line: f.d + (f.k ? ', ' + f.k + ' Sydney time' : '') + (f.a ? ' · ' + f.a + ' (Fan Zones and Villages TBA)' : ' · ' + VN(f.v) + (city ? ', ' + city : '')), away: !!f.a,
+        line: f.d + (f.k ? ', ' + f.k + ' Sydney time' : '') + (f.a ? ' · ' + f.a + (FANS_OFF ? '' : ' (Fan Zones and Villages TBA)') : ' · ' + VN(f.v) + (city ? ', ' + city : '')), away: !!f.a,
         place: f.a ? null : { kind: 'match', host_city: cityOf(f), location: VN(f.v) + ', ' + city },
         pic: '<span class="v2-sv-pic v2-sv-pic--poster" style="background:' + c.bg + '" aria-hidden="true"><i style="background:' + c.band + '"></i></span>' };
     });
@@ -372,7 +375,7 @@
   function table() {
     return [['Name', 'Type', 'Nearest host city', 'Fits around', 'Travel or location']].concat(rows().map(function (r) {
       var p = r.place;
-      if (r.type === 'Match') return [r.name, 'Match', p ? CITY[p.host_city] : r.fix.a, r.fix.d + (r.fix.k ? ', ' + r.fix.k + ' Sydney time' : ''), p ? r.fix.v : 'Fan Zones and Villages TBA'];
+      if (r.type === 'Match') return [r.name, 'Match', p ? CITY[p.host_city] : r.fix.a, r.fix.d + (r.fix.k ? ', ' + r.fix.k + ' Sydney time' : ''), p ? r.fix.v : FANS_OFF ? '' : 'Fan Zones and Villages TBA'];
       return [r.name, r.type, p ? CITY[p.host_city] : '', r.type === 'Article' ? '' : (r.type === 'Watch party' ? p.match.d + ': ' + p.match.t : r.line), p ? (p.kind === 'watch' || p.kind === 'spot' ? p.location : p.kind === 'idea' ? (p.travel || '') : (p.travel ? p.travel + ' (estimate)' : '')) : r.line];
     }));
   }
@@ -382,7 +385,7 @@
     var t = team(); if (!t) return [];
     return (window.cnFixtures || []).filter(function (f) { return f.t && /^Pool /.test(f.s) && f.t.split(' v ').indexOf(t) > -1; }).sort(function (a, b) { return dateOf(a) - dateOf(b); });
   }
-  /* Copy link (30 Nov 2026, as Phase 2 has it): a link ending ?plan=... carries this plan (the team and everything saved) as it
+  /* Copy link (30 Nov 2026, as Phase 2 had it): a link ending ?plan=... carries this plan (the team and everything saved) as it
      is now; opening it puts the plan in that browser (the restore runs first in the page) */
   function planLink() {
     var rec = {};

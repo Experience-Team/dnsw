@@ -95,14 +95,15 @@ test.describe('Archive', () => {
     }
   }
 
-  for (const copy of ['v1', 'v1-b']) test(`2026-11-26/${copy} keeps its saved picks apart from the working Version 1`, async ({ page }) => {
+  // The working page is Experimental, the copy of Version 1 (Phase 2) still worked on, since Phase 2 was archived (4 Dec 2026)
+  for (const copy of ['v1', 'v1-b']) test(`2026-11-26/${copy} keeps its saved picks apart from the working Experimental`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     // A pick in the working prototype
-    await page.goto('/wireframes/prototype-pick-your-team-v1-frame.html?phone&flow=c&theme=hifi');
+    await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi');
     await settle(page);
-    await page.locator('#v1-p-pick [data-v1-team="Japan"]').click();   // Phase 2 (29 Nov 2026): Home's one-tap Pick a team
+    await page.locator('#v1-p-pick [data-v1-team="Japan"]').click();   // Home's one-tap Pick a team (Experimental keeps Phase 2's ids)
     await expect(page.locator('#v1-p-team-title')).toHaveText('You\u2019re following Japan');
-    const working = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, Storage.prototype.getItem.call(localStorage, k)])));
+    const working = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage[k]])));   // by name: the browser's own keys
     expect(Object.keys(working).length).toBeGreaterThan(0);
     // The archived copy doesn't see it, and its own pick is filed under its prefix only
     await page.goto(`/wireframes/archive/2026-11-26/${copy}/prototype-pick-your-team-v1-frame.html?phone&flow=c&theme=hifi`);
@@ -114,9 +115,9 @@ test.describe('Archive', () => {
     expect(added.length).toBeGreaterThan(0);
     expect(added.filter((k) => !k.startsWith(`arc-2026-11-26-${copy}:`)), 'keys written outside the prefix').toEqual([]);
     // The working prototype's keys are untouched
-    await page.goto('/wireframes/prototype-pick-your-team-v1-frame.html?phone&flow=c&theme=hifi');
+    await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi');
     await settle(page);
-    const after = await page.evaluate((ks) => Object.fromEntries(ks.map((k) => [k, Storage.prototype.getItem.call(localStorage, k)])), Object.keys(working));
+    const after = await page.evaluate((ks) => Object.fromEntries(ks.map((k) => [k, localStorage[k]])), Object.keys(working));
     expect(after).toEqual(working);
     expect((await picked(page)).join(' ')).toMatch(/Japan/);
     expect((await picked(page)).join(' ')).not.toMatch(/Wales/);
@@ -152,10 +153,10 @@ test.describe('Archive', () => {
 
   test('the viewer\'s left panel has one View archive link, beside the Annotations switch, in each version', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    for (const n of [1, 2]) {
-      await page.goto(`/wireframes/prototype-pick-your-team.html?phase=${({ 1: '2', 2: '1', 3: 'experimental' })[n]}`);
+    for (const n of [2, 3]) {
+      await page.goto(`/wireframes/prototype-pick-your-team.html?phase=${({ 2: '1', 3: 'experimental' })[n]}`);
       const f = page.frameLocator(`#sh-f${n}`);
-      const link = f.locator('.pv-side a[href="archive/index.html"]');
+      const link = f.locator('.pv-side a[href$="archive/index.html"]');   // ../archive/ from Experimental's folder
       await expect(link).toHaveCount(1);
       await expect(link).toHaveText('View archive');
       await expect(link).toHaveAttribute('target', '_top');
@@ -167,14 +168,14 @@ test.describe('Archive', () => {
       await expect(page.locator('.sh-tabs a[href*="archive"]')).toHaveCount(0);
     }
     // It opens the archive over the whole viewer
-    await page.frameLocator('#sh-f2').locator('.pv-side a[href="archive/index.html"]').click();
+    await page.frameLocator('#sh-f3').locator('.pv-side a[href$="archive/index.html"]').click();   // from Experimental, the tab shown last
     await expect(page).toHaveURL(/\/wireframes\/archive\/index\.html$/);
     await expect(page.locator('h1')).toHaveText('Archived prototypes');
   });
 
   test('the phone Settings menu has no archive link', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const p of ['prototype-pick-your-team-v1-frame.html?phone&flow=c', 'prototype-pick-your-team-v2-frame.html?phone']) {
+    for (const p of ['experimental/frame.html?phone', 'prototype-pick-your-team-v2-frame.html?phone']) {
       await page.goto(`/wireframes/${p}`);
       await page.locator('#tp-dev-set').click();
       await expect(page.locator('#tp-dev-menu a[href*="archive"]')).toHaveCount(0);

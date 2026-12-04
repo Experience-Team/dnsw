@@ -45,6 +45,16 @@ for (const key of Object.keys(CFG.components.articles.in)) {
     await page.goto(`/wireframes/${p.page}?phone&reset`);
     await expect(page.locator('#tp-reads [data-read="fan-zones"]')).toHaveCount(0);
     const card = page.locator('#tp-home-glance .tp-gl-card', { hasText: 'Fan zones and fan villages.' });
+    // FANS false (Phase 1, 3 Dec 2026, asked for): no fan zone data yet, so the card and the article are not there, and a link
+    // to the article opens Home
+    if (p.tokens.FANS === 'false') {
+      await expect(card).toHaveCount(0);
+      expect(await page.evaluate(() => window.TP_ARTICLES.some((a) => a.slug === 'fan-zones'))).toBe(false);
+      await page.goto(`/wireframes/${p.page}?phone&a=fan-zones`);
+      await settled(page);
+      await expect(page.locator('#tp-article')).not.toContainText(/fan zone/i);
+      return;
+    }
     await expect(card).toHaveCount(1);
     await card.locator('a[data-read="fan-zones"]').scrollIntoViewIfNeeded();
     await card.locator('a[data-read="fan-zones"]').click();
@@ -137,7 +147,7 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
     await page.goto(at('?invite'));
     await page.waitForURL(/prototype-pick-your-team\.html\?phase=[^&]+&view=kick$/);
     const shell = page.url();
-    const ph = { 'Phase 1': '1', 'Phase 2': '2', Experimental: 'experimental' }[p.name];
+    const ph = { 'Phase 1': '1', Experimental: '2' }[p.name];   // the viewer's tab, ?phase=2 since 4 Dec 2026
     expect(shell).toContain(`?phase=${ph}&`);
     const frame = () => page.frames().find((f) => f.url().includes(p.page));
     await expect.poll(() => !!frame()).toBe(true);
@@ -249,8 +259,8 @@ for (const key of Object.keys(CFG.components['where-the-matches'].in)) {
   test(`Buttons are pills, in ${p.name}: the map's chips and toggles and the page's buttons, not its cards`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(`/wireframes/${p.page}?phone&reset`);
-    // With no team the split filters (WMSPLIT, 3 Dec 2026) have no chips: the city buttons on the map are the pills there
-    const chipSel = p.tokens.WMSPLIT === 'true' ? `.${P}wm-jb` : `.${P}wm-chip`;
+    // With no team the split filters (3 Dec 2026) have no chips: the city buttons on the map are the pills there
+    const chipSel = `.${P}wm-jb`;
     await page.locator(chipSel).first().scrollIntoViewIfNeeded();
     const r = await page.evaluate(([P, chipSel]) => {
       const rad = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).borderTopLeftRadius : null; };
@@ -293,11 +303,14 @@ for (const key of Object.keys(CFG.components['go-beyond'].in)) {
 // The FAQs: six questions, each opening and closing on its own
 for (const key of Object.keys(CFG.components.faqs.in)) {
   const p = settings('faqs', key);
-  test(`The FAQs, in ${p.name}: six questions, each opens and closes on its own`, async ({ page }) => {
+  // FANS false (Phase 1, 3 Dec 2026): the fan festivals question is left out until there is fan zone data
+  const fans = p.tokens.FANS !== 'false';
+  test(`The FAQs, in ${p.name}: ${fans ? 'six' : 'five'} questions, each opens and closes on its own`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(`/wireframes/${p.page}?phone&reset`);
     const qs = page.locator('#tp-faq .tp-faq-q');
-    await expect(qs).toHaveCount(6);
+    await expect(qs).toHaveCount(fans ? 6 : 5);
+    await expect(page.locator('#tp-faq')).toContainText(fans ? /fan festivals/ : /^((?!fan festival).)*$/s);
     await expect(qs.first()).toHaveText('How can I buy Rugby World Cup 2027 tickets?');
     await qs.first().scrollIntoViewIfNeeded();
     await qs.first().click();
@@ -330,7 +343,7 @@ for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
       await expect(sheet.locator('.cn-pp-title')).not.toBeEmpty();
       await expect(sheet.locator('.cn-pp-h')).toHaveText('Practical details');
       await expect(sheet.locator('.tp-pm-out .tp-link')).toHaveText([/^See more on (sydney|visitnsw)\.com/, /^Get directions/]);
-      // Get directions by coordinates where the prototype has maps-links (3 Dec 2026); Phase 2 keeps its own text link
+      // Get directions by coordinates where the prototype has maps-links (3 Dec 2026)
       const dir = await sheet.locator('.tp-pm-out .tp-link').last().getAttribute('href');
       if (key in CFG.components['maps-links'].in) expect(dir).toMatch(/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1(&origin=-?\d+(\.\d+)?,-?\d+(\.\d+)?)?&destination=-?\d+(\.\d+)?,-?\d+(\.\d+)?$/);
       else expect(dir).toMatch(/&destination=[^&]*NSW%2C%20Australia$/);
@@ -341,6 +354,18 @@ for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
       await expect(sheet.locator('.tp-pm-type')).toHaveCount(T.KIND === 'true' ? 1 : 0);
       await expect(sheet.locator('.tp-pm-why')).toHaveCount(T.FIT === 'true' ? 1 : 0);
       if (T.FIT === 'true') await expect(sheet.locator('.tp-pm-why')).toHaveText(/^Fits /);
+      // STACK (Phase 1, 3 Dec 2026): the name sits in the row, level with Add, and Getting there sits above its text; ISFOOT is the
+      // room under the sheet's last line
+      const L = await sheet.evaluate((s, P) => {
+        const row = s.querySelector(`.${P}-is-row`), t = row.querySelector('.cn-pp-title'), a = row.lastElementChild.getBoundingClientRect();
+        const dt = s.querySelector('.cn-pp-facts dt').getBoundingClientRect(), dd = s.querySelector('.cn-pp-facts dd').getBoundingClientRect();
+        const r = t && t.getBoundingClientRect();
+        return { inRow: !!t, mid: r ? Math.abs((r.top + r.bottom) / 2 - (a.top + a.bottom) / 2) : null, above: dd.top >= dt.bottom - 1, foot: getComputedStyle(s).paddingBottom };
+      }, P);
+      expect(L.inRow).toBe(T.STACK === 'true' && T.KIND !== 'true');
+      if (L.inRow) expect(L.mid).toBeLessThanOrEqual(12);
+      expect(L.above).toBe(T.STACK === 'true');
+      expect(L.foot).toBe(T.ISFOOT);
     });
   });
 }
@@ -350,25 +375,31 @@ for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
 for (const key of Object.keys(CFG.components.articles.in)) {
   const p = settings('articles', key);
   test.describe(`Article grid, in ${p.name}`, () => {
-    test('the articles show with their sells, empty frames where no picture is supplied, and the article page says it is to come', async ({ page }) => {
+    test('the articles show with their sells, text only where no picture is supplied, and the article page says it is to come', async ({ page }) => {
       await page.setViewportSize(PHONE);
       await page.goto(`/wireframes/${p.page}?phone&reset`);
       const want = await page.evaluate(() => window.TP_ARTICLES.filter((a) => a.grid !== false).map((a) => [a.title, a.dek, !!a.img]));
-      expect(want.length).toBe(9);
+      expect(want.length).toBe(9);   // Phase 1 put Best Newcastle pubs to watch the match back on 4 Dec 2026
       const tiles = page.locator('#tp-reads > .tp-read');
       await expect(tiles).toHaveCount(want.length);
-      for (const [i, [title, dek, img]] of want.entries()) {
+      // Each page sets its own order: Experimental's Home puts Roy and HG under the day trips (3 Dec 2026), so find each by its title
+      const shown = await tiles.locator('.tp-read-t').allTextContents();
+      expect([...shown].sort()).toEqual(want.map((w) => w[0]).sort());
+      if (key === 'experimental') expect(shown.indexOf('10 questions with Roy and HG')).toBe(shown.indexOf('4 carless day trips within hours of your next match') + 1);
+      for (const [title, dek, img] of want) {
+        const i = shown.indexOf(title);
         await expect(tiles.nth(i).locator('.tp-read-t')).toHaveText(title);
         await expect(tiles.nth(i).locator('.tp-read-s')).toHaveText(dek);
-        await expect(tiles.nth(i).locator('.tp-read-img--none')).toHaveCount(img ? 0 : 1);
+        // a tile with no picture is text only, with a rule above it (4 Dec 2026), never an empty frame
+        await expect(tiles.nth(i).locator('.tp-read-img--none')).toHaveCount(0);
+        await expect(tiles.nth(i).locator('.tp-read-img')).toHaveCount(img ? 1 : 0);
+        await expect(tiles.nth(i)).toHaveClass(img ? /^tp-read$/ : /tp-read--text/);
         await expect(tiles.nth(i).locator('.tp-read-m')).toHaveCount(0);   // every article is still to come
       }
-      // no picture supplied: nothing paints a stand-in into the empty frame
-      expect(await page.locator('#tp-reads .tp-read-img--none').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage))).toEqual(['none', 'none']);
-      // and the frame says the picture is still to come, so it isn't read as a broken image (2 Dec 2026)
-      expect(await page.locator('#tp-reads .tp-read-img--none').evaluateAll((els) => els.map((e) => getComputedStyle(e, '::after').content))).toEqual(['"To be sourced"', '"To be sourced"']);
+      // a text-only tile has a 1px rule above it and room under the rule
+      for (const st of await page.locator('#tp-reads .tp-read--text').evaluateAll((els) => els.map((e) => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderTopStyle, getComputedStyle(e).paddingTop]))) expect(st).toEqual(['1px', 'solid', '12px']);
       await tiles.first().locator('.tp-read-a').click();
-      await expect(page.locator('#tp-article .tp-art-h')).toHaveText(want[0][0]);
+      await expect(page.locator('#tp-article .tp-art-h')).toHaveText(shown[0]);
       await expect(page.locator('#tp-article .tp-art-tbc')).toHaveText('[The full article is to come.]');
       await expect(page.locator('#tp-article .tp-art-aeo')).toHaveCount(0);
     });
@@ -518,6 +549,7 @@ async function planOfPlaces(page, key) {
       { id: 'v2region:hunter-valley', title: 'Hunter Valley', day: '', unplaced: true, kind: 'v2region', ref: 'hunter-valley' },
       { id: 'v2region:road-trips-in-nsw', title: 'Road trips in NSW', day: '', unplaced: true, kind: 'v2region', ref: 'road-trips-in-nsw' },
       { id: 'kick:cabramatta', kind: 'kick', title: 'Cabramatta', day: '', unplaced: true, kick: { place: 'cabramatta', host_city: 'sydney' } },
+      { id: 'kick:the-rocks', kind: 'kick', title: 'The Rocks', day: '', unplaced: true, kick: { place: 'the-rocks', host_city: 'sydney' } },   // the fan spot and watch party below are hidden in Phase 1 (3 Dec 2026)
       { id: 'kick:wp-scotland-the-rocks', kind: 'kick', title: 'The Rocks fan site', day: '', unplaced: true, kick: { place: 'wp-scotland-the-rocks', host_city: 'sydney' } }] })));
     await page.goto('/wireframes/prototype-pick-your-team-v2-frame.html?phone');
     await settled(page);

@@ -12,9 +12,9 @@
    venue and city, kick-off in Sydney time, a quiet Tickets link), with a dot per card underneath (2 Dec 2026). A stadium pin opens the stadium's details in a sheet: its matches in NSW (3 Dec 2026,
    asked for; until then a pin narrowed the list to its stadium). The sheet is the layers add-on's, which every prototype has. The map fits the pins on
    show; labels sit on the side with room and stay inside; the base map's own names show only where the zoom and room allow.
-   The map opens full screen from the icon in its corner (2 Dec 2026, the same pattern as Phase 2's trip map): it grows from where
+   The map opens full screen from the icon in its corner (2 Dec 2026): it grows from where
    it sits to fill the screen, and shrinks back into its place when closed with the cross, Escape or the icon again.
-   Pinch to zoom (3 Dec 2026, asked for; PINCH, false in Phase 2, which is frozen): see "Pinch and drag" below.
+   Pinch to zoom (3 Dec 2026, asked for): see "Pinch and drag" below.
    - The team is the picker's own (the first picked that is a team). A change of team redraws it, animated; with no team or a
      team with no NSW match it shows every NSW match and says why.
    - Needs from the page: window.__PICKER__ (state.picked, teams, esc, flag, say), the fixtures (window.cnFixtures,
@@ -100,10 +100,8 @@
 
   /* ---------- The map and the match list ---------- */
   var mapEl = $('__P__wm-map'), filtersEl = $('__P__wm-filters'), listEl = $('__P__wm-list'), countEl = $('__P__wm-count'), matchesIntro = $('__P__wm-intro');
-  var filter = 'all';
   /* The filters split by what they mean (3 Dec 2026, asked for after testing: "All (17) / Uruguay (1) / Sydney / Newcastle /
-     Later rounds" mixed a team, places and a stage in one row). WMSPLIT is true in Phase 1 and Experimental and false in
-     Phase 2, which keeps its one row (prototypes.json). Split:
+     Later rounds" mixed a team, places and a stage in one row):
      - whose matches: "[Team]'s matches" or "All matches", shown only when the team picked has matches in NSW;
      - Later rounds: a switch of its own, which shows or hides the knockout matches in either view (off when a team is
        picked, on with none; reset when the team changes);
@@ -111,29 +109,27 @@
        fitting the matches showing. They move the map only; the list and its count stay as they are.
      The stadium pins are rectangles and the idea pins pills from the same date, so a stadium is never read as a picked idea
      (the root's is-split class; the layers add-on's key follows). New labels are placeholders for the copywriter. */
-  var SPLIT = __WMSPLIT__, PINCH = __WMPINCH__, whose = 'all', later = true, city = '';
-  /* With WMSPLIT the Later rounds switch sits to the right of the count, a smaller switch beside a shorter count, so the
+  var whose = 'all', later = true, city = '';
+  /* The Later rounds switch sits to the right of the count, a smaller switch beside a shorter count, so the
      two share one line on a phone (3 Dec 2026, asked for). The filters row then holds only whose matches. */
   var laterEl = null;
-  if (SPLIT) {
-    var countRow = document.createElement('div');
-    countRow.className = '__P__wm-cr';
-    countEl.parentNode.insertBefore(countRow, countEl);
-    countRow.appendChild(countEl);
-    laterEl = document.createElement('button');
-    laterEl.type = 'button'; laterEl.className = '__P__wm-tog'; laterEl.setAttribute('role', 'switch'); laterEl.setAttribute('data-__P__wm-later', '');
-    laterEl.innerHTML = '<span class="__P__wm-tog-t" aria-hidden="true"></span>Later rounds';
-    countRow.appendChild(laterEl);
-    laterEl.addEventListener('click', function () { later = !later; renderFilters(); renderList(true); own = null; fitMap(true); });
-  }
-  if (SPLIT) root.classList.add('is-split');
+  /* Whose matches sits above the map, under the intro (3 Dec 2026, asked for), so the match cards follow
+     straight on from the map and its key: the choice reads as setting what the map and the cards both show */
+  root.insertBefore(filtersEl, mapEl);
+  var countRow = document.createElement('div');
+  countRow.className = '__P__wm-cr';
+  countEl.parentNode.insertBefore(countRow, countEl);
+  countRow.appendChild(countEl);
+  laterEl = document.createElement('button');
+  laterEl.type = 'button'; laterEl.className = '__P__wm-tog'; laterEl.setAttribute('role', 'switch'); laterEl.setAttribute('data-__P__wm-later', '');
+  laterEl.innerHTML = '<span class="__P__wm-tog-t" aria-hidden="true"></span>Later rounds';
+  countRow.appendChild(laterEl);
+  laterEl.addEventListener('click', function () { later = !later; renderFilters(); renderList(true); own = null; fitMap(true); });
+  root.classList.add('is-split');
   function teamsOf(n) { return n.indexOf(' and ') > -1 ? 'Your teams\u2019 matches' : n + (/s$/.test(n) ? '\u2019' : '\u2019s') + ' matches'; }
-  var SHORT = { 'Stadium Australia': 'Olympic Park', 'Sydney Football Stadium': 'Moore Park', 'Newcastle Stadium': 'Newcastle' };
-  /* One name per venue (3 Dec 2026, asked for): VENUE is the page's venue-name lookup (window.cnVenue, concepts-fixtures.js)
-     in Phase 1 and Experimental, so a pin and a card use the venue's one name; null in Phase 2, which keeps its short pin
-     labels and the fixture's name (prototypes.json). */
-  function NAME(v) { var f = __VENUE__; return f ? f(v) : v; }
-  function PIN(v) { var f = __VENUE__; return f ? f(v) : SHORT[v]; }
+  /* One name per venue (3 Dec 2026, asked for): the page's venue-name lookup (window.cnVenue, concepts-fixtures.js), so a pin
+     and a card use the venue's one name */
+  function NAME(v) { return window.cnVenue(v); }
   var VENUES = ['Sydney Football Stadium', 'Stadium Australia', 'Newcastle Stadium'];
   var BM = window.__G__BaseMap || { bounds: { lon0: 149.041, lon1: 154.495, lat0: -34.507, lat1: -32.196 }, land: '', lakes: '', names: [] };
   var IW = 2000, IH = 1000;   // the base map's own space (the nsw-basemap package)
@@ -144,61 +140,30 @@
      settled map (placed: screen boxes already used), state() after any change to the picker's state */
   var addons = (window.__G__MatchesAddons || []).slice();
   var api = { map: null, pinsBox: null, px: function (ll) { return px(ll); }, view: function () { return lastView; }, placeNames: function (still) { placeNames(still); }, refit: function () { own = null; fitMap(true); },
-    current: current, nswOf: nswOf, venues: function () { return VENUES.slice(); }, short: SHORT, name: NAME, cityOf: cityOf,
+    current: current, nswOf: nswOf, venues: function () { return VENUES.slice(); }, name: NAME, cityOf: cityOf,
     // a stadium's NSW matches by date, as the list draws them (with Tickets): the layers add-on's stadium sheet shows them
     atVenue: function (v) { return NSW.filter(function (f) { return f.v === v; }); }, card: function (f) { return card(f); }, geo: GEO, tp: tp, esc: esc, reduce: reduce, phone: phone };
-  function chips() {
-    var ts = picks(), mine = nswAll(ts), list = [['all', 'All (' + NSW.length + ')']];
-    if (mine.length) list.push(['team', (ts.length > 1 ? 'Your teams' : ts[0]) + ' (' + mine.length + ')']);
-    list.push(['sydney', 'Sydney'], ['newcastle', 'Newcastle'], ['later', 'Later rounds']);
-    return list;
-  }
   function visible() {
     var ts = picks();
-    if (SPLIT) return NSW.filter(function (f) {
+    return NSW.filter(function (f) {
       if (!isPool(f)) return later;
       return whose === 'team' && ts.length ? plays(f, ts) : true;
     });
-    return NSW.filter(function (f) {
-      if (filter === 'team') return ts.length && plays(f, ts);
-      if (filter === 'sydney') return cityOf(f) === 'Sydney';
-      if (filter === 'newcastle') return cityOf(f) === 'Newcastle';
-      if (filter === 'later') return !isPool(f);
-      return true;
-    });
   }
   function renderFilters() {
-    if (SPLIT) {
-      var cur = names(picks()), mine = nswAll(picks()).length > 0;
-      if (!mine) whose = 'all';
-      filtersEl.setAttribute('aria-label', 'Choose the matches');
-      filtersEl.innerHTML = (mine ? '<div class="__P__wm-seg" role="group" aria-label="Whose matches">' + [['team', teamsOf(cur)], ['all', 'All matches']].map(function (c) {
-        return '<button type="button" class="__P__wm-chip" data-__P__wm-whose="' + c[0] + '" aria-pressed="' + (c[0] === whose) + '">' + esc(c[1]) + '</button>';
-      }).join('') + '</div>' : '');
-      filtersEl.hidden = !mine;
-      laterEl.setAttribute('aria-checked', String(later));
-      return;
-    }
-    var cs = chips();
-    if (!cs.some(function (c) { return c[0] === filter; })) filter = 'all';
-    filtersEl.innerHTML = cs.map(function (c) {
-      return '<button type="button" class="__P__wm-chip" data-__P__wm-filter="' + c[0] + '" aria-pressed="' + (c[0] === filter ? 'true' : 'false') + '">' + esc(c[1]) + '</button>';
-    }).join('');
-    keepChip();
-  }
-  // On a phone the filters are one row that scrolls sideways: the filter that is on stays in view (the row moves, never the page)
-  function keepChip() {
-    var on = filtersEl.querySelector('[aria-pressed="true"]');
-    if (!on || filtersEl.scrollWidth <= filtersEl.clientWidth + 1) return;
-    var r = on.getBoundingClientRect(), b = filtersEl.getBoundingClientRect(), pad = parseFloat(getComputedStyle(filtersEl).paddingLeft) || 0, by = 0;
-    if (r.left < b.left + pad) by = r.left - (b.left + pad);
-    else if (r.right > b.right - pad) by = r.right - (b.right - pad);
-    if (by) filtersEl.scrollTo({ left: filtersEl.scrollLeft + by, behavior: reduce.matches ? 'auto' : 'smooth' });
+    var cur = names(picks()), mine = nswAll(picks()).length > 0;
+    if (!mine) whose = 'all';
+    filtersEl.setAttribute('aria-label', 'Choose the matches');
+    filtersEl.innerHTML = (mine ? '<div class="__P__wm-seg" role="group" aria-label="Whose matches">' + [['team', teamsOf(cur)], ['all', 'All matches']].map(function (c) {
+      return '<button type="button" class="__P__wm-chip" data-__P__wm-whose="' + c[0] + '" aria-pressed="' + (c[0] === whose) + '">' + esc(c[1]) + '</button>';
+    }).join('') + '</div>' : '');
+    filtersEl.hidden = !mine;
+    laterEl.setAttribute('aria-checked', String(later));
   }
   function renderList(animate) {
     var vs = visible(), ts = picks(), note = '';
     if (ts.length && !nswAll(ts).length) note = esc(names(ts)) + ' have no matches in NSW, so every NSW match is shown. ';
-    countEl.innerHTML = note + (SPLIT ? vs.length + ' of ' + NSW.length + ' matches in NSW' : 'Showing ' + vs.length + ' of ' + NSW.length + ' matches in NSW.');
+    countEl.innerHTML = note + vs.length + ' of ' + NSW.length + ' matches in NSW';
     listEl.innerHTML = vs.map(card).join('') ||
       '<li class="__P__wm-m-none">No matches for this filter.</li>';
     if (animate) stagger([].slice.call(listEl.children), 28, 220);
@@ -264,15 +229,13 @@
     var pins = mapEl.querySelector('.__P__wm-pins');
     VENUES.forEach(function (v) {
       var b = document.createElement('button'); b.type = 'button'; b.className = '__P__wm-pin'; b.setAttribute('data-__P__wm-venue', v);
-      b.innerHTML = '<span class="__P__wm-pin-i" aria-hidden="true"></span><span class="__P__wm-pin-l"><span class="__P__wm-pin-n">' + esc(PIN(v)) + '</span><span class="__P__wm-pin-c"></span></span>';
+      b.innerHTML = '<span class="__P__wm-pin-i" aria-hidden="true"></span><span class="__P__wm-pin-l"><span class="__P__wm-pin-n">' + esc(NAME(v)) + '</span><span class="__P__wm-pin-c"></span></span>';
       pins.appendChild(b); pinEls[v] = b;
     });
     // Add-ons (the layers) draw over the map here; they get the map, the pins' box and the core's helpers
     addons.forEach(function (x) { if (x.build) x.build(api); });
-    if (SPLIT) {
-      jumpEl = document.createElement('div'); jumpEl.className = '__P__wm-jump'; jumpEl.setAttribute('role', 'group'); jumpEl.setAttribute('aria-label', 'Move the map to');
-      mapEl.appendChild(jumpEl); drawJump();
-    }
+    jumpEl = document.createElement('div'); jumpEl.className = '__P__wm-jump'; jumpEl.setAttribute('role', 'group'); jumpEl.setAttribute('aria-label', 'Move the map to');
+    mapEl.appendChild(jumpEl); drawJump();
     mapEl.addEventListener('click', function (e) {
       var j = e.target.closest('[data-__P__wm-city]');
       if (j) {
@@ -286,7 +249,7 @@
     });
     if (window.ResizeObserver) new ResizeObserver(function () { if (mapEl.clientWidth) fitMap(false); }).observe(mapEl);
     buildFull();
-    if (PINCH) buildPinch();
+    buildPinch();
   }
 
   /* ---------- Full screen ----------
@@ -359,8 +322,8 @@
   function viewFor(W, H) {
     var counts = counted(), on = VENUES.filter(function (v) { return counts[v]; });
     if (!on.length) on = VENUES.slice();
-    // A city picked on the map (SPLIT): its stadiums with matches showing, or all its stadiums when none has
-    if (SPLIT && city) { var inC = VENUES.filter(function (v) { return VC[v] === city; }); on = inC.filter(function (v) { return counts[v]; }); if (!on.length) on = inC; }
+    // A city picked on the map: its stadiums with matches showing, or all its stadiums when none has
+    if (city) { var inC = VENUES.filter(function (v) { return VC[v] === city; }); on = inC.filter(function (v) { return counts[v]; }); if (!on.length) on = inC; }
     var pts = on.map(function (v) { return px(GEO.venues[v]); });
     var minx = Math.min.apply(null, pts.map(function (p) { return p[0]; })), maxx = Math.max.apply(null, pts.map(function (p) { return p[0]; }));
     var miny = Math.min.apply(null, pts.map(function (p) { return p[1]; })), maxy = Math.max.apply(null, pts.map(function (p) { return p[1]; }));
@@ -400,7 +363,7 @@
       b.style.left = ((p[0] - x0) / vw * 100).toFixed(2) + '%'; b.style.top = ((p[1] - y0) / vh * 100).toFixed(2) + '%';
       b.classList.toggle('is-off', !n);
       b.querySelector('.__P__wm-pin-c').textContent = n ? ' ' + n : '';
-      b.setAttribute('aria-label', PIN(v) + ', ' + plural(n, 'match', 'matches') + '. Details');
+      b.setAttribute('aria-label', NAME(v) + ', ' + plural(n, 'match', 'matches') + '. Details');
       b.tabIndex = n ? 0 : -1;
       if (n) b.removeAttribute('aria-hidden'); else b.setAttribute('aria-hidden', 'true');
     });
@@ -423,10 +386,9 @@
       var l = p.b.querySelector('.__P__wm-pin-l').getBoundingClientRect();
       if (l.left < box.left + 2 || l.right > box.right - 2) { p.b.classList.remove('is-l', 'is-r'); p.b.classList.add(p.side === 'l' ? 'is-r' : 'is-l'); }
     });
-    /* The venue's full name (VENUE, 3 Dec 2026) can be too long for either side: zoomed in on Sydney, Sydney Football
+    /* The venue's full name (3 Dec 2026) can be too long for either side: zoomed in on Sydney, Sydney Football
        Stadium's label left the map on the right and would cover Stadium Australia on the left. Such a label sits under its pin
-       instead, nudged sideways to stay inside. Phase 2's short labels (VENUE null) never need it, so it is left out there */
-    if (!__VENUE__) return;
+       instead, nudged sideways to stay inside */
     // Worked out from where each pin is heading (the pins glide, so a measure now would see them on the way)
     var lab = function (p) { return p.b.querySelector('.__P__wm-pin-l'); }, done = [];
     ps.forEach(function (p) { p.b.classList.remove('is-d'); lab(p).style.removeProperty('--lx'); });
@@ -457,7 +419,7 @@
         var t = p.getBoundingClientRect(); placed.push([t.left, t.top, t.right, t.bottom]);   // its whole tap area, so no idea sits where a tap would reach the stadium
       });
       addons.forEach(function (x) { if (x.place) x.place(placed, box); });
-      var said = {}; VENUES.forEach(function (x) { said[PIN(x).toLowerCase()] = 1; });
+      var said = {}; VENUES.forEach(function (x) { said[NAME(x).toLowerCase()] = 1; });
       var out = '';
       BM.names.slice().sort(function (a, b) { return (a[5] === 'c' ? 0 : 1) - (b[5] === 'c' ? 0 : 1); }).forEach(function (n) {
         if (s < n[3] || s >= n[4] || said[n[0].toLowerCase()]) return;
@@ -474,7 +436,6 @@
     namesEl.textContent = '';
   }
   /* ---------- Pinch and drag (3 Dec 2026, asked for: "the ability to zoom into the map has dropped off") ----------
-     PINCH is true in Phase 1 and Experimental, false in Phase 2, which is frozen (prototypes.json).
      - Two fingers pinch the map in and out about the point between them, on the page and full screen; on a desktop, a trackpad
        pinch (the wheel with Ctrl) does the same about the pointer, and full screen a plain wheel zooms too, as there is no page
        under it. A plain wheel on the page scrolls the page.
@@ -573,19 +534,11 @@
     }, { passive: false });
   }
   filtersEl.addEventListener('click', function (e) {
-    if (SPLIT) {
-      var w = e.target.closest('[data-__P__wm-whose]'), sel;
-      if (!w) return;
-      whose = w.getAttribute('data-__P__wm-whose'); sel = '[data-__P__wm-whose="' + whose + '"]';
-      renderFilters(); renderList(true); own = null; fitMap(true);
-      var b = filtersEl.querySelector(sel); if (b) b.focus({ preventScroll: true });
-      return;
-    }
-    var c = e.target.closest('[data-__P__wm-filter]'); if (!c) return;
-    var f = c.getAttribute('data-__P__wm-filter');
-    filter = f;
+    var w = e.target.closest('[data-__P__wm-whose]'), sel;
+    if (!w) return;
+    whose = w.getAttribute('data-__P__wm-whose'); sel = '[data-__P__wm-whose="' + whose + '"]';
     renderFilters(); renderList(true); own = null; fitMap(true);
-    var again = filtersEl.querySelector('[data-__P__wm-filter="' + f + '"]'); if (again) again.focus({ preventScroll: true });
+    var b = filtersEl.querySelector(sel); if (b) b.focus({ preventScroll: true });
   });
 
   /* ---------- Redraw for the team picked ---------- */
@@ -593,8 +546,7 @@
   function render(animate) {
     var cur = key(), changed = shown !== cur;
     // A new team starts on its own matches when it has some in NSW
-    if (changed) filter = nswAll(picks()).length ? 'team' : 'all';
-    if (changed) { whose = filter; later = whose !== 'team'; }
+    if (changed) { whose = nswAll(picks()).length ? 'team' : 'all'; later = whose !== 'team'; }
     shown = cur;
     renderIntro(); renderFilters(); renderList(animate && changed);
     // The map fits after the list has taken its place: the pins that stay lit are the ones in it

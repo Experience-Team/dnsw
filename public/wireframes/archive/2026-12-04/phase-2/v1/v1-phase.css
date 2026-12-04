@@ -1,0 +1,86 @@
+/* Version 1, Phase 2 (29 Nov 2026): Pick a team, the map and match list, the venue precincts, the regions and the Share card.
+   Version 1's own styles (a copy of v2/v2-phase1.css): nothing here is shared. Classes start v1-p-; the map and match list are v1-where-the-matches.css. Drawn by v1/v1-phase.js. */
+
+/* Hero: the line on what the page does with the match count (the h1 is the welcome block under the hero) */
+
+/* A section's quiet line */
+#tp-phone .v1-p-quiet { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
+
+/* ---------- Pick a team ---------- */
+#tp-phone .v1-p-grid { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+/* Every team card the same height (30 Nov 2026): each row takes the tallest card's height (a two-line name, the NSW tag), so the
+   grid reads as even tiles; the name stays under the flag and the tag at the foot */
+#tp-phone .v1-p-grid { grid-auto-rows: 1fr; }
+#tp-phone .v1-p-grid > li { display: flex; }
+#tp-phone .v1-p-grid .v1-p-t { height: 100%; }
+#tp-phone .v1-p-t { position: relative; width: 100%; min-height: 68px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; align-content: space-between; row-gap: var(--space-2); padding: var(--space-3); box-sizing: border-box; border: 1px solid var(--c-line, #c8c4bb); border-radius: var(--radius-md); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); text-align: left; cursor: pointer; transition: background-color .18s var(--ease-out), border-color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .v1-p-t:active { transform: scale(.97); }
+@media (hover: hover) { #tp-phone .v1-p-t:hover { background: rgba(17, 17, 17, .05); } }
+#tp-phone .v1-p-t.is-on { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-paper, #faf7f0); }
+#tp-phone .v1-p-t-f { display: inline-flex; }
+#tp-phone .v1-p-t-f .tp-fl { display: block; width: 25px; height: 16px; }
+#tp-phone .v1-p-t-n { grid-column: 1 / -1; min-width: 0; font-weight: var(--fw-semi); line-height: 1.15; overflow-wrap: break-word; hyphens: manual; }
+#tp-phone .v1-p-t-nsw { align-self: start; justify-self: end; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--c-accent); color: var(--c-ink); font-size: .625rem; font-weight: var(--fw-bold); letter-spacing: .04em; line-height: 1.4; }
+#tp-phone .v1-p-t.is-on .v1-p-t-nsw { background: var(--c-paper, #faf7f0); }
+#tp-phone .v1-p-t:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+#tp-phone .v1-p-changing { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); }
+
+/* Following: under the grid and Follow no team, the team, then their matches plainly */
+#tp-phone .v1-p-follow { margin-top: var(--space-5); }
+#tp-phone .v1-p-who { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); font-size: 1.25rem; font-weight: var(--fw-bold); line-height: 1.2; }
+#tp-phone .v1-p-who-i { display: inline-flex; align-items: center; gap: var(--space-3); }   /* one per team followed (3 Dec 2026) */
+#tp-phone .v1-p-who-f .tp-fl { display: block; width: 32px; height: 20px; }
+#tp-phone .v1-p-h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-base); font-weight: var(--fw-bold); }
+#tp-phone .v1-p-pms { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+#tp-phone .v1-p-pm { display: grid; gap: 2px; padding-bottom: var(--space-3); border-bottom: 1px solid var(--c-line-soft); font-size: var(--fs-base); line-height: 1.35; }
+#tp-phone .v1-p-pm:last-child { border-bottom: 0; }
+#tp-phone .v1-p-pm-d { font-weight: var(--fw-semi); }
+#tp-phone .v1-p-pm-t { font-weight: var(--fw-bold); }
+#tp-phone .v1-p-pm-w { color: var(--c-ink-soft, #444); }
+#tp-phone .v1-p-inter { margin: var(--space-4) 0 var(--space-3); font-size: 1.0625rem; line-height: 1.35; }
+#tp-phone .v1-p-faqlink { margin: var(--space-4) 0 0; }
+
+/* ---------- Make more of match day ---------- */
+#tp-phone .v1-p-venues-list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); }
+#tp-phone .v1-p-venue { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--c-line-soft); border-radius: var(--radius-md); }
+#tp-phone .v1-p-venue.is-yours { border-color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-ink); }
+#tp-phone .v1-p-venue-t { margin: 0; font-size: 1.25rem; line-height: 1.2; }
+#tp-phone .v1-p-venue-s { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
+#tp-phone .v1-p-venue-y { margin: 0; font-size: var(--fs-base); }
+#tp-phone .v1-p-venue-l { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
+#tp-phone .v1-p-venue-h { margin: 0; padding-left: 1.1em; font-size: var(--fs-sm, .875rem); line-height: 1.4; }
+
+/* ---------- Go beyond the match ---------- */
+#tp-phone .v1-p-roadtrips { margin: var(--space-4) 0 0; }
+
+/* ---------- Share ---------- */
+#tp-phone .v1-p-sharecard { display: grid; gap: var(--space-1); margin: var(--space-4) 0; padding: var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-md); }
+#tp-phone .v1-p-sc-t { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-size: 1.125rem; font-weight: var(--fw-bold); line-height: 1.2; }
+#tp-phone .v1-p-sc-t .tp-fl { display: block; width: 25px; height: 16px; }
+#tp-phone .v1-p-sc-r { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  #tp-phone .v1-p-t { transition: none; }
+}
+
+/* ---------- Desktop (the 12-column page) ---------- */
+@media (min-width: 801px) {
+  html[data-flow="c"].pv-device #tp-phone .v1-p-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html[data-flow="c"].pv-device #tp-phone .v1-p-follow { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); }
+  html[data-flow="c"].pv-device #tp-phone .v1-p-follow > * { grid-column: 1 / -1; }
+  html[data-flow="c"].pv-device #tp-phone .v1-p-follow > .v1-p-pms { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-5); }
+  html[data-flow="c"].pv-device #tp-phone .v1-p-venues-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+}
+
+/* Phase 2: the way into the planner, under a followed team's matches */
+#tp-phone .v1-p-plan { margin: var(--space-5) 0 0; }
+/* Pick another team (3 Dec 2026): on a phone only, just above Plan around your matches; desktop has the grid close by */
+#tp-phone .v1-p-another { margin: var(--space-5) 0 0; }
+#tp-phone .v1-p-another + .v1-p-plan { margin-top: var(--space-3); }
+@media (min-width: 1024px) { .pv-device #tp-phone .v1-p-another { display: none; } .pv-device #tp-phone .v1-p-another + .v1-p-plan { margin-top: var(--space-5); } }
+
+/* Safety net (1 Dec 2026): a Home section with the hidden attribute stays hidden on desktop, where shared.css's layout can give a
+   section display: grid, which beats the attribute. Retired sections are removed, not hidden; this only catches a mistake */
+#tp-phone #tp-home > section[hidden] { display: none !important; }
+/* Pick another team's sheet: the same grid across the sheet's width (the sheet body shrink-wraps its children) */
+#tp-phone .tp-pm-pickteam .v1-p-grid { align-self: stretch; }

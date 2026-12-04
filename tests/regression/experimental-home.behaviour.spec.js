@@ -78,13 +78,18 @@ test.describe('Experimental: the team picked, and the precincts for it', () => {
   const top = (page) => page.locator('#v1-p-venues-list > li');
   const more = (page) => page.locator('#v1-p-venues .v1-p-venues-more');
 
-  test('a tap on the team picked unselects it, and Clear teams shows only while a team is picked', async ({ page }) => {
+  test('a tap on the team picked unselects it, and Clear teams shows only while two or more teams are picked', async ({ page }) => {
     await home(page);
     await tile(page, 'Scotland').click();
     await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Scotland');
-    // The grid stays, Scotland marked, with Clear teams under it (3 Dec 2026)
+    // The grid stays, Scotland marked; with one team there is no Clear teams, as a tap on it takes it off (3 Dec 2026)
     await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-v1-clear]')).toHaveCount(0);
+    // A second team brings Clear teams under the grid, and taking one off hides it again
+    await tile(page, 'Wales').click();
     await expect(page.locator('[data-v1-clear]')).toHaveText('Clear teams');
+    await tile(page, 'Wales').click();
+    await expect(page.locator('[data-v1-clear]')).toHaveCount(0);
     await tile(page, 'Scotland').click();
     await expect(page.locator('#v1-p-team-title')).toHaveText('Pick a team');
     await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'false');
@@ -184,6 +189,27 @@ test.describe('Experimental: the hero meets the header', () => {
       const g = await page.evaluate(() => { const ph = document.getElementById('tp-phone'), n = ph.querySelector('.tp-cap-wrap').getBoundingClientRect(), h = ph.querySelector('.tp-home-hero').getBoundingClientRect(), t = ph.querySelector('.tp-top').getBoundingClientRect();
         return { butts: Math.abs(h.top - t.bottom) <= 1, over: n.top > h.top && n.top < h.bottom }; });
       expect(g).toEqual({ butts: true, over: true });
+    });
+  }
+});
+
+// 3 Dec 2026 (asked for): on Drop goal's team step the line under the heading sits as far from the heading as from the cards,
+// on a phone (the grid) and on desktop (the fan), and the grid keeps a margin either side of the cards
+test.describe('Experimental: Drop goal\'s team step (3 Dec 2026)', () => {
+  for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    test(`the intro line sits evenly between the heading and the cards (${size.width} wide)`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/wireframes/experimental/frame.html?flow=c&phone&reset');
+      const k = page.locator('#tp-home-kick [data-view="kick"]').first();
+      await k.scrollIntoViewIfNeeded();
+      await k.click();
+      await expect(page.locator('#sb-ob')).toBeVisible();
+      await settled(page);
+      const g = await page.evaluate(() => { const pn = document.querySelector('.sb-ob-panel--team'), r = (e) => e.getBoundingClientRect(), h = r(pn.querySelector('.sb-ob-h')), p = r(pn.querySelector('.sb-ob-p')),
+        w = pn.querySelector('.tp-fan2-wrap'), cards = [...w.querySelectorAll('[data-team], button')].map(r), top = Math.min(...cards.map((c) => c.top)), wr = r(w), ph = r(document.getElementById('sb-ob'));
+        return { above: Math.round(p.top - h.bottom), below: Math.round(top - p.bottom), grid: w.classList.contains('is-grid'), sides: w.classList.contains('is-grid') ? [Math.round(Math.min(...cards.map((c) => c.left)) - ph.left), Math.round(ph.right - Math.max(...cards.map((c) => c.right)))] : null }; });
+      expect(Math.abs(g.above - g.below)).toBeLessThanOrEqual(2);
+      if (g.grid) for (const s of g.sides) expect(s).toBeGreaterThanOrEqual(8);
     });
   }
 });

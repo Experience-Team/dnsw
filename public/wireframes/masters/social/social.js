@@ -14,6 +14,10 @@
   var D = window.cnSocial || {}, sec = document.getElementById('__P__soc'), phone = document.getElementById('tp-phone');
   if (!sec || !phone) return;
   var accounts = D.accounts || [], stories = D.stories || [], posts = D.posts || [];
+  /* FANS: false in Phase 1, which hides pubs to watch the matches at until it has the data (3 Dec 2026, approved), so the
+     Marrickville pub crawl post is left out there (prototypes.json) */
+  if (!__FANS__) posts = posts.filter(function (p) { return !/\bpub/i.test(p.caption || ''); });
+  // Visit NSW's accounts sit beside Sydney's (4 Dec 2026, asked for)
   if (!accounts.length) return; // empty state: nothing to follow, so the section stays hidden
   sec.hidden = false;
   var STORE = '__P__soc-v1', MS = 5000;
@@ -65,12 +69,14 @@
   }).join('');
   visit.innerHTML = accounts.map(function (a) {
     var p = LABEL[a.platform] || a.platform;
-    return '<a class="__P__soc-btn" ' + visitHref(a) + ' data-soc-visit="' + a.id + '">' + (ICON[a.platform] || '') + 'Visit ' + esc(p) + EXT + (a.url ? NEWTAB : '') + '</a>';
+    // With two accounts on one platform (Sydney and NSW, 4 Dec 2026) each button names its account: Visit Sydney on Instagram
+    var two = accounts.some(function (b) { return b !== a && b.platform === a.platform; });
+    return '<a class="__P__soc-btn" ' + visitHref(a) + ' data-soc-visit="' + a.id + '">' + (ICON[a.platform] || '') + 'Visit ' + (two ? esc(a.name) + ' on ' : '') + esc(p) + EXT + (a.url ? NEWTAB : '') + '</a>';
   }).join('');
 
   function visitNote(id, into) {
     var a = acc(id) || {}, p = LABEL[a.platform] || '';
-    into.textContent = 'Placeholder link: it goes to the Sydney ' + p + ' account once the address is confirmed.';
+    into.textContent = 'Placeholder link: it goes to the ' + (a.name || 'Sydney') + ' ' + p + ' account once the address is confirmed.';
     clearTimeout(into._t); into._t = setTimeout(function () { into.textContent = ''; }, 4000);
   }
 
@@ -79,7 +85,7 @@
   function build() {
     layer = document.createElement('div');
     layer.className = '__P__soc-layer'; layer.id = '__P__soc-layer'; layer.hidden = true; layer.tabIndex = -1;
-    layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'Sydney on social');
+    layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); var tt = document.getElementById('__P__soc-title'); layer.setAttribute('aria-label', tt ? tt.textContent.trim() : 'Sydney on social');   // named as its section's heading (3 Dec 2026)
     layer.innerHTML = '<div id="__P__soc-view"></div><p class="visually-hidden" id="__P__soc-live" aria-live="polite"></p>' +
       '<button type="button" class="__P__soc-ctl __P__soc-pause" id="__P__soc-pause" aria-label="Pause">' + PAUSE + '</button>' +
       '<button type="button" class="__P__soc-ctl __P__soc-nav __P__soc-pprev" id="__P__soc-pprev" aria-label="Previous post" hidden>' + CHEV_L + '</button>' +

@@ -10,8 +10,15 @@ const SOC = CFG.components.social;
 const VERSIONS = Object.keys(SOC.in).map((k) => {
   const p = { ...CFG.prototypes[k], ...((SOC.settings || {})[k] || {}) };
   // Where the viewer (prototype-pick-your-team.html) shows it: its ?phase= and its frame
-  const viewer = { phase1: { phase: '1', frame: 'sh-f2' }, phase2: { phase: '2', frame: 'sh-f1' }, experimental: { phase: 'experimental', frame: 'sh-f3' } }[k];
-  return { name: p.name, page: '/wireframes/' + p.page, pf: p.prefix.replace(/-$/, ''), file: p.page, viewer };
+  const viewer = { phase1: { phase: '1', frame: 'sh-f2' }, experimental: { phase: '2', frame: 'sh-f3' } }[k];
+  // Its heading: Sydney & NSW on social in Phase 1 and Experimental (3 Dec 2026)
+  const title = 'Sydney & NSW on social';
+  // FANS false (Phase 1, 3 Dec 2026): the Marrickville pub crawl post (9 Nov, the last) is left out while pubs to watch the
+  // matches at are hidden, so the last post is After dark in the west (12 Nov)
+  const fans = !(p.tokens && p.tokens.FANS === 'false');
+  // Visit NSW's Instagram and TikTok beside Sydney's (4 Dec 2026), with their stories and a Hunter post (the newest, so first in the row)
+  const nsw = true;
+  return { name: p.name, page: '/wireframes/' + p.page, pf: p.prefix.replace(/-$/, ''), file: p.page, viewer, title, nsw, d: nsw ? ['23 Nov', '21 Nov', '19 Nov'] : ['21 Nov', '19 Nov', '17 Nov'], c2: nsw ? 'Newcastle’s ocean baths' : 'Where Sydney eats', n: (fans ? 6 : 5) + (nsw ? 1 : 0), last: fans ? '9 Nov' : '12 Nov' };
 });
 
 for (const V of VERSIONS) {
@@ -31,10 +38,12 @@ for (const V of VERSIONS) {
       await expect(page.locator(sec)).toBeVisible();
       // Both versions (Phase 1 and 2, 29 Nov 2026): after At a glance, which follows the updates sign-up
       expect(await page.locator(sec).evaluate((e) => e.previousElementSibling.id)).toBe('tp-home-glance');
-      await expect(page.locator(`${sec} :is(h2, h3)`)).toHaveText('Sydney on social'); // Version 2's section headings are h2 under its hero h1 (26 Nov 2026), Version 1's h3
-      await expect(page.locator(`${sec} ${sel('ring')}`)).toHaveCount(2);
-      await expect(page.locator(`${sec} ${sel('post')}`)).toHaveCount(6);
-      await expect(page.locator(`${sec} ${sel('visit')} a`)).toHaveText([/Visit Instagram/, /Visit TikTok/]);
+      await expect(page.locator(`${sec} :is(h2, h3)`)).toHaveText(V.title); // Version 2's section headings are h2 under its hero h1 (26 Nov 2026), Version 1's h3
+      await expect(page.locator(`${sec} ${sel('ring')}`)).toHaveCount(V.nsw ? 4 : 2);
+      await expect(page.locator(`${sec} ${sel('post')}`)).toHaveCount(V.n);
+      // With two accounts on a platform each Visit button names its account (4 Dec 2026)
+      await expect(page.locator(`${sec} ${sel('visit')} a`)).toHaveText(V.nsw ? [/Visit Sydney on Instagram/, /Visit Sydney on TikTok/, /Visit NSW on Instagram/, /Visit NSW on TikTok/] : [/Visit Instagram/, /Visit TikTok/]);
+      await expect(page.locator(`${sec} .tp-home-intro`)).toHaveText(V.nsw ? /^Stories and posts from our Sydney and NSW\./ : /^Stories and posts from our Sydney\./);
       await expect(page.locator(`${sec} ${sel('ring')}`).first()).toHaveAttribute('aria-label', /Instagram stories from Sydney, 4 stories, not seen yet/);
     });
 
@@ -43,6 +52,7 @@ for (const V of VERSIONS) {
       const ring = page.locator(`${sec} ${sel('ring')}`).first();
       await ring.click();
       await expect(layer(page)).toBeVisible();
+      await expect(layer(page)).toHaveAttribute('aria-label', V.title);   // the viewer is named as its section (3 Dec 2026)
       await expect(layer(page)).toHaveAttribute('role', 'dialog');
       await expect(bars(page)).toHaveCount(4);
       await expect(page.locator(sel('capt'))).toContainText('Ocean pools');
@@ -65,6 +75,16 @@ for (const V of VERSIONS) {
       await expect(page.locator(sel('head') + ' small')).toContainText('TikTok');
       await page.keyboard.press('ArrowRight');
       await expect(page.locator(sel('capt'))).toContainText('cold one');
+      if (V.nsw) {
+        // Then on to Visit NSW's Instagram and TikTok (4 Dec 2026)
+        await page.keyboard.press('ArrowRight');
+        await expect(page.locator(sel('capt'))).toContainText('Three Sisters');
+        await expect(page.locator(sel('head'))).toContainText('NSW');
+        for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+        await expect(page.locator(sel('capt'))).toContainText('dolphins');
+        await page.keyboard.press('ArrowRight');
+        await expect(page.locator(sel('capt'))).toContainText('morning swim');
+      }
       await page.keyboard.press('ArrowRight'); // the end: the viewer closes
       await expect(layer(page)).toBeHidden();
       await expect(ring).toHaveClass(/is-seen/);
@@ -119,7 +139,7 @@ for (const V of VERSIONS) {
       await post.click();
       await expect(layer(page)).toBeVisible();
       await expect(page.locator(sel('capt'))).toContainText('Newcastle');
-      await expect(page.locator(sel('when'))).toHaveText('21 Nov · 1 of 6');
+      await expect(page.locator(sel('when'))).toHaveText(`${V.d[0]} · 1 of ${V.n}`);
       const url = page.url();
       await page.getByRole('link', { name: /View on Instagram/ }).click();
       await expect(page.locator('#' + V.pf + '-soc-lsay')).toContainText('Placeholder link');
@@ -170,7 +190,7 @@ for (const V of VERSIONS) {
           });
         }, { sec, pf: V.pf });
         const posts = m[0];
-        expect(posts.canScroll).toBe(true);
+        if (V.n > 5 || w < 1280) expect(posts.canScroll).toBe(true);   // five posts fit across a desktop window
         for (const r of m) {
           expect(r.left, r.k).toBe(0);      // not stopped by the margin or the column
           expect(r.right, r.k).toBe(0);
@@ -183,7 +203,7 @@ for (const V of VERSIONS) {
     test('swiping goes to the next and previous post, and Previous and Next do too, with the position and the ends respected', async ({ page }) => {
       await go(page);
       await page.locator(`${sec} ${sel('post')}`).first().click();
-      await expect(page.locator(sel('when'))).toHaveText('21 Nov · 1 of 6');
+      await expect(page.locator(sel('when'))).toHaveText(`${V.d[0]} · 1 of ${V.n}`);
       await expect(page.locator(`#${V.pf}-soc-pprev`)).toBeHidden(); // the first: nothing before it
       await expect(page.locator(`#${V.pf}-soc-pnext`)).toBeVisible();
       const swipe = async (dx, steps = 8) => {
@@ -193,29 +213,29 @@ for (const V of VERSIONS) {
         await page.mouse.up(); await page.waitForTimeout(500);
       };
       await swipe(-220); // a swipe left: the next post
-      await expect(page.locator(sel('when'))).toHaveText('19 Nov · 2 of 6');
-      await expect(page.locator(sel('capt'))).toContainText('Where Sydney eats');
+      await expect(page.locator(sel('when'))).toHaveText(`${V.d[1]} · 2 of ${V.n}`);
+      await expect(page.locator(sel('capt'))).toContainText(V.c2);
       await swipe(220); // right: back
-      await expect(page.locator(sel('when'))).toHaveText('21 Nov · 1 of 6');
+      await expect(page.locator(sel('when'))).toHaveText(`${V.d[0]} · 1 of ${V.n}`);
       await swipe(220); // right at the first: it springs back and stays
-      await expect(page.locator(sel('when'))).toHaveText('21 Nov · 1 of 6');
+      await expect(page.locator(sel('when'))).toHaveText(`${V.d[0]} · 1 of ${V.n}`);
       await swipe(-30); // a short drag does not count: it springs back
-      await expect(page.locator(sel('when'))).toHaveText('21 Nov · 1 of 6');
+      await expect(page.locator(sel('when'))).toHaveText(`${V.d[0]} · 1 of ${V.n}`);
       await page.locator(`#${V.pf}-soc-pnext`).click();
-      await expect(page.locator(sel('when'))).toHaveText('19 Nov · 2 of 6', { timeout: 3000 });
+      await expect(page.locator(sel('when'))).toHaveText(`${V.d[1]} · 2 of ${V.n}`, { timeout: 3000 });
       await page.waitForTimeout(500); // the slide in finishes
       await layer(page).focus();
       await page.keyboard.press('ArrowRight'); await page.waitForTimeout(450);
-      await expect(page.locator(sel('when'))).toHaveText('17 Nov · 3 of 6');
+      await expect(page.locator(sel('when'))).toHaveText(`${V.d[2]} · 3 of ${V.n}`);
       // To the last: Next goes
-      for (let i = 0; i < 3; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(450); }
-      await expect(page.locator(sel('when'))).toHaveText('9 Nov · 6 of 6');
+      for (let i = 0; i < V.n - 3; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(450); }
+      await expect(page.locator(sel('when'))).toHaveText(`${V.last} · ${V.n} of ${V.n}`);
       await expect(page.locator(`#${V.pf}-soc-pnext`)).toBeHidden();
-      await expect(page.locator(`#${V.pf}-soc-live`)).toContainText('post 6 of 6');
-      // Closing from the sixth puts the row and the focus on the sixth post
+      await expect(page.locator(`#${V.pf}-soc-live`)).toContainText(`post ${V.n} of ${V.n}`);
+      // Closing from the last puts the row and the focus on the last post
       await page.keyboard.press('Escape');
       await expect(layer(page)).toBeHidden();
-      await expect(page.locator(`${sec} ${sel('post')}`).nth(5)).toBeFocused();
+      await expect(page.locator(`${sec} ${sel('post')}`).nth(V.n - 1)).toBeFocused();
     });
 
     test('swiping between stories goes on to the next story and over to the next account', async ({ page }) => {

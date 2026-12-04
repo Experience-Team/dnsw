@@ -1,6 +1,6 @@
 // Version 2 (Phase 1), Your plan: adding, the sheet, Save & share and the game's saves.
 // Split from v2.behaviour.spec.js on 2 Dec 2026; every test keeps its name. Every test also fails on a console error (helpers.js).
-import { test, expect, SIZES, PAGE, settled } from './helpers.js';
+import { test, expect, SIZES, settled } from './helpers.js';
 import { V2, v2url, frameOf, openGame, kickAt, inGame, seePlaces, score, demoOf, playNow, game, state, pitchClick, WIDE, PHONE, openGameAt, showCard, planBtn, sheet, homeWithPlan } from './v2-helpers.js';
 
 test.describe('Version 2', () => {
@@ -94,14 +94,16 @@ test.describe('Version 2', () => {
     await expect(sheet(page).locator('.v2-ss-cal-none')).toHaveText('Nothing with a date yet. Pick a team and their matches show here.');
     await sheet(page).locator('#v2-ss-maps').click();
     await expect(sheet(page).locator('.v2-ss-cal-none')).toHaveText('Nothing to map yet. Places you add from Drop goal show here.');
-    // a watch party and a team: the team's matches and the watch party, each in Google Calendar and Outlook; the place in both maps
-    await homeWithPlan(page, { kicks: ['wp-scotland-the-rocks'], team: 'Scotland' });
+    // a place and a team: the team's matches, each in Google Calendar and Outlook; the place in both maps. A watch party saved
+    // before 3 Dec 2026 is left out, as Phase 1 hides watch parties until it has the data (window.v2Fans)
+    await homeWithPlan(page, { kicks: ['the-rocks', 'wp-scotland-the-rocks'], team: 'Scotland' });
     await toShare();
     await sheet(page).locator('#v2-ss-cal').click();
     const cal = sheet(page).locator('#v2-ss-cal-list li');
-    await expect(cal.filter({ hasText: 'Watch Ireland v Scotland' })).toHaveCount(1);
+    await expect(cal.filter({ hasText: 'Ireland v Scotland' })).toHaveCount(1);
+    await expect(cal.filter({ hasText: /^Watch / })).toHaveCount(0);
     await expect(cal.first().locator('a')).toHaveText(['Google Calendar', 'Outlook']);
-    await expect(cal.filter({ hasText: 'Watch Ireland v Scotland' }).locator('a').first()).toHaveAttribute('href', /calendar\.google\.com.*dates=20271010/);
+    await expect(cal.filter({ hasText: 'Ireland v Scotland' }).locator('a').first()).toHaveAttribute('href', /calendar\.google\.com.*dates=20271010/);
     await sheet(page).locator('#v2-ss-maps').click();
     await expect(sheet(page).locator('#v2-ss-cal-list li').first().locator('a')).toHaveText(['Google Maps', 'Apple Maps']);
   });
@@ -170,9 +172,10 @@ test.describe('Version 2', () => {
     await expect(btn).toBeFocused();
   });
 
-  // A pick puts the team's matches in Your plan (2 Dec 2026): first, by date, with no Remove; one outside NSW ends
-  // (Fan Zones and Villages TBA). They follow the team: a switch swaps them, Follow no team takes them out, Clear all leaves them
-  test('Your plan: the picked team\'s matches come first, those outside NSW say Fan Zones and Villages TBA, and they follow the team', async ({ page }) => {
+  // A pick puts the team's matches in Your plan (2 Dec 2026): first, by date, with no Remove; one outside NSW ends with its
+  // city (its (Fan Zones and Villages TBA) is hidden in Phase 1 until there is data, 3 Dec 2026). They follow the team: a
+  // switch swaps them, Follow no team takes them out, Clear all leaves them
+  test('Your plan: the picked team\'s matches come first, those outside NSW name the city with no fan zones line, and they follow the team', async ({ page }) => {
     await homeWithPlan(page, { arts: 1 });
     const sv = sheet(page), btn = planBtn(page), rows = sv.locator('.v2-sv-row');
     await expect(btn.locator('.v2-pb-n')).toHaveText('1');
@@ -186,8 +189,8 @@ test.describe('Version 2', () => {
     await expect(rows.locator('b').first()).toHaveText('France v USA');   // by date
     const lines = await sv.locator('.v2-sv-row--match .v2-sv-line').allTextContents();
     expect(lines).toEqual([
-      'Sat 2 Oct, 5:45pm Sydney time · Melbourne (Fan Zones and Villages TBA)',   // outside NSW, the city and the bracket (3 Dec 2026)
-      'Sat 9 Oct, 7:45pm Sydney time · Brisbane (Fan Zones and Villages TBA)',
+      'Sat 2 Oct, 5:45pm Sydney time · Melbourne',   // outside NSW, the city (3 Dec 2026)
+      'Sat 9 Oct, 7:45pm Sydney time · Brisbane',
       'Sun 17 Oct, 7:45pm Sydney time \u00b7 Sydney Football Stadium, Sydney',
     ]);
     // the two interstate matches carry the dashed Interstate tag by the name; the NSW one doesn't
@@ -206,15 +209,16 @@ test.describe('Version 2', () => {
     // Copy plan lists them under Matches
     await sv.locator('#v2-sv-share').click();
     await sv.locator('#v2-ss-copy').click();
-    await expect(sv.locator('#v2-ss-peek-text')).toContainText('Matches\n- France v USA (interstate): Sat 2 Oct, 5:45pm Sydney time · Melbourne (Fan Zones and Villages TBA)');
+    await expect(sv.locator('#v2-ss-peek-text')).toContainText('Matches\n- France v USA (interstate): Sat 2 Oct, 5:45pm Sydney time · Melbourne\n');
+    await expect(sv.locator('#v2-ss-peek-text')).not.toContainText(/fan zone|village/i);
     await sv.locator('#v2-sv-x').click();
     await expect(sv).toBeHidden();
-    // a switch swaps them: Scotland has no NSW match, so every one has the bracket
+    // a switch swaps them: Scotland has no NSW match, so every one ends with its city
     await page.locator('#v2-p1-pick [data-v2-team="Scotland"]').click();
     await expect(btn.locator('.v2-pb-n')).toHaveText('3');
     await btn.click();
     await expect(rows.locator('b')).toHaveText(['Scotland v Uruguay', 'Ireland v Scotland', 'Scotland v Portugal']);
-    for (const l of await sv.locator('.v2-sv-line').allTextContents()) expect(l).toMatch(/Sydney time · \w[\w ]* \(Fan Zones and Villages TBA\)$/);
+    for (const l of await sv.locator('.v2-sv-line').allTextContents()) expect(l).toMatch(/Sydney time · \w[\w ]*$/);
     await expect(sv.locator('.tp-tag--away')).toHaveCount(3);
     await sv.locator('#v2-sv-x').click();
     // Follow no team takes them out; with nothing added the button goes
@@ -225,7 +229,7 @@ test.describe('Version 2', () => {
   });
 
   test('Your plan from the game: Add on a card counts on the card, the count opens the list over the game, and Remove there flips the card back', async ({ page }) => {
-    const f = await openGame(page, 'Scotland');   // no NSW match: a goal lands on a watch party
+    const f = await openGame(page, 'Scotland');   // no NSW match: a goal lands on a place (no watch parties in Phase 1, 3 Dec 2026)
     await score(page, f);
     const g = inGame(page), sv = sheet(page), save = g.locator('#dg-r-save'), plan = g.locator('#dg-r-plan');
     await expect(save).toHaveText('Add');
@@ -238,9 +242,9 @@ test.describe('Version 2', () => {
     await plan.click();
     await expect(sv).toBeVisible();
     await expect(page.locator('#v2-play')).toBeVisible();
-    // Scotland's 3 matches (none in NSW) come first, then the watch party
+    // Scotland's 3 matches (none in NSW) come first, then the place
     await expect(sv.locator('.v2-sv-row')).toHaveCount(4);
-    await expect(sv.locator('.v2-sv-kind')).toHaveText(['Match', 'Match', 'Match', 'Watch party']);
+    await expect(sv.locator('.v2-sv-kind')).toHaveText(['Match', 'Match', 'Match', 'Place']);
     await expect(sv.locator('.v2-sv-row b').last()).toHaveText(await g.locator('#dg-r-name').textContent());
     await sv.locator('.v2-sv-rm').click();
     await expect(sv.locator('.v2-sv-row')).toHaveCount(3);
@@ -268,9 +272,9 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-play')).toBeHidden();
     const btn = planBtn(page);
     await expect(btn).toBeVisible();
-    await expect(btn.locator('.v2-pb-n')).toHaveText('4');   // Scotland's 3 matches and the watch party
+    await expect(btn.locator('.v2-pb-n')).toHaveText('4');   // Scotland's 3 matches and the place
     await btn.click();
     await expect(sheet(page)).toBeVisible();
-    await expect(sheet(page).locator('.v2-sv-kind').last()).toHaveText('Watch party');
+    await expect(sheet(page).locator('.v2-sv-kind').last()).toHaveText('Place');
   });
 });

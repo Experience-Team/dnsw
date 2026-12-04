@@ -1,4 +1,4 @@
-/* COPY of masters/faqs/faqs.js for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:5ce6637cf62e copy:d85489820518 */
+/* COPY of masters/faqs/faqs.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:6450c2012cf3 copy:ef286ce15310 */
 /* Rugby World Cup 2027 FAQs (answers supplied 22 Nov 2026; the master since 2 Dec 2026, from Phase 1's copy). Draws the questions into
    the page's #tp-faq, each opening and closing on its own. The page's own script runs after it and can open one (the fan
    festivals link). Needs nothing from the page but #tp-faq. */
@@ -10,12 +10,10 @@
 
   /* The questions and answers as the user gave them, links included. An answer is a list of paragraphs; [text](url)
      marks a link, which opens in a new tab and says so to screen readers. */
-  /* The stadiums, by the one name each goes by (3 Dec 2026, asked for): VENUE is the page's venue-name lookup
-     (window.cnVenue, concepts-fixtures.js) in Phase 1 and Experimental; null in Phase 2, which keeps the answer as supplied
-     (prototypes.json). */
-  var VN = window.cnVenue;
-  var STADIUMS = VN ? VN('Sydney Football Stadium') + ', ' + VN('Stadium Australia') + ' and ' + VN('Newcastle Stadium') :
-    'Sydney Football Stadium, Accor Stadium (Stadium Australia) and Newcastle Stadium';
+  /* The stadiums, by the one name each goes by (3 Dec 2026, asked for): the page's venue-name lookup (window.cnVenue,
+     concepts-fixtures.js), or the name as it is where the fixtures are not loaded (the components page's test bed) */
+  var VN = window.cnVenue || function (v) { return v; };
+  var STADIUMS = VN('Sydney Football Stadium') + ', ' + VN('Stadium Australia') + ' and ' + VN('Newcastle Stadium');
   var FAQ = [
     ['How can I buy Rugby World Cup 2027 tickets?', [
       'Tickets are on sale now, subject to availability, and only through official [Rugby World Cup 2027](https://rwc2027.rugbyworldcup.com/) ticketing channels.']],
@@ -39,6 +37,9 @@
     }
     return out + esc(t.slice(last));
   }
+  /* FANS (3 Dec 2026, asked for): false in Phase 1, which has no data yet for fan zones, villages or places to watch the
+     matches, so the fan festivals question is left out there until it has (prototypes.json) */
+  if (!false) FAQ = FAQ.filter(function (f) { return !/fan festival/i.test(f[0]); });
   faq.innerHTML = FAQ.map(function (f, i) {
     return '<div class="tp-faq-i"><h4 class="tp-faq-h"><button type="button" class="tp-faq-q" id="tp-faq-q' + i + '" aria-expanded="false" aria-controls="tp-faq-a' + i + '"><span>' + esc(f[0]) + '</span>' +
       '<svg class="tp-faq-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button></h4>' +

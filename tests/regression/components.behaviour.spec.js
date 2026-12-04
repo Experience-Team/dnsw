@@ -12,7 +12,7 @@ test('every copy of a shared component matches its master, and no page loads a m
 });
 
 // Each prototype's Where the matches are is its own copy, drawn into its own placeholder
-for (const [name, page, id] of [['Phase 1', 'prototype-pick-your-team-v2-frame.html', 'v2-wm'], ['Phase 2', 'prototype-pick-your-team-v1-frame.html', 'v1-wm'], ['Experimental', 'experimental/frame.html', 'ex-wm']]) {
+for (const [name, page, id] of [['Phase 1', 'prototype-pick-your-team-v2-frame.html', 'v2-wm'], ['Experimental', 'experimental/frame.html', 'ex-wm']]) {
   test(`${name}: Where the matches are is drawn from the prototype's own copy`, async ({ page: p }) => {
     await p.setViewportSize({ width: 390, height: 844 });
     const loaded = [];
@@ -28,7 +28,7 @@ for (const [name, page, id] of [['Phase 1', 'prototype-pick-your-team-v2-frame.h
 // Each prototype loads only its own folder and the shared assets/ library (2 Dec 2026). A file another page also loads (shared.css,
 // a concepts-*.js, flags/) is copied into the prototype's folder instead, so a change made for one page can't move another.
 // assets/ stays one shared library that files are only ever added to.
-for (const [name, page, own] of [['Phase 1', 'prototype-pick-your-team-v2-frame.html', 'v2/'], ['Phase 2', 'prototype-pick-your-team-v1-frame.html', 'v1/'], ['Experimental', 'experimental/frame.html', 'experimental/']]) {
+for (const [name, page, own] of [['Phase 1', 'prototype-pick-your-team-v2-frame.html', 'v2/'], ['Experimental', 'experimental/frame.html', 'experimental/']]) {
   for (const [size, flag] of [[{ width: 390, height: 844 }, 'phone&'], [{ width: 1440, height: 900 }, '']]) {
     test(`${name} at ${size.width}: loads only its own files and assets/`, async ({ page: p }) => {
       await p.setViewportSize(size);

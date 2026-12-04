@@ -1,7 +1,7 @@
 // Things built on 26 Nov 2026 that had no test (docs/handovers/handover-26-nov.md): Version 2's desktop Home (the 12-column grid,
-// the hero picture and its h1, the one-row hand of cards, the map that answers a pick) and Version 1's motion (the
-// push between questions, the cards dealing in, Back in the pinned bar).
-import { test, expect, open, goPlan, pick, fcStep, settle, settled, phone, SIZES, chooseStay } from './helpers.js';
+// the hero picture and its h1, the one-row hand of cards, the map that answers a pick). Version 1's motion tests went when
+// Phase 2 was archived (4 Dec 2026).
+import { test, expect, settled, phone, SIZES } from './helpers.js';
 
 const V2 = '/wireframes/prototype-pick-your-team-v2-frame.html';
 const v2url = (extra = '') => `${V2}?${['phone', 'theme=hifi', extra].filter(Boolean).join('&')}`;
@@ -71,109 +71,4 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     expect(await rowsOf()).toEqual({ n: 24, perRow: 3 });
   });
 
-});
-
-test.describe('26 Nov: Version 1’s motion', () => {
-  const ghost = (page) => page.locator('.v1-fc-ghost');
-  // Scrubs the push's animations to a moment, to read where the two steps are
-  async function atMoment(page, t) {
-    return page.evaluate((t) => {
-      const as = document.getAnimations().filter((a) => a.effect && a.effect.target && (a.effect.target.closest('.v1-fc-ghost') || a.effect.target.parentElement === document.getElementById('tp-pick')));
-      as.forEach((a) => { a.pause(); a.currentTime = t; });
-      window.__push = as;
-      return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => {
-        const g = document.querySelector('.v1-fc-ghost > #tp-fc, .v1-fc-ghost > [class*="tp-fc"]'), n = document.getElementById('tp-fc');
-        r({ ghostX: g ? g.getBoundingClientRect().left : null, newX: n.getBoundingClientRect().left, n: as.length });
-      })));
-    }, t);
-  }
-  const finish = (page) => page.evaluate(() => (window.__push || []).forEach((a) => a.play()));
-
-  test('Next pushes: the question you leave goes out to the left as the next one comes in from the right, and nothing is left behind', async ({ page }) => {
-    await open(page, { option: 'C', extra: 'reset' });
-    await goPlan(page);
-    await pick(page, 'Japan');
-    await page.locator('#tp-phone .tp-fc-next:visible').first().click();
-    await expect(ghost(page)).toHaveCount(1);
-    const m = await atMoment(page, 240);
-    expect(m.n).toBeGreaterThan(2);
-    expect(m.ghostX).toBeLessThan(0);          // the cards’ question, on its way out to the left
-    expect(m.newX).toBeGreaterThan(100);       // the next one, on its way in from the right
-    expect(m.newX - m.ghostX).toBeGreaterThan(300);   // one rail: a phone width apart
-    await finish(page);
-    await expect(ghost(page)).toHaveCount(0);
-    expect(await fcStep(page)).toBe('days');
-    expect(await page.evaluate(() => [document.getElementById('tp-pick').style.minHeight, document.getElementById('tp-pick').className, document.querySelectorAll('[id="tp-pick"]').length])).toEqual(['', 'tp-pick', 1]);
-    expect(await page.evaluate(() => { const b = document.querySelector('.tp-body'); return b.scrollWidth <= b.clientWidth; })).toBe(true);
-  });
-
-  test('Back is the first button in the pinned bar from step 2, beside Next, and pushes the other way', async ({ page }) => {
-    await open(page, { option: 'C', extra: 'reset' });
-    await goPlan(page);
-    expect(await page.locator('.tp-fc-foot-back').count()).toBe(0);         // step 1 has no Back
-    await pick(page, 'Japan');
-    await page.locator('#tp-phone .tp-fc-next:visible').first().click();
-    await settle(page);
-    const bar = page.locator('.tp-fc-foot .tp-fc-nav > *');
-    expect(await bar.evaluateAll((els) => els.map((e) => e.dataset.fcGo || (e.dataset.fcSkip !== undefined && 'skip') || '?'))).toEqual(['-1', '1']);   // days are required (27 Nov 2026): no Skip
-    const back = page.locator('.tp-fc-foot-back');
-    await expect(back).toHaveAccessibleName('Back to your teams');
-    const bb = await back.boundingBox();
-    expect([Math.round(bb.width), Math.round(bb.height)]).toEqual([36, 36]);
-    expect(await page.locator('.tp-fc-top .tp-fc-backbtn').evaluateAll((els) => els.filter((e) => e.getClientRects().length).length)).toBe(0);   // not at the top as well
-    await back.click();
-    await expect(ghost(page)).toHaveCount(1);
-    const m = await atMoment(page, 240);
-    expect(m.ghostX).toBeGreaterThan(100);     // the question you leave goes out to the right
-    expect(m.newX).toBeLessThan(0);            // the cards come back in from the left
-    await finish(page);
-    await expect(ghost(page)).toHaveCount(0);
-    expect(await fcStep(page)).toBe('teams');
-    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.id === 'v1-deal').length)).toBe(0);   // Back does not also deal the cards
-    // and on the third step, Back names the step before
-    await settle(page);
-    await page.locator('#tp-phone .tp-fc-next:visible').first().click(); await settle(page);
-    await page.locator('#tp-phone .tp-fc-next:visible').first().click(); await settle(page);
-    await expect(page.locator('.tp-fc-foot-back')).toHaveAccessibleName('Back to your days');
-  });
-
-  test('Back from the pinned bar works from the keyboard, and finishing the questions does not push', async ({ page }) => {
-    await open(page, { option: 'C', extra: 'reset' });
-    await goPlan(page);
-    await pick(page, 'Japan');
-    await page.locator('#tp-phone .tp-fc-next:visible').first().click(); await settle(page);
-    await page.locator('.tp-fc-foot-back').focus();
-    await page.keyboard.press('Enter');
-    await settle(page);
-    expect(await fcStep(page)).toBe('teams');
-    for (let i = 0; i < 2; i++) { await page.locator('#tp-phone .tp-fc-next:visible').first().click(); await settle(page); }
-    await chooseStay(page);   // where you're staying is required (26 Nov 2026)
-    await page.locator('#tp-phone .tp-fc-next:visible').first().click();     // See your plan
-    expect(await ghost(page).count()).toBe(0);
-    await settle(page);
-    expect(await fcStep(page)).toBe('');
-  });
-
-  test('The cards deal in when the Plan tab opens, and not when it is opened again from the plan', async ({ page }) => {
-    await open(page, { option: 'C', extra: 'reset' });
-    await page.locator('#tp-phone .tp-cap-i', { hasText: 'Plan your 3rd half' }).first().click();
-    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.id === 'v1-deal').length)).toBe(24);
-    await settle(page);
-    // the cards are where they belong afterwards
-    const xs = await page.locator('#tp-fan2 .tp-card2').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
-    expect(Math.min(...xs)).toBeGreaterThanOrEqual(-16);   // six to a row: the outer cards of the hand may reach a few pixels past the screen's sides (26 Nov 2026)
-    expect(Math.max(...xs)).toBeLessThan(406);
-  });
-
-  test('With reduced motion nothing pushes and the cards do not deal', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, { option: 'C', extra: 'reset' });
-    await goPlan(page);
-    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.id === 'v1-deal').length)).toBe(0);
-    await pick(page, 'Japan');
-    await page.locator('#tp-phone .tp-fc-next:visible').first().click();
-    await page.waitForTimeout(80);
-    expect(await ghost(page).count()).toBe(0);
-    expect(await fcStep(page)).toBe('days');
-  });
 });

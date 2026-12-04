@@ -4,6 +4,16 @@ Merged this session: #783 (pinch on the map, For group chat, Drop goal logo and 
 stays), #784 (several teams) and #788 (Later rounds beside the count). This catch-up has its own pull request. Dated
 notes are at the end of `docs/history/phase-1.md`, `phase-2.md` and `experimental.md`.
 
+## Changed on main since this session (read first)
+
+- **Phase 2 is archived** (`archive/2026-12-04/phase-2/`, #802). Experimental is now the Phase 2 tab. Where this note says
+  Phase 2, it means the archived copy.
+- **Settings removed with the old Phase 2:** `WMSPLIT`, `WMPINCH`, `WMADD`, `WMCROSS` and `VENUE` were taken out of
+  `masters/prototypes.json`, so the split filters, pinch and Add on a pin's sheet are now simply how the map works.
+  `WMMULTI` is still a setting (false in Phase 1).
+- **Whose matches moved above the map** (#792). Later rounds still sits on the count's line above the cards.
+- **Clear teams** shows only once two or more teams are picked (#789).
+
 ## What was built
 
 ### Home page map (masters `where-the-matches`)
@@ -38,7 +48,8 @@ notes are at the end of `docs/history/phase-1.md`, `phase-2.md` and `experimenta
 ### Team picker on Home (Experimental and Phase 2; asked for, despite the Phase 2 freeze)
 
 - **Grid:** it stays after a pick. A tap adds a team, and a second tap takes it off.
-- **Clear teams:** it clears every team, is shown only while a team is picked, and replaced "Follow no team".
+- **Clear teams:** it clears every team and replaced "Follow no team". Since #789 it shows only once two or more teams
+  are picked; with one, a tap on that team takes it off.
 - **Glide:** adding a team glides the page to the teams' matches (NSW, then interstate, in date order).
 - **What follows every team picked:** the title ("You're following France and Wales"), the map, the precincts and the
   share card, text and link (`?team=France,Wales`).

@@ -16,12 +16,9 @@
   The one folder the prototypes share is `public/wireframes/assets/` (pictures and fonts). Files are only ever added to it,
   under new names; never changed or removed, as every prototype and the archive use them.
   `tests/regression/components.behaviour.spec.js` fails if a prototype loads any other file from outside its own folder.
-- **Phase 2 is frozen (from 3 Dec 2026, until the user says otherwise).** No change may alter what Phase 2 (`?phase=2`)
-  shows or does. When a fix touches something Phase 2 also uses (a master it has a copy of, shared data, a shared script or
-  test), keep Phase 2 on its current behaviour with a flag or a phase check rather than leaving it out of the fix, and say
-  in the report where that was done. For example, one name per venue is switched off in Phase 2 by setting its `VENUE`
-  token to null in `prototypes.json`. Check Phase 2 before handing over any change to shared code, even when the brief
-  doesn't mention it.
+- **The old Phase 2 is archived (4 Dec 2026).** It lives only at `public/wireframes/archive/2026-12-04/phase-2/`. The live
+  prototype has Phase 1 and Phase 2 (the folder `experimental/`, named Experimental until 4 Dec 2026), and `?phase=2` and old
+  `?phase=experimental` links open Phase 2. A master change is copied to those two only.
 - Archive folders are never edited. A snapshot under `public/wireframes/archive/<date>/<version>/` stays exactly as it
   was archived: no fixes, no tidying, no find-and-replace across the repo that reaches into it. Each copy loads only
   files inside its own folder and keeps its saved state under its own storage prefix, and
@@ -39,7 +36,7 @@
   rehomed before the old team selector went. Tests check what actually renders, not just what lacks the hidden attribute.
 - **Phase 1 is a January release with little logic.** The articles come first below the hero and intro, and they are
   the same for everyone: a team pick never changes them. The team picker filters the matches, puts that team's matches
-  in Your plan (those outside NSW marked (Fan Zones and Villages TBA)) and sets the team in Drop goal. Don't propose
+  in Your plan (those outside NSW show their city; where to watch them waits for data) and sets the team in Drop goal. Don't propose
   moving or personalising the articles, or features Phase 1 has no data for (where to watch for teams with no NSW
   match, tickets); record them in the annotations as later phases instead.
 - The prototypes are for approval, not a development hand-off. Spend the time on what an approver sees: it looks and
@@ -77,8 +74,10 @@ build, check, test or fix reduced-motion behaviour, and don't list it as owed in
 mentions reduced motion (checks 4, 10 and 11, the catch-up list), skip that part. Existing reduced-motion code and tests
 stay as they are: don't remove them, and don't spend time on them when they fail.
 
-**Focus rings stay hidden (from 3 Dec 2026, until the user says otherwise).** `no-focus-ring.css` stays loaded because
-the rings get in the way of the videos being made. Don't remove it, don't list visible focus as a gap in critiques,
+**Focus states stay hidden (from 3 Dec 2026, widened 4 Dec, until the user says otherwise).** Every visible focus state
+(outlines, rings drawn as shadows, focus borders and the phone's tap flash) stays hidden in every prototype being filmed
+(Phase 1 and Phase 2, the folder `experimental/`), as they get in the way of the videos. Each has its own `no-focus-ring.css`. When a control or a
+new prototype is added, check it shows no focus state. Don't remove them, don't list visible focus as a gap in critiques,
 audits or handovers, and don't spend time on focus-ring styling.
 
 **During a session**
@@ -107,7 +106,10 @@ Keep it short:
 - One commit and one push per message from the user. Several small changes in one message are built and checked
   together.
 - Reports say what changed, what to look at, and anything to decide.
-- Don't report preview builds. Send the phone link once, when the build that's needed is ready.
+- Don't report preview builds as they progress. When a pushed change's preview is ready, send one push notification with
+  the preview link to the page that changed (from the Vercel project in Previews, using the address Vercel reports), and
+  give the same link in chat. One notification per push, never for a build that failed or is still running; a failed build
+  is fixed first, then the notification is sent for the build that works.
 
 **Catch-up, before a handoff**
 
@@ -139,7 +141,8 @@ list as set out in "Adding standing flags" above, and add it once the user has a
 2. **Choices behave like what they mean.** An "all", "any" or "none" option replaces specific picks, and picking a
    specific item replaces it, so the two never mix.
 3. **Every multi-select can be cleared.** If people can pick several things, give them one action to clear them all
-   and start again, shown only when something is picked.
+   and start again, shown only once two or more are picked; with one, unpicking it already starts again. For example,
+   Clear teams on Home (agreed 3 Dec 2026).
 4. **Walk every combination before handing over.** Pick, unpick, mix, clear, change your mind, reload, keyboard only and
    reduced motion. Use every control from every place it appears and in every starting state: inside sheets and stacked
    sheets as well as on the page, and before a team is picked as well as after. Check every instance and variation of

@@ -4,12 +4,14 @@
    and npm run component:check reports where copies differ. Change the master, then copy it into every prototype that has it.
    Tokens: __P__ the prototype's class prefix, __G__ its global prefix, and this component's own (prototypes.json):
    __KIND__ and __FIT__, true or false, whether the kind line (Half-day idea · Sydney) and the fit line (Fits Sat 2 Oct: …)
-   show. Phase 1 has neither: it has no days or plan to work them out from.
+   show. Phase 1 has neither: it has no days or plan to work them out from. __STACK__: the name level with Add (where there is no
+   kind line) and each Practical details label above its text; true in Phase 1 only (3 Dec 2026). __ISFOOT__: the room under the
+   links at the foot of the sheet: 40px in Phase 1 (3 Dec 2026, asked for), 16px in Experimental.
 
    window.__G__IdeaSheet:
    - bar(o): the sheet's top bar: a back arrow (o.back, its attribute; left out when none), the kind of sheet (o.kindId, the
-     element the page writes it into) and the close cross (o.close, its attribute). Phase 2 and Experimental's every sheet
-     uses it, as their #tp-pm; Phase 1's map pins' sheet too.
+     element the page writes it into) and the close cross (o.close, its attribute). Experimental's every sheet
+     uses it, as its #tp-pm; Phase 1's map pins' sheet too.
    - body(o): what an idea's sheet holds, in this order: the picture (o.img, the name its picture is filed under, or the title; and o.imgLabel), the kind line
      (o.kind) with Add on the right (o.add, the page's own button: each prototype's plan works its own way), the name (o.title,
      o.titleGap when it is a placeholder), the fit line (o.fit), Practical details (o.getting, the Getting there answer, and
@@ -22,6 +24,9 @@
 (function () {
   'use strict';
   var SHOW_KIND = __KIND__, SHOW_FIT = __FIT__;
+  /* STACK (3 Dec 2026, asked for; Phase 1): each Practical details label sits above its text rather than beside it. Where
+     there is no kind line (Phase 1), the name takes its place, level with Add, rather than a line of its own */
+  var STACK = __STACK__;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   // The picture's key: the name, in lower case with dashes (assets/images by that name)
   function slug(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -39,7 +44,7 @@
     var url = o.url, site = url ? (/visitnsw\.com/.test(url) ? 'visitnsw.com' : 'sydney.com') : (o.outside ? 'visitnsw.com' : 'sydney.com');
     var sample = !url; if (sample) url = 'https://www.' + site + '/';
     // With the maps-links component (Phase 1 and Experimental, 3 Dec 2026) directions go by coordinates: o.ll, the place, and
-    // o.fromLL, where they stay; a place with no coordinates gets no directions link. Phase 2 has no copy and keeps its text link
+    // o.fromLL, where they stay; a place with no coordinates gets no directions link. A page without it keeps the text link
     var M = window.__G__Maps, from = o.from || '', dir;
     if (M) { dir = M.directions(o.fromLL, o.ll); if (!o.fromLL) from = ''; }
     else dir = 'https://www.google.com/maps/dir/?api=1' + (from ? '&origin=' + encodeURIComponent(from + ', NSW, Australia') : '') + '&destination=' + encodeURIComponent(o.title + (o.where ? ', ' + o.where : '') + ', NSW, Australia');
@@ -49,10 +54,12 @@
   function body(o) {
     var h = '<div class="plan-modal-img ph-img tp-idea-img __P__is-img" data-img="' + esc(slug(o.img || o.title)) + '" role="img" aria-label="' + esc(o.imgLabel || 'Picture: ' + o.title) + '"></div>';
     // The kind and Add in one row under the picture, Add on the right (30 Nov 2026), so Add is in view without scrolling
-    h += '<div class="tp-pm-typerow __P__is-row' + (SHOW_KIND ? '' : ' is-bare') + '">' + (SHOW_KIND ? '<p class="tp-pm-type">' + esc(o.kind) + '</p>' : '') + (o.add || '') + '</div>';
-    h += '<h2 class="cn-pp-title' + (o.titleGap ? ' provenance-gap' : '') + '" id="' + (o.titleId || 'tp-pm-title') + '" tabindex="-1">' + esc(o.title) + '</h2>';
+    var title = '<h2 class="cn-pp-title' + (o.titleGap ? ' provenance-gap' : '') + '" id="' + (o.titleId || 'tp-pm-title') + '" tabindex="-1">' + esc(o.title) + '</h2>';
+    var inRow = !SHOW_KIND && STACK;   // the name level with Add (Phase 1)
+    h += '<div class="tp-pm-typerow __P__is-row' + (SHOW_KIND ? '' : inRow ? ' is-named' : ' is-bare') + '">' + (SHOW_KIND ? '<p class="tp-pm-type">' + esc(o.kind) + '</p>' : inRow ? title : '') + (o.add || '') + '</div>';
+    if (!inRow) h += title;
     if (SHOW_FIT && o.fit) h += '<p class="tp-pm-why provenance-gap">' + esc(o.fit) + '</p>';
-    h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
+    h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts' + (STACK ? ' is-stacked' : '') + '">' +
       '<div><dt>Getting there</dt><dd>' + o.getting + '</dd></div>' + (o.facts || '') + '</dl>';
     h += o.desc ? '<p class="cn-pp-text provenance-gap tp-idea-desc' + (o.descTbc ? ' tp-placeholder' : '') + '">' + esc(o.desc) + '</p>' : '';
     return h + (o.acts || '') + out(o.out);
