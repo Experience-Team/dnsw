@@ -2,39 +2,40 @@
 
 A component that more than one prototype has is kept here once, as a master. No prototype loads a master (the test bed, below, is the one page that does). Each prototype has its
 own copy in its own folder, made by a script, so the prototypes stay separate (CLAUDE.md: each prototype version keeps to its
-own files) and a fix made once reaches every copy when it is copied.
+own files) and a fix made once reaches every copy when it is copied. Phase 2 was archived on 4 Dec 2026
+(`../archive/2026-12-04/phase-2/`), so Phase 1 and Experimental are the prototypes that take copies now.
 
-| Component | What it is | Phase 1 | Phase 2 | Experimental |
-| --- | --- | --- | --- | --- |
-| `where-the-matches/` | Where the matches are: the map and the match list (`#v2-wm`, `#v1-wm`, `#ex-wm`) | with the layers add-on and Add | with the layers add-on | with the layers add-on |
-| `nsw-basemap/` | The drawn NSW base map (coast, harbours, lakes, place names) the map and Phase 2's trip map draw | yes | yes | yes |
-| `fan-spots/` | Sample fan zones, fan villages, pubs and clubs (`window.__G__FanSpots`) | yes | yes | yes (keeps `v1-`) |
-| `fixtures/` | The match fixtures and the data around them (`concepts-fixtures.js`, name kept) | yes | yes | yes |
-| `social/` | Sydney on social, its viewer and its sample data | yes | yes (keeps `tp-soc`) | yes (keeps `tp-soc`) |
-| `drop-goal/` | Drop goal, the game in its own frame: a whole folder, with Invite your mates to play (top right, yellow) in every copy. `TABLE` sets the nation table. The practice kick has its own frame (banner, steps, finger or pointer, lights off then on) in every copy | `v2/drop-goal/`, no nation table | `v1/drop-goal-v2/` | `v1/drop-goal-v2/` |
-| `go-beyond/` | Go beyond the match: regions and road trips in a row of cards | yes | yes | yes |
-| `faqs/` | The Rugby World Cup 2027 FAQs | yes | yes | yes |
-| `header/` | The site header: the host city lockup far left, the logo far right (`#__P__top`) | yes | yes | yes |
-| `play-section/` | Home's Play section: how to play (the game playing itself), which opens the game when tapped (`#tp-home-kick`) | yes | yes (`sb-`) | yes (`sb-`) |
-| `sheet-frame/` | The sheet frame every planner sheet opens in (`#tp-pm`): the panel, scrim, bar, grabber, Save bar, drilling down and back, the stacked form over the plan, closing. Each page draws what a sheet holds and hands it to the frame (`window.__G__SheetFrame`) | no (no planner sheets) | yes | yes |
-| `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan | yes, from the plan |
-| `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes | yes |
-| `section-links/` | Section links: a row of links to the page's sections, pinned to the top once the page is scrolled into, marking the section being read (`#__P__sl`; each page marks its sections with `data-__P__sl`) | yes | not yet | not yet |
-| `share-options/` | Share and export options: the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, with Share on phones only (`__G__Share.create(src)`). From Phase 2's (3 Dec 2026) | yes, drilled down inside Your plan | yes (keeps `tp-ss`), stacked over the open plan | yes (keeps `tp-ss`), stacked over the open plan |
-| `maps-links/` | Every Google Maps and Apple Maps link the plan builds: each place as its coordinates, a suburb or region as a fixed centre point, the name only a label (`window.__G__Maps`, 3 Dec 2026) | yes | no: keeps its own links | yes |
+| Component | What it is | Phase 1 | Experimental |
+| --- | --- | --- | --- |
+| `where-the-matches/` | Where the matches are: the map and the match list (`#v2-wm`, `#v1-wm`, `#ex-wm`) | with the layers add-on and Add | with the layers add-on |
+| `nsw-basemap/` | The drawn NSW base map (coast, harbours, lakes, place names) the map and Experimental's trip map draw | yes | yes |
+| `fan-spots/` | Sample fan zones, fan villages, pubs and clubs (`window.__G__FanSpots`) | yes | yes (keeps `v1-`) |
+| `fixtures/` | The match fixtures and the data around them (`concepts-fixtures.js`, name kept) | yes | yes |
+| `social/` | Sydney on social, its viewer and its sample data | yes | yes (keeps `tp-soc`) |
+| `drop-goal/` | Drop goal, the game in its own frame: a whole folder, with Invite your mates to play (top right, yellow) in every copy. `TABLE` sets the nation table. The practice kick has its own frame (banner, steps, finger or pointer, lights off then on) in every copy | `v2/drop-goal/`, no nation table | `v1/drop-goal-v2/` |
+| `go-beyond/` | Go beyond the match: regions and road trips in a row of cards | yes | yes |
+| `faqs/` | The Rugby World Cup 2027 FAQs | yes | yes |
+| `header/` | The site header: the host city lockup far left, the logo far right (`#__P__top`) | yes | yes |
+| `play-section/` | Home's Play section: how to play (the game playing itself), which opens the game when tapped (`#tp-home-kick`) | yes | yes (`sb-`) |
+| `sheet-frame/` | The sheet frame every planner sheet opens in (`#tp-pm`): the panel, scrim, bar, grabber, Save bar, drilling down and back, the stacked form over the plan, closing. Each page draws what a sheet holds and hands it to the frame (`window.__G__SheetFrame`) | no (no planner sheets) | yes |
+| `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan |
+| `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes |
+| `section-links/` | Section links: a row of links to the page's sections, pinned to the top once the page is scrolled into, marking the section being read (`#__P__sl`; each page marks its sections with `data-__P__sl`) | yes | not yet |
+| `share-options/` | Share and export options: the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, with Share on phones only (`__G__Share.create(src)`). From Phase 2's (3 Dec 2026) | yes, drilled down inside Your plan | yes (keeps `tp-ss`), stacked over the open plan |
+| `maps-links/` | Every Google Maps and Apple Maps link the plan builds: each place as its coordinates, a suburb or region as a fixed centre point, the name only a label (`window.__G__Maps`, 3 Dec 2026) | yes | yes |
 
 Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card (Home's card; its options are `share-options/`),
 Pick a team and the picker, Your plan, and the footer and hero (written into each page's HTML).
 
 ## See them all
 
-`index.html` here (`/wireframes/masters/`) shows every component of Phase 1, Phase 2 and Experimental, grouped: the ones in all
-three first (shared masters, then each prototype's own), then Phase 2 and Experimental, then the ones only one prototype has.
+`index.html` here (`/wireframes/masters/`) shows every component of Phase 1 and Experimental, grouped: the ones in both first
+(shared masters, then each prototype's own), then Experimental's planner, then the ones only one prototype has.
 Each live view frames the prototype's own page with everything else hidden, so it shows what the prototype shows today; it loads
 nothing from this folder. Side by side (the default on a wide window) shows each prototype's version in its own column; One at a
 time keeps the other prototypes loaded behind the buttons, so switching is instant. Cards load as they come near and let go of
-their pages once well out of view. Sheets and layers are opened inside the page the way the page opens them itself (Phase 2 and
-Experimental: a `data-open` element tapped in `#tp-phone`, `tpPicker.openPlan`; Phase 1: `v2Saved.open`, `v2MatchesSheet.open`,
+their pages once well out of view. Sheets and layers are opened inside the page the way the page opens them itself (Experimental:
+a `data-open` element tapped in `#tp-phone`, `tpPicker.openPlan`; Phase 1: `v2Saved.open`, `v2MatchesSheet.open`,
 `v2Play.open`) and shown as the whole screen. Opening only looks; nothing is added or saved. Its list is kept by hand, so change it when a component is added, moved or retired.
 
 **The test bed** (`bed.html`, agreed 2 Dec 2026) is the one page that loads a master. It fills a master's tokens from
@@ -76,15 +77,15 @@ npm run component:check
 
 ## Tokens
 
-| Token | Replaced by | Phase 1 | Phase 2 | Experimental |
-| --- | --- | --- | --- | --- |
-| `__P__` | class and id prefix | `v2-` | `v1-` | `ex-` |
-| `__G__` | global prefix | `v2` | `v1` | `ex` |
-| `__PICKER__` | the team picker's global | `v2Picker` | `tpPicker` | `tpPicker` |
-| `__FLOW__` | the page's `data-flow`, which desktop rules need to outrank the page's layout | `v2` | `c` | `c` |
-| `__H__` | the section heading's level | `h2` | `h3` | `h3` |
+| Token | Replaced by | Phase 1 | Experimental |
+| --- | --- | --- | --- |
+| `__P__` | class and id prefix | `v2-` | `ex-` |
+| `__G__` | global prefix | `v2` | `ex` |
+| `__PICKER__` | the team picker's global | `v2Picker` | `tpPicker` |
+| `__FLOW__` | the page's `data-flow`, which desktop rules need to outrank the page's layout | `v2` | `c` |
+| `__H__` | the section heading's level | `h2` | `h3` |
 
-Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, shared in name with Phase 2.
+Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, the names it kept from Phase 2.
 
 ## Where the matches are
 

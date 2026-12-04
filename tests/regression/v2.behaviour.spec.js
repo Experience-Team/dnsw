@@ -1,6 +1,6 @@
 // Version 2 (Phase 1), setup: it opens, keeps apart from the other prototypes and its saved state is its own; Reset.
 // Split from v2.behaviour.spec.js on 2 Dec 2026; every test keeps its name. Every test also fails on a console error (helpers.js).
-import { test, expect, SIZES, PAGE, settled } from './helpers.js';
+import { test, expect, SIZES, settled } from './helpers.js';
 import { V2, v2url, frameOf, openGame, kickAt, inGame, seePlaces, score, demoOf, playNow, game, state, pitchClick, WIDE, PHONE, openGameAt, showCard, planBtn, sheet, homeWithPlan } from './v2-helpers.js';
 
 test.describe('Version 2', () => {
@@ -29,13 +29,9 @@ test.describe('Version 2', () => {
     await expect(tabs).toHaveText(['Version 2', 'Iterations, none saved yet']);
     await expect(page.locator('.pv-side .pv-tabs a.pv-tab')).toHaveCount(1);
     await expect(page.locator('.pv-tabs .v2-tab-soon')).toHaveAttribute('aria-disabled', 'true');
-    // Version 1 (Options A to C) only from the panel's Open Version 1, never from the tabs
-    const back = page.locator('.pv-side a[href*="prototype-pick-your-team.html"]');
-    await expect(back).toHaveCount(1);
-    await expect(back).toHaveText('Open Version 1');
-    expect(await page.locator('.pv-tabs a[href*="prototype-pick-your-team.html"]').count()).toBe(0);
-    await back.click();
-    await expect(page).toHaveURL(/prototype-pick-your-team\.html\?phase=2$/);
+    // No way to Version 1 (Phase 2), archived on 4 Dec 2026: the panel's Open Version 1 block went with it
+    await expect(page.locator('.pv-side a[href*="prototype-pick-your-team.html"]')).toHaveCount(0);
+    await expect(page.locator('.v2-v1link')).toHaveCount(0);
   });
 
   test('the Settings menu lists only Version 2', async ({ page }) => {
@@ -90,20 +86,6 @@ test.describe('Version 2', () => {
     await page.goto(`${V2}?theme=hifi&reset`);
     expect(await page.evaluate(() => localStorage.getItem('x'))).toBeNull();
     expect(new URL(page.url()).search).toBe('?theme=hifi');
-  });
-
-  // Options A to C link to Version 2 once, from the left panel above View on your phone, and not from their tabs
-  test('Options A to C link to Version 2 only from the panel, one way', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    for (const q of ['', '?flow=a', '?flow=c']) {
-      await page.goto(`${PAGE}${q}`);
-      const links = page.locator('a[href*="prototype-pick-your-team-v2"]');
-      await expect(links).toHaveCount(1);
-      await expect(links.first()).toHaveText('Open Version 2');
-      expect(await page.locator('.pv-tabs a[href*="prototype-pick-your-team-v2"]').count()).toBe(0);
-    }
-    await page.locator('.pv-v2link-go').click();
-    await expect(page).toHaveURL(/prototype-pick-your-team\.html\?phase=1$/);
   });
 
   test('Reset prototype (the button beside the phone) clears the picked team and Your plan', async ({ page }) => {

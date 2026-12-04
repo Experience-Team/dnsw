@@ -10,9 +10,9 @@ const SOC = CFG.components.social;
 const VERSIONS = Object.keys(SOC.in).map((k) => {
   const p = { ...CFG.prototypes[k], ...((SOC.settings || {})[k] || {}) };
   // Where the viewer (prototype-pick-your-team.html) shows it: its ?phase= and its frame
-  const viewer = { phase1: { phase: '1', frame: 'sh-f2' }, phase2: { phase: '2', frame: 'sh-f1' }, experimental: { phase: 'experimental', frame: 'sh-f3' } }[k];
-  // Its heading: Sydney & NSW on social in Phase 1 and Experimental (3 Dec 2026); Phase 2 is frozen on Sydney on social
-  const title = k === 'phase2' ? 'Sydney on social' : 'Sydney & NSW on social';
+  const viewer = { phase1: { phase: '1', frame: 'sh-f2' }, experimental: { phase: 'experimental', frame: 'sh-f3' } }[k];
+  // Its heading: Sydney & NSW on social in Phase 1 and Experimental (3 Dec 2026)
+  const title = 'Sydney & NSW on social';
   // FANS false (Phase 1, 3 Dec 2026): the Marrickville pub crawl post (9 Nov, the last) is left out while pubs to watch the
   // matches at are hidden, so the last post is After dark in the west (12 Nov)
   const fans = !(p.tokens && p.tokens.FANS === 'false');

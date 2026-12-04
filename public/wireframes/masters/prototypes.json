@@ -11,16 +11,6 @@
       "flow": "v2",
       "heading": "h2"
     },
-    "phase2": {
-      "name": "Phase 2",
-      "page": "prototype-pick-your-team-v1-frame.html",
-      "dir": "v1",
-      "prefix": "v1-",
-      "global": "v1",
-      "picker": "tpPicker",
-      "flow": "c",
-      "heading": "h3"
-    },
     "experimental": {
       "name": "Experimental",
       "page": "experimental/frame.html",
@@ -39,7 +29,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "why": {
@@ -64,9 +53,6 @@
         "phase1": [
           "layers"
         ],
-        "phase2": [
-          "layers"
-        ],
         "experimental": [
           "layers"
         ]
@@ -86,18 +72,6 @@
             "WMPINCH": "true",
             "WMMULTI": "false",
             "FANS": "false"
-          }
-        },
-        "phase2": {
-          "tokens": {
-            "SPOTG": "v1",
-            "WMADD": "false",
-            "VENUE": "null",
-            "WMSPLIT": "false",
-            "WMCROSS": ":not(*)",
-            "WMPINCH": "false",
-            "WMMULTI": "true",
-            "FANS": "true"
           }
         },
         "experimental": {
@@ -120,7 +94,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
@@ -141,7 +114,6 @@
       "keepNames": true,
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "why": {
@@ -160,18 +132,9 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
-        "phase2": {
-          "prefix": "tp-",
-          "global": "tp",
-          "filePrefix": "v1-",
-          "tokens": {
-            "FANS": "true"
-          }
-        },
         "experimental": {
           "prefix": "tp-",
           "global": "tp",
@@ -188,7 +151,6 @@
       },
       "why": {
         "all": "Sydney on social, its viewer and its sample data. From Phase 2's copy (2 Dec 2026), whose Visit links open the real Instagram and TikTok accounts in a new tab; Phase 1's were placeholders until then.",
-        "phase2": "Phase 2 and Experimental keep their tp-soc classes, tpSocial global and v1-social.js file names, which their pages and tests use.",
         "experimental": "As Phase 2.",
         "keepNames": "concepts-social.js is the data file the pages load by that name.",
         "tokens": "FANS: false in Phase 1 (3 Dec 2026, approved), which leaves out the Marrickville pub crawl post while pubs to watch the matches at are hidden; true in Phase 2 (frozen) and Experimental."
@@ -208,7 +170,6 @@
       "folder": true,
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
@@ -225,21 +186,6 @@
             "LOGOFOOT": "true",
             "DGFILL": "true",
             "FANS": "false"
-          }
-        },
-        "phase2": {
-          "dest": "drop-goal-v2",
-          "tokens": {
-            "PLAY": "sbPlay",
-            "SAVED": "sbSaved",
-            "STORE": "flow-c:",
-            "NAME": "Phase 2",
-            "TABLE": "true",
-            "FOCUSRING": "",
-            "VENUE": "null",
-            "LOGOFOOT": "false",
-            "DGFILL": "false",
-            "FANS": "true"
           }
         },
         "experimental": {
@@ -271,7 +217,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
@@ -280,13 +225,6 @@
             "B": "v2-p1",
             "H2": "h3",
             "ADD": "<button type=\"button\" class=\"v2-add\" data-v2-add=\"region:{id}\"></button>"
-          }
-        },
-        "phase2": {
-          "tokens": {
-            "B": "v1-p",
-            "H2": "h4",
-            "ADD": ""
           }
         },
         "experimental": {
@@ -308,7 +246,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "why": {
@@ -320,12 +257,6 @@
           "tokens": {
             "VENUE": "window.cnVenue",
             "FANS": "false"
-          }
-        },
-        "phase2": {
-          "tokens": {
-            "VENUE": "null",
-            "FANS": "true"
           }
         },
         "experimental": {
@@ -343,7 +274,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
@@ -353,14 +283,6 @@
             "FIT": "false",
             "STACK": "true",
             "ISFOOT": "40px"
-          }
-        },
-        "phase2": {
-          "tokens": {
-            "KIND": "true",
-            "FIT": "true",
-            "STACK": "false",
-            "ISFOOT": "16px"
           }
         },
         "experimental": {
@@ -388,7 +310,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "why": {
@@ -401,13 +322,6 @@
             "SPOTG": "v2",
             "FANS": "false",
             "TEXT": "true"
-          }
-        },
-        "phase2": {
-          "tokens": {
-            "SPOTG": "v1",
-            "FANS": "true",
-            "TEXT": "false"
           }
         },
         "experimental": {
@@ -426,7 +340,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "why": {
@@ -440,7 +353,6 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
@@ -448,14 +360,6 @@
           "tokens": {
             "PLAY": "v2Play",
             "GAME": "v2/drop-goal/index.html"
-          }
-        },
-        "phase2": {
-          "prefix": "sb-",
-          "global": "sb",
-          "tokens": {
-            "PLAY": "sbPlay",
-            "GAME": "v1/drop-goal-v2/index.html"
           }
         },
         "experimental": {
@@ -469,7 +373,6 @@
       },
       "why": {
         "all": "Home's Play section: how to play (the game playing itself), which opens the game when tapped (Play now and Or see all the places removed 3 Dec 2026). From Phase 1's (2 Dec 2026, asked for): Phase 2 and Experimental take its intro line and its desktop layout (the words in 4 columns, the picture in 8).",
-        "phase2": "Phase 2 and Experimental keep their sb- ids and classes and sbDemoSync, which their game layer (sb-play.js) and tests use.",
         "experimental": "As Phase 2.",
         "tokens": "PLAY is the page's game layer (its isOpen); GAME is the game's page, relative to the prototype's page."
       }
@@ -480,7 +383,6 @@
         "sheet-frame.css"
       ],
       "in": {
-        "phase2": [],
         "experimental": []
       },
       "why": {
@@ -506,15 +408,9 @@
       ],
       "in": {
         "phase1": [],
-        "phase2": [],
         "experimental": []
       },
       "settings": {
-        "phase2": {
-          "prefix": "tp-",
-          "global": "tp",
-          "filePrefix": "v1-"
-        },
         "experimental": {
           "prefix": "tp-",
           "global": "tp",
@@ -523,7 +419,6 @@
       },
       "why": {
         "all": "Share and export options (3 Dec 2026, asked for): the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, and the rule that Share (the phone's own share options) shows on phones only. From Phase 2's (agreed 3 Dec 2026), so Phase 1 takes its icons, the panel under a row, the toast and Send again. Each page keeps the sheet the options open in and what its plan holds (the text formats, table, calendar and maps lists, link), handed over as src.",
-        "phase2": "Phase 2 and Experimental keep their tp-ss ids and classes and the v1- file name, which their pages, annotations and tests use.",
         "experimental": "As Phase 2."
       }
     },

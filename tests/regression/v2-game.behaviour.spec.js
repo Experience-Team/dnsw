@@ -1,6 +1,6 @@
 // Version 2 (Phase 1), Drop goal: the kick, the result card, the places and the watch parties.
 // Split from v2.behaviour.spec.js on 2 Dec 2026; every test keeps its name. Every test also fails on a console error (helpers.js).
-import { test, expect, SIZES, PAGE, settled } from './helpers.js';
+import { test, expect, SIZES, settled } from './helpers.js';
 import { V2, v2url, frameOf, openGame, kickAt, inGame, seePlaces, score, demoOf, playNow, game, state, pitchClick, WIDE, PHONE, openGameAt, showCard, planBtn, sheet, homeWithPlan } from './v2-helpers.js';
 
 test.describe('Version 2', () => {
@@ -381,11 +381,11 @@ test.describe('Version 2', () => {
     await expect(inGame(page).locator('#dg-r-match')).toContainText('England v Wales');
   });
 
-  // The watch parties themselves stay in the shared game (masters/drop-goal) for Phase 2 and Experimental, and for Phase 1 once
-  // it has the data; checked on Phase 2's copy, where FANS is true
-  test('Watch parties (Phase 2\'s copy): a team with no NSW match gets its own, each once before a repeat, all sample', async ({ page }) => {
+  // The watch parties themselves stay in the shared game (masters/drop-goal) for Experimental, and for Phase 1 once it has the
+  // data; checked on Experimental's copy, where FANS is true (Phase 2's copy, checked until 4 Dec 2026, is archived)
+  test('Watch parties (Experimental\'s copy): a team with no NSW match gets its own, each once before a repeat, all sample', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/wireframes/v1/drop-goal-v2/index.html?theme=hifi&team=Scotland');
+    await page.goto('/wireframes/experimental/v1/drop-goal-v2/index.html?theme=hifi&team=Scotland');
     const got = await page.evaluate(() => {
       const F = window.cnFixtures, P = window.DG2Parties, teams = window.DG2Kit.TEAMS;
       const plays = (t, nsw) => F.some((f) => f.t && f.t.split(' v ').indexOf(t) > -1 && (nsw ? !f.a : true));
