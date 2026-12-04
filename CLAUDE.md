@@ -144,7 +144,8 @@ list as set out in "Adding standing flags" above, and add it once the user has a
 2. **Choices behave like what they mean.** An "all", "any" or "none" option replaces specific picks, and picking a
    specific item replaces it, so the two never mix.
 3. **Every multi-select can be cleared.** If people can pick several things, give them one action to clear them all
-   and start again, shown only when something is picked.
+   and start again, shown only once two or more are picked; with one, unpicking it already starts again. For example,
+   Clear teams on Home (agreed 3 Dec 2026).
 4. **Walk every combination before handing over.** Pick, unpick, mix, clear, change your mind, reload, keyboard only and
    reduced motion. Use every control from every place it appears and in every starting state: inside sheets and stacked
    sheets as well as on the page, and before a team is picked as well as after. Check every instance and variation of

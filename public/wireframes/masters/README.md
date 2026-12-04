@@ -111,6 +111,10 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   window's on desktop, where the map runs across the column above it, wider than tall), with a dot per card under it (`#__P__wm-pager`,
   the card at the row's start marked) and, where there's a mouse, Previous and Next beside the dots. The dots are named
   `pager` and `pg` because the layers add-on already uses `__P__wm-dot` for its map pins.
+- **Split filters** (`WMSPLIT`, 3 Dec 2026; true in Phase 1 and Experimental, false in Phase 2): whose matches ([Team]'s
+  matches or All matches, only when the team has NSW matches) sits between the intro and the map, so the cards follow
+  straight on from the map and its key; Later rounds is a switch on the count's line above the cards; Sydney and Newcastle
+  are buttons on the map that move only the map. Without it (Phase 2) the filters are one row of chips under the map.
 - From Phase 1's copy, with two things made the same everywhere on 1 Dec 2026: the team's flag on its rows, and on a phone the
   filters in one row that scrolls sideways to the screen's edges, keeping the filter that is on in view.
 - The map opens full screen (2 Dec 2026, the pattern of Phase 2's trip map): an icon in its top right corner, then a layer over

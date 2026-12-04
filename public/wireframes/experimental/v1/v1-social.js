@@ -1,4 +1,4 @@
-/* COPY of masters/social/social.js for Experimental (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:0e811320fb2f copy:a382ec656ce0 */
+/* COPY of masters/social/social.js for Experimental (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:7b9df0ecc114 copy:0e5660f0ff6c */
 /* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy). The Home section (#tp-soc): a ring for each account that has
    stories, a row of recent posts and a Visit button for each account; and the viewer, over the whole phone, which plays an
    account's stories or shows one post. Data: window.cnSocial (concepts-social.js, all gap fields, invented sample content;
@@ -18,6 +18,14 @@
   /* FANS: false in Phase 1, which hides pubs to watch the matches at until it has the data (3 Dec 2026, approved), so the
      Marrickville pub crawl post is left out there (prototypes.json) */
   if (!true) posts = posts.filter(function (p) { return !/\bpub/i.test(p.caption || ''); });
+  /* NSWSOC: Visit NSW's accounts beside Sydney's (4 Dec 2026, asked for) in Phase 1 and Experimental; false in Phase 2, which
+     is frozen, so its accounts, stories and posts stay Sydney's only (prototypes.json) */
+  if (!true) {
+    var nswIds = accounts.filter(function (a) { return a.nsw; }).map(function (a) { return a.id; });
+    accounts = accounts.filter(function (a) { return !a.nsw; });
+    stories = stories.filter(function (s) { return nswIds.indexOf(s.account) < 0; });
+    posts = posts.filter(function (p) { return nswIds.indexOf(p.account) < 0; });
+  }
   if (!accounts.length) return; // empty state: nothing to follow, so the section stays hidden
   sec.hidden = false;
   var STORE = 'tp-soc-v1', MS = 5000;
@@ -69,12 +77,14 @@
   }).join('');
   visit.innerHTML = accounts.map(function (a) {
     var p = LABEL[a.platform] || a.platform;
-    return '<a class="tp-soc-btn" ' + visitHref(a) + ' data-soc-visit="' + a.id + '">' + (ICON[a.platform] || '') + 'Visit ' + esc(p) + EXT + (a.url ? NEWTAB : '') + '</a>';
+    // With two accounts on one platform (Sydney and NSW, 4 Dec 2026) each button names its account: Visit Sydney on Instagram
+    var two = accounts.some(function (b) { return b !== a && b.platform === a.platform; });
+    return '<a class="tp-soc-btn" ' + visitHref(a) + ' data-soc-visit="' + a.id + '">' + (ICON[a.platform] || '') + 'Visit ' + (two ? esc(a.name) + ' on ' : '') + esc(p) + EXT + (a.url ? NEWTAB : '') + '</a>';
   }).join('');
 
   function visitNote(id, into) {
     var a = acc(id) || {}, p = LABEL[a.platform] || '';
-    into.textContent = 'Placeholder link: it goes to the Sydney ' + p + ' account once the address is confirmed.';
+    into.textContent = 'Placeholder link: it goes to the ' + (a.name || 'Sydney') + ' ' + p + ' account once the address is confirmed.';
     clearTimeout(into._t); into._t = setTimeout(function () { into.textContent = ''; }, 4000);
   }
 
