@@ -90,13 +90,18 @@
       if (b[0] === 'i') return '<div class="ph-img tp-art-img tp-art-fig" data-img="' + esc(b[1]) + '" role="img" aria-label="' + esc(imgOf(b[2])) + '"></div>';
       return '<p>' + esc(b[1]) + '</p>';
     }).join('') + '</div>';
-    // For reading, search and answer engines: one short answer that stands alone, then facts, questions and places
+    // Places in this article (8 Dec 2026, asked for): every place it names, each with Add (the articles component draws the list)
+    h += ART.placesHtml(a, function (p, a) { return window.exMapAdd ? window.exMapAdd.html('art', a.slug + '/' + p.id) : ''; });
+    // For reading, search and answer engines: one short answer that stands alone, then facts, questions and, where they are only
+    // names (the fan zones article), the places
     if (!ART.tbc(a)) {
     h += '<section class="tp-art-aeo" aria-labelledby="tp-art-aeo-h"><h3 class="tp-sec-title" id="tp-art-aeo-h">Quick answers</h3>';
     h += '<div class="tp-art-short"><h4>' + esc(a.q) + '</h4><p>' + esc(a.answer) + '</p></div>';
     h += '<h4>Key facts</h4><dl class="tp-art-facts">' + a.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>';
     h += '<h4>Questions people ask</h4><div class="tp-art-faqs">' + a.faqs.map(function (f) { return '<div class="tp-art-faq"><h5>' + esc(f[0]) + '</h5><p>' + esc(f[1]) + '</p></div>'; }).join('') + '</div>';
-    h += '<h4>Places in this article</h4><ul class="tp-art-places">' + a.places.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></section>';
+    var named = a.places.filter(function (p) { return typeof p === 'string'; });
+    if (named.length) h += '<h4>Places in this article</h4><ul class="tp-art-places">' + named.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+    h += '</section>';
     }
     var more = ART.grid().filter(function (x) { return x.slug !== a.slug; }).slice(0, 4);
     h += '<section class="tp-art-more" aria-labelledby="tp-art-more-h"><h3 class="tp-sec-title" id="tp-art-more-h">More to read</h3><ul class="tp-reads">' + more.map(tile).join('') + '</ul>';
@@ -116,7 +121,7 @@
     var data = [
       { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.dek, articleSection: a.cat, inLanguage: 'en-AU',
         dateModified: UPDATED_ISO, author: { '@type': 'Organization', name: 'Destination NSW' }, publisher: { '@type': 'Organization', name: 'Destination NSW' },
-        about: a.places.map(function (p) { return { '@type': 'Place', name: p }; }) },
+        about: a.places.map(function (p) { return { '@type': 'Place', name: p.name || p }; }) },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [[a.q, a.answer]].concat(a.faqs).map(function (f) {
         return { '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } }; }) },
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [

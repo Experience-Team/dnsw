@@ -1,4 +1,4 @@
-/* COPY of masters/articles/articles.css for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:d499c3203802 copy:3047122ac413 */
+/* COPY of masters/articles/articles.css for Phase 2 (ex-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:9ac1300aa969 copy:d577b8af8abc */
 /* The article grid, styles (2 Dec 2026). One master, which no page loads: it is copied with npm run component:copy. The tiles'
    other styles (.tp-read, -img, -cat, -t, -m) are each page's own, the same in every prototype. */
 
@@ -25,3 +25,15 @@
 #tp-phone .ex-art-fz-dl dd { margin: 0; font-size: var(--fs-sm); line-height: 1.45; }
 #tp-phone .ex-art-fz-has { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 #tp-phone .ex-art-fz-has li { padding: 2px 10px; border-radius: 999px; background: var(--c-fill-soft, rgba(17, 17, 17, .06)); font-size: var(--fs-xs); font-weight: var(--fw-semi); }
+/* Places in this article (8 Dec 2026, asked for): every place the article names, one row each, with Add at the right. Space,
+   not boxes: a soft rule between rows, the name and its kind and area tight together */
+#tp-phone .tp-art-pl { margin-top: var(--space-7); padding-top: var(--space-5); border-top: var(--bw-1, 1px) solid var(--c-line-soft); }
+#tp-phone .tp-art-pl-lede { margin: var(--space-2) 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--c-ink-2, #444); }
+#tp-phone .tp-art-pl-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; counter-reset: tp-art-pl; }
+#tp-phone .tp-art-pl-row { counter-increment: tp-art-pl; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); padding: var(--space-3) 0; border-bottom: var(--bw-1, 1px) solid var(--c-line-soft); }
+#tp-phone .tp-art-pl-row::before { content: counter(tp-art-pl); align-self: start; font-size: var(--fs-sm); font-weight: var(--fw-bold, 700); line-height: 1.5rem; color: var(--c-ink-3, #625d55); font-variant-numeric: tabular-nums; }
+#tp-phone .tp-art-pl-txt { min-width: 0; }
+#tp-phone .tp-art-pl-name { margin: 0; font-size: var(--fs-md, 1rem); font-weight: var(--fw-bold, 700); line-height: 1.5rem; }
+#tp-phone .tp-art-pl-meta { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2, #444); }
+#tp-phone .tp-art-pl-row > button { margin: 0; }
+#tp-phone .tp-art-pl-row:last-child { border-bottom: 0; }

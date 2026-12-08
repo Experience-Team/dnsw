@@ -52,7 +52,7 @@
     var k = window.DG2Kit && window.DG2Kit.kitFor(team()), b = k && k.ball;
     return b ? { bg: b.stripe, band: b.stripe2 } : { bg: '#256a3e', band: '#fdce01' };
   }
-  function isMine(x) { return x && (x.kind === 'kick' || x.kind === 'v2art' || x.kind === 'v2idea' || x.kind === 'v2spot' || x.kind === 'v2region'); }
+  function isMine(x) { return x && (x.kind === 'kick' || x.kind === 'v2art' || x.kind === 'v2idea' || x.kind === 'v2spot' || x.kind === 'v2region' || x.kind === 'v2place'); }
   function mine() { return (state.added || []).filter(isMine); }
   function rowOf(it) {
     // An idea or a fan zone or pub added from the map's sheet (30 Nov 2026, v2-phase1.js)
@@ -69,6 +69,11 @@
     if (it.kind === 'v2region') {
       var rg = REGIONS().filter(function (x) { return x.id === it.ref; })[0]; if (!rg) return null;
       return { id: it.id, type: 'Region', name: rg.n, line: 'Go beyond the match', place: { kind: 'region' }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(rg.img) + '" aria-hidden="true"></span>' };
+    }
+    // A place from an article's Places in this article (8 Dec 2026, the articles component): its kind and area, and the article
+    if (it.kind === 'v2place') {
+      var pa = window.v2Articles && window.v2Articles.placeBy(it.art, it.ref), pl = pa && pa.place; if (!pl) return null;
+      return { id: it.id, type: 'Place', name: pl.name, line: pl.kind + ' \u00b7 ' + pl.area + (pl.sample ? ' (sample)' : ''), place: { kind: 'spot', host_city: pl.city, location: pl.name + ', ' + pl.area, ll: pl.ll }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(pl.name)) + '" aria-hidden="true"></span>' };
     }
     if (it.kind === 'v2art') {
       var a = ARTS.filter(function (x) { return x.slug === it.art; })[0]; if (!a) return null;
@@ -156,6 +161,9 @@
     if (k === 'art') { x = ARTS.filter(function (a) { return a.slug === ref; })[0]; return x && { id: artId(ref), title: x.title, rec: { kind: 'v2art', art: ref } }; }
     if (k === 'idea') { x = DESTS.filter(function (a) { return a.id === ref; })[0]; return x && { id: 'v2idea:' + ref, title: x.title, rec: { kind: 'v2idea', ref: ref } }; }
     if (k === 'region') { x = REGIONS().filter(function (a) { return a.id === ref; })[0]; return x && { id: 'v2region:' + ref, title: x.n, rec: { kind: 'v2region', ref: ref } }; }
+    // "place:<article slug>/<place id>": a place from an article's Places in this article (8 Dec 2026)
+    if (k === 'place') { var s = ref.slice(0, ref.indexOf('/')), pid = ref.slice(ref.indexOf('/') + 1), pb = window.v2Articles && window.v2Articles.placeBy(s, pid);
+      return pb && { id: 'v2place:' + ref, title: pb.place.name, rec: { kind: 'v2place', art: s, ref: pid } }; }
     if (k === 'spot') { x = SPOTS.filter(function (a) { return a.id === ref; })[0]; return x && { id: 'v2spot:' + ref, title: x.name, rec: { kind: 'v2spot', ref: ref } }; }
     return null;
   }
