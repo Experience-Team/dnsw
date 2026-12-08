@@ -39,9 +39,16 @@
   in Your plan (those outside NSW show their city; where to watch them waits for data) and sets the team in Drop goal. Don't propose
   moving or personalising the articles, or features Phase 1 has no data for (where to watch for teams with no NSW
   match, tickets); record them in the annotations as later phases instead.
-- The prototypes are for approval, not a development hand-off. Spend the time on what an approver sees: it looks and
+- **Phase 1 is being readied for development handoff (agreed 9 Dec 2026).** Its code is a reference implementation that
+  developers rebuild in their own stack. Keep it framework-free with no build step, and spend the time on readability,
+  clear boundaries, documentation and WCAG 2.2 AA. In Phase 1 the approval-only shortcuts no longer apply: check reflow
+  at 320 CSS pixels, and build features that wait for data (for example fan zones and pubs) behind a switch with a data
+  adapter, so turning them on needs no rebuild. A part waiting for its data counts as waiting for a state, so it is
+  hidden, not removed. Phase 2 stays an approval prototype. The plan is the Phase 1 handoff plan
+  (https://claude.ai/artifact/7fmPFjuSsD8K7DRU2oLt1h), and `docs/phase-1/architecture.md` maps how Phase 1 is built.
+- Phase 2 is for approval, not a development hand-off. Spend the time on what an approver sees: it looks and
   feels polished on a current phone (390 wide) and on desktop. Don't spend time on hardening a developer would do
-  later. For example, don't check or fix layouts for a 320px device.
+  later. For example, don't check or fix Phase 2's layouts for a 320px device.
 
 # Previews
 
@@ -69,16 +76,17 @@ When the user gives a new standing flag, a correction, or a "you missed X" as a 
 
 # How to work
 
-**Reduced motion is on hold (from 2 Dec 2026, until the user says otherwise).** The prototypes are for approval, so don't
+**Reduced motion is on hold in Phase 2 (from 2 Dec 2026, until the user says otherwise).** In Phase 1 it is built, checked
+and tested again, as part of the handoff (agreed 9 Dec 2026); the rest of this entry applies to Phase 2 only. Phase 2 is for approval, so don't
 build, check, test or fix reduced-motion behaviour, and don't list it as owed in catch-ups or handovers. Where a rule below
 mentions reduced motion (checks 4, 10 and 11, the catch-up list), skip that part. Existing reduced-motion code and tests
 stay as they are: don't remove them, and don't spend time on them when they fail.
 
-**Focus states stay hidden (from 3 Dec 2026, widened 4 Dec, until the user says otherwise).** Every visible focus state
-(outlines, rings drawn as shadows, focus borders and the phone's tap flash) stays hidden in every prototype being filmed
-(Phase 1 and Phase 2, the folder `experimental/`), as they get in the way of the videos. Each has its own `no-focus-ring.css`. When a control or a
-new prototype is added, check it shows no focus state. Don't remove them, don't list visible focus as a gap in critiques,
-audits or handovers, and don't spend time on focus-ring styling.
+**Focus states (filming ended 9 Dec 2026 for both Phase 1 and Phase 2).** Focus states were hidden from 3 Dec 2026 while
+videos were recorded, and each prototype still has its own `no-focus-ring.css`. Phase 1's is deleted in the handoff's
+accessibility step, and its focus states are then built and checked. Phase 2's is deleted in its next change that touches
+the page. Phase 2 is for approval, so don't spend time on its focus-ring styling beyond checking that what shows isn't
+broken.
 
 **During a session**
 
