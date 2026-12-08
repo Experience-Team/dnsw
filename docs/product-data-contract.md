@@ -760,3 +760,61 @@ Not held, and not invented: story expiry or posting time, like and view counts, 
   "url": "string | null"
 }
 ```
+
+---
+
+## 22. Fan zones and pubs
+
+Added 9 December 2026 for Phase 1's handoff, confirmed by the user as `gap`. Places to watch the matches with other fans in
+NSW: official fan zones and fan villages, and pubs and clubs showing the matches. The map's Fan zones and pubs layer, the
+place sheet and Your plan read them. The layer is switched off in Phase 1 (`window.v2Fans = false`) until real data arrives,
+and is due soon after; the prototype's sample data (`v2-fanspots.js`, every detail made up and marked Sample wherever it
+shows) already uses this shape, so turning it on is a data change plus the switch. The prototype's own key names are given
+in brackets where they differ.
+
+**`id`** — `gap`, `source: authored`. Stable key; Your plan saves it (kind `v2spot`). Empty state: the place is not offered.
+
+**`name`** — `gap`, `source: authored`. Pin label, sheet heading and plan row. Empty state: the place is not offered.
+
+**`kind`** — `gap`, `source: authored`. One of `fan_zone`, `fan_village`, `pub`, `club`. Shown as the type line ("Fan
+zone", "Pub"). Empty state: shown as "Place to watch".
+
+**`host_city`** (`city`) — `gap`, `source: derived` (`sydney` or `newcastle`, the host city it is in or nearer). Groups the
+list and gives Your plan its "fits" line. Empty state: listed without a city.
+
+**`suburb`** — `gap`, `source: authored`. A suburb or venue, never a region label (North Shore, Inner West). Shown under the
+name. Empty state: left out.
+
+**`location`** (`ll`) — `gap`, `source: authored`. `[lat, lng]`. The map pin and the Add to maps links, which always go by
+coordinates. Empty state: no pin and no maps link; the place is still listed.
+
+**`address`** (`addr`) — `gap`, `source: authored`. Fan zones and fan villages only. Shown in the sheet. Empty state: left
+out.
+
+**`transport`** — `gap`, `source: authored`. One sentence on getting there. Shown in the sheet. Empty state: left out.
+
+**`opening`** (`opens`) — `gap`, `source: authored`. Plain words ("Daily 11am to 10pm. Match nights until 11:30pm.").
+Empty state: "Opening times to be confirmed".
+
+**`has`** — `gap`, `source: authored`. Up to six short labels (Big screens, Free entry, Step-free access). Shown as chips
+in the sheet. Empty state: the chips are left out.
+
+Not held, and not invented: capacity, entry price or booking, live crowd levels, which matches a pub or club shows,
+accessibility beyond a "Step-free" label, and pictures (the sheet uses a drawn poster, as watch parties do).
+
+Empty state for the module: with no records the layer's switch stays hidden, even when `v2Fans` is on.
+
+```json
+"fan_spot": {
+  "id": "string",
+  "name": "string",
+  "kind": "fan_zone | fan_village | pub | club",
+  "host_city": "sydney | newcastle | null",
+  "suburb": "string | null",
+  "location": "[lat, lng] | null",
+  "address": "string | null",
+  "transport": "string | null",
+  "opening": "string | null",
+  "has": ["string"]
+}
+```

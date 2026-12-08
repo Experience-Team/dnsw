@@ -206,11 +206,11 @@ The data contract, `docs/product-data-contract.md`, is the source of truth. Ever
 | Destinations and ideas | `concepts-destinations.js`, `concepts-geo.js` | Section 19 | `gap`, fixtures; geography partly made up (15 Nov 2026) |
 | Watch parties | `drop-goal/watch-parties.js` | Section 20 | Invented sample; off in Phase 1 |
 | Social posts | `concepts-social.js` | Section 21 | Sample |
-| Fan zones and pubs | `v2-fanspots.js` | None yet | Sample; off in Phase 1, due soon after (handoff step 4 adds a section and an adapter) |
-| Articles and their places | `concepts-articles.js` | None yet | Blurbs are official copy and are never trimmed; bodies are dummy text; made-up businesses are flagged sample |
-| FAQs | `v2-faqs.js` | None yet | Authored in the script |
-| Newsletter sign-up | page markup | None yet | Faked: no submit |
-| Share link format | `v2-saved.js` | None yet | See section 7 |
+| Fan zones and pubs | `v2-fanspots.js` | Section 22 | `gap`, sample; off in Phase 1, due soon after (handoff step 4 adds an adapter) |
+| Articles and their places | `concepts-articles.js` | `content-model.md` | Blurbs are official copy and are never trimmed; bodies are dummy text; made-up businesses are flagged sample |
+| FAQs | `v2-faqs.js` | `content-model.md` | Authored in the script |
+| Newsletter sign-up | page markup | `content-model.md` (integration) | Faked: no submit |
+| Share link format | `v2-saved.js` | `content-model.md` (integration) | See section 7 |
 | Match-day transport | `concepts-fixtures.js` | Section 11 | Placeholder, marked |
 
 ## 11. Fan zones and pubs switch
