@@ -82,13 +82,11 @@ build, check, test or fix reduced-motion behaviour, and don't list it as owed in
 mentions reduced motion (checks 4, 10 and 11, the catch-up list), skip that part. Existing reduced-motion code and tests
 stay as they are: don't remove them, and don't spend time on them when they fail.
 
-**Focus states stay hidden in Phase 2 (from 3 Dec 2026, widened 4 Dec, until the user says otherwise).** Phase 1's
-filming ended on 9 Dec 2026: its `no-focus-ring.css` is deleted in the handoff's accessibility step, and its focus states
-are then built and checked (agreed 9 Dec 2026). The rest of this entry applies to Phase 2 only. Every visible focus state
-(outlines, rings drawn as shadows, focus borders and the phone's tap flash) stays hidden in Phase 2 (the folder `experimental/`),
-as they get in the way of the videos. It has its own `no-focus-ring.css`. When a control or a
-new prototype is added, check it shows no focus state. Don't remove them, don't list visible focus as a gap in critiques,
-audits or handovers, and don't spend time on focus-ring styling.
+**Focus states (filming ended 9 Dec 2026 for both Phase 1 and Phase 2).** Focus states were hidden from 3 Dec 2026 while
+videos were recorded, and each prototype still has its own `no-focus-ring.css`. Phase 1's is deleted in the handoff's
+accessibility step, and its focus states are then built and checked. Phase 2's is deleted in its next change that touches
+the page. Phase 2 is for approval, so don't spend time on its focus-ring styling beyond checking that what shows isn't
+broken.
 
 **During a session**
 
