@@ -83,8 +83,8 @@ mentions reduced motion (checks 4, 10 and 11, the catch-up list), skip that part
 stay as they are: don't remove them, and don't spend time on them when they fail.
 
 **Focus states stay hidden in Phase 2 (from 3 Dec 2026, widened 4 Dec, until the user says otherwise).** Phase 1's
-`no-focus-ring.css` is deleted once its filming ends, and its focus states are then built and checked as part of the
-handoff (agreed 9 Dec 2026); until then they stay hidden as below. Every visible focus state
+filming ended on 9 Dec 2026: its `no-focus-ring.css` is deleted in the handoff's accessibility step, and its focus states
+are then built and checked (agreed 9 Dec 2026). The rest of this entry applies to Phase 2 only. Every visible focus state
 (outlines, rings drawn as shadows, focus borders and the phone's tap flash) stays hidden in every prototype being filmed
 (Phase 1 and Phase 2, the folder `experimental/`), as they get in the way of the videos. Each has its own `no-focus-ring.css`. When a control or a
 new prototype is added, check it shows no focus state. Don't remove them, don't list visible focus as a gap in critiques,
