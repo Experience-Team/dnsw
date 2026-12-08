@@ -2517,8 +2517,14 @@
      is saved to the plan and goes into a free day once the days are set (tp.slotSaved), or waits in Saved, not placed yet. Add
      again takes it out. The item carries its point (ll) so the plan's map can pin it. */
   var MAP_DEST = window.cnDestinations || [], MAP_SPOTS = window.v1FanSpots || [], MAP_KINDS = window.v1FanKinds || {};
-  function mapKey(k, ref) { return (k === 'idea' ? 'i:' : 'fs:') + ref; }
+  /* An article's places (8 Dec 2026, asked for): k 'art', ref '<article slug>/<place id>', from Places in this article on the
+     article page (concepts-home.js draws the buttons; the articles component holds the places). Saved like a fan zone or pub */
+  function mapKey(k, ref) { return (k === 'idea' ? 'i:' : k === 'art' ? 'ap:' : 'fs:') + ref; }
   function mapItem(k, ref) {
+    if (k === 'art') {
+      var pb = window.exArticles && window.exArticles.placeBy(ref.slice(0, ref.indexOf('/')), ref.slice(ref.indexOf('/') + 1)); if (!pb) return null;
+      return { id: 'ap:' + ref, kind: 'place', title: pb.place.name, kindLabel: pb.place.kind, place: pb.place.area, ll: pb.place.ll, day: '', unplaced: true };
+    }
     if (k === 'idea') {
       var d = MAP_DEST.filter(function (x) { return x.id === ref; })[0]; if (!d) return null;
       var own = stay() && Object.keys(ITEMS).filter(function (key) { return key.indexOf('i:' + ref + '@') === 0 && ITEMS[key].slots; })[0];
@@ -2540,9 +2546,10 @@
     var b = e.target.closest('[data-map-add]'); if (!b) return;
     var v = b.getAttribute('data-map-add'), k = v.slice(0, v.indexOf(':')), ref = v.slice(v.indexOf(':') + 1), id = mapKey(k, ref), it = mapItem(k, ref);
     if (!it) return;
-    /* No toast: the pill confirms it where the person tapped, and a toast would sit behind the sheet (check 11) */
+    /* No toast from the map: the pill confirms it where the person tapped, and a toast would sit behind the sheet (check 11). On an
+       article page there is no sheet, so the plan's own rule applies: the first save, with the plan bar out of sight, is confirmed */
     if (added(id)) tp.removeItem(id);
-    else { tp.addItem(it, true); if (stay()) tp.slotSaved(); }
+    else { tp.addItem(it, k !== 'art'); if (stay()) tp.slotSaved(); }
     var on = added(id); b.setAttribute('aria-pressed', on); b.innerHTML = mapBtnInner(k, ref);
   });
   /* Kick destinations (Drop goal, Stage 2, 21 Nov): places added from the game's card. They wait in Saved, not placed yet

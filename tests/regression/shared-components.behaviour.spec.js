@@ -371,11 +371,12 @@ for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
 }
 
 // The article grid (masters/articles, 2 Dec 2026): the same articles in every prototype, each tile with its title and sell; an article
-// with no picture yet shows an empty frame (never a stand-in picture), and one still to come has no read time and says so when opened
+// with no picture yet is text only (never a stand-in picture). Since 8 Dec 2026 every article has its dummy prose, so each tile shows
+// its read time and the article opens with its body
 for (const key of Object.keys(CFG.components.articles.in)) {
   const p = settings('articles', key);
   test.describe(`Article grid, in ${p.name}`, () => {
-    test('the articles show with their sells, text only where no picture is supplied, and the article page says it is to come', async ({ page }) => {
+    test('the articles show with their sells and read times, text only where no picture is supplied, and each opens with its body', async ({ page }) => {
       await page.setViewportSize(PHONE);
       await page.goto(`/wireframes/${p.page}?phone&reset`);
       const want = await page.evaluate(() => window.TP_ARTICLES.filter((a) => a.grid !== false).map((a) => [a.title, a.dek, !!a.img]));
@@ -398,14 +399,45 @@ for (const key of Object.keys(CFG.components.articles.in)) {
         await expect(tiles.nth(i).locator('.tp-read-img--none')).toHaveCount(0);
         await expect(tiles.nth(i).locator('.tp-read-img')).toHaveCount(img ? 1 : 0);
         await expect(tiles.nth(i)).toHaveClass(img ? /^tp-read$/ : /tp-read--text/);
-        await expect(tiles.nth(i).locator('.tp-read-m')).toHaveCount(0);   // every article is still to come
+        await expect(tiles.nth(i).locator('.tp-read-m')).toHaveText(/^\d+ min read$/);   // every article has its body (8 Dec 2026)
       }
       // a text-only tile has a 1px rule above it and room under the rule
       for (const st of await page.locator('#tp-reads .tp-read--text').evaluateAll((els) => els.map((e) => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderTopStyle, getComputedStyle(e).paddingTop]))) expect(st).toEqual(['1px', 'solid', '12px']);
       await tiles.first().locator('.tp-read-a').click();
       await expect(page.locator('#tp-article .tp-art-h')).toHaveText(shown[0]);
-      await expect(page.locator('#tp-article .tp-art-tbc')).toHaveText('[The full article is to come.]');
-      await expect(page.locator('#tp-article .tp-art-aeo')).toHaveCount(0);
+      await expect(page.locator('#tp-article .tp-art-tbc')).toHaveCount(0);
+      await expect(page.locator('#tp-article .tp-art-body p').first()).toBeVisible();
+      await expect(page.locator('#tp-article .tp-art-aeo')).toHaveCount(1);
+    });
+
+    // Places in this article (8 Dec 2026, asked for): every article in the grid lists every place it names, each with Add, which puts
+    // it in the prototype's own plan; Add again takes it out. Nothing on the page can be dragged sideways
+    test('each article lists its places, and Add puts a place in the plan and takes it out again', async ({ page }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto(`/wireframes/${p.page}?phone&reset`);
+      const arts = await page.evaluate(() => window.TP_ARTICLES.filter((a) => a.grid !== false).map((a) => [a.slug, a.places.map((x) => x.name)]));
+      const inPlan = () => page.evaluate((g) => window[g].state.added.filter((x) => x.kind !== 'match').map((x) => x.title), p.picker);
+      for (const [slug, names] of arts) {
+        expect(names.length, `${slug} has places`).toBeGreaterThan(0);
+        await page.goto(`/wireframes/${p.page}?phone&a=${slug}`);
+        const rows = page.locator('#tp-article .tp-art-pl-row');
+        await expect(rows).toHaveCount(names.length);
+        await expect(rows.locator('.tp-art-pl-name')).toHaveText(names);
+        expect(await page.evaluate(() => { const b = document.querySelector('#tp-phone .cn-body') || document.scrollingElement; return b.scrollWidth - b.clientWidth; })).toBe(0);
+      }
+      // Add, from the first article, with real clicks; the first place goes in, then out again
+      await page.goto(`/wireframes/${p.page}?phone&reset&a=${arts[0][0]}`);
+      const add = page.locator('#tp-article .tp-art-pl-row').first().locator('button');
+      await add.scrollIntoViewIfNeeded();
+      await expect(add).toHaveAttribute('aria-pressed', 'false');
+      await add.click();
+      await expect(add).toHaveAttribute('aria-pressed', 'true');
+      await expect(add).toContainText('Added');
+      expect(await inPlan()).toEqual([arts[0][1][0]]);
+      await settled(page);
+      await add.click();
+      await expect(add).toHaveAttribute('aria-pressed', 'false');
+      expect(await inPlan()).toEqual([]);
     });
   });
 }

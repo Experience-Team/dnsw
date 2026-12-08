@@ -22,6 +22,14 @@
   // belongs to one place: where there are not enough pictures, places of the same kind share one, and never two in
   // the same list while the kind has pictures left (see assets/images/README.md for which still share)
   var IMG_ALIAS = {
+    // Places in the articles (8 Dec 2026): the closest picture the library has, by the place's name
+    'sydney-opera-house': 'art-sydney-opera-house-foyer', 'sydney-opera-house-guided-tour': 'art-sydney-opera-house-foyer', 'manly-ferry': 'manly-ferry',
+    'joan-sutherland-theatre': 'ivy-rooftop', 'the-sails-bar': 'golden-barley', 'bennelong-table': 'sydneycom_best-new-restaurants-in-sydney_2',
+    'the-three-sisters-echo-point': 'art-blue-mountains-three-sisters', 'leura-village': 'Bush', 'bundeena': 'coast-headland', 'jibbon-beach': 'sydneycom_secret-beaches-in-sydney_2',
+    'kiama-blowhole': 'Kiama', 'resolute-beach': 'ku-ring-gai-chase-national-park', 'store-beach': 'art-boat-clear-water', 'milk-beach': 'sydneycom_secret-beaches-in-sydney_3',
+    'the-corner-kiosk': 'art-bacon-and-egg-roll', 'golden-lantern-cha-chaan-teng': 'art-hong-kong-french-toast', 'the-dockside-fish-co': 'art-newcastle-fish-and-chips',
+    'merewether-fish-bar': 'Merwether baths', 'newcastle-foreshore': 'Newcastle baths', 'sydney-football-stadium': 'hero-stadium', 'sydney-fish-market': 'sydneycom_sydney-markets-guide_2',
+    'bondi-to-coogee-coastal-walk': 'coast-headland', 'the-northern-stand-hotel': 'lord-nelson', 'the-ironbark': 'sydneycom_best-new-restaurants-in-sydney_3',
     // Home: At a glance
     'glance-cities': 'sydneycom_secret-beaches-in-sydney_1', 'glance-transport': 'sydneycom_sydney-markets-guide_1',
     // Around your matches
