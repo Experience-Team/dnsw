@@ -194,21 +194,23 @@
   }
   tp.watchMatches = watchMatches;
   /* The nearest fan zone to a stadium, for a match the person is at (27 Nov 2026): somewhere to go before and after. The
-     fan zones and villages are sample data (v1-fanspots.js), so the line says Sample. Nearest by straight line. */
+     fan zones and villages are sample data (v1-fanspots.js), so the line is marked in pink. Nearest by straight line. */
   function fanSpots() { return (window.v1FanSpots || []).filter(function (x) { return x.kind === 'fan_zone' || x.kind === 'fan_village'; }); }
   function nearestFan(ll) {
     var g = fanSpots(); if (!g.length) return null; if (!ll) return g[0];
     return g.slice().sort(function (x, y) { return kmBetween(x.ll, ll) - kmBetween(y.ll, ll); })[0];
   }
-  var SAMPLE_TAG = '<span class="v1-sample provenance-gap">Sample</span>';
+  // Sample data is marked by the pink wash alone (9 Dec 2026, asked for; the dashed Sample tag wrapped badly and is gone): wrap the
+  // made-up part, which shows pink with Annotations on
+  function GAP(h) { return '<span class="provenance-gap">' + h + '</span>'; }
   function fanNearHtml(f) {
     var ll = window.cnGeo && window.cnGeo.venues[f.v], sp = nearestFan(ll); if (!sp || f.a) return '';
     var km = ll ? kmBetween(sp.ll, ll) : null, wk = km !== null ? Math.max(3, Math.round(km * 13)) : null, tt = ttBetween(sp.ll, ll);
     // "Before and after" only within a 20 minute walk of the ground; further, it is the nearest one and how far (28 Nov 2026)
-    if (wk !== null && wk <= 20) return '<p class="v1-fan-near"><span class="v1-fan-k">Before and after</span> ' + esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
-      ' \u00b7 ' + tt + ' from ' + esc(VN(f.v)) + ' ' + SAMPLE_TAG + '</p>';
-    return '<p class="v1-fan-near"><span class="v1-fan-k">Nearest fan zone:</span> ' + esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
-      (tt ? ', ' + tt + ' from ' + esc(VN(f.v)) : '') + ' ' + SAMPLE_TAG + '</p>';
+    if (wk !== null && wk <= 20) return '<p class="v1-fan-near"><span class="v1-fan-k">Before and after</span> ' + GAP(esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
+      ' \u00b7 ' + tt + ' from ' + esc(VN(f.v))) + '</p>';
+    return '<p class="v1-fan-near"><span class="v1-fan-k">Nearest fan zone:</span> ' + GAP(esc(sp.name) + ', ' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') +
+      (tt ? ', ' + tt + ' from ' + esc(VN(f.v)) : '')) + '</p>';
   }
   tp.fanNear = fanNearHtml;
   /* A day's heading on the plan page (27 Nov 2026): the date as a small tile, so the days can be scanned down the page, and
@@ -256,7 +258,7 @@
     var g = window.cnGeo, first = basePlace(), sp = nearestFan((first && g && g.places[first]) || (g && g.places['Sydney CBD'])); if (!sp) return '';
     var route = fanRouteHtml(sp);
     return '<div class="v1-nonsw"><p class="v1-nonsw-h">' + esc(who) + ' play interstate while you\u2019re here. Watch with other fans at <b>' + esc(sp.name) + '</b>.</p>' +
-      '<p class="v1-fan-near">' + esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '') + ' ' + SAMPLE_TAG + '</p>' + (route ? '<p class="v1-fan-near">' + route + ' ' + SAMPLE_TAG + '</p>' : '') +
+      '<p class="v1-fan-near">' + GAP(esc(sp.suburb) + (sp.addr ? ' \u00b7 ' + esc(sp.addr) : '')) + '</p>' + (route ? '<p class="v1-fan-near">' + GAP(route) + '</p>' : '') +
       '<ul class="v1-nonsw-l">' + away.map(function (m) {
         var f = m.f; return '<li><span class="v1-nonsw-m">' + esc(matchName(f)) + '<span>' + esc(f.d + ', ' + (f.k || TBC_L) + ' \u00b7 ' + f.a) + '</span></span>' + koAddHtml(m) + '</li>';
       }).join('') + '</ul></div>';
@@ -836,7 +838,7 @@
   /* Watch zones among a day's ideas (27 Nov 2026): wherever a day offers ideas to add (free days, the arrival and last day, on the
      page, in the plan and on the map), up to two places near where they stay that show a match played that day between teams
      they are not following. Fan zones, pubs and clubs; never the fan village, as it is open for every match on every day. The
-     venues are the page's examples (cnWatchVenues), so the card says Sample. */
+     venues are the page's examples (cnWatchVenues), so its type is marked in pink. */
   var WATCH_KM = 15;
   function watchIdeas(d) {
     var g = window.cnGeo, ps = placesOf().map(function (n) { return { n: n, ll: g && g.places[n] }; }).filter(function (p) { return p.ll; });
@@ -863,7 +865,7 @@
     var why = 'Shows ' + matchName(f) + (f.k ? ', ' + f.k : '') + (f.a ? ' (played in ' + f.a + ')' : '') + (i.more > 0 ? ' and ' + i.more + ' more' : '') + ' · ' + i.tt + ' from ' + i.near;
     return '<article class="tp-pc tp-idea tp-idea--watch" data-id="' + esc(wid) + '"><button type="button" class="tp-pc-main" data-open="' + esc(wid) + '" aria-haspopup="dialog">' +
       '<span class="ph-img tp-pc-img"' + imgKey(i.sp.name) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title">' + esc(i.sp.name) + '</span>' +
-      '<span class="tp-pc-type">Watch zone \u00b7 ' + esc(SPOT_TYPE[i.sp.type] || 'Venue') + ' ' + SAMPLE_TAG + '</span>' +
+      '<span class="tp-pc-type">Watch zone \u00b7 ' + GAP(esc(SPOT_TYPE[i.sp.type] || 'Venue')) + '</span>' +
       '<span class="tp-pc-why provenance-gap" data-why="' + esc(why) + '">' + esc(why) + '</span></span></button>' + addBtn(wid, i.sp.name + ' on ' + dl) + '</article>';
   }
   /* One compact row for an idea inside the plan (3 Dec 2026, Experimental): a small square picture, the title (it opens the
@@ -923,7 +925,7 @@
         '<div class="tp-placeholder"><dt>Price</dt><dd><span class="provenance-gap">[Price to come]</span></dd></div>',
       desc: i.dest ? i.dest.summary : '[A short description of ' + i.title + ' to come: what it is and why it is worth the time.]', descTbc: !i.dest,
       acts: pmActions(key, i.title + ' on ' + dl, null, true),
-      out: { title: title, where: '', url: i.dest && i.dest.url || REAL_PAGE[title], outside: i.city !== 'sydney' || i.kind === 'day', from: basePlace(), sample: SAMPLE_TAG,
+      out: { title: title, where: '', url: i.dest && i.dest.url || REAL_PAGE[title], outside: i.city !== 'sydney' || i.kind === 'day', from: basePlace(), sample: true,
         ll: i.ll || (GEO && GEO.ideas[i.id]), fromLL: baseLL() }
     });
   }
@@ -1017,7 +1019,7 @@
   function aoRow(st, withDay) {
     var m = st.m, f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v), line = '';
     ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: VN(f.v) + ', ' + f.p };
-    if (st.state === 'B') line = '<span class="v1-ao-r">Catch it on the big screen at ' + esc(st.fan.name) + ' before your match. ' + SAMPLE_TAG + '</span>';
+    if (st.state === 'B') line = '<span class="v1-ao-r">' + GAP('Catch it on the big screen at ' + esc(st.fan.name) + ' before your match.') + '</span>';
     return '<li class="v1-ao-i' + (st.state === 'B' ? ' v1-ao-i--b' : '') + '"><span class="v1-ao-b"><span class="v1-ao-t">' + aoFlags(f) + '<button type="button" class="tp-link v1-ao-n" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button></span>' +
       '<span class="v1-ao-w">' + (withDay ? esc(dayLabel(m.day)) + ' · ' : '') + esc(where) + (ko ? ' · teams to be decided' : '') + (f.k ? ' · ' + esc(f.k) : '') + '</span>' + line + '</span>' +
       (st.state === 'B' ? '' : addBtn(id, matchName(f) + ', ' + f.d)) + '</li>';
@@ -1053,7 +1055,7 @@
     ITEMS[key] = tripItem(st);
     return '<article class="tp-pc tp-idea v1-ao-trip" data-id="' + esc(key) + '"><button type="button" class="tp-pc-main" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' +
       '<span class="ph-img tp-pc-img"' + imgKey(f.v) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title">' + esc(title) + '</span>' +
-      '<span class="tp-pc-type">Day trip · ' + esc(city) + '</span><span class="tp-pc-why">' + esc(why) + (r ? ' ' + SAMPLE_TAG : '') + '</span></span></button>' +
+      '<span class="tp-pc-type">Day trip · ' + esc(city) + '</span><span class="tp-pc-why">' + (r ? GAP(esc(why)) : esc(why)) + '</span></span></button>' +
       addBtn(key, title + ' on ' + dl) + '</article>';
   }
   // only: which states to list here (none under a match day's narrative, which shows B itself)
@@ -2140,7 +2142,7 @@
   /* Outbound links on a place sheet (27 Nov 2026, sandbox): one link to the place's page on sydney.com (visitnsw.com outside Sydney),
      and Get directions from where they are staying. Both open in a new tab. The real page where one is known (an idea's own url from
      concepts-destinations.js, and the listings in REAL_PAGE, found by search on 27 Nov 2026); otherwise a sample address (the
-     site's front page), marked Sample. Directions use Google Maps' public directions link (an assumption: no trip planner deep link
+     site's front page), marked in pink. Directions use Google Maps' public directions link (an assumption: no trip planner deep link
      is confirmed), starting from their stay when they have one, or wherever the map app has them. */
   var REAL_PAGE = {
     'Bourke Street Bakery': 'https://www.sydney.com/destinations/sydney/inner-sydney/surry-hills/food-and-drink/bourke-street-bakery-surry-hills',
@@ -2154,7 +2156,7 @@
     var sample = !url; if (sample) url = 'https://www.' + site + '/';
     // Directions by coordinates (3 Dec 2026): from where they stay (its centre point) to o.ll; none without coordinates
     var fromLL = baseLL(), from = fromLL ? basePlace() : '', dir = MAPS && MAPS.directions(fromLL, o.ll);
-    return '<p class="tp-pm-links tp-pm-out"><span class="tp-pm-lk"><a class="tp-link" href="' + esc(url) + '" target="_blank" rel="noopener">See more on ' + site + NEWTAB + '</a>' + (sample ? ' ' + SAMPLE_TAG : '') + '</span>' +
+    return '<p class="tp-pm-links tp-pm-out"><span class="tp-pm-lk' + (sample ? ' provenance-gap' : '') + '"><a class="tp-link" href="' + esc(url) + '" target="_blank" rel="noopener">See more on ' + site + NEWTAB + '</a></span>' +
       (dir ? '<a class="tp-link" href="' + esc(dir) + '" target="_blank" rel="noopener">Get directions<span class="visually-hidden">' + (from ? ' from ' + esc(from) : '') + ' to ' + esc(o.title) + ' (opens in a new tab)</span></a>' : '') + '</p>';
   }
   // Add on its own (30 Nov 2026): an idea's sheet puts it beside its kind, under the picture
@@ -2186,7 +2188,7 @@
   function pmFanSpot(id, x) {
     var s = x.s, h = '';
     h += '<div class="plan-modal-img ph-img"' + imgKey(s.name) + ' role="img" aria-label="' + esc(IMG(s.name)) + '"></div><div class="plan-modal-body">';
-    h += '<p class="tp-pm-type provenance-gap">' + esc(x.kind) + ' ' + SAMPLE_TAG + '</p>';
+    h += '<p class="tp-pm-type provenance-gap">' + esc(x.kind) + '</p>';
     h += '<h2 class="cn-pp-title provenance-gap" id="tp-pm-title">' + esc(s.name) + '</h2>';
     h += '<p class="cn-pp-venue provenance-gap">' + esc(s.suburb) + (s.addr ? ' \u00b7 ' + esc(s.addr) : '') + '</p>';
     h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
@@ -2214,9 +2216,9 @@
       '</dl>';
     // Transport, opening times and what is there (sample, 26 Nov 2026)
     var fsp = window.v1FanByName && window.v1FanByName(sp.name);
-    if (fsp) h += '<h3 class="cn-pp-h">About this place <span class="v1-sample provenance-gap">Sample</span></h3><dl class="pl-option-facts cn-pp-facts">' +
-      '<div><dt>Getting there</dt><dd>' + esc(fsp.transport) + '</dd></div><div><dt>Open</dt><dd>' + esc(fsp.opens) + '</dd></div>' +
-      '<div><dt>What is there</dt><dd>' + esc(fsp.has.join(', ')) + '</dd></div></dl>';
+    if (fsp) h += '<h3 class="cn-pp-h">About this place</h3><dl class="pl-option-facts cn-pp-facts">' +
+      '<div><dt>Getting there</dt><dd>' + GAP(esc(fsp.transport)) + '</dd></div><div><dt>Open</dt><dd>' + GAP(esc(fsp.opens)) + '</dd></div>' +
+      '<div><dt>What is there</dt><dd>' + GAP(esc(fsp.has.join(', '))) + '</dd></div></dl>';
     h += pmActions(id, sp.name + ' on ' + f.d, { title: sp.name, where: spPlace(sp), outside: /newcastle|broadmeadow|wickham|belmont/i.test(spPlace(sp)), ll: (fsp && fsp.ll) || (GEO && GEO.watch && GEO.watch[SPOTS.indexOf(sp)]) }) + '</div>';
     return h;
   }
@@ -4221,7 +4223,7 @@
     },
     byMode: byMode, ttBetween: ttBetween, ttStay: ttStay, addBtn: addBtn, goRoute: goRoute, kmBetween: kmBetween, nearerPlace: nearerPlace, nearestFan: nearestFan, fanSpots: fanSpots, placesOf: placesOf,
     mins: mins, matchName: matchName, dayLabel: dayLabel, weekdayOf: weekdayOf, kickMins: kickMins, hoursOn: hoursOn, cityOf: cityOf,
-    products: function () { return PRODUCTS; }, ptype: PTYPE, travel: travel, imgKey: imgKey, tbc: TBC_L, sampleTag: SAMPLE_TAG,
+    products: function () { return PRODUCTS; }, ptype: PTYPE, travel: travel, imgKey: imgKey, tbc: TBC_L, gap: GAP,
     isKo: isKo, koName: koName, koOnDays: koOnDays, hasTicket: hasTicket,
     openStay: function (opener, add) { openDays(true, opener); if (add) { adding.s = true; daysRefresh('.tp-quick [data-sbase]'); } }
   };

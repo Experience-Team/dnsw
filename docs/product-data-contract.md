@@ -768,7 +768,7 @@ Not held, and not invented: story expiry or posting time, like and view counts, 
 Added 9 December 2026 for Phase 1's handoff, confirmed by the user as `gap`. Places to watch the matches with other fans in
 NSW: official fan zones and fan villages, and pubs and clubs showing the matches. The map's Fan zones and pubs layer, the
 place sheet and Your plan read them. The layer is switched off in Phase 1 (`window.v2Fans = false`) until real data arrives,
-and is due soon after; the prototype's sample data (`v2-fanspots.js`, every detail made up and marked Sample wherever it
+and is due soon after; the prototype's sample data (`v2-fanspots.js`, every detail made up and marked in pink wherever it
 shows) already uses this shape, so turning it on is a data change plus the switch. The prototype's own key names are given
 in brackets where they differ.
 

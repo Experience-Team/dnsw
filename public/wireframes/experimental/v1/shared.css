@@ -2016,6 +2016,15 @@ button.area-map-pin:hover { color: #111; }
 .pv-stage:not(.has-notes) :is(.provenance-gap, .provenance-unverified)::after { content: none; }
 .provenance-unverified::after { background: rgba(255, 234, 0, 0.05); }
 
+/* A phrase marked inside a line of text (a span) takes the wash as its own background, repeated on every line it wraps to.
+   The overlay above spans from the first line's start to the last line's end, which on a wrapped phrase drew a thin bar
+   (9 Dec 2026). The shadow carries the wash a little past the words, as the overlay's inset did, without moving them. */
+span.provenance-gap, span.provenance-unverified { -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: 4px; }
+span.provenance-gap::after, span.provenance-unverified::after { content: none; }
+span.provenance-gap { background: rgba(255, 0, 0, 0.05); box-shadow: 0 0 0 .2em rgba(255, 0, 0, 0.05); }
+span.provenance-unverified { background: rgba(255, 234, 0, 0.05); box-shadow: 0 0 0 .2em rgba(255, 234, 0, 0.05); }
+.pv-stage:not(.has-notes) :is(span.provenance-gap, span.provenance-unverified) { background: none; box-shadow: none; }
+
 /* ── Trust bar (contract-bound module) ── */
 .trust-module {
   display: flex;
@@ -4633,8 +4642,9 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-go-line { display: block; font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.35; }
 .tp-go-line .tp-go-tag { display: inline-block; margin-left: 4px; vertical-align: 1px; }
 .tp-go-ico { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transform: translateY(3px); }
-.tp-go-tag, .tp-go-ph { padding: 1px 6px; border: var(--bw-1) dashed var(--c-line-strong); border-radius: var(--radius-sm); font-size: var(--fs-2xs); font-weight: 400; color: var(--c-ink-2); }
-.tp-go-ph { display: block; margin-top: var(--space-3); padding: var(--space-2) var(--space-3); font-size: var(--fs-sm); line-height: 1.4; }
+.tp-go-tag { padding: 1px 6px; border: var(--bw-1) dashed var(--c-line-strong); border-radius: var(--radius-sm); font-size: var(--fs-2xs); font-weight: 400; color: var(--c-ink-2); }
+/* The note that a route's times are sample: the pink wash only, no dashed box (9 Dec 2026, asked for), shown with Annotations on */
+.tp-go-ph { display: block; margin-top: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: rgba(255, 0, 0, 0.05); font-size: var(--fs-sm); font-weight: 400; line-height: 1.4; color: var(--c-ink-2); }
 .tp-go-from { margin-top: var(--space-1); padding-left: 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 .tp-go-btn { display: inline-flex; align-items: center; min-height: 36px; margin-top: var(--space-3); padding: 0 var(--space-4); border: var(--bw-1) solid var(--c-ink); border-radius: var(--radius-pill); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); cursor: pointer; }
 .tp-go-btn:hover { background: var(--c-fill-soft); }

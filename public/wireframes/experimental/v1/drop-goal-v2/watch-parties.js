@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/watch-parties.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:3d4e498890f1 copy:3d4e498890f1 */
+/* COPY of masters/drop-goal/watch-parties.js for Phase 2 (ex-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:3d4e498890f1 copy:3d4e498890f1 */
 /* Drop goal: watch parties (24 Nov 2026, the January brief). Edit this list freely.
    For a team with no match in NSW, a goal lands on one of that team's watch parties, on the same card as a place.
    SAMPLE DATA, ALL OF IT: no watch party data exists, so every record here is invented for the prototype and shows in

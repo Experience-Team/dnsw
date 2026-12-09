@@ -11,14 +11,14 @@
    The ribbon and the list stay in step: a row zooms the ribbon to its day, and zooming the ribbon to a day brings its row
    into view. The old timeline (a strip of 44 columns, a hint line and the day's card under it) is gone.
    Nothing here invents data. Distances are straight lines from the places they say they stay, and travel and fan zone
-   details are the prototype's examples, so each is marked Sample. */
+   details are the prototype's examples, so each is marked in pink with Annotations on. */
 (function () {
   // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
   function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var TBC = (window.TP_WORDS || {}).timeTbc || 'Time to be confirmed';
   var root = document.getElementById('tp-dc'), tp = window.tpPicker, K = tp && tp.narKit, L = window.tpTripLines;
   if (!root || !tp || !K || !L) return;
-  var state = tp.state, esc = tp.esc, SAMPLE = K.sampleTag, G = window.cnGeo;
+  var state = tp.state, esc = tp.esc, GAP = K.gap, G = window.cnGeo;
   var panel = document.getElementById('tp-tl-panel'), foot = document.getElementById('tp-tl-foot');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Oct', 'Nov'];
@@ -105,11 +105,11 @@
     tp.allMatches().filter(function (m) { return !m.f.a && K.isKo(m.f); }).forEach(function (m) { (KOD[m.day] = KOD[m.day] || []).push(m); });
   }
 
-  /* How far from where they stay: a straight line from the place nearer to it (the prototype's coordinates), marked Sample */
+  /* How far from where they stay: a straight line from the place nearer to it (the prototype's coordinates), marked in pink */
   function distHtml(ll) {
     if (!ll || !G || !K.placesOf().length) return '';
     var s = K.ttStay(ll); if (!s || !s.label) return '';
-    return '<span class="rb-m2">' + s.label + ' from ' + esc(s.stay) + ' ' + SAMPLE + '</span>';
+    return '<span class="rb-m2">' + GAP(s.label) + ' from ' + esc(s.stay) + '</span>';
   }
   function itemTime(it, day) {
     var time = '';
@@ -413,7 +413,7 @@
       if (sp) {
         var fid = 'fz:' + sp.id + ':' + f.d, fkm = K.kmBetween(sp.ll, vv), ftt = K.ttBetween(sp.ll, vv), walk = Math.max(3, Math.round(fkm * 13)), near = walk <= 20;
         K.registerItem(fid, { id: fid, kind: 'place', title: sp.name, kindLabel: sp.kind === 'fan_village' ? 'Fan village' : 'Fan zone', place: sp.suburb, note: sp.opens, day: f.d, matchName: K.matchName(f) });
-        h += '<div class="rb-fz"><p class="rb-p"><b>' + esc(sp.name) + '</b><br><span class="rb-m2">' + (near ? 'Before and after the match · ' + ftt + ' from ' + esc(VN(f.v)) : 'Nearest fan zone, ' + ftt + ' from ' + esc(VN(f.v))) + ' ' + SAMPLE + '</span></p>' + K.addBtn(fid, sp.name + ' on ' + f.d) + '</div>';
+        h += '<div class="rb-fz"><p class="rb-p"><b>' + esc(sp.name) + '</b><br><span class="rb-m2">' + GAP(near ? 'Before and after the match · ' + ftt + ' from ' + esc(VN(f.v)) : 'Nearest fan zone, ' + ftt + ' from ' + esc(VN(f.v))) + '</span></p>' + K.addBtn(fid, sp.name + ' on ' + f.d) + '</div>';
       }
       h += '<p class="rb-acts-row">' + pageLink(d) + '<button type="button" class="rb-act" data-dc-mrm="' + esc(m.key) + '">' + window.tpIcons.remove + '<span>Remove match</span><span class="visually-hidden">: ' + esc(mName(f)) + ', ' + esc(f.d) + '</span></button></p>';
     } else {

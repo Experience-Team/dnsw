@@ -1,4 +1,4 @@
-/* COPY of masters/idea-sheet/idea-sheet.css for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:672d1230d045 copy:f879e3df272a */
+/* COPY of masters/idea-sheet/idea-sheet.css for Phase 2 (ex-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:672d1230d045 copy:f879e3df272a */
 /* An idea's details sheet, styles (2 Dec 2026, from Phase 2's sheet: v1/shared.css, hifi.css and v1-plan.css as they render it).
    One master, which no page loads: it is copied with npm run component:copy (idea-sheet.js lists the tokens). The values are
    Phase 2's as it was, so Experimental looks the same; they give that look wherever else the sheet is used (Phase 1's map pins). */

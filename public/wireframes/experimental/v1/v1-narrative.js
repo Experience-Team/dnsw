@@ -3,7 +3,7 @@
    NSW travel expert would talk the trip through: two opening sentences (the dates and matches, then where they are staying,
    each bracketed part a control), one trip map under them, then the days in date order. The days are the existing Around
    your matches list (v1-third-half.js, renderThird), every day open; this file supplies the sentences, the map and the match
-   day block (tp.narMatchBody). Transport, route, address and place-to-stay details here are sample data, marked Sample. */
+   day block (tp.narMatchBody). Transport, route, address and place-to-stay details here are sample data, marked in pink with Annotations on. */
 (function () {
   'use strict';
   // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
@@ -612,7 +612,7 @@
   // An earlier match the same day, to catch on the big screen at the fan zone (state B, v1-third-half.js). No Add for it
   function earlier(st) {
     var o = st.m, of = o.f, city = K.cityOf(of.v) === 'newcastle' ? 'Newcastle' : 'Sydney';
-    return moment(of.k, '<p class="v1-tl-s">' + matchLink(o) + ' is on at ' + esc(of.k) + ' in ' + city + '. Catch it on the big screen at ' + esc(st.fan.name) + ' before your match. ' + K.sampleTag + '</p>');
+    return moment(of.k, '<p class="v1-tl-s">' + matchLink(o) + ' is on at ' + esc(of.k) + ' in ' + city + '. ' + K.gap('Catch it on the big screen at ' + esc(st.fan.name) + ' before your match.') + '</p>');
   }
   function nearPlaces(b, m, f, after) {
     var food = cardData('food', m, f), todo = cardData('do', m, f), n = food.length + todo.length;
@@ -640,7 +640,7 @@
     // 1. The opening sentence: the match, today or tonight, the ground, and how far from where they stay
     var np = K.nearerPlace(venue), pp = np && G.places[np], tt = travelPhrase(pp && vv ? K.ttBetween(pp, vv) : ''), two = K.placesOf().length > 1;
     h += '<p class="v1-md-s v1-tl-open">It’s ' + matchLink(m) + (ko === null ? '' : ko < 17 * 60 ? ' today' : ' tonight') + ' at ' + esc(VN(venue)) +
-      (tt ? ', ' + tt + ' from ' + (two && np ? esc(np) : 'where you’re staying') + '. ' + K.sampleTag : '.') + '</p>';
+      (tt ? ', ' + K.gap(tt) + ' from ' + (two && np ? esc(np) : 'where you’re staying') + '.' : '.') + '</p>';
     // 2. The timeline
     var out = [];
     (tp.secondOn ? tp.secondOn(b.day) : []).filter(function (st) { return st.state === 'B'; }).forEach(function (st) { out.push(earlier(st)); });
@@ -653,7 +653,7 @@
         // moments stay in time order (a 10am opening would sit above an afternoon moment for a 7:45pm kick-off)
         from = hrs && ref !== null ? Math.max(hrs.open, ref) : hrs ? hrs.open : ref;
       K.registerItem(fid, { id: fid, kind: 'place', title: sp.name, kindLabel: sp.kind === 'fan_village' ? 'Fan village' : 'Fan zone', place: sp.suburb, note: sp.opens, day: f.d, matchName: K.matchName(f) });
-      out.push(moment(from !== null ? 'From ' + clock(from) : '', '<div class="v1-tl-row"><p class="v1-tl-s">Join the build-up at ' + esc(sp.name) + (ftt ? ', ' + ftt + ' from the stadium' : '') + '. ' + K.sampleTag + '</p>' + K.addBtn(fid, sp.name + ' on ' + f.d) + '</div>'));
+      out.push(moment(from !== null ? 'From ' + clock(from) : '', '<div class="v1-tl-row"><p class="v1-tl-s">Join the build-up at ' + K.gap(esc(sp.name) + (ftt ? ', ' + ftt + ' from the stadium' : '')) + '.</p>' + K.addBtn(fid, sp.name + ' on ' + f.d) + '</div>'));
     }
     // Kick-off: the one filled dot, in a box with the match, the ground and how to get there
     tp.goOne(m); // registers the Getting there and back sheet
@@ -664,7 +664,7 @@
     });
     // After the match: walk home only within 20 minutes; otherwise the fan zone, a late bite, or the way home
     var last = ms[ms.length - 1], lv = G.venues[last.f.v], lnp = K.nearerPlace(last.f.v), wk = walkMins(lnp, lv), food = cardData('food', last, last.f).length;
-    if (wk !== null && wk <= 20) out.push(moment('After the match', '<p class="v1-tl-s">Walk back to ' + (two && lnp ? esc(lnp) : 'where you’re staying') + ', about ' + wk + ' min. ' + K.sampleTag + '</p>'));
+    if (wk !== null && wk <= 20) out.push(moment('After the match', '<p class="v1-tl-s">Walk back to ' + (two && lnp ? esc(lnp) : 'where you’re staying') + ', ' + K.gap('about ' + wk + ' min') + '.</p>'));
     else {
       var opts = [];
       var lko = K.kickMins(last.f.k);

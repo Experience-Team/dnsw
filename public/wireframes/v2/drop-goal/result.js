@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/result.js for Phase 1 (v2-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:4f2066c84f1c copy:691ceb946624 */
+/* COPY of masters/drop-goal/result.js for Phase 1 (v2-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:bcb4ac001095 copy:c394709eca4b */
 /* Drop goal: which place a goal lands in, the result screen, See the places, and Save.
    docs/drop-goal-brief.md (Result screen, Places). Style: docs/drop-goal-style.png (left).
    - The person's places come from where their picked teams play in NSW (the match fixtures, ../concepts-fixtures.js):
@@ -291,7 +291,7 @@
     openerP = from; teams0 = teams;
     renderPlaces(ONLY);
     /* On its own there has been no kick, so the heading and line leave the posts and the goal out */
-    if (ONLY) { $('dg-pl-title').innerHTML = 'The places &middot; <span class="dg-sample dg-sample-word">Sample</span>'; placesEl.querySelector('.dg-pl-p').firstChild.textContent = 'Add any of them to your plan. '; }
+    if (ONLY) { $('dg-pl-title').textContent = 'The places'; placesEl.querySelector('.dg-pl-p').firstChild.textContent = 'Add any of them to your plan. '; }
     inertWas = [stage, res].map(el => [el, el.inert]); stage.inert = true; res.inert = true;
     placesEl.hidden = false; placesEl.scrollTop = 0;
     if (!ONLY && !reduce.matches && placesEl.animate) placesEl.animate([{ transform: 'translateY(24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
