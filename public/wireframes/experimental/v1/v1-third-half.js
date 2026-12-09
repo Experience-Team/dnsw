@@ -3705,7 +3705,7 @@
     // A place found by search, or saved earlier, that is not a quick answer joins the pills, picked
     on.forEach(function (n) { if (!opts.some(function (x) { return x[0] === n; })) opts.push([n, n]); });
     var h = '<div class="tp-quick" role="group" aria-labelledby="' + o.labelId + '">' + opts.map(function (x) { return chip(pre + 'base', x[0], x[1], on.indexOf(x[0]) > -1); }).join('') +
-      '<button type="button" class="tp-chip tp-chip--out" data-' + pre + 'out aria-pressed="' + out + '">Staying outside NSW</button></div>';
+      '<button type="button" class="tp-chip tp-chip--out" data-' + pre + 'out aria-pressed="' + out + '">Or staying outside of NSW?</button></div>';
     var lbl = on.length ? 'Add another place in NSW' : 'Or find a place in NSW';
     h += nativePlaces() && !pre ? placeField(pre, lbl) : nativePlaces() ? placeSelect(pre, on.length ? lbl : 'Or choose a place in NSW')
       : '<label class="tp-place"><span>' + lbl + '</span><input type="search" id="tp-' + pre + 'place" autocomplete="off" placeholder="For example Parramatta" value="' + esc(o.q) + '" aria-controls="tp-' + pre + 'place-list" aria-expanded="' + !!o.q + '"></label>' +
@@ -3784,7 +3784,7 @@
      way out is in the line itself (9 Dec 2026, from testing: it said "Use the link below" where there was no link); under
      the field the Staying outside NSW pill is in view, so the line does not repeat it. */
   function noPlace(q, attr) {
-    return '<p class="tp-place-none">No NSW place matches \u201c' + esc(q.trim()) + '\u201d.' + (attr ? ' <button type="button" class="tp-link" ' + attr + '>Staying outside NSW</button>' : '') + '</p>';
+    return '<p class="tp-place-none">No NSW place matches \u201c' + esc(q.trim()) + '\u201d.' + (attr ? ' <button type="button" class="tp-link" ' + attr + '>Or staying outside of NSW?</button>' : '') + '</p>';
   }
   function setPart(k, v, before, lead) {
     var t = trip() || {}, o = { from: t.from, to: t.to, base: t.base, base2: t.base2, party: t.party };

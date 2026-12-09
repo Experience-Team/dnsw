@@ -99,7 +99,7 @@ test.describe('Phase 2: find a place in a sheet on a phone', () => {
     await quick.nth(1).click();
     expect(await stays()).toEqual(['Sydney CBD', 'Parramatta']);
     // Outside NSW looks different (an outline, no fill), replaces the places, and a place replaces it
-    const out = pill('Staying outside NSW');
+    const out = pill('Or staying outside of NSW?');
     expect(await out.evaluate((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopStyle, s.borderTopWidth]; })).toEqual(['rgba(0, 0, 0, 0)', 'solid', '1px']);
     await out.click();
     expect(await stays()).toEqual(['outside']);
