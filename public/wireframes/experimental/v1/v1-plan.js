@@ -216,7 +216,7 @@
      morning or afternoon. The list's rows and the day's sheet draw the same thing; in the sheet a name drills down. */
   function bodyHtml(day, sheet) {
     var d = day.d, aw = awayCities(day), W = window.TP_WORDS || {}, ths = thingsOf(day), h = '';
-    var blk = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d) : '';
+    var blk = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d, sheet) : '';
     if (day.kinds.length && !sheet) h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
     if (!day.has) return h + (blk || '<p class="rb-r-free">Nothing planned yet</p>');
     var mc = tp.matchClash ? tp.matchClash(d) : null;

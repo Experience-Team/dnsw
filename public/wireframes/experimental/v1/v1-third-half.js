@@ -1844,12 +1844,17 @@
      and the ideas list follow. */
   var bdEl = document.getElementById('v1-bd'), bdOpen = '', bdMoving = '', bdFill = '';
   function bdMatchText(ms) { return (ms || []).map(function (m) { var f = m.f || {}; return (isKo(f) ? koName(f) + ', ' + (f.t || 'teams to be decided') : matchName(f)) + (f.k ? ', ' + f.k : ''); }).join('; '); }
-  function bdIdea(id, g, key, day) {
+  function bdIdea(id, g, key, day, sheet) {
     var it = addedItem(id); if (!it) return '';
     var at = id + '@' + day, open = bdOpen === at, mv = open && bdMoving === id ? itemMoves(it) : [], need = itemNeed(it), part = '';
     if (need === 'two' && it.slots) { var sds = slotDays(it), k = Math.max(1, sds.indexOf(day) + 1); part = ' <span class="v1-bd-part">Day ' + k + ' of ' + sds.length + '</span>'; }
-    var h = '<button type="button" class="v1-bd-nm" data-bd-open="' + esc(at) + '" aria-expanded="' + open + '">' + esc(it.title) + '</button>' + part;
-    var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0], tt = idea ? ideaTT(idea) : '';   // the same time the idea's card shows
+    /* In the day's sheet (9 Dec 2026, asked for) an idea reads like anything else planned there: its picture, its name
+       opening its details (a drill-down, check 10), and Move to… and Remove in view, not behind a tap on the name. */
+    if (sheet) { open = true; mv = bdMoving === id ? itemMoves(it) : []; }
+    var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0];
+    var h = sheet ? '<span class="ph-img rb-img v1-bd-img"' + tp.imgKey((idea && idea.img) || it.title) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-open="' + (idea ? 'idea:' + esc(id) + '@' + day : 'item:' + esc(id)) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' + part
+      : '<button type="button" class="v1-bd-nm" data-bd-open="' + esc(at) + '" aria-expanded="' + open + '">' + esc(it.title) + '</button>' + part;
+    var tt = idea ? ideaTT(idea) : '';   // the same time the idea's card shows
     if (tt) h += '<span class="v1-bd-tt">' + esc(tt) + '</span>';
     if (open) {
       h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(id) + '" aria-expanded="' + (bdMoving === id) + '"><span>Move to…</span></button>' +
@@ -1857,11 +1862,11 @@
       if (bdMoving === id) h += mv.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(it.title) + ' to"><p class="rb-move-h">Move it to</p>' + mv.map(function (m) { return '<button type="button" class="tp-chip" data-bd-to="' + m.day + '" data-bd-id="' + esc(id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
         : '<p class="rb-move-none">No other day has room for it. Remove it, or something else, to make space.</p>';
     }
-    return h;
+    return h + (sheet ? '</span>' : '');
   }
   // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
   function bdMatch(m) { var f = m.f; return esc(isKo(f) ? koName(f) : matchName(f)) + (f.k ? ', ' + esc(f.k) : '') + ' at ' + esc(VN(f.v)); }
-  function bdBlocks(r, g) {
+  function bdBlocks(r, g, sheet) {
     var segs = [], first = r.d === g.a, last = r.d === g.z, A = r.am, P = r.pm;
     function same(x, y) { return x.s === y.s && !x.pre && !y.pre && !x.travel === !y.travel && (x.s !== 'used' || (x.id === y.id && !x.taken && !y.taken)); }
     // A match sits under the part of the day it kicks off in: an evening kick-off is Evening, not Afternoon (9 Dec 2026, from testing)
@@ -1871,7 +1876,7 @@
       var c = sg.c, body;
       // The other half of a full-day idea's day (3 Dec 2026): taken by it, never Free. Placeholder copy
       if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); body = '<span class="v1-bd-tk">Taken by ' + esc(tk ? tk.title : 'an idea') + ', ' + esc(((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase()) + '</span>'; }
-      else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
+      else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d, sheet);
       // The match itself, not "Taken by the match" (9 Dec 2026, asked for): who, kick-off and where
       else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : c.m && c.m.length ? c.m.map(bdMatch).join('; ') : 'Your match') + '</span>';
       else if (c.s === 'off' && c.away) body = '<span class="v1-bd-off">In ' + esc(c.away.f.a) + ' for ' + esc(matchName(c.away.f)) + '</span>';
@@ -1879,7 +1884,7 @@
       else if (c.s === 'off' && c.travel) body = '<span class="v1-bd-off">Travel</span>';
       else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available') + '</span>';
       else body = '<span class="v1-bd-free">Nothing planned yet</span>' + bdFillHtml(r, sg.b, sg.lab);   // not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
-      return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
+      return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + (sheet && c.s === 'used' && !c.taken ? ' has-img' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
     }).join('') + '</ul>' + (last ? bdStayHtml(r.d) : '');
   }
   /* Stay longer (9 Dec 2026, asked for): under the last day, a stepper adds days after it. Nothing changes until Add; the
@@ -1936,7 +1941,7 @@
         '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>');
     }).join('');
   };
-  tp.dayBlocks = function (d) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g) : ''; };
+  tp.dayBlocks = function (d, sheet) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g, sheet) : ''; };
   tp.stayGrid = function () { return IDEAS.length ? stayGrid() : null; }; // the plan's calendar draws the same blocks (9 Dec 2026)
   tp.freeLine = function () { var g = IDEAS.length ? stayGrid() : null; return g ? sbSummary(g) : null; };
   function bdLiked(g) {

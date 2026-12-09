@@ -49,6 +49,32 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect([...new Set(it.slots.map((x) => x.d))]).toEqual([24, 25, 26]);
   });
 
+  // 9 Dec 2026, asked for: an idea in the day's sheet shows its picture, Move to… and Remove without a tap on its name; the
+  // name opens the idea's details; Remove brings back the ideas that fit the day
+  test('the day sheet: an added idea has its picture and its actions in view, its name opens its details, and Remove brings the ideas back', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Thu 7 Oct', 'Sun 31 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#pc .v1-pc-d[data-z="11"]').click();
+    const pd = page.locator('.pd');
+    await expect(pd.locator('[data-pd-add]').first()).toBeVisible();
+    const offered = await pd.locator('[data-pd-add]').evaluateAll((bs) => bs.map((b) => b.dataset.pdAdd));
+    await pd.locator('[data-pd-add]').first().click();
+    const row = pd.locator('.v1-bd-b.has-img');
+    await expect(row.locator('.v1-bd-img')).toBeVisible();
+    await expect(row.locator('[data-bd-move]')).toBeVisible();
+    await expect(row.locator('[data-bd-rm]')).toBeVisible();
+    await expect(row.locator('[data-bd-open]')).toHaveCount(0);        // the name no longer hides the actions
+    await row.locator('.rb-nm').click();                                // a drill-down to the idea's own details
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Idea for a free day');
+    await page.keyboard.press('Escape');                                // back one step, to the day
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
+    await settled(page);                                                // the level sliding out is gone
+    await expect(pd.locator('.v1-bd-b.has-img [data-bd-rm]')).toHaveCount(1);
+    await pd.locator('[data-bd-rm]').click();
+    await expect(pd.locator('.v1-bd-b.has-img')).toHaveCount(0);
+    expect(await pd.locator('[data-pd-add]').evaluateAll((bs) => bs.map((b) => b.dataset.pdAdd))).toEqual(offered);
+  });
+
   test('the day opens a calendar; picking a day and Add on this day adds the idea on that day', async ({ page }) => {
     await toPlan(page);
     const link = page.locator('.v1-ic:not(.v1-ic--trip) .v1-ic-day').first();
