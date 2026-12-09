@@ -1880,7 +1880,7 @@
       else if (c.s === 'off' && c.mine) body = '<span class="v1-bd-off">Away</span>';
       else if (c.s === 'off' && c.travel) body = '<span class="v1-bd-off">Travel</span>';
       else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available') + '</span>';
-      else body = '<span class="v1-bd-free">Nothing planned yet</span>' + bdFillHtml(r, sg.b, sg.lab);   // not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
+      else body = '<span class="v1-bd-free">Nothing planned yet</span>' + (sheet ? '' : bdFillHtml(r, sg.b, sg.lab));   // not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
       return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + (c.s === 'used' && !c.taken ? ' has-img' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
     }).join('') + '</ul>' + (last ? bdStayHtml(r.d) : '');
   }
@@ -1928,15 +1928,32 @@
   /* The ideas that fit a day, or a run of empty days, as compact rows for the day's sheet (9 Dec 2026, v1-plan.js). Each is
      offered on the first of the days it fits; over several days, the ones that take two days come first. Add puts it where
      the engine places it that day. */
-  tp.dayIdeaRows = function (days, max) {
+  function dayFits(days) {
     var seen = {}, rows = [];
     days.forEach(function (d) { ideasForDay(d).forEach(function (x) { if (x.i.watch || seen[x.i.id]) return; seen[x.i.id] = 1; rows.push({ x: x, d: d, two: ilNeed(x.i) === 'two' ? 0 : 1 }); }); });
     if (days.length > 1) rows.sort(function (a, b) { return a.two - b.two; });
-    return rows.slice(0, max).map(function (r) {
-      var i = r.x.i;
-      return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + r.d, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
-        '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>');
-    }).join('');
+    return rows;
+  }
+  function dayFitRow(r) {
+    var i = r.x.i;
+    return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + r.d, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
+      '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>');
+  }
+  tp.dayIdeaRows = function (days, max) { return dayFits(days).slice(0, max).map(dayFitRow).join(''); };
+  /* A day with something on it keeps its ideas (10 Dec 2026, asked for: adding one hid the rest, so there was nothing to
+     compare it with). Under the day's plan, the ideas that still fit keep their Add; once an idea is on the day, the ones
+     that no longer fit stay below them, quieter, and Choose a day puts one on another day. max rows in all. */
+  tp.dayMore = function (days, max) {
+    var g = IDEAS.length ? stayGrid() : null; if (!g) return { fit: '', other: '' };
+    var fits = dayFits(days).slice(0, max), has = {}, base = baseCity() || 'sydney';
+    fits.forEach(function (r) { has[r.x.i.id] = 1; });
+    var planned = g.rows.some(function (r) { return days.indexOf(r.d) > -1 && ((r.am.s === 'used') || (r.pm.s === 'used')); });
+    var rest = !planned ? [] : IDEAS.filter(function (i) { return !i.watch && !has[i.id] && !added('i:' + i.id) && ilNeed(i) !== 'two' && ilAllCands(i, g).length; })
+      .sort(function (a, b) { return (a.city === base ? 0 : 1) - (b.city === base ? 0 : 1) || ilFastest(a) - ilFastest(b) || a.title.localeCompare(b.title); }).slice(0, Math.max(0, max - fits.length));
+    return { fit: fits.map(dayFitRow).join(''), other: rest.map(function (i) {
+      return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + days[0], i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
+        '<button type="button" class="rb-act pd-o-b" data-open="ideaday:' + esc(i.id) + '" aria-haspopup="dialog">Choose a day<span class="visually-hidden"> for ' + esc(i.title) + '</span></button>');
+    }).join('') };
   };
   tp.dayBlocks = function (d, sheet) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g, sheet) : ''; };
   tp.stayGrid = function () { return IDEAS.length ? stayGrid() : null; }; // the plan's calendar draws the same blocks (9 Dec 2026)
@@ -2968,8 +2985,10 @@
       // The button adds the idea on the day chosen, wherever the calendar was opened from (9 Dec 2026, from testing: on an
       // idea's card Use this day only changed the suggested day, and people thought they had added it)
       var fromList = pickMode === 'add', nu = ilItemFor(i, pc), line = i.title + ' added to your plan on ' + pc.when + (pc.opt ? ' as an option' : '') + '.';
+      var inDay = /^day:/.test(F.root || '');   // from a day's sheet in Your plan: it lands on another day, out of view, so a toast says where (check 11)
       tp.addItem(nu); tp.say(line + ' ' + state.added.length + ' added.');
       closePm();
+      if (inDay && !fromList) { setTimeout(function () { tp.toast(i.title + ' added to your plan, ' + pc.when + '.'); }, 0); return; }
       if (fromList) { render(true); renderBlk('#v1-bd-lh, .rb-row .rb-r-date'); return; }   // from the waiting list in Your plan: it leaves the list
       setTimeout(function () { ilRedraw('[data-open="item:' + CSS.escape(nu.id) + '"]', line); planToast(nu.id, i.title, true); }, 0);
     }

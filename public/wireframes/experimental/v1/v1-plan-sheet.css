@@ -159,6 +159,11 @@
 .pd-away[aria-pressed="true"] { color: var(--c-ink); }
 .pd-away[aria-pressed="true"] .pd-away-box { background-color: var(--c-ink); border-color: var(--c-ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.4 2.4 4.6-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .pd-h { margin: var(--space-5) 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+/* The ideas that no longer fit the day: quieter, and their action is a text link, not Add */
+.pd-h--o { color: var(--c-ink-3); }
+.pd-other .v1-ir-t, .pd-other .v1-ir-k { color: var(--c-ink-3); }
+.pd-other .v1-ir-img { opacity: .6; }
+.pd-other .pd-o-b { justify-self: end; white-space: nowrap; }
 .pd-note { margin: var(--space-4) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
 .pd .v1-ir-list { margin: 0; }
 /* Full width (desktop): the days sit beside the calendar, so there is no choice of view */

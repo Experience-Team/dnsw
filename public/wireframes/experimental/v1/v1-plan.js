@@ -295,6 +295,11 @@
         if (k.length) h += '<p class="rb-r-k pd-k' + (many ? ' pd-k--day' : '') + '">' + esc(k.join(' · ')) + '</p>';
         h += '<div class="pd-day">' + bodyHtml(x, true) + '</div>';
       }
+      // What else could go on it stays in view once something is planned (10 Dec 2026, asked for). Placeholder copy
+      var ds = []; for (var e = a; e <= z; e++) if (M0.byD[e] && M0.byD[e].inTrip) ds.push(e);
+      var mo = ds.length && tp.dayMore ? tp.dayMore(ds, 6) : null;
+      if (mo && mo.fit) h += '<h3 class="pd-h" id="pd-ideas-h">You still have time for</h3><ul class="v1-ir-list pd-ideas" aria-labelledby="pd-ideas-h">' + mo.fit + '</ul>';
+      if (mo && mo.other) h += '<h3 class="pd-h pd-h--o" id="pd-other-h">For another day</h3><ul class="v1-ir-list pd-ideas pd-other" aria-labelledby="pd-other-h">' + mo.other + '</ul>';
       return h + '</div>';
     }
     // Nothing on it: how many days, away or not, and what could go there
