@@ -1191,14 +1191,24 @@
     ] },
     { sel: "#pc", title: "Your plan: a calendar of your days (9 Dec 2026)", points: [
       "Replaced the zoomable timeline after the first round of testing: its zoom jumped between ten days and the whole tournament, and nobody could see their trip at once. The timeline, its zoom, the day summary under it and the whole-tournament level are removed.",
-      "The same calendar as Choose a day on an idea: your days in weeks under a weekday row, a month at a time. Each day is a button with its date and two marks, the morning and the afternoon: an outline when nothing is planned, filled when something is, orange for a match, hatched when it is not available (arriving, heading home, away or travel). A key above says so.",
-      "Tapping a day brings its row to the top of the sheet, marks both and moves focus to the row. Tapping it again lets go. Arrow keys move through the days (left and right a day, up and down a week). Links that open the plan on a day (See your match day) open on that day’s row.",
-      "Below it, one row for every day. A day with nothing on it has no heading and says Nothing planned yet (it said FREE DAY and Free, which read as costs nothing). The day before and after a match interstate say Travel. A match sits under the part of the day it kicks off in, so a 7:45pm kick-off is under Evening.",
+      "Your days in weeks under a weekday row, a month at a time, in tall cells. Under each date, small pictures of what is on that day: a match as its two flags (a later round with no teams yet, a mark in the match colour) and anything planned as its photo. Two fit and more are counted (+1). An empty day shows nothing. Something just planned pops in when the calendar is back in view. No key: the pictures say what they are. Photos are the prototype’s placeholders.",
+      "Tapping a day opens its sheet over the plan (see The day’s sheet). Arrow keys move through the days (left and right a day, up and down a week). The whole sheet is the calendar and sharing: Calendar or List above it chooses the view, one at a time.",
+      "List: one row for every day. A day with nothing on it has no heading and says Nothing planned yet (it said FREE DAY and Free, which read as costs nothing). The day before and after a match interstate say Travel. A match sits under the part of the day it kicks off in, so a 7:45pm kick-off is under Evening.",
       "A later round they have not picked is shown by its round’s name with the fan zone to watch it at, and takes no morning or afternoon. There is no Add beside it: going is changed in one place, Your matches. A picked later round keeps its round’s name, with the places in the draw as a second line where the fixtures give them (only Round of 16, match 1 has them).",
-      "Desktop: the full width button in the rail’s header opens the plan across the window, the calendar held on the left while the days scroll beside it.",
-      "Data: the marks are the same blocks the plan bar’s strip and the ideas use. Nothing new is invented."
+      "Desktop: the full width button in the rail’s header opens the plan across the window, the calendar held on the left while the days scroll beside it. There a day tap brings its row into view, as the rows are already beside it.",
+      "Data: nothing new is invented. A day marked away is kept on this device with the plan."
     ] },
 
+    { sel: "#pc", at: "br", title: "The day’s sheet (9 Dec 2026)", points: [
+      "A day on the calendar opens a sheet over the plan with everything on that day, in the list’s order: the match, where to watch it, what is planned, then each open morning or afternoon with Show more ideas. A name drills down to its details and back.",
+      "Previous and next sit above the date and name the day they go to; a swipe sideways does the same. The day slides in from the side it comes from, and screen readers hear the date and its place in the trip. Closing puts focus on that day in the calendar.",
+      "Something that runs over several days (a two-day idea, a longer trip) is one sheet for all its days.",
+      "A day with nothing on it: a stepper says how many days the sheet is for, taking in the empty days that follow (it does not lengthen the trip); I’m away this day sits quietly under it; then the ideas that fit, with Add. Over several days the ideas that take two days come first.",
+      "Away: the days get no ideas anywhere, say Away, and their dates are struck through lightly on the calendar. Days marked together open together, so the mark comes off the way it went on. A day left alone only says Nothing planned yet: the prototype does not guess between away and not filled in yet.",
+      "No Save bar: every change shows where it was made (check 10).",
+      "Copy is placeholder for approval: Your day, Ideas that fit, I’m away this day.",
+      "Later: swipe was checked with a dragged pointer, not a finger."
+    ] },
     { sel: "#tp-dc", at: "tl", title: "Why: Your plan", points: [
       "The plan page runs vertically, one day after another, so the trip reads in the order it will happen.",
       "Empty days have a dotted outline and “Suggest ideas”, so free time reads as an invitation and not a gap.",
@@ -1212,8 +1222,8 @@
     { sel: "#pc", at: "tl", title: "Why: The open plan starts with a calendar", points: [
       "A calendar shows the whole trip at once at any length, so nothing has to be zoomed to be seen.",
       "It is the calendar people already use to choose a day for an idea, so there is one way to read free time, not two.",
-      "Each day’s two marks are the plan bar’s strip, grown, so the closed and the open plan read as one thing.",
-      "A day is a way to its row, so the calendar is an index and the rows hold the detail, said once."
+      "Each day shows what is on it as a picture, so a match or a plan is recognised without a key.",
+      "A day opens its own sheet, so the plan sheet stays about the whole trip and sharing it, and the detail is said once."
     ] },
 
     { sel: ".tp-gl-card--2", title: "Fan zones and fan villages", points: [

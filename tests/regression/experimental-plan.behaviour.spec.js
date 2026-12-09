@@ -208,6 +208,10 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     const cal = page.locator('#pc');
     await expect(cal.locator('.v1-pc-d')).toHaveCount(8);   // their days, one button each
     await expect(cal.locator('.v1-pc-d[data-z="15"]')).toHaveAttribute('aria-label', 'Sat 16 Oct, Match day: England v Wales at 7:45pm');
+    // A match shows as its two flags under the date; an empty day shows nothing (9 Dec 2026)
+    await expect(cal.locator('.v1-pc-d[data-z="15"] .pc-th--m .tp-fl')).toHaveCount(2);
+    await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-th')).toHaveCount(0);
+    expect(await cal.locator('.v1-pc-d[data-z="15"]').evaluate((e) => e.offsetHeight)).toBeGreaterThanOrEqual(96);
     // Calendar or List, one at a time: the list is not under the calendar (9 Dec 2026)
     await expect(page.locator('#rb-list')).toBeHidden();
     await expect(page.locator('#tp-tl-share')).toBeVisible();
@@ -244,6 +248,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await settled(page);
     await expect(cal.locator('.v1-pc-d[data-z="16"]')).toBeFocused();
     await expect(cal.locator('.v1-pc-d.is-sel')).toHaveCount(0);
+    await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-th--p')).toHaveCount(1);   // what was planned shows as its photo
     await page.locator('[data-rb-view="list"]').click();
     await expect(page.locator('.rb-row[data-d="16"]')).toContainText(name);
     await expect(cal).toBeHidden();

@@ -12,16 +12,21 @@
 /* ---- The calendar: one component with Choose a day (v1-ideas-list.css); only what the plan adds is here ---- */
 .pc { margin: 0; }
 .pc[hidden] { display: none; }
-.pc .v1-pc-key { margin-bottom: 0; }
 .pc .v1-pc-m { margin-top: var(--space-3); font-size: var(--fs-md); }
 .v1-pc-sw.is-used { background: var(--c-ink); }
 /* Taller days, and marks only for what is on (9 Dec 2026): the number sits at the same height in every cell, with the marks'
    row kept under it whether or not it has a mark */
-.pc .v1-pc-d { min-height: 68px; }
-.pc .v1-pc-b { height: 5px; }
-.pc .v1-pc-b i.is-none { visibility: hidden; }
-.pc .v1-pc-b i.is-new { animation: pc-mark-in 520ms cubic-bezier(.34, 1.4, .64, 1) 220ms both; }
-@keyframes pc-mark-in { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.5); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.pc .v1-pc-d { min-height: 96px; justify-content: flex-start; gap: 6px; padding: var(--space-2) 2px; }
+.pc-ths { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.pc-th { display: block; flex: none; }
+.pc-th--m { display: flex; gap: 2px; }
+.pc-th--m .tp-fl { display: block; width: 19px; height: auto; }
+.pc-th--ko { width: 20px; height: 5px; border-radius: 2px; background: var(--c-accent); }
+.pc-th--p { width: 36px; height: 24px; border-radius: 4px; }
+.pc-more { font-size: .6875rem; font-weight: var(--fw-semi); line-height: 1; color: var(--c-ink-2); }
+.v1-pc-d.is-sel .pc-more { color: inherit; }
+.pc .pc-th.is-new { animation: pc-mark-in 520ms cubic-bezier(.34, 1.4, .64, 1) 220ms both; }
+@keyframes pc-mark-in { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: none; opacity: 1; } }
 
 .rb-warn { color: var(--c-danger); }
 .rb-act:focus-visible, .rb-nm--b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
@@ -121,7 +126,6 @@
 .rb-view-b { appearance: none; min-height: 28px; margin: 0; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--c-ink-2); cursor: pointer; }
 .rb-view-b[aria-pressed="true"] { color: var(--c-ink); border-bottom-color: var(--c-ink); }
 .rb-view-b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.rb-view + .pc .v1-pc-key { margin-top: 0; }
 .pc[hidden] + .rb-list, .rb-view:not([hidden]) ~ .rb-list { margin-top: 0; }
 /* A day marked away: its date steps back, nothing else */
 .pc .v1-pc-d.is-away:not(.is-sel) .v1-pc-n { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); text-decoration: line-through; text-decoration-thickness: 1px; }
