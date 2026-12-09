@@ -34,6 +34,7 @@ test.describe('Phase 2: find a place in a sheet on a phone', () => {
     await page.locator('.tp-card2:visible', { hasText: /France/ }).first().click();
     await page.getByRole('button', { name: /Next: your dates/ }).click();
     await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026), as they start
   }
 
   test('the field opens the sheet with the search focused; typing narrows it; a pick sets the place and closes it', async ({ page }) => {
@@ -151,7 +152,7 @@ test.describe('Phase 2: Your plan\'s bar on Home opens the planner', () => {
       const bar = page.locator('#tp-tl-toggle');
       await expect(bar).toBeVisible();
       await bar.click();
-      await expect(page.getByText('Step 1 of 3')).toBeVisible();
+      await expect(page.getByText('Step 1 of 4')).toBeVisible();
       expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Uruguay']);   // the team carries over
     });
   }

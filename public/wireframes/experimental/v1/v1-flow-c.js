@@ -1,13 +1,14 @@
 /* Option C (?flow=c, 23 Nov): the questions up front, one step at a time, a test from team feedback.
-   The Plan tab asks three things in turn before it shows the plan: your teams, your days in NSW and where you're
-   staying (26 Nov 2026: the tickets step is gone; the matches are inferred from the teams and the days, and each can
-   be taken off). Who's coming is left out until it changes anything (the user's call). Teams and where you're
+   The Plan tab asks four things in turn before it shows the plan: your teams, your days in NSW, which of the matches in
+   those days you're going to (9 Dec 2026), and where you're staying. Who's coming is left out until it changes anything (the user's call). Teams and where you're
    staying are required; your days can be skipped.
    Each step borrows the planner's own controls, so an answer is the same answer as in Options A and B:
      1 Teams: the hand of cards with Find your team and Clear all (#tp-util, #tp-picker). Show every NSW match means
        no team: nothing is inferred, and the NSW matches inside the days are listed to add.
      2 Your days: the range calendar (#tp-ask), starting from a day before your first NSW match to a day after your last.
-     3 Where are you staying, or thinking of staying?: the quick answers and the NSW place search (#tp-ask), a place always
+     3 Your matches (9 Dec 2026): "Which of [teams]' matches are you going to?", each match inside the days a card that is
+       one toggle button (#tp-fc-ms, drawn here; what a pick means is tp.setGoing in v1-teams.js). Optional: Next always works.
+     4 Where are you staying, or thinking of staying?: the quick answers and the NSW place search (#tp-ask), a place always
        required, with one more place optional (each with Remove).
    The plan bar stays in view the whole time and fills as answers come in, but does not open until the flow is
    finished (the user's call). Once finished, the planner is Option A's, under a Your answers block; each answer's
@@ -22,11 +23,11 @@
   var pick = document.getElementById('tp-pick'), ask = document.getElementById('tp-ask');
   if (!phone || !pick || !ask) return;
 
-  // Three steps since 26 Nov 2026: your teams, your days, where you're staying (the tickets step is gone; where you're
-  // staying is required, as the base of the plan)
-  var STEPS = ['teams', 'days', 'stay'];
-  var NAME = { teams: 'Your teams', days: 'Your days', stay: 'Where you’re staying' };
-  var NEXT = { teams: 'Next: your dates', days: 'Next: your stay', stay: 'See your plan' };
+  // Four steps since 9 Dec 2026: your teams, your days, your matches (which of their matches they are going to) and where
+  // you're staying (required, as the base of the plan)
+  var STEPS = ['teams', 'days', 'matches', 'stay'];
+  var NAME = { teams: 'Your teams', days: 'Your days', matches: 'Your matches', stay: 'Where you’re staying' };
+  var NEXT = { teams: 'Next: your dates', days: 'Next: your matches', matches: 'Next: your stay', stay: 'See your plan' };
   var KEY = 'tp-fc-v1';
   var fc = { step: 'teams', filled: false };
   try { if (/[?&]reset\b/.test(location.search)) localStorage.removeItem(KEY); } catch (e) {} // ?reset starts the flow again too
@@ -34,6 +35,8 @@
     // Saved before 26 Nov 2026 (v < 3): a place on the old tickets step moves to the days; the old stay step (gone since
     // 24 Nov) means the flow was finished, the answer kept
     if (rec && (rec.v || 1) < 3) { if (rec.step === 'tickets') rec.step = 'days'; else if (rec.step === 'stay') rec.step = 'done'; }
+    // Saved before 9 Dec 2026 (v < 4) on the stay step: the new Your matches step comes first
+    if (rec && (rec.v || 1) < 4 && rec.step === 'stay') rec.step = 'matches';
     if (rec && (STEPS.indexOf(rec.step) > -1 || rec.step === 'done')) fc = { step: rec.step, filled: !!rec.filled, pre: rec.pre || null, v: rec.v || 1 }; } catch (e) {}
   // Step 1 is the one required answer since 24 Nov. A place saved before then that got past it with nothing picked
   // goes back to step 1; saves since carry v: 2 or more, so a card left with no team after the flow stays as it is
@@ -41,9 +44,9 @@
   // Where you're staying needs a place (27 Nov 2026): a finished flow saved with none (an old Still deciding, or nothing) goes back to step 3
   if (fc.step === 'done' && !(state.trip && state.trip.from && state.trip.to)) fc.step = 'days'; // Your days is required too (27 Nov 2026)
   else if (fc.step === 'done' && !(state.trip && state.trip.base)) fc.step = 'stay';
-  fc.v = 3;
+  fc.v = 4;
   var edit = ''; // was a step reopened from Your answers; no longer set since the answers became a card (24 Nov)
-  function keep() { fc.v = 3; try { localStorage.setItem(KEY, JSON.stringify(fc)); } catch (e) {} }
+  function keep() { fc.v = 4; try { localStorage.setItem(KEY, JSON.stringify(fc)); } catch (e) {} }
   // The step showing, or '' once the flow is finished and nothing is reopened
   function step() { return edit || (fc.step === 'done' ? '' : fc.step); }
   window.tpFlowC = {
@@ -82,7 +85,7 @@
   var cardBody = document.createElement('div'); cardBody.className = 'tp-fc-body'; cardBody.id = 'tp-fc-body';
   cardBody.setAttribute('role', 'region'); cardBody.setAttribute('aria-label', 'Your answers');
   cardBody.innerHTML = '<h4 class="tp-fc-bh">Your teams</h4><div class="tp-fc-slot" id="tp-fc-slot-teams"></div>' +
-    '<div class="tp-fc-slot" id="tp-fc-slot-ask"></div>';
+    '<div class="tp-fc-slot" id="tp-fc-slot-ask"></div><h4 class="tp-fc-bh">Your matches</h4><div class="tp-fc-slot" id="tp-fc-slot-ms"></div>';
   head.appendChild(headTop);
   /* The step's top on a phone (30 Nov 2026): Back, "Step N of 3" and the progress bar sit in a bar of their own, pinned to the
      top of the scrolling page while the step scrolls. It is outside the stage the push slides (#tp-pick), so it holds still
@@ -109,7 +112,88 @@
   saveBar.innerHTML = '<p class="tp-fc-save-t" role="status"></p><button type="button" class="tp-home-cta" data-fc-card="save">Save</button>';
   level.appendChild(saveBar);
   if (tlPanel) tlPanel.appendChild(level);
-  var slotTeams = cardBody.querySelector('#tp-fc-slot-teams'), slotAsk = cardBody.querySelector('#tp-fc-slot-ask');
+  var slotTeams = cardBody.querySelector('#tp-fc-slot-teams'), slotAsk = cardBody.querySelector('#tp-fc-slot-ask'), slotMs = cardBody.querySelector('#tp-fc-slot-ms');
+
+  /* ---------- Your matches (9 Dec 2026) ----------
+     "Which of [teams]' matches are you going to?" Each match of their teams inside their days is one card, and the whole
+     card is the control: a toggle button (aria-pressed) with a tick, so there is no checkbox to aim for. Date order.
+     A picked match is one they are at, wherever it is played; one they leave is one they watch (tp.setGoing, v1-teams.js).
+     With a team their NSW matches start picked and interstate ones not, so tapping straight through changes nothing.
+     No team: nothing starts picked, every NSW match inside the days is listed, and the interstate ones wait behind Show
+     interstate matches. Clear all shows once two or more are picked (check 3). The step is optional: Next always works.
+     The same list sits in the Your answers card once the questions are done. */
+  var msEl = document.createElement('div');
+  msEl.className = 'tp-ms'; msEl.id = 'tp-fc-ms'; msEl.hidden = true;
+  var msInter = false, msSig = '';
+  var TICKI = '<svg width="14" height="12" viewBox="0 0 12 10" aria-hidden="true" focusable="false"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function teamNames() { return state.picked.filter(function (n) { return tp.teams[n]; }); }
+  function poss(n) { return /s$/.test(n) ? n + '’' : n + '’s'; }
+  function msTitle() {
+    var t = teamNames();
+    if (tp.rugby() || !t.length) return 'Which matches are you going to?';
+    return 'Which of ' + (t.length > 1 ? tp.list(t.slice(0, -1)) + ' and ' + poss(t[t.length - 1]) : poss(t[0])) + ' matches are you going to?';
+  }
+  function msNote() {
+    if (!tp.stepMatches().length) return '';
+    return tp.rugby() ? 'Tap each match you’re going to.' : 'Tap each match you’re going to. Any you leave, we’ll find you somewhere in NSW to watch.';
+  }
+  function msDay(m) { var p = m.f.d.split(' '); return p[0] + ' ' + p[1] + ' ' + p[2]; }
+  function msFlag(n) { var f = tp.flag ? tp.flag(n) : ''; return f ? '<span class="tp-ms-flag" aria-hidden="true">' + f + '</span>' : ''; }
+  function msCard(m) {
+    var f = m.f, on = tp.goingTo(m), teams = f.t.split(' v ');
+    var where = f.a ? 'Played in ' + f.a : f.v + (f.p ? ', ' + f.p : '');
+    var label = msDay(m) + ', ' + f.t + (f.k ? ', ' + f.k : '') + '. ' + where + '.';
+    return '<li><button type="button" class="tp-ms-c' + (f.a ? ' is-away' : '') + '" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(label) + '">' +
+      '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(f.k) : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
+      '<span class="tp-ms-n">' + msFlag(teams[0]) + esc(teams[0]) + ' <span class="tp-ms-v">v</span> ' + msFlag(teams[1]) + esc(teams[1]) + '</span>' +
+      '<span class="tp-ms-w">' + esc(where) + (f.a ? '' : ' <span class="tp-tag tp-tag--inline tp-ms-tag">In NSW</span>') + '</span></button></li>';
+  }
+  function msPicked(list) { return list.filter(function (m) { return tp.goingTo(m); }).length; }
+  function renderMs() {
+    var show = step() === 'matches' || (!step() && cardOpen);
+    msEl.hidden = !show; if (!show) return;
+    var all = tp.stepMatches(), rugby = tp.rugby();
+    var nsw = rugby ? all.filter(function (m) { return !m.f.a; }) : all, away = rugby ? all.filter(function (m) { return m.f.a; }) : [];
+    var shown = nsw.concat(msInter ? away : []), n = msPicked(all);
+    var sig = [rugby, msInter, all.map(function (m) { return m.key; }).join(','), n >= 2].join('|');
+    if (sig === msSig) { shown.forEach(function (m) { var b = msEl.querySelector('[data-ms="' + CSS.escape(m.key) + '"]'); if (b) b.setAttribute('aria-pressed', String(tp.goingTo(m))); }); return; }
+    msSig = sig;
+    var a = document.activeElement, keepK = a && msEl.contains(a) ? (a.dataset.ms ? '[data-ms="' + CSS.escape(a.dataset.ms) + '"]' : a.dataset.msAct ? '[data-ms-act="' + a.dataset.msAct + '"]' : null) : null;
+    var h = '';
+    if (!all.length) {
+      var t = teamNames();
+      h = '<p class="tp-ms-none">' + (rugby || !t.length ? 'No matches are played inside your days.' : 'None of ' + esc(t.length > 1 ? tp.list(t.slice(0, -1)) + ' and ' + poss(t[t.length - 1]) : poss(t[0])) + ' matches fall inside your days.') +
+        ' You can go back and change your days, or carry on.</p>';
+    } else {
+      h = (nsw.length ? '<ul class="tp-ms-l" aria-label="' + (rugby ? 'Matches in NSW' : 'Your matches') + '">' + nsw.map(msCard).join('') + '</ul>' : rugby ? '<p class="tp-ms-none">No matches are played in NSW inside your days.</p>' : '');
+      if (rugby && away.length) {
+        if (msInter) h += '<h4 class="tp-ms-h" id="tp-ms-ih">Played interstate</h4><ul class="tp-ms-l" aria-labelledby="tp-ms-ih">' + away.map(msCard).join('') + '</ul>';
+        h += '<button type="button" class="tp-link tp-ms-more" data-ms-act="inter" aria-expanded="' + msInter + '">' + (msInter ? 'Hide interstate matches' : 'Show interstate matches (' + away.length + ')') + '</button>';
+      }
+      if (n >= 2) h += '<button type="button" class="tp-link tp-ms-clear" data-ms-act="clear">Clear all</button>';
+    }
+    msEl.innerHTML = h;
+    var f2 = keepK && msEl.querySelector(keepK);
+    if (keepK && !f2) f2 = msEl.querySelector('.tp-ms-c') || document.getElementById('tp-fc-h');
+    if (f2) f2.focus({ preventScroll: true });
+  }
+  msEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !msEl.contains(b)) return;
+    if (b.dataset.ms) {
+      var m = tp.match(b.dataset.ms); if (!m) return;
+      var on = !tp.goingTo(m);
+      tp.setGoing(m, on);
+      b.setAttribute('aria-pressed', String(tp.goingTo(m)));
+      renderMs();
+      return;
+    }
+    if (b.dataset.msAct === 'inter') { msInter = !msInter; renderMs(); return; }
+    if (b.dataset.msAct === 'clear') {
+      tp.stepMatches().forEach(function (m) { if (tp.goingTo(m)) tp.setGoing(m, false); });
+      renderMs(); tp.say('All matches cleared.');
+      var first = msEl.querySelector('.tp-ms-c'); if (first) first.focus({ preventScroll: true });
+    }
+  });
   var cardOpen = false;
   // The planner's own controls the card holds, in order. The hand's place marker (a comment the tab script leaves so
   // the hand comes back from Home) moves with it, so Home returns the hand to the card
@@ -134,9 +218,11 @@
     if (inCard) {
       teamBits.forEach(function (el) { if (el && el.parentNode !== slotTeams) slotTeams.appendChild(el); });
       if (ask && ask.parentNode !== slotAsk) slotAsk.appendChild(ask);
+      if (msEl.parentNode !== slotMs) slotMs.appendChild(msEl);
     } else {
-      teamBits.concat([ask]).forEach(function (el) { if (el && el.parentNode !== pick) pick.insertBefore(el, tabs); });
+      teamBits.concat([ask, msEl]).forEach(function (el) { if (el && el.parentNode !== pick) pick.insertBefore(el, tabs); });
     }
+    renderMs();
   }
   // The foot floats at the bottom of the screen, out of the scrolling page (24 Nov): it sits just before the plan bar,
   // so when the bar rises into view the foot rises with it, on the same curve (shared.css, "Option C")
@@ -160,17 +246,18 @@
       // so the note goes and the calendar sits higher (30 Nov 2026)
       if (!isWide()) return '';
       var t = state.trip;
-      if (tp.rugby()) return 'Tap a first day and a last day. Every NSW match inside them goes in your plan.'; // 30 Nov 2026: no team, every NSW match is theirs
+      if (tp.rugby()) return 'Tap a first day and a last day. Next, you pick the matches inside them you’re going to.'; // 9 Dec 2026: no team, nothing is assumed
       if (t && t.from && fc.filled) return '';   // the line that said we had started with a day either side was taken out (30 Nov 2026): it pushed the calendar below the fold on a phone
       return tp.own() ? 'Tap a first day and a last day. The matches inside them are your plan.' : 'Tap a first day and a last day to see ideas for your time in NSW.';
     }
+    if (s === 'matches') return msNote();
     // Where the place is the device's own picker (nativePlaces in v1-third-half.js: a coarse pointer or a narrow window),
     // there is nothing to search (30 Nov 2026)
     var picker = window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
     return picker ? 'Pick the closest place, or choose one from the list. You can add a second place.' : 'Pick the closest place, or search. You can add a second place.';
   }
   function stepTitle(s) {
-    return { teams: 'Which teams are you following?', days: 'When will you be in NSW?', stay: 'Where are you staying, or thinking of staying?' }[s];
+    return { teams: 'Which teams are you following?', days: 'When will you be in NSW?', matches: msTitle(), stay: 'Where are you staying, or thinking of staying?' }[s];
   }
   var PENCIL = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10.5 2.8l2.7 2.7M2.5 13.5l.6-2.9 7.4-7.4 2.3 2.3-7.4 7.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var NEXTI = '<svg class="tp-fc-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -210,7 +297,7 @@
     var why = s === 'stay' ? 'Pick a place to see your plan.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.';
     // No Skip on any step (30 Nov 2026): on Your teams it only showed once a team was picked, and then did what Next does
     var left = '';
-    return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? We’ll add every NSW match in your plan.</p>' : '') +
+    return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? You can pick from every NSW match after your dates.</p>' : '') +
       '<div class="tp-fc-nav tp-fc-nav--one">' + left +
       '<button type="button" class="tp-home-cta tp-fc-next" data-fc-go="1"' + (need ? ' aria-disabled="true" aria-describedby="tp-fc-why"' : '') + '>' + NEXT[s] + ARR + '</button></div>';
   }
@@ -264,7 +351,7 @@
   // change reads as moving through the steps. Reduced motion swaps in place
   function slideIn(dir) {
     if (reduce.matches || !document.body.animate || !dir) return;
-    [head].concat([].slice.call(pick.querySelectorAll(':scope > #tp-util, :scope > #tp-picker, :scope > #tp-ask'))).forEach(function (el) {
+    [head].concat([].slice.call(pick.querySelectorAll(':scope > #tp-util, :scope > #tp-picker, :scope > #tp-ask, :scope > #tp-fc-ms'))).forEach(function (el) {
       if (!el.getClientRects().length) return;
       el.animate([{ transform: 'translateX(' + (dir > 0 ? 32 : -32) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.25, .1, .25, 1)' });
     });
@@ -292,13 +379,18 @@
     slideIn(dir);
   }
   // What the answers are now, to name the latest change on the Save bar
-  function snap() { var t = state.trip || {}; return { picked: state.picked.slice(), from: t.from || '', to: t.to || '', base: t.base || '', base2: t.base2 || '' }; }
+  function snap() { var t = state.trip || {}; return { picked: state.picked.slice(), from: t.from || '', to: t.to || '', base: t.base || '', base2: t.base2 || '', going: tp.stepMatches().filter(tp.goingTo).map(function (m) { return m.key; }) }; }
   var lastSnap = null;
   function changeLine(a, b) {
     var added = b.picked.filter(function (n) { return a.picked.indexOf(n) < 0; }), gone = a.picked.filter(function (n) { return b.picked.indexOf(n) < 0; });
     if (added.length) return added[added.length - 1] + ' added to your teams';
     if (gone.length) return gone[gone.length - 1] + ' removed from your teams';
     if (b.from !== a.from || b.to !== a.to) return b.from && b.to ? 'Your days are now ' + tp.isoRange(b.from, b.to) : 'Your days are cleared';
+    var gIn = b.going.filter(function (k) { return a.going.indexOf(k) < 0; }), gOut = a.going.filter(function (k) { return b.going.indexOf(k) < 0; });
+    if ((gIn.length || gOut.length) && b.picked.join() === a.picked.join() && b.from === a.from && b.to === a.to) {
+      var gm = tp.match((gIn.length ? gIn : gOut).slice(-1)[0]);
+      if (gm) return gm.f.t + (gIn.length ? ' added to your matches' : ' taken off your matches');
+    }
     if (b.base !== a.base || b.base2 !== a.base2) return b.base ? tp.stayLine({ base: b.base, base2: b.base2 || undefined }) : 'Where you’re staying is cleared';
     return '';
   }
@@ -382,6 +474,6 @@
   phone.addEventListener('tp:tlclose', function () { closeLevel(false, true); });
   phone.addEventListener('tp:state', function () { draw(); followChange(); });
   var reset = document.getElementById('tp-reset');
-  if (reset) reset.addEventListener('click', function () { fc = { step: 'teams', filled: false, v: 3 }; edit = ''; closeLevel(false, true); keep(); show(0, false); });
+  if (reset) reset.addEventListener('click', function () { fc = { step: 'teams', filled: false, v: 4 }; msInter = false; edit = ''; closeLevel(false, true); keep(); show(0, false); });
   show(0, false);
 })();

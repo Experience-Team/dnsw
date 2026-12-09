@@ -34,17 +34,6 @@
 .v1-dm-more[open] summary { margin-top: var(--space-1); }
 
 /* Also on in NSW: the other matches inside their days, and the Newcastle card */
-.v1-also-card { margin: var(--space-3) 0 var(--space-4); padding: var(--space-4); border: var(--bw-2) solid var(--c-line-ink); background: var(--c-surface); }
-.v1-also-ct { margin: 0; font-size: var(--fs-lg-2); font-weight: var(--fw-heavy); }
-.v1-also-why { margin: var(--space-1) 0 var(--space-3); font-size: var(--fs-md); line-height: 1.4; color: var(--c-ink-2); }
-.v1-also-l { list-style: none; margin: 0; padding: 0; }
-.v1-also-l li { display: grid; grid-template-columns: 5.25rem 1fr auto; align-items: center; column-gap: var(--space-3); padding: var(--space-2) 0; border-top: var(--bw-1) solid var(--c-line-soft); font-size: var(--fs-sm); line-height: 1.35; }
-.v1-also-on { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semi); }
-.v1-also-d { font-weight: var(--fw-bold); }
-.v1-also-b { display: flex; flex-direction: column; min-width: 0; }
-.v1-also-w { font-size: var(--fs-xs); color: var(--c-ink-2); }
-.v1-also-open { align-self: flex-start; min-height: 24px; text-align: left; }
-.v1-also-go { margin-top: var(--space-3); }
 
 /* What is on a marked day, on hover or a long hold (26 Nov 2026). The marked days are not selectable text, so a hold does not start a selection */
 .tp-cal { position: relative; }
@@ -96,16 +85,10 @@
 
 /* Also on in NSW on the dates step sits 64px under the calendar (27 Nov 2026): the room the pinned bar needs moves from under the
    step to under this module, so the gap is the section gap and nothing hides behind the bar */
-#tp-phone[data-fc="days"] #tp-pick:has(+ #v1-also:not([hidden])) { padding-bottom: 0; }
-#tp-phone[data-fc="days"] #v1-also:not([hidden]) { margin-top: 64px; padding-bottom: calc(var(--fc-foot-h, 64px) + var(--space-5)); }
 
 /* Where you're staying asks one thing (28 Nov 2026): the other matches and the Newcastle suggestion belong to the dates step and the plan, not here */
-#tp-phone[data-fc="stay"] #v1-also { display: none !important; }
 
 /* The other matches (28 Nov 2026) belong to the dates step alone, where they are centred: not under the team question, not under the stay question */
-#tp-phone[data-fc="teams"] #v1-also, #tp-phone[data-fc="stay"] #v1-also { display: none !important; }
-#tp-phone[data-fc="days"] #v1-also { text-align: center; }
-#tp-phone[data-fc="days"] #v1-also :is(.v1-also-card, .v1-also-l) { max-width: 40rem; margin-inline: auto; text-align: left; }
 
 /* The step 2 screen on a phone (30 Nov 2026): the matches are a carousel and the key shares the month's line, so the calendar comes up the page */
 .tp-cal-hrow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
@@ -121,3 +104,33 @@
 /* On the desktop website the carousel starts on its column's left edge and runs on to the window's right edge (3 Dec 2026,
    Experimental, check 6: it had stopped at the column); --dm-br is measured in v1-third-half.js */
 @media (min-width: 1024px) { .pv-device #tp-phone .v1-dm-c { margin: 0 calc(-1 * var(--dm-br, 0px)) 0 0; padding: 2px var(--dm-br, 0px) var(--space-2) 0; scroll-padding-inline: 0; } }
+
+/* Your matches (9 Dec 2026, v1-flow-c.js): "Which of [teams]' matches are you going to?" Each match is one card, and the
+   whole card is a toggle button. Picked: a tinted fill, a heavier edge and a filled tick; not picked: an empty ring.
+   The edge thickens by an inset shadow, so a pick never shifts the text. */
+.tp-ms { margin: var(--space-6) 0 0; }
+.tp-ms-l { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.tp-ms-c { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; padding: var(--space-3) var(--space-4); text-align: left;
+  font: inherit; color: var(--c-ink); background: var(--c-surface); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md);
+  cursor: pointer; transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.tp-ms-c:hover { border-color: var(--c-ink-2); }
+.tp-ms-c[aria-pressed="true"] { background: color-mix(in srgb, var(--c-accent) 12%, var(--c-surface)); border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
+.tp-ms-c:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.tp-ms-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tp-ms-d { font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink-2); }
+.tp-ms-tick { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--c-line); color: transparent; background: var(--c-surface); transition: background-color .16s ease, border-color .16s ease, color .16s ease; }
+.tp-ms-c[aria-pressed="true"] .tp-ms-tick { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent, #fff); }
+.tp-ms-n { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1.3; }
+.tp-ms-v { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
+.tp-ms-flag { display: inline-flex; }
+.tp-ms-flag .tp-fl { width: 20px; height: 13px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+.tp-ms-w { font-size: var(--fs-sm); color: var(--c-ink-2); line-height: 1.35; }
+.tp-ms-tag { margin-left: var(--space-1); }
+.tp-ms-h { margin: var(--space-6) 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.tp-ms-more, .tp-ms-clear { display: inline-flex; align-items: center; min-height: 36px; margin-top: var(--space-3); margin-right: var(--space-4); font-size: var(--fs-sm); font-weight: var(--fw-semi); }
+.tp-ms-none { margin: 0; font-size: var(--fs-base); color: var(--c-ink-2); }
+/* The step keeps room under its cards for the floating foot */
+#tp-phone[data-fc="matches"] .tp-ms { padding-bottom: calc(var(--fc-foot-h, 64px) + var(--space-5)); }
+/* In the Your answers card */
+.tp-fc-body .tp-ms { margin-top: var(--space-2); }
+.v1-away-l { margin: 0; font-size: var(--fs-base); line-height: 1.5; }

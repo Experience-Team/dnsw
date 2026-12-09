@@ -170,8 +170,12 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(det.locator('.v1-bd-blocks')).toContainText('Free');
   });
 
-  test('no team: every NSW match in the days is on the plan, counted in the sentence, and a clash is named on the day', async ({ page }) => {
-    await toPlanWith(page, [], 'Wed 13 Oct', 'Wed 20 Oct');
+  test('no team: the NSW matches picked on Your matches are on the plan, counted in the sentence, and a clash is named on the day', async ({ page }) => {
+    await toPlanWith(page, [], 'Wed 13 Oct', 'Wed 20 Oct', 'Sydney CBD', async () => {
+      const cards = page.locator('.tp-ms-c:visible');
+      await expect(cards).toHaveCount(3);
+      for (let i = 0; i < 3; i++) await cards.nth(i).click();   // nothing starts picked with no team (9 Dec 2026)
+    });
     await expect(page.locator('#v1-nar-s1').first()).toContainText('to see 3 NSW matches');
     await expect(page.locator('#tp-tl-toggle')).toContainText('3 matches');
     await expect(page.locator('[data-blk="m16"] .v1-md-clash')).toContainText('Matches in 2 cities');
@@ -324,6 +328,7 @@ test.describe('Phase 2: one current stay and one set of days', () => {
     await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
     await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
     await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026), as they start
     await page.getByRole('button', { name: /Or find a place in NSW/ }).click();
     await page.locator('input[type=search]:visible').last().fill('Surry');
     await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
@@ -391,13 +396,14 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
     await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
     await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
     await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026), as they start
     await page.getByRole('button', { name: /Or find a place in NSW/ }).click();
     await page.locator('input[type=search]:visible').last().fill('Surry');
     await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
     await page.getByRole('button', { name: /See your plan/ }).click();
     await settled(page);
     // England v Wales, Sat 16 Oct at 7:45pm: one free slot before the match, the rest the match's
-    expect(await blocks(page, 15)).toBe('Before the match Free Show more ideas Afternoon Taken by the match');
+    expect(await blocks(page, 15)).toBe('Before the match Free Show more ideas Afternoon England v Wales, 7:45pm at Stadium Australia');   // the match itself, not Taken by the match (9 Dec 2026)
     // A full-day idea holding only a morning (an older save): the afternoon is taken by it, never Free, and counts as used
     // The bar writes halves as ½ (3 Dec 2026)
     const free = () => page.evaluate(() => document.body.innerText.match(/([\d½]+) of [\d½]+ free days? planned/)[1].replace(/^(\d*)½$/, (m, n) => String(Number(n || 0) + 0.5)));
@@ -543,11 +549,99 @@ test.describe('Phase 2: no toasts in the questions', () => {
     await page.locator('button.tp-cal-d[aria-label="Wed 20 Oct"]:visible').click();
     await expect(toast).toBeHidden();
     await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026), as they start
     await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
     await expect(toast).toBeHidden();
     await page.getByRole('button', { name: /See your plan/ }).click();
     await expect(page.locator('#v1-ideas')).toBeAttached();
     await page.evaluate(() => window.tpPicker.toast('A toast after the questions.'));
     await expect(toast).toBeVisible();
+  });
+});
+
+// 9 Dec 2026 (asked for): after the days, "Which of [teams]' matches are you going to?" Each match is a card that is one toggle
+// button. A picked match is one they are at, wherever it is played; one they leave is one they watch in NSW.
+test.describe('Phase 2: Your matches, the question after the days', () => {
+  const toMatches = async (page, teams, from, to) => {
+    await page.goto(URL);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    for (const t of teams) await page.locator('.tp-card2:visible', { hasText: new RegExp(t) }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await page.locator(`button.tp-cal-d[aria-label^="${from}"]:visible`).click();
+    await page.locator(`button.tp-cal-d[aria-label^="${to}"]:visible`).click();
+    await page.getByRole('button', { name: /Next: your matches/ }).click();
+    await settled(page);
+  };
+  const finish = async (page) => {
+    await page.getByRole('button', { name: /Next: your stay/ }).click();
+    await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
+    await page.getByRole('button', { name: /See your plan/ }).click();
+    await expect(page.locator('#v1-ideas')).toBeAttached();
+    await settled(page);
+  };
+
+  test('with a team: date order, NSW picked and interstate not; a tap or a key toggles the whole card; Clear all from two', async ({ page }) => {
+    await toMatches(page, ['Wales'], 'Fri 1 Oct', 'Sun 17 Oct');
+    await expect(page.locator('#tp-fc-h')).toHaveText('Which of Wales’ matches are you going to?');
+    await expect(page.locator('#tp-fc-count')).toContainText('Step 3 of 4');
+    const cards = page.locator('.tp-ms-c');
+    await expect(cards).toHaveCount(3);
+    expect(await cards.evaluateAll((bs) => bs.map((b) => b.tagName + ' ' + b.getAttribute('aria-pressed') + ' ' + b.getAttribute('aria-label')))).toEqual([
+      'BUTTON false Sat 2 Oct, Wales v Zimbabwe, 12:45pm. Played in Adelaide.',
+      'BUTTON false Fri 8 Oct, Wales v Tonga, 6:15pm. Played in Melbourne.',
+      'BUTTON true Sat 16 Oct, England v Wales, 7:45pm. Stadium Australia, Sydney Olympic Park.']);
+    await expect(page.locator('.tp-ms-clear')).toHaveCount(0);   // one picked: unpicking it already starts again
+    await cards.nth(0).click();
+    await expect(cards.nth(0)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.tp-ms-clear')).toBeVisible();
+    await cards.nth(1).focus(); await page.keyboard.press('Space');
+    await expect(cards.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards.nth(1)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(cards.nth(1)).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('.tp-ms-clear').click();
+    expect(await cards.evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-pressed')))).toEqual(['false', 'false', 'false']);
+    await expect(page.locator('.tp-ms-clear')).toHaveCount(0);
+    await page.getByRole('button', { name: /Next: your stay/ }).click();   // optional: Next works with none
+    await expect(page.locator('#tp-fc-h')).toHaveText('Where are you staying, or thinking of staying?');
+  });
+
+  test('an interstate match picked is an Away day; an NSW match left gets somewhere to watch it', async ({ page }) => {
+    await toMatches(page, ['Wales', 'Australia'], 'Fri 1 Oct', 'Sun 17 Oct');
+    await expect(page.locator('#tp-fc-h')).toHaveText('Which of Wales and Australia’s matches are you going to?');
+    await page.locator('.tp-ms-c', { hasText: 'Zimbabwe' }).click();
+    await page.locator('.tp-ms-c', { hasText: 'England' }).click();
+    await finish(page);
+    await expect(page.locator('#v1-nar-s1').first()).toContainText('You’re off to Adelaide for Wales v Zimbabwe on Sat 2 Oct.');
+    const away = page.locator('section.tp-blk--away');
+    await expect(away.locator('.v1-dk-eb')).toContainText('Away day');
+    await expect(away).toContainText('You’re in Adelaide for the match, at Adelaide Oval');
+    const watch = page.locator('section.v1-nar-blk[data-blk="w15"]');   // Sat 16 Oct: Australia v Chile interstate, England v Wales left
+    await expect(watch).toContainText('Here’s where to watch in NSW.');
+    await expect(watch).toContainText('England v Wales');
+    await expect(watch.locator('.v1-fo', { hasText: 'England v Wales' })).toHaveCount(1);   // the fan zone offer for it
+    expect(await page.evaluate(() => window.tpPicker.dayBlocks(1).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())).toContain('In Adelaide for Wales v Zimbabwe');
+  });
+
+  test('no team: nothing starts picked, the interstate matches wait behind a button, and a later round has its name as the heading', async ({ page }) => {
+    await toMatches(page, [], 'Fri 8 Oct', 'Sun 24 Oct');
+    await expect(page.locator('#tp-fc-h')).toHaveText('Which matches are you going to?');
+    const cards = page.locator('.tp-ms-c');
+    expect(await cards.evaluateAll((bs) => bs.every((b) => b.getAttribute('aria-pressed') === 'false' && !b.classList.contains('is-away')))).toBe(true);
+    const n = await cards.count();
+    const more = page.locator('.tp-ms-more');
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.tp-ms-c.is-away').first()).toBeVisible();
+    expect(await cards.count()).toBeGreaterThan(n);
+    await more.click();
+    await expect(cards).toHaveCount(n);
+    await cards.first().click();
+    await finish(page);
+    await expect(page.locator('#v1-nar-s1').first()).toContainText('to see');
+    const ko = page.locator('section.tp-blk--ko').first();
+    await expect(ko.locator('.v1-dk-eb')).toContainText('Later round');
+    await expect(ko.locator('.tp-blk-when')).toHaveText(/^(Round of 16|Quarter-final|Semi-final)/);
   });
 });

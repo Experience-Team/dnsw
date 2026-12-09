@@ -11,6 +11,7 @@
   .pv-device #tp-phone[data-fc]:not(.is-home):not(.is-kick) #tp-pick > #tp-util { grid-column: 2; grid-row: 2; align-self: start; margin-inline: 0; }
   .pv-device #tp-phone[data-fc]:not(.is-home):not(.is-kick) #tp-pick > #tp-picker { grid-column: 3; grid-row: 1 / span 3; justify-self: center; width: 420px; margin-top: 0; }
   .pv-device #tp-phone[data-fc]:not(.is-home):not(.is-kick) #tp-pick > #tp-ask { grid-column: 3; grid-row: 1 / span 3; align-self: start; margin-top: 0; }
+  .pv-device #tp-phone[data-fc]:not(.is-home):not(.is-kick) #tp-pick > #tp-fc-ms { grid-column: 3; grid-row: 1 / span 3; align-self: start; margin-top: 0; } /* Your matches (9 Dec 2026): the answer column, like the calendar */
 }
 /* The foot's Back, Skip and Next sit together in the middle of the screen (28 Nov 2026), on the same centre as the section tabs
    above (the page's scrollbar left out), not stretched across the column */
@@ -23,4 +24,3 @@
 /* Find and Grid: the Find icon starts on the same left edge as the title above it (the button's own 8px padding is taken off its margin) */
 @media (min-width: 1024px) { .pv-device #tp-phone[data-fc="teams"] #tp-util #tp-find-open { margin-left: -8px; } }
 /* Also on in NSW: the heading and its note centre on the screen with the list under them */
-#tp-phone[data-fc="days"] #v1-also .tp-sec-note { max-width: none; text-align: center; margin-inline: auto; }

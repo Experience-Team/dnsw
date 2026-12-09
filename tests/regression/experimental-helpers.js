@@ -14,13 +14,14 @@ export async function toPlan(page) {
   await page.locator('button.tp-cal-d[aria-label="Wed 13 Oct"]:visible').click();
   await page.locator('button.tp-cal-d[aria-label="Wed 20 Oct"]:visible').click();
   await page.getByRole('button', { name: /^Next/ }).last().click();
+  await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026): as they start
   await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
   await page.getByRole('button', { name: /See your plan/ }).click();
   await expect(page.locator('#v1-ideas')).toBeAttached();
 }
 
 // 30 Nov 2026 session: the steps, the opening sentence, the one ideas engine, watch days, no team, the timeline
-export async function toPlanWith(page, teams, from, to, place = 'Sydney CBD') {
+export async function toPlanWith(page, teams, from, to, place = 'Sydney CBD', onMatches = null) {
   await page.goto(URL);
   await page.getByText('Plan your 3rd half', { exact: true }).first().click();
   for (const t of teams) await page.locator('.tp-card2:visible', { hasText: new RegExp(t) }).first().click();
@@ -28,6 +29,8 @@ export async function toPlanWith(page, teams, from, to, place = 'Sydney CBD') {
   await page.locator(`button.tp-cal-d[aria-label^="${from}"]:visible`).click();
   await page.locator(`button.tp-cal-d[aria-label^="${to}"]:visible`).click();
   await page.getByRole('button', { name: /^Next/ }).last().click();
+  if (onMatches) await onMatches();   // Your matches (9 Dec 2026): picks to make; left as they start otherwise
+  await page.getByRole('button', { name: /Next: your stay/ }).click();
   await page.getByRole('button', { name: place }).first().click();
   await page.getByRole('button', { name: /See your plan/ }).click();
   await expect(page.locator('#v1-ideas')).toBeAttached();

@@ -216,11 +216,14 @@
   /* A day's heading on the plan page (27 Nov 2026): the date as a small tile, so the days can be scanned down the page, and
      the kind of day beside it with the full date quiet underneath. A run of free days shows its first and last date. The words
      are the page's own (heading()); anything not in the usual shapes keeps the plain text. */
-  function narDayHead(when, kind) {
+  // eyebrow (9 Dec 2026, asked for): the kind of day, small above the heading, when the heading names what is on
+  // ("Later round" over "Quarter-final 4", "Away day" over the match)
+  function narDayHead(when, kind, eyebrow) {
     var m = /^(\w{3}) (\d{1,2}) (\w{3}) · (.+)$/.exec(when), r = /^(\d+) free days? · (.+)$/.exec(when);
     if (m) {
+      var dk = '<span class="v1-dk"><span class="tp-blk-when">' + esc(m[4]) + '</span><small>' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</small></span>';
       return '<span class="v1-dt' + (kind === 'match' || kind === 'ko' ? ' is-match' : '') + '" aria-hidden="true"><b>' + m[2] + '</b><i>' + m[1] + '</i></span>' +
-        '<span class="v1-dk"><span class="tp-blk-when">' + esc(m[4]) + '</span><small>' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</small></span><span class="visually-hidden">, ' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</span>';
+        (eyebrow ? '<span class="v1-dk-wrap"><small class="v1-dk-eb">' + esc(eyebrow) + '<span class="visually-hidden">: </span></small>' + dk + '</span>' : dk) + '<span class="visually-hidden">, ' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</span>';
     }
     if (r) {
       // One free day: its date, like a match day's tile (a single date has no second number, so it used to be blank); a run: first and last day
@@ -254,7 +257,7 @@
   }
   tp.noNswBlock = function (team, away) {
     var names = [].concat(team), who = names.length > 1 ? tp.list(names) : names[0]; // one team, or several in one block (the plan page)
-    if (!away.length) return '<p class="v1-nonsw-none">' + esc(who) + ' have no match inside your days. See Also on in NSW below for matches on while you\u2019re here.</p>';
+    if (!away.length) return '<p class="v1-nonsw-none">' + esc(who) + ' have no match inside your days.</p>';
     var g = window.cnGeo, first = basePlace(), sp = nearestFan((first && g && g.places[first]) || (g && g.places['Sydney CBD'])); if (!sp) return '';
     var route = fanRouteHtml(sp);
     return '<div class="v1-nonsw"><p class="v1-nonsw-h">' + esc(who) + ' play interstate while you\u2019re here. Watch with other fans at <b>' + esc(sp.name) + '</b>.</p>' +
@@ -265,7 +268,7 @@
   };
   function koBody(b) {
     var m = b.ms[0], f = m.f;
-    return '<p class="tp-blk-note">' + esc(koName(f)) + ' is on at ' + esc(VN(f.v)) + ', ' + esc(f.p) + ', ' + esc(f.k || TBC_L) + '. Teams to be decided, so we haven\u2019t assumed you\u2019re going.</p>' +
+    return '<p class="tp-blk-note">On at ' + esc(VN(f.v)) + ', ' + esc(f.p) + ', ' + esc(f.k || TBC_L) + '. Teams to be decided, so we haven\u2019t assumed you\u2019re going.</p>' +
       '<div class="v1-ko-add">' + koAddHtml(m) + '</div>';
   }
   /* A watch day (30 Nov 2026): one of their matches is interstate, so the nearest fan zone to where they stay is offered to watch it,
@@ -279,7 +282,7 @@
     return '<div class="v1-fo"><p class="v1-fo-l">Watch it at <b>' + esc(sp.name) + '</b><span class="visually-hidden">: ' + esc(name) + '</span></p>' + addBtn(o.id, sp.name + ' for ' + name + ' on ' + f.d) + '</div>';
   }
   // The offers for one day: each interstate match of theirs that day (the sheet's day detail and row, and the plan page's watch block)
-  tp.fanOffers = function (d) { return tp.watchMatches().filter(function (m) { return m.day === d && m.f.a; }).map(fanOffer).join(''); };
+  tp.fanOffers = function (d) { return tp.watchMatches().filter(function (m) { return m.day === d; }).map(fanOffer).join(''); };
   // A screening (or the village) for one match: registered so Add and its page work, wherever it is listed
   function spotItem(sp, m) {
     var id = 'w:' + SPOTS.indexOf(sp) + ':' + m.key;
@@ -549,6 +552,8 @@
       if (away.length) { close(); out.push({ kind: 'away', key: 'a' + d, day: d, m: away[0] }); continue; }
       // A free day with one of their matches on (interstate, no ticket): its own card, where to watch it in NSW
       var tv = dm.filter(function (m) { return m.f.a && m.f.t && !hasTicket(m) && M.ms.indexOf(m) > -1; });
+      // An NSW match of theirs they are not going to (left on the Your matches question, or removed): watched, like an interstate one (9 Dec 2026)
+      if (M.own) watchMatches().forEach(function (m) { if (!m.f.a && m.day === d && tv.indexOf(m) < 0) tv.push(m); });
       if (tv.length) { close(); out.push({ kind: 'watch', key: 'w' + d, day: d, ms: tv }); continue; }
       // A later-round NSW match on the day (teams to be decided): not a free day, and not assumed (27 Nov 2026)
       var ko = ko0[d]; if (ko) { close(); out.push({ kind: 'ko', key: 'k' + d, day: d, ms: ko }); continue; }
@@ -1176,7 +1181,7 @@
   // A free day with one (or two) of their matches on: where to watch in NSW, the same fair venues as Where to watch
   function watchBody(b) {
     return alsoLine(b.day) + '<p class="tp-blk-note">' + (b.ms.length > 1 ? manyLine(b.ms) + ', so venues showing ' + (b.ms.length > 2 ? 'all of them' : 'both') + ' come first. ' : '') + 'Here\u2019s where to watch in NSW.</p>' +
-      '<div class="v1-wm-l">' + b.ms.map(matchLine).join('') + '</div>' + b.ms.filter(function (m) { return m.f.a; }).map(fanOffer).join('') + venueRows(b.ms, evKey(b.ms), b.ms.map(function (m) { var o = fanOfferId(m); return o ? o.sp.name : ''; }));
+      '<div class="v1-wm-l">' + b.ms.map(matchLine).join('') + '</div>' + b.ms.map(fanOffer).join('') + venueRows(b.ms, evKey(b.ms), b.ms.map(function (m) { var o = fanOfferId(m); return o ? o.sp.name : ''; }));
   }
   function halfBody(b) {
     var wd = weekdayOf(b.day), f = { d: dayLabel(b.day) };
@@ -1448,14 +1453,14 @@
   function partOf(c, b) { return c && c.pre ? 'before the match' : BN[b]; }
   function stayGrid(ex) {
     var M = model(); if (!M || !M.range) return null;
-    var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {};
+    var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {}, awayM = {};
     bs.forEach(function (b) {
-      if (b.kind === 'match') { by[b.day] = b.ms; nm += b.ms.length; } else if (b.kind === 'ko') by[b.day] = b.ms; else if (b.kind === 'away') by[b.day] = 'away';
+      if (b.kind === 'match') { by[b.day] = b.ms; nm += b.ms.length; } else if (b.kind === 'ko') by[b.day] = b.ms; else if (b.kind === 'away') { by[b.day] = 'away'; awayM[b.day] = b.m; }
     });
     for (var d = a; d <= z; d++) {
       var r = { d: d, am: { s: 'free' }, pm: { s: 'free' } }, ms = by[d];
       if (a === z) r.am.s = r.pm.s = 'off'; else { if (d === a) r.am.s = 'off'; if (d === z) r.pm.s = 'off'; }
-      if (ms === 'away') r.am.s = r.pm.s = 'off';
+      if (ms === 'away') { r.am = { s: 'off', away: awayM[d] }; r.pm = { s: 'off', away: awayM[d] }; } // at their match interstate (9 Dec 2026)
       /* A match day (3 Dec 2026, asked for after testing): the time before kick-off is one slot, Before the match, when there are
          at least PRE_MIN minutes from the morning's start to MATCH_PAD before kick-off; the rest of the day is the match's. A
          screening they added (watching a match at a fan zone, 30 Nov 2026) makes a match day the same way. The earliest kick-off
@@ -1815,6 +1820,7 @@
     return h;
   }
   // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
+  function bdMatch(m) { var f = m.f; return esc(isKo(f) ? koName(f) : matchName(f)) + (f.k ? ', ' + esc(f.k) : '') + ' at ' + esc(VN(f.v)); }
   function bdBlocks(r, g) {
     var segs = [], first = r.d === g.a, last = r.d === g.z, A = r.am, P = r.pm;
     function same(x, y) { return x.s === y.s && !x.pre && !y.pre && (x.s !== 'used' || (x.id === y.id && !x.taken && !y.taken)); }
@@ -1824,7 +1830,9 @@
       // The other half of a full-day idea's day (3 Dec 2026): taken by it, never Free. Placeholder copy
       if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); body = '<span class="v1-bd-tk">Taken by ' + esc(tk ? tk.title : 'an idea') + ', ' + esc(((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase()) + '</span>'; }
       else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
-      else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : 'Taken by the match') + '</span>';
+      // The match itself, not "Taken by the match" (9 Dec 2026, asked for): who, kick-off and where
+      else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : c.m && c.m.length ? c.m.map(bdMatch).join('; ') : 'Your match') + '</span>';
+      else if (c.s === 'off' && c.away) body = '<span class="v1-bd-off">In ' + esc(c.away.f.a) + ' for ' + esc(matchName(c.away.f)) + '</span>';
       else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available') + '</span>';
       else body = '<span class="v1-bd-free">Free</span>' + bdFillHtml(r, sg.b, sg.lab);
       return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
@@ -2002,7 +2010,13 @@
     if (tp.narMatchBody && fc() === '') {
       var noNswTeams = M.own && !M.nsw.length ? state.picked.filter(function (n) { return tp.teams[n]; }) : [], noNswDone = false;
       bs.forEach(function (b) {
-        if (b.kind === 'away') return;
+        // A day at their match interstate (picked on the Your matches question, 9 Dec 2026): one short block, nothing to plan in NSW
+        if (b.kind === 'away') {
+          var af = b.m.f;
+          h += '<section class="tp-blk tp-blk--away v1-nar-blk" data-blk="' + b.key + '" id="v1-blk-' + b.key + '"><h4 class="v1-nar-dh"><span class="v1-nar-day">' + narDayHead(dayLabel(b.day) + ' · ' + matchName(af), 'match', 'Away day') + '</span></h4>' +
+            '<div class="tp-blk-body"><p class="v1-away-l">You\u2019re in ' + esc(af.a) + ' for the match, at ' + esc(VN(af.v)) + (af.k ? ', ' + esc(af.k) + ' Sydney time' : '') + '. <button type="button" class="tp-link" data-open="match:' + esc(b.m.key) + '" aria-haspopup="dialog">Match details<span class="visually-hidden">: ' + esc(matchName(af)) + '</span></button></p></div></section>';
+          return;
+        }
         // 30 Nov 2026 (Experimental): the per-day free-day and arrival or last day suggestion blocks are off the page; one Ideas for
         // your free time list follows the match days instead (ideasList). freeBody, halfBody and their helpers stay for the plan sheet.
         if (b.kind === 'free' || b.kind === 'half') return;
@@ -2018,7 +2032,7 @@
         body += alsoDays(b); // the other NSW matches that day, folded in from Also on in NSW (27 Nov 2026)
         h += '<section class="tp-blk tp-blk--' + b.kind + ' v1-nar-blk" data-blk="' + b.key + '" id="v1-blk-' + b.key + '"><h4 class="v1-nar-dh">' +
           (venue ? '<button type="button" class="v1-nar-day" data-nar-day="' + esc(venue) + '">' : '<span class="v1-nar-day">') +
-          narDayHead(hd.when, b.kind) + (venue ? '</button>' : '</span>') + '</h4><div class="tp-blk-body">' + body + '</div></section>';
+          (b.kind === 'ko' ? narDayHead(dayLabel(b.day) + ' · ' + koName(b.ms[0].f), b.kind, 'Later round') : narDayHead(hd.when, b.kind)) + (venue ? '</button>' : '</span>') + '</h4><div class="tp-blk-body">' + body + '</div></section>';
       });
       if (noNswTeams.length && !noNswDone) { var nn = tp.narNoNsw(noNswTeams); h = '<section class="tp-blk tp-blk--watch v1-nar-blk">' + (nn.indexOf('class="v1-nonsw"') > -1 ? '<h4 class="v1-nar-dh"><span class="v1-nar-day"><span class="tp-blk-when">Watching from NSW</span></span></h4>' : '') + '<div class="tp-blk-body">' + nn + '</div></section>' + h; } // none of their matches is played in NSW inside the days: the watch block leads
       h += ideasList(M, bs);
@@ -4151,41 +4165,7 @@
     return JSON.stringify([state.picked, state.notGoing, state.trip, state.added.map(function (x) { return x.id; }), state.tab, openSet, moreBlk, moveOpen, askEditing, askManual, askError, openCard, copied]);
   }
 
-  /* ---------- Also on in NSW (26 Nov 2026) ----------
-     Once days are set: the other NSW matches inside them, whoever is playing, so a fan sees what else is on while they
-     are here; and, when a Newcastle match is on in their days and none of theirs is there, a Newcastle card with the
-     reason, even if they are staying in Sydney. The later rounds are named by stage and have no teams yet, so they are
-     listed, not added. */
-  var alsoEl = document.getElementById('v1-also');
-  function pickedHas(f) { if (tp.rugby()) return !!f.t && !f.a; return !!f.t && f.t.split(' v ').some(function (n) { return state.picked.indexOf(n) > -1; }); } // no team: every NSW group match is theirs (30 Nov 2026)
-  function renderAlso() {
-    if (!alsoEl) return;
-    var t = trip() || {}, hide = function () { alsoEl.hidden = true; alsoEl.innerHTML = ''; };
-    if (!tp.own() || !(t.from && t.to)) { hide(); return; }
-    var noTeam = tp.rugby();
-    var a = tp.isoDay(t.from), z = tp.isoDay(t.to);
-    var others = tp.allMatches().filter(function (m) { return !m.f.a && m.day >= a && m.day <= z && (!pickedHas(m.f) || tp.matchTaken(m.key)); });
-    if (!others.length) { hide(); return; }
-    var inNcl = others.filter(function (m) { return m.f.v === 'Newcastle Stadium'; });
-    var mineNcl = tp.userMatches().some(function (m) { return m.f.v === 'Newcastle Stadium'; });
-    var card = '';
-    if (inNcl.length && !mineNcl && baseCity() !== 'newcastle') {
-      card = '<div class="v1-also-card"><h4 class="v1-also-ct">Newcastle</h4>' +
-        '<p class="v1-also-why">Why not visit Newcastle, where there are other matches on</p>' +
-        '<p class="v1-also-on">On ' + inNcl.map(function (m) { return esc(dayLabel(m.day)); }).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join(', ') + '</p>' +
-        '<button type="button" class="tp-pill tp-pill--dark v1-also-go" data-open="city:Newcastle Stadium" aria-haspopup="dialog">See Newcastle</button></div>';
-    }
-    var rows = others.map(function (m) {
-      var f = m.f, ko = isKo(f), id = 'm:' + m.key, where = (HOSTS[f.v] ? HOSTS[f.v].title.replace(/^Sydney – /, '') : f.v);
-      ITEMS[id] = { id: id, kind: 'match', key: m.key, title: matchName(f), kindLabel: 'Match', day: f.d, place: VN(f.v) + ', ' + f.p };
-      var open = '<button type="button" class="tp-link v1-also-open" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(matchName(f)) + '</button>';
-      return '<li><span class="v1-also-d">' + esc(dayLabel(m.day)) + '</span><span class="v1-also-b">' + open + '<span class="v1-also-w">' + esc(where) + (ko ? ' · teams to be decided' : '') + '</span></span>' +
-        addBtn(id, matchName(f) + ', ' + f.d) + '</li>';
-    }).join('');
-    alsoEl.hidden = false;
-    alsoEl.innerHTML = '<h3 class="tp-sec-title" id="v1-also-title" tabindex="-1">' + 'Also on in NSW' + '</h3>' +
-      '<p class="tp-sec-note">' + (noTeam ? 'Later rounds inside your days, teams to be decided.' : 'Other matches inside your days, whoever is playing.') + '</p>' + card + '<ul class="v1-also-l">' + rows + '</ul>';
-  }
+  function pickedHas(f) { if (tp.rugby()) { var k = f.d + '|' + (f.t || f.s); return state.added.some(function (it) { return it.kind === 'match' && it.key === k; }); } return !!f.t && f.t.split(' v ').some(function (n) { return state.picked.indexOf(n) > -1; }); } // no team: only the matches they picked on the Your matches question (9 Dec 2026)
   function render(force, focusSel) {
     var s = signature();
     if (!force && s === sig) return;
@@ -4207,7 +4187,6 @@
     var holdTop = keep && active.dataset.item && !active.closest('[role="dialog"], .tp-sheet, #tp-tl-panel') ? active.getBoundingClientRect().top : null;
     ITEMS = Object.assign({}, EVE_I); MODAL = Object.assign({}, EVE_M); // the plan's evening places keep working between redraws
     renderWatch();
-    renderAlso();
     renderThird();
     renderTripLine();
     renderAsk();

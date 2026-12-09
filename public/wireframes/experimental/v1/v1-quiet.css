@@ -14,12 +14,11 @@
 /* Links: a hairline underline in a softer tone; it still says link, without a line under every phrase */
 #tp-phone .tp-link, #tp-phone .tp-out, #tp-phone .v1-nar-b, #tp-phone .tp-dc-name { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 /* Containers and tiles: one soft hairline */
-#tp-phone .v1-nar-blk .tp-pcs, #tp-phone .v1-also-card { border-color: var(--c-line-soft); }
+#tp-phone .v1-nar-blk .tp-pcs { border-color: var(--c-line-soft); }
 #tp-phone .v1-dt:not(.is-match) { border-width: 1px; }
 /* The close cross and the plan bar's button: one hairline */
 #tp-phone .cn-close, #tp-phone .tp-tl-exp { border-width: 1px; }
 /* The Also on in NSW prompt is a soft panel, not a boxed outline */
-#tp-phone .v1-also-card { border: 0; background: color-mix(in srgb, var(--c-ink) 4%, transparent); }
 
 /* Home and the plan bar and sheet (27 Nov 2026): the same quiet treatment */
 /* The plan bar's Your plan: a soft pill, no outline */

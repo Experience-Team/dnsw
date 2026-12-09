@@ -34,6 +34,9 @@
       if (tp.rugby() && items.length > 2) items = [items.length + ' NSW matches'];
       var tail = items.length ? ' to see ' + list(items) : (noNswTeams().length ? ' to follow ' + esc(tp.list(noNswTeams())) : '');
       s1 = 'You\u2019re here between ' + ctl('data-nar-days aria-haspopup="dialog" id="' + p + 'd1"', esc(isoLabel(t.from)) + ' and ' + esc(isoLabel(t.to))) + tail + '.';
+      // Their matches interstate that they're going to (the Your matches question, 9 Dec 2026): said after, as a trip out of NSW
+      var K = tp.narKit, gone = K && K.hasTicket ? tp.userMatches().filter(function (m) { return m.f.a && K.hasTicket(m); }) : [];
+      if (gone.length) s1 += ' You\u2019re off to ' + list(gone.map(function (m) { return esc(m.f.a) + ' for ' + esc(m.f.t) + ' on ' + esc(m.f.d.split(' ').slice(0, 3).join(' ')); })) + '.';
       // The later rounds are not the fan's own plan, so they have a quiet line of their own under the sentences (30 Nov 2026):
       // one or two are named, more are counted, so the opening stays short however many are on
       if (later.length) laterLine = '<span class="rb-later-line">' + (later.length <= 2 ? list(later) + (later.length > 1 ? ' are' : ' is') : later.length + ' knockout matches are') + ' also on while you\u2019re here, teams to be decided.</span>';
