@@ -83,6 +83,9 @@
     day.nights.forEach(function (x) { out.push({ k: 'night', it: x.it, name: x.it.title + ', night ' + x.n, time: '' }); });
     return out;
   }
+  /* Said once (9 Dec 2026, asked for: a planned idea showed as a row and again in its All day block, its travel time three
+     times). Anything the day's morning, afternoon or All day blocks already hold is left out of the list above them. */
+  function notInBlocks(blk) { return function (x) { return !(x.it && (x.it.slots || (blk && blk.indexOf('data-bd-open="' + esc(x.it.id) + '@') > -1))); }; }
   // The short kind of what is on, for a cell too narrow for the names ("Match", "1 place"), most important first
   function tokensOf(day) {
     var t = [], n = { nsw: 0, away: 0, tbd: 0, watch: 0, place: 0, screen: 0, trip: 0 };
@@ -134,7 +137,7 @@
       }
       var h = '<li class="rb-it' + (flashIds.indexOf(it.id) > -1 ? ' is-flash' : '') + '" data-id="' + esc(it.id) + '"><span class="ph-img rb-img"' + tp.imgKey(it.title) + ' aria-hidden="true"></span><div class="rb-it-b">' +
         '<button type="button" class="rb-nm rb-nm--b" data-dc-open="' + esc(it.id) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' +
-        '<span class="rb-m2">' + esc(it.kindLabel || 'Added') + (tp.itemPlace(it) ? ' · ' + esc(tp.itemPlace(it)) : '') + '</span>' + (time ? '<span class="rb-m2">' + esc(time) + '</span>' : '') + (it.slots ? '' : distHtml(tp.itemLL ? tp.itemLL(it) : null)) + clash;
+        '<span class="rb-m2">' + esc(it.kindLabel || 'Added') + (tp.itemPlace(it) ? ' · ' + esc(tp.itemPlace(it)) : '') + '</span>' + (time ? '<span class="rb-m2">' + esc(time) + '</span>' : '') + (it.slots || it.idea ? '' : distHtml(tp.itemLL ? tp.itemLL(it) : null))   /* an idea's place line already gives its travel time */ + clash;
       if (acts) {
         h += '<div class="rb-acts">' + (it.kind !== 'screening' ? '<button type="button" class="rb-act" data-dc-move="' + esc(it.id) + '" aria-expanded="' + open + '"><svg class="tp-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Change day</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button>' : '') +
           '<button type="button" class="rb-act" data-dc-remove="' + esc(it.id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button></div>';
@@ -398,10 +401,10 @@
       h += fb || '<p class="rb-p">' + esc(dayLabel(d)) + ' is free.</p>';
       return h + '<p class="rb-acts-row">' + pageLink(d) + '</p></div>';
     }
-    var plainD = ths.filter(function (x) { return !(x.it && x.it.slots); });
+    var blkD = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d) : '', plainD = ths.filter(notInBlocks(blkD));
     if (plainD.length) h += '<ul class="rb-things">' + plainD.map(function (x) { return thingHtml(x, day, false); }).join('') + '</ul>';
     h += awH; // after the match it is for (3 Dec 2026)
-    if (day.inTrip && tp.dayBlocks) h += tp.dayBlocks(d);
+    h += blkD;
     if (nm.length) {
       var m = nm[0], f = m.f, r = K.goRoute(f), vv = G && G.venues[f.v];
       if (r && r.mins) {
@@ -440,7 +443,7 @@
       var mc = tp.matchClash ? tp.matchClash(d) : null;
       if (mc && !(aw && !mc.ring)) h += '<p class="rb-m2' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
       // The match first, then where to watch it (3 Dec 2026, Experimental: the watch line used to come before the match it is for)
-      var plain = ths.filter(function (q) { return !(q.it && q.it.slots); });
+      var plain = ths.filter(notInBlocks(blk));
       if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true); }).join('') + '</ul>';
       if (aw) h += '<div class="rb-watch"><p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : '') + '</div>';
       h += blk;
