@@ -87,8 +87,8 @@
   function nameStarts(name, ql) { var n = name.toLowerCase(); return n.indexOf(ql) === 0 || n.split(/\s+/).some(function (w) { return w.indexOf(ql) === 0; }); }
   // The places a search finds: by their own name first, then through a region's name. Each hit: { n, r } (r: the region it was found by)
   function placeHits(ql, not) {
-    var out = PLACES.filter(function (x) { return x.n !== not && nameStarts(x.n, ql); }).map(function (x) { return { n: x.n, r: '' }; });
-    Object.keys(REGIONS).forEach(function (r) { if (nameStarts(r, ql)) REGIONS[r].forEach(function (n) { if (n !== not && !out.some(function (h) { return h.n === n; })) out.push({ n: n, r: r }); }); });
+    var out = PLACES.filter(function (x) { return not.indexOf(x.n) < 0 && nameStarts(x.n, ql); }).map(function (x) { return { n: x.n, r: '' }; });
+    Object.keys(REGIONS).forEach(function (r) { if (nameStarts(r, ql)) REGIONS[r].forEach(function (n) { if (not.indexOf(n) < 0 && !out.some(function (h) { return h.n === n; })) out.push({ n: n, r: r }); }); });
     return out;
   }
   function hitLabel(h) { return esc(h.n) + (h.r ? ' <span class="tp-place-r">\u00b7 ' + esc(h.r) + '</span>' : ''); }
@@ -98,9 +98,13 @@
   function baseLL() { var n = basePlace(), g = window.cnGeo; return n && g && g.places && g.places[n] || null; }
   function cityOfPlace(n) { var p = n && PLACES.filter(function (x) { return x.n === n; })[0]; return p ? p.c : null; }
   function baseCity() { return cityOfPlace(basePlace()); }
-  /* A second place (27 Nov 2026): up to two in total, no nights asked. A stadium or fan zone measures from whichever place is
-     nearer; spare-time ideas and another match measure from the first (basePlace). */
-  function placesOf() { var t = trip() || {}; return [t.base, t.base2].filter(function (n) { return n && n !== 'local' && n !== 'outside'; }); }
+  /* More than one place (27 Nov 2026; any number since 9 Dec 2026): no nights asked. A stadium or fan zone measures from
+     whichever place is nearest, which is how a place is matched to a match; spare-time ideas and another match measure
+     from the first (basePlace). The trip keeps the first place in base and the others in base2, joined with "|", so every
+     part that carries base and base2 along carries them all. staysOf reads them back as a list. */
+  function staysOf(t) { t = t || {}; return [t.base].concat(t.base2 ? String(t.base2).split('|') : []).filter(function (n, i, a) { return n && n !== 'local' && n !== 'outside' && a.indexOf(n) === i; }); }
+  tp.staysOf = staysOf;
+  function placesOf() { return staysOf(trip()); }
   function kmBetween(a, b) {
     var r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
     var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
@@ -1483,6 +1487,8 @@
       var r = { d: d, am: { s: 'free' }, pm: { s: 'free' } }, ms = by[d];
       if (a === z) r.am.s = r.pm.s = 'off'; else { if (d === a) r.am.s = 'off'; if (d === z) r.pm.s = 'off'; }
       if (ms === 'away') { r.am = { s: 'off', away: awayM[d] }; r.pm = { s: 'off', away: awayM[d] }; } // at their match interstate (9 Dec 2026)
+      // A day they marked as away in its sheet (9 Dec 2026, v1-plan.js): nothing goes on it. A match that day still wins
+      else if (!ms && tp.awayDay && tp.awayDay(d)) { r.am = { s: 'off', mine: true }; r.pm = { s: 'off', mine: true }; }
       /* A match day (3 Dec 2026, asked for after testing): the time before kick-off is one slot, Before the match, when there are
          at least PRE_MIN minutes from the morning's start to MATCH_PAD before kick-off; the rest of the day is the match's. A
          screening they added (watching a match at a fan zone, 30 Nov 2026) makes a match day the same way. The earliest kick-off
@@ -1857,6 +1863,7 @@
       // The match itself, not "Taken by the match" (9 Dec 2026, asked for): who, kick-off and where
       else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : c.m && c.m.length ? c.m.map(bdMatch).join('; ') : 'Your match') + '</span>';
       else if (c.s === 'off' && c.away) body = '<span class="v1-bd-off">In ' + esc(c.away.f.a) + ' for ' + esc(matchName(c.away.f)) + '</span>';
+      else if (c.s === 'off' && c.mine) body = '<span class="v1-bd-off">Away</span>';
       else if (c.s === 'off' && c.travel) body = '<span class="v1-bd-off">Travel</span>';
       else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available') + '</span>';
       else body = '<span class="v1-bd-free">Nothing planned yet</span>' + bdFillHtml(r, sg.b, sg.lab);   // not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
@@ -1904,6 +1911,19 @@
     }) : all.slice(0, 5).map(function (x) { return ideaRow(x.i, r.d, x.c); });
     return h + '<div class="v1-bd-fl" role="group" aria-label="Ideas for ' + esc(when) + '"><p class="rb-move-h">' + esc(hd) + '</p><ul class="v1-ir-list">' + rows.join('') + '</ul></div>';
   }
+  /* The ideas that fit a day, or a run of empty days, as compact rows for the day's sheet (9 Dec 2026, v1-plan.js). Each is
+     offered on the first of the days it fits; over several days, the ones that take two days come first. Add puts it where
+     the engine places it that day. */
+  tp.dayIdeaRows = function (days, max) {
+    var seen = {}, rows = [];
+    days.forEach(function (d) { ideasForDay(d).forEach(function (x) { if (x.i.watch || seen[x.i.id]) return; seen[x.i.id] = 1; rows.push({ x: x, d: d, two: ilNeed(x.i) === 'two' ? 0 : 1 }); }); });
+    if (days.length > 1) rows.sort(function (a, b) { return a.two - b.two; });
+    return rows.slice(0, max).map(function (r) {
+      var i = r.x.i;
+      return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + r.d, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
+        '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>');
+    }).join('');
+  };
   tp.dayBlocks = function (d) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g) : ''; };
   tp.stayGrid = function () { return IDEAS.length ? stayGrid() : null; }; // the plan's calendar draws the same blocks (9 Dec 2026)
   tp.freeLine = function () { var g = IDEAS.length ? stayGrid() : null; return g ? sbSummary(g) : null; };
@@ -1934,7 +1954,14 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-pd-add]'); if (!b) return; var d = b.dataset;
+    if (d.pdAdd) {
+      var pi = IDEAS.filter(function (x) { return x.id === d.pdAdd; })[0], px = pi && ideasForDay(+d.pdDay).filter(function (x) { return x.i === pi; })[0]; if (!px) return;
+      var pit = px.c && px.c.slots ? ilItemFor(pi, px.c) : { id: 'i:' + pi.id, kind: 'place', idea: pi.kind, title: pi.title, kindLabel: pi.dur || (pi.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(pi), day: dayLabel(+d.pdDay) };
+      tp.addItem(pit); render(true);
+      tp.say(pi.title + ' added to your plan on ' + (px.c && px.c.when || dayLabel(+d.pdDay)) + '. ' + state.added.length + ' added.');
+      renderBlk('[data-bd-open^="' + CSS.escape('i:' + pi.id + '@') + '"]'); return;
+    }
     if (d.bdStay) { bdStay = Math.max(0, bdStay + +d.bdStay); var inPanel = !!b.closest('#tp-tl-panel'); renderBlk('[data-bd-stay="' + d.bdStay + '"]');
       // The same button keeps focus; at either end it is disabled, so focus moves to the other one
       var sc = inPanel ? document.getElementById('tp-tl-panel') : phone, nb = sc && sc.querySelector('[data-bd-stay="' + d.bdStay + '"]');
@@ -2173,7 +2200,7 @@
     refresh: function () { notesRefresh(); },
     // A place, product or idea page has one change, and its button says it (Added to your plan): no Save bar (26 Nov
     // 2026). The days sheet holds its dates until Use these dates, its own button
-    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:)/.test(root); },
+    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:|day:)/.test(root); },
     behind: function () { return [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')]; },
     layer: '.tp-mapfs:not([hidden])', // a full-screen map (the overview in full screen, Follow day by day)
     // A day's ideas, lent to the sheet over the plan: when the sheet closes they go home, and what was added settles in
@@ -2719,6 +2746,8 @@
   }
   // The sheet over the plan (the frame's stacked form)
   tp.openSheet = function (id, opener) { openPm(id, opener, true); };
+  // The day's sheet moved to the day before or after (v1-plan.js): the open level is now that day's, so back from a drill-down returns to it
+  tp.sheetSwap = function (id) { if (F.open) { F.open.id = id; if (!F.history.length) F.root = id; } };
   tp.sheetSaid = function (t) { said(t); tp.say(t); };   // Home's Pick another team sheet: each change, on its Save bar (check 10)
   tp.moveItem = moveItem; // the plan's hold-and-drag
   // The days a dragged item may land on: a trip only on the start days it runs; anything else on any day it is open in
@@ -2799,6 +2828,20 @@
       if (swap) return true;
       if (stacked) F.showStacked(opener, true); else F.show(true, true);
       tp.say('Your matches, opened.'); notesRefresh();
+      return true;
+    }
+    /* A day of the plan (9 Dec 2026, asked for): opened from the calendar in Your plan, drawn by v1-plan.js. Every change in
+       it shows where it was made, so it has no Save bar. */
+    if (id.indexOf('day:') === 0) {
+      var DV = window.tpPlan && window.tpPlan.dayView ? window.tpPlan.dayView(+id.slice(4)) : null; if (!DV) return false;
+      if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
+      tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
+      pmBody.innerHTML = '<div class="plan-modal-body tp-pm-day">' + DV.html + '</div>';
+      pmBody.scrollTop = 0; pmKind.textContent = 'Your day';
+      F.open = { id: id, opener: opener && opener.dataset.open };
+      if (swap) return true;
+      if (stacked) F.showStacked(opener, true); else F.show(true, true);
+      tp.say(DV.title + ', opened.'); notesRefresh();
       return true;
     }
     var isMatch = id.indexOf('match:') === 0, isItem = id.indexOf('item:') === 0, isDays = id === 'days' || id === 'days:stay';
@@ -3158,7 +3201,7 @@
   }
   tp.openDays = function (opener) { openDays(false, opener); };
   function openDays(stay, opener) {
-    dStay = !!stay; sheetQ = ''; adding.s = false; dsel = stay ? dRange() : dStart();
+    dStay = !!stay; sheetQ = ''; dsel = stay ? dRange() : dStart();
     var tl = document.getElementById('tp-tl'), overTl = !!(tl && tl.classList.contains('is-open'));
     openPm(stay ? 'days:stay' : 'days', opener, overTl);
     F.openerEl = opener || null; pmAnchor = anchorOf(opener);
@@ -3203,7 +3246,7 @@
   }
   pm.addEventListener('click', function (e) {
     if (!F.open || F.open.id.indexOf('days') !== 0) return;
-    var b = e.target.closest('[data-dday], [data-duse], [data-dclear], [data-sbase], [data-sout], [data-sadd], [data-scancel], [data-srm], [data-sparty], [data-dclose]'); if (!b) return;
+    var b = e.target.closest('[data-dday], [data-duse], [data-dclear], [data-sbase], [data-sout], [data-sparty], [data-dclose]'); if (!b) return;
     var t = trip() || {};
     if (b.dataset.dday !== undefined) {
       var d = +b.dataset.dday;
@@ -3229,10 +3272,9 @@
       changedSince(cBefore, ''); changeToast('Your days are cleared', ['now works from your matches again', 'now work from your matches again']); return;
     }
     if (b.dataset.sbase !== undefined || b.dataset.sout !== undefined || b.dataset.sadd !== undefined || b.dataset.scancel !== undefined || b.dataset.srm !== undefined) {
-      // The same choices as step 3 (27 Nov 2026): one place, or two each with Remove; a place is always required
+      // The same choices as step 3
       sheetQ = '';
       var sr = stayDo('s', b); if (!sr || sr.none) return;
-      if (sr.show) { daysRefresh(sr.focus); return; }
       var sBefore = snap();
       holdPlace(function () { stayPatch(sr.patch); }); changedSince(sBefore, ''); baseToast(sr.v);
       daysRefresh(sr.focus); tp.say(stayLine(trip()) + '.'); return;
@@ -3454,7 +3496,7 @@
     var t = trip() || {};
     if (v === 'local') changeToast('Ideas now suit a local', ['now shows the nearest first', 'now show the nearest first']);
     else if (v === 'outside') changeToast('Now staying outside NSW', ['is updated to suit', 'are updated to suit']);
-    else if (v && t.base2) changeToast('Now staying in ' + t.base + ' and ' + t.base2, ['now measures from the nearer', 'now measure from the nearer']);
+    else if (t.base2) changeToast('Now staying in ' + tp.list(staysOf(t)), ['now measures from the nearer', 'now measure from the nearer']);
     else if (v) changeToast('Now staying in ' + v, ['now starts from there', 'now start from there']);
     else changeToast('Where you’re staying is cleared', ['is updated to suit', 'are updated to suit']);
   }
@@ -3551,28 +3593,27 @@
     t = t || {};
     if (t.base === 'outside') return 'Staying outside NSW';
     if (t.base === 'local') return 'I’m a local';
-    return t.base ? 'Staying in ' + t.base + (t.base2 ? ' and ' + t.base2 : '') : '';
+    return t.base ? 'Staying in ' + tp.list(staysOf(t)) : '';
   }
   tp.stayLine = stayLine;
   function baseLabel(b) { var t = trip() || {}; return stayLine(b === t.base ? t : { base: b }); }
   function partyLabel(p) { return { solo: 'Solo', couple: 'A couple', friends: 'Friends', family: 'Family' }[p] || ''; }
   function chip(attr, val, label, on) { return '<button type="button" class="tp-chip" data-' + attr + '="' + esc(val) + '" aria-pressed="' + !!on + '">' + label + '</button>'; }
   /* The stay choices, one builder for step 3 and Your answers (pre '') and the Your days sheet (pre 's'). A place is always
-     required (27 Nov 2026). One place: the quick answers, the NSW place search and a quiet Staying outside NSW link (choosing
-     another replaces it), with a quiet + Add another place under them. Adding: the same choices for the second place, with
-     Cancel. Two places: each shown with Remove, nothing else (no nights are asked). A saved place that is not a button now
-     shows as the current place. */
-  var adding = { '': false, s: false };
+     required (27 Nov 2026). Since 9 Dec 2026 the quick answers are pills that can be picked together, as people split a
+     trip between places: each is on or off, and each match is measured from the nearest one picked. The NSW place search
+     adds a place as a picked pill beside them. Staying outside NSW is a pill too, drawn as an outline so it reads as a
+     different kind of answer: it replaces the places, and picking a place replaces it. */
   /* On a phone (a coarse pointer or a narrow window) the keyboard covers the suggestions under the search box, so the place is a
      native select instead: the phone's own picker, nothing to type (30 Nov 2026). Everything else about the stay choices is the same:
      the select hands its pick to the same handler a tapped suggestion uses. */
   function nativePlaces() { return !!(window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 600px)').matches); }
-  function placeSelect(pre, cur, first) {
-    var G = [['Sydney area', 'sydney'], ['Newcastle area', 'newcastle'], ['Elsewhere in NSW', null]];
-    var h = '<label class="tp-place tp-place--native"><span>Or choose a place in NSW</span><select id="tp-' + pre + 'place-sel" class="tp-place-sel"><option value="">Choose a place</option>';
+  function placeSelect(pre, lbl) {
+    var G = [['Sydney area', 'sydney'], ['Newcastle area', 'newcastle'], ['Elsewhere in NSW', null]], on = placesOf();
+    var h = '<label class="tp-place tp-place--native"><span>' + lbl + '</span><select id="tp-' + pre + 'place-sel" class="tp-place-sel"><option value="">Choose a place</option>';
     G.forEach(function (g) {
-      var list = PLACES.filter(function (x) { return x.c === g[1] && x.n !== first; }).sort(function (a, b) { return a.n.localeCompare(b.n); });
-      if (list.length) h += '<optgroup label="' + g[0] + '">' + list.map(function (x) { return '<option value="' + esc(x.n) + '"' + (x.n === cur ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') + '</optgroup>';
+      var list = PLACES.filter(function (x) { return x.c === g[1] && on.indexOf(x.n) < 0; }).sort(function (a, b) { return a.n.localeCompare(b.n); });
+      if (list.length) h += '<optgroup label="' + g[0] + '">' + list.map(function (x) { return '<option value="' + esc(x.n) + '">' + esc(x.n) + '</option>'; }).join('') + '</optgroup>';
     });
     return h + '</select></label>';
   }
@@ -3580,20 +3621,20 @@
      that looks like the search box, and the sheet (#tp-ps in the frame) has the real one pinned at its top with the matches
      straight under it, above the keyboard. With nothing typed it lists every NSW place by area, as the select did. */
   var I_FIND = '<svg class="tp-place-ico" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  function placeField(pre) {
-    return '<div class="tp-place tp-place--sheet"><span id="tp-' + pre + 'place-lbl">Or find a place in NSW</span><button type="button" class="tp-place-field" id="tp-' + pre + 'place-btn" data-place-sheet="' + pre + '" aria-haspopup="dialog" aria-labelledby="tp-' + pre + 'place-lbl tp-' + pre + 'place-ph">' +
+  function placeField(pre, lbl) {
+    return '<div class="tp-place tp-place--sheet"><span id="tp-' + pre + 'place-lbl">' + lbl + '</span><button type="button" class="tp-place-field" id="tp-' + pre + 'place-btn" data-place-sheet="' + pre + '" aria-haspopup="dialog" aria-labelledby="tp-' + pre + 'place-lbl tp-' + pre + 'place-ph">' +
       I_FIND + '<span id="tp-' + pre + 'place-ph">For example Parramatta</span></button></div>';
   }
   var psEl = document.getElementById('tp-ps'), psFind = document.getElementById('tp-ps-find'), psListEl = document.getElementById('tp-ps-list'), psPre = '', psFrom = null;
   function psOpt(n, label) { return '<li><button type="button" class="tp-place-opt" data-ps="' + esc(n) + '">' + (label || esc(n)) + '</button></li>'; }
   function psList(q) {
-    var first = adding[psPre] ? (trip() || {}).base : null, ql = (q || '').trim().toLowerCase();
+    var first = placesOf(), ql = (q || '').trim().toLowerCase();
     if (!ql) return [['Sydney area', 'sydney'], ['Newcastle area', 'newcastle'], ['Elsewhere in NSW', null]].map(function (g) {
-      var list = PLACES.filter(function (x) { return x.c === g[1] && x.n !== first; }).sort(function (a, b) { return a.n.localeCompare(b.n); });
+      var list = PLACES.filter(function (x) { return x.c === g[1] && first.indexOf(x.n) < 0; }).sort(function (a, b) { return a.n.localeCompare(b.n); });
       return list.length ? '<h4 class="tp-ps-h">' + g[0] + '</h4><ul class="tp-ps-l">' + list.map(function (x) { return psOpt(x.n); }).join('') + '</ul>' : '';
     }).join('');
     var hits = placeHits(ql, first);
-    return hits.length ? '<ul class="tp-ps-l">' + hits.map(function (x) { return psOpt(x.n, hitLabel(x)); }).join('') + '</ul>' : noPlace(q, adding[psPre], 'data-ps-out');
+    return hits.length ? '<ul class="tp-ps-l">' + hits.map(function (x) { return psOpt(x.n, hitLabel(x)); }).join('') + '</ul>' : noPlace(q, 'data-ps-out');
   }
   function psDraw() { psListEl.innerHTML = psList(psFind.value); }
   function psOpen(pre, opener) {
@@ -3620,43 +3661,31 @@
     from.appendChild(b); b.click(); if (b.isConnected) b.remove();
   }
   function stayChoicesHtml(o) {
-    var t = trip() || {}, pre = o.pre || '', cur = t.base || '', two = t.base2 || '';
-    if (cur && two) {
-      adding[pre] = false;
-      return '<ul class="v1-stay-list" aria-label="Where you’re staying">' + [cur, two].map(function (n, i) {
-        return '<li><span class="v1-stay-name">' + esc(n) + '</span><button type="button" class="tp-link" data-' + pre + 'rm="' + (i + 1) + '" aria-label="Remove ' + esc(n) + '">Remove</button></li>';
-      }).join('') + '</ul>';
-    }
-    if (!cur || cur === 'outside') adding[pre] = false;
-    var add = adding[pre], opts = stayOptions().filter(function (x) { return !add || x[0] !== cur; }), sel = add ? '' : cur, offered = opts.some(function (x) { return x[0] === cur; });
-    var h = add ? '<p class="v1-stay-cur-line">' + esc(stayLine({ base: cur })) + '</p><p class="tp-sec-note v1-stay-addq">Add one more place</p>' : '';
-    h += '<div class="tp-quick" role="group" aria-labelledby="' + o.labelId + '">' + opts.map(function (x) { return chip(pre + 'base', x[0], x[1], sel === x[0]); }).join('') + '</div>' +
-      (nativePlaces() && !pre ? placeField(pre) : nativePlaces() ? placeSelect(pre, add ? '' : cur, add ? cur : null)
-        : '<label class="tp-place"><span>Or find a place in NSW</span><input type="search" id="tp-' + pre + 'place" autocomplete="off" placeholder="For example Parramatta" value="' + esc(o.q) + '" aria-controls="tp-' + pre + 'place-list" aria-expanded="' + !!o.q + '"></label>' +
-        '<ul class="tp-place-list" id="tp-' + pre + 'place-list" aria-label="NSW places"' + (o.q ? '' : ' hidden') + '>' + placeList(pre, o.q) + '</ul>');
-    if (cur && cur !== 'outside' && !offered && !add) h += '<p class="tp-place-cur">' + esc(stayLine({ base: cur })) + '</p>';
-    if (!add) h += '<p class="v1-stay-out">' + (cur === 'outside' ? '<span class="v1-stay-cur" tabindex="-1" aria-live="polite"><svg width="14" height="12" viewBox="0 0 12 10" aria-hidden="true" focusable="false"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Staying outside NSW<span class="v1-stay-hint"> · choose a place above to change it</span></span>'
-      : '<button type="button" class="tp-link" data-' + pre + 'out>Staying outside NSW</button>') + '</p>';
-    if (cur && cur !== 'outside') h += add ? '<p class="v1-stay-add"><button type="button" class="tp-link" data-' + pre + 'cancel>Cancel</button></p>'
-      : '<p class="v1-stay-add"><button type="button" class="tp-link" data-' + pre + 'add>+ Add another place</button></p>';
+    var t = trip() || {}, pre = o.pre || '', out = t.base === 'outside', on = staysOf(t), opts = stayOptions();
+    // A place found by search, or saved earlier, that is not a quick answer joins the pills, picked
+    on.forEach(function (n) { if (!opts.some(function (x) { return x[0] === n; })) opts.push([n, n]); });
+    var h = '<div class="tp-quick" role="group" aria-labelledby="' + o.labelId + '">' + opts.map(function (x) { return chip(pre + 'base', x[0], x[1], on.indexOf(x[0]) > -1); }).join('') +
+      '<button type="button" class="tp-chip tp-chip--out" data-' + pre + 'out aria-pressed="' + out + '">Staying outside NSW</button></div>';
+    var lbl = on.length ? 'Add another place in NSW' : 'Or find a place in NSW';
+    h += nativePlaces() && !pre ? placeField(pre, lbl) : nativePlaces() ? placeSelect(pre, on.length ? lbl : 'Or choose a place in NSW')
+      : '<label class="tp-place"><span>' + lbl + '</span><input type="search" id="tp-' + pre + 'place" autocomplete="off" placeholder="For example Parramatta" value="' + esc(o.q) + '" aria-controls="tp-' + pre + 'place-list" aria-expanded="' + !!o.q + '"></label>' +
+        '<ul class="tp-place-list" id="tp-' + pre + 'place-list" aria-label="NSW places"' + (o.q ? '' : ' hidden') + '>' + placeList(pre, o.q) + '</ul>';
     return h;
   }
   /* What a tap in the stay choices does, the same on step 3, Your answers and the sheet (pre '' or 's'): a patch to the
-     trip and a line to say, or just a change of what shows (Add another place, Cancel). */
+     trip and what to focus after. A place pill is a switch; a place from the search is always added. */
   function stayDo(pre, b) {
-    var t = trip() || {}, g = function (n) { return b.dataset[pre + n]; }, v = g('base');
+    var t = trip() || {}, g = function (n) { return b.dataset[pre + n]; }, v = g('base'), on = staysOf(t);
+    var set = function (list) { return { base: list[0], base2: list.length > 1 ? list.slice(1).join('|') : undefined }; };
     if (v !== undefined) {
-      if (adding[pre]) { if (v === t.base) return { none: true }; adding[pre] = false; return { patch: { base2: v }, focus: '[data-' + pre + 'rm]', v: v }; }
-      if (t.base === v) return { none: true };
-      return { patch: { base: v }, focus: v && !stayOptions().some(function (x) { return x[0] === v; }) ? '#tp-' + pre + 'place, #tp-' + pre + 'place-sel, #tp-' + pre + 'place-btn' : '[data-' + pre + 'base="' + CSS.escape(v) + '"]', v: v };
+      var has = on.indexOf(v) > -1, pill = b.classList.contains('tp-chip');
+      if (has && !pill) return { none: true };
+      var next = has ? on.filter(function (n) { return n !== v; }) : on.concat([v]);
+      // A searched place taken off leaves the pills, so focus moves to the search it came from
+      var gone = has && !stayOptions().some(function (x) { return x[0] === v; });
+      return { patch: set(next), focus: gone ? '#tp-' + pre + 'place, #tp-' + pre + 'place-sel, #tp-' + pre + 'place-btn' : '.tp-chip[data-' + pre + 'base="' + CSS.escape(v) + '"]', v: next.length ? v : '' };
     }
-    if (g('out') !== undefined) return { patch: { base: 'outside', base2: undefined }, focus: '.v1-stay-cur', v: 'outside' };
-    if (g('add') !== undefined) { adding[pre] = true; return { show: true, focus: '.tp-quick [data-' + pre + 'base]' }; }
-    if (g('cancel') !== undefined) { adding[pre] = false; return { show: true, focus: '[data-' + pre + 'add]' }; }
-    if (g('rm') !== undefined) {
-      var first = g('rm') === '1';
-      return { patch: first ? { base: t.base2, base2: undefined } : { base2: undefined }, focus: '[data-' + pre + 'add]', v: first ? t.base2 : t.base };
-    }
+    if (g('out') !== undefined) return t.base === 'outside' ? { patch: set([]), focus: '.tp-chip--out', v: '' } : { patch: { base: 'outside', base2: undefined }, focus: '.tp-chip--out', v: 'outside' };
     return null;
   }
   function stayPatch(patch) {
@@ -3707,17 +3736,15 @@
   function placeList(pre, q) {
     pre = pre || ''; q = (q === undefined ? placeQ : q) || '';
     var ql = q.trim().toLowerCase(); if (!ql) return '';
-    var first = adding[pre] ? (trip() || {}).base : null;
-    var hits = placeHits(ql, first).slice(0, 5);
+    var hits = placeHits(ql, placesOf()).slice(0, 5);
     return hits.length ? hits.map(function (x) { return '<li><button type="button" class="tp-place-opt" data-' + pre + 'base="' + esc(x.n) + '">' + hitLabel(x) + '</button></li>'; }).join('')
-      : '<li class="tp-place-none">' + noPlace(q, adding[pre], '').replace(/^<p[^>]*>|<\/p>$/g, '') + '</li>';
+      : '<li class="tp-place-none">' + noPlace(q, '').replace(/^<p[^>]*>|<\/p>$/g, '') + '</li>';
   }
-  /* Nothing found, said the same way in both searches (the list under the field and the phone's sheet), with the way out in
-     the line itself where the search is on its own, in the phone's sheet (9 Dec 2026, from testing: it said "Use the link
-     below" where there was no link). Under the field the Staying outside NSW link already sits below the list, so the line
-     does not repeat it. A second place has no Staying outside NSW: that answer replaces the stay, it is not a place to add. */
-  function noPlace(q, second, attr) {
-    return '<p class="tp-place-none">No NSW place matches \u201c' + esc(q.trim()) + '\u201d.' + (second ? ' A second place needs to be in NSW too.' : attr ? ' <button type="button" class="tp-link" ' + attr + '>Staying outside NSW</button>' : '') + '</p>';
+  /* Nothing found, said the same way in both searches (the list under the field and the phone's sheet). In the sheet the
+     way out is in the line itself (9 Dec 2026, from testing: it said "Use the link below" where there was no link); under
+     the field the Staying outside NSW pill is in view, so the line does not repeat it. */
+  function noPlace(q, attr) {
+    return '<p class="tp-place-none">No NSW place matches \u201c' + esc(q.trim()) + '\u201d.' + (attr ? ' <button type="button" class="tp-link" ' + attr + '>Staying outside NSW</button>' : '') + '</p>';
   }
   function setPart(k, v, before, lead) {
     var t = trip() || {}, o = { from: t.from, to: t.to, base: t.base, base2: t.base2, party: t.party };
@@ -3745,12 +3772,11 @@
       said = changedSince(before, 'Your days: ' + tp.isoRange(r.from, r.to) + '.');
       settle('[data-act="change"]', h0); tp.say(said); daysToast(!!t.from, r.from, r.to); return;
     }
-    if ((b.dataset.base !== undefined || b.dataset.out !== undefined || b.dataset.add !== undefined || b.dataset.cancel !== undefined || b.dataset.rm !== undefined) && ask.contains(b)) {
-      // The stay choices (27 Nov 2026): one place, or two each with Remove; a place is always required
+    if ((b.dataset.base !== undefined || b.dataset.out !== undefined) && ask.contains(b)) {
+      // The stay choices: pills that switch on and off; a place is always required
       placeQ = '';
       var r = stayDo('', b); if (!r) return;
       if (r.none) return;
-      if (r.show) { settle(r.focus, h0); return; }
       stayPatch(r.patch);
       said = changedSince(before, stayLine(trip()) + '.');
       settle(r.focus, h0); tp.say(said); baseToast(r.v); return;
@@ -4296,7 +4322,7 @@
     mins: mins, matchName: matchName, dayLabel: dayLabel, weekdayOf: weekdayOf, kickMins: kickMins, hoursOn: hoursOn, cityOf: cityOf,
     products: function () { return PRODUCTS; }, ptype: PTYPE, travel: travel, imgKey: imgKey, tbc: TBC_L, gap: GAP,
     isKo: isKo, koName: koName, koLine: koLine, koOnDays: koOnDays, hasTicket: hasTicket,
-    openStay: function (opener, add) { openDays(true, opener); if (add) { adding.s = true; daysRefresh('.tp-quick [data-sbase]'); } }
+    openStay: function (opener) { openDays(true, opener); }
   };
   tp.render = function (force, sel) { render(!!force, sel); };
   phone.addEventListener('tp:state', function () { render(false); });

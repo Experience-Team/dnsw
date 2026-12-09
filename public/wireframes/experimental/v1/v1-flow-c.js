@@ -68,7 +68,7 @@
   function teamsText() { return state.picked.length ? tp.list(state.picked.slice()) : 'None picked'; }
   function daysText() { var t = state.trip; return t && t.from && t.to ? tp.isoRange(t.from, t.to) : 'Not set'; }
   function stayText() { var t = state.trip; return t && t.base ? tp.stayLine(t, true) : 'Not set'; }
-  // Where you're staying is answered by a place (or Staying outside NSW); a second place is optional. No place is not an answer (27 Nov 2026)
+  // Where you're staying is answered by a place (or Staying outside NSW); more places are optional. No place is not an answer (27 Nov 2026)
   function hasBase() { var t = state.trip; return !!(t && t.base); }
   function hasDays() { var t = state.trip; return !!(t && t.from && t.to); }
   /* ---------- The step's head and foot, around the borrowed controls ---------- */
@@ -282,10 +282,7 @@
       return tp.own() ? 'Tap a first day and a last day. The matches inside them are your plan.' : 'Tap a first day and a last day to see ideas for your time in NSW.';
     }
     if (s === 'matches') return msNote();
-    // Where the place is the device's own picker (nativePlaces in v1-third-half.js: a coarse pointer or a narrow window),
-    // there is nothing to search (30 Nov 2026)
-    var picker = window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 600px)').matches;
-    return picker ? 'Pick the closest place, or choose one from the list. You can add a second place.' : 'Pick the closest place, or search. You can add a second place.';
+    return 'Pick each place you’re staying, or search for one.';
   }
   function stepTitle(s) {
     return { teams: 'Which teams are you following?', days: 'When will you be in NSW?', matches: msTitle(), stay: 'Where are you staying, or thinking of staying?' }[s];

@@ -15,6 +15,13 @@
 .pc .v1-pc-key { margin-bottom: 0; }
 .pc .v1-pc-m { margin-top: var(--space-3); font-size: var(--fs-md); }
 .v1-pc-sw.is-used { background: var(--c-ink); }
+/* Taller days, and marks only for what is on (9 Dec 2026): the number sits at the same height in every cell, with the marks'
+   row kept under it whether or not it has a mark */
+.pc .v1-pc-d { min-height: 68px; }
+.pc .v1-pc-b { height: 5px; }
+.pc .v1-pc-b i.is-none { visibility: hidden; }
+.pc .v1-pc-b i.is-new { animation: pc-mark-in 520ms cubic-bezier(.34, 1.4, .64, 1) 220ms both; }
+@keyframes pc-mark-in { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.5); opacity: 1; } 100% { transform: none; opacity: 1; } }
 
 .rb-warn { color: var(--c-danger); }
 .rb-act:focus-visible, .rb-nm--b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
@@ -106,3 +113,40 @@
 .rb-watch > .rb-m2, .rb-watch > .rb-p { margin: 0; }
 .v1-fo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 var(--space-3); }
 .v1-fo-l { flex: 1 1 12rem; margin: 0; font-size: 1rem; line-height: 1.4; }
+
+/* Calendar or List (9 Dec 2026): two words side by side, the one showing in ink and underlined; no box, so it reads as a
+   choice of view, not another control competing with the calendar */
+.rb-view { display: flex; gap: var(--space-4); margin: 0 0 var(--space-3); }
+.rb-view[hidden], .rb-list[hidden] { display: none; }
+.rb-view-b { appearance: none; min-height: 28px; margin: 0; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--c-ink-2); cursor: pointer; }
+.rb-view-b[aria-pressed="true"] { color: var(--c-ink); border-bottom-color: var(--c-ink); }
+.rb-view-b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.rb-view + .pc .v1-pc-key { margin-top: 0; }
+.pc[hidden] + .rb-list, .rb-view:not([hidden]) ~ .rb-list { margin-top: 0; }
+/* A day marked away: its date steps back, nothing else */
+.pc .v1-pc-d.is-away:not(.is-sel) .v1-pc-n { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* The day's sheet (9 Dec 2026): the way to the day before and after, the date, then the day in the list's own order */
+.tp-pm-day { touch-action: pan-y; overflow-x: clip; }
+.pd { width: 100%; min-width: 0; }
+.pd-nav { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 28px; margin-bottom: var(--space-3); }
+.pd-go { appearance: none; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink-2); cursor: pointer; white-space: nowrap; }
+.pd-go .tp-ico { width: 16px; height: 16px; flex: none; }
+.pd-go:focus-visible, .pd-away:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) { .pd-go:hover { color: var(--c-ink); } }
+.pd-t { margin: 0; }
+.pd-t:focus { outline: none; }
+.pd .pd-k { margin: var(--space-1, 4px) 0 var(--space-4); }
+.pd-day + .pd-k { margin-top: var(--space-5); padding-top: var(--space-4); border-top: var(--bw-1) solid var(--c-line-soft); }
+.pd-set { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.pd-stp { margin-left: -4px; }
+.pd-away { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 28px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sm); color: var(--c-ink-2); cursor: pointer; }
+.pd-away-box { flex: none; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 4px; box-sizing: border-box; background: none center / 12px no-repeat; }
+.pd-away[aria-pressed="true"] { color: var(--c-ink); }
+.pd-away[aria-pressed="true"] .pd-away-box { background-color: var(--c-ink); border-color: var(--c-ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.4 2.4 4.6-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.pd-h { margin: var(--space-5) 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.pd-note { margin: var(--space-4) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.pd .v1-ir-list { margin: 0; }
+/* Full width (desktop): the days sit beside the calendar, so there is no choice of view */
+.rb-wide-body .rb-view { display: none; }
+.pd-go .tp-ico path { fill: none; stroke: currentColor; }

@@ -50,20 +50,10 @@
 @keyframes v1-tip-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .v1-caltip { animation: none; } }
 
-/* Where you're staying (26 Nov 2026): the quiet way out for someone staying outside NSW sits under the search */
-.v1-stay-out { margin: var(--space-3) 0 0; font-size: var(--fs-sm); }
-.v1-stay-out .tp-link { min-height: 28px; display: inline-flex; align-items: center; }
-.v1-stay-cur { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 6px; min-height: 28px; font-weight: var(--fw-semi); }
-.v1-stay-cur svg { flex: none; }
-.v1-stay-hint { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
-.v1-stay-add { margin: var(--space-3) 0 0; font-size: var(--fs-sm); }
-.v1-stay-add .tp-link { min-height: 28px; display: inline-flex; align-items: center; }
-.v1-stay-list { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
-.v1-stay-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 36px; padding: var(--space-1) 0; border-top: 1px solid var(--c-line-soft, var(--c-line)); }
-.v1-stay-list li:last-child { border-bottom: 1px solid var(--c-line-soft, var(--c-line)); }
-.v1-stay-name { font-weight: var(--fw-semi); }
-.v1-stay-cur-line { margin: var(--space-3) 0 0; font-weight: var(--fw-semi); }
-.v1-stay-addq { margin: var(--space-2) 0 var(--space-3); }
+/* Staying outside NSW among the stay pills (9 Dec 2026): an outline, not a filled pill, so it reads as a different kind of
+   answer from the places beside it. Picked, it fills like any other. */
+#tp-phone .tp-quick .tp-chip--out[aria-pressed="false"] { border: 1px solid var(--c-ink-2); background: none; }
+@media (hover: hover) { #tp-phone .tp-quick .tp-chip--out[aria-pressed="false"]:hover { background: var(--v1-tint); } }
 
 /* The nearest fan zone on a match day (27 Nov 2026), sample data */
 .v1-fan-near { margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
