@@ -124,7 +124,7 @@
      The same list sits in the Your answers card once the questions are done. */
   var msEl = document.createElement('div');
   msEl.className = 'tp-ms'; msEl.id = 'tp-fc-ms'; msEl.hidden = true;
-  var msInter = false, msSig = '';
+  var GM = (window.TP_WORDS || {}).groupMatches || 'pool matches';
   var TICKI = '<svg width="14" height="12" viewBox="0 0 12 10" aria-hidden="true" focusable="false"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function teamNames() { return state.picked.filter(function (n) { return tp.teams[n]; }); }
   function poss(n) { return /s$/.test(n) ? n + '’' : n + '’s'; }
@@ -143,66 +143,88 @@
     var f = m.f, on = tp.goingTo(m);
     if (!/^Pool /.test(f.s || '')) { // a later round: its name, no teams yet
       var kn = tp.koName(f), kw = f.v + (f.p ? ', ' + f.p : '');
-      return '<li><button type="button" class="tp-ms-c is-ko" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(msDay(m) + ', ' + kn + (f.k ? ', ' + f.k : '') + '. ' + kw + '. Teams to be decided.') + '">' +
-        '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(f.k) : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
-        '<span class="tp-ms-n">' + esc(kn) + '</span><span class="tp-ms-w">' + esc(kw) + ' · teams to be decided</span></button></li>';
+      return '<li><button type="button" class="tp-ms-c is-ko" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(msDay(m) + ', ' + kn + (f.k ? ', ' + f.k + ' Sydney time' : '') + '. ' + kw + '. ' + tp.koLine(f) + '.') + '">' +
+        '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(f.k) + ' Sydney time' : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
+        '<span class="tp-ms-n">' + esc(kn) + '</span><span class="tp-ms-w">' + esc(kw) + '</span><span class="tp-ms-w">' + esc(tp.koLine(f)) + '</span></button></li>';
     }
     var teams = f.t.split(' v ');
     var where = f.a ? 'Played in ' + f.a : f.v + (f.p ? ', ' + f.p : '');
-    var label = msDay(m) + ', ' + f.t + (f.k ? ', ' + f.k : '') + '. ' + where + '.';
+    var label = msDay(m) + ', ' + f.t + (f.k ? ', ' + f.k + ' Sydney time' : '') + '. ' + where + '.';
     return '<li><button type="button" class="tp-ms-c' + (f.a ? ' is-away' : '') + '" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(label) + '">' +
-      '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(f.k) : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
+      '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(f.k) + ' Sydney time' : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
       '<span class="tp-ms-n">' + msFlag(teams[0]) + esc(teams[0]) + ' <span class="tp-ms-v">v</span> ' + msFlag(teams[1]) + esc(teams[1]) + '</span>' +
       '<span class="tp-ms-w">' + esc(where) + (f.a ? '' : ' <span class="tp-tag tp-tag--inline tp-ms-tag">In NSW</span>') + '</span></button></li>';
   }
   function msPicked(list) { return list.filter(function (m) { return tp.goingTo(m); }).length; }
-  function renderMs() {
-    var show = step() === 'matches' || (!step() && cardOpen);
-    msEl.hidden = !show; if (!show) return;
-    var all = tp.stepMatches(), later = tp.stepLater ? tp.stepLater() : [], rugby = tp.rugby();
+  /* The list is drawn in two places (9 Dec 2026, from testing: nothing led back to it once the plan was open): the step and the
+     Your answers card (msEl), and a sheet the matches in the plan's opening sentence open (msSheet, v1-third-half.js
+     openPm('matches')). Each has its own element and its own place (st: what was last drawn, whether interstate shows). */
+  var msSt = { sig: '', inter: false };
+  function msDraw(el, st, inSheet) {
+    var all = tp.stepMatches(), later = tp.stepLater ? tp.stepLater() : [], rugby = tp.rugby(), msInter = st.inter;
     var nsw = rugby ? all.filter(function (m) { return !m.f.a; }) : all, away = rugby ? all.filter(function (m) { return m.f.a; }) : [];
     var shown = nsw.concat(msInter ? away : [], later), n = msPicked(all.concat(later));
     var sig = [rugby, msInter, all.concat(later).map(function (m) { return m.key; }).join(','), n >= 2].join('|');
-    if (sig === msSig) { shown.forEach(function (m) { var b = msEl.querySelector('[data-ms="' + CSS.escape(m.key) + '"]'); if (b) b.setAttribute('aria-pressed', String(tp.goingTo(m))); }); return; }
-    msSig = sig;
-    var a = document.activeElement, keepK = a && msEl.contains(a) ? (a.dataset.ms ? '[data-ms="' + CSS.escape(a.dataset.ms) + '"]' : a.dataset.msAct ? '[data-ms-act="' + a.dataset.msAct + '"]' : null) : null;
-    var h = '';
-    var laterH = later.length ? '<h4 class="tp-ms-h" id="tp-ms-kh">Later rounds</h4><p class="tp-ms-kn">Tickets are on sale, though the teams are still to be decided.</p><ul class="tp-ms-l" aria-labelledby="tp-ms-kh">' + later.map(msCard).join('') + '</ul>' : '';
+    if (sig === st.sig) { shown.forEach(function (m) { var b = el.querySelector('[data-ms="' + CSS.escape(m.key) + '"]'); if (b) b.setAttribute('aria-pressed', String(tp.goingTo(m))); }); return; }
+    st.sig = sig;
+    var a = document.activeElement, keepK = a && el.contains(a) ? (a.dataset.ms ? '[data-ms="' + CSS.escape(a.dataset.ms) + '"]' : a.dataset.msAct ? '[data-ms-act="' + a.dataset.msAct + '"]' : null) : null;
+    var h = '', kh = inSheet ? 'tp-ms-kh2' : 'tp-ms-kh', ih = inSheet ? 'tp-ms-ih2' : 'tp-ms-ih';
+    var laterH = later.length ? '<h4 class="tp-ms-h" id="' + kh + '">Later rounds</h4><p class="tp-ms-kn">Tickets are on sale, though the teams are still to be decided.</p><ul class="tp-ms-l" aria-labelledby="' + kh + '">' + later.map(msCard).join('') + '</ul>' : '';
     if (!all.length) {
       var t = teamNames();
-      h = '<p class="tp-ms-none">' + (rugby || !t.length ? 'No matches are played inside your days.' : 'None of ' + esc(t.length > 1 ? tp.list(t.slice(0, -1)) + ' and ' + poss(t[t.length - 1]) : poss(t[0])) + ' matches fall inside your days.') +
-        ' You can go back and change your days, or carry on.</p>' + laterH;
+      h = '<p class="tp-ms-none">' + (rugby || !t.length ? 'No ' + GM + ' are played inside your days.' : 'None of ' + esc(t.length > 1 ? tp.list(t.slice(0, -1)) + ' and ' + poss(t[t.length - 1]) : poss(t[0])) + ' ' + GM + ' fall inside your days.') +
+        // With later rounds listed under it, the line no longer says there is nothing here (9 Dec 2026, from testing)
+        (later.length ? ' These later rounds do.' : inSheet ? ' Change your days to see more.' : ' You can go back and change your days, or carry on.') + '</p>' + laterH;
     } else {
-      h = (nsw.length ? '<ul class="tp-ms-l" aria-label="' + (rugby ? 'Matches in NSW' : 'Your matches') + '">' + nsw.map(msCard).join('') + '</ul>' : rugby ? '<p class="tp-ms-none">No matches are played in NSW inside your days.</p>' : '');
+      h = (nsw.length ? '<ul class="tp-ms-l" aria-label="' + (rugby ? 'Matches in NSW' : 'Your matches') + '">' + nsw.map(msCard).join('') + '</ul>' : rugby ? '<p class="tp-ms-none">No ' + GM + ' are played in NSW inside your days.</p>' : '');
       if (rugby && away.length) {
-        if (msInter) h += '<h4 class="tp-ms-h" id="tp-ms-ih">Played interstate</h4><ul class="tp-ms-l" aria-labelledby="tp-ms-ih">' + away.map(msCard).join('') + '</ul>';
+        if (msInter) h += '<h4 class="tp-ms-h" id="' + ih + '">Played interstate</h4><ul class="tp-ms-l" aria-labelledby="' + ih + '">' + away.map(msCard).join('') + '</ul>';
         h += '<button type="button" class="tp-link tp-ms-more" data-ms-act="inter" aria-expanded="' + msInter + '">' + (msInter ? 'Hide interstate matches' : 'Show interstate matches (' + away.length + ')') + '</button>';
       }
       h += laterH;
       if (n >= 2) h += '<button type="button" class="tp-link tp-ms-clear" data-ms-act="clear">Clear all</button>';
     }
-    msEl.innerHTML = h;
-    var f2 = keepK && msEl.querySelector(keepK);
-    if (keepK && !f2) f2 = msEl.querySelector('.tp-ms-c') || document.getElementById('tp-fc-h');
+    el.innerHTML = h;
+    var f2 = keepK && el.querySelector(keepK);
+    if (keepK && !f2) f2 = el.querySelector('.tp-ms-c') || document.getElementById('tp-fc-h');
     if (f2) f2.focus({ preventScroll: true });
   }
-  msEl.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b || !msEl.contains(b)) return;
-    if (b.dataset.ms) {
-      var m = tp.match(b.dataset.ms); if (!m) return;
-      var on = !tp.goingTo(m);
-      tp.setGoing(m, on);
-      b.setAttribute('aria-pressed', String(tp.goingTo(m)));
-      renderMs();
-      return;
-    }
-    if (b.dataset.msAct === 'inter') { msInter = !msInter; renderMs(); return; }
-    if (b.dataset.msAct === 'clear') {
-      tp.stepMatches().concat(tp.stepLater ? tp.stepLater() : []).forEach(function (m) { if (tp.goingTo(m)) tp.setGoing(m, false); });
-      renderMs(); tp.say('All matches cleared.');
-      var first = msEl.querySelector('.tp-ms-c'); if (first) first.focus({ preventScroll: true });
-    }
-  });
+  function renderMs() {
+    var show = step() === 'matches' || (!step() && cardOpen);
+    msEl.hidden = !show; if (!show) return;
+    msDraw(msEl, msSt, false);
+  }
+  // after(line): what just changed, for a sheet's Save bar (check 10)
+  function msBind(el, st, inSheet, after) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !el.contains(b)) return;
+      if (b.dataset.ms) {
+        var m = tp.match(b.dataset.ms); if (!m) return;
+        var on = !tp.goingTo(m);
+        tp.setGoing(m, on);
+        b.setAttribute('aria-pressed', String(tp.goingTo(m)));
+        msDraw(el, st, inSheet);
+        if (after) after((/^Pool /.test(m.f.s || '') ? m.f.t : tp.koName(m.f)) + (on ? ' added to your matches.' : ' taken off your matches.'));
+        return;
+      }
+      if (b.dataset.msAct === 'inter') { st.inter = !st.inter; msDraw(el, st, inSheet); return; }
+      if (b.dataset.msAct === 'clear') {
+        tp.stepMatches().concat(tp.stepLater ? tp.stepLater() : []).forEach(function (m) { if (tp.goingTo(m)) tp.setGoing(m, false); });
+        msDraw(el, st, inSheet);
+        if (after) after('All matches cleared.'); else tp.say('All matches cleared.');
+        var first = el.querySelector('.tp-ms-c'); if (first) first.focus({ preventScroll: true });
+      }
+    });
+  }
+  msBind(msEl, msSt, false, null);
+  var msSheet = document.createElement('div'), msSheetSt = { sig: '', inter: false };
+  msSheet.className = 'tp-ms tp-ms--sheet'; msSheet.id = 'tp-pm-ms';
+  msBind(msSheet, msSheetSt, true, function (line) { if (tp.sheetSaid) tp.sheetSaid(line); });
+  // The sheet's title, note and list, drawn fresh each time it opens
+  window.tpFlowC.matchesSheet = function () {
+    msSheetSt.sig = ''; msSheetSt.inter = false; msDraw(msSheet, msSheetSt, true);
+    return { title: msTitle(), note: msNote(), el: msSheet };
+  };
   var cardOpen = false;
   // The planner's own controls the card holds, in order. The hand's place marker (a comment the tab script leaves so
   // the hand comes back from Home) moves with it, so Home returns the hand to the card
@@ -249,7 +271,7 @@
   if (window.ResizeObserver) new ResizeObserver(sbw).observe(body);
 
   function stepNote(s) {
-    if (s === 'teams') return 'Pick one or more teams to see their matches.';
+    if (s === 'teams') return 'Pick one or more teams to see their matches. Teams marked NSW play a match in NSW.'; // the NSW mark is explained where it is first met (9 Dec 2026, from testing)
     if (s === 'days') {
       // On a phone the calendar's own line ("Tap your first day, then your last.") and the foot's line already say this,
       // so the note goes and the calendar sits higher (30 Nov 2026)
@@ -481,8 +503,8 @@
   }, true);
   // The plan closing (its close, Save, a tap outside) closes the level with it, so the plan opens on itself next time
   phone.addEventListener('tp:tlclose', function () { closeLevel(false, true); });
-  phone.addEventListener('tp:state', function () { draw(); followChange(); });
+  phone.addEventListener('tp:state', function () { draw(); followChange(); if (msSheet.isConnected) msDraw(msSheet, msSheetSt, true); });
   var reset = document.getElementById('tp-reset');
-  if (reset) reset.addEventListener('click', function () { fc = { step: 'teams', filled: false, v: 4 }; msInter = false; edit = ''; closeLevel(false, true); keep(); show(0, false); });
+  if (reset) reset.addEventListener('click', function () { fc = { step: 'teams', filled: false, v: 4 }; msSt.inter = false; edit = ''; closeLevel(false, true); keep(); show(0, false); });
   show(0, false);
 })();

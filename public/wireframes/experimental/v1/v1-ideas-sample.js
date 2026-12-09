@@ -272,11 +272,18 @@ window.cnSampleIdeas = [{ "id": "syd-opera-house", "name": "Sydney Opera House a
 
 /* The ideas list reads cnFreeIdeas (kind half or day, city, dest) and the idea coordinates in cnGeo.ideas. This sample set replaces
    cnFreeIdeas and adds its points to cnGeo.ideas for Experimental: Half day is a half, Full day and Two days or more are days, and dur keeps the label the cards show. */
+/* A price cue for each idea (9 Dec 2026, asked for after testing: someone on a budget had to guess what was free). SAMPLE: the
+   contract's price_band (docs/product-data-contract.md, derived from pricing.from), which no idea has data for yet. Made-up
+   values in AUD, shown with the pink wash when Annotations are on. */
+var cnSamplePrice = { 'syd-opera-house': 'Free', 'syd-rocks-barangaroo': 'Free', 'syd-bondi-coogee': 'Free', 'syd-newtown': 'Free', 'syd-marrickville': 'Free', 'ncl-bathers-way': 'Free',
+  'syd-manly-shelly': 'From $20', 'syd-taronga-mosman': 'From $50', 'syd-watsons-bay': 'From $20', 'syd-cronulla-royal': 'From $15', 'syd-parramatta': 'Free', 'syd-wollongong': 'Free',
+  'syd-blue-mountains': 'From $20', 'ncl-hunter-valley': 'From $150', 'syd-kiama-south-coast': 'Free', 'syd-jervis-bay': 'From $180', 'ncl-port-stephens': 'From $40', 'syd-southern-highlands': 'Free',
+  'ncl-seal-rocks': 'From $10', 'ncl-the-entrance': 'Free', 'syd-hawkesbury': 'Free', 'syd-ku-ring-gai': 'From $15', 'syd-sydney-zoo': 'From $45', 'syd-action-park': 'From $60', 'syd-byron-bay': 'From $200', 'syd-bellingen': 'From $160' };
 (function () {
   var G = window.cnGeo, ALL = ['solo', 'couple', 'friends', 'family'], coords = {};
   window.cnFreeIdeas = window.cnSampleIdeas.map(function (x) {
     coords[x.id] = x.ll;
-    return { id: x.id, title: x.name, area: x.area, kind: x.duration === 'Half day' ? 'half' : 'day', dur: x.duration, city: x.city, img: x.id, sample: true,
+    return { id: x.id, title: x.name, area: x.area, kind: x.duration === 'Half day' ? 'half' : 'day', dur: x.duration, city: x.city, img: x.id, sample: true, price_band: cnSamplePrice[x.id] || '',
       ll: x.ll, times: x.times, dest: { summary: x.blurb, travel: null, getting: null, place: x.name }, how: { mode: '', from: '', mins: null }, party: ALL };
   });
   // The sample ideas' points are added to the destinations' ones, never in their place (2 Dec 2026): the home page map's Ideas layer
