@@ -397,7 +397,7 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
     await page.getByRole('button', { name: /See your plan/ }).click();
     await settled(page);
     // England v Wales, Sat 16 Oct at 7:45pm: one free slot before the match, the rest the match's
-    expect(await blocks(page, 15)).toBe('Before the match Free Add an idea Afternoon Taken by the match');
+    expect(await blocks(page, 15)).toBe('Before the match Free Show more ideas Afternoon Taken by the match');
     // A full-day idea holding only a morning (an older save): the afternoon is taken by it, never Free, and counts as used
     // The bar writes halves as ½ (3 Dec 2026)
     const free = () => page.evaluate(() => document.body.innerText.match(/([\d½]+) of [\d½]+ free days? planned/)[1].replace(/^(\d*)½$/, (m, n) => String(Number(n || 0) + 0.5)));
@@ -411,7 +411,7 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
     await settled(page);
     await page.locator('#tp-tl-toggle, .tp-tl-exp').first().click();
     await settled(page);
-    const add = page.locator('button.v1-bd-add:visible', { hasText: 'Add an idea' }).filter({ has: page.locator('text=Thu 14 Oct, afternoon') });
+    const add = page.locator('button.v1-bd-add:visible', { hasText: 'Show more ideas' }).filter({ has: page.locator('text=Thu 14 Oct, afternoon') });
     await add.scrollIntoViewIfNeeded(); await add.click(); await settled(page);
     const list = page.locator('.v1-bd-fl:visible');
     await expect(list.locator('.rb-move-h')).toHaveText(/nearest to Newtown and King Street first/);

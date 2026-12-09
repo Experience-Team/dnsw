@@ -1825,10 +1825,23 @@
       if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); body = '<span class="v1-bd-tk">Taken by ' + esc(tk ? tk.title : 'an idea') + ', ' + esc(((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase()) + '</span>'; }
       else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
       else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : 'Taken by the match') + '</span>';
-      else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : 'Not available' + (sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? ', after you leave' : '')) + '</span>';
+      else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available') + '</span>';
       else body = '<span class="v1-bd-free">Free</span>' + bdFillHtml(r, sg.b, sg.lab);
       return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
-    }).join('') + '</ul>';
+    }).join('') + '</ul>' + (last ? bdStayHtml(r.d) : '');
+  }
+  /* Stay longer (9 Dec 2026, asked for): under the last day, a stepper adds days after it. Nothing changes until Add; the
+     number is kept if the plan closes first (check 10, unconfirmed input). The axis ends on 13 Nov. Placeholder copy. */
+  var bdStay = 0;
+  function bdStayHtml(z) {
+    var room = 43 - z; if (room < 1) return '';
+    var n = Math.min(bdStay, room), lab = n + (n === 1 ? ' day' : ' days');
+    return '<div class="v1-bd-stay" role="group" aria-labelledby="v1-bd-stay-h"><p class="v1-bd-stay-h" id="v1-bd-stay-h">Staying longer?</p><div class="v1-bd-stay-row">' +
+      '<div class="v1-stp"><button type="button" class="v1-stp-b" data-bd-stay="-1" aria-label="One day fewer"' + (n ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
+      '<output class="v1-stp-v" aria-live="polite">' + esc(lab) + '</output>' +
+      '<button type="button" class="v1-stp-b" data-bd-stay="1" aria-label="One more day"' + (n < room ? '' : ' disabled') + '>' + window.tpIcons.add + '</button></div>' +
+      (n ? '<button type="button" class="v1-bd-stay-go" data-bd-stay-go="' + n + '">Add ' + esc(lab) + '</button>' : '') + '</div>' +
+      (n ? '<p class="v1-bd-stay-n">Your last day becomes ' + esc(dayLabel(z + n)) + '.</p>' : '') + '</div>';
   }
   /* A free half day has its own way in (3 Dec 2026, asked for after testing: an afternoon said Free and nothing showed how to fill
      it). Add an idea opens, in place, the half-day ideas that fit, nearest first to what is on the other half of that day (the
@@ -1848,7 +1861,7 @@
     var key = r.d + (b || 'all'), part = lab.toLowerCase(), f = b ? bdFillList(r, b) : null, all = b ? null : ideasForDay(r.d);
     if (b ? !f.list.length : !all.length) return '';
     var open = bdFill === key, when = dayLabel(r.d) + (b ? ', ' + part : '');
-    var h = ' <button type="button" class="rb-act v1-bd-add" data-bd-fill="' + key + '" aria-expanded="' + open + '">' + window.tpIcons.add + '<span>Add an idea</span><span class="visually-hidden"> for ' + esc(when) + '</span></button>';
+    var h = ' <button type="button" class="rb-act v1-bd-add" data-bd-fill="' + key + '" aria-expanded="' + open + '">' + '<span>Show more ideas</span><span class="visually-hidden"> for ' + esc(when) + '</span><svg class="v1-bd-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';   // Show more ideas with a chevron (9 Dec 2026, asked for: Add an idea beside each idea's Add read as two adds)
     if (!open) return h;
     var hd = b ? 'Half-day ideas, nearest to ' + (f.from ? f.from.title : basePlace() || 'where you\u2019re staying') + ' first' : 'Ideas that fit ' + dayLabel(r.d);
     var rows = b ? f.list.slice(0, 5).map(function (x) {
@@ -1887,7 +1900,20 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go]'); if (!b) return; var d = b.dataset;
+    if (d.bdStay) { bdStay = Math.max(0, bdStay + +d.bdStay); var inPanel = !!b.closest('#tp-tl-panel'); renderBlk('[data-bd-stay="' + d.bdStay + '"]');
+      // The same button keeps focus; at either end it is disabled, so focus moves to the other one
+      var sc = inPanel ? document.getElementById('tp-tl-panel') : phone, nb = sc && sc.querySelector('[data-bd-stay="' + d.bdStay + '"]');
+      if (nb && nb.disabled) { var ob = sc.querySelector('[data-bd-stay="' + (-d.bdStay) + '"]'); if (ob) ob.focus({ preventScroll: true }); }
+      return; }
+    if (d.bdStayGo) {
+      var t0 = trip(), s0 = stay(); if (!t0 || !s0) return;
+      var to = isoOf(s0.z + +d.bdStayGo), was = snap(); bdStay = 0;
+      tp.setTrip(Object.assign({}, t0, { to: to }));
+      tp.say('Your days: ' + tp.isoRange(t0.from, to) + '.');
+      changedSince(was, '');   // no toast: the new days show right where they acted, and a toast would sit over the stepper (check 11)
+      renderBlk('.v1-stp-b:not(:disabled)'); return;
+    }
     if (d.bdFill) { bdFill = bdFill === d.bdFill ? '' : d.bdFill; renderBlk(bdFill ? '.v1-bd-fl .tp-add' : '[data-bd-fill="' + d.bdFill + '"]'); return; }
     if (d.bdPut) {
       var at = /^(\d+)(am|pm)$/.exec(d.bdAt), idea = IDEAS.filter(function (x) { return x.id === d.bdPut; })[0], g = stayGrid(), row = g && at && g.rows.filter(function (x) { return x.d === +at[1]; })[0];
