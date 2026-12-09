@@ -1423,22 +1423,32 @@
        interstate match starts unpicked, a Watch day, and picking it makes that day an Away day (state.tickets, by tkey).
        No team: nothing starts picked; every NSW match inside the days is listed, the interstate ones behind Show interstate
        matches. A pick adds the match on its own (state.added), and an interstate pick is an Away day too. */
+  // Later rounds (9 Dec 2026, asked for: tickets are on sale): the NSW ones inside the days are listed too, for anyone, unpicked to
+  // start. Teams are not known yet, so a pick adds the match on its own, as Add on a later-round day does
+  function isKoF(f) { return !/^Pool /.test(f.s || ''); }
+  function stepLater() {
+    var t = state.trip; if (!t || !t.from || !t.to) return [];
+    return TLM.filter(function (m) { return isKoF(m.f) && !m.f.a && inDates(m.f); });
+  }
   function stepMatches() {
     var t = state.trip; if (!t || !t.from || !t.to) return [];
     var teams = tlTeams(), rugby = isPicked(RUGBY);
     return TLM.filter(function (m) {
-      var f = m.f; if (!f.t || !inDates(f)) return false;
+      var f = m.f; if (!f.t || isKoF(f) || !inDates(f)) return false;
       return rugby ? true : f.t.split(' v ').some(function (n) { return teams.indexOf(n) > -1; });
     });
   }
   function goingTo(m) {
+    if (isKoF(m.f)) return isAddedMatch(m.f);
     var tk = !!m.tkey && state.tickets.indexOf(m.tkey) > -1;
     if (isPicked(RUGBY)) return isAddedMatch(m.f) && (!m.f.a || tk);
     return m.f.a ? tk : !taken(m.f);
   }
-  function matchItem(m) { var f = m.f; return { id: 'm:' + m.key, kind: 'match', key: m.key, title: f.t, kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p }; }
+  function koTitle(f) { return String(f.s || '').replace(/ \((\d)\)$/, ' (match $1)'); }
+  function matchItem(m) { var f = m.f; return { id: 'm:' + m.key, kind: 'match', key: m.key, title: isKoF(f) ? koTitle(f) : f.t, kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p }; }
   function setGoing(m, on) {
     var f = m.f, rugby = isPicked(RUGBY);
+    if (isKoF(f)) { if (on && !isAddedMatch(f)) addItem(matchItem(m), true); else if (!on && isAddedMatch(f)) removeItem('m:' + m.key); return; }
     if (on) state.notGoing = state.notGoing.filter(function (x) { return x !== m.key; }); // taken off the plan before: back on
     if (f.a) {
       state.tickets = state.tickets.filter(function (x) { return x !== m.tkey; });
@@ -2388,7 +2398,7 @@
     say('Prototype reset. No teams picked.');
   });
 
-  window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, goingTo: goingTo, setGoing: setGoing, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
+  window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, stepLater: stepLater, goingTo: goingTo, setGoing: setGoing, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
     flyToBar: flyToBar, tlLand: tlLand, tlSettle: tlSettle, say: say, allMatches: allMatches, inferTrip: inferTrip, closeTimeline: function () { if (tlOpen) tlSetOpen(false); }, openTimeline: function (focusSel) { tlSetOpen(true); var el = focusSel && tlPanel.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }, side: side, esc: esc, list: list, countPhrase: countPhrase, nswFig: nswFig, isoRange: isoRange, isoDay: isoDay, dayOf: dayOf, reduce: reduce, body: body,
     rugby: function () { return isPicked(RUGBY); }, picked: function () { return state.picked.length > 0; }, own: own,
     // For the match page (concepts-third-half.js): the match by its key, whether a team is picked, picking a team

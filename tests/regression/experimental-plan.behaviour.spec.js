@@ -623,6 +623,20 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     expect(await page.evaluate(() => window.tpPicker.dayBlocks(1).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())).toContain('In Adelaide for Wales v Zimbabwe');
   });
 
+  test('later rounds inside the days are listed for anyone, unpicked; a pick puts it on the plan as a match day', async ({ page }) => {
+    await toMatches(page, ['Wales'], 'Fri 15 Oct', 'Sun 31 Oct');
+    const ko = page.locator('.tp-ms-c.is-ko');
+    await expect(page.locator('#tp-ms-kh')).toHaveText('Later rounds');
+    await expect(ko).toHaveCount(4);
+    expect(await ko.evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-pressed')))).toEqual(['false', 'false', 'false', 'false']);
+    await expect(ko.first()).toHaveAttribute('aria-label', 'Sat 23 Oct, Round of 16 (match 1), 2:15pm. Sydney Football Stadium, Moore Park. Teams to be decided.');
+    await ko.first().click();
+    await expect(ko.first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.tp-ms-clear')).toBeVisible();   // with England v Wales, two picked
+    await finish(page);
+    await expect(page.locator('#v1-nar-s1').first()).toContainText('to see England v Wales and Round of 16 (match 1)');
+  });
+
   test('no team: nothing starts picked, the interstate matches wait behind a button, and a later round has its name as the heading', async ({ page }) => {
     await toMatches(page, [], 'Fri 8 Oct', 'Sun 24 Oct');
     await expect(page.locator('#tp-fc-h')).toHaveText('Which matches are you going to?');

@@ -510,6 +510,7 @@ async function openShare(page, key, size) {
     await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
     await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
     await page.getByRole('button', { name: /^Next/ }).last().click();
+    if (await page.locator('#tp-fc-ms:not([hidden])').count()) await page.getByRole('button', { name: /Next: your stay/ }).click();   // Phase 2's Your matches (9 Dec 2026)
     await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
     await page.getByRole('button', { name: /See your plan/ }).click();
     await page.setViewportSize(size);
@@ -600,6 +601,7 @@ async function planOfPlaces(page, key) {
     await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
     await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
     await page.getByRole('button', { name: /^Next/ }).last().click();
+    if (await page.locator('#tp-fc-ms:not([hidden])').count()) await page.getByRole('button', { name: /Next: your stay/ }).click();   // Phase 2's Your matches (9 Dec 2026)
     await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
     await page.getByRole('button', { name: /See your plan/ }).click();
     await settled(page);

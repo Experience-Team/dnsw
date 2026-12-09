@@ -134,3 +134,4 @@
 /* In the Your answers card */
 .tp-fc-body .tp-ms { margin-top: var(--space-2); }
 .v1-away-l { margin: 0; font-size: var(--fs-base); line-height: 1.5; }
+.tp-ms-kn { margin: calc(var(--space-2) * -1) 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }

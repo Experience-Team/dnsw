@@ -134,13 +134,20 @@
     return 'Which of ' + (t.length > 1 ? tp.list(t.slice(0, -1)) + ' and ' + poss(t[t.length - 1]) : poss(t[0])) + ' matches are you going to?';
   }
   function msNote() {
-    if (!tp.stepMatches().length) return '';
+    if (!tp.stepMatches().length && !(tp.stepLater && tp.stepLater().length)) return '';
     return tp.rugby() ? 'Tap each match you’re going to.' : 'Tap each match you’re going to. Any you leave, we’ll find you somewhere in NSW to watch.';
   }
   function msDay(m) { var p = m.f.d.split(' '); return p[0] + ' ' + p[1] + ' ' + p[2]; }
   function msFlag(n) { var f = tp.flag ? tp.flag(n) : ''; return f ? '<span class="tp-ms-flag" aria-hidden="true">' + f + '</span>' : ''; }
   function msCard(m) {
-    var f = m.f, on = tp.goingTo(m), teams = f.t.split(' v ');
+    var f = m.f, on = tp.goingTo(m);
+    if (!/^Pool /.test(f.s || '')) { // a later round: its name, no teams yet
+      var kn = tp.koName(f), kw = f.v + (f.p ? ', ' + f.p : '');
+      return '<li><button type="button" class="tp-ms-c is-ko" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(msDay(m) + ', ' + kn + (f.k ? ', ' + f.k : '') + '. ' + kw + '. Teams to be decided.') + '">' +
+        '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(f.k) : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
+        '<span class="tp-ms-n">' + esc(kn) + '</span><span class="tp-ms-w">' + esc(kw) + ' · teams to be decided</span></button></li>';
+    }
+    var teams = f.t.split(' v ');
     var where = f.a ? 'Played in ' + f.a : f.v + (f.p ? ', ' + f.p : '');
     var label = msDay(m) + ', ' + f.t + (f.k ? ', ' + f.k : '') + '. ' + where + '.';
     return '<li><button type="button" class="tp-ms-c' + (f.a ? ' is-away' : '') + '" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(label) + '">' +
@@ -152,24 +159,26 @@
   function renderMs() {
     var show = step() === 'matches' || (!step() && cardOpen);
     msEl.hidden = !show; if (!show) return;
-    var all = tp.stepMatches(), rugby = tp.rugby();
+    var all = tp.stepMatches(), later = tp.stepLater ? tp.stepLater() : [], rugby = tp.rugby();
     var nsw = rugby ? all.filter(function (m) { return !m.f.a; }) : all, away = rugby ? all.filter(function (m) { return m.f.a; }) : [];
-    var shown = nsw.concat(msInter ? away : []), n = msPicked(all);
-    var sig = [rugby, msInter, all.map(function (m) { return m.key; }).join(','), n >= 2].join('|');
+    var shown = nsw.concat(msInter ? away : [], later), n = msPicked(all.concat(later));
+    var sig = [rugby, msInter, all.concat(later).map(function (m) { return m.key; }).join(','), n >= 2].join('|');
     if (sig === msSig) { shown.forEach(function (m) { var b = msEl.querySelector('[data-ms="' + CSS.escape(m.key) + '"]'); if (b) b.setAttribute('aria-pressed', String(tp.goingTo(m))); }); return; }
     msSig = sig;
     var a = document.activeElement, keepK = a && msEl.contains(a) ? (a.dataset.ms ? '[data-ms="' + CSS.escape(a.dataset.ms) + '"]' : a.dataset.msAct ? '[data-ms-act="' + a.dataset.msAct + '"]' : null) : null;
     var h = '';
+    var laterH = later.length ? '<h4 class="tp-ms-h" id="tp-ms-kh">Later rounds</h4><p class="tp-ms-kn">Tickets are on sale, though the teams are still to be decided.</p><ul class="tp-ms-l" aria-labelledby="tp-ms-kh">' + later.map(msCard).join('') + '</ul>' : '';
     if (!all.length) {
       var t = teamNames();
       h = '<p class="tp-ms-none">' + (rugby || !t.length ? 'No matches are played inside your days.' : 'None of ' + esc(t.length > 1 ? tp.list(t.slice(0, -1)) + ' and ' + poss(t[t.length - 1]) : poss(t[0])) + ' matches fall inside your days.') +
-        ' You can go back and change your days, or carry on.</p>';
+        ' You can go back and change your days, or carry on.</p>' + laterH;
     } else {
       h = (nsw.length ? '<ul class="tp-ms-l" aria-label="' + (rugby ? 'Matches in NSW' : 'Your matches') + '">' + nsw.map(msCard).join('') + '</ul>' : rugby ? '<p class="tp-ms-none">No matches are played in NSW inside your days.</p>' : '');
       if (rugby && away.length) {
         if (msInter) h += '<h4 class="tp-ms-h" id="tp-ms-ih">Played interstate</h4><ul class="tp-ms-l" aria-labelledby="tp-ms-ih">' + away.map(msCard).join('') + '</ul>';
         h += '<button type="button" class="tp-link tp-ms-more" data-ms-act="inter" aria-expanded="' + msInter + '">' + (msInter ? 'Hide interstate matches' : 'Show interstate matches (' + away.length + ')') + '</button>';
       }
+      h += laterH;
       if (n >= 2) h += '<button type="button" class="tp-link tp-ms-clear" data-ms-act="clear">Clear all</button>';
     }
     msEl.innerHTML = h;
@@ -189,7 +198,7 @@
     }
     if (b.dataset.msAct === 'inter') { msInter = !msInter; renderMs(); return; }
     if (b.dataset.msAct === 'clear') {
-      tp.stepMatches().forEach(function (m) { if (tp.goingTo(m)) tp.setGoing(m, false); });
+      tp.stepMatches().concat(tp.stepLater ? tp.stepLater() : []).forEach(function (m) { if (tp.goingTo(m)) tp.setGoing(m, false); });
       renderMs(); tp.say('All matches cleared.');
       var first = msEl.querySelector('.tp-ms-c'); if (first) first.focus({ preventScroll: true });
     }
@@ -379,7 +388,7 @@
     slideIn(dir);
   }
   // What the answers are now, to name the latest change on the Save bar
-  function snap() { var t = state.trip || {}; return { picked: state.picked.slice(), from: t.from || '', to: t.to || '', base: t.base || '', base2: t.base2 || '', going: tp.stepMatches().filter(tp.goingTo).map(function (m) { return m.key; }) }; }
+  function snap() { var t = state.trip || {}; return { picked: state.picked.slice(), from: t.from || '', to: t.to || '', base: t.base || '', base2: t.base2 || '', going: tp.stepMatches().concat(tp.stepLater ? tp.stepLater() : []).filter(tp.goingTo).map(function (m) { return m.key; }) }; }
   var lastSnap = null;
   function changeLine(a, b) {
     var added = b.picked.filter(function (n) { return a.picked.indexOf(n) < 0; }), gone = a.picked.filter(function (n) { return b.picked.indexOf(n) < 0; });
@@ -389,7 +398,7 @@
     var gIn = b.going.filter(function (k) { return a.going.indexOf(k) < 0; }), gOut = a.going.filter(function (k) { return b.going.indexOf(k) < 0; });
     if ((gIn.length || gOut.length) && b.picked.join() === a.picked.join() && b.from === a.from && b.to === a.to) {
       var gm = tp.match((gIn.length ? gIn : gOut).slice(-1)[0]);
-      if (gm) return gm.f.t + (gIn.length ? ' added to your matches' : ' taken off your matches');
+      if (gm) return (/^Pool /.test(gm.f.s || '') ? gm.f.t : tp.koName(gm.f)) + (gIn.length ? ' added to your matches' : ' taken off your matches');
     }
     if (b.base !== a.base || b.base2 !== a.base2) return b.base ? tp.stayLine({ base: b.base, base2: b.base2 || undefined }) : 'Where you’re staying is cleared';
     return '';
