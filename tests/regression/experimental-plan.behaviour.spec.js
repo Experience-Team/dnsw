@@ -201,6 +201,30 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(page.locator('[data-blk="m16"] .v1-md-clash')).toContainText('Matches in 2 cities');
   });
 
+  test('trip map: a stadium opens the stadium and how to get there, never the stay form; a stay beside it joins its pin', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct', 'Around Olympic Park');
+    const pin = page.locator('.v1-tm-pin[data-open="stadium:Stadium Australia"]').first();
+    await expect(pin).toHaveAttribute('aria-label', /near where you’re staying$/);
+    await expect(page.locator('.v1-tm-pin.is-stay')).toHaveCount(0);        // the stay near the ground has no pin of its own
+    await expect(page.locator('.v1-tm-pin[data-go-stay]')).toHaveCount(0);  // no pin opens a form
+    await pin.dispatchEvent('click');
+    await settled(page);
+    const pm = page.locator('#tp-pm');
+    await expect(pm.locator('#tp-pm-kind')).toHaveText('Stadium');
+    await expect(pm.locator('#tp-pm-title')).toHaveText('Stadium Australia');
+    await expect(pm.locator('.tp-pm-stadium .cn-pp-h').first()).toHaveText('Getting there');
+    await expect(pm.locator('.tp-st-stay')).toContainText('is where you’re staying');
+    await expect(pm).not.toContainText('Where are you staying');
+    await expect(pm.locator('.tp-ko-row')).toContainText(['England v Wales']);
+    // Change is the way to the stay form, one level down, and back returns to the stadium
+    await pm.locator('.tp-st-stay [data-go-stay]').click();
+    await settled(page);
+    await expect(pm).toContainText('Where are you staying');
+    await pm.locator('[data-pm-back]').click();
+    await settled(page);
+    await expect(pm.locator('#tp-pm-title')).toHaveText('Stadium Australia');
+  });
+
   test('calendar: a day opens its sheet; previous and next move between days; an empty day takes ideas, a run of days and an away mark', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
     await page.locator('#tp-tl-toggle').click();
