@@ -1471,7 +1471,7 @@
         var k0 = on.indexOf(null) > -1 ? null : Math.min.apply(null, on), pre = k0 === null ? 0 : k0 - MATCH_PAD - AM[0];
         var mk = function () { var c = { s: 'match' }; if (ms && ms !== 'away') c.m = ms.slice(); else c.w = scr; return c; };
         if (r.am.s === 'free') r.am = pre >= PRE_MIN ? { s: 'free', pre: true } : mk();
-        if (r.pm.s === 'free') r.pm = mk();
+        if (r.pm.s === 'free' || (d === z && d !== a)) r.pm = mk();   // the last day's match keeps its afternoon: they head home after it, not before (9 Dec 2026)
       }
       rows.push(r); rowOf[d] = r;
     }
@@ -1683,7 +1683,7 @@
       var goes = '';
       if (fit) {
         // The day is a link: on a card it opens Choose a day; on the waiting list it opens the timeline (Your plan), where it can be moved
-        var lab = '<b>' + esc(fit.opt ? fit.when : fit.when) + '</b>' + window.tpIcons.edit + '<span class="visually-hidden">: change the day for ' + esc(i.title) + '</span>';
+        var lab = '<b>' + esc(fit.opt ? fit.when : fit.when) + '</b>' + window.tpIcons.cal + '<span class="visually-hidden">: change the day for ' + esc(i.title) + '</span>';
         goes = '<p class="v1-ic-goes">Suggested: ' + (pile ? '<button type="button" class="v1-ic-chg v1-ic-day" data-wl-plan="' + fit.d + '" data-wl-id="' + esc(i.id) + '" aria-haspopup="dialog">' + lab + '</button>'
           : '<button type="button" class="v1-ic-chg v1-ic-day" data-open="ideaday:' + esc(i.id) + '" aria-haspopup="dialog">' + lab + '</button>') + (fit.opt ? ' as an option' : '') + '</p>';
         h = '<div class="v1-ic-act"><div class="v1-ic-row">' + goes + h + '</div></div>';

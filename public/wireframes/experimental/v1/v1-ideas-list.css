@@ -203,7 +203,7 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .v1-il-first + .v1-ic-later { margin: calc(var(--space-3) * -1) 0 var(--space-4); } /* said once, under the intro (3 Dec 2026) */
 .v1-ic-day { font-size: inherit; }
 .v1-ic-day b { font-weight: var(--fw-bold); }
-.v1-ic-day .tp-ico-edit { display: inline-block; width: 14px; height: 14px; margin-left: var(--space-1); vertical-align: -2px; } /* the pencil says the day can be changed (9 Dec 2026) */
+.v1-ic-day .tp-ico-cal { margin-left: var(--space-1); } /* the calendar icon, as on every button that changes dates (check 7), says the day can be changed (9 Dec 2026) */
 .v1-lk-row .v1-ic-act { grid-column: 1 / -1; grid-row: 2; }
 
 /* Choose a day, as a calendar (30 Nov 2026). The days of the stay in weeks; each carries its morning and afternoon block, drawn as
