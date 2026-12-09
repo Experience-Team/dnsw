@@ -5,7 +5,7 @@
      each with small pictures of what is on it (a match's flags, a planned thing's photo). Tap a day and its sheet opens over the plan (The day's sheet, below);
    - or the list: one row for every day of the trip: the date, what is on, the time, how far from where they stay, and for an
      added thing Change day and Remove; each open morning, afternoon or whole day has Show more ideas.
-   The trip's opening sentences are on the plan page (v1-trip-lines.js), not repeated here.
+   The trip's opening sentences (v1-trip-lines.js) sit above the calendar in a quiet 16px, with the same controls as on the page.
    Nothing here invents data. Distances are straight lines from the places they say they stay, and travel and fan zone
    details are the prototype's examples, so each is marked in pink with Annotations on. */
 (function () {
@@ -151,10 +151,12 @@
      available). One component with Choose a day, so its classes and styles are that calendar's (v1-ideas-list.css, v1-pc-). */
   var M0 = null, sel = null, calEl, listEl, outEl, viewEl, wideOn = false, view = 'cal';
   function build() {
-    root.innerHTML = '<div class="rb-out" id="rb-out"></div><div class="rb-view" id="rb-view" role="group" aria-label="Show your days as">' +
+    root.innerHTML = '<div class="rb-out" id="rb-out"></div><div class="rb-nar"><p id="rb-nar-1"></p><p id="rb-nar-2"></p></div><div class="rb-view" id="rb-view" role="group" aria-label="Show your days as">' +
       '<button type="button" class="rb-view-b" data-rb-view="cal">Calendar</button><button type="button" class="rb-view-b" data-rb-view="list">List</button></div>' +
       '<section class="pc" id="pc" aria-label="Your days, as a calendar"></section><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
     calEl = root.querySelector('#pc'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); viewEl = root.querySelector('#rb-view');
+    // The trip's opening sentences, quietly, above the calendar (9 Dec 2026, asked for): the same words and controls as the plan page's
+    L.register(root.querySelector('#rb-nar-1'), root.querySelector('#rb-nar-2'), 'rb-nar-');
   }
   /* What is on a day shows as small pictures under its date (9 Dec 2026, asked for; they replaced the morning and afternoon
      marks): a match as its two flags (a later round with no teams yet, a mark in the match colour), anything planned as its
@@ -180,6 +182,7 @@
     Object.keys(newUsed).forEach(function (k) { var i = calEl.querySelector('.pc-th[data-k="' + CSS.escape(k) + '"]'); if (i) i.classList.add('is-new'); });
     newUsed = {};
   }
+  var PLUS = '<svg class="pc-plus" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function calHtml(M) {
     var g = M.range && tp.stayGrid ? tp.stayGrid() : null; if (!g) return '';
     var used = {}, h = '';
@@ -192,7 +195,13 @@
       m.rows.forEach(function (q) {
         var r = q.r, day = M.byD[r.d], th = day ? thingsOf(day) : [], on = sel === r.d;
         var say = dayLabel(r.d) + (day && day.kinds.length ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : ''); }).join('; ') : r.am.travel || r.pm.travel ? ': travel' : day && day.away ? '' : ': nothing planned yet');
-        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + (day && day.away ? ' is-away' : '') + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span></button>';
+        /* How a day's cell looks (9 Dec 2026, asked for): nothing on it, a grey dashed outline; room left, a plus at its
+           foot; full (no free morning or afternoon), a soft fill and no plus; a clash, the warning colour; away, grey. */
+        var room = r.am.s === 'free' || r.pm.s === 'free', mc = tp.matchClash ? tp.matchClash(r.d) : null;
+        var clash = !!mc || !!(day && tp.tlClash && day.its.some(function (it) { return tp.tlClash(it.id); }));
+        var look = day && day.away ? ' is-away' : (day && !day.has && room ? ' is-empty' : '') + (!room ? ' is-full' : '') + (clash ? ' is-clash' : '');
+        if (clash) say += '. Clash';
+        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + look + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span>' + (room && !(day && day.away) ? PLUS : '') + '</button>';
       });
       h += '</div>';
     });

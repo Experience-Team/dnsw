@@ -2200,7 +2200,7 @@
     refresh: function () { notesRefresh(); },
     // A place, product or idea page has one change, and its button says it (Added to your plan): no Save bar (26 Nov
     // 2026). The days sheet holds its dates until Use these dates, its own button
-    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:|day:)/.test(root); },
+    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:|day:|stay:)/.test(root); },
     behind: function () { return [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')]; },
     layer: '.tp-mapfs:not([hidden])', // a full-screen map (the overview in full screen, Follow day by day)
     // A day's ideas, lent to the sheet over the plan: when the sheet closes they go home, and what was added settles in
@@ -2799,7 +2799,47 @@
     }).join('') + '</ul><p class="tp-ko-note">Pick your teams and set your days in Plan your 3rd half, and these are fitted around your matches.</p>' : '<p class="tp-city-empty">No day trips from here yet.</p>');
     return h + '</div>';
   }
+  /* A stadium, from its pin on the trip map (9 Dec 2026, asked for: a stay near the ground sat over its pin and opened the
+     stay form). The ground and how to get there lead; then the matches there, each drilling down to its own sheet. Where they
+     stay is one quiet line with Change, and nothing asks for it when it is not set: the route then starts from the city
+     centre and says so. Times and services are the prototype's sample details (pink with Annotations on). Placeholder copy. */
+  function pmStadium(v) {
+    var c = HOSTS[v], r = goRoute({ v: v }), own = userMatchesAt(v), ms = own.length ? own : tp.hostMatches(v);
+    var h = (c ? '<div class="plan-modal-img ph-img" data-img="' + esc(c.img) + '" role="img" aria-label="' + esc(IMG(VN(v))) + '"></div>' : '') + '<div class="plan-modal-body tp-pm-stadium">';
+    h += '<h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">' + esc(VN(v)) + '</h2>';
+    if (c) h += '<p class="cn-pp-venue">' + esc(c.title.replace(' \u2013 ', ', ')) + '</p>';
+    h += '<h3 class="cn-pp-h">Getting there</h3>';
+    if (r) {
+      h += '<p class="tp-go-p"><span class="provenance-gap">' + esc(goLine(r)) + '</span></p>';
+      if (!r.fromDefault) h += '<p class="tp-pm-note tp-st-stay">' + esc(r.from) + ' is where you\u2019re staying. <button type="button" class="tp-link" data-go-stay>Change</button></p>';
+      h += goMap(r);
+      h += '<p class="tp-pm-links"><a class="tp-link" href="https://transportnsw.info/trip" target="_blank" rel="noopener">Plan this trip on Transport NSW<span class="visually-hidden"> (opens in a new tab)</span></a></p>';
+    } else h += '<p class="tp-city-ph">[One line on getting to ' + esc(VN(v)) + ' by public transport]</p>';
+    h += '<h3 class="cn-pp-h">' + (own.length ? 'Your matches here' : 'Matches here') + '</h3><ol class="tp-ko-list">' + ms.map(function (m) {
+      var f = m.f;
+      return '<li><button type="button" class="tp-ko-row" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog"><span class="tp-ko-d">' + esc(f.d) + (f.k ? ', ' + esc(f.k) : '') + '</span><span class="tp-ko-s">' + esc(matchName(f)) + '</span></button></li>';
+    }).join('') + '</ol>';
+    return h + '</div>';
+  }
+  function userMatchesAt(v) { return (tp.own() ? tp.userMatches() : []).filter(function (m) { return m.f.v === v && !m.f.a; }).concat(koOnDays().filter(function (m) { return m.f.v === v; })); }
   function openPm(id, opener, stacked, swap) {
+    /* From the trip map: a stadium's own sheet, and where they stay as a small card. No pin opens a form (9 Dec 2026): the
+       stay card has Change, which drills down to Where you're staying. */
+    if (id.indexOf('stadium:') === 0 || id.indexOf('stay:') === 0) {
+      var isSt = id.charAt(2) === 'a' && id.indexOf('stadium:') === 0, nm = id.slice(id.indexOf(':') + 1);
+      if (isSt ? !(GEO && GEO.venues[nm]) : placesOf().indexOf(nm) < 0) return false;
+      if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
+      tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
+      pmBody.innerHTML = isSt ? pmStadium(nm) : '<div class="plan-modal-body tp-pm-stay"><h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">' + esc(nm) + '</h2>' +
+        '<p class="tp-go-p">You\u2019re staying here. Ideas start near it, and match days show your own way there and back.</p>' +
+        '<p class="tp-pm-links"><button type="button" class="tp-link" data-go-stay>Change where you\u2019re staying</button></p></div>';
+      pmBody.scrollTop = 0; pmKind.textContent = isSt ? 'Stadium' : 'Your stay';
+      F.open = { id: id, opener: opener && opener.dataset.open };
+      if (swap) return true;
+      if (stacked) F.showStacked(opener, isSt); else F.show(true, isSt);
+      tp.say((isSt ? VN(nm) : nm) + ', details opened.'); notesRefresh();
+      return true;
+    }
     // Pick another team, from Home (3 Dec 2026): the team grid, drawn by v1-phase.js; picks add or take off teams, with Save
     if (id === 'team') {
       if (!window.exHomeTeam) return false;
@@ -3665,7 +3705,7 @@
     // A place found by search, or saved earlier, that is not a quick answer joins the pills, picked
     on.forEach(function (n) { if (!opts.some(function (x) { return x[0] === n; })) opts.push([n, n]); });
     var h = '<div class="tp-quick" role="group" aria-labelledby="' + o.labelId + '">' + opts.map(function (x) { return chip(pre + 'base', x[0], x[1], on.indexOf(x[0]) > -1); }).join('') +
-      '<button type="button" class="tp-chip tp-chip--out" data-' + pre + 'out aria-pressed="' + out + '">Staying outside NSW</button></div>';
+      '<button type="button" class="tp-chip tp-chip--out" data-' + pre + 'out aria-pressed="' + out + '">Or staying outside of NSW?</button></div>';
     var lbl = on.length ? 'Add another place in NSW' : 'Or find a place in NSW';
     h += nativePlaces() && !pre ? placeField(pre, lbl) : nativePlaces() ? placeSelect(pre, on.length ? lbl : 'Or choose a place in NSW')
       : '<label class="tp-place"><span>' + lbl + '</span><input type="search" id="tp-' + pre + 'place" autocomplete="off" placeholder="For example Parramatta" value="' + esc(o.q) + '" aria-controls="tp-' + pre + 'place-list" aria-expanded="' + !!o.q + '"></label>' +
@@ -3744,7 +3784,7 @@
      way out is in the line itself (9 Dec 2026, from testing: it said "Use the link below" where there was no link); under
      the field the Staying outside NSW pill is in view, so the line does not repeat it. */
   function noPlace(q, attr) {
-    return '<p class="tp-place-none">No NSW place matches \u201c' + esc(q.trim()) + '\u201d.' + (attr ? ' <button type="button" class="tp-link" ' + attr + '>Staying outside NSW</button>' : '') + '</p>';
+    return '<p class="tp-place-none">No NSW place matches \u201c' + esc(q.trim()) + '\u201d.' + (attr ? ' <button type="button" class="tp-link" ' + attr + '>Or staying outside of NSW?</button>' : '') + '</p>';
   }
   function setPart(k, v, before, lead) {
     var t = trip() || {}, o = { from: t.from, to: t.to, base: t.base, base2: t.base2, party: t.party };

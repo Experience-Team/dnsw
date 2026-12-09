@@ -103,17 +103,14 @@
   }
   /* What a pin opens (28 Nov 2026): the page's own sheet for that thing, the same one its card or row opens, so a place looks the
      same wherever it is tapped. An idea, product or made-up place opens its details; something added opens its plan entry; a
-     ground opens its match (the host city when several matches are there); a fan zone or pub opens a place sheet of its own;
-     where they stay opens Where you're staying. */
+     ground opens the stadium's own sheet (9 Dec 2026: the ground and how to get there, then the matches there); a fan zone or
+     pub opens a place sheet of its own; where they stay opens a small card with Change. No pin opens a form. */
   function opens(p) {
     if (p.kind === 'idea') return p.open || '';
     if (p.kind === 'added') { var x = p.items[0], id = String(x.id); return x.kind === 'poi' ? 'poi:' + x.poi : id.indexOf('i:') === 0 ? 'idea:' + id : 'item:' + id; }
     if (p.kind === 'spot' || p.kind === 'fan') return 'fs:' + (p.spot || p.fan).id;
-    if (p.kind === 'stadium' || p.kind === 'maybe' || p.kind === 'extra') {
-      var ms = nswMatches().filter(function (m) { return m.f.v === p.lit; }).concat(K.koOnDays().filter(function (m) { return m.f.v === p.lit; }));
-      if (p.kind === 'extra') (tp.narRoutes ? tp.narRoutes() : []).forEach(function (r) { if (r.venue === p.lit && r.m) ms.push(r.m); });
-      return ms.length === 1 ? 'match:' + ms[0].key : 'city:' + p.lit;
-    }
+    if (p.kind === 'stadium' || p.kind === 'maybe' || p.kind === 'extra') return 'stadium:' + p.lit;
+    if (p.kind === 'stay') return 'stay:' + p.lit;
     return '';
   }
   // A fan zone or pub's sheet and its Add are registered just before it opens (the page clears its registers on every redraw)
@@ -123,6 +120,7 @@
     if (it) K.registerItem(it.id, it);
     K.registerModal('fs:' + sp.id, { type: 'fanspot', s: sp, item: it && it.id, kind: KINDS[sp.kind] || 'Fan zone' });
   }
+  var STAY_AT_KM = 2;
   function mapPoints() {
     var P = [], names = {};
     function add(p) { if (!p.ll || names[p.label]) return; names[p.label] = 1; p.w = px(p.ll); P.push(p); }
@@ -156,6 +154,14 @@
       });
     });
     if (sw.fans) SPOTS.forEach(function (sp) { add({ kind: 'spot', key: 'it|' + sp.name, lit: sp.name, label: sp.name, ll: sp.ll, spot: sp }); });
+    // A stay beside a ground on the map joins the ground's pin (9 Dec 2026): the stadium takes the tap, and says they stay near it
+    var grounds = P.filter(function (p) { return p.kind === 'stadium' || p.kind === 'maybe' || p.kind === 'extra'; });
+    P = P.filter(function (p) {
+      if (p.kind !== 'stay') return true;
+      var g = grounds.filter(function (q) { return K.kmBetween(p.ll, q.ll) < STAY_AT_KM; })[0];
+      if (g) g.stay = p.label;
+      return !g;
+    });
     return P;
   }
 
@@ -286,7 +292,7 @@
   }
   function pinLabel(p) {
     var what = { stay: 'where you’re staying', stadium: 'stadium, on your plan', maybe: 'stadium, a later round is on', fan: 'fan zone, on your plan', extra: 'stadium', added: 'on your plan', idea: 'idea', stop: 'stop on the way' }[p.kind] || (p.spot ? (KINDS[p.spot.kind] || 'Fan zone').toLowerCase() : '');
-    return p.label + ', ' + what;
+    return p.label + ', ' + what + (p.stay ? ', near where you\u2019re staying' : '');
   }
   function paint() {
     var seen = {};
@@ -298,7 +304,7 @@
         if (o.p.kind !== 'stop') { el.type = 'button'; el.setAttribute('aria-haspopup', 'dialog'); }
         el.dataset.pin = k; el.innerHTML = '<i></i><b></b>'; pins.appendChild(el);
       }
-      if (o.p.kind !== 'stop') { var op = opens(o.p); if (op) el.dataset.open = op; else delete el.dataset.open; if (o.p.kind === 'stay') el.setAttribute('data-go-stay', ''); }
+      if (o.p.kind !== 'stop') { var op = opens(o.p); if (op) el.dataset.open = op; else delete el.dataset.open; }
       el.className = pinClass(o);
       if (o.p.kind !== 'stop') el.setAttribute('aria-label', pinLabel(o.p));
       el.style.left = o.u.toFixed(1) + 'px'; el.style.top = o.v.toFixed(1) + 'px';

@@ -201,6 +201,30 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(page.locator('[data-blk="m16"] .v1-md-clash')).toContainText('Matches in 2 cities');
   });
 
+  test('trip map: a stadium opens the stadium and how to get there, never the stay form; a stay beside it joins its pin', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct', 'Around Olympic Park');
+    const pin = page.locator('.v1-tm-pin[data-open="stadium:Stadium Australia"]').first();
+    await expect(pin).toHaveAttribute('aria-label', /near where you’re staying$/);
+    await expect(page.locator('.v1-tm-pin.is-stay')).toHaveCount(0);        // the stay near the ground has no pin of its own
+    await expect(page.locator('.v1-tm-pin[data-go-stay]')).toHaveCount(0);  // no pin opens a form
+    await pin.dispatchEvent('click');
+    await settled(page);
+    const pm = page.locator('#tp-pm');
+    await expect(pm.locator('#tp-pm-kind')).toHaveText('Stadium');
+    await expect(pm.locator('#tp-pm-title')).toHaveText('Stadium Australia');
+    await expect(pm.locator('.tp-pm-stadium .cn-pp-h').first()).toHaveText('Getting there');
+    await expect(pm.locator('.tp-st-stay')).toContainText('is where you’re staying');
+    await expect(pm).not.toContainText('Where are you staying');
+    await expect(pm.locator('.tp-ko-row')).toContainText(['England v Wales']);
+    // Change is the way to the stay form, one level down, and back returns to the stadium
+    await pm.locator('.tp-st-stay [data-go-stay]').click();
+    await settled(page);
+    await expect(pm).toContainText('Where are you staying');
+    await pm.locator('[data-pm-back]').click();
+    await settled(page);
+    await expect(pm.locator('#tp-pm-title')).toHaveText('Stadium Australia');
+  });
+
   test('calendar: a day opens its sheet; previous and next move between days; an empty day takes ideas, a run of days and an away mark', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
     await page.locator('#tp-tl-toggle').click();
@@ -212,6 +236,13 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cal.locator('.v1-pc-d[data-z="15"] .pc-th--m .tp-fl')).toHaveCount(2);
     await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-th')).toHaveCount(0);
     expect(await cal.locator('.v1-pc-d[data-z="15"]').evaluate((e) => e.offsetHeight)).toBeGreaterThanOrEqual(96);
+    // A cell says its state: empty is dashed with a plus; the match day has room before kick-off, so it keeps its plus
+    await expect(cal.locator('.v1-pc-d[data-z="16"]')).toHaveClass(/is-empty/);
+    await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-plus')).toHaveCount(1);
+    await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-empty|is-full|is-clash/);
+    // The opening sentences sit above the calendar, quietly, with their controls
+    await expect(page.locator('#rb-nar-1')).toHaveText(/^You’re here between .+ to cheer on Wales\.$/);
+    expect(await page.locator('#rb-nar-1').evaluate((e) => getComputedStyle(e).fontSize)).toBe('16px');
     // Calendar or List, one at a time: the list is not under the calendar (9 Dec 2026)
     await expect(page.locator('#rb-list')).toBeHidden();
     await expect(page.locator('#tp-tl-share')).toBeVisible();
@@ -233,6 +264,8 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Mon 18 Oct');
     await pd.locator('[data-pd-away]').click();
     await expect(pd.locator('[data-pd-away]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(cal.locator('.v1-pc-d.is-away')).toHaveCount(2);            // away days are grey, with no plus
+    await expect(cal.locator('.v1-pc-d.is-away .pc-plus')).toHaveCount(0);
     await expect(pd.locator('.pd-ideas')).toHaveCount(0);
     expect(await page.evaluate(() => window.tpPicker.ideasForDay(16).length + window.tpPicker.ideasForDay(17).length)).toBe(0);
     await pd.locator('[data-pd-away]').click();

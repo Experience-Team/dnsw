@@ -16,7 +16,7 @@
 .v1-pc-sw.is-used { background: var(--c-ink); }
 /* Taller days, and marks only for what is on (9 Dec 2026): the number sits at the same height in every cell, with the marks'
    row kept under it whether or not it has a mark */
-.pc .v1-pc-d { min-height: 96px; justify-content: flex-start; gap: 6px; padding: var(--space-2) 2px; }
+.pc .v1-pc-d { min-height: 104px; justify-content: flex-start; gap: 6px; padding: var(--space-2) 2px; }
 .pc-ths { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .pc-th { display: block; flex: none; }
 .pc-th--m { display: flex; gap: 2px; }
@@ -128,7 +128,17 @@
 .rb-view-b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .pc[hidden] + .rb-list, .rb-view:not([hidden]) ~ .rb-list { margin-top: 0; }
 /* A day marked away: its date steps back, nothing else */
-.pc .v1-pc-d.is-away:not(.is-sel) .v1-pc-n { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); text-decoration: line-through; text-decoration-thickness: 1px; }
+/* A day's cell says its state (9 Dec 2026): empty, a grey dashed outline; room left, a plus at its foot; full, a soft fill
+   and no plus; a clash, the warning colour; away, grey all over */
+.pc .v1-pc-d { position: relative; padding-bottom: 24px; }
+.pc-plus { position: absolute; left: 50%; bottom: 6px; width: 14px; height: 14px; margin-left: -7px; color: var(--c-ink-2); }
+.v1-pc-d.is-sel .pc-plus { color: inherit; }
+.pc .v1-pc-d.is-empty:not(.is-sel) { border: 1px dashed color-mix(in srgb, var(--c-ink) 38%, transparent); }
+.pc .v1-pc-d.is-full:not(.is-sel) { background: color-mix(in srgb, var(--c-ink) 7%, var(--c-surface)); }
+.pc .v1-pc-d.is-clash:not(.is-sel) { border-color: var(--c-danger); box-shadow: inset 0 0 0 1px var(--c-danger); }
+.pc .v1-pc-d.is-clash:not(.is-sel) .v1-pc-n { color: var(--c-danger); }
+.pc .v1-pc-d.is-away:not(.is-sel) { border-color: transparent; background: color-mix(in srgb, var(--c-ink) 12%, var(--c-surface)); }
+.pc .v1-pc-d.is-away:not(.is-sel) .v1-pc-n { color: var(--c-ink-2); }
 
 /* The day's sheet (9 Dec 2026): the way to the day before and after, the date, then the day in the list's own order */
 .tp-pm-day { touch-action: pan-y; overflow-x: clip; }
@@ -161,3 +171,10 @@
 .pd-t + .pd-k--day { margin-top: var(--space-4); }
 .pd-set { align-items: center; }
 .pd-stp { margin-left: 0; }
+/* The opening sentences in the sheet: quiet, 16px, above the Calendar / List choice */
+.rb-nar { margin: 0 0 var(--space-4); }
+.rb-nar:has(p:empty:first-child) { display: none; }
+.rb-nar p { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--c-ink-2); }
+.rb-nar p + p { margin-top: var(--space-1, 4px); }
+#tp-phone .rb-nar .v1-nar-b { font-size: inherit; line-height: inherit; font-weight: var(--fw-semi); color: var(--c-ink-2); }
+.rb-wide-body .rb-nar { grid-column: 1 / -1; }
