@@ -32,8 +32,10 @@
   }
   function mName(f) { return f.t || f.s + ', teams to be decided'; }
   function flags(f) { var t = f.t ? f.t.split(' v ') : []; return t.length === 2 && tp.flag(t[0]) && tp.flag(t[1]) ? '<span class="tp-dc-flags" aria-hidden="true">' + tp.flag(t[0]) + tp.flag(t[1]) + '</span>' : ''; }
+  // A day they travel interstate for a match they picked on the Your matches question (9 Dec 2026): that match, else null
+  function goneTo(day) { return day.ms.filter(function (m) { return m.f.a && K.hasTicket && K.hasTicket(m); })[0] || null; }
   function awayCities(day) {
-    if (!day.ms.length || day.ms.some(function (m) { return !m.f.a; })) return null;
+    if (!day.ms.length || day.ms.some(function (m) { return !m.f.a; }) || goneTo(day)) return null; // at the match interstate: nothing to watch in NSW
     var c = []; day.ms.forEach(function (m) { if (c.indexOf(m.f.a) < 0) c.push(m.f.a); });
     return c;
   }
@@ -61,7 +63,7 @@
       var kos = koAll.filter(function (m) { return m.day === d; });
       var kinds = [];
       if (range && range.a !== range.z && d === range.a) kinds.push('Arrival day');
-      if (dm.length) kinds.push(dm.every(function (m) { return m.f.a; }) ? 'Watch day' : 'Match day'); // interstate only: a free day in NSW, the match to watch (30 Nov 2026)
+      if (dm.length) kinds.push(!dm.every(function (m) { return m.f.a; }) ? 'Match day' : dm.some(function (m) { return K.hasTicket && K.hasTicket(m); }) ? 'Away day' : 'Watch day'); // interstate only: a free day in NSW, the match to watch (30 Nov 2026)
       if (range && range.a !== range.z && d === range.z) kinds.push('Last day');
       if (kos.length && !dm.length) kinds.push('Later round');
       if (!kinds.length) kinds.push('Free day');
@@ -76,7 +78,7 @@
   /* ---------- What a day holds, for a cell, a row and the day's card ---------- */
   function thingsOf(day) {
     var out = [];
-    day.ms.forEach(function (m) { out.push({ k: m.f.a ? 'away' : 'nsw', f: m.f, name: mName(m.f), time: m.f.k || '' }); });
+    day.ms.forEach(function (m) { out.push({ k: m.f.a ? (K.hasTicket && K.hasTicket(m) ? 'gone' : 'away') : 'nsw', f: m.f, name: mName(m.f), time: m.f.k || '' }); });
     (day.kos || []).forEach(function (m) { out.push({ k: 'tbd', f: m.f, name: K.koName(m.f), time: m.f.k || '' }); });
     day.extra.forEach(function (m) { out.push({ k: 'watch', f: m.f, name: mName(m.f), time: m.f.k || '' }); });
     day.its.forEach(function (it) { out.push({ k: 'item', it: it, name: it.title, time: '' }); });
@@ -88,12 +90,12 @@
   function notInBlocks(blk) { return function (x) { return !(x.it && (x.it.slots || (blk && blk.indexOf('data-bd-open="' + esc(x.it.id) + '@') > -1))); }; }
   // The short kind of what is on, for a cell too narrow for the names ("Match", "1 place"), most important first
   function tokensOf(day) {
-    var t = [], n = { nsw: 0, away: 0, tbd: 0, watch: 0, place: 0, screen: 0, trip: 0 };
+    var t = [], n = { gone: 0, nsw: 0, away: 0, tbd: 0, watch: 0, place: 0, screen: 0, trip: 0 };
     thingsOf(day).forEach(function (x) {
-      if (x.k === 'nsw') n.nsw++; else if (x.k === 'away') n.away++; else if (x.k === 'tbd') n.tbd++; else if (x.k === 'watch') n.watch++;
+      if (x.k === 'gone') n.gone++; else if (x.k === 'nsw') n.nsw++; else if (x.k === 'away') n.away++; else if (x.k === 'tbd') n.tbd++; else if (x.k === 'watch') n.watch++;
       else if (x.k === 'night' || (x.it && x.it.kind === 'trip')) n.trip++; else if (x.it && x.it.kind === 'screening') n.screen++; else n.place++;
     });
-    if (n.nsw) t.push('Match'); if (n.away || n.watch) t.push('Watch'); if (n.tbd) t.push('TBD'); // an interstate match is watched in NSW, not travelled to (30 Nov 2026)
+    if (n.nsw) t.push('Match'); if (n.gone) t.push('Away'); if (n.away || n.watch) t.push('Watch'); if (n.tbd) t.push('TBD'); // an interstate match is watched in NSW, not travelled to (30 Nov 2026)
     if (n.place) t.push(n.place === 1 ? ['1 place', 'Place'] : [n.place + ' places', 'Places']); if (n.screen) t.push('Screening'); if (n.trip) t.push('Trip');
     if (!t.length) t.push(day.inTrip ? 'Free' : '');
     return t.filter(Boolean);

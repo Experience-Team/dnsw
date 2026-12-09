@@ -51,9 +51,9 @@ test.describe('Phase 2: the question steps (30 Nov 2026)', () => {
     await page.getByText('Plan your 3rd half', { exact: true }).first().click();
     const bar = page.locator('#tp-fc-bar');
     await expect(bar).toBeVisible();
-    await expect(bar.locator('.tp-fc-count')).toContainText('Step 1 of 3');
+    await expect(bar.locator('.tp-fc-count')).toContainText('Step 1 of 4');
     await expect(page.locator('[data-fc-skip]')).toHaveCount(0);
-    await expect(page.locator('.tp-fc-why')).toHaveText('No team picked? We’ll add every NSW match in your plan.');
+    await expect(page.locator('.tp-fc-why')).toHaveText('No team picked? You can pick from every NSW match after your dates.');
     await page.locator('button:visible', { hasText: /Wales/ }).first().click();
     await expect(page.locator('#tp-tl')).not.toHaveClass(/is-on/);
     await expect(page.locator('[data-fc-skip]')).toHaveCount(0);
@@ -97,6 +97,7 @@ test.describe('Phase 2: the questions on desktop (30 Nov 2026)', () => {
     await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
     await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
     await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026), as they start
     await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
     await page.getByRole('button', { name: /See your plan/ }).click();
     await expect(page.locator('#tp-tl')).toHaveClass(/is-on/);
