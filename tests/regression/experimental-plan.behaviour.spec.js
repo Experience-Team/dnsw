@@ -236,6 +236,13 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cal.locator('.v1-pc-d[data-z="15"] .pc-th--m .tp-fl')).toHaveCount(2);
     await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-th')).toHaveCount(0);
     expect(await cal.locator('.v1-pc-d[data-z="15"]').evaluate((e) => e.offsetHeight)).toBeGreaterThanOrEqual(96);
+    // A cell says its state: empty is dashed with a plus; the match day has room before kick-off, so it keeps its plus
+    await expect(cal.locator('.v1-pc-d[data-z="16"]')).toHaveClass(/is-empty/);
+    await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-plus')).toHaveCount(1);
+    await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-empty|is-full|is-clash/);
+    // The opening sentences sit above the calendar, quietly, with their controls
+    await expect(page.locator('#rb-nar-1')).toHaveText(/^You’re here between .+ to cheer on Wales\.$/);
+    expect(await page.locator('#rb-nar-1').evaluate((e) => getComputedStyle(e).fontSize)).toBe('16px');
     // Calendar or List, one at a time: the list is not under the calendar (9 Dec 2026)
     await expect(page.locator('#rb-list')).toBeHidden();
     await expect(page.locator('#tp-tl-share')).toBeVisible();
@@ -257,6 +264,8 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Mon 18 Oct');
     await pd.locator('[data-pd-away]').click();
     await expect(pd.locator('[data-pd-away]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(cal.locator('.v1-pc-d.is-away')).toHaveCount(2);            // away days are grey, with no plus
+    await expect(cal.locator('.v1-pc-d.is-away .pc-plus')).toHaveCount(0);
     await expect(pd.locator('.pd-ideas')).toHaveCount(0);
     expect(await page.evaluate(() => window.tpPicker.ideasForDay(16).length + window.tpPicker.ideasForDay(17).length)).toBe(0);
     await pd.locator('[data-pd-away]').click();

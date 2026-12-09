@@ -3,7 +3,7 @@
    [place], and you're here at the same time as the [knockout rounds]." The bracketed parts that are buttons: the dates open
    Your days, the teams open Your teams, the place opens Where you're staying, and the knockout rounds open Your matches (the
    question's list, in a sheet). Match names are plain text. The plan page's opening draws them from here (3 Dec 2026: the
-   Your plan sheet no longer repeats them). Hosts register their two elements (and an id prefix, so ids stay unique);
+   Your plan sheet dropped them, and has them back, quietly, since 9 Dec 2026). Hosts register their two elements (and an id prefix, so ids stay unique);
    refresh() redraws every host, and runs on every state change. */
 (function () {
   var tp = window.tpPicker, K = tp && tp.narKit; if (!K) return;
@@ -54,7 +54,7 @@
   }
   function refresh() { hosts.forEach(paint); }
   window.tpTripLines = {
-    register: function (a, b, prefix) { hosts.push({ a: a, b: b, p: prefix }); paint(hosts[hosts.length - 1]); },
+    register: function (a, b, prefix) { hosts = hosts.filter(function (h) { return h.a.isConnected; }); hosts.push({ a: a, b: b, p: prefix }); paint(hosts[hosts.length - 1]); },
     refresh: refresh, markup: markup, going: going, nswMatches: nswMatches, noNswTeams: noNswTeams, list: list, isoLabel: isoLabel
   };
   // The dates open Your days and the teams open Your teams, wherever the sentence is shown (the stay and the knockout
