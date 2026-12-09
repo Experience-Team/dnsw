@@ -75,6 +75,32 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect(await pd.locator('[data-pd-add]').evaluateAll((bs) => bs.map((b) => b.dataset.pdAdd))).toEqual(offered);
   });
 
+  // 10 Dec 2026, asked for: adding an idea no longer hides the others. Those that still fit keep Add under their own
+  // heading; on a full day the rest stay, quieter, and Choose a day puts one on another day, with a toast saying where
+  test('the day sheet: after an add the other ideas stay, as still fitting or for another day', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Thu 7 Oct', 'Sun 31 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#pc .v1-pc-d[data-z]').first().click();         // the arrival day: only its afternoon is free
+    const pd = page.locator('.pd');
+    await pd.locator('[data-pd-add]').first().click();
+    await expect(pd.locator('#pd-ideas-h')).toHaveCount(0);              // the day is full: nothing left to Add
+    await expect(pd.locator('#pd-other-h')).toHaveText('For another day');
+    await expect(pd.locator('.pd-other [data-pd-add]')).toHaveCount(0);
+    const name = await pd.locator('.pd-other .v1-ir-t').first().innerText();
+    await pd.locator('.pd-other .pd-o-b').first().click();              // a drill-down to Choose a day
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Choose a day');
+    await page.locator('[data-pc-ok]').click();
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
+    await expect(page.locator('.tp-toast')).toContainText(name + ' added to your plan, ');
+    await settled(page);
+    await expect(pd.locator('.pd-other .v1-ir-t', { hasText: name })).toHaveCount(0);
+    await pd.locator('[data-pd-go="1"]').click();                       // the next day now holds it, with half the day free
+    await settled(page);
+    await expect(page.locator('.pd #pd-ideas-h')).toHaveText('You still have time for');
+    await expect(page.locator('.pd .pd-ideas:not(.pd-other) [data-pd-add]').first()).toBeVisible();
+    await expect(page.locator('.pd .v1-bd-add')).toHaveCount(0);        // the block has no Show more ideas of its own here
+  });
+
   test('the day opens a calendar; picking a day and Add on this day adds the idea on that day', async ({ page }) => {
     await toPlan(page);
     const link = page.locator('.v1-ic:not(.v1-ic--trip) .v1-ic-day').first();
