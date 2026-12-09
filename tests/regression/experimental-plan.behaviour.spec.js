@@ -152,6 +152,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(page.locator('.tp-toast')).toContainText('added to your plan');
     await expect(page.locator('#tp-tl-value')).not.toContainText('Added to');
     await page.locator('#tp-tl-toggle').click();
+    await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     const day = page.locator('.rb-row[data-d="13"]');   // Thu 14 Oct: every day is a row under the calendar (9 Dec 2026)
     await expect(day.locator('.rb-suggest')).toHaveCount(0);   // Suggest ideas is gone (3 Dec 2026)
     await day.locator('[data-bd-fill]').first().click();
@@ -163,6 +164,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
   test('a match day keeps one travel time; a day with no free block draws no Add an idea', async ({ page }) => {
     await toPlanWith(page, ['Wales', 'Fiji', 'Italy'], 'Fri 1 Oct', 'Sat 30 Oct');
     await page.locator('#tp-tl-toggle').click();
+    await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     const sat = page.locator('.rb-row[data-d="15"]');   // Sat 16 Oct, England v Wales
     await expect(sat).not.toContainText('Travel from');
     await expect(sat).toContainText('min away');
@@ -175,6 +177,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
   test('a watch day: “Watch day”, the fan zone offer, and once added it takes the blocks around kick-off', async ({ page }) => {
     await toPlanWith(page, ['Wales', 'Fiji', 'Italy'], 'Fri 1 Oct', 'Sat 30 Oct');
     await page.locator('#tp-tl-toggle').click();
+    await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     const before = await page.locator('#tp-tl-value').innerText();
     const det = page.locator('.rb-row[data-d="1"]');    // Sat 2 Oct, Wales v Zimbabwe in Adelaide
     await expect(det).toContainText('Watch day');
@@ -198,36 +201,52 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(page.locator('[data-blk="m16"] .v1-md-clash')).toContainText('Matches in 2 cities');
   });
 
-  test('calendar: a day tap marks its row and brings it into view; a second tap lets go', async ({ page }) => {
+  test('calendar: a day opens its sheet; previous and next move between days; an empty day takes ideas, a run of days and an away mark', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
     await page.locator('#tp-tl-toggle').click();
     await settled(page);   // the sheet rises
     const cal = page.locator('#pc');
     await expect(cal.locator('.v1-pc-d')).toHaveCount(8);   // their days, one button each
     await expect(cal.locator('.v1-pc-d[data-z="15"]')).toHaveAttribute('aria-label', 'Sat 16 Oct, Match day: England v Wales at 7:45pm');
-    await cal.locator('.v1-pc-d[data-z="18"]').click();
+    // Calendar or List, one at a time: the list is not under the calendar (9 Dec 2026)
+    await expect(page.locator('#rb-list')).toBeHidden();
+    await expect(page.locator('#tp-tl-share')).toBeVisible();
+    await cal.locator('.v1-pc-d[data-z="15"]').click();
     await settled(page);
-    await expect(page.locator('.rb-row.is-sel')).toHaveCount(1);
-    await expect(page.locator('.rb-row[data-d="18"]')).toHaveAttribute('aria-current', 'true');
-    await expect(page.locator('#rb-r-18')).toBeFocused();
-    await expect(page.locator('.rb-row[data-d="18"]')).toBeInViewport();
-    await page.locator('#tp-tl-panel').evaluate((e) => { e.scrollTop = 0; });
-    await cal.locator('.v1-pc-d[data-z="18"]').click();
+    const pd = page.locator('#tp-pm .pd');
+    await expect(pd.locator('.pd-t')).toHaveText('Sat 16 Oct');
+    await expect(pd).toContainText('England v Wales');
+    await expect(cal.locator('.v1-pc-d.is-sel')).toHaveAttribute('data-z', '15');
+    // Next names where it goes; the day after has nothing on it
+    await expect(pd.locator('[data-pd-go="1"]')).toContainText('Sun 17 Oct');
+    await pd.locator('[data-pd-go="1"]').click();
     await settled(page);
-    await expect(page.locator('.rb-row.is-sel')).toHaveCount(0);
-    // Marks show only what is on: the match to start with, then each thing planned, which pops in (9 Dec 2026)
-    const marks = cal.locator('.v1-pc-b i:not(.is-none)');
-    await expect(marks).toHaveCount(1);
-    await expect(marks.first()).toHaveClass(/is-match/);
-    await expect(cal.locator('.v1-pc-key li')).toHaveText(['Planned', 'Match']);
-    const day = page.locator('.rb-row[data-d="13"]');
-    await day.locator('[data-bd-fill]').first().click();
-    await day.locator('.v1-bd-fl .tp-add').first().click();
+    await expect(pd.locator('.pd-t')).toHaveText('Sun 17 Oct');
+    await expect(pd.locator('[data-pd-go="1"]')).toBeFocused();
+    await expect(pd).toContainText('Nothing planned yet');
+    // The stepper takes in the empty days that follow, and away marks them all
+    await pd.locator('[data-pd-step="1"]').click();
+    await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Mon 18 Oct');
+    await pd.locator('[data-pd-away]').click();
+    await expect(pd.locator('[data-pd-away]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(pd.locator('.pd-ideas')).toHaveCount(0);
+    expect(await page.evaluate(() => window.tpPicker.ideasForDay(16).length + window.tpPicker.ideasForDay(17).length)).toBe(0);
+    await pd.locator('[data-pd-away]').click();
+    await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Mon 18 Oct');
+    await pd.locator('[data-pd-step="-1"]').click();
+    // Add from the ideas that fit: it shows on the day at once
+    const name = await pd.locator('.pd-ideas .v1-ir-t').first().innerText();
+    await pd.locator('.pd-ideas [data-pd-add]').first().click();
     await settled(page);
-    await expect(marks).toHaveCount(2);
-    await expect(cal.locator('.v1-pc-d[data-z="13"] .v1-pc-b i.is-used')).toHaveClass(/is-new/);
-    // The timeline it replaces is gone, not hidden
-    await expect(page.locator('#rb-track, #rb-view, .rb-zb, #rb-detail')).toHaveCount(0);
+    await expect(pd.locator('.v1-bd-blocks')).toContainText(name);
+    // The cross closes it, and focus is back on that day in the calendar
+    await page.locator('#tp-pm [data-pm-close]').click();
+    await settled(page);
+    await expect(cal.locator('.v1-pc-d[data-z="16"]')).toBeFocused();
+    await expect(cal.locator('.v1-pc-d.is-sel')).toHaveCount(0);
+    await page.locator('[data-rb-view="list"]').click();
+    await expect(page.locator('.rb-row[data-d="16"]')).toContainText(name);
+    await expect(cal).toBeHidden();
   });
 });
 
@@ -437,6 +456,7 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
     await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-newtown', kind: 'place', idea: 'half', title: 'Newtown and King Street', kindLabel: 'Half day', day: 'Thu 14 Oct', slots: [{ d: 13, b: 'am' }], when: 'Thu 14 Oct morning', need: 'half', dur: 'Half day' }));
     await settled(page);
     await page.locator('#tp-tl-toggle, .tp-tl-exp').first().click();
+    await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     await settled(page);
     const add = page.locator('button.v1-bd-add:visible', { hasText: 'Show more ideas' }).filter({ has: page.locator('text=Thu 14 Oct, afternoon') });
     await add.scrollIntoViewIfNeeded(); await add.click(); await settled(page);
@@ -470,6 +490,7 @@ test.describe('Phase 2: the plan panel, trimmed (3 Dec 2026)', () => {
   test('an all-day free slot offers Add an idea, listed as compact rows with square pictures', async ({ page }) => {
     await toPlan(page);
     await page.locator('#tp-tl-toggle').click();
+    await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     await settled(page);
     const day = page.locator('.rb-row[data-d="13"]');   // Thu 14 Oct, nothing planned
     const fill = day.locator('[data-bd-fill$="all"]');

@@ -1,9 +1,9 @@
 /* THE YOUR PLAN SHEET (28 Nov 2026; the calendar replaced the ribbon of days on 9 Dec 2026, asked for after testing: the
    ribbon's zoom jumped between ten days and the whole tournament, and nobody could see their trip at once). Top to bottom:
-   - a calendar of the trip's days, the same one Choose a day uses for an idea (v1-third-half.js, pmPick): the days in weeks,
-     each with its morning and afternoon as two marks, so what is planned, open or a match reads at a glance. Tap a day to
-     go to it in the list;
-   - one row for every day of the trip, always: the date, what is on, the time, how far from where they stay, and for an
+   - Calendar or List, one at a time (9 Dec 2026, asked for: the sheet is about the calendar and sharing);
+   - the calendar of the trip's days, the same one Choose a day uses for an idea (v1-third-half.js, pmPick): the days in weeks,
+     each with marks for a match and for what is planned. Tap a day and its sheet opens over the plan (The day's sheet, below);
+   - or the list: one row for every day of the trip: the date, what is on, the time, how far from where they stay, and for an
      added thing Change day and Remove; each open morning, afternoon or whole day has Show more ideas.
    The trip's opening sentences are on the plan page (v1-trip-lines.js), not repeated here.
    Nothing here invents data. Distances are straight lines from the places they say they stay, and travel and fan zone
@@ -35,6 +35,17 @@
     return c;
   }
   function itemDay(it) { try { return it.day ? tp.dayOf(it.day) : null; } catch (e) { return null; } }
+  /* Days they are away (9 Dec 2026, asked for): a day with nothing on it can be marked away, quietly, in its sheet. It then
+     takes no ideas (v1-third-half.js, stayGrid) and says Away. Left unmarked, an empty day is only not planned yet. Kept on
+     this device with the plan. */
+  try { if (/[?&]reset\b/.test(location.search)) localStorage.removeItem('tp-away-v1'); } catch (e) {} // ?reset clears them with the plan
+  var away = (function () { try { var a = JSON.parse(localStorage.getItem('tp-away-v1') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'number'; }) : []; } catch (e) { return []; } })();
+  function isAway(d) { return away.indexOf(d) > -1; }
+  function setAway(days, on) {
+    away = away.filter(function (d) { return days.indexOf(d) < 0; }); if (on) away = away.concat(days);
+    try { localStorage.setItem('tp-away-v1', JSON.stringify(away)); } catch (e) {}
+  }
+  tp.awayDay = isAway;
 
   /* ---------- The days and what is on them ---------- */
   function model() {
@@ -62,7 +73,8 @@
       // A day with nothing on it has no kind: its blocks say Nothing planned yet (9 Dec 2026, from testing: FREE DAY read as
       // costs nothing, and still headed days that held a trip)
       var has = !!(dm.length || its.length || nights.length || dx.length || kos.length);
-      return { d: d, ms: dm, kos: kos, extra: dx, its: its, nights: nights, kinds: kinds, has: has, inTrip: !range || (d >= range.a && d <= range.z) };
+      if (!has && isAway(d)) kinds.push('Away');
+      return { d: d, ms: dm, kos: kos, extra: dx, its: its, nights: nights, kinds: kinds, has: has, away: !has && isAway(d), inTrip: !range || (d >= range.a && d <= range.z) };
     });
     var nsw = 0, planned = 0, spare = 0;
     out.forEach(function (x) { if (!x.inTrip) return; nsw += x.ms.filter(function (m) { return !m.f.a; }).length; planned += x.its.length; if (!x.has) spare++; });
@@ -99,7 +111,7 @@
     return time;
   }
   /* One thing on a day. acts: the Change day and Remove buttons (the rows have them, the day's card does not) */
-  function thingHtml(x, day, acts) {
+  function thingHtml(x, day, acts, sheet) {
     if (x.k === 'night') {
       return '<li class="rb-it"><span class="ph-img rb-img" ' + tp.imgKey(x.it.title).replace(/^\s+/, '') + ' aria-hidden="true"></span><div class="rb-it-b"><span class="rb-nm">' + esc(x.name) + '</span><span class="rb-m2">' + esc(x.it.kindLabel || 'Longer trip') + '</span></div></li>';
     }
@@ -110,7 +122,7 @@
         clash = '<span class="rb-m2 rb-clash">' + (who.length ? 'Clashes with ' + esc(tp.list(who.map(function (c) { return c.name + ', ' + c.day; }))) + '. ' : '') + (shut ? 'It is closed that day (opening hours). ' : '') + 'Nothing has been moved.</span>';
       }
       var h = '<li class="rb-it' + (flashIds.indexOf(it.id) > -1 ? ' is-flash' : '') + '" data-id="' + esc(it.id) + '"><span class="ph-img rb-img"' + tp.imgKey(it.title) + ' aria-hidden="true"></span><div class="rb-it-b">' +
-        '<button type="button" class="rb-nm rb-nm--b" data-dc-open="' + esc(it.id) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' +
+        '<button type="button" class="rb-nm rb-nm--b" ' + (sheet ? 'data-open="item:' : 'data-dc-open="') + esc(it.id) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' +
         '<span class="rb-m2">' + esc(it.kindLabel || 'Added') + (tp.itemPlace(it) ? ' · ' + esc(tp.itemPlace(it)) : '') + '</span>' + (time ? '<span class="rb-m2">' + esc(time) + '</span>' : '') + (it.slots || it.idea ? '' : distHtml(tp.itemLL ? tp.itemLL(it) : null))   /* an idea's place line already gives its travel time */ + clash;
       if (acts) {
         h += '<div class="rb-acts">' + (it.kind !== 'screening' ? '<button type="button" class="rb-act" data-dc-move="' + esc(it.id) + '" aria-expanded="' + open + '"><svg class="tp-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Change day</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button>' : '') +
@@ -129,7 +141,7 @@
       return '<li class="rb-it rb-it--ko"><div class="rb-it-b"><span class="rb-nm">' + esc(x.name) + '</span>' + koSub(f) + '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + ' · ' + esc(VN(f.v) + ', ' + f.p) + '</span>' + distHtml(tp.venueLL(f.v)) + '</div></li>';
     }
     var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : '', where = f.a ? VN(f.v) + ', ' + f.a + ' (interstate)' : VN(f.v) + ', ' + f.p;
-    return '<li class="rb-it rb-it--m' + (f.a ? ' is-away' : '') + '">' + flags(f) + '<div class="rb-it-b"><button type="button" class="rb-nm rb-nm--b" data-dc-match="' + esc(key) + '" aria-haspopup="dialog">' + esc(x.name) + '</button>' + koSub(f) +
+    return '<li class="rb-it rb-it--m' + (f.a ? ' is-away' : '') + '">' + flags(f) + '<div class="rb-it-b"><button type="button" class="rb-nm rb-nm--b" ' + (sheet ? 'data-open="match:' : 'data-dc-match="') + esc(key) + '" aria-haspopup="dialog">' + esc(x.name) + '</button>' + koSub(f) +
       '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + (x.k === 'watch' ? ' · to watch in NSW' : '') + '</span><span class="rb-m2">' + esc(where) + '</span>' + (f.a ? '' : distHtml(tp.venueLL(f.v))) + '</div></li>';
   }
 
@@ -137,10 +149,12 @@
      The trip's days in weeks, a month at a time, under a weekday row. Each day is a button with its date and two marks, the
      morning and the afternoon, in the states the blocks have everywhere (tp.stayGrid: nothing planned, planned, a match, not
      available). One component with Choose a day, so its classes and styles are that calendar's (v1-ideas-list.css, v1-pc-). */
-  var M0 = null, sel = null, calEl, listEl, outEl, wideOn = false;
+  var M0 = null, sel = null, calEl, listEl, outEl, viewEl, wideOn = false, view = 'cal';
   function build() {
-    root.innerHTML = '<div class="rb-out" id="rb-out"></div><section class="pc" id="pc" aria-label="Your days, as a calendar"></section><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
-    calEl = root.querySelector('#pc'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out');
+    root.innerHTML = '<div class="rb-out" id="rb-out"></div><div class="rb-view" id="rb-view" role="group" aria-label="Show your days as">' +
+      '<button type="button" class="rb-view-b" data-rb-view="cal">Calendar</button><button type="button" class="rb-view-b" data-rb-view="list">List</button></div>' +
+      '<section class="pc" id="pc" aria-label="Your days, as a calendar"></section><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
+    calEl = root.querySelector('#pc'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); viewEl = root.querySelector('#rb-view');
   }
   /* A day's two marks, morning and afternoon, show only what is on: a match, or something planned. An empty half draws
      nothing but keeps its place, so an afternoon mark stays on the right (9 Dec 2026). A mark for something just planned
@@ -169,8 +183,8 @@
       for (var k = 0; k < (m.rows[0].x.getUTCDay() + 6) % 7; k++) h += '<span></span>';
       m.rows.forEach(function (q) {
         var r = q.r, day = M.byD[r.d], th = day ? thingsOf(day) : [], on = sel === r.d;
-        var say = dayLabel(r.d) + (day && day.kinds.length ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : ''); }).join('; ') : r.am.travel || r.pm.travel ? ': travel' : ': nothing planned yet');
-        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + '" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="v1-pc-b" aria-hidden="true">' + mark(r, 'am') + mark(r, 'pm') + '</span></button>';
+        var say = dayLabel(r.d) + (day && day.kinds.length ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : ''); }).join('; ') : r.am.travel || r.pm.travel ? ': travel' : day && day.away ? '' : ': nothing planned yet');
+        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + (day && day.away ? ' is-away' : '') + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="v1-pc-b" aria-hidden="true">' + mark(r, 'am') + mark(r, 'pm') + '</span></button>';
       });
       h += '</div>';
     });
@@ -178,28 +192,167 @@
   }
 
   /* ---------- The list: one row a day, always ---------- */
-  function rowHtml(day) {
-    var d = day.d, x = dateOf(d), on = sel === d, aw = awayCities(day), W = window.TP_WORDS || {}, ths = thingsOf(day);
-    var h = '<li class="rb-row' + (on ? ' is-sel' : '') + (day.has ? '' : ' is-free') + '" data-d="' + d + '"' + (on ? ' aria-current="true"' : '') + '>' +
-      '<span class="rb-r-date" id="rb-r-' + d + '" tabindex="-1"><b>' + x.getUTCDate() + '</b><small>' + WD[x.getUTCDay()] + '</small><span class="visually-hidden">' + esc(dayLabel(d)) + '</span></span><div class="rb-r-b">';
+  /* What a day holds, in order: what kind of day it is, the match and where to watch it, what is planned, then each open
+     morning or afternoon. The list's rows and the day's sheet draw the same thing; in the sheet a name drills down. */
+  function bodyHtml(day, sheet) {
+    var d = day.d, aw = awayCities(day), W = window.TP_WORDS || {}, ths = thingsOf(day), h = '';
     var blk = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d) : '';
-    if (day.kinds.length) h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
-    if (!day.has) {
-      h += blk || '<p class="rb-r-free">Nothing planned yet</p>';
-    } else {
-      var mc = tp.matchClash ? tp.matchClash(d) : null;
-      if (mc && !(aw && !mc.ring)) h += '<p class="rb-m2' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
-      // The match first, then where to watch it (3 Dec 2026, Experimental: the watch line used to come before the match it is for)
-      var plain = ths.filter(notInBlocks(blk));
-      if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true); }).join('') + '</ul>';
-      // A match they are not at, interstate or a later round they have not picked: the fan zone to watch it at, with Add
-      if (aw) h += '<div class="rb-watch"><p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : '') + '</div>';
-      else if (day.kos.length && tp.fanOffers && day.inTrip) h += '<div class="rb-watch">' + tp.fanOffers(d) + '</div>';
-      h += blk;
-    }
-    return h + '</div></li>';
+    if (day.kinds.length && !sheet) h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
+    if (!day.has) return h + (blk || '<p class="rb-r-free">Nothing planned yet</p>');
+    var mc = tp.matchClash ? tp.matchClash(d) : null;
+    if (mc && !(aw && !mc.ring)) h += '<p class="rb-m2' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
+    // The match first, then where to watch it (3 Dec 2026, Experimental: the watch line used to come before the match it is for)
+    var plain = ths.filter(notInBlocks(blk));
+    if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true, sheet); }).join('') + '</ul>';
+    // A match they are not at, interstate or a later round they have not picked: the fan zone to watch it at, with Add
+    if (aw) h += '<div class="rb-watch"><p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : '') + '</div>';
+    else if (day.kos.length && tp.fanOffers && day.inTrip) h += '<div class="rb-watch">' + tp.fanOffers(d) + '</div>';
+    return h + blk;
+  }
+  function rowHtml(day) {
+    var d = day.d, x = dateOf(d), on = sel === d;
+    return '<li class="rb-row' + (on ? ' is-sel' : '') + (day.has ? '' : ' is-free') + '" data-d="' + d + '"' + (on ? ' aria-current="true"' : '') + '>' +
+      '<span class="rb-r-date" id="rb-r-' + d + '" tabindex="-1"><b>' + x.getUTCDate() + '</b><small>' + WD[x.getUTCDay()] + '</small><span class="visually-hidden">' + esc(dayLabel(d)) + '</span></span><div class="rb-r-b">' + bodyHtml(day, false) + '</div></li>';
   }
   function listHtml() { return M0.days.filter(function (x) { return x.inTrip || x.has; }).map(rowHtml).join(''); }
+
+
+  /* ---------- The day's sheet (9 Dec 2026, asked for) ----------
+     A day on the calendar opens its sheet over the plan (v1-third-half.js draws it as 'day:<d>' in the one sheet frame):
+     everything on that day, in the order the list has. Previous and next sit above the date and name where they go; a swipe
+     sideways does the same (check 10, sideways between equals). Something that runs over several days (a longer trip's
+     nights) is one sheet for all of them.
+     A day with nothing on it: a stepper says how many days the sheet is for (it takes in the empty days that follow, so
+     one answer covers them), a quiet switch marks them away, and the ideas that fit are listed with Add. Left alone, the
+     days stay "not planned yet": the prototype does not guess which. Placeholder copy. */
+  var cur = null, spanN = 1;
+  function pmBody() { return document.getElementById('tp-pm-body'); }
+  function pdEl() { var b = pmBody(); return b ? b.querySelector('.pd') : null; }
+  function tripDays() { return M0 ? M0.days.filter(function (x) { return x.inTrip || x.has; }).map(function (x) { return x.d; }) : []; }
+  function longSpan(d) {
+    var hit = null;
+    state.added.forEach(function (it) {
+      var s = itemDay(it), z = s;
+      if (it.kind === 'trip' && it.nights > 0 && s !== null) z = s + it.nights;
+      else if (it.slots && it.slots.length) { var sd = it.slots.map(function (q) { return q.d; }); s = Math.min.apply(null, sd); z = Math.max.apply(null, sd); }
+      if (s === null || z === s || d < s || d > z) return;
+      hit = hit ? [Math.min(hit[0], s), Math.max(hit[1], z)] : [s, z];
+    });
+    return hit;
+  }
+  function isOpenDay(d) { var x = M0 && M0.byD[d]; return !!x && x.inTrip && !x.has && !x.away; }
+  function roomFrom(d) { var n = 0; while (isOpenDay(d + n)) n++; return n; }
+  // Days marked away together stay together: one sheet for the run, so the mark comes off the way it went on
+  function awayRun(d) { var x = M0 && M0.byD[d]; if (!x || !x.away) return null; var a = d, z = d; while (M0.byD[a - 1] && M0.byD[a - 1].away) a--; while (M0.byD[z + 1] && M0.byD[z + 1].away) z++; return [a, z]; }
+  function runOf(d) { return longSpan(d) || awayRun(d); }
+  function unitOf(d) { var l = runOf(d); if (l) return l; return d === cur && spanN > 1 ? [d, d + spanN - 1] : [d, d]; }
+  function spanLabel(a, z) {
+    if (a === z) return dayLabel(a);
+    var x = dateOf(a), y = dateOf(z);
+    return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + (x.getUTCMonth() === y.getUTCMonth() ? '' : ' ' + MON[x.getUTCMonth() - 9]) + ' to ' + dayLabel(z);
+  }
+  function neighbour(dir) {
+    var ds = tripDays(), u = unitOf(cur), t = null;
+    if (dir > 0) t = ds.filter(function (d) { return d > u[1]; })[0];
+    else { var before = ds.filter(function (d) { return d < u[0]; }); t = before[before.length - 1]; }
+    if (t === undefined || t === null) return null;
+    var l = runOf(t); return l ? l[0] : t;
+  }
+  var CHEV_L = '<svg class="tp-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var CHEV_R = '<svg class="tp-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function dayHtml() {
+    var u = unitOf(cur), a = u[0], z = u[1], day = M0.byD[a], many = z > a, prev = neighbour(-1), next = neighbour(1);
+    function navLabel(t) { var l = runOf(t); return l ? spanLabel(l[0], l[1]) : dayLabel(t); }
+    var h = '<div class="pd" data-pd="' + a + '"><div class="pd-nav">' +
+      (prev !== null ? '<button type="button" class="pd-go" data-pd-go="-1">' + CHEV_L + '<span class="visually-hidden">Previous: </span><span>' + esc(navLabel(prev)) + '</span></button>' : '<span></span>') +
+      (next !== null ? '<button type="button" class="pd-go" data-pd-go="1"><span class="visually-hidden">Next: </span><span>' + esc(navLabel(next)) + '</span>' + CHEV_R + '</button>' : '') + '</div>';
+    h += '<h2 class="cn-pp-title pd-t" id="tp-pm-title" tabindex="-1">' + esc(spanLabel(a, z)) + '</h2>';
+    var empty = !longSpan(a) && !day.has;
+    if (!empty) {
+      for (var d = a; d <= z; d++) {
+        var x = M0.byD[d]; if (!x) continue;
+        var k = (many ? [dayLabel(d)] : []).concat(x.kinds.filter(function (q) { return q !== 'Away'; }));
+        if (k.length) h += '<p class="rb-r-k pd-k">' + esc(k.join(' · ')) + '</p>';
+        h += '<div class="pd-day">' + bodyHtml(x, true) + '</div>';
+      }
+      return h + '</div>';
+    }
+    // Nothing on it: how many days, away or not, and what could go there
+    var days = [], aw = day.away, room = aw ? 1 : roomFrom(a), n = aw ? z - a + 1 : Math.max(1, Math.min(spanN, room));
+    for (var q = a; q < a + n; q++) days.push(q);
+    var kinds = day.kinds.filter(function (q2) { return q2 !== 'Away'; });
+    h += '<p class="rb-r-k pd-k">' + esc(kinds.concat([aw ? 'Away' : 'Nothing planned yet']).join(' · ')) + '</p>';
+    h += '<div class="pd-set">';
+    if (room > 1) h += '<div class="v1-stp pd-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-pd-step="-1" aria-label="One day fewer"' + (n > 1 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
+      '<output class="v1-stp-v" aria-live="polite">' + n + (n === 1 ? ' day' : ' days') + '</output>' +
+      '<button type="button" class="v1-stp-b" data-pd-step="1" aria-label="One more day"' + (n < room ? '' : ' disabled') + '>' + window.tpIcons.add + '</button></div>';
+    h += '<button type="button" class="pd-away" data-pd-away aria-pressed="' + !!aw + '"><span class="pd-away-box" aria-hidden="true"></span>I’m away ' + (n === 1 ? 'this day' : 'these ' + n + ' days') + '</button></div>';
+    if (aw) return h + '<p class="pd-note">Nothing is suggested for ' + (n === 1 ? 'a day' : 'days') + ' you’re away.</p></div>';
+    var rows = tp.dayIdeaRows ? tp.dayIdeaRows(days, 6) : '';
+    h += rows ? '<h3 class="pd-h" id="pd-ideas-h">Ideas that fit</h3><ul class="v1-ir-list pd-ideas" aria-labelledby="pd-ideas-h">' + rows + '</ul>' : '<p class="pd-note">No ideas fit ' + (n === 1 ? 'this day' : 'these days') + ' yet.</p>';
+    return h + '</div>';
+  }
+  // Draws the open day again in place: after a change, or moving to the day before or after (dir: the side it comes from)
+  function drawDay(dir, focusSel) {
+    var el = pdEl(); if (!el || cur === null || !M0) return;
+    if (!M0.byD[cur]) { var ds = tripDays(); if (!ds.length) return; cur = ds[0]; spanN = 1; }
+    var a = document.activeElement, keep = focusSel || (a && el.contains(a) ? snapSel(a) : null), hadFocus = a && el.contains(a);
+    var box = document.createElement('div'); box.innerHTML = dayHtml(); var nu = box.firstChild;
+    el.replaceWith(nu);
+    if (dir && !reduce.matches && nu.animate) nu.animate([{ transform: 'translateX(' + (dir > 0 ? 100 : -100) + '%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.3, .2, .25, 1)' });
+    var f = keep && nu.querySelector(keep);
+    if (f && !f.disabled) f.focus({ preventScroll: true }); else if (hadFocus || focusSel) nu.querySelector('.pd-t').focus({ preventScroll: true });
+  }
+  function snapSel(a) {
+    var attrs = ['pdGo', 'pdStep', 'pdAway', 'dcMove', 'dcRemove', 'dcTo', 'bdOpen', 'bdFill', 'bdMove', 'open'];
+    for (var i = 0; i < attrs.length; i++) if (a.dataset[attrs[i]] !== undefined) return '[data-' + attrs[i].replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + '="' + CSS.escape(a.dataset[attrs[i]]) + '"]';
+    return null;
+  }
+  function goDay(dir) {
+    var t = neighbour(dir); if (t === null) return false;
+    cur = t; spanN = 1; sel = cur; syncSel();
+    if (tp.sheetSwap) tp.sheetSwap('day:' + cur);
+    var cell = calEl && calEl.querySelector('[data-z="' + cur + '"]'); if (cell && tp.stackSetOpener) tp.stackSetOpener(cell);
+    var b = pmBody(); if (b) b.scrollTop = 0;
+    drawDay(dir, neighbour(dir) !== null ? '[data-pd-go="' + dir + '"]' : '[data-pd-go="' + (-dir) + '"]');
+    var ds = tripDays(), u = unitOf(cur);
+    tp.say(spanLabel(u[0], u[1]) + ', day ' + (ds.indexOf(cur) + 1) + ' of ' + ds.length + '.');
+    return true;
+  }
+  phoneEl().addEventListener('click', function (e) {
+    var el = pdEl(); if (!el || !el.contains(e.target)) return;
+    var b = e.target.closest('button'); if (!b) return; var ds = b.dataset;
+    if (ds.pdGo) { goDay(+ds.pdGo); return; }
+    if (ds.pdStep) {
+      spanN = Math.max(1, Math.min(roomFrom(cur), spanN + +ds.pdStep)); sel = cur;
+      drawDay(0, '[data-pd-step="' + ds.pdStep + '"]');
+      var nb = pdEl().querySelector('[data-pd-step="' + ds.pdStep + '"]'); if (nb && nb.disabled) pdEl().querySelector('[data-pd-step="' + (-ds.pdStep) + '"]').focus({ preventScroll: true });
+      return;
+    }
+    if (ds.pdAway !== undefined) {
+      var on = b.getAttribute('aria-pressed') !== 'true', u = unitOf(cur), days = [];
+      for (var d = u[0]; d <= u[1]; d++) days.push(d);
+      setAway(days, on); spanN = on ? 1 : days.length;
+      render(); drawDay(0, '[data-pd-away]');
+      tp.say(spanLabel(u[0], u[1]) + (on ? ': marked as away.' : ': no longer marked as away.'));
+      return;
+    }
+    acts(b, el);
+  });
+  /* A swipe sideways on the day's sheet goes to the day before or after. Judged when the finger lifts: mostly sideways,
+     and far enough that a tap or a scroll is not taken for one. */
+  (function () {
+    var x0 = null, y0 = 0;
+    phoneEl().addEventListener('pointerdown', function (e) { var el = pdEl(); x0 = el && pmBody().contains(e.target) && !e.target.closest('.v1-stp') ? e.clientX : null; y0 = e.clientY; });
+    phoneEl().addEventListener('pointerup', function (e) {
+      if (x0 === null) return; var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 2) return;
+      if (goDay(dx < 0 ? 1 : -1)) { var s = window.getSelection && window.getSelection(); if (s && s.removeAllRanges) s.removeAllRanges(); }
+    });
+    phoneEl().addEventListener('pointercancel', function () { x0 = null; });
+  })();
+  // The sheet has closed: the calendar lets go of the day
+  document.addEventListener('tp:stackclose', function (e) { if (e.target && e.target.id === 'tp-pm' && cur !== null) { cur = null; spanN = 1; sel = null; syncSel(); } });
 
   /* ---------- Drawing ---------- */
   function snapshot() {
@@ -219,11 +372,18 @@
     if (sel !== null && !M.byD[sel]) sel = null;
     var c = calHtml(M); if (calDrawn !== c) { calEl.innerHTML = c; calDrawn = c; }
     requestAnimationFrame(playNew);
-    calEl.hidden = !c;
-    listEl.innerHTML = listHtml();
+    // Calendar or List, one at a time. Both while the questions are asked and in the full width view, and the list alone
+    // when there are no days for a calendar. The view not showing is not drawn, so nothing in it can take focus
+    var both = bld || wideOn, list = both || !c || view === 'list';
+    viewEl.hidden = both || !c;
+    viewEl.querySelectorAll('[data-rb-view]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.rbView === view ? 'true' : 'false'); });
+    calEl.hidden = !c || (!both && view === 'list');
+    listEl.hidden = !list;
+    listEl.innerHTML = list ? listHtml() : '';
     L.refresh();
     restore(snap);
     flashIds = [];
+    drawDay(0);
   }
   function building() { return !!(window.tpFlowC && window.tpFlowC.step()); }
   // A sheet over the plan has closed (focus is back in the plan, or the stack says so): what was planned in it arrives
@@ -273,12 +433,42 @@
 
   /* ---------- What people do ---------- */
   function item(id) { return state.added.filter(function (x) { return x.id === id; })[0]; }
+  // Change day and Remove on an added thing, in the list (scope: the plan) or in the day's sheet (scope: the sheet's day)
+  function acts(b, scope) {
+    var ds = b.dataset, inSheet = scope !== root;
+    function back(d) { var f = inSheet ? scope.isConnected ? scope.querySelector('.pd-t') : pdEl() && pdEl().querySelector('.pd-t') : document.getElementById('rb-r-' + d); if (f) f.focus({ preventScroll: true }); }
+    function q(s) { return (inSheet ? pdEl() : root).querySelector(s); }
+    if (ds.dcMove) {
+      moving = moving === ds.dcMove ? null : ds.dcMove; render();
+      var chip = moving && q('[data-dc-to][data-dc-id="' + CSS.escape(moving) + '"]');
+      (chip || q('[data-dc-move="' + CSS.escape(ds.dcMove) + '"]')).focus({ preventScroll: true }); return true;
+    }
+    if (ds.dcTo) {
+      var it = item(ds.dcId); if (!it) return true;
+      var from = itemDay(it); moving = null;
+      tp.moveItem(ds.dcId, +ds.dcTo); // says "Manly ferry moved to Fri 15 Oct."
+      render(); back(from); return true;
+    }
+    if (ds.dcRemove) {
+      var gone = item(ds.dcRemove); if (!gone) return true;
+      var li = b.closest('.rb-it'), next = li && (li.nextElementSibling || li.previousElementSibling), nextId = next && next.dataset.id, gd = itemDay(gone);
+      if (moving === gone.id) moving = null;
+      tp.removeItem(gone.id); tp.say(gone.title + ' removed from your plan. ' + state.added.length + ' added.'); render();
+      var f = nextId && q('[data-dc-open="' + CSS.escape(nextId) + '"], [data-open="item:' + CSS.escape(nextId) + '"]');
+      if (f) f.focus({ preventScroll: true }); else back(gd);
+      return true;
+    }
+    return false;
+  }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
     var ds = b.dataset;
-    // A day on the calendar: its row comes into view, with focus, and is marked; the same day again lets go of it
+    if (ds.rbView) { if (view !== ds.rbView) { view = ds.rbView; sel = null; render(); root.querySelector('[data-rb-view="' + view + '"]').focus({ preventScroll: true }); tp.say(view === 'list' ? 'Your days as a list.' : 'Your days as a calendar.'); } return; }
+    // A day on the calendar opens its sheet over the plan. In the full width view the days are beside the calendar, so
+    // the day's row comes into view instead; the same day again lets go of it
     if (ds.z !== undefined && calEl.contains(b)) {
       var zd = +ds.z;
+      if (!wideOn && !building()) { var l = runOf(zd); cur = l ? l[0] : zd; spanN = 1; sel = cur; syncSel(); tp.openSheet('day:' + cur, b); return; }
       if (sel === zd) { sel = null; syncSel(); return; }
       goTo(zd, false);
       var head = document.getElementById('rb-r-' + zd); if (head) head.focus({ preventScroll: true });
@@ -286,26 +476,7 @@
     }
     if (ds.dcOpen) { tp.openSheet('item:' + ds.dcOpen, b); return; }
     if (ds.dcMatch) { tp.openSheet('match:' + ds.dcMatch, b); return; }
-    if (ds.dcMove) {
-      moving = moving === ds.dcMove ? null : ds.dcMove; render();
-      var chip = moving && root.querySelector('[data-dc-to][data-dc-id="' + CSS.escape(moving) + '"]');
-      (chip || root.querySelector('[data-dc-move="' + CSS.escape(ds.dcMove) + '"]')).focus({ preventScroll: true }); return;
-    }
-    if (ds.dcTo) {
-      var it = item(ds.dcId); if (!it) return;
-      var from = itemDay(it); moving = null;
-      tp.moveItem(ds.dcId, +ds.dcTo); // says "Manly ferry moved to Fri 15 Oct."
-      render();
-      var row = document.getElementById('rb-r-' + from); if (row) row.focus({ preventScroll: true }); return;
-    }
-    if (ds.dcRemove) {
-      var gone = item(ds.dcRemove); if (!gone) return;
-      var li = b.closest('.rb-it'), next = li && (li.nextElementSibling || li.previousElementSibling), nextId = next && next.dataset.id, gd = itemDay(gone);
-      if (moving === gone.id) moving = null;
-      tp.removeItem(gone.id); tp.say(gone.title + ' removed from your plan. ' + state.added.length + ' added.'); render();
-      var f = nextId && root.querySelector('[data-dc-open="' + CSS.escape(nextId) + '"]'); if (!f) f = document.getElementById('rb-r-' + gd);
-      if (f) f.focus({ preventScroll: true });
-    }
+    acts(b, root);
   });
 
   /* ---------- Your plan at full width (desktop, brought back 28 Nov 2026) ----------
@@ -336,7 +507,7 @@
     if (!wm.hidden) return;
     wmOpener = opener || null; wmHome = root.parentNode; wmNext = root.nextSibling;
     wm.querySelector('.rb-wide-body').appendChild(root);
-    wm.hidden = false; wideOn = true;
+    wm.hidden = false; wideOn = true; render();
     var rs = document.getElementById('tp-tl-share'); wm.querySelector('.rb-wide-foot').hidden = !rs || rs.hidden; // only when there is something to share
     var ph = phoneEl(), bd = ph.querySelector('.cn-body'), tl = document.getElementById('tp-tl');
     wm._was = [[bd, bd && bd.inert], [tl, tl && tl.inert]]; wm._was.forEach(function (q) { if (q[0]) q[0].inert = true; });
@@ -347,9 +518,10 @@
   function closeWide(focusBack) {
     if (!wm || wm.hidden) return;
     var back = wmOpener, was = wm._was || [];
-    wm.hidden = true; wideOn = false;
+    wm.hidden = true; wideOn = false; sel = null;
     was.forEach(function (q) { if (q[0]) q[0].inert = q[1]; });
     if (wmHome) wmHome.insertBefore(root, wmNext && wmNext.parentNode === wmHome ? wmNext : null);
+    render();
     if (focusBack !== false && back && back.isConnected) back.focus({ preventScroll: true });
     if (focusBack !== false) tp.say('Back to Your plan.');
   }
@@ -369,6 +541,8 @@
     render: function () { render(); },
     goTo: goTo,
     openOn: openOn,
+    // The day's sheet, for the sheet frame to draw (v1-third-half.js, openPm 'day:<d>')
+    dayView: function (d) { if (!M0) render(); if (!M0 || !M0.byD[d]) return null; if (cur !== d) { cur = d; spanN = 1; } var u = unitOf(cur); return { html: dayHtml(), title: spanLabel(u[0], u[1]) }; },
     focusCurrent: function () { var b = sel !== null && calEl ? calEl.querySelector('[data-z="' + sel + '"]') : null; if (b) b.focus({ preventScroll: true }); },
     same: function (el) {
       var ds = el.dataset || {}, k = ['dcOpen', 'dcMatch', 'dcMove', 'z'].filter(function (x) { return ds[x] !== undefined; })[0];

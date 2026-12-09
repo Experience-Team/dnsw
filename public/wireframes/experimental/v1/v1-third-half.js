@@ -1487,6 +1487,8 @@
       var r = { d: d, am: { s: 'free' }, pm: { s: 'free' } }, ms = by[d];
       if (a === z) r.am.s = r.pm.s = 'off'; else { if (d === a) r.am.s = 'off'; if (d === z) r.pm.s = 'off'; }
       if (ms === 'away') { r.am = { s: 'off', away: awayM[d] }; r.pm = { s: 'off', away: awayM[d] }; } // at their match interstate (9 Dec 2026)
+      // A day they marked as away in its sheet (9 Dec 2026, v1-plan.js): nothing goes on it. A match that day still wins
+      else if (!ms && tp.awayDay && tp.awayDay(d)) { r.am = { s: 'off', mine: true }; r.pm = { s: 'off', mine: true }; }
       /* A match day (3 Dec 2026, asked for after testing): the time before kick-off is one slot, Before the match, when there are
          at least PRE_MIN minutes from the morning's start to MATCH_PAD before kick-off; the rest of the day is the match's. A
          screening they added (watching a match at a fan zone, 30 Nov 2026) makes a match day the same way. The earliest kick-off
@@ -1861,6 +1863,7 @@
       // The match itself, not "Taken by the match" (9 Dec 2026, asked for): who, kick-off and where
       else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : c.m && c.m.length ? c.m.map(bdMatch).join('; ') : 'Your match') + '</span>';
       else if (c.s === 'off' && c.away) body = '<span class="v1-bd-off">In ' + esc(c.away.f.a) + ' for ' + esc(matchName(c.away.f)) + '</span>';
+      else if (c.s === 'off' && c.mine) body = '<span class="v1-bd-off">Away</span>';
       else if (c.s === 'off' && c.travel) body = '<span class="v1-bd-off">Travel</span>';
       else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available') + '</span>';
       else body = '<span class="v1-bd-free">Nothing planned yet</span>' + bdFillHtml(r, sg.b, sg.lab);   // not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
@@ -1908,6 +1911,19 @@
     }) : all.slice(0, 5).map(function (x) { return ideaRow(x.i, r.d, x.c); });
     return h + '<div class="v1-bd-fl" role="group" aria-label="Ideas for ' + esc(when) + '"><p class="rb-move-h">' + esc(hd) + '</p><ul class="v1-ir-list">' + rows.join('') + '</ul></div>';
   }
+  /* The ideas that fit a day, or a run of empty days, as compact rows for the day's sheet (9 Dec 2026, v1-plan.js). Each is
+     offered on the first of the days it fits; over several days, the ones that take two days come first. Add puts it where
+     the engine places it that day. */
+  tp.dayIdeaRows = function (days, max) {
+    var seen = {}, rows = [];
+    days.forEach(function (d) { ideasForDay(d).forEach(function (x) { if (x.i.watch || seen[x.i.id]) return; seen[x.i.id] = 1; rows.push({ x: x, d: d, two: ilNeed(x.i) === 'two' ? 0 : 1 }); }); });
+    if (days.length > 1) rows.sort(function (a, b) { return a.two - b.two; });
+    return rows.slice(0, max).map(function (r) {
+      var i = r.x.i;
+      return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + r.d, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
+        '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>');
+    }).join('');
+  };
   tp.dayBlocks = function (d) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g) : ''; };
   tp.stayGrid = function () { return IDEAS.length ? stayGrid() : null; }; // the plan's calendar draws the same blocks (9 Dec 2026)
   tp.freeLine = function () { var g = IDEAS.length ? stayGrid() : null; return g ? sbSummary(g) : null; };
@@ -1938,7 +1954,14 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-pd-add]'); if (!b) return; var d = b.dataset;
+    if (d.pdAdd) {
+      var pi = IDEAS.filter(function (x) { return x.id === d.pdAdd; })[0], px = pi && ideasForDay(+d.pdDay).filter(function (x) { return x.i === pi; })[0]; if (!px) return;
+      var pit = px.c && px.c.slots ? ilItemFor(pi, px.c) : { id: 'i:' + pi.id, kind: 'place', idea: pi.kind, title: pi.title, kindLabel: pi.dur || (pi.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(pi), day: dayLabel(+d.pdDay) };
+      tp.addItem(pit); render(true);
+      tp.say(pi.title + ' added to your plan on ' + (px.c && px.c.when || dayLabel(+d.pdDay)) + '. ' + state.added.length + ' added.');
+      renderBlk('[data-bd-open^="' + CSS.escape('i:' + pi.id + '@') + '"]'); return;
+    }
     if (d.bdStay) { bdStay = Math.max(0, bdStay + +d.bdStay); var inPanel = !!b.closest('#tp-tl-panel'); renderBlk('[data-bd-stay="' + d.bdStay + '"]');
       // The same button keeps focus; at either end it is disabled, so focus moves to the other one
       var sc = inPanel ? document.getElementById('tp-tl-panel') : phone, nb = sc && sc.querySelector('[data-bd-stay="' + d.bdStay + '"]');
@@ -2177,7 +2200,7 @@
     refresh: function () { notesRefresh(); },
     // A place, product or idea page has one change, and its button says it (Added to your plan): no Save bar (26 Nov
     // 2026). The days sheet holds its dates until Use these dates, its own button
-    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:)/.test(root); },
+    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:|day:)/.test(root); },
     behind: function () { return [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')]; },
     layer: '.tp-mapfs:not([hidden])', // a full-screen map (the overview in full screen, Follow day by day)
     // A day's ideas, lent to the sheet over the plan: when the sheet closes they go home, and what was added settles in
@@ -2723,6 +2746,8 @@
   }
   // The sheet over the plan (the frame's stacked form)
   tp.openSheet = function (id, opener) { openPm(id, opener, true); };
+  // The day's sheet moved to the day before or after (v1-plan.js): the open level is now that day's, so back from a drill-down returns to it
+  tp.sheetSwap = function (id) { if (F.open) { F.open.id = id; if (!F.history.length) F.root = id; } };
   tp.sheetSaid = function (t) { said(t); tp.say(t); };   // Home's Pick another team sheet: each change, on its Save bar (check 10)
   tp.moveItem = moveItem; // the plan's hold-and-drag
   // The days a dragged item may land on: a trip only on the start days it runs; anything else on any day it is open in
@@ -2803,6 +2828,20 @@
       if (swap) return true;
       if (stacked) F.showStacked(opener, true); else F.show(true, true);
       tp.say('Your matches, opened.'); notesRefresh();
+      return true;
+    }
+    /* A day of the plan (9 Dec 2026, asked for): opened from the calendar in Your plan, drawn by v1-plan.js. Every change in
+       it shows where it was made, so it has no Save bar. */
+    if (id.indexOf('day:') === 0) {
+      var DV = window.tpPlan && window.tpPlan.dayView ? window.tpPlan.dayView(+id.slice(4)) : null; if (!DV) return false;
+      if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
+      tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
+      pmBody.innerHTML = '<div class="plan-modal-body tp-pm-day">' + DV.html + '</div>';
+      pmBody.scrollTop = 0; pmKind.textContent = 'Your day';
+      F.open = { id: id, opener: opener && opener.dataset.open };
+      if (swap) return true;
+      if (stacked) F.showStacked(opener, true); else F.show(true, true);
+      tp.say(DV.title + ', opened.'); notesRefresh();
       return true;
     }
     var isMatch = id.indexOf('match:') === 0, isItem = id.indexOf('item:') === 0, isDays = id === 'days' || id === 'days:stay';
