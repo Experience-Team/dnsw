@@ -2,7 +2,7 @@
    ribbon's zoom jumped between ten days and the whole tournament, and nobody could see their trip at once). Top to bottom:
    - Calendar or List, one at a time (9 Dec 2026, asked for: the sheet is about the calendar and sharing);
    - the calendar of the trip's days, the same one Choose a day uses for an idea (v1-third-half.js, pmPick): the days in weeks,
-     each with marks for a match and for what is planned. Tap a day and its sheet opens over the plan (The day's sheet, below);
+     each with small pictures of what is on it (a match's flags, a planned thing's photo). Tap a day and its sheet opens over the plan (The day's sheet, below);
    - or the list: one row for every day of the trip: the date, what is on, the time, how far from where they stay, and for an
      added thing Change day and Remove; each open morning, afternoon or whole day has Show more ideas.
    The trip's opening sentences are on the plan page (v1-trip-lines.js), not repeated here.
@@ -156,25 +156,33 @@
       '<section class="pc" id="pc" aria-label="Your days, as a calendar"></section><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
     calEl = root.querySelector('#pc'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); viewEl = root.querySelector('#rb-view');
   }
-  /* A day's two marks, morning and afternoon, show only what is on: a match, or something planned. An empty half draws
-     nothing but keeps its place, so an afternoon mark stays on the right (9 Dec 2026). A mark for something just planned
-     pops in once the calendar is back in view: seenUsed is what was planned at the last draw, newUsed what has been
-     planned since and not yet shown arriving. */
+  /* What is on a day shows as small pictures under its date (9 Dec 2026, asked for; they replaced the morning and afternoon
+     marks): a match as its two flags (a later round with no teams yet, a mark in the match colour), anything planned as its
+     photo. Two fit; more are counted. A picture for something just planned pops in once the calendar is back in view:
+     seenUsed is what was planned at the last draw, newUsed what has been planned since and not yet shown arriving. */
   var seenUsed = null, newUsed = {}, calDrawn = '';
-  function mark(r, b) { var s = r[b].s; return '<i class="is-' + (s === 'match' || s === 'used' ? s : 'none') + '" data-k="' + r.d + b + '"></i>'; }
+  function thumbs(day, used) {
+    if (!day) return '';
+    var out = [];
+    day.ms.forEach(function (m) {
+      var t = m.f.t ? m.f.t.split(' v ') : [], fl = t.length === 2 && tp.flag(t[0]) && tp.flag(t[1]);
+      out.push(fl ? '<span class="pc-th pc-th--m">' + tp.flag(t[0]) + tp.flag(t[1]) + '</span>' : '<span class="pc-th pc-th--ko"></span>');
+    });
+    day.its.concat(day.nights.map(function (x) { return x.it; })).forEach(function (it) {
+      var k = day.d + ':' + it.id; used[k] = true;
+      out.push('<span class="ph-img pc-th pc-th--p"' + tp.imgKey(it.title) + ' data-k="' + esc(k) + '"></span>');
+    });
+    return out.slice(0, 2).join('') + (out.length > 2 ? '<span class="pc-more">+' + (out.length - 2) + '</span>' : '');
+  }
   function covered() { return !root.offsetParent || !!root.closest('[inert]'); }
   function playNew() {
     if (!calEl || covered()) return;
-    Object.keys(newUsed).forEach(function (k) { var i = calEl.querySelector('.v1-pc-b i[data-k="' + k + '"]'); if (i) i.classList.add('is-new'); });
+    Object.keys(newUsed).forEach(function (k) { var i = calEl.querySelector('.pc-th[data-k="' + CSS.escape(k) + '"]'); if (i) i.classList.add('is-new'); });
     newUsed = {};
   }
   function calHtml(M) {
     var g = M.range && tp.stayGrid ? tp.stayGrid() : null; if (!g) return '';
-    var used = {}; g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'used') used[r.d + b] = true; }); });
-    if (seenUsed) Object.keys(used).forEach(function (k) { if (!seenUsed[k]) newUsed[k] = true; });
-    Object.keys(newUsed).forEach(function (k) { if (!used[k]) delete newUsed[k]; });
-    seenUsed = used;
-    var h = '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-used"></i>Planned</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
+    var used = {}, h = '';
     var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>';
     var months = [], mm = null, tab = sel !== null && sel >= g.a && sel <= g.z ? sel : g.a;
     g.rows.forEach(function (r) { var x = dateOf(r.d), mo = x.getUTCMonth(); if (!mm || mm.mo !== mo) { mm = { mo: mo, rows: [] }; months.push(mm); } mm.rows.push({ r: r, x: x }); });
@@ -184,10 +192,13 @@
       m.rows.forEach(function (q) {
         var r = q.r, day = M.byD[r.d], th = day ? thingsOf(day) : [], on = sel === r.d;
         var say = dayLabel(r.d) + (day && day.kinds.length ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : ''); }).join('; ') : r.am.travel || r.pm.travel ? ': travel' : day && day.away ? '' : ': nothing planned yet');
-        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + (day && day.away ? ' is-away' : '') + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="v1-pc-b" aria-hidden="true">' + mark(r, 'am') + mark(r, 'pm') + '</span></button>';
+        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + (day && day.away ? ' is-away' : '') + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span></button>';
       });
       h += '</div>';
     });
+    if (seenUsed) Object.keys(used).forEach(function (k) { if (!seenUsed[k]) newUsed[k] = true; });
+    Object.keys(newUsed).forEach(function (k) { if (!used[k]) delete newUsed[k]; });
+    seenUsed = used;
     return h;
   }
 
@@ -272,7 +283,7 @@
       for (var d = a; d <= z; d++) {
         var x = M0.byD[d]; if (!x) continue;
         var k = (many ? [dayLabel(d)] : []).concat(x.kinds.filter(function (q) { return q !== 'Away'; }));
-        if (k.length) h += '<p class="rb-r-k pd-k">' + esc(k.join(' · ')) + '</p>';
+        if (k.length) h += '<p class="rb-r-k pd-k' + (many ? ' pd-k--day' : '') + '">' + esc(k.join(' · ')) + '</p>';
         h += '<div class="pd-day">' + bodyHtml(x, true) + '</div>';
       }
       return h + '</div>';
