@@ -2333,18 +2333,21 @@
   function mCity(f) { return f.a || (window.cnVenueCity || {})[f.v] || f.p; }
   function sameTime(ms) { var byK = {}; ms.forEach(function (m) { if (m.f.k) (byK[m.f.k] = byK[m.f.k] || []).push(m); }); return Object.keys(byK).reduce(function (n, k) { return n + (byK[k].length > 1 ? byK[k].length : 0); }, 0); }
   function matchClash(day) {
-    var ms = userMatches().filter(function (m) { return m.day === day; });
+    // Only the matches they said they are going to (10 Dec 2026, asked for: a match of their team's played interstate, never
+    // picked, marked the day as a clash with the one they have tickets for). Two they cannot both be at is the clash: at the
+    // same time, or in two cities. Placeholder copy
+    var ms = userMatches().filter(function (m) { return m.day === day && goingTo(m); });
     if (ms.length < 2) return null;
     var n = sameTime(ms), cities = [];
-    if (n) return { kind: 'time', ring: true, ms: ms, line: n + ' matches at the same time', say: n + ' matches at the same time' };
+    if (n) return { kind: 'time', ring: true, ms: ms, line: 'You\u2019ve picked ' + n + ' matches at the same time', say: n + ' matches picked at the same time' };
     ms.forEach(function (m) { var c = mCity(m.f); if (cities.indexOf(c) < 0) cities.push(c); });
-    if (cities.length > 1) return { kind: 'cities', ring: false, ms: ms, line: 'Matches in ' + cities.length + ' cities', say: 'matches in ' + cities.length + ' cities' };
+    if (cities.length > 1) return { kind: 'cities', ring: true, ms: ms, line: 'You\u2019ve picked matches in ' + cities.length + ' cities this day', say: 'matches picked in ' + cities.length + ' cities' };
     return null;
   }
   // The matches of the picked teams that kick off at the same time as this one, that day (for its match sheet)
   function clashWith(m) {
-    if (!m.f.k || userMatches().indexOf(m) < 0) return [];
-    return userMatches().filter(function (o) { return o !== m && o.day === m.day && o.f.k === m.f.k; }).map(function (o) { return { name: o.f.t || o.f.s, city: mCity(o.f) }; });
+    if (!m.f.k || userMatches().indexOf(m) < 0 || !goingTo(m)) return [];
+    return userMatches().filter(function (o) { return o !== m && o.day === m.day && o.f.k === m.f.k && goingTo(o); }).map(function (o) { return { name: o.f.t || o.f.s, city: mCity(o.f) }; });
   }
   // The days in NSW guessed from what they have picked: first to last NSW match. Nothing to go on without a pick.
   function inferTrip() {

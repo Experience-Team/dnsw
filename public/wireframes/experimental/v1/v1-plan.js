@@ -84,7 +84,13 @@
   /* ---------- What a day holds, for a cell, a row and the day's card ---------- */
   function thingsOf(day) {
     var out = [];
-    day.ms.forEach(function (m) { out.push({ k: m.f.a ? (K.hasTicket && K.hasTicket(m) ? 'gone' : 'away') : 'nsw', f: m.f, name: mName(m.f), time: m.f.k || '' }); });
+    /* On a day with a match they are going to and one of their team's they are not (10 Dec 2026, asked for: the two read as
+       equals, a clash nobody had made): the one they are at comes first under You're going, the other after it, quieter,
+       under Not going. A day with only one kind needs no labels. */
+    var go = day.ms.filter(function (m) { return tp.goingTo(m); }), mix = go.length > 0 && go.length < day.ms.length;
+    go.concat(day.ms.filter(function (m) { return go.indexOf(m) < 0; })).forEach(function (m) {
+      out.push({ k: m.f.a ? (K.hasTicket && K.hasTicket(m) ? 'gone' : 'away') : 'nsw', f: m.f, name: mName(m.f), time: m.f.k || '', go: mix ? (go.indexOf(m) > -1 ? 'yes' : 'no') : '' });
+    });
     (day.kos || []).forEach(function (m) { out.push({ k: 'tbd', f: m.f, name: K.koName(m.f), time: m.f.k || '' }); });
     day.extra.forEach(function (m) { out.push({ k: 'watch', f: m.f, name: mName(m.f), time: m.f.k || '' }); });
     day.its.forEach(function (it) { out.push({ k: 'item', it: it, name: it.title, time: '' }); });
@@ -141,7 +147,11 @@
       return '<li class="rb-it rb-it--ko"><div class="rb-it-b"><span class="rb-nm">' + esc(x.name) + '</span>' + koSub(f) + '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + ' · ' + esc(VN(f.v) + ', ' + f.p) + '</span>' + distHtml(tp.venueLL(f.v)) + '</div></li>';
     }
     var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : '', where = f.a ? VN(f.v) + ', ' + f.a + ' (interstate)' : VN(f.v) + ', ' + f.p;
-    return '<li class="rb-it rb-it--m' + (f.a ? ' is-away' : '') + '">' + flags(f) + '<div class="rb-it-b"><button type="button" class="rb-nm rb-nm--b" ' + (sheet ? 'data-open="match:' : 'data-dc-match="') + esc(key) + '" aria-haspopup="dialog">' + esc(x.name) + '</button>' + koSub(f) +
+    if (x.go === 'no') {
+      return '<li class="rb-it rb-it--m rb-it--not"><div class="rb-it-b"><span class="rb-go">Not going</span><button type="button" class="rb-nm rb-nm--b" ' + (sheet ? 'data-open="match:' : 'data-dc-match="') + esc(key) + '" aria-haspopup="dialog">' + esc(x.name) + '</button>' +
+        '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + ' \u00b7 ' + esc(f.a || f.p) + ' \u00b7 to watch in NSW</span></div></li>';
+    }
+    return '<li class="rb-it rb-it--m' + (f.a ? ' is-away' : '') + '">' + (x.go === 'yes' ? '<span class="rb-go">You\u2019re going</span>' : '') + flags(f) + '<div class="rb-it-b"><button type="button" class="rb-nm rb-nm--b" ' + (sheet ? 'data-open="match:' : 'data-dc-match="') + esc(key) + '" aria-haspopup="dialog">' + esc(x.name) + '</button>' + koSub(f) +
       '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + (x.k === 'watch' ? ' · to watch in NSW' : '') + '</span><span class="rb-m2">' + esc(where) + '</span>' + (f.a ? '' : distHtml(tp.venueLL(f.v))) + '</div></li>';
   }
 
@@ -166,7 +176,9 @@
   function thumbs(day, used) {
     if (!day) return '';
     var out = [];
-    day.ms.forEach(function (m) {
+    // A day belongs to the match they are going to (10 Dec 2026, asked for): only its flags show. A day with none keeps the match it is about
+    var gm = day.ms.filter(function (m) { return tp.goingTo(m); });
+    (gm.length ? gm : day.ms).forEach(function (m) {
       var t = m.f.t ? m.f.t.split(' v ') : [], fl = t.length === 2 && tp.flag(t[0]) && tp.flag(t[1]);
       out.push(fl ? '<span class="pc-th pc-th--m">' + tp.flag(t[0]) + tp.flag(t[1]) + '</span>' : '<span class="pc-th pc-th--ko"></span>');
     });
@@ -194,7 +206,7 @@
       for (var k = 0; k < (m.rows[0].x.getUTCDay() + 6) % 7; k++) h += '<span></span>';
       m.rows.forEach(function (q) {
         var r = q.r, day = M.byD[r.d], th = day ? thingsOf(day) : [], on = sel === r.d;
-        var say = dayLabel(r.d) + (day && day.kinds.length ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : ''); }).join('; ') : r.am.travel || r.pm.travel ? ': travel' : day && day.away ? '' : ': nothing planned yet');
+        var say = dayLabel(r.d) + (day && day.kinds.length ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : '') + (t.go === 'no' ? ', not going' : ''); }).join('; ') : r.am.travel || r.pm.travel ? ': travel' : day && day.away ? '' : ': nothing planned yet');
         /* How a day's cell looks (9 Dec 2026, asked for): nothing on it, a grey dashed outline; room left, a plus at its
            foot; full (no free morning or afternoon), a soft fill and no plus; a clash, the warning colour; away, grey. */
         var room = r.am.s === 'free' || r.pm.s === 'free', mc = tp.matchClash ? tp.matchClash(r.d) : null;
@@ -220,7 +232,8 @@
     if (day.kinds.length && !sheet) h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
     if (!day.has) return h + (blk || '<p class="rb-r-free">Nothing planned yet</p>');
     var mc = tp.matchClash ? tp.matchClash(d) : null;
-    if (mc && !(aw && !mc.ring)) h += '<p class="rb-m2' + (mc.ring ? ' rb-warn' : '') + '">' + esc(mc.line) + '</p>';
+    // A real clash: two matches they picked and cannot both be at. It says so, and one link leads to where going is changed
+    if (mc) h += '<p class="rb-m2 rb-warn">' + esc(mc.line) + '. <button type="button" class="tp-link rb-ms" ' + (sheet ? 'data-open="matches"' : 'data-rb-ms') + ' aria-haspopup="dialog">Choose which you\u2019re going to</button></p>';
     // The match first, then where to watch it (3 Dec 2026, Experimental: the watch line used to come before the match it is for)
     var plain = ths.filter(notInBlocks(blk));
     if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true, sheet); }).join('') + '</ul>';
@@ -501,6 +514,7 @@
     }
     if (ds.dcOpen) { tp.openSheet('item:' + ds.dcOpen, b); return; }
     if (ds.dcMatch) { tp.openSheet('match:' + ds.dcMatch, b); return; }
+    if (ds.rbMs !== undefined) { tp.openSheet('matches', b); return; }
     acts(b, root);
   });
 

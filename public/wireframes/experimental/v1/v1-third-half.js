@@ -1869,6 +1869,9 @@
     // A match sits under the part of the day it kicks off in: an evening kick-off is Evening, not Afternoon (9 Dec 2026, from testing)
     function kickPart(c) { var k = kickMins(c.w ? c.w.kick : c.m && c.m[0] && c.m[0].f.k); return k === null || k === undefined ? '' : k >= 1080 ? 'Evening' : k >= 720 ? 'Afternoon' : 'Morning'; }
     if (same(A, P)) segs.push({ lab: (A.s === 'match' && kickPart(A)) || 'All day', c: A }); else { segs.push({ lab: A.pre ? 'Before the match' : 'Morning', c: A, b: 'am' }); segs.push({ lab: (P.s === 'match' && kickPart(P)) || 'Afternoon', c: P, b: 'pm' }); }
+    // In the day's sheet the match is said once, in full, above (10 Dec 2026): its own block would repeat it
+    if (sheet) segs = segs.filter(function (sg) { return !(sg.c.s === 'match' && !sg.c.w); });
+    if (!segs.length) return last ? bdStayHtml(r.d) : '';
     return '<ul class="v1-bd-blocks">' + segs.map(function (sg) {
       var c = sg.c, body;
       // The other half of a full-day idea's day (3 Dec 2026): taken by it, never Free. Placeholder copy
@@ -2368,13 +2371,17 @@
     // Going to it, they will be there, not in NSW (19 Nov): the sheet says so, with one way to change their mind
     if (f.a || removedMatch(m)) {
       var sps = spotsFor(m), away = hasTicket(m);
+      // One of their matches they are not going to (10 Dec 2026, asked for: nothing on its sheet said so, or let them say
+      // they are going after all). The other way round is Watching in NSW instead?, below. Placeholder copy
+      var canGo = !away && tp.stepMatches().indexOf(m) > -1 && !tp.goingTo(m);
       h += '<section class="tp-pm-watch" aria-labelledby="tp-pm-watch-h">' +
         // Either at the match or watching it in NSW, never both (9 Dec 2026, from testing: the venues listed under a picked
         // away match put a fan zone and Perth on the same night). Watching in NSW instead? unpicks the match, and the sheet
         // then lists where to watch it. The line says what they did: nobody was asked about a ticket.
         (away ? '<h3 class="cn-pp-h" id="tp-pm-watch-h" tabindex="-1">You\u2019re in ' + esc(f.a) + ' for this one</h3><p class="tp-pm-note">You said you\u2019re going to this match, so it\u2019s a day away on your plan.</p>' +
           '<button type="button" class="tp-link tp-pm-instead">Watching in NSW instead?</button>'
-          : '<h3 class="cn-pp-h" id="tp-pm-watch-h" tabindex="-1">Where to watch it in NSW</h3>' +
+          : (canGo ? '<p class="tp-pm-note tp-pm-not">You\u2019re not going to this match.</p><button type="button" class="tp-link tp-pm-going">Going to it after all?</button>' : '') +
+          '<h3 class="cn-pp-h" id="tp-pm-watch-h" tabindex="-1">Where to watch it in NSW</h3>' +
         (sps.length ? '<ul class="tp-wv tp-pm-watch-list">' + sps.map(function (sp) {
           var id = spotItem(sp, m), open = ITEMS[id].note;
           return venueRow(id, sp.name, esc(SPOT_TYPE[sp.type] || 'Screening') + ' \u00b7 ' + esc(spPlace(sp)) + (open ? ' \u00b7 ' + esc(open) : ''),
@@ -3486,6 +3493,14 @@
       tp.setGoing(im, false);
       said(matchName(im.f) + ' taken off your matches.'); tp.say(matchName(im.f) + ' taken off your matches. Where to watch it in NSW.');
       pmRefresh('#tp-pm-watch-h'); return;
+    }
+    // Going to it after all? (one of their matches they had not picked, or had taken off): it is picked, as on Your matches
+    var gi = e.target.closest('.tp-pm-going');
+    if (gi && F.open && F.open.id.indexOf('match:') === 0) {
+      var gm = tp.match(F.open.id.slice(6)); if (!gm) return;
+      tp.setGoing(gm, true);
+      said('You\u2019re going to ' + matchName(gm.f) + '.'); tp.say('You\u2019re going to ' + matchName(gm.f) + ', ' + gm.f.d + '.');
+      pmRefresh('.tp-pm-instead'); return;
     }
     var b = e.target.closest('[data-pm-add]'); if (!b) return;
     var it = ITEMS[b.dataset.pmAdd]; if (!it) return;
