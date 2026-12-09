@@ -1,4 +1,4 @@
-/* COPY of masters/go-beyond/go-beyond.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:a4999f78731b copy:aec4b7d59ac5 */
+/* COPY of masters/go-beyond/go-beyond.css for Phase 1 (v2-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:47b286949dd9 copy:0581b209b46f */
 /* Go beyond the match (30 Nov 2026; the master since 2 Dec 2026, from Phase 1's copy): a row of cards that scrolls sideways.
    It runs to the screen's edge (the window's on desktop) past the margins; the first card lines up with the heading and the next
    peeks. Cards are square with a 1px ink line, all one height, the link at the foot */
@@ -6,11 +6,11 @@
 #tp-phone .v2-p1-regions::-webkit-scrollbar { display: none; }
 #tp-phone .v2-p1-region { flex: 0 0 min(280px, 76%); scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--space-2); box-sizing: border-box; padding: 0; border: 0; background: none; }   /* no box (3 Dec 2026): the photo carries the card, and the words start at its left edge */
 #tp-phone .v2-p1-region-t { margin: 0; font-size: 1.25rem; font-weight: var(--fw-semi); line-height: 1.2; }
-#tp-phone .v2-p1-region-g { margin: 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
+#tp-phone .v2-p1-region-g { margin: 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 #tp-phone .v2-p1-region-l { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
 #tp-phone .v2-p1-region .tp-link { margin-top: auto; align-self: flex-start; }
 /* The picture (2 Dec 2026): edge to edge across the top of the card, inside its line, a little wider than tall */
-#tp-phone .v2-p1-region-img { display: block; aspect-ratio: 4 / 3; margin: 0 0 var(--space-2); background-color: var(--c-surface-2, #efebe2); background-size: cover; background-position: center; }
+#tp-phone .v2-p1-region-img { display: block; aspect-ratio: 4 / 3; margin: 0 0 var(--space-2); background-color: var(--c-surface-2); background-size: cover; background-position: center; }
 /* Add (Phase 1), under the link at the card's foot */
 #tp-phone .v2-p1-region-add { margin: var(--space-1) 0 0; }
 
