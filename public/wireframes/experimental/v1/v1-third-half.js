@@ -1842,27 +1842,24 @@
      what is placed, the match and what is unavailable; tap an idea for Move to and Remove) and the Waiting list (Add to
      the days with room, or why nothing fits). Move and Remove are the same actions the day cards use, so the strip, the summary
      and the ideas list follow. */
-  var bdEl = document.getElementById('v1-bd'), bdOpen = '', bdMoving = '', bdFill = '';
+  var bdEl = document.getElementById('v1-bd'), bdMoving = '', bdFill = '';
   function bdMatchText(ms) { return (ms || []).map(function (m) { var f = m.f || {}; return (isKo(f) ? koName(f) + ', ' + (f.t || 'teams to be decided') : matchName(f)) + (f.k ? ', ' + f.k : ''); }).join('; '); }
   function bdIdea(id, g, key, day, sheet) {
     var it = addedItem(id); if (!it) return '';
-    var at = id + '@' + day, open = bdOpen === at, mv = open && bdMoving === id ? itemMoves(it) : [], need = itemNeed(it), part = '';
+    var at = id + '@' + day, mv = bdMoving === id ? itemMoves(it) : [], need = itemNeed(it), part = '';
     if (need === 'two' && it.slots) { var sds = slotDays(it), k = Math.max(1, sds.indexOf(day) + 1); part = ' <span class="v1-bd-part">Day ' + k + ' of ' + sds.length + '</span>'; }
-    /* In the day's sheet (9 Dec 2026, asked for) an idea reads like anything else planned there: its picture, its name
-       opening its details (a drill-down, check 10), and Move to… and Remove in view, not behind a tap on the name. */
-    if (sheet) { open = true; mv = bdMoving === id ? itemMoves(it) : []; }
-    var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0];
-    var h = sheet ? '<span class="ph-img rb-img v1-bd-img"' + tp.imgKey((idea && idea.img) || it.title) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-open="' + (idea ? 'idea:' + esc(id) + '@' + day : 'item:' + esc(id)) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' + part
-      : '<button type="button" class="v1-bd-nm" data-bd-open="' + esc(at) + '" aria-expanded="' + open + '">' + esc(it.title) + '</button>' + part;
+    /* An idea in a day (9 Dec 2026, asked for) reads like anything else planned there: its picture, its name opening its
+       details, and Move to… and Remove in view, not behind a tap on the name. In the day's sheet the details drill down
+       (check 10); in the list they open as a sheet over the plan. */
+    var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0], det = idea ? 'idea:' + id + '@' + day : 'item:' + id;
+    var h = '<span class="ph-img rb-img v1-bd-img"' + tp.imgKey((idea && idea.img) || it.title) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(at) + '" ' + (sheet ? 'data-open' : 'data-bd-det') + '="' + esc(det) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' + part;
     var tt = idea ? ideaTT(idea) : '';   // the same time the idea's card shows
     if (tt) h += '<span class="v1-bd-tt">' + esc(tt) + '</span>';
-    if (open) {
-      h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(id) + '" aria-expanded="' + (bdMoving === id) + '"><span>Move to…</span></button>' +
-        '<button type="button" class="rb-act" data-bd-rm="' + esc(id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button></div>';
-      if (bdMoving === id) h += mv.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(it.title) + ' to"><p class="rb-move-h">Move it to</p>' + mv.map(function (m) { return '<button type="button" class="tp-chip" data-bd-to="' + m.day + '" data-bd-id="' + esc(id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
+    h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(id) + '" aria-expanded="' + (bdMoving === id) + '"><span>Move to…</span></button>' +
+      '<button type="button" class="rb-act" data-bd-rm="' + esc(id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button></div>';
+    if (bdMoving === id) h += mv.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(it.title) + ' to"><p class="rb-move-h">Move it to</p>' + mv.map(function (m) { return '<button type="button" class="tp-chip" data-bd-to="' + m.day + '" data-bd-id="' + esc(id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
         : '<p class="rb-move-none">No other day has room for it. Remove it, or something else, to make space.</p>';
-    }
-    return h + (sheet ? '</span>' : '');
+    return h + '</span>';
   }
   // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
   function bdMatch(m) { var f = m.f; return esc(isKo(f) ? koName(f) : matchName(f)) + (f.k ? ', ' + esc(f.k) : '') + ' at ' + esc(VN(f.v)); }
@@ -1884,7 +1881,7 @@
       else if (c.s === 'off' && c.travel) body = '<span class="v1-bd-off">Travel</span>';
       else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available') + '</span>';
       else body = '<span class="v1-bd-free">Nothing planned yet</span>' + bdFillHtml(r, sg.b, sg.lab);   // not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
-      return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + (sheet && c.s === 'used' && !c.taken ? ' has-img' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
+      return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + (c.s === 'used' && !c.taken ? ' has-img' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
     }).join('') + '</ul>' + (last ? bdStayHtml(r.d) : '');
   }
   /* Stay longer (9 Dec 2026, asked for): under the last day, a stepper adds days after it. Nothing changes until Add; the
@@ -1960,7 +1957,7 @@
     if (!bdEl) return;
     var g = IDEAS.length ? stayGrid() : null;
     if (!g) { bdEl.hidden = true; bdEl.innerHTML = ''; return; }
-    if (bdOpen && !addedItem(bdOpen.split('@')[0])) { bdOpen = ''; bdMoving = ''; }
+    if (bdMoving && !addedItem(bdMoving)) bdMoving = '';
     var lk = bdLiked(g);
     bdEl.hidden = !lk; bdEl.innerHTML = lk;
     // The day rows (v1-plan.js) hold the blocks: draw them again, then put focus back on the copy in the list
@@ -1971,13 +1968,13 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-pd-add]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-det],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-pd-add]'); if (!b) return; var d = b.dataset;
     if (d.pdAdd) {
       var pi = IDEAS.filter(function (x) { return x.id === d.pdAdd; })[0], px = pi && ideasForDay(+d.pdDay).filter(function (x) { return x.i === pi; })[0]; if (!px) return;
       var pit = px.c && px.c.slots ? ilItemFor(pi, px.c) : { id: 'i:' + pi.id, kind: 'place', idea: pi.kind, title: pi.title, kindLabel: pi.dur || (pi.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(pi), day: dayLabel(+d.pdDay) };
       tp.addItem(pit); render(true);
       tp.say(pi.title + ' added to your plan on ' + (px.c && px.c.when || dayLabel(+d.pdDay)) + '. ' + state.added.length + ' added.');
-      renderBlk('[data-bd-open^="' + CSS.escape('i:' + pi.id + '@') + '"]'); return;
+      renderBlk('[data-bd-it^="' + CSS.escape('i:' + pi.id + '@') + '"]'); return;
     }
     if (d.bdStay) { bdStay = Math.max(0, bdStay + +d.bdStay); var inPanel = !!b.closest('#tp-tl-panel'); renderBlk('[data-bd-stay="' + d.bdStay + '"]');
       // The same button keeps focus; at either end it is disabled, so focus moves to the other one
@@ -1999,17 +1996,17 @@
       var c = { d: row.d, slots: [{ d: row.d, b: at[2] }], when: whenDay(row.d) + ' ' + partOf(row[at[2]], at[2]) };
       bdFill = ''; tp.addItem(ilItem(idea, c)); render(true);
       tp.say(idea.title + ' added to ' + c.when + '.');
-      renderBlk('[data-bd-open="' + CSS.escape('i:' + idea.id + '@' + row.d) + '"]'); return;
+      renderBlk('[data-bd-it="' + CSS.escape('i:' + idea.id + '@' + row.d) + '"]'); return;
     }
-    if (d.bdOpen) { bdMoving = ''; bdOpen = bdOpen === d.bdOpen ? '' : d.bdOpen; renderBlk('[data-bd-open="' + CSS.escape(d.bdOpen) + '"]'); return; }
+    if (d.bdDet) { tp.openSheet(d.bdDet, b); return; }
     if (d.bdMove) { bdMoving = bdMoving === d.bdMove ? '' : d.bdMove; renderBlk(bdMoving ? '[data-bd-to]' : '[data-bd-move="' + CSS.escape(d.bdMove) + '"]'); return; }
     if (d.bdTo) {
-      var id = d.bdId; bdMoving = ''; bdOpen = ''; moveItem(id, +d.bdTo);
-      renderBlk('[data-bd-open^="' + CSS.escape(id) + '@"]'); return;
+      var id = d.bdId; bdMoving = ''; moveItem(id, +d.bdTo);
+      renderBlk('[data-bd-it^="' + CSS.escape(id) + '@"]'); return;
     }
     if (d.bdRm) {
       var it = addedItem(d.bdRm); if (!it) return;
-      bdOpen = ''; bdMoving = ''; tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
+      bdMoving = ''; tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
     }
     if (d.bdAddto) { pickAddNext = true; tp.openSheet('ideaday:' + d.bdAddto, b); return; }
     if (d.bdUnkeep) { ilLiked = ilLiked.filter(function (x) { return x !== d.bdUnkeep; }); ilSave(); ilRedraw(null, ''); renderBlk('.rb-row .rb-r-date'); return; }
@@ -4272,7 +4269,7 @@
     return lines.join('\n');
   }
   var FORMATS = [
-    { id: 'detailed', chip: 'Detailed', text: function () { return planText(); }, label: 'Your plan in full', msg: 'Copied. Paste it into a note, an email or a chat.' },
+    { id: 'detailed', chip: 'Detailed', text: function () { return planText(); }, label: 'Your plan in full', links: true, msg: 'Copied. Paste it into a note, an email or a chat.' },
     { id: 'group', chip: 'For group chat', text: function () { return groupText(); }, label: 'Short, with a link to your plan', msg: 'Copied. Paste it into your group chat.' },
     { id: 'compact', chip: 'Compact', text: function () { return compactText(); }, label: 'One line each', msg: 'Copied. Paste it into a note, an email or a chat.' },
     { id: 'ai', chip: 'For AI assistant', text: function () { return aiText(); }, label: 'Your plan with a short request', msg: 'Copied. Paste it into your AI assistant.' }
@@ -4299,9 +4296,7 @@
     table: function () { return [COLS].concat(planRows().map(rowCells)); },
     fileName: fileName,
     cal: function () { return calItems().map(function (e) { var l = calLinks(e); return { what: e.what, when: e.when + (e.where ? ', ' + e.where : ''), google: l.google, outlook: l.outlook }; }); },
-    calEmpty: 'Nothing in your plan has a date yet. Matches and things placed on a day show here.',
     places: function () { return placeItems().map(function (x) { return { what: x.what, when: x.when + (x.area ? ', ' + x.area : ''), google: x.google, apple: x.apple }; }); },
-    mapsEmpty: 'Nothing in your plan has a place in NSW yet. Matches in NSW and places you add show here.',
     route: mapsUrl,
     scroller: ss,
     toast: document.getElementById('tp-ss-toast')   // this page's own toast, at the sheet's foot, where it has always sat

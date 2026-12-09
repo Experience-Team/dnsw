@@ -63,7 +63,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(row.locator('.v1-bd-img')).toBeVisible();
     await expect(row.locator('[data-bd-move]')).toBeVisible();
     await expect(row.locator('[data-bd-rm]')).toBeVisible();
-    await expect(row.locator('[data-bd-open]')).toHaveCount(0);        // the name no longer hides the actions
+    await expect(row.locator('[data-bd-det]')).toHaveCount(0);        // the name no longer hides the actions
     await row.locator('.rb-nm').click();                                // a drill-down to the idea's own details
     await expect(page.locator('#tp-pm-kind')).toHaveText('Idea for a free day');
     await page.keyboard.press('Escape');                                // back one step, to the day

@@ -359,7 +359,7 @@
   function textOf(f) {
     var rs = rows(), t = team(), out = [], by = function (k) { return rs.filter(function (r) { return r.type === k; }); };
     out.push(f === 'ai' ? 'I am planning a trip to New South Wales for the Rugby World Cup 2027' + (t ? ', following ' + t : '') + '. These are the things I have saved. Help me fit them around the matches, and suggest what is missing.' : 'Your plan: Rugby World Cup 2027 in NSW' + (t ? ' (following ' + t + ')' : ''));
-    [['Match', 'Matches'], ['Place', 'Places'], ['Idea', 'Ideas'], ['Fan zone or pub', 'Fan zones and pubs'], ['Watch party', 'Watch parties'], ['Article', 'Reading']].forEach(function (g) {
+    [['Match', 'Matches'], ['Place', 'Places'], ['Idea', 'Ideas'], ['Fan zone or pub', 'Fan zones and pubs'], ['Watch party', 'Watch parties'], ['Region', 'Regions'], ['Article', 'Reading']].forEach(function (g) {
       var l = by(g[0]); if (!l.length) return;
       out.push('', g[1]);
       l.forEach(function (r) { out.push('- ' + r.name + (r.away ? ' (interstate)' : '') + ': ' + r.line + (r.type === 'Place' && r.place.travel ? '. ' + r.place.travel + ' (estimate)' : r.type === 'Idea' && r.place.travel ? '. ' + r.place.travel : '')); });
@@ -444,7 +444,7 @@
   function routeUrl() { return MAPS ? MAPS.route(mapRows().map(function (r) { return { ll: placeLL(r), label: labelOf(r) }; })) : null; }
   var shareOpts = v2Share.create({
     formats: [
-      { id: 'plain', chip: 'Plain text', label: 'Your plan in full', text: function () { return textOf('plain'); }, msg: 'Copied. Paste it into a note, an email or a chat.' },
+      { id: 'plain', chip: 'Plain text', label: 'Your plan in full', text: function () { return textOf('plain'); }, links: true, msg: 'Copied. Paste it into a note, an email or a chat.' },
       { id: 'group', chip: 'For group chat', label: 'Short, with a link to your plan', text: groupText, msg: 'Copied. Paste it into your group chat.' },
       { id: 'ai', chip: 'For AI assistant', label: 'Your plan with a short request', text: function () { return textOf('ai'); }, msg: 'Copied. Paste it into your AI assistant.' }
     ],
@@ -453,9 +453,7 @@
     table: table,
     fileName: function () { return 'your-plan.csv'; },
     cal: calItems,
-    calEmpty: 'Nothing with a date yet. Pick a team and their matches show here.',
     places: placeItems,
-    mapsEmpty: 'Nothing to map yet. Places you add from Drop goal show here.',
     route: routeUrl,
     scroller: bodyEl
   });

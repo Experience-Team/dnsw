@@ -491,7 +491,7 @@ for (const key of Object.keys(CFG.components['section-links'].in)) {
 
 // Share and export options (masters/share-options, 3 Dec 2026, from Phase 2's): the same groups and rows in every prototype, with
 // Share (the phone's own share options) on phones only; Copy link ticks its row and says so in the sheet's toast; Copy plan,
-// Add to calendar and Add to maps open under their row, one at a time, and the same row closes it. Each page opens the options in
+// opens under its row with the calendar and map links under the lines of the full plan (9 Dec 2026), and the same row closes it. Each page opens the options in
 // its own sheet: Phase 1 from Take your plan with you, Phase 2 and Experimental from the open plan
 async function openShare(page, key, size) {
   if (key === 'phase1') {
@@ -530,7 +530,7 @@ for (const key of Object.keys(CFG.components['share-options'].in)) {
         const opts = page.locator(`.${P}opts`);
         await expect(opts.locator('.cn-sub')).toHaveText(['Share', 'Keep a copy', 'Open in your apps']);
         const names = await opts.locator(`.${P}row:visible .${P}row-name`).allTextContents();
-        expect(names).toEqual([...(phone ? ['Share'] : []), 'Copy link', 'Email', 'Copy plan', 'Add to calendar', 'Add to maps', 'Download table', 'Copy for a spreadsheet']);
+        expect(names).toEqual([...(phone ? ['Share'] : []), 'Copy link', 'Email', 'Copy plan', 'Download table', 'Copy for a spreadsheet']);
       }
     });
     test('Copy link ticks its row and says so in the toast; a row opens under itself, one at a time, and closes when tapped again; Email sends and says so', async ({ page, context }) => {
@@ -540,18 +540,13 @@ for (const key of Object.keys(CFG.components['share-options'].in)) {
       await expect(page.locator(`#${P}toast`)).toHaveText('Link copied. It opens this plan as it is now.');
       await expect(page.locator(`#${P}link`)).toHaveClass(/is-copied/);
       expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/[?&]plan=/);
-      const copy = page.locator(`#${P}copy`), cal = page.locator(`#${P}cal`), text = page.locator(`#${P}peek-text`);
+      const copy = page.locator(`#${P}copy`), text = page.locator(`#${P}peek-text`);
       await copy.click();
       await expect(copy).toHaveAttribute('aria-expanded', 'true');
       await expect(text).toBeVisible();
       await expect(page.locator(`#${P}fmt [aria-pressed="true"]`)).toHaveCount(1);
-      await cal.click();
+      await copy.click();
       await expect(copy).toHaveAttribute('aria-expanded', 'false');
-      await expect(cal).toHaveAttribute('aria-expanded', 'true');
-      await expect(text).toBeHidden();
-      await expect(page.locator(`#${P}cal-list li`).first()).toBeVisible();
-      await cal.click();
-      await expect(cal).toHaveAttribute('aria-expanded', 'false');
       await expect(page.locator(`#${P}peek`)).toBeHidden();
       // Email: a bad address is caught; once sent, the note at the top says so and Send again takes focus
       const note = page.locator(`#${P}note`);
@@ -572,7 +567,7 @@ for (const key of Object.keys(CFG.components['share-options'].in)) {
 }
 
 /* Maps links (masters/maps-links, 3 Dec 2026, after a test where a route stop was a line of travel time and a suburb turned into a
-   hotel): with a plan of more than four places, Add to maps and the whole route send every place as its coordinates, in the
+   hotel): with a plan of more than four places, the map links under the full plan's lines and the whole route send every place as its coordinates, in the
    official formats, and never a name to search for. Phase 2 has no copy and keeps its own links. */
 const LL = '-?\\d+(?:\\.\\d+)?,-?\\d+(?:\\.\\d+)?';
 async function planOfPlaces(page, key) {
@@ -624,23 +619,29 @@ async function planOfPlaces(page, key) {
 }
 for (const key of Object.keys(CFG.components['maps-links'].in)) {
   const p = settings('maps-links', key), P = settings('share-options', key).prefix + 'ss-';
-  test(`Maps links, in ${p.name}: every place and the whole route go by coordinates, never a name`, async ({ page }) => {
+  test(`Maps links, in ${p.name}: every place and the whole route go by coordinates, never a name`, async ({ page, context }) => {
     await planOfPlaces(page, key);
-    await page.locator(`#${P}maps`).click();
-    const items = page.locator(`#${P}cal-list li`);
-    expect(await items.count()).toBeGreaterThanOrEqual(5);
-    const links = await items.locator('a').evaluateAll((as) => as.map((a) => a.href));
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.locator(`#${P}copy`).click();
+    const maps = page.locator(`#${P}peek-text a[aria-label^="Open "]`);
+    expect(await maps.count()).toBeGreaterThanOrEqual(10);   // five places or more, each in Google Maps and Apple Maps
+    const links = await maps.evaluateAll((as) => as.map((a) => a.href)), says = await maps.evaluateAll((as) => as.map((a) => a.getAttribute('aria-label')));
     for (const u of links) expect(u).toMatch(new RegExp(`^(https://www\\.google\\.com/maps/search/\\?api=1&query=${LL}|https://maps\\.apple\\.com/\\?ll=${LL}&q=[^&]+)$`));
     const route = await page.locator(`#${P}route a`).getAttribute('href');
     expect(route).toMatch(new RegExp(`^https://www\\.google\\.com/maps/dir/\\?api=1&origin=${LL}&destination=${LL}&waypoints=${LL}(%7C${LL})+$`));
     // no travel line and no suburb searched for by name
     expect([route, ...links].join(' ')).not.toMatch(/min%20|Surry%20Hills%2C|%2C%20NSW/);
-    // Experimental: something not placed on a day yet (Cabramatta, from Drop goal) is under Add to maps but not on the route
+    // Experimental: something not placed on a day yet (Cabramatta, from Drop goal) has its map links but is not on the route
     if (key === 'experimental') {
-      expect(await items.allInnerTexts()).toContainEqual(expect.stringMatching(/Cabramatta/));
+      expect(says).toContainEqual(expect.stringMatching(/Cabramatta/));
       expect(route).not.toContain('-33.8945,150.9372');
     }
     // a region with no centre point (Road trips in NSW) is left out rather than searched for
-    expect(await items.allInnerTexts()).not.toContainEqual(expect.stringMatching(/Road trips/));
+    expect(says).not.toContainEqual(expect.stringMatching(/Road trips/));
+    // Copy takes the text with one Google Maps link per place, and no calendar links (they run to some 300 characters each)
+    await page.locator(`#${P}peek-copy`).click();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect((copied.match(/\n  Map: https:\/\/www\.google\.com\/maps\/search\//g) || []).length).toBe(links.length / 2);
+    expect(copied).not.toMatch(/calendar\.google|outlook|maps\.apple/);
   });
 }

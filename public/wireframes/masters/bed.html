@@ -215,16 +215,14 @@
       if (C === 'share-options' && window.v2Share) {
         var SAMPLE = 'Your plan: Rugby World Cup 2027 in NSW (following Wales)\n\nMatches\n- Wales v Fiji: Sun 3 Oct, 3:15pm Sydney time \u00b7 Sydney Football Stadium, Sydney\n\nPlaces\n- The Rocks: a walk by the harbour';
         var so = window.v2Share.create({
-          formats: [{ id: 'plain', chip: 'Plain text', label: 'Your plan in full', text: function () { return SAMPLE; }, msg: 'Copied. Paste it into a note, an email or a chat.' },
+          formats: [{ id: 'plain', chip: 'Plain text', label: 'Your plan in full', text: function () { return SAMPLE; }, links: true, msg: 'Copied. Paste it into a note, an email or a chat.' },
             { id: 'ai', chip: 'For AI assistant', label: 'Your plan with a short request', text: function () { return 'I am planning a trip to New South Wales for the Rugby World Cup 2027. Help me fit these around the matches.\n\n' + SAMPLE; }, msg: 'Copied. Paste it into your AI assistant.' }],
           share: function () { return { title: 'My Rugby World Cup 2027 plan', text: SAMPLE }; },
           link: function () { return location.href; },
           table: function () { return [['Name', 'Type'], ['Wales v Fiji', 'Match'], ['The Rocks', 'Place']]; },
           fileName: function () { return 'mb-sample-plan.csv'; },
           cal: function () { return [{ what: 'Wales v Fiji', when: 'Sun 3 Oct, 3:15pm, Sydney Football Stadium', google: 'https://calendar.google.com/', outlook: 'https://outlook.live.com/' }]; },
-          calEmpty: 'Nothing with a date yet.',
           places: function () { return [{ what: 'Sydney Football Stadium', when: 'Sun 3 Oct', q: 'Sydney Football Stadium, NSW' }, { what: 'The Rocks', when: 'Not placed yet', q: 'The Rocks, NSW' }]; },
-          mapsEmpty: 'Nothing to map yet.',
           route: function () { return 'https://www.google.com/maps/dir/Sydney%20Football%20Stadium/The%20Rocks'; },
           scroller: document.querySelector('#tp-phone .cn-body')
         });

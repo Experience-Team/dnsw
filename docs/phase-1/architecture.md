@@ -75,7 +75,7 @@ Each script is an IIFE that publishes at most one object on `window`. These are 
 | `v2P1` | `v2-phase1.js` | The pick, the team card and Take your plan with you. |
 | `v2Matches`, `v2MatchesSheet`, `v2MatchesAddons`, `v2MapAdd`, `v2BaseMap`, `v2IdeaSheet` | map files | The map, its pins, sheets and the Add buttons on them. |
 | `v2Articles`, `v2Article` | `v2-articles.js`, `v2-home.js` | The article grid and the article reader. |
-| `v2Share`, `v2Maps` | share and maps files | Share and export options, Add to maps links. |
+| `v2Share`, `v2Maps` | share and maps files | Share and export options, and the map links under the lines of Copy plan's full text. |
 | `v2Social`, `v2SectionLinks`, `v2Regions` | as named | Social viewer, pinned section links, Go beyond regions. |
 | `DG2Places`, `DG2Parties`, `DG2Kit`, `DG2Kicker`, `DG2Result` | `drop-goal/` | Game data and result card (inside the iframe; places, parties and kit are also loaded by the page). |
 | `v2Notes`, `pvShell`, `v2DemoSync`, `__dg*` | various | Prototype-only: annotations, the viewer, the how-to-play demo, test hooks. |

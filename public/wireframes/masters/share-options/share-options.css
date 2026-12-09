@@ -52,15 +52,12 @@
 .__P__ss-peek[hidden] { display: none; }
 .__P__ss-peek-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .__P__ss-peek-label { font-size: var(--fs-sm); font-weight: var(--fw-semi); }
-.__P__ss-peek-text { max-height: 180px; overflow: auto; margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink-2); font: inherit; font-size: var(--fs-xs); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.__P__ss-peek-text { max-height: 320px; overflow: auto; margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink-2); font: inherit; font-size: var(--fs-xs); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .__P__ss-peek-text:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.__P__ss-peek-text[hidden], .__P__ss-cal[hidden], .__P__ss-mini[hidden] { display: none; }
-.__P__ss-cal { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
-.__P__ss-cal li { padding: var(--space-2) 0; border-top: var(--bw-1) solid var(--c-line-soft); }
-.__P__ss-cal li:first-child { border-top: 0; padding-top: 0; }
-.__P__ss-cal-what { display: block; font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.3; }
-.__P__ss-cal-when { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--c-ink-2); line-height: 1.35; }
-.__P__ss-cal-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
-.__P__ss-cal-links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--c-ink); font-size: var(--fs-xs); font-weight: var(--fw-semi); text-decoration: underline; text-underline-offset: 3px; }
-.__P__ss-cal-links a:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.__P__ss-cal-none { font-size: var(--fs-xs); color: var(--c-ink-2); }
+.__P__ss-peek-text[hidden], .__P__ss-mini[hidden] { display: none; }
+/* The links under a line of the full plan (9 Dec 2026): quiet, one line, a group for the calendar and one for the map */
+.__P__ss-l { display: block; }
+.__P__ss-ln { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); padding-left: var(--space-3); font-size: var(--fs-xs); white-space: normal; }
+.__P__ss-ln-g { display: inline-flex; align-items: center; gap: var(--space-2); }
+.__P__ss-ln a { display: inline-flex; align-items: center; min-height: 24px; color: var(--c-ink); font-weight: var(--fw-semi); text-decoration: underline; text-underline-offset: 3px; }
+.__P__ss-ln a:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }

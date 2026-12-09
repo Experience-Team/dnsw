@@ -1,4 +1,4 @@
-/* COPY of masters/share-options/share-options.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:3c309c6d615f copy:696b8ae6a310 */
+/* COPY of masters/share-options/share-options.js for Phase 1 (v2-), made 2026-12-10 by npm run component:copy. Don't edit: change the master and copy again. master:86b49100eaf1 copy:1e2d607fce91 */
 /* Share and export options (3 Dec 2026, from Phase 2's Save & share sheet: the #tp-ss markup in its page and the Save & share
    block of v1/v1-third-half.js). One master, in masters/share-options/, which no page loads. Each prototype has its own copy,
    made with
@@ -12,24 +12,29 @@
    stylesheet, so a window resized across the line follows it. The viewer's phone frame on a desktop screen is a phone, so
    keeps it.
      Share: Share, Copy link
-     Keep a copy: Email (the send is pretend), Copy plan (a choice of formats, the text and Copy)
-     Open in your apps: Add to calendar and Add to maps (one line each, with a link per app), Download table, Copy for a
-     spreadsheet
+     Keep a copy: Email (the send is pretend), Copy plan (a choice of formats, the text and Copy). The format marked
+       links (the full plan) carries the calendar and map links, in place of the two options that used to list them
+       (9 Dec 2026, asked for): on screen each line that names a match or a thing has a quiet line of links under it
+       (Calendar: Google, Outlook; Map: Google, Apple), and the copied text has one Google Maps link per place and no
+       calendar links, which run to some 300 characters each
+     Open in your apps: Download table, Copy for a spreadsheet
    Email and the rows with a peek open in place under themselves, one at a time; the same row closes it. A copy or download
    ticks its row and says so in a toast that stays with the sheet (sticky at its foot). Where copying is blocked, the text
    shows selected under the options.
 
    What each page keeps: the sheet the options open in (Phase 1 drills down inside Your plan; Experimental stacks a
    sheet over the open plan), and what the plan holds, as each plan works its own way. It hands that over as `src`:
-     formats: [{ id, chip, label, text(), msg }]  Copy plan's formats, the first the default
+     formats: [{ id, chip, label, text(), msg, links }]  Copy plan's formats, the first the default; links: true on the
+                                                  full plan, whose lines get the links below
      share(): { title, text, url }                what the phone's share options get
      link(): string                               Copy link: an address that opens this plan as it is now
      table(): [[...header], [...row], ...]        Download table and Copy for a spreadsheet
      fileName(ext): string                        the table's file name
-     cal(): [{ what, when, google, outlook }]     Add to calendar, in date order; calEmpty, the line when there is none
-     places(): [{ what, when, google, apple }]    Add to maps: each place's own links, by coordinates (maps-links); or
-               [{ what, when, q }]               q, a search, place and region. mapsEmpty; route(): the
-                                                  whole route in Google Maps, or null
+     cal(): [{ what, when, google, outlook }]     the calendar links; what is the name the full plan's line uses, which is
+                                                  how a link finds its line
+     places(): [{ what, when, google, apple }]    the map links: each place's own, by coordinates (maps-links); or
+               [{ what, when, q }]               q, a search, place and region. route(): the whole route in Google
+                                                  Maps, or null, offered under the full plan
      scroller: the element that scrolls the options, so what opens is brought into view
      toast: optional, the page's own toast element to use instead of the one drawn here (Experimental keeps
                                                   its own, outside the options at the sheet's foot, 3 Dec 2026, so it sits
@@ -50,8 +55,6 @@
     link: '<path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.9.9M9.2 6.8a3 3 0 0 0-4.2 0L2.7 9.1a3 3 0 0 0 4.2 4.2l.9-.9"/>',
     mail: '<rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M2 4l6 5 6-5"/>',
     copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 5.5v-3h-8v8h3"/>',
-    cal: '<rect x="1.5" y="3" width="13" height="11.5" rx="1.5"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3"/>',
-    maps: '<path d="M8 14.5s-5-4.3-5-8a5 5 0 0 1 10 0c0 3.7-5 8-5 8z"/><circle cx="8" cy="6.5" r="1.8"/>',
     csv: '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M6 2.5v11M10.5 8.5v3.5M9 10.5l1.5 1.5 1.5-1.5"/>',
     sheet: '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M1.5 10h13M6 2.5v11"/>'
   };
@@ -86,10 +89,8 @@
           '<p class="cn-legal">We will use your email only to send this plan. <a href="#" class="cn-legal-link">Privacy policy</a></p>' +
           '<label class="cn-check cn-check--optin"><input type="checkbox" id="' + P + 'news" /><span>Optional: also send me travel ideas and news from Destination NSW</span></label>' +
         '</div></li>' +
-        '<li>' + row('copy', 'copy', 'Copy plan', 'Copy text for an AI assistant or your notes app.', true, 'peek') + '</li></ul>' +
+        '<li>' + row('copy', 'copy', 'Copy plan', 'Your plan as text, with calendar and map links.', true, 'peek') + '</li></ul>' +
       '<h4 class="cn-sub cn-sub--copy">Open in your apps</h4><ul class="' + P + 'list" id="' + P + 'apps">' +
-        '<li>' + row('cal', 'cal', 'Add to calendar', 'Google Calendar or Outlook', true, 'peek') + '</li>' +
-        '<li>' + row('maps', 'maps', 'Add to maps', 'Google Maps or Apple Maps', true, 'peek') + '</li>' +
         '<li>' + row('csv', 'csv', 'Download table', 'A .csv for Excel, Sheets or Numbers') + '</li>' +
         '<li>' + row('sheet', 'sheet', 'Copy for a spreadsheet', 'Paste straight into cells') + '</li></ul>' +
       // The peek: one panel, moved under whichever row opened it
@@ -98,7 +99,6 @@
         '<div class="' + P + 'peek-head"><span class="' + P + 'peek-label" id="' + P + 'peek-label"></span><button type="button" class="' + P + 'mini" id="' + P + 'peek-copy"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' + ICON.copy + '</svg><span class="' + P + 'peek-copy-l">Copy</span></button></div>' +
         '<pre class="' + P + 'peek-text" id="' + P + 'peek-text" tabindex="0" role="region" aria-labelledby="' + P + 'peek-label"></pre>' +
         '<p class="' + P + 'route" id="' + P + 'route" hidden><a href="#" target="_blank" rel="noopener">Open the whole route in Google Maps</a></p>' +
-        '<ul class="' + P + 'cal" id="' + P + 'cal-list" aria-labelledby="' + P + 'peek-label"></ul>' +
       '</div>' +
       '<div class="cn-fallback" id="' + P + 'fallback" hidden><label for="' + P + 'fallback-text" class="cn-fallback-label">This browser blocked copying. The text below is selected: choose Copy to keep it.</label><textarea id="' + P + 'fallback-text" class="cn-fallback-text" readonly rows="8"></textarea></div>' +
       (src.toast ? '' : '<p class="cn-toast ' + P + 'toast" id="' + P + 'toast" role="status" hidden></p>');
@@ -106,7 +106,7 @@
     var $ = function (id) { return el.querySelector('#' + P + id); };
     var note = $('note'), toast = src.toast || $('toast'), fb = $('fallback'), fbText = $('fallback-text'), toastT = 0;
     var peek = $('peek'), peekLabel = $('peek-label'), peekText = $('peek-text'), peekCopy = $('peek-copy'), peekCopyL = peekCopy.querySelector('.' + P + 'peek-copy-l');
-    var peekList = $('cal-list'), fmtBox = $('fmt'), route = $('route'), mailRow = $('mailrow'), mailPanel = $('mail'), email = $('email'), emailErr = $('email-error');
+    var fmtBox = $('fmt'), route = $('route'), mailRow = $('mailrow'), mailPanel = $('mail'), email = $('email'), emailErr = $('email-error');
     var peekLi = document.createElement('li'); peekLi.className = P + 'peek-li'; peekLi.appendChild(peek);
     var peekOn = null;
 
@@ -148,42 +148,57 @@
       if (pr.top + Math.min(pr.height, 160) > room) sc.scrollTo({ top: sc.scrollTop + (pr.top + Math.min(pr.height, 160) - room), behavior: reduce.matches ? 'auto' : 'smooth' });
     }
     function format() { return formats.filter(function (f) { return f.id === fmt; })[0] || formats[0]; }
+    /* The links a line of the full plan carries: the calendar and map item the line names. Where a line holds several names
+       ("Cabramatta: before or after England v Wales") the one it starts with is its own, and of two that start together
+       the longer. An item no line names is listed after the text, so nothing loses its links. */
+    function lineLinks(line, cal, places, used) {
+      function hit(list) {
+        return list.filter(function (x) { return x.what && line.indexOf(x.what) > -1; })
+          .sort(function (a, b) { return line.indexOf(a.what) - line.indexOf(b.what) || b.what.length - a.what.length; })[0] || null;
+      }
+      if (!/^\s*[-•]/.test(line)) return null;
+      var c = hit(cal), m = hit(places); if (!c && !m) return null;
+      // a line is one thing: a calendar item and a place that are named apart on it are not both its own
+      if (c && m && c.what !== m.what) { if (line.indexOf(c.what) <= line.indexOf(m.what)) m = null; else c = null; }
+      if (c) used.push(c); if (m) used.push(m);
+      return { c: c, m: m ? mapOf(m) : null };
+    }
+    function mapOf(m) {
+      if (m.google) return m;
+      var q = encodeURIComponent(m.q || ''); return { what: m.what, google: 'https://www.google.com/maps/search/?api=1&query=' + q, apple: 'https://maps.apple.com/?q=' + q };
+    }
+    function a(href, label, say) { return '<a href="' + esc(href) + '" target="_blank" rel="noopener" aria-label="' + say + ', opens in a new tab">' + label + '</a>'; }
+    function linked(f) {
+      var out = f.text().split('\n').map(function (line) { return { line: line, l: null }; });
+      if (!f.links) return out;
+      var cal = src.cal ? src.cal() : [], places = src.places ? src.places() : [], used = [], rest = {}, order = [];
+      out.forEach(function (x) { x.l = lineLinks(x.line, cal, places, used); });
+      cal.forEach(function (c) { if (used.indexOf(c) < 0) { rest[c.what] = { c: c, m: null, when: c.when }; order.push(c.what); } });
+      places.forEach(function (m) { if (used.indexOf(m) > -1) return; if (rest[m.what]) rest[m.what].m = mapOf(m); else { rest[m.what] = { c: null, m: mapOf(m), when: m.when }; order.push(m.what); } });
+      if (order.length) { out.push({ line: '', l: null }, { line: 'Also in your plan', l: null }); order.forEach(function (w) { out.push({ line: '- ' + w + (rest[w].when ? ': ' + rest[w].when : ''), l: rest[w] }); }); }
+      return out;
+    }
+    // What Copy copies: the text, with one Google Maps link under each line that has a place
+    function fmtText(f) {
+      return linked(f).map(function (x) { return x.line + (x.l && x.l.m ? '\n  Map: ' + x.l.m.google : ''); }).join('\n');
+    }
     function fmtShow() {
       var f = format(); if (!f) return;
       fmtBox.querySelectorAll('[data-fmt]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.fmt === fmt ? 'true' : 'false'); });
-      peekLabel.textContent = f.label; peekText.textContent = f.text(); peekText.scrollTop = 0; peekCopyL.textContent = 'Copy';
+      peekLabel.textContent = f.label; peekCopyL.textContent = 'Copy';
+      // One block a line, so a line's links sit straight under it
+      peekText.innerHTML = linked(f).map(function (x) {
+        var h = '<span class="' + P + 'l">' + esc(x.line) + '\n</span>'; if (!x.l) return h;   // the line break stays in the text, for anyone who selects it
+        var nm = esc((x.l.c || x.l.m).what), g = '';
+        if (x.l.c) g += '<span class="' + P + 'ln-g">Calendar: ' + a(x.l.c.google, 'Google', 'Add ' + nm + ' to Google Calendar') + a(x.l.c.outlook, 'Outlook', 'Add ' + nm + ' to Outlook') + '</span>';
+        if (x.l.m) g += '<span class="' + P + 'ln-g">Map: ' + a(x.l.m.google, 'Google', 'Open ' + nm + ' in Google Maps') + a(x.l.m.apple, 'Apple', 'Open ' + nm + ' in Apple Maps') + '</span>';
+        return h + '<span class="' + P + 'ln">' + g + '</span>';
+      }).join('');
+      peekText.scrollTop = 0;
+      var u = f.links && src.route && (src.places ? src.places() : []).length > 1 ? src.route() : null;
+      route.hidden = !u; if (u) route.firstChild.href = u;
     }
-    function linkList(items, empty, fn) {
-      peekList.innerHTML = items.length ? items.map(fn).join('') : '<li class="' + P + 'cal-none">' + esc(empty) + '</li>';
-    }
-    function links(a, b) { return '<span class="' + P + 'cal-links">' + a + b + '</span>'; }
-    function peekFill() {
-      var kind = peekOn.id === P + 'copy' ? 'copy' : peekOn.id === P + 'cal' ? 'cal' : 'maps';
-      fmtBox.hidden = kind !== 'copy'; peekCopy.hidden = kind !== 'copy'; peekText.hidden = kind !== 'copy';
-      peekList.hidden = kind === 'copy'; route.hidden = true;
-      if (kind === 'copy') fmtShow();
-      else if (kind === 'cal') {
-        peekLabel.textContent = 'Add each one to your calendar';
-        linkList(src.cal ? src.cal() : [], src.calEmpty || '', function (e) {
-          var nm = esc(e.what);
-          return '<li><span class="' + P + 'cal-what">' + nm + '</span><span class="' + P + 'cal-when">' + esc(e.when) + '</span>' +
-            links('<a href="' + esc(e.google) + '" target="_blank" rel="noopener" aria-label="Add ' + nm + ' to Google Calendar, opens in a new tab">Google Calendar</a>',
-              '<a href="' + esc(e.outlook) + '" target="_blank" rel="noopener" aria-label="Add ' + nm + ' to Outlook, opens in a new tab">Outlook</a>') + '</li>';
-        });
-      } else {
-        var places = src.places ? src.places() : [], u = places.length > 1 && src.route ? src.route() : null;
-        peekLabel.textContent = 'Open each place in your maps app';
-        if (u) { route.hidden = false; route.firstChild.href = u; }
-        linkList(places, src.mapsEmpty || '', function (x) {
-          // x.google and x.apple: the page's own links, by coordinates (Phase 1 and Experimental, 3 Dec 2026); else a search for x.q
-          var q = encodeURIComponent(x.q || ''), nm = esc(x.what);
-          var g = x.google ? esc(x.google) : 'https://www.google.com/maps/search/?api=1&amp;query=' + q, a = x.apple ? esc(x.apple) : 'https://maps.apple.com/?q=' + q;
-          return '<li><span class="' + P + 'cal-what">' + nm + '</span><span class="' + P + 'cal-when">' + esc(x.when) + '</span>' +
-            links('<a href="' + g + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Google Maps, opens in a new tab">Google Maps</a>',
-              '<a href="' + a + '" target="_blank" rel="noopener" aria-label="Open ' + nm + ' in Apple Maps, opens in a new tab">Apple Maps</a>') + '</li>';
-        });
-      }
-    }
+    function peekFill() { fmtShow(); }
     function peekClose() {
       peek.hidden = true; peekOn = null; if (peekLi.parentNode) peekLi.remove();
       el.querySelectorAll('[aria-controls="' + P + 'peek"]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
@@ -218,7 +233,7 @@
     peekCopy.addEventListener('click', function () {
       if (!peekOn || peekOn.id !== P + 'copy') return;
       var f = format();
-      copy(f.text(), peekOn, f.msg);
+      copy(fmtText(f), peekOn, f.msg);
       if (navigator.clipboard && navigator.clipboard.writeText) { peekCopyL.textContent = 'Copied'; clearTimeout(peekCopy._t); peekCopy._t = setTimeout(function () { peekCopyL.textContent = 'Copy'; }, 2400); }
     });
     el.addEventListener('click', function (e) {
@@ -237,7 +252,7 @@
         case 'link': copy(src.link ? src.link() : location.href, b, 'Link copied. It opens this plan as it is now.'); break;
         case 'csv': download(); break;
         case 'sheet': copy(cells('\t').join('\n'), b, 'Copied for your spreadsheet. Paste into cells.'); break;
-        case 'copy': case 'cal': case 'maps': peekOpen(b); break;
+        case 'copy': peekOpen(b); break;
         case 'send': send(); break;
         case 'again': el.classList.remove('is-sent'); note.textContent = ''; email.focus(); break;
       }
