@@ -22,6 +22,33 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#tp-tl-toggle')).toContainText('1 thing planned');   // the bar counts matches and things (9 Dec 2026)
   });
 
+  // 9 Dec 2026, asked for: a two-days-or-more idea can run longer, set with a stepper in Choose a day
+  test('Choose a day: a two-days-or-more idea has a stepper for how many days, and is added for that long', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Thu 7 Oct', 'Sun 31 Oct');
+    await page.locator('.v1-il-chip, button', { hasText: /^Two days or more$/ }).locator('visible=true').first().click();   // the list shows six at a time
+    await page.locator('[data-open="ideaday:syd-blue-mountains"]').first().evaluate((e) => e.click());
+    const sheet = page.locator('.tp-pm-pick');
+    await expect(sheet).toBeVisible();
+    const fewer = sheet.locator('[data-pc-step="-1"]'), more = sheet.locator('[data-pc-step="1"]'), n = sheet.locator('.v1-pc-stp output');
+    await expect(n).toHaveText('2 days');
+    await expect(fewer).toBeDisabled();                       // never under two days
+    await expect(sheet.locator('.v1-pc-d.is-sel')).toHaveCount(2);
+    await more.click();
+    await expect(n).toHaveText('3 days');
+    await expect(sheet.locator('.v1-pc-p')).toContainText('It takes three free days in a row.');
+    await expect(sheet.locator('.v1-pc-d.is-sel')).toHaveCount(3);
+    await sheet.locator('[data-pc-day="24"]').click();        // Mon 25 Oct: the days follow the start
+    await expect(page.locator('#v1-pc-sum')).toHaveText('Goes on Mon 25 to Wed 27 Oct');
+    await fewer.click();
+    await expect(page.locator('#v1-pc-sum')).toHaveText('Goes on Mon 25 and Tue 26 Oct');
+    await more.click();
+    await page.locator('[data-pc-ok]').click();
+    await expect(sheet).toBeHidden();
+    const it = await page.evaluate(() => window.tpPicker.state.added.filter((x) => x.id === 'i:syd-blue-mountains')[0]);
+    expect(it.when).toBe('Mon 25 to Wed 27 Oct');
+    expect([...new Set(it.slots.map((x) => x.d))]).toEqual([24, 25, 26]);
+  });
+
   test('the day opens a calendar; picking a day and Add on this day adds the idea on that day', async ({ page }) => {
     await toPlan(page);
     const link = page.locator('.v1-ic:not(.v1-ic--trip) .v1-ic-day').first();

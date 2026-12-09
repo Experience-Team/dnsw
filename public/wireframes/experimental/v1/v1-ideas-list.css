@@ -211,6 +211,7 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .tp-pm-pick { display: block; padding: 0 var(--space-4); }
 .v1-pc-h { margin: var(--space-4) 0 var(--space-1); font-size: var(--fs-xl); line-height: 1.25; }
 .v1-pc-p { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.v1-pc-stp { margin: 0 0 var(--space-4); }   /* how many days a two-days-or-more idea runs (9 Dec 2026) */
 .v1-pc-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--c-ink-2); }
 .v1-pc-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .v1-pc-sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--c-line-ink, var(--c-ink)); }
