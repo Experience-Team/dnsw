@@ -31,8 +31,9 @@ Order matters: each step relies on the ones above it.
 | --- | --- | --- |
 | 1 | Inline, `<head>` | Marks the page `pv-framed` when it sits in the viewer. Prototype-only. |
 | 2 | Inline, `<head>` | Sets `window.v2Fans = false`, the one switch for fan zones and pubs, loads their records (`v2-fanspots.js`) and turns the switch off again if there are none (section 11). |
-| 3 | Inline, `<head>` | Patches `Storage.prototype` so every key the page reads or writes is filed under `v2:`, keeping Phase 1's saves apart from other prototypes on the same domain. Prototype-only: production would use its own key names. |
-| 4 | Inline, `<head>` | Restores a shared plan: a `?plan=` code is decoded into the saved state, then removed from the address. |
+| 3 | Inline, `<head>` | Patches `Storage.prototype` so every key the page reads or writes is filed under `v2:`, keeping Phase 1's saves apart from other prototypes on the same domain (prototype-only: production would use its own key names). When the browser won't store anything (blocked, private mode, full), writes go to memory and reads come back from there, so the visit works and simply isn't kept; `window.v2Storage.persistent` says which. Production keeps this fallback in its storage adapter. |
+| 3a | `<script src>`, `<head>` | `v2-back.js`: the browser's Back closes what is open over the page, as Escape does (section 6). In the head so its Back handler runs before the article reader's and Drop goal's. |
+| 4 | Inline, `<head>` | Restores a shared plan: a `?plan=` code is decoded into the saved state, then removed from the address. Only the shape is checked here; the contents are checked on load like any saved plan (section 5). |
 | 5 | Inline, `<head>` | Sets the phone view class (`?phone`, or a small touch screen), `data-flow="v2"` and `data-theme="hifi"`. |
 | 6 | `<link>` x 16 | Styles. `shared.css` (457 KB, shared history with Options A to C) first, `no-focus-ring.css` last. |
 | 7 | `<script>` x 31, end of `<body>` | Data files, then the team engine (`v2-teams.js`, which defines `window.v2Picker`), then components, then `v2-section-links.js` and `pv-device.js`. |
@@ -89,6 +90,7 @@ Data globals: `cnFixtures`, `cnVenue`, `cnVenueName`, `cnVenueCity`, `cnVenues`,
 
 ```json
 {
+  "v": 1,
   "picked": ["Fiji"],
   "added": [
     { "id": "v2idea:blue-mountains", "title": "Blue Mountains day trip", "day": "", "unplaced": true, "kind": "v2idea", "ref": "blue-mountains" }
@@ -112,8 +114,21 @@ Data globals: `cnFixtures`, `cnVenue`, `cnVenueName`, `cnVenueCity`, `cnVenues`,
 | `v2region` | Go beyond the match | `ref`: a region id |
 | `v2spot` | The map's Fan zones and pubs layer (off in Phase 1) | `ref`: a `v2FanSpots` id |
 
-On load, entries without a string `id` and `day` are dropped, and teams not in the team list are removed. There is no
-schema version or migration yet (handoff step 5).
+`v` is the format's version (added 9 Dec 2026, handoff step 5). Everything comes in through `readPlan()` in
+`v2-teams.js`, whether saved in this browser or opened from a `?plan=` link, so both are checked the same way:
+
+- **Versions.** A record with no `v` was saved before versions and has the same shape, so it reads as version 1 and
+  gains `v` on the next save. A record from a newer version than the code knows is not read and not written over by
+  loading the page; the page starts empty. A future version 2 adds a step to `readPlan()` that upgrades a version 1
+  record.
+- **Checks.** Teams not in the team list, repeats and non-strings are dropped. Entries need a string `id` and `day` of at
+  most 200 characters, a string `kind` if any, and no repeated `id`; at most 200 entries are kept.
+- **Targets.** What an entry points at is looked up in the data when it is shown, and stored names are never shown, so
+  an entry whose place or article has gone is skipped (`rowOf()` in `v2-saved.js`) and a link can't put its own text
+  on the page.
+- **Game saves.** Drop goal (in its `iframe`) reads and writes the same record, keeping any fields it doesn't know,
+  `v` included; the page merges its kicks on the `storage` event. When the browser stores nothing, the game can't pass its saves
+  to the page this way (each frame keeps its own memory); production, without the `iframe`, doesn't have this gap.
 
 ### Other keys
 
@@ -134,14 +149,22 @@ schema version or migration yet (handoff step 5).
 | `tp:view` on `#tp-phone` | the viewer and device switch | `v2-where-the-matches.js` | The layout changed size: refit the map. |
 | `storage` on `window` | another tab, or the game | `v2-phase1.js` | `dg-last` or the plan changed elsewhere. |
 | `parent.v2Play.*`, `parent.v2Saved` | the game (`iframe`) | the page | Save a place, show or hide Back and the cross, close the game. |
-| `popstate` | the browser | `v2-home.js`, `v2-view.js` | Back closes an open article or the game. Sheets do not use history yet (handoff step 5). |
+| `popstate` | the browser | `v2-back.js` first, then `v2-home.js`, `v2-view.js` | Back does what Escape does in whatever is open over the page, else closes an open article or the game. |
+
+**Back (9 Dec 2026, handoff step 5).** While a sheet or layer is open over the page (any showing `role="dialog"`, or the
+map full screen), `v2-back.js` keeps one history entry of its own, with the same address. Back takes it and sends Escape
+to the sheet on top, so Back steps back one level exactly as Escape does (a drill-down, then the sheet; a pin's sheet,
+then the full screen map). If something is still open the entry goes back on. When the last sheet closes another way
+(cross, Save, a tap outside), the entry is taken off again, so the next Back goes where it would have before. These pops
+are stopped before the article reader and Drop goal see them; Drop goal's own layer keeps its own entry
+(`v2-view.js`). Production: the router or dialog component owns this, keeping the rule "Back does what Escape does".
 
 ## 7. Links and addresses
 
 | Parameter | Read by | Effect |
 | --- | --- | --- |
-| `?plan=<code>` | inline head script | URL-safe base64 of `{ "p": <the plan> }`. Replaces this browser's plan, then is removed from the address. A code that can't be read is ignored. Made by `planLink()` in `v2-saved.js`. |
-| `?team=<name>` | `v2-phase1.js`; the game | Opens with that team picked. Inside the game it dresses the kicker. |
+| `?plan=<code>` | inline head script | URL-safe base64 of `{ "p": <the plan> }`. Replaces this browser's plan, then is removed from the address. A code that can't be read, is over 20,000 characters or isn't an object is ignored (and still removed); what is in it is checked like a saved plan (section 5). Made by `planLink()` in `v2-saved.js`. |
+| `?team=<name>` | `v2-phase1.js`; the game | Opens with that team picked (matched to the team list, any case; anything else is ignored). Inside the game it dresses the kicker. |
 | `?a=<slug>` | `v2-home.js` | Opens that article. Opening an article pushes it onto history. |
 | `?view=kick` | `v2-view.js` | Opens Drop goal, then is removed from the address. |
 | `?reset` | `v2-teams.js` | Starts as a first visit. |

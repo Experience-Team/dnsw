@@ -51,17 +51,42 @@
     return p ? P : k ? K : 'No matches';
   }
 
-  /* ---------- State, kept in this browser ---------- */
-  var KEY = 'tp-pick-v1';
+  /* ---------- State, kept in this browser ----------
+     The plan record (docs/phase-1/architecture.md §5): { v: 1, picked: [team names], added: [entries] }. v is the format's
+     version. A record saved before versions (no v) is the same shape, so it reads as version 1 and gains v on the next
+     save. A record from a newer version than this code knows is left as it is: the page starts empty and doesn't write
+     over it until the person changes something. readPlan is the one way a record comes in, whether saved in this browser
+     or opened from a shared ?plan= link (the page's head script puts the link's plan in storage first), so both are
+     checked the same way: unknown teams go, entries need a string id and day of sensible length, duplicates go, and the
+     list is capped. What an entry points at (a place, an article) is looked up in the data when it is shown, and an
+     entry whose target is gone is skipped there (v2-saved.js rowOf). */
+  var KEY = 'tp-pick-v1', PLAN_V = 1, MAX_ADDED = 200, MAX_STR = 200;
   var state = { picked: [], added: [] };
+  function okStr(x) { return typeof x === 'string' && x.length <= MAX_STR; }
+  function readPlan(rec) {
+    var out = { picked: [], added: [] };
+    if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return out;
+    var v = rec.v === undefined ? 1 : rec.v;   // before versions: the same shape as version 1
+    if (typeof v !== 'number' || v > PLAN_V) return out;
+    // Every NSW match is no longer a choice (24 Nov): saved from before, under any of its names, it is dropped
+    if (Array.isArray(rec.picked)) out.picked = rec.picked.filter(function (n, i, a) { return okStr(n) && TEAMS[n] && a.indexOf(n) === i; });
+    if (Array.isArray(rec.added)) {
+      var seen = {};
+      out.added = rec.added.filter(function (x) {
+        if (!x || typeof x !== 'object' || !okStr(x.id) || !okStr(x.day) || seen[x.id]) return false;
+        if (x.kind !== undefined && !okStr(x.kind)) return false;
+        seen[x.id] = true; return true;
+      }).slice(0, MAX_ADDED);
+    }
+    return out;
+  }
   try {
     if (/[?&]reset\b/.test(location.search)) localStorage.removeItem(KEY);
-    var rec = JSON.parse(localStorage.getItem(KEY) || 'null');
-    // Every NSW match is no longer a choice (24 Nov): saved from before, under any of its names, it is dropped
-    if (rec && Array.isArray(rec.picked)) state.picked = rec.picked.filter(function (n) { return TEAMS[n]; });
-    if (rec && Array.isArray(rec.added)) state.added = rec.added.filter(function (x) { return x && typeof x.id === 'string' && typeof x.day === 'string'; });
-  } catch (e) { /* storage blocked: the picker still works, it just is not kept */ }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+    state = readPlan(JSON.parse(localStorage.getItem(KEY) || 'null'));
+  } catch (e) { /* storage blocked or the record unreadable: the picker still works, it just starts empty */ }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ v: PLAN_V, picked: state.picked, added: state.added })); } catch (e) {}
+  }
   // What is on screen has changed: the page's sections and the annotation layer follow
   function notesOnly() { phoneEl.dispatchEvent(new CustomEvent('tp:state')); }
   function say(msg) { if (!live) return; live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 30); }

@@ -22,24 +22,62 @@
 <script>window.v2Fans = false;</script>
 <script src="v2/v2-fanspots.js"></script><!-- Fan zones and pubs (contract §22): sample records, a copy of masters/fan-spots; loaded here so the switch can check them before anything reads it -->
 <script>if (window.v2Fans === true && !(window.v2FanSpots || []).length) window.v2Fans = false;</script>
+<!-- Saved state, step 1 of 2 (handoff step 5, 9 Dec 2026; docs/phase-1/architecture.md §5). Every key this page reads or
+     writes is filed under v2: (prototype-only: the live site has one version and needs no prefix). When the browser won't
+     keep anything (storage blocked, private mode, quota full), a write goes to memory instead and reads come back from
+     there, so the page works for the visit and simply isn't kept. window.v2Storage says which: persistent is false once a
+     write has failed. Real code: one storage adapter with the same fallback. -->
 <script>(function () {
   var P = 'v2:', own = function (k) { return !/^(pv-|v2:)/.test(k) && k !== 'tp-annotations'; };
-  ['getItem', 'setItem', 'removeItem'].forEach(function (fn) {
-    var o = Storage.prototype[fn];
-    Storage.prototype[fn] = function (k) { var a = [].slice.call(arguments); if (own(String(k))) a[0] = P + k; return o.apply(this, a); };
+  var mem = { local: {}, session: {} }, info = { persistent: true, clear: function () { [mem.local, mem.session].forEach(function (m) { Object.keys(m).forEach(function (k) { delete m[k]; }); }); } };
+  function box(st) { try { return st === window.sessionStorage ? mem.session : mem.local; } catch (e) { return mem.local; } }
+  var o = { getItem: Storage.prototype.getItem, setItem: Storage.prototype.setItem, removeItem: Storage.prototype.removeItem };
+  Storage.prototype.getItem = function (k) {
+    k = String(k); var key = own(k) ? P + k : k, m = box(this);
+    if (Object.prototype.hasOwnProperty.call(m, key)) return m[key];
+    try { return o.getItem.call(this, key); } catch (e) { return null; }
+  };
+  Storage.prototype.setItem = function (k, v) {
+    k = String(k); var key = own(k) ? P + k : k, m = box(this);
+    try { o.setItem.call(this, key, String(v)); delete m[key]; }
+    catch (e) { m[key] = String(v); info.persistent = false; }
+  };
+  Storage.prototype.removeItem = function (k) {
+    k = String(k); var key = own(k) ? P + k : k;
+    delete box(this)[key];
+    try { o.removeItem.call(this, key); } catch (e) {}
+  };
+  // Storage switched off altogether (reading window.localStorage throws): stand in a store kept in memory
+  ['localStorage', 'sessionStorage'].forEach(function (name) {
+    try { window[name].length; return; } catch (e) {}
+    var m = name === 'sessionStorage' ? mem.session : mem.local, pre = function (k) { k = String(k); return own(k) ? P + k : k; };
+    var fake = {
+      getItem: function (k) { k = pre(k); return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+      setItem: function (k, v) { m[pre(k)] = String(v); },
+      removeItem: function (k) { delete m[pre(k)]; },
+      key: function (i) { return Object.keys(m)[i] || null; },
+      clear: function () { Object.keys(m).forEach(function (k) { delete m[k]; }); },
+      get length() { return Object.keys(m).length; }
+    };
+    info.persistent = false;
+    try { Object.defineProperty(window, name, { configurable: true, get: function () { return fake; } }); } catch (e) {}
   });
+  window.v2Storage = info;
 })();</script>
+<script src="v2/v2-back.js"></script><!-- Back closes the sheet that is open, as Escape does (handoff step 5). In the head so its Back handler runs before the article reader's and Drop goal's -->
 <script>(function () {
   /* Copy link (Share and export options, 30 Nov 2026, as Phase 2 had it): a link ending ?plan=... carries the plan as it was when
      the link was copied (the team and everything saved). Opening it puts that plan in this browser, in place of any plan here,
      before anything reads it (filed under v2: by the script above); the code then comes off the address, so a refresh keeps
-     later changes. A link that can't be read is ignored. Made by v2/v2-saved.js (planLink). */
+     later changes. A link that can't be read is ignored. Made by v2/v2-saved.js (planLink). Only the shape is checked here
+     (a code of sensible length that decodes to an object); what is in it is checked where the plan is loaded, the same way
+     as a plan saved in this browser (v2/v2-teams.js, readPlan), so a link can't bring in anything a saved plan couldn't. */
   try {
-    var pm = /[?&]plan=([A-Za-z0-9_-]+)/.exec(location.search);
+    var pm = /[?&]plan=([^&#]*)/.exec(location.search);
     if (pm) {
-      try {
+      if (/^[A-Za-z0-9_-]{1,20000}$/.test(pm[1])) try {
         var rec = JSON.parse(decodeURIComponent(escape(atob(pm[1].replace(/-/g, '+').replace(/_/g, '/')))));
-        if (rec && rec.p && typeof rec.p === 'object') localStorage.setItem('tp-pick-v1', JSON.stringify(rec.p));
+        if (rec && rec.p && typeof rec.p === 'object' && !Array.isArray(rec.p)) localStorage.setItem('tp-pick-v1', JSON.stringify(rec.p));
       } catch (e) {}
       var u = new URL(location.href); u.searchParams.delete('plan'); u.searchParams.delete('reset');
       history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash);
@@ -472,6 +510,7 @@
         gone.forEach(function (k) { st.removeItem(k.slice(3)); });
       } catch (e) {}
     });
+    if (window.v2Storage) window.v2Storage.clear();   // and anything kept in memory because storage was blocked
   }
   if (/[?&]reset\b/.test(location.search)) {
     wipe();
