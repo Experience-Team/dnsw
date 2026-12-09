@@ -122,13 +122,25 @@ test.describe('Phase 2: Copy plan for a group chat (3 Dec 2026)', () => {
 test.describe('Phase 2: the plan (30 Nov 2026)', () => {
   test.use({ viewport: PHONE });
 
-  test('the later rounds sit on their own quiet line, named without a comma', async ({ page }) => {
+  test('the opening sentence: dates, teams and stay are controls, match names are not, and the knockout rounds open Your matches', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Sat 16 Oct', 'Sun 24 Oct');
-    const s1 = page.locator('#v1-nar-s1').first();
-    await expect(s1).not.toContainText('Round of 16');
-    const later = page.locator('.rb-later-line').first();
-    await expect(later).toContainText('Round of 16 (match 1)');
-    await expect(later).toContainText('teams to be decided');
+    const s1 = page.locator('#v1-nar-s1').first(), s2 = page.locator('#v1-nar-s2').first();
+    await expect(s1).toHaveText('You’re here between Sat 16 Oct and Sun 24 Oct to cheer on Wales.');
+    await expect(s2).toHaveText('You’re staying in Sydney CBD, and you’re here at the same time as the knockout rounds.');
+    expect(await s1.locator('button').allInnerTexts()).toEqual(['Sat 16 Oct and Sun 24 Oct', 'Wales']);
+    expect(await s2.locator('button').allInnerTexts()).toEqual(['Sydney CBD', 'knockout rounds']);
+    await expect(page.locator('.rb-later-line')).toHaveCount(0);   // the quiet line it replaces is gone
+    // The teams open Your teams; closing it returns focus to the sentence
+    await s1.locator('[data-nar-teams]').click();
+    await settled(page);
+    await expect(page.getByRole('dialog').filter({ hasText: 'Your teams' }).first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await settled(page);
+    await expect(s1.locator('[data-nar-teams]')).toBeFocused();
+    // The knockout rounds open the list from the question
+    await s2.locator('[data-open="matches"]').click();
+    await settled(page);
+    await expect(page.locator('#tp-pm-ms')).toBeVisible();
   });
 
   test('ideas: suggestions are spread and dated; a free day’s Add an idea places an add; no “Added to” in the bar', async ({ page }) => {
@@ -181,7 +193,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
       await expect(cards).toHaveCount(3);
       for (let i = 0; i < 3; i++) await cards.nth(i).click();   // nothing starts picked with no team (9 Dec 2026)
     });
-    await expect(page.locator('#v1-nar-s1').first()).toContainText('to see 3 NSW matches');
+    await expect(page.locator('#v1-nar-s1').first()).toHaveText(/^You’re here between .+ for the rugby\.$/);
     await expect(page.locator('#tp-tl-toggle')).toContainText('3 matches');
     await expect(page.locator('[data-blk="m16"] .v1-md-clash')).toContainText('Matches in 2 cities');
   });
@@ -607,7 +619,7 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     await page.locator('.tp-ms-c', { hasText: 'Zimbabwe' }).click();
     await page.locator('.tp-ms-c', { hasText: 'England' }).click();
     await finish(page);
-    await expect(page.locator('#v1-nar-s1').first()).toContainText('You’re off to Adelaide for Wales v Zimbabwe on Sat 2 Oct.');
+    await expect(page.locator('#v1-nar-s1').first()).toContainText('You’re off to Adelaide to see Wales v Zimbabwe around Sat 2 Oct.');
     const away = page.locator('section.tp-blk--away');
     await expect(away.locator('.v1-dk-eb')).toContainText('Away day');
     await expect(away).toContainText('You’re in Adelaide for the match, at Adelaide Oval');
@@ -629,7 +641,8 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     await expect(ko.first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.tp-ms-clear')).toBeVisible();   // with England v Wales, two picked
     await finish(page);
-    await expect(page.locator('#v1-nar-s1').first()).toContainText('to see England v Wales and Round of 16 (match 1)');
+    await expect(page.locator('#v1-nar-s2').first()).toContainText('here at the same time as the knockout rounds');   // still said once one is picked
+    await expect(page.locator('#tp-tl-toggle')).toContainText('2 matches');
   });
 
   test('no team: nothing starts picked, the interstate matches wait behind a button, and a later round has its name as the heading', async ({ page }) => {
@@ -648,7 +661,7 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     await expect(cards).toHaveCount(n);
     await cards.first().click();
     await finish(page);
-    await expect(page.locator('#v1-nar-s1').first()).toContainText('to see');
+    await expect(page.locator('#v1-nar-s1').first()).toContainText('for the rugby.');
     const ko = page.locator('section.tp-blk--ko').first();
     await expect(ko.locator('.v1-dk-eb')).toContainText('Later round');
     await expect(ko.locator('.tp-blk-when')).toHaveText(/^(Round of 16|Quarter-final|Semi-final)/);

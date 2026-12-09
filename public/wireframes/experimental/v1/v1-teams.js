@@ -848,7 +848,7 @@
   if (tsSheet) tsSheet.addEventListener('tp:stackclose', function (e) {
     var a = document.activeElement;
     // Opened from the page: back to what opened it, or, rebuilt by the picks, to Your plan so far's first control
-    if (e.detail && e.detail.solo) { if (!a || a === document.body || !a.offsetParent || tsSheet.contains(a) || !body.contains(a)) { var f = document.querySelector('#tp-plan-body button') || document.getElementById('tp-plan-title'); if (f) { if (!f.matches('button')) f.tabIndex = -1; f.focus({ preventScroll: true }); } } return; }
+    if (e.detail && e.detail.solo) { if (!a || a === document.body || !a.offsetParent || tsSheet.contains(a) || !body.contains(a)) { var o = e.detail.opener, f = (o && o.isConnected && o.offsetParent ? o : null) || document.querySelector('#tp-plan-body button') || document.getElementById('tp-plan-title'); if (f) { if (!f.matches('button')) f.tabIndex = -1; f.focus({ preventScroll: true }); } } return; }
     if (!a || a === document.body || !tl.contains(a) || !a.offsetParent) (tsLink.hidden ? document.getElementById('tp-tl-pick') : tsLinkBtn).focus({ preventScroll: true });
   });
 
@@ -2125,7 +2125,9 @@
      strip of the plan shows above it. A third sheet replaces the second rather than stacking again. */
   // The day cards are redrawn while a sheet is open over them (an idea added, a move): the control that opened the sheet
   // is then a new element, found again by what it does, so closing still puts focus back on it
-  function liveOpener(el) { return el && !el.isConnected && window.tpPlan ? window.tpPlan.same(el) || el : el; }
+  // What opened a sheet may have been redrawn while it was open (the plan's rows, the opening sentence): its twin is found
+  // in the plan, or by its id
+  function liveOpener(el) { return el && !el.isConnected ? (window.tpPlan && window.tpPlan.same(el)) || (el.id && document.getElementById(el.id)) || el : el; }
   var stackScrim = document.getElementById('tp-stack-scrim'), stackEl = null, stackOpener = null, fwdT;
   var BACK_LIFT = 10, STACK_GAP = 16;
   function stackHide(sh) { sh.classList.remove('is-open', 'is-dragging'); sh.style.transform = ''; sh.inert = true; }
@@ -2201,8 +2203,8 @@
       body.inert = false; stackScrim.classList.remove('is-on'); tl.inert = !tlOn || !!(window.tpFlowC && window.tpFlowC.step()); syncBar();
       stackOpener = liveOpener(stackOpener);
       if (focusBack !== false && stackOpener && stackOpener.isConnected) stackOpener.focus({ preventScroll: true });
-      stackOpener = null;
-      sh.dispatchEvent(new CustomEvent('tp:stackclose', { bubbles: true, detail: { solo: true } }));
+      var was = stackOpener; stackOpener = null;
+      sh.dispatchEvent(new CustomEvent('tp:stackclose', { bubbles: true, detail: { solo: true, opener: was } }));
       notesOnly();
       return;
     }
