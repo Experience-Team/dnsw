@@ -405,4 +405,25 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
       expect(w.sw, q).toBeLessThanOrEqual(w.cw);
     }
   });
+
+  // Fan zones and pubs wait for their data behind one switch, window.v2Fans (9 Dec 2026, handoff step 4; contract §22). Off in
+  // Phase 1; turned on, every part that needs it appears with no new component copies; on with no records, it stays off.
+  for (const [name, on, empty] of [['off, as shipped', false, false], ['on, with records', true, false], ['on, with no records', true, true]]) {
+    test(`fan zones and pubs follow the one switch: ${name}`, async ({ page }) => {
+      await page.route(`**${V2}*`, async (route) => {
+        const res = await route.fetch();
+        let html = await res.text();
+        if (on) html = html.replace('window.v2Fans = false;', 'window.v2Fans = true;');
+        if (empty) html = html.replace('<script src="v2/v2-fanspots.js"></script>', '<script>window.v2FanSpots = [];</script>');
+        await route.fulfill({ response: res, body: html });
+      });
+      await home(page);
+      const shown = on && !empty;
+      expect(await page.evaluate(() => window.v2Fans === true)).toBe(shown);
+      await expect(page.locator('#tp-home-glance [data-v2-fans]')).toHaveCount(shown ? 1 : 0);
+      await expect(page.locator('[data-v2-wm-layer="fans"]')).toHaveCount(shown ? 1 : 0);
+      expect(await page.evaluate(() => window.TP_ARTICLES.some((a) => a.slug === 'fan-zones'))).toBe(shown);
+      await expect(page.locator('#tp-faq').getByText('Will there be fan festivals?')).toHaveCount(shown ? 1 : 0);
+    });
+  }
 });

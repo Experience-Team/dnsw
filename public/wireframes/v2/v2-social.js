@@ -1,4 +1,4 @@
-/* COPY of masters/social/social.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:76e0e144bd46 copy:51fd4f2dc570 */
+/* COPY of masters/social/social.js for Phase 1 (v2-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:76e0e144bd46 copy:babf66d0e8f9 */
 /* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy). The Home section (#v2-soc): a ring for each account that has
    stories, a row of recent posts and a Visit button for each account; and the viewer, over the whole phone, which plays an
    account's stories or shows one post. Data: window.cnSocial (concepts-social.js, all gap fields, invented sample content;
@@ -17,7 +17,7 @@
   var accounts = D.accounts || [], stories = D.stories || [], posts = D.posts || [];
   /* FANS: false in Phase 1, which hides pubs to watch the matches at until it has the data (3 Dec 2026, approved), so the
      Marrickville pub crawl post is left out there (prototypes.json) */
-  if (!false) posts = posts.filter(function (p) { return !/\bpub/i.test(p.caption || ''); });
+  if (!(window.v2Fans === true)) posts = posts.filter(function (p) { return !/\bpub/i.test(p.caption || ''); });
   // Visit NSW's accounts sit beside Sydney's (4 Dec 2026, asked for)
   if (!accounts.length) return; // empty state: nothing to follow, so the section stays hidden
   sec.hidden = false;
