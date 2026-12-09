@@ -9,6 +9,7 @@ What is here, and where a new document goes. The prototypes' own READMEs (`publi
 | --- | --- |
 | `phase-1/architecture.md` | How Phase 1 is built today: page sections, components, saved state, links, events and data status. Step 3 of the Phase 1 handoff plan; read it first. |
 | `phase-1/content-model.md` | Phase 1's editorial content (articles, FAQs, At a glance) and every integration point (newsletter, share link, calendar, CMS and feeds). Fan zones and pubs are in the data contract, §22. |
+| `phase-1/tokens.md` | Phase 1's design tokens: the two layers (brand variables and roles), each group and what it is for, and what changes when the final visual design lands. Values live in `public/wireframes/v2/tokens.css`. Step 6 of the handoff plan. |
 | `handovers/handover-phase-1-tightening-3-dec.md` | Phase 1 tightening and pill buttons, 3 Dec 2026 |
 | `product-data-contract.md` | The source of truth for every product page field: what exists in live data, what is a `gap` (fixtures only) and what is `unverified` (CLAUDE.md). |
 | `jtbd-itinerary.md` | Jobs to be done for building a Rugby World Cup itinerary; changes are checked against it. |

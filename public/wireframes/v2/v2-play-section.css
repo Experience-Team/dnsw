@@ -1,9 +1,8 @@
-/* COPY of masters/play-section/play-section.css for Phase 1 (v2-), made 2026-12-03 by npm run component:copy. Don't edit: change the master and copy again. master:7980757abf2b copy:82abf91b4458 */
+/* COPY of masters/play-section/play-section.css for Phase 1 (v2-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:98709a03f410 copy:231746cfcdb8 */
 /* Home's Play section (2 Dec 2026; the master from Phase 1's). Rules with v2 outrank the page's own desktop layout. */
 /* How to play: the game playing itself, in the still's place. It keeps the still's class (.tp-home-kick-img), so it takes the
    same place and size on phones and on the desktop website */
-.v2-demo { position: relative; overflow: hidden; background: #e2e2e2; }
-:root[data-theme="hifi"] .v2-demo { background: #5f9c50; }
+.v2-demo { position: relative; overflow: hidden; background: var(--c-pitch, #5f9c50); }
 .v2-demo-frame { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
 .v2-demo-hit { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .v2-demo:focus { outline: none; }

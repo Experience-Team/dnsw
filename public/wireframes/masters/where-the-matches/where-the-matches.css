@@ -1,23 +1,23 @@
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). __P__ is the prototype's prefix and __FLOW__ its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
-#tp-phone .__P__wm-map { position: relative; margin-top: var(--space-4); aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--radius-md); background: #c9d9dc; isolation: isolate; --land: var(--c-surface-2, #f1f1f1); --coast: #a3babf; }
+#tp-phone .__P__wm-map { position: relative; margin-top: var(--space-4); aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--radius-md); background: var(--c-map-water, #c9d9dc); isolation: isolate; --land: var(--c-surface-2); --coast: #a3babf; }
 #tp-phone .__P__wm-map-in { position: absolute; inset: 0; overflow: hidden; }
 #tp-phone .__P__wm-map-img { position: absolute; left: 0; top: 0; width: 2000px; height: 1000px; max-width: none; display: block; transform-origin: 0 0; transition: transform .8s cubic-bezier(.16, 1, .3, 1); will-change: transform; }
 #tp-phone .__P__wm-land { fill: var(--land); stroke: var(--coast); stroke-width: var(--sw, 1); stroke-linejoin: round; }
-#tp-phone .__P__wm-lake { fill: #c9d9dc; stroke: var(--coast); stroke-width: var(--sw, 1); stroke-linejoin: round; }
+#tp-phone .__P__wm-lake { fill: var(--c-map-water, #c9d9dc); stroke: var(--coast); stroke-width: var(--sw, 1); stroke-linejoin: round; }
 #tp-phone .__P__wm-names { position: absolute; inset: 0; pointer-events: none; transition: opacity .35s var(--ease-out); }
 #tp-phone .__P__wm-names.is-out { opacity: 0; }
-#tp-phone .__P__wm-nm { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: .75rem; line-height: 14px; color: var(--c-ink-2, #444); opacity: .85; }
+#tp-phone .__P__wm-nm { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: .75rem; line-height: 14px; color: var(--c-ink-2); opacity: .85; }
 #tp-phone .__P__wm-nm.is-c { font-weight: var(--fw-semi); opacity: .95; }
 #tp-phone .__P__wm-nm.is-a { letter-spacing: .08em; text-transform: uppercase; font-size: .6875rem; opacity: .65; }
-#tp-phone .__P__wm-nm.is-w { font-style: italic; color: #4a6870; opacity: 1; }
+#tp-phone .__P__wm-nm.is-w { font-style: italic; color: var(--c-map-water-ink, #4a6870); opacity: 1; }
 #tp-phone .__P__wm-map.is-still .__P__wm-map-img, #tp-phone .__P__wm-map.is-still .__P__wm-pin { transition: none; }
 #tp-phone .__P__wm-pins { position: absolute; inset: 0; z-index: 1; }
 #tp-phone .__P__wm-pin { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; cursor: pointer; transition: left .8s cubic-bezier(.16, 1, .3, 1), top .8s cubic-bezier(.16, 1, .3, 1), opacity .3s var(--ease-out); }
-#tp-phone .__P__wm-pin-i { position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; background: var(--c-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45); transition: transform .25s var(--ease-out), background-color .25s var(--ease-out); }
+#tp-phone .__P__wm-pin-i { position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; box-sizing: border-box; border: 3px solid var(--c-float, #fff); border-radius: 50%; background: var(--c-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .45); transition: transform .25s var(--ease-out), background-color .25s var(--ease-out); }
 #tp-phone .__P__wm-pin.is-off { opacity: 0; visibility: hidden; pointer-events: none; transition: left .8s cubic-bezier(.16, 1, .3, 1), top .8s cubic-bezier(.16, 1, .3, 1), opacity .3s var(--ease-out), visibility 0s linear .3s; }
-#tp-phone .__P__wm-pin-l { position: absolute; top: 9px; display: inline-flex; align-items: baseline; gap: 2px; padding: 3px 8px; border-radius: var(--radius-pill); background: #fff; color: var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); line-height: 1.3; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+#tp-phone .__P__wm-pin-l { position: absolute; top: 9px; display: inline-flex; align-items: baseline; gap: 2px; padding: 3px 8px; border-radius: var(--radius-pill); background: var(--c-float, #fff); color: var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); line-height: 1.3; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 #tp-phone .__P__wm-pin.is-r .__P__wm-pin-l { left: 36px; }
 #tp-phone .__P__wm-pin.is-l .__P__wm-pin-l { right: 36px; }
 /* Under its pin, when a long venue name fits neither side (3 Dec 2026) */
@@ -28,11 +28,11 @@
 
 /* Full screen (2 Dec 2026): the icon in the map's top right corner; open, the map is a layer over the whole
    screen with the cross in the same corner, 16px in (check 7). It grows from where it sat (the script animates its clip) */
-#tp-phone .__P__wm-full { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 4; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line, rgba(17, 17, 17, .2)); border-radius: var(--radius-btn, 999px); background: var(--c-surface, #faf7f0); color: var(--c-ink); cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: background-color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .__P__wm-full { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 4; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line); border-radius: var(--radius-btn, 999px); background: var(--c-surface); color: var(--c-ink); cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); transition: background-color .18s var(--ease-out), transform .12s var(--ease-out); }
 #tp-phone .__P__wm-full svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #tp-phone .__P__wm-full:active { transform: scale(.94); }
 #tp-phone .__P__wm-full:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
-@media (hover: hover) { #tp-phone .__P__wm-full:hover { background: var(--c-surface-2, #f1f1f1); } }
+@media (hover: hover) { #tp-phone .__P__wm-full:hover { background: var(--c-surface-2); } }
 #tp-phone .__P__wm-map-hold { margin-top: var(--space-4); }
 #tp-phone .__P__wm-map.is-full { position: absolute; inset: 0; z-index: 550; margin: 0; aspect-ratio: auto; border-radius: 0; }
 #tp-phone .__P__wm-map.is-full .__P__wm-full { top: var(--space-4); right: var(--space-4); }
@@ -52,18 +52,18 @@
   #tp-phone .__P__wm-filters::-webkit-scrollbar { display: none; }
   #tp-phone .__P__wm-chip { flex: none; white-space: nowrap; }
 }
-#tp-phone .__P__wm-chip { min-height: 36px; padding: 0 var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-btn, 999px); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out), transform .12s var(--ease-out); }
+#tp-phone .__P__wm-chip { min-height: 36px; padding: 0 var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-btn, 999px); background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out), transform .12s var(--ease-out); }
 #tp-phone .__P__wm-chip:active { transform: scale(.96); }
-@media (hover: hover) { #tp-phone .__P__wm-chip[aria-pressed="false"]:hover { background: rgba(17, 17, 17, .06); } }
-#tp-phone .__P__wm-chip[aria-pressed="true"] { background: var(--c-ink); color: var(--c-paper, #faf7f0); }
+@media (hover: hover) { #tp-phone .__P__wm-chip[aria-pressed="false"]:hover { background: var(--c-hover, rgba(17, 17, 17, .06)); } }
+#tp-phone .__P__wm-chip[aria-pressed="true"] { background: var(--c-ink); color: var(--c-surface); }
 #tp-phone .__P__wm-chip:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
-#tp-phone .__P__wm-count { margin: var(--space-3) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
+#tp-phone .__P__wm-count { margin: var(--space-3) 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 /* The matches: a row of cards that scrolls sideways (2 Dec 2026). It runs past the margins to the screen's edge, the window's on
    desktop (--__P__wm-bl and -br, set by the script); the first card lines up with the margin and the next one peeks. Cards are
    square with a 1px ink line like Go beyond's, all one height, the Tickets link at the foot */
 #tp-phone .__P__wm-list { display: flex; gap: var(--space-3); list-style: none; margin: var(--space-4) calc(-1 * var(--__P__wm-br, var(--space-5))) 0 calc(-1 * var(--__P__wm-bl, var(--space-5))); padding: 0 var(--__P__wm-br, var(--space-5)) 0 var(--__P__wm-bl, var(--space-5)); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--__P__wm-bl, var(--space-5)) var(--__P__wm-br, var(--space-5)); scrollbar-width: none; }
 #tp-phone .__P__wm-list::-webkit-scrollbar { display: none; }
-#tp-phone .__P__wm-m { flex: 0 0 min(280px, 76%); scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; box-sizing: border-box; padding: var(--space-4); border: 0; background: var(--c-surface-2, #f1ece1); font-size: var(--fs-base); line-height: 1.35; }
+#tp-phone .__P__wm-m { flex: 0 0 min(280px, 76%); scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; box-sizing: border-box; padding: var(--space-4); border: 0; background: var(--c-surface-2); font-size: var(--fs-base); line-height: 1.35; }
 #tp-phone .__P__wm-m > * { max-width: 100%; }
 #tp-phone .__P__wm-m-d { font-weight: var(--fw-semi); }
 #tp-phone .__P__wm-m-t { font-weight: var(--fw-bold); font-size: 1.0625rem; }
@@ -72,10 +72,10 @@
 #tp-phone .__P__wm-m-tm { white-space: nowrap; }
 #tp-phone .__P__wm-m-fl { display: inline-block; margin-right: 6px; vertical-align: -1px; }
 #tp-phone .__P__wm-m-fl .tp-fl { display: block; width: 20px; height: 13px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .25); }
-#tp-phone .__P__wm-m-s { display: block; font-weight: var(--fw-normal, 400); font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
-#tp-phone .__P__wm-m-w, #tp-phone .__P__wm-m-k { color: var(--c-ink-soft, #444); }
-#tp-phone .__P__wm-m-tix { margin-top: auto; padding-top: var(--space-3); font-size: var(--fs-sm, .875rem); }
-#tp-phone .__P__wm-m-none { padding: var(--space-4) 0; color: var(--c-ink-soft, #444); }
+#tp-phone .__P__wm-m-s { display: block; font-weight: var(--fw-regular, 400); font-size: var(--fs-sm); color: var(--c-ink-2); }
+#tp-phone .__P__wm-m-w, #tp-phone .__P__wm-m-k { color: var(--c-ink-2); }
+#tp-phone .__P__wm-m-tix { margin-top: auto; padding-top: var(--space-3); font-size: var(--fs-sm); }
+#tp-phone .__P__wm-m-none { padding: var(--space-4) 0; color: var(--c-ink-2); }
 /* The dots: one per card, the card at the row's start marked. They show where you are and how many there are; Previous and
    Next beside them show only where there's a mouse and no swipe (desktop) */
 #tp-phone .__P__wm-nav { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
@@ -91,7 +91,7 @@
 @media (hover: hover) and (pointer: fine) {
   #tp-phone .__P__wm-step { display: grid; }
   #tp-phone .__P__wm-pager { margin: 0 var(--space-2); }
-  #tp-phone .__P__wm-step:not(:disabled):hover { background: rgba(17, 17, 17, .06); }
+  #tp-phone .__P__wm-step:not(:disabled):hover { background: var(--c-hover, rgba(17, 17, 17, .06)); }
 }
 #tp-phone .__P__wm-sample { margin-top: var(--space-4); }
 
@@ -114,15 +114,15 @@
 #tp-phone .__P__wm.is-split .__P__wm-filters[hidden] { display: none; }
 #tp-phone .__P__wm.is-split .__P__wm-filters { margin-top: var(--space-4); }   /* above the map, under the intro (3 Dec 2026) */
 #tp-phone .__P__wm.is-split .__P__wm-cr { margin-top: var(--space-5); }   /* the count and Later rounds open the cards, under the map's key */
-#tp-phone .__P__wm-tog { flex: none; appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm, .875rem); font-weight: var(--fw-semi); cursor: pointer; }
+#tp-phone .__P__wm-tog { flex: none; appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); cursor: pointer; }
 #tp-phone .__P__wm-tog-t { position: relative; flex: none; box-sizing: border-box; width: 30px; height: 18px; border: 1.5px solid var(--c-ink); border-radius: 999px; background: transparent; transition: background-color .18s var(--ease-out); }
 #tp-phone .__P__wm-tog-t::after { content: ""; position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--c-ink); transition: transform .2s var(--ease-out), background-color .18s var(--ease-out); }
 #tp-phone .__P__wm-tog[aria-checked="true"] .__P__wm-tog-t { background: var(--c-ink); }
-#tp-phone .__P__wm-tog[aria-checked="true"] .__P__wm-tog-t::after { transform: translateX(12px); background: var(--c-paper, #faf7f0); }
+#tp-phone .__P__wm-tog[aria-checked="true"] .__P__wm-tog-t::after { transform: translateX(12px); background: var(--c-surface); }
 #tp-phone .__P__wm-tog:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
-#tp-phone .__P__wm-jump { position: absolute; right: var(--space-2); bottom: var(--space-2); z-index: 3; display: inline-flex; padding: 2px; border-radius: 999px; background: var(--c-surface, #faf7f0); box-shadow: 0 1px 4px rgba(17, 17, 17, .18); }
+#tp-phone .__P__wm-jump { position: absolute; right: var(--space-2); bottom: var(--space-2); z-index: 3; display: inline-flex; padding: 2px; border-radius: 999px; background: var(--c-surface); box-shadow: 0 1px 4px rgba(17, 17, 17, .18); }
 #tp-phone .__P__wm-jb { appearance: none; min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out); }
-#tp-phone .__P__wm-jb[aria-pressed="true"] { background: var(--c-ink); color: var(--c-paper, #faf7f0); }
+#tp-phone .__P__wm-jb[aria-pressed="true"] { background: var(--c-ink); color: var(--c-surface); }
 #tp-phone .__P__wm-jb:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 1px; }
 #tp-phone .__P__wm-map.is-full .__P__wm-jump { right: var(--space-4); bottom: var(--space-4); }
 /* A stadium is a rectangle (an idea is a pill, in the layers add-on), 3 Dec 2026 */

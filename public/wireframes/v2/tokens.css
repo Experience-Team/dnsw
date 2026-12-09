@@ -1,0 +1,147 @@
+/* ── Phase 1 design tokens (handoff step 6, 9 Dec 2026) ─────────────────────────────────────────────────────────────
+   The one place Phase 1's look is named: colour, type, space, shape and motion, by role (what a value is for, not what
+   it looks like). Component styles use these and no raw values, so applying the final visual design means changing
+   this file. docs/phase-1/tokens.md lists each token and where it is used.
+
+   Two layers:
+   - 2a, --tth-*: the Figma variables of "The Third Half design guidelines" (draft v0.1, Landor), named as in Figma.
+     Placeholders until Landor supplies final values; the fonts are stand-ins (hifi.css section 1).
+   - 2b and 2c, the roles the components use (--c-*, --font-*, --fs-*, --fw-*, --space-*, --radius-*, ...), each pointed
+     at a --tth-* value, or a "derived" value where the guidelines have none (confirm with Landor).
+   Scoped to the phone (.cn-phone) so the prototype viewer around it keeps its own styles; production puts these on :root.
+   A colourway (data-colourway on <html>) swaps the brand colour only. */
+
+:root[data-theme="hifi"] .cn-phone {
+  /* ── 2a. Figma variables (TTH) ── */
+  --tth-color-chalk: #faf7f0;    /* page and card background */
+  --tth-color-clay: #a3726d;     /* colourway */
+  --tth-color-violet: #ac54ff;   /* colourway */
+  --tth-color-green: #009953;    /* colourway */
+  --tth-color-orange: #ff4802;   /* colourway, default */
+  --tth-color-volt: #ecfe54;     /* accent: tags, highlights; never a page background */
+  --tth-color-ink: #111111;      /* text, added for digital */
+  --tth-surface-page: var(--tth-color-chalk);
+  --tth-surface-inverse: var(--tth-color-ink);
+  --tth-surface-brand: var(--tth-color-orange);   /* the colourway (Theme mode) */
+  --tth-surface-accent: var(--tth-color-volt);
+  --tth-text-primary: var(--tth-color-ink);
+  --tth-text-on-brand: var(--tth-color-chalk);    /* large text (24px+, or 19px+ bold) on a colourway only */
+  --tth-text-on-brand-small: var(--tth-color-ink);
+  --tth-border-default: var(--tth-color-ink);
+  --tth-goal-line: var(--tth-surface-brand);
+  --tth-goal-line-on-image: var(--tth-color-chalk);
+  --tth-goal-hairline: 1px; --tth-goal-regular: 4px; --tth-goal-bold: 12px;
+  --tth-space-4: 4px; --tth-space-8: 8px; --tth-space-12: 12px; --tth-space-24: 24px;
+  --tth-radius-none: 0;
+  --tth-font-condensed: 'Social Condensed', 'IBM Plex Sans Condensed', system-ui, sans-serif;
+  --tth-font-mono: 'Social Mono', 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* ── 2b. The prototype's tokens, pointed at TTH ──
+     "Derived" values are not in the guidelines (which have ink only): warm greys and tints chosen to sit on chalk,
+     each 4.5:1 or more where it carries text. Confirm with Landor. */
+  /* Text */
+  --c-ink: var(--tth-text-primary);
+  --c-ink-2: #3d3a35;            /* derived: 10.6:1 on chalk */
+  --c-ink-3: #625d55;            /* derived: 6.1:1 on chalk, 5.0:1 on surface-3 */
+  --c-on-dark: var(--tth-color-chalk);
+  --c-on-dark-2: rgba(250,247,240,.85);
+  /* Surfaces and fills */
+  --c-surface: var(--tth-surface-page);
+  --c-surface-2: #f1ece1;        /* derived: hover and subtle fills */
+  --c-surface-3: #e7e0d2;        /* derived */
+  --c-btn: var(--tth-surface-inverse);   /* Button / Primary */
+  --c-btn-hover: #2b2b2b;
+  --c-hero: var(--tth-surface-inverse);
+  --c-scrim: rgba(17,17,17,.4);
+  --c-scrim-soft: rgba(17,17,17,.2);
+  --c-fill-strong: #6f695f;      /* derived: markers and tracks */
+  --c-fill-mid: #a39d92;
+  --c-fill-soft: #d6cfc1;
+  /* Lines */
+  --c-line-ink: var(--tth-border-default);
+  --c-line-strong: var(--tth-border-default);   /* fields: an ink outline, like Button / Secondary */
+  --c-line: #d6cfc1;             /* derived dividers */
+  --c-line-soft: #e7e0d2;
+  /* States */
+  --c-accent: var(--tth-surface-brand);
+  --c-accent-soft: color-mix(in srgb, var(--tth-surface-brand) 10%, transparent);
+  --c-accent-line: color-mix(in srgb, var(--tth-surface-brand) 50%, transparent);
+  --c-accent-ink: var(--tth-text-primary);       /* a colourway as small text fails AA on chalk (3.2:1) */
+  --c-on-accent: var(--tth-text-on-brand-small);  /* and chalk on a colourway fails below 24px */
+  --c-focus: var(--tth-text-primary);
+  --c-danger: #b42318;           /* not in the palette; clashes stay red (6.1:1 on chalk) */
+  --c-danger-soft: rgba(180,35,24,.14);
+  --c-flash: var(--tth-surface-accent);          /* volt: highlights */
+  /* Type: Condensed for body and headings, Mono for short caps labels (TTH Primary / Secondary / Tertiary) */
+  --font-body: var(--tth-font-condensed);
+  --font-display: var(--tth-font-condensed);
+  --font-label: var(--tth-font-mono);
+  --fs-2xs: .8125rem;   /* 13 Caption */
+  --fs-xs: .8125rem;    /* 13 Caption */
+  --fs-sm: .875rem;     /* 14 */
+  --fs-md: 1rem;        /* 16 Body M (16px minimum for body in product) */
+  --fs-base: 1rem;      /* 16 Body M */
+  --fs-lg: 1rem;        /* 16 */
+  --fs-lg-2: 1.125rem;  /* 18 Body L */
+  --fs-xl: 1.25rem;     /* 20 Secondary Condensed S */
+  --fs-2xl: 1.75rem;    /* 28 Secondary Condensed M */
+  --fs-hero: 2.5rem;    /* 40 Secondary Condensed L */
+  --fw-semi: 600; --fw-bold: 600; --fw-heavy: 600;   /* SemiBold headings and labels */
+  /* Shape: square corners, like the posts; no pills, no shadows */
+  --radius-sm: var(--tth-radius-none); --radius-md: var(--tth-radius-none); --radius-lg: var(--tth-radius-none);
+  --radius-pill: var(--tth-radius-none); --radius-card: var(--tth-radius-none); --radius-face: var(--tth-radius-none);
+  --bw-1: 1px; --bw-2: 1px; --bw-3: 2px;   /* 1px default; 2px marks a selected state */
+  --shadow-1: none; --shadow-2: none;
+  --shadow-3: 0 -1px 0 var(--tth-border-default);   /* a sheet's top edge is an ink line, not a shadow */
+  --border-loose: solid;         /* the wireframe's rough dashed "not a team" lines */
+
+  /* ── 2c. Added 9 Dec 2026 (handoff step 6): roles that were raw values in the component styles ── */
+  --fw-regular: 400;
+  --c-pitch: #5f9c50;            /* Drop goal's pitch, shown before the game draws (the demo, the game layer, its team screen) */
+  --c-on-pitch: #f1efe0;         /* headings on the pitch */
+  --c-pitch-panel: rgba(0, 32, 16, .78);   /* a text panel on the pitch */
+  --c-pitch-panel-strong: rgba(0, 32, 16, .92);   /* the prompt in the middle of the team screen's pitch */
+  --c-media: #111;               /* full-screen photo viewers (social posts) */
+  --c-media-panel: rgba(17, 17, 17, .78);   /* a small badge or label over a photo */
+  --c-ring-seen: #b9b9b9;        /* a social account's ring once its posts are seen */
+  --c-on-image: #fff;            /* text, bars and buttons on a photo, the pitch or a media viewer */
+  --c-float: #fff;               /* a round control, pin or label floating over a picture, the pitch or the map */
+  --c-float-edge: rgba(17, 17, 17, .14);
+  --c-btn-edge: rgba(250, 247, 240, .35);   /* a hairline that keeps a dark button visible over the dark hero */
+  --c-placeholder: #d8d6cc;      /* a picture that hasn't loaded or isn't sourced yet */
+  --c-map-water: #c9d9dc;        /* sea and lakes on the NSW map */
+  --c-map-water-ink: #4a6870;    /* names of seas and lakes */
+  --c-flag-edge: rgba(17, 17, 17, .35);   /* the hairline round a flag, so white flags show on chalk */
+  --c-flag-edge-strong: rgba(17, 17, 17, .6);   /* the same on the team tiles' larger flags */
+  --c-hover: rgba(17, 17, 17, .06);       /* hover on a clear button */
+  --c-scrim-strong: rgba(17, 17, 17, .5); /* behind a sheet */
+  /* Elevation: the few things that float over the page. The guidelines have no shadows (--shadow-1 and -2 are none) */
+  --shadow-control: 0 2px 8px rgba(0, 0, 0, .2);       /* a round control over a picture */
+  --shadow-float: 0 6px 18px rgba(17, 17, 17, .28);    /* the Your plan button */
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, .3);          /* a prompt over the pitch */
+  --shadow-sheet: 0 -8px 32px rgba(17, 17, 17, .25);   /* a sheet rising from the foot */
+  /* Space: a 4px rhythm (CLAUDE.md principle 4). 4 to 16px inside a component, 24px between parts of one family,
+     48px between families. Also on :root in shared.css (wireframe leftovers, removed in handoff step 8) */
+  --space-1: .25rem;   /* 4 */
+  --space-2: .5rem;    /* 8 */
+  --space-3: .75rem;   /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.5rem;   /* 24: between parts of one family */
+  --space-6: 2rem;     /* 32 */
+  --space-7: 3rem;     /* 48: between families, before each section's rule */
+  --space-8: 4rem;     /* 64 */
+  --space-9: 6rem;     /* 96 */
+  /* Motion: durations and curves for everything that moves (reduced motion swaps them out per component) */
+  --dur-micro: 150ms; --dur-small: 220ms; --dur-large: 320ms; --dur-exit-factor: .7;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: cubic-bezier(.3, 1.25, .5, 1);
+}
+
+/* Colourway modes (the Figma Theme collection): orange by default; set data-colourway on <html> for another.
+   One colourway per layout, always paired with chalk. */
+:root[data-theme="hifi"][data-colourway="green"] .cn-phone { --tth-surface-brand: var(--tth-color-green); }
+:root[data-theme="hifi"][data-colourway="violet"] .cn-phone { --tth-surface-brand: var(--tth-color-violet); }
+:root[data-theme="hifi"][data-colourway="clay"] .cn-phone { --tth-surface-brand: var(--tth-color-clay); }
+

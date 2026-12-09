@@ -10,18 +10,17 @@
 /* Menu, in the capsule's place (to be refined). The wrapper keeps the capsule's height and margins (.tp-cap-wrap), so
    the page lays out as it did; the button sits at its right */
 .v2-menu-wrap { display: flex; justify-content: flex-end; min-height: 44px; pointer-events: none; }
-.v2-menu-btn { pointer-events: auto; display: inline-flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 var(--space-4) 0 14px; border: 0; border-radius: 22px; background: var(--c-btn); color: var(--c-on-dark, #fff); font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 0 0 1px rgba(250, 247, 240, .35); transition: transform .12s ease-out; }
+.v2-menu-btn { pointer-events: auto; display: inline-flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 var(--space-4) 0 14px; border: 0; border-radius: 22px; background: var(--c-btn); color: var(--c-on-dark); font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 0 0 1px var(--c-btn-edge); transition: transform .12s ease-out; }
 .v2-menu-btn:active { transform: scale(.97); }
 .v2-menu-btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .v2-menu-btn { transition: none; } .v2-menu-btn:active { transform: none; } }
 
 /* Drop goal over the whole screen: above the page, its sheets and its toasts. The game draws its own margins */
-.v2-play { position: absolute; inset: 0; z-index: 400; background: #e2e2e2; }
-:root[data-theme="hifi"] .v2-play { background: #5f9c50; } /* the pitch's colour in each theme, for the moment before the game draws */
+.v2-play { position: absolute; inset: 0; z-index: 400; background: var(--c-pitch); } /* the pitch's colour, for the moment before the game draws */
 .v2-play[hidden] { display: none; }
 .v2-game { display: block; width: 100%; height: 100%; border: 0; }
 /* The way out: a cross, top right, 16px from the edge, as on every sheet and layer (check 7) */
-.v2-play-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid rgba(17, 17, 17, .14); border-radius: 50%; background: #fff; color: #111; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); transition: transform .12s ease-out; }
+.v2-play-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-float-edge); border-radius: 50%; background: var(--c-float); color: var(--c-ink); cursor: pointer; box-shadow: var(--shadow-control); transition: transform .12s ease-out; }
 .v2-play-close[hidden] { display: none; }
 .v2-play-close:active { transform: scale(.94); }
 .v2-play-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #111; }
@@ -40,22 +39,19 @@
 .v2-ob-panel { overflow-y: auto; overscroll-behavior: contain; }
 /* The fan's turned cards reach a little past the screen's sides: they are cut there, never scrolled to (24 Nov) */
 .v2-ob-panel { overflow-x: hidden; overflow-x: clip; }
-.v2-ob-h { margin: 0; font-family: var(--font-display, inherit); font-size: 1.5rem; line-height: 1.15; font-weight: 700; text-wrap: balance; outline: none; }
+.v2-ob-h { margin: 0; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.15; font-weight: 700; text-wrap: balance; outline: none; }
 .v2-ob-p { margin: var(--space-2) 0 0; font-size: .9375rem; line-height: 1.45; }
 .v2-ob-teams { margin: var(--space-4) calc(var(--space-5) * -1) 0; }
 /* "Kicking for [team]", for half a second after a tap, over the cards */
-.v2-ob-now { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 200; /* above the cards, which stack up to 24 and more when lifted */ margin: 0; padding: var(--space-4) var(--space-5); border-radius: 16px; background: rgba(0, 32, 16, .92); color: #fff; font-family: var(--font-display, inherit); font-size: 1.5rem; font-weight: 700; line-height: 1.15; text-align: center; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+.v2-ob-now { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 200; /* above the cards, which stack up to 24 and more when lifted */ margin: 0; padding: var(--space-4) var(--space-5); border-radius: 16px; background: var(--c-pitch-panel-strong); color: var(--c-on-image); font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; line-height: 1.15; text-align: center; white-space: nowrap; box-shadow: var(--shadow-pop); }
 .v2-ob-now[hidden] { display: none; }
 .v2-ob.is-chosen .v2-ob-teams { pointer-events: none; }
 
 /* The team screen sits on the pitch, as the game does (24 Nov): the same green and lines in high fidelity, greys in low.
    Small text on the pitch sits on dark chips, as in the game, so it keeps 4.5:1; the heading is large and cream */
-.v2-ob.is-pitch { background: #e2e2e2 url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 390 760%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22390%22 height=%22760%22 fill=%22%23e2e2e2%22/%3E%3Cline x1=%22-1268%22 y1=%22-690%22 x2=%221732%22 y2=%221043%22 stroke=%22%23f4f4f4%22 stroke-width=%225.9%22/%3E%3Cline x1=%22-1268%22 y1=%22-532%22 x2=%221732%22 y2=%221200%22 stroke=%22%23f4f4f4%22 stroke-width=%225.9%22/%3E%3Cline x1=%22-1268%22 y1=%22-116%22 x2=%221732%22 y2=%221616%22 stroke=%22%23f4f4f4%22 stroke-width=%225.9%22/%3E%3Cline x1=%2267%22 y1=%22239%22 x2=%22-1433%22 y2=%221105%22 stroke=%22%23f4f4f4%22 stroke-width=%225.9%22/%3E%3Cline x1=%220%22 y1=%22277%22 x2=%221500%22 y2=%221143%22 stroke=%22%23f4f4f4%22 stroke-width=%225.9%22 stroke-dasharray=%2280.6 123.8%22/%3E%3C/svg%3E") center / cover no-repeat; }
-:root[data-theme="hifi"] .v2-ob.is-pitch { background: #5f9c50 url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 390 760%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22390%22 height=%22760%22 fill=%22%235f9c50%22/%3E%3Cline x1=%22-1268%22 y1=%22-690%22 x2=%221732%22 y2=%221043%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%22-1268%22 y1=%22-532%22 x2=%221732%22 y2=%221200%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%22-1268%22 y1=%22-116%22 x2=%221732%22 y2=%221616%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%2267%22 y1=%22239%22 x2=%22-1433%22 y2=%221105%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%220%22 y1=%22277%22 x2=%221500%22 y2=%221143%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22 stroke-dasharray=%2280.6 123.8%22/%3E%3C/svg%3E") center / cover no-repeat; }
-.v2-ob.is-pitch .v2-ob-h { color: #1d1d1d; }
-:root[data-theme="hifi"] .v2-ob.is-pitch .v2-ob-h { color: #f1efe0; }
-.v2-ob.is-pitch .v2-ob-p { background: #1d1d1d; color: #fff; }
-:root[data-theme="hifi"] .v2-ob.is-pitch .v2-ob-p { background: rgba(0, 32, 16, .78); }
+.v2-ob.is-pitch { background: var(--c-pitch) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 390 760%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22390%22 height=%22760%22 fill=%22%235f9c50%22/%3E%3Cline x1=%22-1268%22 y1=%22-690%22 x2=%221732%22 y2=%221043%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%22-1268%22 y1=%22-532%22 x2=%221732%22 y2=%221200%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%22-1268%22 y1=%22-116%22 x2=%221732%22 y2=%221616%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%2267%22 y1=%22239%22 x2=%22-1433%22 y2=%221105%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22/%3E%3Cline x1=%220%22 y1=%22277%22 x2=%221500%22 y2=%221143%22 stroke=%22%2378ad69%22 stroke-width=%225.9%22 stroke-dasharray=%2280.6 123.8%22/%3E%3C/svg%3E") center / cover no-repeat; }
+.v2-ob.is-pitch .v2-ob-h { color: var(--c-on-pitch); }
+.v2-ob.is-pitch .v2-ob-p { background: var(--c-pitch-panel); color: var(--c-on-image); }
 .v2-ob.is-pitch .v2-ob-p { align-self: flex-start; padding: var(--space-2) var(--space-3); border-radius: 12px; }
 #tp-phone .v2-ob.is-pitch .tp-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
@@ -119,53 +115,53 @@ html:not(.pv-device) .v2-menu-btn span, .pv-device .v2-menu-btn span { position:
 /* ---------- Your plan: the simple saved list (24 Nov, v2-saved.js) ---------- */
 /* The button: pinned bottom right on phones (Home and articles), in the header beside Menu on the desktop website.
    Not shown while the game or the places are over the page. A shadow stands in for the pinned bar's top rule */
-.v2-pb { position: absolute; right: var(--space-4); bottom: var(--space-4); z-index: 200; display: inline-flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 var(--space-4) 0 14px; border: 0; border-radius: 22px; background: var(--c-btn); color: var(--c-on-dark, #fff); font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 0 0 1px rgba(250, 247, 240, .35), 0 6px 18px rgba(17, 17, 17, .28); transition: transform .12s ease-out; }
+.v2-pb { position: absolute; right: var(--space-4); bottom: var(--space-4); z-index: 200; display: inline-flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 var(--space-4) 0 14px; border: 0; border-radius: 22px; background: var(--c-btn); color: var(--c-on-dark); font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 0 0 1px var(--c-btn-edge), var(--shadow-float); transition: transform .12s ease-out; }
 .v2-pb[hidden] { display: none; }
 .v2-pb:active { transform: scale(.97); }
 .v2-pb:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.v2-pb-n { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--c-accent, #ff4802); color: var(--c-on-accent, #111); font-size: .75rem; font-weight: 700; line-height: 1; }
+.v2-pb-n { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--c-accent); color: var(--c-on-accent); font-size: .75rem; font-weight: 700; line-height: 1; }
 .v2-pb-n:empty { display: none; }
 .v2-playing .v2-pb:not(.v2-pb--top) { display: none; }
-.v2-pb--top { position: static; display: none; margin-right: var(--space-2); box-shadow: 0 0 0 1px rgba(250, 247, 240, .35); pointer-events: auto; }
+.v2-pb--top { position: static; display: none; margin-right: var(--space-2); box-shadow: 0 0 0 1px var(--c-btn-edge); pointer-events: auto; }
 html:not(.pv-device) .v2-pb--top, .pv-device .v2-pb--top { width: auto; padding: 0 var(--space-4) 0 14px; }
 html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 /* Desktop (30 Nov 2026): Your plan floats at the bottom right, as on a phone, 24px in from the corner; it used to sit in the header,
    over the logo. The header's own copy (.v2-pb--top) stays hidden */
 @media (min-width: 1024px) {
-  .pv-device .v2-pb:not(.v2-pb--top) { right: var(--space-5); bottom: var(--space-5); box-shadow: 0 6px 18px rgba(17, 17, 17, .24); }
+  .pv-device .v2-pb:not(.v2-pb--top) { right: var(--space-5); bottom: var(--space-5); box-shadow: var(--shadow-float); }
 }
-.v2-fly { z-index: 700; background: var(--c-accent, #ff4802); }
+.v2-fly { z-index: 700; background: var(--c-accent); }
 /* Add on an article: quiet outline pill, filled once added */
-.v2-add { display: inline-grid; place-items: center; min-height: 28px; margin-top: var(--space-2); padding: 0 12px 0 10px; border: 1px solid var(--c-line-ink, currentColor); border-radius: 999px; background: none; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; transition: transform .12s ease-out, background-color .12s ease-out, color .12s ease-out; }
+.v2-add { display: inline-grid; place-items: center; min-height: 28px; margin-top: var(--space-2); padding: 0 12px 0 10px; border: 1px solid var(--c-line-ink); border-radius: 999px; background: none; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; transition: transform .12s ease-out, background-color .12s ease-out, color .12s ease-out; }
 .v2-add-in { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; }
 .v2-add::after { content: 'Added'; grid-area: 1 / 1; height: 0; padding-left: 18px; visibility: hidden; overflow: hidden; } /* one width for Add and Added */
 .v2-add:active { transform: scale(.96); }
 .v2-add:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.v2-add[aria-pressed="true"] { background: var(--c-btn); border-color: var(--c-btn); color: var(--c-on-dark, #fff); }
-@media (hover: hover) { .v2-add[aria-pressed="false"]:hover { background: var(--c-surface-2, rgba(17, 17, 17, .06)); } }
+.v2-add[aria-pressed="true"] { background: var(--c-btn); border-color: var(--c-btn); color: var(--c-on-dark); }
+@media (hover: hover) { .v2-add[aria-pressed="false"]:hover { background: var(--c-surface-2); } }
 .v2-art-add { margin: var(--space-3) 0 0; }
 .v2-art-add .v2-add { margin-top: 0; min-height: 36px; padding: 0 16px 0 14px; font-size: .875rem; }
 
 /* The sheet: over the page, and over the game when opened from it */
-.v2-sv-scrim { position: absolute; inset: 0; z-index: 590; background: rgba(17, 17, 17, .5); }
+.v2-sv-scrim { position: absolute; inset: 0; z-index: 590; background: var(--c-scrim-strong); }
 .v2-sv-scrim[hidden], .v2-sv[hidden] { display: none; }
-.v2-sv { position: absolute; left: 0; right: 0; bottom: 0; z-index: 600; display: flex; flex-direction: column; max-height: 88%; min-height: 88%; /* opens at its full height (30 Nov 2026), so Share and export options, a drill-down that keeps the sheet's height, has room without much scrolling */ max-width: 560px; margin-inline: auto; background: var(--c-surface); color: var(--c-ink); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 32px rgba(17, 17, 17, .25); outline: none; overflow: hidden; }
+.v2-sv { position: absolute; left: 0; right: 0; bottom: 0; z-index: 600; display: flex; flex-direction: column; max-height: 88%; min-height: 88%; /* opens at its full height (30 Nov 2026), so Share and export options, a drill-down that keeps the sheet's height, has room without much scrolling */ max-width: 560px; margin-inline: auto; background: var(--c-surface); color: var(--c-ink); border-radius: 16px 16px 0 0; box-shadow: var(--shadow-sheet); outline: none; overflow: hidden; }
 .v2-sv-grab { flex: none; display: grid; place-items: center; width: 100%; height: 24px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
-.v2-sv-grab i { width: 36px; height: 4px; border-radius: 2px; background: var(--c-line-ink, #8c8c8c); opacity: .5; }
+.v2-sv-grab i { width: 36px; height: 4px; border-radius: 2px; background: var(--c-line-ink); opacity: .5; }
 .v2-sv-grab:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -4px; border-radius: 12px; }
 .v2-sv-head { flex: none; display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4) var(--space-2) var(--space-5); }
-.v2-sv-title { flex: 1 1 auto; margin: 0; font-family: var(--font-display, inherit); font-size: 1.375rem; line-height: 1.15; font-weight: 700; outline: none; }
-.v2-sv-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line-soft, rgba(17, 17, 17, .14)); border-radius: 50%; background: var(--c-surface); color: var(--c-ink); cursor: pointer; }
+.v2-sv-title { flex: 1 1 auto; margin: 0; font-family: var(--font-display); font-size: 1.375rem; line-height: 1.15; font-weight: 700; outline: none; }
+.v2-sv-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--c-line-soft); border-radius: 50%; background: var(--c-surface); color: var(--c-ink); cursor: pointer; }
 .v2-sv-ic[hidden] { display: none; }
 .v2-sv-ic:focus-visible, .v2-sv-link:focus-visible, .v2-sv-rm:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .v2-sv-back { margin-left: calc(var(--space-2) * -1); }
 .v2-sv-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-5) var(--space-5); }
-.v2-sv-foot { flex: none; display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5) var(--space-5); border-top: 1px solid var(--c-line-soft, rgba(17, 17, 17, .14)); background: var(--c-surface); }
+.v2-sv-foot { flex: none; display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5) var(--space-5); border-top: 1px solid var(--c-line-soft); background: var(--c-surface); }
 .v2-sv-foot[hidden] { display: none; }
 .v2-sv-foot .tp-home-cta, .v2-sv-empty .tp-home-cta { margin: 0; width: 100%; min-width: 0; }
 .v2-sv-count { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin: 0; padding-bottom: var(--space-2); font-size: .875rem; color: var(--c-ink-2); }
 .v2-sv-link { padding: 0; min-height: 24px; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: .875rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.v2-sv-undo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: 0 0 var(--space-3); padding: 10px var(--space-4); border-radius: 8px; background: var(--c-btn); color: var(--c-on-dark, #fff); font-size: .875rem; }
+.v2-sv-undo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: 0 0 var(--space-3); padding: 10px var(--space-4); border-radius: 8px; background: var(--c-btn); color: var(--c-on-dark); font-size: .875rem; }
 .v2-sv-undo .v2-sv-link { color: inherit; }
 .v2-sv-list { margin: 0; padding: 0; list-style: none; }
 /* The team's matches (2 Dec 2026): a line saying they follow the team, then the rows with no Remove; what was added follows after a gap */
@@ -174,16 +170,16 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 .v2-sv-row--match { grid-template-columns: 72px minmax(0, 1fr); }
 /* An interstate match: the name, then the Interstate tag (the page's dashed pill), wrapping under it if the name is long */
 .v2-sv-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); }
-.v2-sv-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft, rgba(17, 17, 17, .14)); }
-.v2-sv-pic { position: relative; display: block; width: 72px; height: 54px; overflow: hidden; background-color: #d8d6cc; background-size: cover; background-position: center; }
+.v2-sv-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft); }
+.v2-sv-pic { position: relative; display: block; width: 72px; height: 54px; overflow: hidden; background-color: var(--c-placeholder); background-size: cover; background-position: center; }
 .v2-sv-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .v2-sv-pic--poster i { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; }
 .v2-sv-t { display: grid; gap: 2px; min-width: 0; }
-.v2-sv-kind { font-family: var(--font-label, inherit); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--c-ink-2); }
+.v2-sv-kind { font-family: var(--font-label); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--c-ink-2); }
 .v2-sv-t b { font-size: 1rem; line-height: 1.2; }
 .v2-sv-line { font-size: .8125rem; line-height: 1.35; color: var(--c-ink-2); }
-.v2-sv-rm { min-height: 28px; padding: 0 12px; border: 1px solid var(--c-line-ink, currentColor); border-radius: 999px; background: none; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
-@media (hover: hover) { .v2-sv-rm:hover { background: var(--c-surface-2, rgba(17, 17, 17, .06)); } }
+.v2-sv-rm { min-height: 28px; padding: 0 12px; border: 1px solid var(--c-line-ink); border-radius: 999px; background: none; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
+@media (hover: hover) { .v2-sv-rm:hover { background: var(--c-surface-2); } }
 .v2-sv-empty { padding: var(--space-4) 0 0; }
 .v2-sv-empty p { margin: 0; line-height: 1.45; }
 .v2-sv-acts { display: grid; justify-items: center; gap: var(--space-3); margin-top: var(--space-5) !important; }
@@ -196,8 +192,6 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 @media (prefers-reduced-motion: reduce) { .v2-pb, .v2-add { transition: none; } .v2-pb:active, .v2-add:active { transform: none; } }
 @media (min-width: 1024px) { .pv-device #tp-phone .v2-sv .tp-home-cta { width: 100%; min-width: 0; justify-self: stretch; align-self: stretch; } }
 /* Low fidelity: Your plan's pictures and posters are grey blocks, as everywhere else in the wireframe */
-:root[data-theme="wireframe"] .v2-sv-pic--poster { background: #d9d9d9 !important; }
-:root[data-theme="wireframe"] .v2-sv-pic--poster i, :root[data-theme="wireframe"] .v2-sv-pic img { display: none; }
 
 /* ---------- Polish pass (25 Nov): alignment and spacing only ---------- */
 /* The page ends on the footer. The 104px (160px wide) kept under the page for Options A to C's plan bar left a strip
@@ -272,7 +266,7 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 .tp-home-welcome { display: flex; flex-direction: column; gap: var(--space-3); }
 .tp-home-h1 { margin: 0; font-size: 1.75rem; font-weight: var(--fw-heavy); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
 .tp-home-sub { margin: 0; font-size: var(--fs-lg); line-height: 1.45; color: var(--c-ink-2); max-width: 40rem; }
-.tp-home-welcome + .tp-home-sec { border-top: 0; padding-top: 0; margin-top: var(--space-12, 48px); }
+.tp-home-welcome + .tp-home-sec { border-top: 0; padding-top: 0; margin-top: var(--space-7); }
 @media (min-width: 1024px) { .pv-device #tp-phone .tp-home-h1 { font-size: var(--fs-hero); max-width: 24ch; } .pv-device #tp-phone .tp-home-sub { font-size: var(--fs-xl); line-height: 1.5; } }
 
 /* One newsletter sign-up (30 Nov 2026): with the footer's two newsletter blocks gone, the acknowledgement opens the footer, so it
