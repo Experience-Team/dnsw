@@ -13,9 +13,9 @@ const VERSIONS = Object.keys(SOC.in).map((k) => {
   const viewer = { phase1: { phase: '1', frame: 'sh-f2' }, experimental: { phase: '2', frame: 'sh-f3' } }[k];
   // Its heading: Sydney & NSW on social in Phase 1 and Experimental (3 Dec 2026)
   const title = 'Sydney & NSW on social';
-  // FANS false (Phase 1, 3 Dec 2026): the Marrickville pub crawl post (9 Nov, the last) is left out while pubs to watch the
+  // FANS not 'true' (Phase 1's window.v2Fans switch is off; 3 Dec 2026): the Marrickville pub crawl post (9 Nov, the last) is left out while pubs to watch the
   // matches at are hidden, so the last post is After dark in the west (12 Nov)
-  const fans = !(p.tokens && p.tokens.FANS === 'false');
+  const fans = !!(p.tokens && p.tokens.FANS === 'true');
   // Visit NSW's Instagram and TikTok beside Sydney's (4 Dec 2026), with their stories and a Hunter post (the newest, so first in the row)
   const nsw = true;
   return { name: p.name, page: '/wireframes/' + p.page, pf: p.prefix.replace(/-$/, ''), file: p.page, viewer, title, nsw, d: nsw ? ['23 Nov', '21 Nov', '19 Nov'] : ['21 Nov', '19 Nov', '17 Nov'], c2: nsw ? 'Newcastle’s ocean baths' : 'Where Sydney eats', n: (fans ? 6 : 5) + (nsw ? 1 : 0), last: fans ? '9 Nov' : '12 Nov' };

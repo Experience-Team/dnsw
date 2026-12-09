@@ -45,9 +45,9 @@ for (const key of Object.keys(CFG.components.articles.in)) {
     await page.goto(`/wireframes/${p.page}?phone&reset`);
     await expect(page.locator('#tp-reads [data-read="fan-zones"]')).toHaveCount(0);
     const card = page.locator('#tp-home-glance .tp-gl-card', { hasText: 'Fan zones and fan villages.' });
-    // FANS false (Phase 1, 3 Dec 2026, asked for): no fan zone data yet, so the card and the article are not there, and a link
+    // FANS not 'true' (Phase 1 reads the window.v2Fans switch, off until there is data; 3 Dec 2026, asked for): no fan zone data yet, so the card and the article are not there, and a link
     // to the article opens Home
-    if (p.tokens.FANS === 'false') {
+    if (p.tokens.FANS !== 'true') {
       await expect(card).toHaveCount(0);
       expect(await page.evaluate(() => window.TP_ARTICLES.some((a) => a.slug === 'fan-zones'))).toBe(false);
       await page.goto(`/wireframes/${p.page}?phone&a=fan-zones`);
@@ -303,8 +303,8 @@ for (const key of Object.keys(CFG.components['go-beyond'].in)) {
 // The FAQs: six questions, each opening and closing on its own
 for (const key of Object.keys(CFG.components.faqs.in)) {
   const p = settings('faqs', key);
-  // FANS false (Phase 1, 3 Dec 2026): the fan festivals question is left out until there is fan zone data
-  const fans = p.tokens.FANS !== 'false';
+  // FANS not 'true' (Phase 1's window.v2Fans switch is off; 3 Dec 2026): the fan festivals question is left out until there is fan zone data
+  const fans = p.tokens.FANS === 'true';
   test(`The FAQs, in ${p.name}: ${fans ? 'six' : 'five'} questions, each opens and closes on its own`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(`/wireframes/${p.page}?phone&reset`);

@@ -10,8 +10,8 @@ const PHONE = { width: 390, height: 844 }, WIDE = { width: 1440, height: 900 };
 
 for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].in)) {
   const p = CFG.prototypes[key], id = `${p.prefix}wm`;
-  // FANS: the Fan zones and pubs layer; false in Phase 1, which has no fan zone or pub data yet (3 Dec 2026, asked for)
-  const FANS = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.FANS !== 'false';
+  // FANS: the Fan zones and pubs layer; off in Phase 1 (its token reads the window.v2Fans switch), which has no fan zone or pub data yet (3 Dec 2026, asked for)
+  const FANS = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.FANS === 'true';
   const url = (extra = 'reset') => `/wireframes/${p.page}?${['phone', 'theme=hifi', extra].filter(Boolean).join('&')}`;
   const $ = (s) => `#${id}${s}`;
   async function open(page, extra = 'reset', size = PHONE) {
