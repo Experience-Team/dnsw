@@ -159,15 +159,15 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 @media (hover: hover) { :root[data-theme="hifi"] .cn-phone #tp-tl-share:hover { background: var(--c-surface-2); } }
 
 /* Done cards (added, or on the waiting list) fold to a row in place: a 4:3 thumbnail, name and length, then the action row */
-.v1-ic.is-done { gap: var(--space-2); animation: v1-ic-fold 200ms var(--ease-out) both; }
-.v1-ic.is-done .v1-ic-main { display: grid; grid-template-columns: 88px 1fr; grid-template-areas: "img t" "img n"; column-gap: var(--space-3); row-gap: var(--space-1); align-content: start; align-items: start; }
-.v1-ic.is-done .v1-ic-img { grid-area: img; width: 88px; margin: 0; border-radius: var(--radius-md); }
-.v1-ic.is-done .v1-ic-t { grid-area: t; }
-.v1-ic.is-done .v1-ic-n { grid-area: n; font-size: var(--fs-lg); }
-.v1-ic.is-done .v1-ic-d, .v1-ic.is-done .v1-ic-how { display: none; }
-.v1-il-list:has(.v1-ic.is-done) { gap: var(--space-5); }
+.v1-ic.is-done:not(.is-added) { gap: var(--space-2); animation: v1-ic-fold 200ms var(--ease-out) both; }
+.v1-ic.is-done:not(.is-added) .v1-ic-main { display: grid; grid-template-columns: 88px 1fr; grid-template-areas: "img t" "img n"; column-gap: var(--space-3); row-gap: var(--space-1); align-content: start; align-items: start; }
+.v1-ic.is-done:not(.is-added) .v1-ic-img { grid-area: img; width: 88px; margin: 0; border-radius: var(--radius-md); }
+.v1-ic.is-done:not(.is-added) .v1-ic-t { grid-area: t; }
+.v1-ic.is-done:not(.is-added) .v1-ic-n { grid-area: n; font-size: var(--fs-lg); }
+.v1-ic.is-done:not(.is-added) .v1-ic-d, .v1-ic.is-done:not(.is-added) .v1-ic-how { display: none; }
+.v1-il-list:has(.v1-ic.is-done:not(.is-added)) { gap: var(--space-5); }
 @keyframes v1-ic-fold { from { opacity: .55; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .v1-ic.is-done { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .v1-ic.is-done:not(.is-added) { animation: none; } }
 
 /* One filter style: the nearby switch matches the ideas chips (outlined pills, the picked one filled) */
 .v1-md-sw.tp-seg { display: flex; flex-wrap: wrap; gap: var(--space-2); background: none; padding: 0; border: 0; }
@@ -245,8 +245,8 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 }
 
 /* 30 Nov 2026. A folded (added) card reads name first, then its length and travel time */
-.v1-ic.is-done .v1-ic-main { grid-template-areas: "img n" "img t"; }
-.v1-ic.is-done .v1-ic-tt { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
+.v1-ic.is-done:not(.is-added) .v1-ic-main { grid-template-areas: "img n" "img t"; }
+.v1-ic.is-done:not(.is-added) .v1-ic-tt { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
 /* Desktop: the ideas sit two to a row, so a screen shows several to choose from rather than one large picture */
 @media (min-width: 1024px) {
   .pv-device #tp-phone .v1-il-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7) var(--space-5); align-items: start; }
@@ -261,3 +261,14 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .tp-ps-l .tp-place-opt { min-height: 44px; padding: 0; border-bottom: 1px solid var(--c-line-soft); }
 .tp-ps .tp-place-none { padding: var(--space-2) 0; }
 #tp-ps-list { padding-top: var(--space-3); }
+
+/* An added idea keeps its card (9 Dec 2026, asked for): Added on the button, Move dates under it, revealed when it is added */
+.v1-ic-addcol { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); margin-left: auto; }
+.v1-ic-addcol .tp-add { margin-left: 0; }
+.v1-ic-mv { font-size: var(--fs-sm); }
+.v1-ic-row:has(.v1-ic-addcol) { align-items: flex-start; }
+.v1-ic-row:has(.v1-ic-addcol) .v1-ic-goes { padding-top: 8px; } /* its line sits level with Added */
+.v1-ic-mv.is-in { animation: v1-mv-in 240ms var(--ease-out) 120ms both; }
+@keyframes v1-mv-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .v1-ic-mv.is-in { animation: none; } }
+@media (min-width: 1024px) { .pv-device #tp-phone .v1-ic-addcol { margin-left: 0; } }

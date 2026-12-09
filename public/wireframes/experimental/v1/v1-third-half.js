@@ -1688,14 +1688,16 @@
           : '<button type="button" class="v1-ic-chg v1-ic-day" data-open="ideaday:' + esc(i.id) + '" aria-haspopup="dialog">' + lab + '</button>') + (fit.opt ? ' as an option' : '') + '</p>';
         h = '<div class="v1-ic-act"><div class="v1-ic-row">' + goes + h + '</div></div>';
       } else if (!pile) {
-        h = '<div class="v1-ic-row">' + (on && it && it.when ? '<p class="v1-ic-goes">On <b>' + esc(it.when) + '</b> <button type="button" class="v1-ic-chg" data-at-day="' + d + '">Change<span class="visually-hidden">: ' + esc(i.title) + '</span></button></p>' : '') + h + '</div>';
+        // Added (9 Dec 2026, asked for): the card stays as it was, Added on the button, and Move dates appears under it
+        var mvd = on && it ? '<button type="button" class="v1-ic-chg v1-ic-mv' + (ilPrev && !ilPrev[it.id] ? ' is-in' : '') + '" data-open="item:' + esc(it.id) + '" aria-haspopup="dialog">Move dates<span class="visually-hidden">: ' + esc(i.title) + '</span></button>' : '';
+        h = '<div class="v1-ic-row">' + (on && it && it.when ? '<p class="v1-ic-goes">On <b>' + esc(it.when) + '</b></p>' : '') + (mvd ? '<div class="v1-ic-addcol">' + h + mvd + '</div>' : h) + '</div>';
       }
     }
     return { key: key, html: h };
   }
   function ilCard(i, g) {
     var a = ilAct(i, g), tt = ideaTT(i);
-    var done = added('i:' + i.id) ? ' is-done' : ilLiked.indexOf(i.id) > -1 ? ' is-done is-wait' : '';   // finished cards fold to a row so what is left to choose stays in view
+    var done = added('i:' + i.id) ? ' is-done is-added' : ilLiked.indexOf(i.id) > -1 ? ' is-done is-wait' : '';   // waiting-list cards fold to a row; an added card stays as it was (9 Dec 2026)
     return '<li class="v1-ic' + (ilSeen[i.id] ? '' : ' is-pre') + done + '" data-ic="' + esc(i.id) + '"><button type="button" class="v1-ic-main" data-open="idea:' + esc(a.key) + '" aria-haspopup="dialog">' +
       '<span class="ph-img v1-ic-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
       '<span class="v1-ic-t"><span class="v1-ic-tag">' + esc(i.dur || '') + '</span>' + (tt ? '<span class="v1-ic-tt">' + esc(tt) + '</span>' : '') + '</span>' +
@@ -4175,6 +4177,8 @@
       else if (active.dataset.act === 'trip') keep = '#tp-third-trip [data-act="trip"]';
       else if (active.dataset.open && !pm.contains(active)) keep = '[data-open="' + CSS.escape(active.dataset.open) + '"]';
     }
+    // Hold the page (9 Dec 2026): a tap on Add on the page keeps that button where it was, so the line above it changing never shifts the card
+    var holdTop = keep && active.dataset.item && !active.closest('[role="dialog"], .tp-sheet, #tp-tl-panel') ? active.getBoundingClientRect().top : null;
     ITEMS = Object.assign({}, EVE_I); MODAL = Object.assign({}, EVE_M); // the plan's evening places keep working between redraws
     renderWatch();
     renderAlso();
@@ -4201,6 +4205,11 @@
     // The idea just added leaves the list: focus goes to the idea now in its place, else the list's heading
     if (!f && inIdeas && !scopeEl.hidden) { var adds = scopeEl.querySelectorAll('.tp-add'); f = (ideasAt > -1 && (adds[ideasAt] || adds[adds.length - 1])) || scopeEl.querySelector('.tp-tl-ideas-next, .tp-map-card-h') || scopeEl.querySelector('.tp-tl-ideas-h'); }
     if (f && f !== document.activeElement) f.focus({ preventScroll: true });
+    if (holdTop !== null && f && f.matches(keep)) {
+      var dy = f.getBoundingClientRect().top - holdTop, sc = f.parentElement;
+      while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      if (Math.abs(dy) >= 1) { if (sc && sc !== document.body) sc.scrollTop += dy; else window.scrollBy(0, dy); }
+    }
     notesRefresh();
   }
   /* The narrative plan page's kit (27 Nov 2026, v1-narrative.js): what a block needs from here, as functions so it always reads
