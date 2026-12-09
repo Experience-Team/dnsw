@@ -25,7 +25,7 @@
   var SW = [['plan', 'My plan'], ['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']];
   sec.innerHTML = '<h2 class="visually-hidden" id="v1-nar-title">Your trip</h2>' +
     '<p class="v1-nar-s" id="v1-nar-s1"></p><p class="v1-nar-s" id="v1-nar-s2"></p>' +
-    '<div class="v1-tm-sw" role="group" aria-label="Show on the map">' + SW.map(function (x) { return '<button type="button" class="v1-tm-swb" data-tm-sw="' + x[0] + '" aria-pressed="' + (x[0] === 'plan') + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="v1-tm-sw" role="group" aria-label="Show on the map">' + SW.map(function (x) { return '<button type="button" class="v1-tm-swb" data-tm-sw="' + x[0] + '" aria-pressed="' + (x[0] !== 'fans') + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('') + '</div>' +
     '<div class="v1-tm-slot" id="v1-tm-slot"><div class="v1-tm" id="v1-tm" role="group" aria-label="Trip map" tabindex="-1">' +
     '<svg class="v1-tm-base" aria-hidden="true" focusable="false"><g class="v1-tm-world"><path class="v1-tm-land" d="' + BM.land + '"/><path class="v1-tm-lake" d="' + BM.lakes + '"/></g><g class="v1-tm-routes"></g></svg>' +
     '<div class="v1-tm-over"><div class="v1-tm-names" aria-hidden="true"></div><div class="v1-tm-pins"></div></div>' +
@@ -68,7 +68,7 @@
      the drawing is worth looking at. Framed by itself, nothing sits closer than EDGE to the map's edge or under the controls. */
   var S_MIN = .3, S_MAX = 32, FIT_MAX = 10, EDGE = 24, CTL = 44, NEAR_KM = 40;
   var X0 = px([0, 150.3])[0], X1 = px([0, 152.6])[0], Y0 = px([-32.45, 0])[1], Y1 = px([-34.75, 0])[1];
-  var sw = { plan: true, ideas: false, fans: false }, cam = null, userMoved = false, full = false, busy = false;
+  var sw = { plan: true, ideas: true, fans: false }, cam = null, userMoved = false, full = false, busy = false;
   var back = null, ownSig = '', lastW = 0, lastH = 0, L = null, P0 = [], pinEls = {}, side = {};
   var SPOTS = window.v1FanSpots || [], KINDS = window.v1FanKinds || {};
 
