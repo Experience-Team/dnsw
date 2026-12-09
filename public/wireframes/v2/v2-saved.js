@@ -63,7 +63,7 @@
     if (it.kind === 'v2spot') {
       if (FANS_OFF) return null;   // no fan zones or pubs in Phase 1 yet (window.v2Fans)
       var sp = SPOTS.filter(function (x) { return x.id === it.ref; })[0]; if (!sp) return null;
-      return { id: it.id, type: 'Fan zone or pub', name: sp.name, line: (SPOT_KIND[sp.kind] || 'Fan zone') + ' · ' + sp.suburb + ' (sample)', place: { kind: 'spot', host_city: sp.city, location: sp.name + ', ' + sp.suburb, ll: sp.ll }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(sp.name)) + '" aria-hidden="true"></span>' };
+      return { id: it.id, type: 'Fan zone or pub', name: sp.name, line: (SPOT_KIND[sp.kind] || 'Fan zone') + ' · ' + sp.suburb, sample: true, place: { kind: 'spot', host_city: sp.city, location: sp.name + ', ' + sp.suburb, ll: sp.ll }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(sp.name)) + '" aria-hidden="true"></span>' };
     }
     // A region from Go beyond the match (2 Dec 2026): its picture, and how far it is
     if (it.kind === 'v2region') {
@@ -73,7 +73,7 @@
     // A place from an article's Places in this article (8 Dec 2026, the articles component): its kind and area, and the article
     if (it.kind === 'v2place') {
       var pa = window.v2Articles && window.v2Articles.placeBy(it.art, it.ref), pl = pa && pa.place; if (!pl) return null;
-      return { id: it.id, type: 'Place', name: pl.name, line: pl.kind + ' \u00b7 ' + pl.area + (pl.sample ? ' (sample)' : ''), place: { kind: 'spot', host_city: pl.city, location: pl.name + ', ' + pl.area, ll: pl.ll }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(pl.name)) + '" aria-hidden="true"></span>' };
+      return { id: it.id, type: 'Place', name: pl.name, line: pl.kind + ' \u00b7 ' + pl.area, sample: !!pl.sample, place: { kind: 'spot', host_city: pl.city, location: pl.name + ', ' + pl.area, ll: pl.ll }, pic: '<span class="ph-img v2-sv-pic" data-img="' + esc(slugImg(pl.name)) + '" aria-hidden="true"></span>' };
     }
     if (it.kind === 'v2art') {
       var a = ARTS.filter(function (x) { return x.slug === it.art; })[0]; if (!a) return null;
@@ -221,7 +221,7 @@
     }
     var ms = rs.filter(function (r) { return r.fixed; }), ad = rs.filter(function (r) { return !r.fixed; });
     var li = function (r) {
-      return '<li class="v2-sv-row' + (r.fixed ? ' v2-sv-row--match' : '') + '" data-id="' + esc(r.id) + '">' + r.pic + '<div class="v2-sv-t"><span class="v2-sv-kind">' + r.type + '</span>' + (r.away ? '<span class="v2-sv-name"><b>' + esc(r.name) + '</b> <span class="tp-tag tp-tag--away tp-tag--inline">Interstate</span></span>' : '<b>' + esc(r.name) + '</b>') + '<span class="v2-sv-line">' + esc(r.line) + '</span></div>' +
+      return '<li class="v2-sv-row' + (r.fixed ? ' v2-sv-row--match' : '') + '" data-id="' + esc(r.id) + '">' + r.pic + '<div class="v2-sv-t"><span class="v2-sv-kind">' + r.type + '</span>' + (r.away ? '<span class="v2-sv-name"><b>' + esc(r.name) + '</b> <span class="tp-tag tp-tag--away tp-tag--inline">Interstate</span></span>' : '<b>' + (r.sample ? '<span class="provenance-gap">' + esc(r.name) + '</span>' : esc(r.name)) + '</b>') + '<span class="v2-sv-line">' + esc(r.line) + '</span></div>' +
         (r.fixed ? '' : '<button type="button" class="v2-sv-rm" data-sv-rm="' + esc(r.id) + '" aria-label="Remove ' + esc(r.name) + ' from your plan">Remove</button>') + '</li>';
     };
     h += '<p class="v2-sv-count"><span>' + summary() + '</span>' + (ad.length ? '<button type="button" class="v2-sv-link" id="v2-sv-clear">Clear all</button>' : '') + '</p>';

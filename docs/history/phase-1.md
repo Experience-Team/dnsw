@@ -264,3 +264,10 @@ never ran.
 - Where the matches are: pinch to zoom; Later rounds beside a shorter count, with a smaller switch. Still one team (`WMMULTI` false).
 - Copy plan: For group chat. Drop goal: the logo bottom right, a wider Invite your mates, a picture for every result.
 - Handover: `docs/handovers/handover-home-teams-map-drop-goal-3-dec.md`.
+
+### 9 Dec 2026: annotations brought up to date; sample data marked by the pink wash only
+
+- Annotations: the section order, a note for an open article (Places in this article, dummy copy, made-up names in pink), Back
+  closing what is open, the versioned saved plan, the fan zones switch (`window.v2Fans`) and the handoff docs.
+- Your plan's rows mark a made-up place name in pink instead of adding "(sample)" to its line. A phrase marked inside a sentence
+  takes the wash on every line it wraps to (`v2/shared.css`). Drop goal's "· Sample" headings went (masters/drop-goal).

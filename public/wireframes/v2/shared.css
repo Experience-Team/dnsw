@@ -2015,6 +2015,15 @@ button.area-map-pin:hover { color: #111; }
 .pv-stage:not(.has-notes) :is(.provenance-gap, .provenance-unverified)::after { content: none; }
 .provenance-unverified::after { background: rgba(255, 234, 0, 0.05); }
 
+/* A phrase marked inside a line of text (a span) takes the wash as its own background, repeated on every line it wraps to.
+   The overlay above spans from the first line's start to the last line's end, which on a wrapped phrase drew a thin bar
+   (9 Dec 2026). The shadow carries the wash a little past the words, as the overlay's inset did, without moving them. */
+span.provenance-gap, span.provenance-unverified { -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: 4px; }
+span.provenance-gap::after, span.provenance-unverified::after { content: none; }
+span.provenance-gap { background: rgba(255, 0, 0, 0.05); box-shadow: 0 0 0 .2em rgba(255, 0, 0, 0.05); }
+span.provenance-unverified { background: rgba(255, 234, 0, 0.05); box-shadow: 0 0 0 .2em rgba(255, 234, 0, 0.05); }
+.pv-stage:not(.has-notes) :is(span.provenance-gap, span.provenance-unverified) { background: none; box-shadow: none; }
+
 /* ── Trust bar (contract-bound module) ── */
 .trust-module {
   display: flex;

@@ -270,3 +270,12 @@ Asked for after testing: on a match day a morning was filled and the afternoon s
 - The hero meets the header in the phone frame too. The team grid stays after a pick; several teams, with Clear teams; Pick another team in a sheet on phones. The map, precincts and share follow every team; Drop goal keeps the first.
 - Where the matches are: pinch to zoom; Later rounds beside a shorter count. Copy plan: For group chat. Drop goal: logo bottom right, wider Invite your mates, a picture for every result.
 - Handover: `docs/handovers/handover-home-teams-map-drop-goal-3-dec.md`.
+
+### 9 Dec 2026: sample data marked by the pink wash only; annotations brought up to date
+
+- The dashed Sample tag is gone (it wrapped badly beside a line such as "5 min walk from Sydney Olympic Park"), with its styles
+  (`v1/v1-fanzones.css` removed). The made-up part itself carries `provenance-gap`; a phrase inside a sentence takes the wash as
+  its own background on every line it wraps to (`v1/shared.css`). Drop goal's "· Sample" headings went too (masters/drop-goal);
+  the nation table's scores are washed instead. The route note ("The stops are real…") is a pink note, not a dashed box.
+- Annotations: the articles (dummy bodies, Places in this article with Add), the map pins' Add, the section order, six FAQs,
+  and every "marked Sample" now reads "marked in pink with Annotations on".

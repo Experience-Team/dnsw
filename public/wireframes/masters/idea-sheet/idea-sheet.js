@@ -17,7 +17,7 @@
      o.titleGap when it is a placeholder), the fit line (o.fit), Practical details (o.getting, the Getting there answer, and
      o.facts, rows after it), the description (o.desc, o.descTbc when it is still to come) and the links out (o.out, below).
    - out(o): See more on sydney.com (visitnsw.com outside Sydney) and Get directions, both in a new tab. o.title, o.where,
-     o.url (its real page; without one, the site's front page, marked with o.sample), o.outside, o.from (where they stay, the
+     o.url (its real page; without one, the site's front page, marked in pink when o.sample is true), o.outside, o.from (where they stay, the
      start of the directions; left out, the map app starts from wherever they are). Where the prototype has maps-links
      (Phase 1 and Experimental), o.ll is the place's coordinates and o.fromLL where they stay's: directions go by coordinates,
      never by name, and a place with no coordinates has no Get directions. */
@@ -48,7 +48,7 @@
     var M = window.__G__Maps, from = o.from || '', dir;
     if (M) { dir = M.directions(o.fromLL, o.ll); if (!o.fromLL) from = ''; }
     else dir = 'https://www.google.com/maps/dir/?api=1' + (from ? '&origin=' + encodeURIComponent(from + ', NSW, Australia') : '') + '&destination=' + encodeURIComponent(o.title + (o.where ? ', ' + o.where : '') + ', NSW, Australia');
-    return '<p class="tp-pm-links tp-pm-out"><span class="tp-pm-lk"><a class="tp-link" href="' + esc(url) + '" target="_blank" rel="noopener">See more on ' + site + NEWTAB + '</a>' + (sample && o.sample ? ' ' + o.sample : '') + '</span>' +
+    return '<p class="tp-pm-links tp-pm-out"><span class="tp-pm-lk' + (sample && o.sample ? ' provenance-gap' : '') + '"><a class="tp-link" href="' + esc(url) + '" target="_blank" rel="noopener">See more on ' + site + NEWTAB + '</a></span>' +
       (dir ? '<a class="tp-link" href="' + esc(dir) + '" target="_blank" rel="noopener">Get directions<span class="visually-hidden">' + (from ? ' from ' + esc(from) : '') + ' to ' + esc(o.title) + ' (opens in a new tab)</span></a>' : '') + '</p>';
   }
   function body(o) {

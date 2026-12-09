@@ -69,8 +69,6 @@ button.v1-nar-day { cursor: pointer; }
 /* Show more: a quiet full-width button under the list, not a stray underlined link */
 .v1-nar-blk .tp-blk-more { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; margin-top: var(--space-2); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md); background: none; text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink); }
 @media (hover: hover) { .v1-nar-blk .tp-blk-more:hover { background: var(--c-surface-2); } }
-/* Sample marks sit quietly: small, one hairline, the same everywhere */
-.v1-nar-blk .v1-sample, .v1-nar-blk .provenance-gap.v1-sample { padding: 0 5px; border-width: 1px; font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .08em; line-height: 1.7; vertical-align: .1em; }
 /* A day's label inside a run of free days: quiet, so the run's heading leads */
 .v1-nar-blk .tp-grp { margin: var(--space-4) 0 0; font-size: var(--fs-sm); font-weight: var(--fw-semi); letter-spacing: 0; text-transform: none; color: var(--c-ink-2); }
 .v1-nar-blk .tp-fday:first-child .tp-grp { margin-top: var(--space-2); }
@@ -137,10 +135,6 @@ button.v1-nar-day { cursor: pointer; }
 #v1-nar-s2 { margin-bottom: 24px; } /* the map follows the sentences directly (27 Nov 2026) */
 
 .v1-sp-lead { margin-bottom: var(--space-4); }
-
-/* Sample tags inside the narrative's sentences show only with Annotations on (28 Nov 2026): they broke the voice of the page. The
-   cards keep theirs. */
-#tp-stage:not(.has-notes) .v1-nar-blk :is(p, .v1-ao-r) .v1-sample { display: none; }
 
 /* Each day's heading sticks under the floating nav (28 Nov 2026): the whole heading on one line (tile, title, date), the page's own
    colour behind it, across the page, so cards scrolling under it never show through. It sticks inside its own day, so the next day's

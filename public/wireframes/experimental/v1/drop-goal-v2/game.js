@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:918b046fee1a copy:9933acec4439 */
+/* COPY of masters/drop-goal/game.js for Phase 2 (ex-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:918b046fee1a copy:9933acec4439 */
 /* Drop goal: the kick screen.
    Mechanic: concept lab card 10 (dnsw-discovery-gallery, concept-lab/cards/5c-dropgoal.html), ported unchanged except
    the kick window (see T): the timings, how a kick is judged (contact), the two miss lines, the next ball arriving with a pass, and a tap at

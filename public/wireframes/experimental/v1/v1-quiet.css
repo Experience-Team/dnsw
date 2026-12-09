@@ -48,8 +48,6 @@
 /* The questions' choices: soft tints until chosen, solid ink once chosen */
 #tp-phone .tp-chip[aria-pressed="false"] { border-color: transparent; background: var(--v1-tint); }
 @media (hover: hover) { #tp-phone .tp-chip[aria-pressed="false"]:hover { background: var(--v1-tint-hover); } }
-/* Sample marks are the same quiet size everywhere, fan zones included */
-#tp-phone .v1-sample { padding: 0 5px; border-width: 1px; font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .08em; line-height: 1.7; }
 /* A fan zone's or village's kind: a soft label, not a black block that competes with Add */
 #tp-phone .v1-fz-kind { padding: 0 6px; border: 0; background: var(--v1-tint); color: var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .08em; line-height: 1.7; }
 /* Wide screens: the days answer spans the grid. The months stay stacked everywhere (29 Nov 2026): side by side they were too narrow in the plan panel and the question's column */

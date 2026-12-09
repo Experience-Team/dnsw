@@ -1,3 +1,0 @@
-/* The Sample tag (26 Nov 2026). The fan zone cards that also lived here moved to the articles component on 2 Dec 2026
-   (masters/articles: the fan zones article draws them), with the script that drew them (v1/v1-fanzones.js, removed). */
-.v1-sample { flex: none; padding: 1px 8px; border: var(--bw-1) dashed currentColor; font-size: var(--fs-2xs); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: .04em; color: var(--c-ink-2); }

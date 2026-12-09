@@ -133,6 +133,8 @@
     // A new page starts at its top, under the header and capsule, with focus on its title
     pbody.scrollTop = 0;
     var t = document.getElementById('tp-art-title'); if (t) t.focus({ preventScroll: true });
+    // The annotations list the article's note in place of Home's (9 Dec 2026)
+    if (window.v2Notes) window.v2Notes();
   }
   function closeArt(opts) {
     if (!reading) return;
@@ -145,6 +147,8 @@
     pbody.scrollTop = backY;
     // Focus goes back to what opened it: a card, or a link elsewhere on Home (Read the match day guide)
     if (!opts.quiet) { var b = backEl && backEl.isConnected ? backEl : reads.querySelector('[data-read="' + CSS.escape(backSlug || '') + '"]'); if (b) b.focus({ preventScroll: true }); }
+
+    if (window.v2Notes) window.v2Notes();
   }
   function back() { if (pushed && history.state && history.state.tpArt) history.back(); else closeArt(); }
   phone.addEventListener('click', function (e) {

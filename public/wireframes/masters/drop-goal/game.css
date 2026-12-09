@@ -56,8 +56,7 @@ body { background: var(--pitch); overflow: hidden; font-family: var(--ui); color
 .dg-table { position: absolute; top: 84px; left: var(--pad-x); width: 172px; padding: 12px; background: var(--table); color: var(--table-ink); cursor: default; font: 700 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
 .dg-table-h { margin: 0 0 8px; font: inherit; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
 .dg-sample { position: relative; }
-/* High fidelity carries no Sample wording (28 Nov 2026): the word in a heading is hidden; with Annotations on it shows again */
-:root:not([data-theme="wireframe"]):not(.has-notes) .dg-sample-word { display: none; }
+/* Sample data is marked by the pink wash alone, with Annotations on (9 Dec 2026: the word Sample in the headings went) */
 .has-notes .dg-sample { background-color: var(--sample); border-radius: var(--r-chip); }
 .has-notes .dg-sample.has-img::after { content: ''; position: absolute; inset: 0; background: var(--sample); }
 .dg-rows { margin: 0; padding: 0; list-style: none; }
