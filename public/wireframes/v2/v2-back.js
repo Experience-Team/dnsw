@@ -67,7 +67,8 @@
   });
 
   function start() {
-    new MutationObserver(later).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'inert', 'aria-hidden'] });
+    // Straight away, not on the next frame: Back pressed the moment a sheet shows must already find the entry
+    new MutationObserver(function () { if (raf) { cancelAnimationFrame(raf); } sync(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'inert', 'aria-hidden'] });
     later();
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
