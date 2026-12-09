@@ -154,3 +154,10 @@
 /* Full width (desktop): the days sit beside the calendar, so there is no choice of view */
 .rb-wide-body .rb-view { display: none; }
 .pd-go .tp-ico path { fill: none; stroke: currentColor; }
+/* The date, what kind of day it is, the stepper and the away mark sit on the sheet's centre line (9 Dec 2026, asked for);
+   what the day holds below them stays left, where lists read */
+.pd-t, .pd .pd-k { text-align: center; }
+.pd .pd-k--day { text-align: left; }
+.pd-t + .pd-k--day { margin-top: var(--space-4); }
+.pd-set { align-items: center; }
+.pd-stp { margin-left: 0; }

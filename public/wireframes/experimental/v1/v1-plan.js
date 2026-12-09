@@ -283,7 +283,7 @@
       for (var d = a; d <= z; d++) {
         var x = M0.byD[d]; if (!x) continue;
         var k = (many ? [dayLabel(d)] : []).concat(x.kinds.filter(function (q) { return q !== 'Away'; }));
-        if (k.length) h += '<p class="rb-r-k pd-k">' + esc(k.join(' · ')) + '</p>';
+        if (k.length) h += '<p class="rb-r-k pd-k' + (many ? ' pd-k--day' : '') + '">' + esc(k.join(' · ')) + '</p>';
         h += '<div class="pd-day">' + bodyHtml(x, true) + '</div>';
       }
       return h + '</div>';
