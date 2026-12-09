@@ -15,7 +15,7 @@
   function VN(v) { return window.cnVenue ? window.cnVenue(v) : v; }
   var tp = window.tpPicker, phone = document.getElementById('tp-phone');
   if (!tp || !phone) return;
-  var FX = window.cnFixtures || [], VC = window.cnVenueCity || {}, HL = window.cnHostHighlights || {}, TRIPS = window.cnTrips || [];
+  var FX = window.cnFixtures || [], VC = window.cnVenueCity || {}, TRIPS = window.cnTrips || [];
   var DEST = window.cnDestinations || [];
   var esc = tp.esc, state = tp.state, reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   function $(id) { return document.getElementById(id); }
@@ -171,26 +171,47 @@
   /* ---------- 4. The map and the match list: the where-the-matches component (ex-where-the-matches.js, a copy of
      masters/where-the-matches; 1 Dec 2026). It draws into #ex-wm and redraws itself when the team changes ---------- */
 
-  /* ---------- 6. Make more of match day: the venue precincts ---------- */
+  /* ---------- 6. Make more of match day: the venue precincts, a row of cards that scrolls sideways (9 Dec 2026) ----------
+     It was a stack of boxed cards, each with the stadium, dates, a line, three highlights and a link, which was too much
+     (9 Dec 2026, asked for). Each card is now a picture of the stadium, the precinct's name, where it is, one line on what is
+     beside it, and two links: the stadium (its details sheet, the same one a stadium pin on the map opens, check 10) and the
+     place (its page on sydney.com or visitnsw.com, in a new tab). The row runs to the screen's edge like Go beyond the match.
+     With a team that plays in NSW, its precincts come first, tagged; the others follow in the same row (the collapsed Other
+     match precincts went with the stack). pic: the stadium pictures in assets/images, the same as the stadium sheet's */
   var VEN = [
-    { v: 'Sydney Football Stadium', name: 'Moore Park', city: 'Sydney', line: '{v}, with the cricket ground, the parklands and the Entertainment Quarter beside it.', link: null },
-    { v: 'Stadium Australia', name: 'Sydney Olympic Park', city: 'Sydney', line: '{v} and the Olympic precinct: pools, a surf park and 35 km of paths.', link: ['https://www.sydney.com/destinations/sydney/sydney-west/sydney-olympic-park', 'sydney.com'] },
-    { v: 'Newcastle Stadium', name: 'Newcastle', city: 'Newcastle', line: '{v} at Broadmeadow, a short trip from the harbour, the baths and the beaches.', link: ['https://www.visitnsw.com/destinations/north-coast/newcastle-area', 'visitnsw.com'] }
+    { v: 'Sydney Football Stadium', name: 'Moore Park', city: 'Sydney', pic: 'home-stadium-moore-park', line: 'The cricket ground, Centennial Parklands and the Entertainment Quarter are next door.', link: ['https://www.sydney.com/destinations/sydney/sydney-east/moore-park', 'sydney.com'] },
+    { v: 'Stadium Australia', name: 'Sydney Olympic Park', city: 'Sydney', pic: 'home-stadium-olympic-park', line: 'Pools, a surf park and 35 km of paths around the Olympic precinct.', link: ['https://www.sydney.com/destinations/sydney/sydney-west/sydney-olympic-park', 'sydney.com'] },
+    { v: 'Newcastle Stadium', name: 'Newcastle', city: 'Newcastle', pic: 'home-stadium-newcastle', line: 'At Broadmeadow, a short trip from the harbour, the ocean baths and the beaches.', link: ['https://www.visitnsw.com/destinations/north-coast/newcastle-area', 'visitnsw.com'] }
   ];
-  var venuesEl = $('v1-p-venues-list'), venuesIntro = $('v1-p-venues-intro'), moreEl = null;
+  var venuesEl = $('v1-p-venues-list'), venuesIntro = $('v1-p-venues-intro');
+  venuesEl.setAttribute('aria-label', 'Match precincts');
   function venueHTML(x, ts) {
-    var mine = FX.filter(function (f) { return !f.a && f.v === x.v && plays(f, ts); }), who = ts.filter(function (n) { return mine.some(function (f) { return sidesOf(f).indexOf(n) > -1; }); }), hl = (HL[x.v] || []).slice(0, 3);
-    // The team's precinct carries a tag, not a border, so it doesn't read as a picked option (3 Dec 2026, asked for after testing).
-    // "[Team] play here" is a placeholder label; the match dates follow it
+    var mine = FX.filter(function (f) { return !f.a && f.v === x.v && plays(f, ts); }), who = ts.filter(function (n) { return mine.some(function (f) { return sidesOf(f).indexOf(n) > -1; }); });
+    // The team's precinct carries a tag with its match dates, not a border, so it doesn't read as a picked option (3 Dec 2026).
+    // "[Team] play here" is a placeholder label
     return '<li class="v1-p-venue' + (mine.length ? ' is-yours' : '') + '" data-v1-ven="' + esc(x.v) + '">' +
-      (mine.length ? '<p class="v1-p-venue-tag">' + esc(names(who)) + ' play here</p>' : '') +
-      '<h4 class="v1-p-venue-t">' + esc(x.name) + '</h4><p class="v1-p-venue-s">' + esc(VN(x.v)) + ', ' + esc(x.city) + '</p>' +
-      (mine.length ? '<p class="v1-p-venue-y">' + mine.map(function (f) { return esc(f.d); }).join(', ') + '</p>' : '') +
-      '<p class="v1-p-venue-l">' + esc(x.line.replace('{v}', VN(x.v))) + '</p>' +
-      (hl.length ? '<ul class="v1-p-venue-h">' + hl.map(function (h) { return '<li>' + esc(h.venue ? VN(x.v) : h.title) + '</li>'; }).join('') + '</ul>' : '') +
-      (x.link ? '<a class="tp-link tp-out" href="' + x.link[0] + '" target="_blank" rel="noopener">More about ' + esc(x.name) + ' on ' + x.link[1] + '<span class="visually-hidden"> (opens in a new tab)</span></a>'
-        : '<p class="tp-home-ph">[Sample: the link to the Moore Park page is to come]</p>') + '</li>';
+      '<span class="v1-p-venue-pic provenance-gap"><img class="v1-p-venue-img" src="assets/images/' + x.pic + '.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">' +
+      (mine.length ? '<span class="v1-p-venue-tag">' + esc(names(who)) + ' play here</span>' : '') + '</span>' +
+      '<h4 class="v1-p-venue-t">' + esc(x.name) + '</h4>' +
+      '<p class="v1-p-venue-s">' + esc(VN(x.v)) + ', ' + esc(x.city) + (mine.length ? '<span class="v1-p-venue-y"> · ' + mine.map(function (f) { return esc(f.d); }).join(', ') + '</span>' : '') + '</p>' +
+      '<p class="v1-p-venue-l provenance-gap">' + esc(x.line) + '</p>' +
+      '<p class="v1-p-venue-links">' +
+        (window.exMatchesSheet ? '<button type="button" class="tp-link" data-v1-stadium="' + esc(x.v) + '">' + esc(VN(x.v)) + '</button>' : '') +
+        '<a class="tp-link tp-out" href="' + x.link[0] + '" target="_blank" rel="noopener">' + esc(x.name) + ' on ' + x.link[1] + '<span class="visually-hidden"> (opens in a new tab)</span></a></p></li>';
   }
+  // The stadium link opens the stadium's details where the person is (check 8), and closing it brings focus back here
+  venuesEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-v1-stadium]'); if (!b || !window.exMatchesSheet) return;
+    window.exMatchesSheet.open('venue:' + b.getAttribute('data-v1-stadium'), b);
+  });
+  /* The row runs to the edge of the screen on a phone, and of the window on desktop, past the page's margins, as Go beyond the
+     match's does: the bleed is the gap between the scrolling page and this section, each side */
+  (function () {
+    var sec = $('v1-p-venues'), scroller = sec && sec.closest('.tp-body');
+    function bleed() { if (!scroller || !sec.offsetParent) return; var g = Math.max(0, Math.round((scroller.clientWidth - sec.clientWidth) / 2 * 100) / 100); sec.style.setProperty('--v1-p-bleed', g + 'px'); }
+    if (window.ResizeObserver && scroller) { var ro = new ResizeObserver(bleed); ro.observe(scroller); ro.observe(sec); }
+    bleed();
+  })();
   function renderVenues(animate) {
     var ts = teams(), first = {};
     FX.forEach(function (f, i) { if (!f.a && plays(f, ts) && first[f.v] == null) first[f.v] = i; });
@@ -198,23 +219,13 @@
       var ia = first[a.v] == null ? 1e6 : first[a.v], ib = first[b.v] == null ? 1e6 : first[b.v];
       return ia - ib || VEN.indexOf(a) - VEN.indexOf(b);
     });
-    var before = {};
-    [].slice.call(venuesEl.children).forEach(function (li) { before[li.getAttribute('data-v1-ven')] = li.getBoundingClientRect(); });
-    /* With a team that plays in NSW, its precincts come first and the others wait under a collapsed Other match precincts
-       (3 Dec 2026, asked for after testing: the tester couldn't see why every stadium showed when their match is at one).
-       With no team, or one with no NSW match, all three show alike. "Other match precincts" is a placeholder label */
-    var yours = order.filter(function (x) { return first[x.v] != null; }), rest = order.filter(function (x) { return first[x.v] == null; });
-    if (!yours.length) { yours = order; rest = []; }
-    var wasOpen = !!(moreEl && moreEl.open);
-    venuesEl.innerHTML = yours.map(function (x) { return venueHTML(x, ts); }).join('');
-    if (moreEl) moreEl.remove(); moreEl = null;
-    if (rest.length) {
-      moreEl = document.createElement('details'); moreEl.className = 'v1-p-venues-more'; moreEl.open = wasOpen;
-      moreEl.innerHTML = '<summary class="v1-p-venues-sum">Other match precincts <span class="v1-p-venues-n">(' + rest.length + ')</span></summary><ul class="v1-p-venues-list">' + rest.map(function (x) { return venueHTML(x, ts); }).join('') + '</ul>';
-      venuesEl.parentNode.insertBefore(moreEl, venuesEl.nextSibling);
-    }
+    var before = {}, was = [].map.call(venuesEl.children, function (li) { before[li.getAttribute('data-v1-ven')] = li.getBoundingClientRect(); return li.getAttribute('data-v1-ven'); }).join('|');
+    venuesEl.innerHTML = order.map(function (x) { return venueHTML(x, ts); }).join('');
     var here = ts.filter(function (n) { return nswOf(n).length; });
     venuesIntro.textContent = here.length ? 'Where ' + names(here) + ' play comes first. Each precinct has more to do than the game.' : 'Three precincts host the matches. Each has more to do than the game.';
+    // A new order starts the row at its first card, so the team's precinct is the one showing
+    var moved = was && was !== order.map(function (x) { return x.v; }).join('|');
+    if (moved && venuesEl.scrollLeft) venuesEl.scrollTo({ left: 0, behavior: animate && !reduce.matches ? 'smooth' : 'auto' });
     if (animate && !reduce.matches) {
       [].slice.call(venuesEl.children).forEach(function (li, i) {
         var b = before[li.getAttribute('data-v1-ven')]; if (!b || !li.animate) { fade(li, { delay: i * 40 }); return; }
