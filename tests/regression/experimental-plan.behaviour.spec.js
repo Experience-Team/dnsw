@@ -397,7 +397,7 @@ test.describe('Phase 2: one current stay and one set of days', () => {
 
   test('changing where you stay and your first day leaves no trace of the old ones', async ({ page }) => {
     await page.addInitScript(() => { window.__shares = []; let v; Object.defineProperty(window, 'tpShare', { configurable: true, get: () => v, set(x) { v = x; const c = x.create; x.create = (s) => { window.__shares.push(s); return c(s); }; } }); });
-    // Wales, 13 to 20 Oct, staying in Surry Hills (found through Or find a place in NSW)
+    // Wales, 13 to 20 Oct, staying in Surry Hills (found through Find a place in NSW)
     await page.goto(URL);
     await page.getByText('Plan your 3rd half', { exact: true }).first().click();
     await page.locator('.tp-card2:visible', { hasText: /Wales/ }).first().click();
@@ -406,7 +406,7 @@ test.describe('Phase 2: one current stay and one set of days', () => {
     await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
     await page.getByRole('button', { name: /^Next/ }).last().click();
     await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026), as they start
-    await page.getByRole('button', { name: /Or find a place in NSW/ }).click();
+    await page.getByRole('button', { name: /Find a place in NSW/ }).click();
     await page.locator('input[type=search]:visible').last().fill('Surry');
     await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
     await page.getByRole('button', { name: /See your plan/ }).click();
@@ -476,7 +476,7 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
     await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
     await page.getByRole('button', { name: /^Next/ }).last().click();
     await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026), as they start
-    await page.getByRole('button', { name: /Or find a place in NSW/ }).click();
+    await page.getByRole('button', { name: /Find a place in NSW/ }).click();
     await page.locator('input[type=search]:visible').last().fill('Surry');
     await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
     await page.getByRole('button', { name: /See your plan/ }).click();
