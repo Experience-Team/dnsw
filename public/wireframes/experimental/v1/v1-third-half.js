@@ -1471,7 +1471,7 @@
         var k0 = on.indexOf(null) > -1 ? null : Math.min.apply(null, on), pre = k0 === null ? 0 : k0 - MATCH_PAD - AM[0];
         var mk = function () { var c = { s: 'match' }; if (ms && ms !== 'away') c.m = ms.slice(); else c.w = scr; return c; };
         if (r.am.s === 'free') r.am = pre >= PRE_MIN ? { s: 'free', pre: true } : mk();
-        if (r.pm.s === 'free') r.pm = mk();
+        if (r.pm.s === 'free' || (d === z && d !== a)) r.pm = mk();   // the last day's match keeps its afternoon: they head home after it, not before (9 Dec 2026)
       }
       rows.push(r); rowOf[d] = r;
     }
@@ -1683,19 +1683,21 @@
       var goes = '';
       if (fit) {
         // The day is a link: on a card it opens Choose a day; on the waiting list it opens the timeline (Your plan), where it can be moved
-        var lab = '<b>' + esc(fit.opt ? fit.when : fit.when) + '</b>' + window.tpIcons.edit + '<span class="visually-hidden">: change the day for ' + esc(i.title) + '</span>';
+        var lab = '<b>' + esc(fit.opt ? fit.when : fit.when) + '</b>' + window.tpIcons.cal + '<span class="visually-hidden">: change the day for ' + esc(i.title) + '</span>';
         goes = '<p class="v1-ic-goes">Suggested: ' + (pile ? '<button type="button" class="v1-ic-chg v1-ic-day" data-wl-plan="' + fit.d + '" data-wl-id="' + esc(i.id) + '" aria-haspopup="dialog">' + lab + '</button>'
           : '<button type="button" class="v1-ic-chg v1-ic-day" data-open="ideaday:' + esc(i.id) + '" aria-haspopup="dialog">' + lab + '</button>') + (fit.opt ? ' as an option' : '') + '</p>';
         h = '<div class="v1-ic-act"><div class="v1-ic-row">' + goes + h + '</div></div>';
       } else if (!pile) {
-        h = '<div class="v1-ic-row">' + (on && it && it.when ? '<p class="v1-ic-goes">On <b>' + esc(it.when) + '</b> <button type="button" class="v1-ic-chg" data-at-day="' + d + '">Change<span class="visually-hidden">: ' + esc(i.title) + '</span></button></p>' : '') + h + '</div>';
+        // Added (9 Dec 2026, asked for): the card stays as it was, Added on the button, and Move dates appears under it
+        var mvd = on && it ? '<button type="button" class="v1-ic-chg v1-ic-mv' + (ilPrev && !ilPrev[it.id] ? ' is-in' : '') + '" data-open="item:' + esc(it.id) + '" aria-haspopup="dialog">Move dates<span class="visually-hidden">: ' + esc(i.title) + '</span></button>' : '';
+        h = '<div class="v1-ic-row">' + (on && it && it.when ? '<p class="v1-ic-goes">On <b>' + esc(it.when) + '</b></p>' : '') + (mvd ? '<div class="v1-ic-addcol">' + h + mvd + '</div>' : h) + '</div>';
       }
     }
     return { key: key, html: h };
   }
   function ilCard(i, g) {
     var a = ilAct(i, g), tt = ideaTT(i);
-    var done = added('i:' + i.id) ? ' is-done' : ilLiked.indexOf(i.id) > -1 ? ' is-done is-wait' : '';   // finished cards fold to a row so what is left to choose stays in view
+    var done = added('i:' + i.id) ? ' is-done is-added' : ilLiked.indexOf(i.id) > -1 ? ' is-done is-wait' : '';   // waiting-list cards fold to a row; an added card stays as it was (9 Dec 2026)
     return '<li class="v1-ic' + (ilSeen[i.id] ? '' : ' is-pre') + done + '" data-ic="' + esc(i.id) + '"><button type="button" class="v1-ic-main" data-open="idea:' + esc(a.key) + '" aria-haspopup="dialog">' +
       '<span class="ph-img v1-ic-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
       '<span class="v1-ic-t"><span class="v1-ic-tag">' + esc(i.dur || '') + '</span>' + (tt ? '<span class="v1-ic-tt">' + esc(tt) + '</span>' : '') + '</span>' +
@@ -1823,10 +1825,23 @@
       if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); body = '<span class="v1-bd-tk">Taken by ' + esc(tk ? tk.title : 'an idea') + ', ' + esc(((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase()) + '</span>'; }
       else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
       else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : 'Taken by the match') + '</span>';
-      else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : 'Not available' + (sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? ', after you leave' : '')) + '</span>';
+      else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available') + '</span>';
       else body = '<span class="v1-bd-free">Free</span>' + bdFillHtml(r, sg.b, sg.lab);
       return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
-    }).join('') + '</ul>';
+    }).join('') + '</ul>' + (last ? bdStayHtml(r.d) : '');
+  }
+  /* Stay longer (9 Dec 2026, asked for): under the last day, a stepper adds days after it. Nothing changes until Add; the
+     number is kept if the plan closes first (check 10, unconfirmed input). The axis ends on 13 Nov. Placeholder copy. */
+  var bdStay = 0;
+  function bdStayHtml(z) {
+    var room = 43 - z; if (room < 1) return '';
+    var n = Math.min(bdStay, room), lab = n + (n === 1 ? ' day' : ' days');
+    return '<div class="v1-bd-stay" role="group" aria-labelledby="v1-bd-stay-h"><p class="v1-bd-stay-h" id="v1-bd-stay-h">Staying longer?</p><div class="v1-bd-stay-row">' +
+      '<div class="v1-stp"><button type="button" class="v1-stp-b" data-bd-stay="-1" aria-label="One day fewer"' + (n ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
+      '<output class="v1-stp-v" aria-live="polite">' + esc(lab) + '</output>' +
+      '<button type="button" class="v1-stp-b" data-bd-stay="1" aria-label="One more day"' + (n < room ? '' : ' disabled') + '>' + window.tpIcons.add + '</button></div>' +
+      (n ? '<button type="button" class="v1-bd-stay-go" data-bd-stay-go="' + n + '">Add ' + esc(lab) + '</button>' : '') + '</div>' +
+      (n ? '<p class="v1-bd-stay-n">Your last day becomes ' + esc(dayLabel(z + n)) + '.</p>' : '') + '</div>';
   }
   /* A free half day has its own way in (3 Dec 2026, asked for after testing: an afternoon said Free and nothing showed how to fill
      it). Add an idea opens, in place, the half-day ideas that fit, nearest first to what is on the other half of that day (the
@@ -1846,7 +1861,7 @@
     var key = r.d + (b || 'all'), part = lab.toLowerCase(), f = b ? bdFillList(r, b) : null, all = b ? null : ideasForDay(r.d);
     if (b ? !f.list.length : !all.length) return '';
     var open = bdFill === key, when = dayLabel(r.d) + (b ? ', ' + part : '');
-    var h = ' <button type="button" class="rb-act v1-bd-add" data-bd-fill="' + key + '" aria-expanded="' + open + '">' + window.tpIcons.add + '<span>Add an idea</span><span class="visually-hidden"> for ' + esc(when) + '</span></button>';
+    var h = ' <button type="button" class="rb-act v1-bd-add" data-bd-fill="' + key + '" aria-expanded="' + open + '">' + '<span>Show more ideas</span><span class="visually-hidden"> for ' + esc(when) + '</span><svg class="v1-bd-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';   // Show more ideas with a chevron (9 Dec 2026, asked for: Add an idea beside each idea's Add read as two adds)
     if (!open) return h;
     var hd = b ? 'Half-day ideas, nearest to ' + (f.from ? f.from.title : basePlace() || 'where you\u2019re staying') + ' first' : 'Ideas that fit ' + dayLabel(r.d);
     var rows = b ? f.list.slice(0, 5).map(function (x) {
@@ -1885,7 +1900,20 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go]'); if (!b) return; var d = b.dataset;
+    if (d.bdStay) { bdStay = Math.max(0, bdStay + +d.bdStay); var inPanel = !!b.closest('#tp-tl-panel'); renderBlk('[data-bd-stay="' + d.bdStay + '"]');
+      // The same button keeps focus; at either end it is disabled, so focus moves to the other one
+      var sc = inPanel ? document.getElementById('tp-tl-panel') : phone, nb = sc && sc.querySelector('[data-bd-stay="' + d.bdStay + '"]');
+      if (nb && nb.disabled) { var ob = sc.querySelector('[data-bd-stay="' + (-d.bdStay) + '"]'); if (ob) ob.focus({ preventScroll: true }); }
+      return; }
+    if (d.bdStayGo) {
+      var t0 = trip(), s0 = stay(); if (!t0 || !s0) return;
+      var to = isoOf(s0.z + +d.bdStayGo), was = snap(); bdStay = 0;
+      tp.setTrip(Object.assign({}, t0, { to: to }));
+      tp.say('Your days: ' + tp.isoRange(t0.from, to) + '.');
+      changedSince(was, '');   // no toast: the new days show right where they acted, and a toast would sit over the stepper (check 11)
+      renderBlk('.v1-stp-b:not(:disabled)'); return;
+    }
     if (d.bdFill) { bdFill = bdFill === d.bdFill ? '' : d.bdFill; renderBlk(bdFill ? '.v1-bd-fl .tp-add' : '[data-bd-fill="' + d.bdFill + '"]'); return; }
     if (d.bdPut) {
       var at = /^(\d+)(am|pm)$/.exec(d.bdAt), idea = IDEAS.filter(function (x) { return x.id === d.bdPut; })[0], g = stayGrid(), row = g && at && g.rows.filter(function (x) { return x.d === +at[1]; })[0];
@@ -4175,6 +4203,8 @@
       else if (active.dataset.act === 'trip') keep = '#tp-third-trip [data-act="trip"]';
       else if (active.dataset.open && !pm.contains(active)) keep = '[data-open="' + CSS.escape(active.dataset.open) + '"]';
     }
+    // Hold the page (9 Dec 2026): a tap on Add on the page keeps that button where it was, so the line above it changing never shifts the card
+    var holdTop = keep && active.dataset.item && !active.closest('[role="dialog"], .tp-sheet, #tp-tl-panel') ? active.getBoundingClientRect().top : null;
     ITEMS = Object.assign({}, EVE_I); MODAL = Object.assign({}, EVE_M); // the plan's evening places keep working between redraws
     renderWatch();
     renderAlso();
@@ -4201,6 +4231,11 @@
     // The idea just added leaves the list: focus goes to the idea now in its place, else the list's heading
     if (!f && inIdeas && !scopeEl.hidden) { var adds = scopeEl.querySelectorAll('.tp-add'); f = (ideasAt > -1 && (adds[ideasAt] || adds[adds.length - 1])) || scopeEl.querySelector('.tp-tl-ideas-next, .tp-map-card-h') || scopeEl.querySelector('.tp-tl-ideas-h'); }
     if (f && f !== document.activeElement) f.focus({ preventScroll: true });
+    if (holdTop !== null && f && f.matches(keep)) {
+      var dy = f.getBoundingClientRect().top - holdTop, sc = f.parentElement;
+      while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight && /(auto|scroll)/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      if (Math.abs(dy) >= 1) { if (sc && sc !== document.body) sc.scrollTop += dy; else window.scrollBy(0, dy); }
+    }
     notesRefresh();
   }
   /* The narrative plan page's kit (27 Nov 2026, v1-narrative.js): what a block needs from here, as functions so it always reads
