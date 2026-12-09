@@ -80,32 +80,32 @@ test.describe('Version 2', () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tp-pick-v1')).added)).toEqual([]);
   });
 
-  // Share and export options (30 Nov 2026; the shared component since 3 Dec 2026): Phase 2's options in its three groups, always all
-  // there; Add to calendar and Add to maps list each match, watch party or place with a link for each app, or say there is nothing yet
-  test('Your plan, Share and export options: Phase 2\'s options in its groups, with calendar and maps links for each app', async ({ page }) => {
+  // Share and export options (30 Nov 2026; the shared component since 3 Dec 2026): the options in three groups, always all there.
+  // Since 9 Dec 2026 the calendar and map links sit under the lines of Copy plan's full text, not in two options of their own
+  test('Your plan, Share and export options: the options in their groups, with calendar and maps links under the lines of the full plan', async ({ page }) => {
     const ids = () => sheet(page).locator('.v2-ss-row').evaluateAll((els) => els.map((e) => e.id.replace('v2-ss-', '')));
     const toShare = async () => { await planBtn(page).click(); await sheet(page).locator('#v2-sv-share').click(); await expect(sheet(page).locator('#v2-sv-title')).toHaveText('Share and export options'); };
-    // an article alone: every option is there, and calendar and maps say there is nothing yet
+    // an article alone: every option is there, and nothing in the plan has a link yet
     await homeWithPlan(page, { arts: 1 });
     await toShare();
     expect(await sheet(page).locator('.cn-sub').allInnerTexts()).toEqual(['Share', 'Keep a copy', 'Open in your apps']);
-    expect(await ids()).toEqual(['share', 'link', 'mailrow', 'copy', 'cal', 'maps', 'csv', 'sheet']);
-    await sheet(page).locator('#v2-ss-cal').click();
-    await expect(sheet(page).locator('.v2-ss-cal-none')).toHaveText('Nothing with a date yet. Pick a team and their matches show here.');
-    await sheet(page).locator('#v2-ss-maps').click();
-    await expect(sheet(page).locator('.v2-ss-cal-none')).toHaveText('Nothing to map yet. Places you add from Drop goal show here.');
+    expect(await ids()).toEqual(['share', 'link', 'mailrow', 'copy', 'csv', 'sheet']);
+    await sheet(page).locator('#v2-ss-copy').click();
+    await expect(sheet(page).locator('#v2-ss-peek-text')).toBeVisible();
+    await expect(sheet(page).locator('.v2-ss-ln')).toHaveCount(0);
     // a place and a team: the team's matches, each in Google Calendar and Outlook; the place in both maps. A watch party saved
     // before 3 Dec 2026 is left out, as Phase 1 hides watch parties until it has the data (window.v2Fans)
     await homeWithPlan(page, { kicks: ['the-rocks', 'wp-scotland-the-rocks'], team: 'Scotland' });
     await toShare();
-    await sheet(page).locator('#v2-ss-cal').click();
-    const cal = sheet(page).locator('#v2-ss-cal-list li');
-    await expect(cal.filter({ hasText: 'Ireland v Scotland' })).toHaveCount(1);
-    await expect(cal.filter({ hasText: /^Watch / })).toHaveCount(0);
-    await expect(cal.first().locator('a')).toHaveText(['Google Calendar', 'Outlook']);
-    await expect(cal.filter({ hasText: 'Ireland v Scotland' }).locator('a').first()).toHaveAttribute('href', /calendar\.google\.com.*dates=20271010/);
-    await sheet(page).locator('#v2-ss-maps').click();
-    await expect(sheet(page).locator('#v2-ss-cal-list li').first().locator('a')).toHaveText(['Google Maps', 'Apple Maps']);
+    await sheet(page).locator('#v2-ss-copy').click();
+    const text = sheet(page).locator('#v2-ss-peek-text');
+    await expect(text.locator('a[aria-label^="Add Ireland v Scotland to Google Calendar"]')).toHaveAttribute('href', /calendar\.google\.com.*dates=20271010/);
+    await expect(text.locator('a[aria-label^="Add Ireland v Scotland to Outlook"]')).toHaveCount(1);
+    await expect(text.locator('a[aria-label^="Add Watch "]')).toHaveCount(0);
+    await expect(text.locator('a[aria-label^="Open The Rocks in"]')).toHaveText(['Google', 'Apple']);
+    // other formats are text only
+    await sheet(page).locator('[data-fmt="group"]').click();
+    await expect(sheet(page).locator('.v2-ss-ln')).toHaveCount(0);
   });
 
 

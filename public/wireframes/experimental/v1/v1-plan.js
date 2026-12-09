@@ -93,7 +93,7 @@
   }
   /* Said once (9 Dec 2026, asked for: a planned idea showed as a row and again in its All day block, its travel time three
      times). Anything the day's morning, afternoon or All day blocks already hold is left out of the list above them. */
-  function notInBlocks(blk) { return function (x) { return !(x.it && (x.it.slots || (blk && blk.indexOf('data-bd-open="' + esc(x.it.id) + '@') > -1))); }; }
+  function notInBlocks(blk) { return function (x) { return !(x.it && (x.it.slots || (blk && blk.indexOf('data-bd-it="' + esc(x.it.id) + '@') > -1))); }; }
   /* How far from where they stay: a straight line from the place nearer to it (the prototype's coordinates), marked in pink */
   function distHtml(ll) {
     if (!ll || !G || !K.placesOf().length) return '';
@@ -216,7 +216,7 @@
      morning or afternoon. The list's rows and the day's sheet draw the same thing; in the sheet a name drills down. */
   function bodyHtml(day, sheet) {
     var d = day.d, aw = awayCities(day), W = window.TP_WORDS || {}, ths = thingsOf(day), h = '';
-    var blk = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d) : '';
+    var blk = day.inTrip && tp.dayBlocks ? tp.dayBlocks(d, sheet) : '';
     if (day.kinds.length && !sheet) h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
     if (!day.has) return h + (blk || '<p class="rb-r-free">Nothing planned yet</p>');
     var mc = tp.matchClash ? tp.matchClash(d) : null;
@@ -324,7 +324,7 @@
     if (f && !f.disabled) f.focus({ preventScroll: true }); else if (hadFocus || focusSel) nu.querySelector('.pd-t').focus({ preventScroll: true });
   }
   function snapSel(a) {
-    var attrs = ['pdGo', 'pdStep', 'pdAway', 'dcMove', 'dcRemove', 'dcTo', 'bdOpen', 'bdFill', 'bdMove', 'open'];
+    var attrs = ['pdGo', 'pdStep', 'pdAway', 'dcMove', 'dcRemove', 'dcTo', 'bdIt', 'bdFill', 'bdMove', 'open'];
     for (var i = 0; i < attrs.length; i++) if (a.dataset[attrs[i]] !== undefined) return '[data-' + attrs[i].replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + '="' + CSS.escape(a.dataset[attrs[i]]) + '"]';
     return null;
   }

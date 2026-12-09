@@ -81,8 +81,6 @@
 .v1-bd-b.is-match .v1-bd-m { font-weight: var(--fw-semi); }
 .v1-bd-b.is-match .v1-bd-l::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c-accent); }
 .v1-bd-b.is-used .v1-bd-c { font-weight: var(--fw-semi); }
-.v1-bd-nm { appearance: none; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-weight: var(--fw-semi); text-align: left; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--c-accent); cursor: pointer; }
-.v1-bd-nm:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .v1-bd .rb-acts { margin-top: var(--space-2); }
 .v1-bd-lk { padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft); }
 .v1-bd-lt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
@@ -211,6 +209,7 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .tp-pm-pick { display: block; padding: 0 var(--space-4); }
 .v1-pc-h { margin: var(--space-4) 0 var(--space-1); font-size: var(--fs-xl); line-height: 1.25; }
 .v1-pc-p { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.v1-pc-stp { margin: 0 0 var(--space-4); }   /* how many days a two-days-or-more idea runs (9 Dec 2026) */
 .v1-pc-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--c-ink-2); }
 .v1-pc-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .v1-pc-sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--c-line-ink, var(--c-ink)); }

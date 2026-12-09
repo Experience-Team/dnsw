@@ -1543,14 +1543,14 @@
     var t = []; ['am', 'pm'].forEach(function (b) { var c = r[b], x = c.s === 'used' ? addedItem(c.id) : null; var n = x ? x.title : c.s === 'match' ? 'The match' : ''; if (n && t.indexOf(n) < 0) t.push(n); });
     return t.length ? 'Already has ' + t.join(' and ') : 'No room left';
   }
-  function ilChoices(i, g) {
-    var need = ilNeed(i), free = [], opts = [], fd = {};
+  function ilChoices(i, g, n) {
+    var need = ilNeed(i), free = [], opts = [], fd = {}; n = need === 'two' ? Math.max(2, n || 2) : 1;
     if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'free') { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b), note: r[b].pre ? 'Free before the match' : capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
-    else ilCands(need, g).forEach(function (c) { c.note = need === 'two' ? 'Two whole days free' : 'Whole day free'; free.push(c); fd[c.d] = 1; });
+    else ilCands(need, g, n).forEach(function (c) { c.note = need === 'two' ? capFirst(numWord(n)) + ' whole days free' : 'Whole day free'; free.push(c); fd[c.d] = 1; });
     g.rows.forEach(function (r) {
       if (fd[r.d] || (r.am.s === 'off' && r.pm.s === 'off')) return;
-      if (need === 'two' && !g.rows.some(function (x) { return x.d === r.d + 1; })) return;
-      opts.push({ d: r.d, opt: true, when: need === 'two' ? whenTwo(r.d) : whenDay(r.d), note: busyNote(r) });
+      if (need === 'two' && !g.rows.some(function (x) { return x.d === r.d + n - 1; })) return;
+      opts.push({ d: r.d, opt: true, when: need === 'two' ? whenSpan(r.d, n) : whenDay(r.d), note: busyNote(r) });
     });
     return { free: free, opts: opts };
   }
@@ -1564,14 +1564,19 @@
   function dayParts(d) { var q = dayLabel(d).split(' '); return { wd: q[0], n: q[1], mon: q[2] }; }
   function pmPick(i) {
     var g = stayGrid(); if (!g) return '<p class="tp-empty">Set your days to choose.</p>';
-    var ch = ilChoices(i, g), need = ilNeed(i), by = {};
+    var need = ilNeed(i), by = {};
+    if (!pickSel || pickSel.iid !== i.id) { var n0 = need === 'two' ? Math.max(2, slotDays(addedItem('i:' + i.id)).length) : 1; pickSel = { iid: i.id, n: n0, c: ilFit(i, g, n0) }; }
+    var n = need === 'two' ? Math.max(2, pickSel.n || 2) : 1, room = need === 'two' ? Math.max(2, longestRun(g)) : 1, ch = ilChoices(i, g, n);
     ch.free.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).free.push(c); });
     ch.opts.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).opt = c; });
-    if (!pickSel || pickSel.iid !== i.id) pickSel = { iid: i.id, c: ilFit(i, g) };
     var cur = pickSel.c && !pickSel.c.reason ? pickSel.c : null;
-    var span = cur ? (need === 'two' ? [cur.d, cur.d + 1] : [cur.d]) : [];
-    var intro = need === 'two' ? 'It takes two free days in a row.' : need === 'full' ? 'It takes a whole free day.' : 'It takes a morning or an afternoon.';
+    var span = []; if (cur) for (var sd = 0; sd < n; sd++) span.push(cur.d + sd);
+    var intro = need === 'two' ? 'It takes ' + numWord(n) + ' free days in a row.' : need === 'full' ? 'It takes a whole free day.' : 'It takes a morning or an afternoon.';
     var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(i.title) + '</h3><p class="v1-pc-p">' + esc(i.dur || '') + '. ' + intro + '</p>';
+    // How long a two-days-or-more idea runs (9 Dec 2026, asked for): from two days up to the longest run of free days
+    if (room > 2) h += '<div class="v1-stp v1-pc-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-pc-step="-1" aria-label="One day fewer"' + (n > 2 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
+      '<output class="v1-stp-v" aria-live="polite">' + n + ' days</output>' +
+      '<button type="button" class="v1-stp-b" data-pc-step="1" aria-label="One more day"' + (n < room ? '' : ' disabled') + '>' + window.tpIcons.add + '</button></div>';
     h += '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-free"></i>Free</li><li><i class="v1-pc-sw is-opt"></i>Busy: add as an option</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
     // The weekday row sits under each month's name, as on the page's calendars (30 Nov 2026: it sat above the first month)
     var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>';
@@ -1603,21 +1608,28 @@
   // The day with its date, as suggestions say it (30 Nov 2026): "Thu 14 Oct", and two days "Thu 14 and Fri 15 Oct"
   function whenDay(d) { return dayLabel(d); }
   function whenTwo(d) { var a = dayLabel(d).split(' '), b = dayLabel(d + 1).split(' '); return a[2] === b[2] ? a[0] + ' ' + a[1] + ' and ' + dayLabel(d + 1) : dayLabel(d) + ' and ' + dayLabel(d + 1); }
+  // Two days or more can run longer (9 Dec 2026): "Sun 17 and Mon 18 Oct" for two, "Sun 17 to Tue 19 Oct" beyond
+  function whenSpan(d, n) { return n > 2 ? spanLabel(d, d + n - 1) : whenTwo(d); }
+  function numWord(n) { return ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n); }
+  function slotDays(it) { var o = []; ((it && it.slots) || []).forEach(function (x) { if (o.indexOf(x.d) < 0) o.push(x.d); }); return o.sort(function (a, b) { return a - b; }); }
+  // The longest run of whole free days in the stay: as long as a two-days-or-more idea can be made
+  function longestRun(g) { var best = 0, run = 0; g.rows.forEach(function (r) { run = r.am.s === 'free' && r.pm.s === 'free' ? run + 1 : 0; if (run > best) best = run; }); return best; }
   // Every place a duration could go: one per day (the first free block for a half day), or per start day for two days or more
-  function ilCands(need, g) {
+  function ilCands(need, g, n) {
+    n = Math.max(2, n || 2);
     var rows = g.rows, cand = [];
     function whole(r) { return !!r && r.am.s === 'free' && r.pm.s === 'free'; }
     rows.forEach(function (r, k) {
       if (need === 'half') { ['am', 'pm'].some(function (b) { if (r[b].s !== 'free') return false; cand.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b) }); return true; }); }
       else if (need === 'full') { if (whole(r)) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }], when: whenDay(r.d) }); }
-      else if (whole(r) && whole(rows[k + 1])) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }, { d: r.d + 1, b: 'am' }, { d: r.d + 1, b: 'pm' }], when: whenTwo(r.d) });
+      else { var sl = []; for (var q = 0; q < n; q++) { if (!whole(rows[k + q])) return; sl.push({ d: r.d + q, b: 'am' }, { d: r.d + q, b: 'pm' }); } cand.push({ d: r.d, slots: sl, when: whenSpan(r.d, n) }); }
     });
     return cand;
   }
   function ilReason(need, g) { return gridFree(g) === 0 ? 'Your free time is full' : need === 'two' ? 'Needs two whole free days in a row' : need === 'full' ? 'Needs a whole free day' : 'Your free time is full'; }
   // { d, slots, when } where it goes, or { reason } when it cannot go on a day
-  function ilFit(i, g) {
-    var need = ilNeed(i), rows = g.rows, cand = ilCands(need, g);
+  function ilFit(i, g, n) {
+    var need = ilNeed(i), rows = g.rows, cand = ilCands(need, g, n);
     if (!cand.length) return { reason: ilReason(need, g) };
     var same = {}; rows.forEach(function (r) { if (i.area && ((r.am.s === 'used' && r.am.area === i.area) || (r.pm.s === 'used' && r.pm.area === i.area))) same[r.d] = true; });
     return cand.filter(function (c) { return same[c.d]; })[0] || cand[0];
@@ -1679,7 +1691,7 @@
       var ok = it.slots ? it.slots.every(function (x) { var r = rowOf[x.d]; return r && r[x.b] && r[x.b].s === 'free'; }) : inside;
       if (ok) return;
       var iid = it.id.slice(2), idea = IDEAS.filter(function (x) { return x.id === iid; })[0];
-      var c = idea ? ilFit(idea, g) : null;
+      var c = idea ? ilFit(idea, g, slotDays(it).length) : null;
       if (c && !c.reason) { it.day = dayLabel(c.d); it.slots = c.slots; it.when = c.when; delete it.opt; it.kindLabel = idea.dur || it.kindLabel.replace(/ · option$/, ''); }
       else { it.day = ''; it.unplaced = true; delete it.slots; delete it.when; delete it.opt; }
     });
@@ -1830,26 +1842,28 @@
      what is placed, the match and what is unavailable; tap an idea for Move to and Remove) and the Waiting list (Add to
      the days with room, or why nothing fits). Move and Remove are the same actions the day cards use, so the strip, the summary
      and the ideas list follow. */
-  var bdEl = document.getElementById('v1-bd'), bdOpen = '', bdMoving = '', bdFill = '';
+  var bdEl = document.getElementById('v1-bd'), bdMoving = '', bdFill = '';
   function bdMatchText(ms) { return (ms || []).map(function (m) { var f = m.f || {}; return (isKo(f) ? koName(f) + ', ' + (f.t || 'teams to be decided') : matchName(f)) + (f.k ? ', ' + f.k : ''); }).join('; '); }
-  function bdIdea(id, g, key, day) {
+  function bdIdea(id, g, key, day, sheet) {
     var it = addedItem(id); if (!it) return '';
-    var at = id + '@' + day, open = bdOpen === at, mv = open && bdMoving === id ? itemMoves(it) : [], need = itemNeed(it), part = '';
-    if (need === 'two' && it.slots) { var k = it.slots.length > 2 && key >= 2 ? 2 : 1; part = ' <span class="v1-bd-part">Day ' + k + ' of 2</span>'; }
-    var h = '<button type="button" class="v1-bd-nm" data-bd-open="' + esc(at) + '" aria-expanded="' + open + '">' + esc(it.title) + '</button>' + part;
-    var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0], tt = idea ? ideaTT(idea) : '';   // the same time the idea's card shows
+    var at = id + '@' + day, mv = bdMoving === id ? itemMoves(it) : [], need = itemNeed(it), part = '';
+    if (need === 'two' && it.slots) { var sds = slotDays(it), k = Math.max(1, sds.indexOf(day) + 1); part = ' <span class="v1-bd-part">Day ' + k + ' of ' + sds.length + '</span>'; }
+    /* An idea in a day (9 Dec 2026, asked for) reads like anything else planned there: its picture, its name opening its
+       details, and Move to… and Remove in view, not behind a tap on the name. In the day's sheet the details drill down
+       (check 10); in the list they open as a sheet over the plan. */
+    var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0], det = idea ? 'idea:' + id + '@' + day : 'item:' + id;
+    var h = '<span class="ph-img rb-img v1-bd-img"' + tp.imgKey((idea && idea.img) || it.title) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(at) + '" ' + (sheet ? 'data-open' : 'data-bd-det') + '="' + esc(det) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' + part;
+    var tt = idea ? ideaTT(idea) : '';   // the same time the idea's card shows
     if (tt) h += '<span class="v1-bd-tt">' + esc(tt) + '</span>';
-    if (open) {
-      h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(id) + '" aria-expanded="' + (bdMoving === id) + '"><span>Move to…</span></button>' +
-        '<button type="button" class="rb-act" data-bd-rm="' + esc(id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button></div>';
-      if (bdMoving === id) h += mv.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(it.title) + ' to"><p class="rb-move-h">Move it to</p>' + mv.map(function (m) { return '<button type="button" class="tp-chip" data-bd-to="' + m.day + '" data-bd-id="' + esc(id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
+    h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(id) + '" aria-expanded="' + (bdMoving === id) + '"><span>Move to…</span></button>' +
+      '<button type="button" class="rb-act" data-bd-rm="' + esc(id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button></div>';
+    if (bdMoving === id) h += mv.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(it.title) + ' to"><p class="rb-move-h">Move it to</p>' + mv.map(function (m) { return '<button type="button" class="tp-chip" data-bd-to="' + m.day + '" data-bd-id="' + esc(id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
         : '<p class="rb-move-none">No other day has room for it. Remove it, or something else, to make space.</p>';
-    }
-    return h;
+    return h + '</span>';
   }
   // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
   function bdMatch(m) { var f = m.f; return esc(isKo(f) ? koName(f) : matchName(f)) + (f.k ? ', ' + esc(f.k) : '') + ' at ' + esc(VN(f.v)); }
-  function bdBlocks(r, g) {
+  function bdBlocks(r, g, sheet) {
     var segs = [], first = r.d === g.a, last = r.d === g.z, A = r.am, P = r.pm;
     function same(x, y) { return x.s === y.s && !x.pre && !y.pre && !x.travel === !y.travel && (x.s !== 'used' || (x.id === y.id && !x.taken && !y.taken)); }
     // A match sits under the part of the day it kicks off in: an evening kick-off is Evening, not Afternoon (9 Dec 2026, from testing)
@@ -1859,7 +1873,7 @@
       var c = sg.c, body;
       // The other half of a full-day idea's day (3 Dec 2026): taken by it, never Free. Placeholder copy
       if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); body = '<span class="v1-bd-tk">Taken by ' + esc(tk ? tk.title : 'an idea') + ', ' + esc(((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase()) + '</span>'; }
-      else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d);
+      else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d, sheet);
       // The match itself, not "Taken by the match" (9 Dec 2026, asked for): who, kick-off and where
       else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : c.m && c.m.length ? c.m.map(bdMatch).join('; ') : 'Your match') + '</span>';
       else if (c.s === 'off' && c.away) body = '<span class="v1-bd-off">In ' + esc(c.away.f.a) + ' for ' + esc(matchName(c.away.f)) + '</span>';
@@ -1867,7 +1881,7 @@
       else if (c.s === 'off' && c.travel) body = '<span class="v1-bd-off">Travel</span>';
       else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available') + '</span>';
       else body = '<span class="v1-bd-free">Nothing planned yet</span>' + bdFillHtml(r, sg.b, sg.lab);   // not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
-      return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
+      return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + (c.s === 'used' && !c.taken ? ' has-img' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
     }).join('') + '</ul>' + (last ? bdStayHtml(r.d) : '');
   }
   /* Stay longer (9 Dec 2026, asked for): under the last day, a stepper adds days after it. Nothing changes until Add; the
@@ -1924,7 +1938,7 @@
         '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>');
     }).join('');
   };
-  tp.dayBlocks = function (d) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g) : ''; };
+  tp.dayBlocks = function (d, sheet) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g, sheet) : ''; };
   tp.stayGrid = function () { return IDEAS.length ? stayGrid() : null; }; // the plan's calendar draws the same blocks (9 Dec 2026)
   tp.freeLine = function () { var g = IDEAS.length ? stayGrid() : null; return g ? sbSummary(g) : null; };
   function bdLiked(g) {
@@ -1943,7 +1957,7 @@
     if (!bdEl) return;
     var g = IDEAS.length ? stayGrid() : null;
     if (!g) { bdEl.hidden = true; bdEl.innerHTML = ''; return; }
-    if (bdOpen && !addedItem(bdOpen.split('@')[0])) { bdOpen = ''; bdMoving = ''; }
+    if (bdMoving && !addedItem(bdMoving)) bdMoving = '';
     var lk = bdLiked(g);
     bdEl.hidden = !lk; bdEl.innerHTML = lk;
     // The day rows (v1-plan.js) hold the blocks: draw them again, then put focus back on the copy in the list
@@ -1954,13 +1968,13 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-open],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-pd-add]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-det],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-pd-add]'); if (!b) return; var d = b.dataset;
     if (d.pdAdd) {
       var pi = IDEAS.filter(function (x) { return x.id === d.pdAdd; })[0], px = pi && ideasForDay(+d.pdDay).filter(function (x) { return x.i === pi; })[0]; if (!px) return;
       var pit = px.c && px.c.slots ? ilItemFor(pi, px.c) : { id: 'i:' + pi.id, kind: 'place', idea: pi.kind, title: pi.title, kindLabel: pi.dur || (pi.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(pi), day: dayLabel(+d.pdDay) };
       tp.addItem(pit); render(true);
       tp.say(pi.title + ' added to your plan on ' + (px.c && px.c.when || dayLabel(+d.pdDay)) + '. ' + state.added.length + ' added.');
-      renderBlk('[data-bd-open^="' + CSS.escape('i:' + pi.id + '@') + '"]'); return;
+      renderBlk('[data-bd-it^="' + CSS.escape('i:' + pi.id + '@') + '"]'); return;
     }
     if (d.bdStay) { bdStay = Math.max(0, bdStay + +d.bdStay); var inPanel = !!b.closest('#tp-tl-panel'); renderBlk('[data-bd-stay="' + d.bdStay + '"]');
       // The same button keeps focus; at either end it is disabled, so focus moves to the other one
@@ -1982,17 +1996,17 @@
       var c = { d: row.d, slots: [{ d: row.d, b: at[2] }], when: whenDay(row.d) + ' ' + partOf(row[at[2]], at[2]) };
       bdFill = ''; tp.addItem(ilItem(idea, c)); render(true);
       tp.say(idea.title + ' added to ' + c.when + '.');
-      renderBlk('[data-bd-open="' + CSS.escape('i:' + idea.id + '@' + row.d) + '"]'); return;
+      renderBlk('[data-bd-it="' + CSS.escape('i:' + idea.id + '@' + row.d) + '"]'); return;
     }
-    if (d.bdOpen) { bdMoving = ''; bdOpen = bdOpen === d.bdOpen ? '' : d.bdOpen; renderBlk('[data-bd-open="' + CSS.escape(d.bdOpen) + '"]'); return; }
+    if (d.bdDet) { tp.openSheet(d.bdDet, b); return; }
     if (d.bdMove) { bdMoving = bdMoving === d.bdMove ? '' : d.bdMove; renderBlk(bdMoving ? '[data-bd-to]' : '[data-bd-move="' + CSS.escape(d.bdMove) + '"]'); return; }
     if (d.bdTo) {
-      var id = d.bdId; bdMoving = ''; bdOpen = ''; moveItem(id, +d.bdTo);
-      renderBlk('[data-bd-open^="' + CSS.escape(id) + '@"]'); return;
+      var id = d.bdId; bdMoving = ''; moveItem(id, +d.bdTo);
+      renderBlk('[data-bd-it^="' + CSS.escape(id) + '@"]'); return;
     }
     if (d.bdRm) {
       var it = addedItem(d.bdRm); if (!it) return;
-      bdOpen = ''; bdMoving = ''; tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
+      bdMoving = ''; tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
     }
     if (d.bdAddto) { pickAddNext = true; tp.openSheet('ideaday:' + d.bdAddto, b); return; }
     if (d.bdUnkeep) { ilLiked = ilLiked.filter(function (x) { return x !== d.bdUnkeep; }); ilSave(); ilRedraw(null, ''); renderBlk('.rb-row .rb-r-date'); return; }
@@ -2693,7 +2707,7 @@
   function slotMoves(it) {
     var g = stayGrid(it.id); if (!g) return [];
     var cur = it.slots.map(function (x) { return x.d + x.b; }).join();
-    return ilCands(itemNeed(it), g).filter(function (c) { return c.slots.map(function (x) { return x.d + x.b; }).join() !== cur; });
+    return ilCands(itemNeed(it), g, slotDays(it).length).filter(function (c) { return c.slots.map(function (x) { return x.d + x.b; }).join() !== cur; });
   }
   function itemMoves(it) {
     if (it.slots) return slotMoves(it).map(function (c) { return { day: c.d, label: c.when }; });
@@ -2924,17 +2938,29 @@
   pmBody.addEventListener('click', function (e) {
     if (!F.open || F.open.id.indexOf('ideaday:') !== 0) return;
     var iid = F.open.id.slice(8), i = IDEAS.filter(function (q) { return q.id === iid; })[0], g = stayGrid(); if (!i || !g) return;
-    var dBtn = e.target.closest('[data-pc-day]'), bBtn = e.target.closest('[data-pc-blk]'), ok = e.target.closest('[data-pc-ok]');
+    var dBtn = e.target.closest('[data-pc-day]'), bBtn = e.target.closest('[data-pc-blk]'), ok = e.target.closest('[data-pc-ok]'), stp = e.target.closest('[data-pc-step]');
+    var pn = (pickSel && pickSel.iid === iid && pickSel.n) || 2;
+    if (stp) {
+      // The start day stays where it is if the new length fits there; otherwise it moves to the nearest run that fits
+      var n2 = Math.max(2, Math.min(Math.max(2, longestRun(g)), pn + +stp.dataset.pcStep)), was = pickSel && pickSel.c, ch2 = ilChoices(i, g, n2);
+      var at = was ? ch2.free.filter(function (c) { return c.d === was.d; })[0] || (was.opt && ch2.opts.filter(function (c) { return c.d === was.d; })[0]) : null;
+      var near = was ? ch2.free.slice().sort(function (x, y) { return Math.abs(x.d - was.d) - Math.abs(y.d - was.d); })[0] : ch2.free[0];
+      pickSel = { iid: iid, n: n2, c: at || near || (was && ch2.opts.filter(function (c) { return c.d === was.d; })[0]) || ch2.opts[0] || null };
+      pmPickDraw('[data-pc-step="' + stp.dataset.pcStep + '"]');
+      var sb = pmBody.querySelector('[data-pc-step="' + stp.dataset.pcStep + '"]'); if (sb && sb.disabled) pmBody.querySelector('[data-pc-step="' + (-stp.dataset.pcStep) + '"]').focus({ preventScroll: true });
+      tp.say(pickSel.c ? 'Goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') + '.' : '');
+      return;
+    }
     if (dBtn) {
-      var d = +dBtn.dataset.pcDay, ch = ilChoices(i, g), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
+      var d = +dBtn.dataset.pcDay, ch = ilChoices(i, g, pn), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
       var keep = pickSel && pickSel.c && fr.filter(function (c) { return sameChoice(c, pickSel.c); })[0];
-      pickSel = { iid: iid, c: keep || fr[0] || op || null };
+      pickSel = { iid: iid, n: pn, c: keep || fr[0] || op || null };
       pmPickDraw('[data-pc-day="' + d + '"]'); tp.say(pickSel.c ? 'Goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') + '.' : '');
       return;
     }
     if (bBtn) {
-      var cur = pickSel && pickSel.c, fr2 = cur ? ilChoices(i, g).free.filter(function (c) { return c.d === cur.d; }) : [], c2 = fr2[+bBtn.dataset.pcBlk];
-      if (c2) { pickSel = { iid: iid, c: c2 }; pmPickDraw('[data-pc-blk="' + bBtn.dataset.pcBlk + '"]'); tp.say('Goes on ' + c2.when + '.'); }
+      var cur = pickSel && pickSel.c, fr2 = cur ? ilChoices(i, g, pn).free.filter(function (c) { return c.d === cur.d; }) : [], c2 = fr2[+bBtn.dataset.pcBlk];
+      if (c2) { pickSel = { iid: iid, n: pn, c: c2 }; pmPickDraw('[data-pc-blk="' + bBtn.dataset.pcBlk + '"]'); tp.say('Goes on ' + c2.when + '.'); }
       return;
     }
     if (ok && pickSel && pickSel.c) {
@@ -4243,7 +4269,7 @@
     return lines.join('\n');
   }
   var FORMATS = [
-    { id: 'detailed', chip: 'Detailed', text: function () { return planText(); }, label: 'Your plan in full', msg: 'Copied. Paste it into a note, an email or a chat.' },
+    { id: 'detailed', chip: 'Detailed', text: function () { return planText(); }, label: 'Your plan in full', links: true, msg: 'Copied. Paste it into a note, an email or a chat.' },
     { id: 'group', chip: 'For group chat', text: function () { return groupText(); }, label: 'Short, with a link to your plan', msg: 'Copied. Paste it into your group chat.' },
     { id: 'compact', chip: 'Compact', text: function () { return compactText(); }, label: 'One line each', msg: 'Copied. Paste it into a note, an email or a chat.' },
     { id: 'ai', chip: 'For AI assistant', text: function () { return aiText(); }, label: 'Your plan with a short request', msg: 'Copied. Paste it into your AI assistant.' }
@@ -4270,9 +4296,7 @@
     table: function () { return [COLS].concat(planRows().map(rowCells)); },
     fileName: fileName,
     cal: function () { return calItems().map(function (e) { var l = calLinks(e); return { what: e.what, when: e.when + (e.where ? ', ' + e.where : ''), google: l.google, outlook: l.outlook }; }); },
-    calEmpty: 'Nothing in your plan has a date yet. Matches and things placed on a day show here.',
     places: function () { return placeItems().map(function (x) { return { what: x.what, when: x.when + (x.area ? ', ' + x.area : ''), google: x.google, apple: x.apple }; }); },
-    mapsEmpty: 'Nothing in your plan has a place in NSW yet. Matches in NSW and places you add show here.',
     route: mapsUrl,
     scroller: ss,
     toast: document.getElementById('tp-ss-toast')   // this page's own toast, at the sheet's foot, where it has always sat
