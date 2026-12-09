@@ -1,0 +1,108 @@
+/* THE YOUR PLAN SHEET (28 Nov 2026). Built by v1/v1-plan.js: a calendar of the trip's days, then a row a day. The calendar
+   replaced the ribbon of days on 9 Dec 2026 and is Choose a day's (its styles are v1-ideas-list.css, v1-pc-); this file was
+   v1-ribbon.css until then. */
+
+/* The old heading's parts give way to the sentences: the title stays for screen readers and focus, the Edit button, the
+   Change teams link and the days line are gone (the sentences are those controls) */
+#tp-phone .tp-tl-head { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#tp-phone #tp-tl-teams, #tp-phone #tp-tl-daysline, #tp-phone .tp-tl-head > .tp-fc { display: none !important; }
+
+.rb-out:empty { display: none; }
+
+/* ---- The calendar: one component with Choose a day (v1-ideas-list.css); only what the plan adds is here ---- */
+.pc { margin: 0; }
+.pc[hidden] { display: none; }
+.pc .v1-pc-key { margin-bottom: 0; }
+.pc .v1-pc-m { margin-top: var(--space-3); font-size: var(--fs-md); }
+.v1-pc-sw.is-used { background: var(--c-ink); }
+
+.rb-warn { color: var(--c-danger); }
+.rb-act:focus-visible, .rb-nm--b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+
+/* ---- The list: one row a day ---- */
+.rb-list { list-style: none; margin: var(--space-5) 0 0; padding: 0; }
+.pc[hidden] + .rb-list { margin-top: 0; }
+.rb-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--space-3); padding: var(--space-3) 0; border-top: var(--bw-1) solid var(--c-line-soft); }
+.rb-row:first-child { border-top: 0; padding-top: 0; }
+.rb-row.is-sel { background: color-mix(in srgb, var(--c-fill-soft) 55%, transparent); box-shadow: -16px 0 0 color-mix(in srgb, var(--c-fill-soft) 55%, transparent), 16px 0 0 color-mix(in srgb, var(--c-fill-soft) 55%, transparent); }
+.rb-r-date { appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 2px solid var(--c-ink); border-radius: 50%; background: var(--c-surface); color: var(--c-ink); font: inherit; }
+.rb-r-date:focus { outline: none; }
+.rb-row.is-free .rb-r-date { border-style: dotted; }
+.rb-r-date b { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1; font-variant-numeric: tabular-nums; }
+.rb-r-date small { margin-top: 2px; font-size: .75rem; font-weight: var(--fw-semi); line-height: 1; text-transform: uppercase; letter-spacing: .03em; }
+.rb-r-b { min-width: 0; }
+.rb-r-k { margin: 0 0 var(--space-1, 4px); font-size: .75rem; font-weight: var(--fw-semi); text-transform: uppercase; letter-spacing: .04em; color: var(--c-ink-2); }
+.rb-r-free { margin: 0 0 var(--space-2); padding-top: 10px; font-size: var(--fs-md); font-weight: var(--fw-semi); }
+.rb-things { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.rb-it { display: flex; gap: var(--space-2); align-items: flex-start; min-width: 0; }
+.rb-it-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+/* A match: the flags sit above its name, so the name lines up with the text around it (3 Dec 2026) */
+.rb-it--m { flex-direction: column; gap: var(--space-1); }
+.rb-it--m > .tp-dc-flags { flex: none; display: inline-flex; gap: 2px; }
+.rb-it--m .tp-fl { display: block; width: 20px; height: auto; }
+.rb-img { flex: none; width: 44px; height: 44px; border-radius: 6px; }
+.rb-nm { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); }
+.rb-nm--b { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 24px; text-align: left; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--c-accent); cursor: pointer; align-self: flex-start; }
+.rb-m2 { font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.rb-clash { color: var(--c-danger); }
+.rb-acts { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4); margin-top: var(--space-1, 4px); }
+.rb-act { appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rb-act .tp-ico, .rb-act svg { width: 16px; height: 16px; flex: none; }
+.rb-move { margin-top: var(--space-2); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.rb-move-h { flex: 0 0 100%; margin: 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.rb-move-none { margin: var(--space-1, 4px) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.rb-it.is-flash { animation: rb-flash 1.4s ease-out; }
+@keyframes rb-flash { 0%, 40% { background: color-mix(in srgb, var(--c-accent) 18%, transparent); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .rb-it.is-flash { animation: none; background: color-mix(in srgb, var(--c-accent) 14%, transparent); } }
+
+/* ---- While the questions are asked (desktop rail, 28 Nov 2026): the plan building up, no share options ---- */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-tl.is-building .tp-tl-panel { display: flex; height: auto; max-height: var(--tl-p); margin-top: 0; opacity: 1; border-top: var(--bw-1) solid var(--c-line-soft); padding-bottom: var(--space-5); }
+  .pv-device #tp-phone .tp-tl.is-building :is(.tp-tl-foot, .tp-tl-clear, .tp-tl-exp, .tp-tl-close, .tp-tl-strip, .tp-tl-end) { display: none; }
+  .pv-device #tp-phone .tp-tl.is-building :is(.rb-acts, .tp-tl-prompt, .tp-tl-rugby, .tp-tl-addteam, .tp-tl-inter) { display: none !important; }
+  .pv-device #tp-phone .tp-tl.is-building .tp-tl-bar { cursor: default; }
+}
+
+/* ---- Your plan at full width (desktop only): a button in the rail's header and a modal across the window ---- */
+.rb-wide[hidden] { display: none; }
+.rb-wide { position: absolute; inset: 0; z-index: 100; }
+.rb-wide-scrim { position: absolute; inset: 0; background: var(--c-scrim-soft, rgba(0, 0, 0, .4)); }
+/* 3 Dec 2026 (Experimental): the box clears the section nav at the top (it had tucked 4px under it), fills the window below
+   it, scrolls inside its body, and keeps Share and export at its foot. The calendar holds on the left while the days scroll
+   beside it in a reading column (9 Dec 2026) */
+.rb-wide-box { position: absolute; top: 76px; bottom: 24px; left: 0; right: 0; margin: 0 auto; width: calc(100% - 64px); display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; padding: var(--space-4) var(--space-5) 0; border: var(--bw-1) solid var(--c-line); border-radius: 16px; background: var(--c-surface); box-shadow: 0 24px 64px rgba(17, 17, 17, .24); }
+.rb-wide-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.rb-wide-head h3 { margin: 0; font-size: var(--fs-lg-2); font-weight: var(--fw-heavy); letter-spacing: -.01em; }
+.rb-wide-head h3:focus { outline: none; }
+.rb-wide-x { flex: none; }
+.rb-wide-body { flex: 1 1 auto; min-height: 0; overflow: auto; margin: var(--space-3) calc(var(--space-5) * -1) 0; padding: 0 var(--space-5) var(--space-5); }
+.rb-wide-body .tp-dc { display: grid; grid-template-columns: 22rem minmax(0, 44rem); justify-content: center; align-items: start; column-gap: var(--space-8, 48px); margin-top: 0; }
+.rb-wide-body .rb-out { grid-column: 1 / -1; }
+.rb-wide-body .pc { position: sticky; top: 0; }
+.rb-wide-body .rb-list { margin-top: 0; }
+.rb-wide-foot { flex: none; display: flex; justify-content: center; margin: 0 calc(var(--space-5) * -1); padding: var(--space-3) var(--space-5) var(--space-4); border-top: var(--bw-1) solid var(--c-line-soft); background: var(--c-surface); }
+.rb-wide-foot[hidden] { display: none; }
+.rb-wide-foot .rb-wide-share { width: min(100%, 48rem); min-height: 36px; }
+@media (min-width: 1024px) { .pv-device #tp-phone .tp-tl.is-building .rb-list { display: none; } } /* the questions: only the calendar; the days are for the main plan */
+
+/* The pencil to change the teams, top right of the rail's bar, from the dates step on (28 Nov 2026) */
+.tp-tl-editteams { display: none; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:not([hidden]) { position: absolute; z-index: 4; top: 12px; right: 12px; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--c-ink); cursor: pointer; }
+  .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+}
+@media (min-width: 1024px) and (hover: hover) { .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:hover { background: color-mix(in srgb, var(--c-ink) 8%, transparent); } }
+
+/* The full width button sits in the rail's header, to the left of the collapse chevron (desktop, 28 Nov 2026) */
+.tp-tl-expand { display: none; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone #tp-tl.is-open:not(.is-building) > .tp-tl-expand { position: absolute; z-index: 3; top: var(--space-4); right: calc(var(--space-4) + 36px + var(--space-2)); display: inline-grid; margin: 0; }
+}
+
+
+/* A watch day's fan zone offer (30 Nov 2026): one line, Add beside it */
+/* Where to watch an interstate match, after the match it is for (3 Dec 2026) */
+.rb-watch { margin-top: var(--space-3); }
+.rb-watch > .rb-m2, .rb-watch > .rb-p { margin: 0; }
+.v1-fo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 var(--space-3); }
+.v1-fo-l { flex: 1 1 12rem; margin: 0; font-size: 1rem; line-height: 1.4; }

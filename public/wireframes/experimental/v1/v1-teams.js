@@ -1484,7 +1484,7 @@
     var pa = a.split(' '), pb = b.split(' ');
     return pa[2] === pb[2] ? pa[1] + ' to ' + pb[1] + ' ' + pb[2] : shortDate(a) + ' to ' + shortDate(b);
   }
-  function tlName(m) { return m.f.t ? m.f.t : m.f.s + ', teams to be decided'; }
+  function tlName(m) { return isKoF(m.f) ? koTitle(m.f) : m.f.t; } // a later round keeps its round's name wherever it is said (9 Dec 2026)
   // The bar's count: held at its old value while a pick's dots are still flying in, then changed as the last one lands
   var valueNow = '';
   function setValue(v) { valueNow = v; if (!flying) showValue(v); }
@@ -1540,7 +1540,7 @@
         m.el.classList.toggle('tp-tl-mk--flags', !!flags);
         m.sym.innerHTML = flags ? FLAG[tms[0]] + FLAG[tms[1]]
           : tk ? TL_ICON.ticket : m.f.t ? TL_ICON.ball : '<span class="tp-tl-q" aria-hidden="true">?</span>';
-        m.el.setAttribute('aria-label', m.f.d + ', ' + tlName(m) + ', ' + (m.f.a ? 'interstate, ' + m.f.a : m.f.p) + (tk ? ', you have a ticket' : '') + (ex ? ', to watch in NSW, not in your plan' : ''));
+        m.el.setAttribute('aria-label', m.f.d + ', ' + tlName(m) + ', ' + (m.f.a ? 'interstate, ' + m.f.a : m.f.p) + (tk ? ', you’re going' : '') + (ex ? ', to watch in NSW, not in your plan' : ''));
       }
     });
     // The switch: only with Every NSW match on (teams' interstate matches already count); its state is kept either way
@@ -1626,7 +1626,7 @@
     if (!own()) dayType = {}; // empty plan: no match dots on the bar's strip (the open plan still previews them)
     // What each day's dot marks, for the hover tooltip on the desktop (22 Nov): its matches, then what was added
     var dayTip = {};
-    if (own()) shown.forEach(function (m) { var tk = !!m.tkey && state.tickets.indexOf(m.tkey) > -1; (dayTip[m.day] = dayTip[m.day] || []).push(tlName(m) + (m.f.a ? ' (in ' + m.f.a + ')' : '') + (tk ? ', your ticket' : '')); });
+    if (own()) shown.forEach(function (m) { var tk = !!m.tkey && state.tickets.indexOf(m.tkey) > -1; (dayTip[m.day] = dayTip[m.day] || []).push(tlName(m) + (m.f.a ? ' (in ' + m.f.a + ')' : '') + (tk ? ', you’re going' : '')); });
     state.added.forEach(function (it) { if (it.kind === 'match') return; var dd = dayOf(it.day); if (dd >= 0 && dd < DAYS && itemDays[dd]) (dayTip[dd] = dayTip[dd] || []).push(it.title); });
     tlDotEls.forEach(function (el, i) {
       var t = dayType[i];
@@ -1637,7 +1637,7 @@
     // by the page's one counting rule (as the tab, the summary and the Your teams sheet); your days are a small note under
     // the strip; clashes show on the strip (and are named in the open plan)
     var teams = tlTeams(), none = !state.picked.length;
-    var label = none ? 'Your plan' : isPicked(RUGBY) ? (window.tpFlowC && window.tpFlowC.step() && wide() && !phoneEl.classList.contains('is-home') ? 'Following all teams' : 'Every NSW match') : 'Your teams: ' + list(teams); // the questions (desktop rail): Following all teams (28 Nov 2026)
+    var label = none ? 'Your plan' : isPicked(RUGBY) ? (window.tpFlowC && window.tpFlowC.step() && wide() && !phoneEl.classList.contains('is-home') ? 'Following all teams' : 'No team picked') : 'Your teams: ' + list(teams); // the questions (desktop rail): Following all teams (28 Nov 2026)
     // Two or more teams: flags and codes, so the header fits and still shows what they chose (full names for screen readers)
     // The pill (Your plan (3)) shares this row: the line keeps clear of it
     var expEl = tl.querySelector('.tp-tl-exp'); if (expEl && expEl.offsetWidth) tl.style.setProperty('--tl-word-w', expEl.offsetWidth + 'px');
@@ -1967,7 +1967,7 @@
     // fill in, the ribbon and the days follow, with no share options. On a phone the bar stays collapsed
     var bld = false; // the building rail during the questions (28 Nov) is off: no rail until the plan opens (30 Nov 2026)
     if (bld !== tl.classList.contains('is-building')) { tl.classList.toggle('is-building', bld); tlPanel.inert = bld ? false : !tlOpen; railFollow(); tlFit(); }
-    if (isPicked(RUGBY)) { var wl = bld ? 'Following all teams' : 'Every NSW match'; if (tlLabel.textContent !== wl) tlLabel.textContent = wl; } // the bar's words are drawn before the questions' step is known, so the step sets this too
+    if (isPicked(RUGBY)) { var wl = bld ? 'Following all teams' : 'No team picked'; /* nothing is assumed with no team, so the bar no longer says Every NSW match (9 Dec 2026, from testing) */ if (tlLabel.textContent !== wl) tlLabel.textContent = wl; } // the bar's words are drawn before the questions' step is known, so the step sets this too
     var pen = document.getElementById('tp-tl-editteams'); if (pen) pen.hidden = !(bld && window.tpFlowC.step() !== 'teams'); // the pencil to change the teams: from the dates step on
     if (skipEl) skipEl.hidden = !on || fcLock; // the skip link only points somewhere while the bar is up
     // On Home the bar takes a tap while the questions wait: it goes to the planner at the step reached (3 Dec 2026: a tester

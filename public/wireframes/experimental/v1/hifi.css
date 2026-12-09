@@ -49,7 +49,7 @@
      each 4.5:1 or more where it carries text. Confirm with Landor. */
   /* Text */
   --c-ink: var(--tth-text-primary);
-  --c-ink-2: #3d3a35;            /* derived: 10.6:1 on chalk */
+  --c-ink-2: #2e2b27;            /* derived: about 13:1 on chalk. Darkened from #3d3a35 (10.6:1) on 9 Dec 2026, from testing: small secondary text ("2 min read", "Sydney time") was hard to read */
   --c-ink-3: #625d55;            /* derived: 6.1:1 on chalk, 5.0:1 on surface-3 */
   --c-on-dark: var(--tth-color-chalk);
   --c-on-dark-2: rgba(250,247,240,.85);

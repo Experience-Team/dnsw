@@ -102,7 +102,7 @@
 <link rel="stylesheet" href="v1/v1-flow-foot.css" />
 <link rel="stylesheet" href="v1/v1-dates.css" />
 <link rel="stylesheet" href="v1/v1-plan.css" />
-<link rel="stylesheet" href="v1/v1-ribbon.css" />
+<link rel="stylesheet" href="v1/v1-plan-sheet.css" />
 <link rel="stylesheet" href="v1/v1-quiet.css" />
 <link rel="stylesheet" href="v1/v1-flow-desk.css" /><!-- after the quiet styles: it moves the days answer into the right column (28 Nov 2026) -->
 <link rel="stylesheet" href="v1/v1-picker.css" />
@@ -984,7 +984,7 @@
       "The page opens with two plain sentences, as a travel expert would begin by saying what they understand of the trip.",
       "Each bracketed part is a control, so the user corrects the trip from the sentence that states it.",
       "The dates and the places open the sheet that changes them, so a correction is one tap and the user stays on the page.",
-      "A bracketed match highlights its pin on the map, as the sentence tells the user what the map is showing.",
+      "A match in the sentences opens Your matches, the list from the question, so which matches they’re going to can be changed after the questions (9 Dec 2026, from testing: nothing led back to it). A pick applies at once and the sheet’s Save bar names it. With nothing picked the sentence says You’re not going to a match, which opens the same list.",
       "Only matches the person is assumed to go to, or has added, come after “to see”. Later rounds on during their dates have a quiet line of their own under the sentences (30 Nov 2026): one or two are named (“… is also on while you’re here, teams to be decided”), more are counted (“3 knockout matches are also on…”), so the opening stays short. Not assumed, not counted. Adding one moves it into “to see” and the bar counts it.",
       "A second place is added from Edit in the Your plan heading, where Where you’re staying lives, so the sentences carry no link of their own.",
       "The map sits under the opening sentences, as the sentences tell the user what the map is showing.",
@@ -1113,7 +1113,9 @@
     { sel: "#v1-ideas", title: "Ideas for your free time (30 Nov 2026)", points: [
       "One list, ordered by travel time from where you stay. Each card shows its length, travel time, a one-line description, the suggested day and Add, with the line You can change this later.",
       "The suggested day is a link. It opens Choose a day, a calendar of the stay: each day shows its morning and afternoon block as in the plan strip. Free days are solid, busy days are dashed and add the idea as an option, and match days carry the match mark.",
-      "An option sits on a day beside what is there. It takes no block, so the strip and the free days planned line do not change, and Your free time is full still works as before.",
+      "An option sits on a day beside what is there. It takes no block, so the strip does not change, and Your free time is full still works as before.",
+      "Choose a day’s button adds the idea on the day chosen (Add on this day, or Add on these days for two days), since 9 Dec 2026: it used to read Use this day and only changed the suggested day, and testers thought they had added it.",
+      "Each idea’s card ends its first line with a price cue (Free, or From $20). Sample data: the contract’s price_band, which no idea has yet, so it is marked in pink with Annotations on (9 Dec 2026).",
       "Added and waiting-list cards fold in place to a 4:3 thumbnail row so what is left to choose stays in view.",
       "One ideas engine (30 Nov 2026): the list and the Your plan sheet’s Suggest ideas read the same placement. The free blocks are shared out across the cards in order, so cards suggest different slots until the free time runs out, and each says its date (Suggested: Thu 14 Oct afternoon).",
       "Suggest ideas on a day lists what fits its free blocks: ideas suggested for that day, then others from where they stay, then the other host city. It is not drawn on a day with no free block. An add from the sheet goes into that day’s block.",
@@ -1167,6 +1169,7 @@
       "The quick answers follow the user’s matches, so the most likely places are one tap away.",
       "On a phone the search for a place opens in a sheet (30 Nov 2026): the search box pinned at the top with the matches straight under it, so the keyboard never covers them. With nothing typed it lists every NSW place by area. A pick sets the place and closes the sheet.",
       "A second place can be added, as some fans split their trip between Sydney and Newcastle. Each stadium is measured from the nearer place.",
+      "Data needed: the place picker has no data source yet. Its list of NSW places, and the regions that find them (Hunter Valley finds Pokolbin, Cessnock and Maitland), are sample. It needs a source of places to stay, and it should only show locations in NSW (9 Dec 2026).",
       "The plan cannot be opened until all three questions are answered, as it has nothing accurate to show before then."
     ] },
     { sel: ".v1-cal", title: "Dates: the range calendar", points: [
@@ -1185,22 +1188,14 @@
       "The key sits between the match list and the calendar, so it is read before the markers it explains.",
       "Kick-off times are shown in Sydney time, as that is the time the user will be living on."
     ] },
-    { sel: "#rb", title: "Your plan: a zoomable timeline (27 Nov 2026)", points: [
-      "Desktop: the full width button sits to the right of the zoom slider (28 Nov 2026; it was on the Your plan heading). It opens the timeline across the window.",
-      "The open plan shows one timeline, not the day-by-day plan again: the page has every day in full. It is the bar’s strip grown, one mark a day across 1 Oct to 13 Nov, with a slider below to zoom.",
-      "Your days are a tinted band, as the bar’s stay band. A day outside it is dimmed. An empty day inside it is a dotted ring, the page’s empty state, at every zoom.",
-      "Marks follow the bar’s dots: an NSW match is a filled circle, an interstate match a ring, a later round with teams to be decided a thin ring, a match to watch in NSW a dashed ring, an idea or place a square. Two matches at the same time have a red ring.",
-      "Zoom slider: a real range input (arrow keys, Home and End, aria-label Zoom the timeline, and its value text names the level) under a wedge, thin at the left (zoomed out) and thick at the right (zoomed in). Dragging changes the zoom continuously and the centre stays where it was. A jump (a key, a tap on the track) glides on an even ease, and with reduced motion it sets in place.",
-      "Three levels: from 0 to 33 the whole trip fits the width and shows marks only; from 34 to 66 each day has a label and match markers; from 67 to 100 each match shows its two flags and kick-off and each idea or place its picture and name. Labels and details blend in over a short band either side of those points.",
-      "Zoomed in, only the timeline scrolls sideways. It runs to the sheet’s edge, the first day lines up with the margin, and the next one peeks. The edge fades where more lies beyond and goes at the start or end.",
-      "Tap a day for its summary under the timeline: its matches with kick-off, and its ideas and places, in the same words as the page. A free day has Suggest ideas. Tapping it again closes the summary. Move and Remove are in an item’s own sheet, opened from its name.",
-      "Go to this day on the plan page is a separate link, and the one control here that moves the page. Left and right arrows move between days.",
-      "Opens zoomed all the way out, with no day chosen, so the first thing seen is which days are empty. See your match day and other links to a day open it zoomed in on that day.",
-      "Data: the pictures are the page’s stand-ins, and the flags are the team cards’. Nothing new is invented.",
-      "30 Nov 2026: tapping a day opens its detail under the timeline without scrolling the sheet. Zooming picks no day: one day opens on the day tapped or the first match, and lets go when the zoom leaves it. Dragging the wedge holds your trip in place.",
-      "The height glides to fit after a zoom. Thin days show no number or letter. At one day, a free day says Free and a day outside your days says so or names its later round.",
-      "Whole tournament: the later rounds are named under the axis, in rows shared with Your trip, inside the margins; stages on neighbouring days share one name (Bronze Final and Final).",
-      "Full width on desktop: your trip fills the width, and at one day the chosen day is a card up to 560px with the rest of your days named beside it."
+    { sel: "#pc", title: "Your plan: a calendar of your days (9 Dec 2026)", points: [
+      "Replaced the zoomable timeline after the first round of testing: its zoom jumped between ten days and the whole tournament, and nobody could see their trip at once. The timeline, its zoom, the day summary under it and the whole-tournament level are removed.",
+      "The same calendar as Choose a day on an idea: your days in weeks under a weekday row, a month at a time. Each day is a button with its date and two marks, the morning and the afternoon: an outline when nothing is planned, filled when something is, orange for a match, hatched when it is not available (arriving, heading home, away or travel). A key above says so.",
+      "Tapping a day brings its row to the top of the sheet, marks both and moves focus to the row. Tapping it again lets go. Arrow keys move through the days (left and right a day, up and down a week). Links that open the plan on a day (See your match day) open on that day’s row.",
+      "Below it, one row for every day. A day with nothing on it has no heading and says Nothing planned yet (it said FREE DAY and Free, which read as costs nothing). The day before and after a match interstate say Travel. A match sits under the part of the day it kicks off in, so a 7:45pm kick-off is under Evening.",
+      "A later round they have not picked is shown by its round’s name with the fan zone to watch it at, and takes no morning or afternoon. There is no Add beside it: going is changed in one place, Your matches. A picked later round keeps its round’s name, with the places in the draw as a second line where the fixtures give them (only Round of 16, match 1 has them).",
+      "Desktop: the full width button in the rail’s header opens the plan across the window, the calendar held on the left while the days scroll beside it.",
+      "Data: the marks are the same blocks the plan bar’s strip and the ideas use. Nothing new is invented."
     ] },
 
     { sel: "#tp-dc", at: "tl", title: "Why: Your plan", points: [
@@ -1212,14 +1207,12 @@
       "Adding always reads “Add”, then “Added”, so the user learns one pattern and can trust it.",
       "Every sheet has a close cross top right, as testers looked there first to dismiss a sheet.",
       "The action reads “Share and export options”, and Share opens the phone’s own share sheet, as that is what “share” was expected to do."
-    ] },    { sel: "#rb", at: "tl", title: "Why: The open plan is an overview", points: [
-      "The open plan is the trip at a glance, so the page is the only place that repeats every day in full.",
-      "It is the bar’s strip grown, so the closed and open plan read as one thing.",
-      "Days outside your dates are dimmed and empty days inside them are dotted, so a gap is never mistaken for a day that is not yours.",
-      "The slider is a wedge, thin when zoomed out and thick when zoomed in, so its shape says which way is closer.",
-      "Detail arrives in stages, so each zoom level has one job: the whole trip, then which days, then what is on them.",
-      "Tapping a day shows its summary in the sheet and never moves the page; Go to this day on the plan page says that it does.",
-      "It opens zoomed out, so the first thing seen is which days are empty; opened on a day, it opens zoomed in on that day."
+    ] },
+    { sel: "#pc", at: "tl", title: "Why: The open plan starts with a calendar", points: [
+      "A calendar shows the whole trip at once at any length, so nothing has to be zoomed to be seen.",
+      "It is the calendar people already use to choose a day for an idea, so there is one way to read free time, not two.",
+      "Each day’s two marks are the plan bar’s strip, grown, so the closed and the open plan read as one thing.",
+      "A day is a way to its row, so the calendar is an index and the rows hold the detail, said once."
     ] },
 
     { sel: ".tp-gl-card--2", title: "Fan zones and fan villages", points: [
@@ -1245,7 +1238,7 @@
       "Each step borrows the planner’s own control (the hand of cards, the days calendar), so an answer is the same wherever it is set. A team picked on Home shows as picked in step 1.",
       "Step 1 never blocks: with no team picked, a line says they can pick from every NSW match after their dates, and Next carries on as Every NSW match. That means no team: nothing is assumed, and the matches are picked on Your matches. A team picked on Home counts.",
       "Where are you staying, or thinking of staying? (step 3, the Your days sheet’s stay panel and the Your answers card, one builder) always needs a place, as the base of the plan. The quick answers follow the person’s matches (the ones inside their dates; all of their team’s NSW matches with no dates; every NSW match inside the dates with no team): Sydney CBD if a match is in Sydney, Sydney Olympic Park for Stadium Australia, Moore Park for the Sydney Football Stadium, Newcastle if a match is there, and Sydney CBD with Newcastle if there is no NSW match. The buttons carry the same place names the plan uses. The NSW place search stays under them, and a quiet Staying outside NSW link sits under the search. With one place, a quiet + Add another place allows one more, two in total, each shown with Remove; no nights are asked. The plan always reads Staying in [place], or Staying in [place] and [place]. A stadium or fan zone measures distance, time and route from whichever place is nearer; spare-time ideas and another match measure from the first place entered. There is no Still deciding and no no-place state: a saved answer with no place goes back to this step. See your plan is unavailable until a place is chosen, and there is no Skip.",
-      "Later rounds (27 Nov 2026): a day with an NSW later-round match inside the person’s days reads [stage] is on, teams to be decided, with Add, in the plan timeline, in Around your matches and under Also on in NSW; it is not a free day and going is not assumed. Once added it is a match day. A later round inside the days adds that stadium’s precinct to the stay quick answers.",
+      "Later rounds (27 Nov 2026): a day with an NSW later-round match inside the person’s days reads [stage] is on, teams to be decided, in the plan, in Around your matches and under Also on in NSW; going is not assumed. Since 9 Dec 2026 it has no Add of its own: it is picked on Your matches (the question, or the sheet the opening sentence’s matches open), and until then it is one to watch, with the nearest fan zone and Add, and takes no morning or afternoon. Once picked it is a match day. A later round inside the days adds that stadium’s precinct to the stay quick answers.",
       "Where to watch (27 Nov 2026): screenings (fan zones, pubs, clubs) are for a team’s matches inside the days that are played interstate, and for a match the person has removed; never for an NSW match they are assumed to attend. The section is hidden when it has nothing to list. A match they are at shows the nearest fan zone as somewhere to go before and after (sample address). A team with no NSW match inside the days gets a watch block (interstate: fan zone, address, route from where they stay, each match with Add) or one line pointing to Also on in NSW.",
       "Your days start from a day before your first NSW match to a day after your last, the first time the step opens with none set.",
       "A button bar floats at the bottom: Skip on the left moves on to the next screen without that answer, Next on the right. Your days has no Skip (27 Nov 2026): a day before the first NSW match to a day after the last is the starting answer, and where there is none to start from (Show every NSW match, a team with no NSW match) Next stays unavailable until a first and a last day are tapped; a saved answer with no days goes back to this step. on the last step Next reads See your plan. From step 2, Back is the first button in the bar (a square with an arrow beside Skip and Next, 26 Nov 2026) and goes back one step.",
@@ -1431,7 +1424,7 @@
     ] },
     { sel: "#tp-tl-toggle", at: "tc", title: "Plan bar", points: [
       "Pinned to the foot of the screen: 96px tall on a phone, so the end dates on its bottom row clear a phone’s rounded corners, and 88px in the desktop layout (3 Dec 2026). In the planner it rises into view shortly after the page loads, even when empty (Your plan, No matches yet), so the plan is seen before anything is in it. On Home it shows once something is picked; on Play it steps aside.",
-      "Top row: your teams (flags and codes for two or more, up to four then +N; full names for screen readers), or Every NSW match. On the right, a pill reading Your plan, or Your plan (3) with the count of things added.",
+      "Top row: your teams (flags and codes for two or more, up to four then +N; full names for screen readers), or No team picked (it said Every NSW match, though nothing is assumed with no team; 9 Dec 2026). Under it one line of two counts a person can check: every match they’re going to, interstate ones too, and everything else on the plan (2 matches · 3 things planned, or nothing planned yet). It replaced 0 of 7½ free days planned · 1 match, which did not add up in testing. On the right, a pill reading Your plan, or Your plan (3) with the count of things added.",
       "Second row: the total by the page’s one counting rule (3 group matches · 1 in NSW). With days set, the NSW figure counts only matches inside them, or says none in your days.",
       "No team: No matches yet, or the number saved (2 saved), with Add team beside it. Add team opens the page’s own team picker in a sheet.",
       "The strip runs from 1 Oct to 13 Nov with a dot per match. Your days, once set, are a band behind it. A day with two matches at the same time has a red ring.",
@@ -1889,7 +1882,8 @@
     Y[leaving] = was;
     var dock = phone.querySelector('.tp-top').offsetHeight + parseFloat(getComputedStyle(wrap).marginTop) - 8;
     showView();
-    body.scrollTop = touched[v] ? Y[v] : Math.min(was, dock);
+    // A question step always opens at its top (9 Dec 2026, from testing: it opened part way down the teams after Home was scrolled)
+    body.scrollTop = v === 'plan' && window.tpFlowC && window.tpFlowC.step() ? 0 : touched[v] ? Y[v] : Math.min(was, dock);
     window.dispatchEvent(new Event('resize')); // anything sized while hidden (the map, the hand) measures again
     // The page swap moved the scroll itself: that is not the person scrolling, so the bar stays full size until they do
     grow();

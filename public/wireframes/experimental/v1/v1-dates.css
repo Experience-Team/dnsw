@@ -71,7 +71,6 @@
 .v1p-fz { margin-top: var(--space-2); }
 .v1p-fz .v1-fan-near { margin: 0; }
 .v1p-ko-n { text-decoration: none; display: block; cursor: default; }
-.v1-ko-add { margin-top: var(--space-3); }
 
 /* A team with no NSW match inside the days (27 Nov 2026) */
 .v1-nonsw, .v1-nonsw-none { margin: var(--space-4) 0 0; padding: 0 var(--space-4) var(--space-4); }

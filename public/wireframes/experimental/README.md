@@ -40,7 +40,7 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
 - **No team**: every NSW group match in the days is on the plan (`tlShownAll` in `v1/v1-teams.js`); the sentence counts them.
   A same-day clash is named on the plan page's day block.
 - **The opening sentence**: later rounds on a quiet line of their own (`v1/v1-trip-lines.js`); knockout names without commas.
-- **The timeline** (`v1/v1-plan.js`, `v1/v1-ribbon.css`): a day tap keeps the ribbon in view; zooming picks no day and the wedge
+- **The plan's calendar** (`v1/v1-plan.js`, `v1/v1-plan-sheet.css`): since 9 Dec 2026 the open plan starts with a calendar of the person's days (the Choose a day calendar: two marks a day, nothing planned, planned or a match) in place of the timeline, which is removed with its zoom levels, day panel and trip card. Under it every day is a row; a calendar day tap marks its row and brings it into view, and a second tap lets go. The full-width desktop view sets the calendar beside the rows.
   holds the trip; slivers draw no labels; later-round names under the axis inside the margins; the full-width view fills its box.
 - **The questions**: a pinned step bar on a phone (`#tp-fc-bar`, `v1/v1-flow-c.js`); no Skip; no plan bar or rail until the
   questions are answered, with the desktop columns centred (`v1/v1-flow-desk.css`). The team grid lays itself out again

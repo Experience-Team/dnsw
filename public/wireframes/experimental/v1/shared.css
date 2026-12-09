@@ -5493,7 +5493,6 @@ span.tp-map-arrow { display: block; }
 .tp-ws-at-acts { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 .tp-ws-at-acts .tp-link { min-height: 32px; }
 .tp-pm-instead { margin-top: var(--space-2); }
-.tp-pm-instead[aria-expanded="true"] .tp-refine-chev { transform: rotate(180deg); }
 /* Home on the desktop website: the map and the Drop goal picture keep a readable size rather than filling the column */
 @media (min-width: 1024px) {
   .pv-device #tp-phone .tp-home-kick-img { max-width: 560px; margin-inline: 0; }
