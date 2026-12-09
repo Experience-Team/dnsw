@@ -357,7 +357,10 @@ test.describe('Phase 2: one current stay and one set of days', () => {
 
     // Bondi, from the opening sentence's place
     await page.locator('button.v1-nar-b[data-go-stay]:visible').first().click();
-    await page.getByRole('dialog').getByRole('combobox', { name: /choose a place in NSW/ }).selectOption('Bondi');
+    // The places are pills picked together (9 Dec 2026): Bondi is added, then Surry Hills is taken off
+    await page.getByRole('dialog').getByRole('combobox', { name: /Add another place in NSW/ }).selectOption('Bondi');
+    await settled(page);
+    await page.getByRole('dialog').locator('.tp-chip', { hasText: 'Surry Hills' }).click();
     await settled(page);
     await page.keyboard.press('Escape'); await settled(page);
     // Arriving a day later, from the opening sentence's dates

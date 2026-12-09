@@ -131,8 +131,11 @@
     var o = {};
     ['from', 'to', 'base', 'base2', 'party'].forEach(function (k) { if (typeof t[k] === 'string' && t[k]) o[k] = t[k]; });
     if (o.base === 'local') delete o.base; // I'm a local is no longer an answer (24 Nov)
-    // A second place (27 Nov 2026): at most two in total, never outside NSW, never the same twice. Still deciding is gone, so a saved guess is dropped
-    if (o.base2 !== undefined) { if (!o.base || o.base === 'outside' || o.base2 === 'outside' || o.base2 === o.base) delete o.base2; }
+    // More places (27 Nov 2026): never outside NSW, never the same twice. Still deciding is gone, so a saved guess is dropped
+    if (o.base2 !== undefined) {   // the other places, joined with "|" (any number since 9 Dec 2026)
+      var more = o.base && o.base !== 'outside' ? o.base2.split('|').filter(function (n, i, a) { return n && n !== 'outside' && n !== 'local' && n !== o.base && a.indexOf(n) === i; }) : [];
+      if (more.length) o.base2 = more.join('|'); else delete o.base2;
+    }
     if (!o.from || !o.to) { delete o.from; delete o.to; }
     o.mode = o.base === 'local' ? 'local' : o.from ? 'visiting' : undefined;
     return Object.keys(o).some(function (k) { return o[k]; }) ? o : null;

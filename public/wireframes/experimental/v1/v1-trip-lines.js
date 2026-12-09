@@ -37,7 +37,7 @@
     var gone = K && K.hasTicket ? tp.userMatches().filter(function (m) { return m.f.a && K.hasTicket(m); }) : [];
     if (gone.length) s1 += ' You\u2019re off to ' + list(gone.map(function (m) { return esc(m.f.a) + ' to see ' + esc(m.f.t) + ' around ' + esc(day3(m.f.d)); })) + '.';
     if (t.base === 'outside') s2 = 'You\u2019re ' + ctl('data-go-stay id="' + p + 'p1"', 'staying outside NSW');
-    else if (t.base) s2 = 'You\u2019re staying in ' + ctl('data-go-stay id="' + p + 'p1"', esc(t.base)) + (t.base2 ? ' and ' + ctl('data-go-stay id="' + p + 'p2"', esc(t.base2)) : '');
+    else if (t.base) s2 = 'You\u2019re staying in ' + list(tp.staysOf(t).map(function (n, i) { return ctl('data-go-stay id="' + p + 'p' + (i + 1) + '"', esc(n)); }));
     else s2 = '<button type="button" class="v1-nar-b" data-go-stay id="' + p + 'p1">Add where you\u2019re staying</button>';
     // The later rounds on in their days close the sentence, as one control that opens Your matches, where they are listed to pick
     if ((tp.stepLater ? tp.stepLater() : K.koOnDays()).length) s2 += (t.base ? ', and you\u2019re' : '. You\u2019re') + ' here at the same time as the ' + ctl('data-open="matches" aria-haspopup="dialog" id="' + p + 'k1"', 'knockout rounds');
