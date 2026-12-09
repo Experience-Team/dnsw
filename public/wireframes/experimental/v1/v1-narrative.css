@@ -129,7 +129,7 @@ button.v1-nar-day { cursor: pointer; }
 
 /* The map picture (27 Nov 2026): one 2000 x 1000 image for every map, shown as it is. The trip map is half as tall again on desktop. */
 .tp-map-img { width: 2000px; height: 1000px; filter: none; }
-#v1-nar-s2 { margin-bottom: 24px; } /* the map follows the sentences directly (27 Nov 2026) */
+#v1-nar-s2 { margin-bottom: 24px; font-size: 18px; line-height: 1.5; } /* the map follows the sentences directly (27 Nov 2026) */
 
 .v1-sp-lead { margin-bottom: var(--space-4); }
 
