@@ -290,7 +290,7 @@
           <!-- Drop goal (shown as Play on phones; the route is ?view=kick): the how-to-play picture opens the game over the whole screen (#sb-play), brought over from Version 2 on 27 Nov 2026 -->
           <section class="tp-home-sec" id="tp-home-kick"></section><!-- Play: drawn by v1/sb-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
           <script src="v1/sb-play-section.js"></script>
-          <!-- Make more of match day (Phase 2): the venue precincts, a team's first -->
+          <!-- Make more of match day (Phase 2): the venue precincts in a row that scrolls sideways (9 Dec 2026), a team's first. Drawn by v1/v1-phase.js -->
           <section class="tp-home-sec v1-p-venues" id="v1-p-venues" aria-labelledby="v1-p-venues-title">
             <h3 class="tp-sec-title" id="v1-p-venues-title">Make more of match day</h3>
             <p class="tp-home-intro" id="v1-p-venues-intro">Three precincts host the matches. Each has more to do than the game.</p>
@@ -940,9 +940,12 @@
       "Built once: this section is the where-the-matches component, a copy of masters/where-the-matches (1 Dec 2026), the same in every prototype that has it. A change goes into the master and is copied to each."
     ] },
     { sel: "#v1-p-venues", title: "Home: Make more of match day", points: [
-      "The three venue precincts, Moore Park, Sydney Olympic Park and Newcastle, each with a line on what is nearby, because a match day is more than the match.",
-      "With a team picked (3 Dec 2026), the precinct where they play comes first, tagged [Team] play here (placeholder label) and saying which of their matches are there; the others follow under Other match precincts (placeholder heading).",
-      "Data: the lines are from the host highlights; the Moore Park link is a sample until its page is supplied."
+      "The three venue precincts, Moore Park, Sydney Olympic Park and Newcastle, because a match day is more than the match.",
+      "Design (9 Dec 2026, asked for: the section was doing too much): a row of cards that scrolls sideways to the screen\u2019s edge, the next card peeking, as Go beyond the match does. Each card is a picture of the stadium, the precinct\u2019s name, the stadium and city, one line on what is beside it, and two links. Until then each was a boxed card with a list of three highlights; the highlights and the collapsed Other match precincts were removed.",
+      "Links: the stadium\u2019s name opens its details in a sheet, the same sheet a stadium pin on the map opens (its picture, where it is and its matches, with Tickets). The place\u2019s name opens its page on sydney.com or visitnsw.com in a new tab.",
+      "With a team picked (3 Dec 2026), the precinct where they play comes first, tagged [Team] play here (placeholder label) on its picture, with the dates of their matches there beside the stadium; the others follow in the same row.",
+      "Pictures: the stadium photos are stand-ins from the prototype\u2019s picture library (the same ones the stadium sheet uses), not supplied or cleared for use, so marked in pink with Annotations on. The real pictures and their rights are to come from the content team.",
+      "Data: the lines are the prototype\u2019s own, shortened from the host highlights, and to be confirmed by the content team (pink with Annotations on)."
     ] },
     { sel: "#v1-p-beyond", title: "Home: Go beyond the match", points: [
       "Regions within reach of Sydney and Newcastle, each linking out to its own page, with a link to road trips in NSW, so a fan with days between matches has somewhere to go.",

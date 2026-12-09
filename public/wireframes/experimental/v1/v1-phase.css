@@ -41,23 +41,21 @@
 #tp-phone .v1-p-inter { margin: var(--space-4) 0 var(--space-3); font-size: 1.0625rem; line-height: 1.35; }
 #tp-phone .v1-p-faqlink { margin: var(--space-4) 0 0; }
 
-/* ---------- Make more of match day ---------- */
-#tp-phone .v1-p-venues-list { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-4); }
-#tp-phone .v1-p-venue { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--c-line-soft); border-radius: var(--radius-md); }
-/* The team's precinct: a tag, never a heavier border that reads as selected (3 Dec 2026). The others under a disclosure */
-#tp-phone .v1-p-venue-tag { justify-self: start; margin: 0; padding: 2px 8px; border-radius: var(--radius-sm, 4px); background: var(--c-accent); color: #fff; font-size: var(--fs-xs, .75rem); font-weight: var(--fw-bold); line-height: 1.5; }
-#tp-phone .v1-p-venues-more { margin-top: var(--space-4); }
-#tp-phone .v1-p-venues-sum { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; font-weight: var(--fw-semi); cursor: pointer; list-style: none; }
-#tp-phone .v1-p-venues-sum::-webkit-details-marker { display: none; }
-#tp-phone .v1-p-venues-sum::after { content: ""; width: 8px; height: 8px; margin-left: 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s var(--ease-out); }
-#tp-phone .v1-p-venues-more[open] .v1-p-venues-sum::after { transform: translateY(2px) rotate(-135deg); }
-#tp-phone .v1-p-venues-n { color: var(--c-ink-soft, #444); font-weight: var(--fw-regular, 400); }
-#tp-phone .v1-p-venues-more .v1-p-venues-list { margin-top: var(--space-2); }
-#tp-phone .v1-p-venue-t { margin: 0; font-size: 1.25rem; line-height: 1.2; }
-#tp-phone .v1-p-venue-s { margin: 0; font-size: var(--fs-sm, .875rem); color: var(--c-ink-soft, #444); }
-#tp-phone .v1-p-venue-y { margin: 0; font-size: var(--fs-base); }
+/* ---------- Make more of match day (9 Dec 2026): a row of cards that scrolls sideways, as Go beyond the match's does ----------
+   It runs to the screen's edge (the window's on desktop) past the margins; the first card lines up with the heading and the next
+   peeks. No box: the stadium's picture carries the card, and the words start at its left edge. The links sit at the foot */
+#tp-phone .v1-p-venues-list { display: flex; gap: var(--space-3); margin: var(--space-4) calc(-1 * var(--v1-p-bleed, var(--space-5))) 0; padding: 0 var(--v1-p-bleed, var(--space-5)) var(--space-1); list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--v1-p-bleed, var(--space-5)); scrollbar-width: none; }
+#tp-phone .v1-p-venues-list::-webkit-scrollbar { display: none; }
+#tp-phone .v1-p-venue { flex: 0 0 min(300px, 80%); scroll-snap-align: start; display: flex; flex-direction: column; gap: var(--space-2); box-sizing: border-box; }
+#tp-phone .v1-p-venue-pic { position: relative; display: block; margin: 0 0 var(--space-2); aspect-ratio: 4 / 3; background: var(--c-surface-2); overflow: hidden; }
+#tp-phone .v1-p-venue-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The team's precinct: a tag on the picture, never a heavier border that reads as selected (3 Dec 2026) */
+#tp-phone .v1-p-venue-tag { position: absolute; left: var(--space-2); top: var(--space-2); padding: 2px 8px; border-radius: var(--radius-sm, 4px); background: var(--c-accent); color: #fff; font-size: var(--fs-xs, .75rem); font-weight: var(--fw-bold); line-height: 1.5; }
+#tp-phone .v1-p-venue-t { margin: 0; font-size: 1.25rem; font-weight: var(--fw-semi); line-height: 1.2; }
+#tp-phone .v1-p-venue-s { margin: 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-2, #444); }
+#tp-phone .v1-p-venue-y { color: var(--c-ink); font-weight: var(--fw-semi); white-space: nowrap; }
 #tp-phone .v1-p-venue-l { margin: 0; font-size: var(--fs-base); line-height: 1.4; }
-#tp-phone .v1-p-venue-h { margin: 0; padding-left: 1.1em; font-size: var(--fs-sm, .875rem); line-height: 1.4; }
+#tp-phone .v1-p-venue-links { margin: auto 0 0; display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
 
 /* ---------- Go beyond the match ---------- */
 #tp-phone .v1-p-roadtrips { margin: var(--space-4) 0 0; }
@@ -79,7 +77,8 @@
   html[data-flow="c"].pv-device #tp-phone .v1-p-follow { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); }
   html[data-flow="c"].pv-device #tp-phone .v1-p-follow > * { grid-column: 1 / -1; }
   html[data-flow="c"].pv-device #tp-phone .v1-p-follow > .v1-p-pms { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-5); }
-  html[data-flow="c"].pv-device #tp-phone .v1-p-venues-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  html[data-flow="c"].pv-device #tp-phone .v1-p-venues-list { gap: var(--space-5); }
+  html[data-flow="c"].pv-device #tp-phone .v1-p-venue { flex-basis: 320px; }
 }
 
 /* Phase 2: the way into the planner, under a followed team's matches */

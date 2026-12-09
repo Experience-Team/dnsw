@@ -71,12 +71,11 @@ test.describe('Phase 2: find a place in a sheet on a phone', () => {
 });
 
 // 3 Dec 2026, after testing. Tapping the team picked unselects it; Make more of match day leads with the team's precinct, tagged
-// "[Team] play here" (not a border that reads as a choice), the others under a closed Other match precincts; with no team, all of them
+// "[Team] play here" (not a border that reads as a choice); since 9 Dec 2026 the others follow it in one sideways row
 test.describe('Phase 2: the team picked, and the precincts for it', () => {
   const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
   const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-list > li').first()).toBeAttached(); };
   const top = (page) => page.locator('#v1-p-venues-list > li');
-  const more = (page) => page.locator('#v1-p-venues .v1-p-venues-more');
 
   test('a tap on the team picked unselects it, and Clear teams shows only while two or more teams are picked', async ({ page }) => {
     await home(page);
@@ -98,30 +97,46 @@ test.describe('Phase 2: the team picked, and the precincts for it', () => {
     expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual([]);
   });
 
-  test('the precincts: the team\'s first with a tag, the others closed underneath; with no team, all of them', async ({ page }) => {
+  // 9 Dec 2026: the precincts are a row of cards that scrolls sideways; the team's first, tagged, the others after it in the row
+  test('the precincts: a row of cards, the team\'s first with a tag; with no team, all of them untagged', async ({ page }) => {
     await home(page);
     await expect(top(page)).toHaveCount(3);
-    await expect(more(page)).toHaveCount(0);
     await expect(page.locator('#v1-p-venues .v1-p-venue-tag')).toHaveCount(0);
+    // a row that scrolls sideways, not a stack; nothing on the page itself can be dragged sideways
+    const row = page.locator('#v1-p-venues-list');
+    expect(await row.evaluate((e) => e.scrollWidth > e.clientWidth + 10)).toBe(true);
+    expect(await page.evaluate(() => { const b = document.querySelector('#tp-phone .tp-body'); return b.scrollWidth - b.clientWidth; })).toBeLessThanOrEqual(0);
+    const tops = await top(page).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    // each card: a picture of the stadium, a link to the stadium and a link to the place
+    for (const li of await top(page).all()) {
+      await expect(li.locator('img.v1-p-venue-img')).toHaveAttribute('src', /assets\/images\/home-stadium-/);
+      await expect(li.locator('[data-v1-stadium]')).toHaveCount(1);
+      await expect(li.locator('a.tp-out')).toHaveAttribute('href', /^https:\/\/www\.(sydney|visitnsw)\.com\//);
+    }
     await tile(page, 'Uruguay').click();
-    await expect(top(page)).toHaveCount(1);
+    await expect(top(page)).toHaveCount(3);
     await expect(top(page).first().locator('.v1-p-venue-tag')).toHaveText('Uruguay play here');
-    // no outline that reads as a picked option: the same border as the other precincts' cards
-    const edge = (l) => l.evaluate((e) => { const c = getComputedStyle(e); return [c.borderTopWidth, c.borderTopColor, c.borderLeftWidth, c.outlineStyle]; });
-    await expect(more(page).locator('summary')).toHaveText('Other match precincts (2)');
-    await expect(more(page)).not.toHaveAttribute('open', '');
-    await expect(more(page).locator('.v1-p-venue').first()).toBeHidden();
-    await more(page).locator('summary').click();
-    await expect(more(page).locator('.v1-p-venue')).toHaveCount(2);
-    await expect(more(page).locator('.v1-p-venue').first()).toBeVisible();
-    await expect(more(page).locator('.v1-p-venue-tag')).toHaveCount(0);
-    expect(await edge(top(page).first())).toEqual(await edge(more(page).locator('.v1-p-venue').first()));
+    await expect(page.locator('#v1-p-venues .v1-p-venue-tag')).toHaveCount(1);
     // a team with no NSW match: all of them, none tagged (Uruguay taken off first, as teams now add up)
     await tile(page, 'Uruguay').click();
     await tile(page, 'Scotland').click();
     await expect(top(page)).toHaveCount(3);
-    await expect(more(page)).toHaveCount(0);
     await expect(page.locator('#v1-p-venues .v1-p-venue-tag')).toHaveCount(0);
+  });
+
+  test('a precinct\'s stadium link opens the stadium\'s details, and closing it goes back to the link', async ({ page }) => {
+    await home(page);
+    const link = top(page).first().locator('[data-v1-stadium]');
+    await link.scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => document.querySelector('#tp-phone .tp-body').scrollTop);
+    await link.click();
+    await expect(page.locator('.ex-wm-sheet')).toBeVisible();
+    await expect(page.locator('#ex-wm-sh-title')).toHaveText(await link.textContent());
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.ex-wm-sheet')).toBeHidden();
+    await expect(link).toBeFocused();
+    expect(await page.evaluate(() => document.querySelector('#tp-phone .tp-body').scrollTop)).toBe(y);
   });
 });
 
