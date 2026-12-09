@@ -142,9 +142,25 @@
     root.innerHTML = '<div class="rb-out" id="rb-out"></div><section class="pc" id="pc" aria-label="Your days, as a calendar"></section><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
     calEl = root.querySelector('#pc'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out');
   }
+  /* A day's two marks, morning and afternoon, show only what is on: a match, or something planned. An empty half draws
+     nothing but keeps its place, so an afternoon mark stays on the right (9 Dec 2026). A mark for something just planned
+     pops in once the calendar is back in view: seenUsed is what was planned at the last draw, newUsed what has been
+     planned since and not yet shown arriving. */
+  var seenUsed = null, newUsed = {}, calDrawn = '';
+  function mark(r, b) { var s = r[b].s; return '<i class="is-' + (s === 'match' || s === 'used' ? s : 'none') + '" data-k="' + r.d + b + '"></i>'; }
+  function covered() { return !root.offsetParent || !!root.closest('[inert]'); }
+  function playNew() {
+    if (!calEl || covered()) return;
+    Object.keys(newUsed).forEach(function (k) { var i = calEl.querySelector('.v1-pc-b i[data-k="' + k + '"]'); if (i) i.classList.add('is-new'); });
+    newUsed = {};
+  }
   function calHtml(M) {
     var g = M.range && tp.stayGrid ? tp.stayGrid() : null; if (!g) return '';
-    var h = '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-free"></i>Nothing planned</li><li><i class="v1-pc-sw is-used"></i>Planned</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
+    var used = {}; g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'used') used[r.d + b] = true; }); });
+    if (seenUsed) Object.keys(used).forEach(function (k) { if (!seenUsed[k]) newUsed[k] = true; });
+    Object.keys(newUsed).forEach(function (k) { if (!used[k]) delete newUsed[k]; });
+    seenUsed = used;
+    var h = '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-used"></i>Planned</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
     var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>';
     var months = [], mm = null, tab = sel !== null && sel >= g.a && sel <= g.z ? sel : g.a;
     g.rows.forEach(function (r) { var x = dateOf(r.d), mo = x.getUTCMonth(); if (!mm || mm.mo !== mo) { mm = { mo: mo, rows: [] }; months.push(mm); } mm.rows.push({ r: r, x: x }); });
@@ -154,7 +170,7 @@
       m.rows.forEach(function (q) {
         var r = q.r, day = M.byD[r.d], th = day ? thingsOf(day) : [], on = sel === r.d;
         var say = dayLabel(r.d) + (day && day.kinds.length ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : ''); }).join('; ') : r.am.travel || r.pm.travel ? ': travel' : ': nothing planned yet');
-        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + '" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i></span></button>';
+        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + '" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="v1-pc-b" aria-hidden="true">' + mark(r, 'am') + mark(r, 'pm') + '</span></button>';
       });
       h += '</div>';
     });
@@ -197,11 +213,12 @@
     var M = model(); M0 = M;
     var bld = building();
     root.hidden = !M.n && !bld;
-    if (!M.n && !bld) { root.innerHTML = ''; calEl = null; return; }
+    if (!M.n && !bld) { root.innerHTML = ''; calEl = null; calDrawn = ''; return; }
     var snap = snapshot();
-    if (!calEl || !root.contains(calEl)) build();
+    if (!calEl || !root.contains(calEl)) { build(); calDrawn = ''; }
     if (sel !== null && !M.byD[sel]) sel = null;
-    var c = calHtml(M); if (calEl.innerHTML !== c) calEl.innerHTML = c;
+    var c = calHtml(M); if (calDrawn !== c) { calEl.innerHTML = c; calDrawn = c; }
+    requestAnimationFrame(playNew);
     calEl.hidden = !c;
     listEl.innerHTML = listHtml();
     L.refresh();
@@ -209,6 +226,9 @@
     flashIds = [];
   }
   function building() { return !!(window.tpFlowC && window.tpFlowC.step()); }
+  // A sheet over the plan has closed (focus is back in the plan, or the stack says so): what was planned in it arrives
+  document.addEventListener('tp:stackclose', function () { setTimeout(playNew, 0); });
+  root.addEventListener('focusin', playNew);
   // The questions' answers reach the sheet as they are given
   phoneEl().addEventListener('tp:state', function () { if (building()) render(); });
   function phoneEl() { return document.getElementById('tp-phone'); }

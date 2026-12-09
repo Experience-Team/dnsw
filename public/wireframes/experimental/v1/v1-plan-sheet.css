@@ -15,6 +15,13 @@
 .pc .v1-pc-key { margin-bottom: 0; }
 .pc .v1-pc-m { margin-top: var(--space-3); font-size: var(--fs-md); }
 .v1-pc-sw.is-used { background: var(--c-ink); }
+/* Taller days, and marks only for what is on (9 Dec 2026): the number sits at the same height in every cell, with the marks'
+   row kept under it whether or not it has a mark */
+.pc .v1-pc-d { min-height: 68px; }
+.pc .v1-pc-b { height: 5px; }
+.pc .v1-pc-b i.is-none { visibility: hidden; }
+.pc .v1-pc-b i.is-new { animation: pc-mark-in 520ms cubic-bezier(.34, 1.4, .64, 1) 220ms both; }
+@keyframes pc-mark-in { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.5); opacity: 1; } 100% { transform: none; opacity: 1; } }
 
 .rb-warn { color: var(--c-danger); }
 .rb-act:focus-visible, .rb-nm--b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }

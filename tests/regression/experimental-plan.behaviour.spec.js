@@ -215,6 +215,17 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await cal.locator('.v1-pc-d[data-z="18"]').click();
     await settled(page);
     await expect(page.locator('.rb-row.is-sel')).toHaveCount(0);
+    // Marks show only what is on: the match to start with, then each thing planned, which pops in (9 Dec 2026)
+    const marks = cal.locator('.v1-pc-b i:not(.is-none)');
+    await expect(marks).toHaveCount(1);
+    await expect(marks.first()).toHaveClass(/is-match/);
+    await expect(cal.locator('.v1-pc-key li')).toHaveText(['Planned', 'Match']);
+    const day = page.locator('.rb-row[data-d="13"]');
+    await day.locator('[data-bd-fill]').first().click();
+    await day.locator('.v1-bd-fl .tp-add').first().click();
+    await settled(page);
+    await expect(marks).toHaveCount(2);
+    await expect(cal.locator('.v1-pc-d[data-z="13"] .v1-pc-b i.is-used')).toHaveClass(/is-new/);
     // The timeline it replaces is gone, not hidden
     await expect(page.locator('#rb-track, #rb-view, .rb-zb, #rb-detail')).toHaveCount(0);
   });
