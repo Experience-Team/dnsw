@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:660dcd7aaff9 copy:a88a5fa2bf3e */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:660dcd7aaff9 copy:5e83a82c90a0 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -29,7 +29,7 @@
      first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
   var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']], layer = { ideas: true, fans: false };
   // FANS: false in Phase 1, which has no fan zone or pub data yet (3 Dec 2026, asked for), so the layer is left out there
-  if (!false) LAYERS = LAYERS.filter(function (x) { return x[0] !== 'fans'; });
+  if (!(window.v2Fans === true)) LAYERS = LAYERS.filter(function (x) { return x[0] !== 'fans'; });
   var GEO = window.cnGeo, GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.v2FanSpots || [], SKIND = window.v2FanKinds || {};
   var dotsEl = null, swEl = null;
   function dotItems() {

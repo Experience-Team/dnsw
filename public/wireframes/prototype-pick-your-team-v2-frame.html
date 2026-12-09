@@ -12,12 +12,16 @@
      storage is filed under v2:, so testing it never changes the other options' picks, nor theirs this one. Viewer
      settings (pv-theme, the annotations switch) stay shared, so every tab looks the same. First, before anything reads
      storage. -->
-<!-- Fan zones, villages and pubs to watch the matches at (3 Dec 2026, asked for): Phase 1 will not have this data, so
-     everything that mentions them is hidden while v2Fans is false: the At a glance card, the map's layer, the interstate
-     card's line and FAQ link, the plan's "(Fan Zones and Villages TBA)", and saved fan spots and watch parties. The shared
-     components read FANS in masters/prototypes.json (Drop goal's watch parties, the fan festivals FAQ, the pubs and fan
-     zones articles). To bring it all back, set both to true and run npm run component:copy for those three -->
+<!-- Fan zones and pubs: ONE SWITCH (9 Dec 2026, handoff step 4; contract §22). Phase 1 has no fan zone, fan village or pub
+     data yet (3 Dec 2026, asked for), so the switch is off and everything that needs it is hidden: the At a glance card, the
+     map's layer, the interstate card's line and FAQ link, the plan's "(Fan Zones and Villages TBA)", saved fan spots and
+     watch parties, Drop goal's watch parties, the fan festivals FAQ, and the pubs and fan zones articles and posts. Every
+     part reads window.v2Fans when it runs (the shared components through their FANS setting in masters/prototypes.json, the
+     game through parent), so turning it on is: supply the records in v2/v2-fanspots.js (or a feed in the same shape) and set
+     the switch to true. With the switch on but no records, the next script turns it off again (the module's empty state). -->
 <script>window.v2Fans = false;</script>
+<script src="v2/v2-fanspots.js"></script><!-- Fan zones and pubs (contract §22): sample records, a copy of masters/fan-spots; loaded here so the switch can check them before anything reads it -->
+<script>if (window.v2Fans === true && !(window.v2FanSpots || []).length) window.v2Fans = false;</script>
 <script>(function () {
   var P = 'v2:', own = function (k) { return !/^(pv-|v2:)/.test(k) && k !== 'tp-annotations'; };
   ['getItem', 'setItem', 'removeItem'].forEach(function (fn) {
@@ -444,7 +448,6 @@
 <script src="v2/v2-view.js"></script>
 <!-- Your plan, the simple saved list (24 Nov): the game's places, watch parties and kit colours are read here too, for the rows -->
 <script src="v2/drop-goal/places.js"></script><script src="v2/drop-goal/watch-parties.js"></script><script src="v2/drop-goal/kit.js"></script>
-<script src="v2/v2-fanspots.js"></script><!-- Sample fan zones and pubs for the map's Fan zones and pubs layer (30 Nov 2026), Phase 1's own copy -->
 <script src="v2/v2-maps-links.js"></script><!-- Maps links, by coordinates: a copy of masters/maps-links (3 Dec 2026) -->
 <script src="v2/v2-share-options.js"></script><!-- Share and export options: a copy of masters/share-options (3 Dec 2026) -->
 <script src="v2/v2-saved.js"></script>

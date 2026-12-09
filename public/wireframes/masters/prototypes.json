@@ -59,14 +59,14 @@
       },
       "why": {
         "layers": "The map's Ideas and Fan zones and pubs layers and a pin's details sheet: Phase 1 only from 1 Dec 2026; in every prototype since 2 Dec 2026 (asked for), so the home page map is the same everywhere.",
-        "tokens": "SPOTG is the fan-spots component's global (Phase 2 keeps the old Phase 2's v1FanSpots). WMMULTI: the map, list and filters follow every team picked, not only the first (3 Dec 2026, asked for); false in Phase 1, which follows one team. FANS: the Fan zones and pubs layer; false in Phase 1 (3 Dec 2026, asked for), which has no fan zone or pub data yet; true in Phase 2."
+        "tokens": "SPOTG is the fan-spots component's global (Phase 2 keeps the old Phase 2's v1FanSpots). WMMULTI: the map, list and filters follow every team picked, not only the first (3 Dec 2026, asked for); false in Phase 1, which follows one team. FANS: the Fan zones and pubs layer; false in Phase 1 (3 Dec 2026, asked for), which has no fan zone or pub data yet; true in Phase 2. FANS in Phase 1 (9 Dec 2026, handoff step 4) is read at run time from the page's one switch, window.v2Fans (set in the page's head, and turned off again when there are no fan spot records), so turning fan zones and pubs on needs no new copy; the game reads it from the page through parent."
       },
       "settings": {
         "phase1": {
           "tokens": {
             "SPOTG": "v2",
             "WMMULTI": "false",
-            "FANS": "false"
+            "FANS": "(window.v2Fans === true)"
           }
         },
         "experimental": {
@@ -135,7 +135,7 @@
         },
         "phase1": {
           "tokens": {
-            "FANS": "false"
+            "FANS": "(window.v2Fans === true)"
           }
         }
       },
@@ -172,7 +172,7 @@
             "NAME": "Phase 1",
             "TABLE": "false",
             "FOCUSRING": "\n<link rel=\"stylesheet\" href=\"../no-focus-ring.css\" /><!-- TEMPORARY: hides focus rings for the video; remove before production -->",
-            "FANS": "false"
+            "FANS": "(function () { try { return window.v2Fans === true || (parent !== window && parent.v2Fans === true); } catch (e) { return false; } })()"
           }
         },
         "experimental": {
@@ -239,7 +239,7 @@
       "settings": {
         "phase1": {
           "tokens": {
-            "FANS": "false"
+            "FANS": "(window.v2Fans === true)"
           }
         },
         "experimental": {
@@ -302,7 +302,7 @@
         "phase1": {
           "tokens": {
             "SPOTG": "v2",
-            "FANS": "false"
+            "FANS": "(window.v2Fans === true)"
           }
         },
         "experimental": {

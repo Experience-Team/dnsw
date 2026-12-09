@@ -1,4 +1,4 @@
-/* COPY of masters/articles/articles.js for Phase 1 (v2-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:f25b12247ab5 copy:cfc480e74b1c */
+/* COPY of masters/articles/articles.js for Phase 1 (v2-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:f25b12247ab5 copy:3e9f2d9d4339 */
 /* The article grid, Some Post-Match Highlights on Home (2 Dec 2026). One master, in masters/articles/, which no page loads; each
    prototype has its own copy (npm run component:copy -- articles <prototype>). Change the master, then copy it.
    Tokens: v2 the prototype's global prefix, v2- its class prefix, and this component's own (prototypes.json): SPOTG, the
@@ -22,7 +22,7 @@
   /* FANS (3 Dec 2026, asked for): false in Phase 1, which has no data yet for fan zones and villages, so the fan zones article is
      taken out of the page's list (the grid, ?a= links and the plan all read it) until it has (prototypes.json). Best Newcastle
      pubs to watch the match stays: it is an article, not watch data (put back 4 Dec 2026, asked for) */
-  if (!false) window.TP_ARTICLES = ARTS = ARTS.filter(function (a) { return a.slug !== 'fan-zones'; });
+  if (!(window.v2Fans === true)) window.TP_ARTICLES = ARTS = ARTS.filter(function (a) { return a.slug !== 'fan-zones'; });
   /* Every sell is the official copy in full, in every prototype (4 Dec 2026, asked for) */
   function tbc(a) { return !a.body || !a.body.length; }
   /* A tile with no picture yet is text only, with a rule above it, rather than an empty "To be sourced" frame (4 Dec 2026,

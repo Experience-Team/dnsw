@@ -30,7 +30,7 @@ Order matters: each step relies on the ones above it.
 | # | Where | What it does |
 | --- | --- | --- |
 | 1 | Inline, `<head>` | Marks the page `pv-framed` when it sits in the viewer. Prototype-only. |
-| 2 | Inline, `<head>` | Sets `window.v2Fans = false`: fan zones, villages and pubs are off in Phase 1 (see section 7). |
+| 2 | Inline, `<head>` | Sets `window.v2Fans = false`, the one switch for fan zones and pubs, loads their records (`v2-fanspots.js`) and turns the switch off again if there are none (section 11). |
 | 3 | Inline, `<head>` | Patches `Storage.prototype` so every key the page reads or writes is filed under `v2:`, keeping Phase 1's saves apart from other prototypes on the same domain. Prototype-only: production would use its own key names. |
 | 4 | Inline, `<head>` | Restores a shared plan: a `?plan=` code is decoded into the saved state, then removed from the address. |
 | 5 | Inline, `<head>` | Sets the phone view class (`?phone`, or a small touch screen), `data-flow="v2"` and `data-theme="hifi"`. |
@@ -215,8 +215,13 @@ The data contract, `docs/product-data-contract.md`, is the source of truth. Ever
 
 ## 11. Fan zones and pubs switch
 
-`window.v2Fans = false` (boot step 2) hides everything that needs fan zone or pub data: the At a glance card, the map's
-Fan zones and pubs layer, the interstate card's line and FAQ link, "(Fan Zones and Villages TBA)" in Your plan, the fan
-zones article, and saved fan spots and watch parties. Shared components read the same switch from `FANS` in
-`masters/prototypes.json`. Turning it on today means setting both to `true` and running `npm run component:copy` for
-the affected masters; handoff step 4 reduces this to one switch and a data source.
+One switch, `window.v2Fans`, set in the page's head (boot step 2). Off in Phase 1, which has no fan zone or pub data yet; due
+soon after. Every part that needs the data reads the switch when it runs: the At a glance card, the map's Fan zones and pubs
+layer, the interstate card's line and FAQ link, "(Fan Zones and Villages TBA)" in Your plan, saved fan spots and watch
+parties, the fan festivals FAQ, the fan zones article, pub posts in Sydney on social, and Drop goal's watch parties (the game
+reads it from the page through `parent`). The shared components get it through their `FANS` setting in
+`masters/prototypes.json`, which for Phase 1 is a run-time check of the switch, not a fixed value.
+
+To turn it on: supply records in the contract's §22 shape (today `v2/v2-fanspots.js`, a copy of `masters/fan-spots`) and set
+the switch to `true`. No component needs copying again. With the switch on and no records, the head turns it off again,
+which is the module's empty state. `tests/regression/v2-phase1.behaviour.spec.js` checks all three cases.
