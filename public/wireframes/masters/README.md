@@ -22,6 +22,7 @@ own files) and a fix made once reaches every copy when it is copied. Phase 2 was
 | `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes |
 | `section-links/` | Section links: a row of links to the page's sections, pinned to the top once the page is scrolled into, marking the section being read (`#__P__sl`; each page marks its sections with `data-__P__sl`) | yes | not yet |
 | `share-options/` | Share and export options: the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, with Share on phones only (`__G__Share.create(src)`). From Phase 2's (3 Dec 2026) | yes, drilled down inside Your plan | yes (keeps `tp-ss`), stacked over the open plan |
+| `plan-day/` | One day of the plan: the Your plan sheet's List view row and the day's own sheet, drawn from plain data (`window.__G__PlanDay`, 10 Dec 2026) | no (no days) | yes |
 | `maps-links/` | Every Google Maps and Apple Maps link the plan builds: each place as its coordinates, a suburb or region as a fixed centre point, the name only a label (`window.__G__Maps`, 3 Dec 2026) | yes | yes |
 
 Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card (Home's card; its options are `share-options/`),
@@ -172,6 +173,25 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 - Experimental keeps its `tp-ss` ids and classes (the prefix `tp-`, file `v1-share-options.js`), which its page and tests use,
   and its own toast at the sheet's foot (`src.toast`, 3 Dec 2026). The styles are Phase 2's values as it was, so nothing changed
   in Experimental (checked pixel for pixel against main on 3 Dec 2026).
+
+## Plan day
+
+- Asked for on 10 Dec 2026, before a clean-up of how a day reads, so every way a day can look is on the components page with a
+  switch each. From Phase 2's code as it was: its List view row and its day sheet were checked in 20 states (HTML, every computed
+  style and every box) before and after, and nothing changed.
+- **Data in, markup out.** Phase 2 works out what is on a day (`dayData` in `v1-plan.js`, the blocks in `v1-third-half.js`,
+  `tp.dayBlockData`) and hands it over; `row(day)`, `body(day)`, `offer(o)`, `blocks(bs)` and `stay(s)` draw it. The fields are
+  listed at the top of `plan-day.js`. Every button keeps Phase 2's own data attributes, so the page still handles the clicks.
+  Parts a day borrows from elsewhere stay the page's: Add's look (`tp-add`), the chips, the Your matches cards in a clash, the
+  idea rows under Show more ideas (handed over as `rows`) and the stepper.
+- **Styles.** Moved from `v1-plan-sheet.css` and `v1-ideas-list.css`; Phase 2 loads its copy right after `v1-ideas-list.css`.
+  What holds the days (the list, the day sheet's heading and ideas, the calendar) stays in the page's styles.
+- **The test bed** draws it in Phase 2's page (`"bed": "experimental"` in `prototypes.json`): Phase 2's stylesheets in its
+  page's order, the master's where the copy sits, Phase 2's pictures and icons. Its settings: `as` (row or `sheet`), `day`
+  (`nsw`, `watch`, `away`, `ko`, `kogo`, `mixed`, `clash`, `away-marked`), `plan` (`half`, `full`, `two`, `place`, `night`),
+  and switches `arrive`, `last`, `stay`, `fan`, `ideas`, `move`, `pick`, `iclash`, `sel`, `long`. On the components page a
+  setting with several values is a list (`opts` on a toggle).
+- Token: `ICONS`, the page's own icons (`window.tpIcons`).
 
 ## Go beyond the match
 

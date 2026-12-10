@@ -4,7 +4,9 @@
 import { test, expect } from '@playwright/test';
 import { settled } from './helpers.js';
 
-const BED = ['where-the-matches', 'drop-goal', 'play-section', 'header', 'go-beyond', 'faqs', 'social', 'nsw-basemap', 'sheet-frame', 'section-links'];
+const BED = ['where-the-matches', 'drop-goal', 'play-section', 'header', 'go-beyond', 'faqs', 'social', 'nsw-basemap', 'sheet-frame', 'section-links', 'plan-day'];
+// A master only Phase 2 has is drawn in Phase 2's page styles (prototypes.json, "bed"), read from its folder, never saved to
+const PHASE2_BED = ['plan-day'];
 
 for (const c of BED) {
   test(`test bed: ${c} draws on its own, from masters/, and saves only under mb:`, async ({ page: p }) => {
@@ -17,7 +19,8 @@ for (const c of BED) {
     await settled(p, c === 'drop-goal' ? 'body' : '#tp-phone');
     expect(errs).toEqual([]);
     // only the masters, the shared pictures and fonts, and Phase 1's base styles and data, which the bed draws in (read, never saved to)
-    expect(loaded.filter((u) => !/^(masters\/|assets\/|v2\/)/.test(u))).toEqual([]);
+    const base = PHASE2_BED.includes(c) ? /^(masters\/|assets\/|v2\/|experimental\/)/ : /^(masters\/|assets\/|v2\/)/;
+    expect(loaded.filter((u) => !base.test(u))).toEqual([]);
     expect(loaded.some((u) => u.startsWith(`masters/${c}/`))).toBe(true);
     const keys = await p.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]);
     expect(keys.filter((k) => !k.startsWith('mb:'))).toEqual([]);
@@ -101,6 +104,54 @@ test.describe('Sheet frame on the test bed', () => {
   });
 });
 
+// 10 Dec 2026, asked for: the plan's day as a master, with every way a day can look on a switch or a list
+test.describe('Plan day on the test bed', () => {
+  const draw = async (p, q) => {
+    await p.goto(`/wireframes/masters/bed.html?phone&c=plan-day${q ? '&' + q : ''}`);
+    await expect(p.locator('#mb-pd > *').first()).toBeAttached();
+    await settled(p, '#tp-phone');
+    return p.locator('#mb-pd');
+  };
+  test.beforeEach(async ({ page: p }) => { await p.setViewportSize({ width: 390, height: 844 }); });
+
+  test('every kind of day and everything planned draws, in a row and in the sheet, with no errors', async ({ page: p }) => {
+    const errs = [];
+    p.on('pageerror', (e) => errs.push(String(e)));
+    for (const as of ['', 'sheet']) for (const day of ['', 'nsw', 'watch', 'away', 'ko', 'kogo', 'mixed', 'clash', 'away-marked']) {
+      const pd = await draw(p, [as && `as=${as}`, day && `day=${day}`, 'plan=half', 'arrive=1'].filter(Boolean).join('&'));
+      await expect(pd.locator(as ? '.pd-day' : '.rb-row')).toHaveCount(1);
+    }
+    for (const plan of ['full', 'two', 'place', 'night']) await expect((await draw(p, `plan=${plan}`)).locator('.rb-row')).toHaveCount(1);
+    expect(errs).toEqual([]);
+  });
+
+  test('a Watch day reads as Phase 2 draws it: the kinds, the match, the line, the fan zone and its blocks', async ({ page: p }) => {
+    const pd = await draw(p, 'day=watch&arrive=1');
+    await expect(pd.locator('.rb-r-k')).toHaveText('Arrival day · Watch day');
+    await expect(pd.locator('.rb-it--m .rb-nm')).toHaveText('England v Tonga');
+    await expect(pd.locator('.rb-watch > .rb-m2')).toHaveText('Played in Brisbane. Watch it in NSW.');
+    await expect(pd.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'false');
+    expect(await pd.locator('.v1-bd-l').allInnerTexts()).toEqual(['Morning', 'Afternoon']);
+    const added = await draw(p, 'day=watch&fan=1');
+    await expect(added.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
+    await expect(added.locator('.v1-bd-b.is-match')).toContainText('Watching England v Tonga at Harbour Square Fan Zone');
+  });
+
+  test('each switch shows its state: a clash chosen, Show more ideas, Move to, Staying longer, the row picked, long names', async ({ page: p }) => {
+    await expect((await draw(p, 'day=clash')).locator('[data-cl-done]')).toBeDisabled();
+    await expect((await draw(p, 'day=clash&pick=1')).locator('[data-cl-pick][aria-pressed="true"]')).toHaveCount(1);
+    await expect((await draw(p, 'ideas=1')).locator('.v1-bd-fl .v1-ir')).toHaveCount(2);
+    await expect((await draw(p, 'plan=half&move=1')).locator('.rb-move .tp-chip')).toHaveCount(2);
+    await expect((await draw(p, 'last=1&stay=1')).locator('.v1-bd-stay-n')).toHaveText('Your last day becomes Mon 4 Oct.');
+    await expect((await draw(p, 'sel=1')).locator('.rb-row')).toHaveClass(/is-sel/);
+    await expect((await draw(p, 'day=nsw&long=1')).locator('.rb-it--m .rb-nm')).toHaveText('South Africa v New Zealand');
+    // In the sheet the match is said once, above: no block repeats it, and Show more ideas is the sheet's own list instead
+    const sh = await draw(p, 'as=sheet&day=nsw');
+    await expect(sh.locator('.v1-bd-b.is-match')).toHaveCount(0);
+    await expect(sh.locator('[data-bd-fill]')).toHaveCount(0);
+  });
+});
+
 test.describe('The components page', () => {
   test('every master in prototypes.json has a card, and the page draws without errors', async ({ page: p }) => {
     await p.setViewportSize({ width: 1440, height: 900 });
@@ -143,4 +194,23 @@ test.describe('The components page', () => {
       await expect(shown()).toHaveAttribute('href', /c=sheet-frame$/, { timeout: 20000 });
     });
   }
+
+  test('Plan day card: its lists and switches set the view, and setting a list back returns to the first', async ({ page: p }) => {
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await p.goto('/wireframes/masters/#plan-day');
+    const card = p.locator('#plan-day');
+    await card.scrollIntoViewIfNeeded();
+    const shown = () => card.locator('.col:not(.pre) .open a').first();
+    await expect(shown()).toHaveAttribute('href', /bed\.html\?phone&c=plan-day$/);
+    await expect(card.locator('select')).toHaveCount(3);
+    await expect(card.locator('input[role=switch]')).toHaveCount(10);
+    await card.locator('select').nth(1).selectOption('watch');
+    await expect(shown()).toHaveAttribute('href', /c=plan-day&day=watch$/, { timeout: 20000 });
+    await expect(card.locator('.col:not(.pre) iframe').first().contentFrame().locator('.v1-fo')).toBeVisible({ timeout: 15000 });
+    await card.locator('label', { hasText: 'The fan zone added' }).locator('input').click();
+    await expect(shown()).toHaveAttribute('href', /c=plan-day&day=watch&fan=1$/, { timeout: 20000 });
+    await card.locator('select').nth(1).selectOption('');
+    await card.locator('label', { hasText: 'The fan zone added' }).locator('input').click();
+    await expect(shown()).toHaveAttribute('href', /c=plan-day$/, { timeout: 20000 });
+  });
 });

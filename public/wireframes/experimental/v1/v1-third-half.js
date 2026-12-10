@@ -300,14 +300,17 @@
      "Watch it at [fan zone]" with Add (no time: the match line above has it, 4 Dec 2026). Added, it takes the blocks around kick-off as a match does (stayGrid). Sample
      fan zones (v1-fanspots.js). */
   function fanOfferId(m) { var g = window.cnGeo, first = basePlace(), sp = nearestFan((first && g && g.places[first]) || (g && g.places['Sydney CBD'])); return sp ? { sp: sp, id: 'w:' + sp.id + ':' + m.key } : null; }
-  function fanOffer(m) {
-    var o = fanOfferId(m); if (!o) return '';
+  // The offer as the plan's day component draws it (masters/plan-day, 10 Dec 2026): registered so its Add works
+  function fanOfferData(m) {
+    var o = fanOfferId(m); if (!o) return null;
     var sp = o.sp, f = m.f, name = matchName(f);
     ITEMS[o.id] = { id: o.id, kind: 'screening', title: sp.name, kindLabel: 'Fan zone', place: sp.suburb, note: '', day: f.d, matchName: name, kick: f.k || '' };
-    return '<div class="v1-fo"><p class="v1-fo-l">Watch it at <b>' + esc(sp.name) + '</b><span class="visually-hidden">: ' + esc(name) + '</span></p>' + addBtn(o.id, sp.name + ' for ' + name + ' on ' + f.d) + '</div>';
+    return { id: o.id, name: sp.name, match: name, on: added(o.id), label: sp.name + ' for ' + name + ' on ' + f.d };
   }
+  function fanOffer(m) { var o = fanOfferData(m); return o ? window.exPlanDay.offer(o) : ''; }
   // The offers for one day: each interstate match of theirs that day (the sheet's day detail and row, and the plan page's watch block)
-  tp.fanOffers = function (d) { return tp.watchMatches().concat(koOnDays()).filter(function (m) { return m.day === d; }).map(fanOffer).join(''); };   // and a later round on that day they have not picked (9 Dec 2026)
+  tp.fanOfferData = function (d) { return tp.watchMatches().concat(koOnDays()).filter(function (m) { return m.day === d; }).map(fanOfferData).filter(Boolean); };   // and a later round on that day they have not picked (9 Dec 2026)
+  tp.fanOffers = function (d) { return tp.fanOfferData(d).map(window.exPlanDay.offer).join(''); };
   // A screening (or the village) for one match: registered so Add and its page work, wherever it is listed
   function spotItem(sp, m) {
     var id = 'w:' + SPOTS.indexOf(sp) + ':' + m.key;
@@ -602,7 +605,8 @@
 
   // High fidelity images: each placeholder names its picture, assets/images/<name>.webp or .jpg (the title in lower case, words
   // joined by hyphens). Only the high fidelity theme loads them (pv-device.js); the wireframe keeps the grey block.
-  function imgKey(title) { return ' data-img="' + esc(String(title || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) + '"'; }
+  function imgSlug(title) { return String(title || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function imgKey(title) { return ' data-img="' + esc(imgSlug(title)) + '"'; }
   // Match day groups, as before: Before the match, After the final whistle, Near the stadium
   function productCard(p, why, id, f, tag) {
     return '<article class="tp-pc" data-id="' + esc(id) + '">' +
@@ -1845,24 +1849,20 @@
   var bdEl = document.getElementById('v1-bd'), bdMoving = '', bdFill = '';
   function bdMatchText(ms) { return (ms || []).map(function (m) { var f = m.f || {}; return (isKo(f) ? koName(f) + ', ' + (f.t || 'teams to be decided') : matchName(f)) + (f.k ? ', ' + f.k : ''); }).join('; '); }
   function bdIdea(id, g, key, day, sheet) {
-    var it = addedItem(id); if (!it) return '';
+    var it = addedItem(id); if (!it) return null;
     var at = id + '@' + day, mv = bdMoving === id ? itemMoves(it) : [], need = itemNeed(it), part = '';
-    if (need === 'two' && it.slots) { var sds = slotDays(it), k = Math.max(1, sds.indexOf(day) + 1); part = ' <span class="v1-bd-part">Day ' + k + ' of ' + sds.length + '</span>'; }
+    if (need === 'two' && it.slots) { var sds = slotDays(it), k = Math.max(1, sds.indexOf(day) + 1); part = 'Day ' + k + ' of ' + sds.length; }
     /* An idea in a day (9 Dec 2026, asked for) reads like anything else planned there: its picture, its name opening its
        details, and Move to… and Remove in view, not behind a tap on the name. In the day's sheet the details drill down
-       (check 10); in the list they open as a sheet over the plan. */
+       (check 10); in the list they open as a sheet over the plan. Drawn by the plan's day component (masters/plan-day). */
     var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0], det = idea ? 'idea:' + id + '@' + day : 'item:' + id;
-    var h = '<span class="ph-img rb-img v1-bd-img"' + tp.imgKey((idea && idea.img) || it.title) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(at) + '" ' + (sheet ? 'data-open' : 'data-bd-det') + '="' + esc(det) + '" aria-haspopup="dialog">' + esc(it.title) + '</button>' + part;
-    var tt = idea ? ideaTT(idea) : '';   // the same time the idea's card shows
-    if (tt) h += '<span class="v1-bd-tt">' + esc(tt) + '</span>';
-    h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(id) + '" aria-expanded="' + (bdMoving === id) + '"><span>Move to…</span></button>' +
-      '<button type="button" class="rb-act" data-bd-rm="' + esc(id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(it.title) + '</span></button></div>';
-    if (bdMoving === id) h += mv.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(it.title) + ' to"><p class="rb-move-h">Move it to</p>' + mv.map(function (m) { return '<button type="button" class="tp-chip" data-bd-to="' + m.day + '" data-bd-id="' + esc(id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
-        : '<p class="rb-move-none">No other day has room for it. Remove it, or something else, to make space.</p>';
-    return h + '</span>';
+    return { id: id, at: at, name: it.title, img: imgSlug((idea && idea.img) || it.title), open: [sheet ? 'data-open' : 'data-bd-det', det], part: part,
+      tt: idea ? ideaTT(idea) : '',   // the same time the idea's card shows
+      move: { open: bdMoving === id, moves: mv.map(function (m) { return { day: m.day, label: m.label }; }) } };
   }
   // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
-  function bdMatch(m) { var f = m.f; return esc(isKo(f) ? koName(f) : matchName(f)) + (f.k ? ', ' + esc(f.k) : '') + ' at ' + esc(VN(f.v)); }
+  function bdMatch(m) { var f = m.f; return (isKo(f) ? koName(f) : matchName(f)) + (f.k ? ', ' + f.k : '') + ' at ' + VN(f.v); }
+  // What the blocks hold, as data for the plan's day component (masters/plan-day, 10 Dec 2026): { blocks, stay }
   function bdBlocks(r, g, sheet) {
     var segs = [], first = r.d === g.a, last = r.d === g.z, A = r.am, P = r.pm;
     function same(x, y) { return x.s === y.s && !x.pre && !y.pre && !x.travel === !y.travel && (x.s !== 'used' || (x.id === y.id && !x.taken && !y.taken)); }
@@ -1871,34 +1871,26 @@
     if (same(A, P)) segs.push({ lab: (A.s === 'match' && kickPart(A)) || 'All day', c: A }); else { segs.push({ lab: A.pre ? 'Before the match' : 'Morning', c: A, b: 'am' }); segs.push({ lab: (P.s === 'match' && kickPart(P)) || 'Afternoon', c: P, b: 'pm' }); }
     // In the day's sheet the match is said once, in full, above (10 Dec 2026): its own block would repeat it
     if (sheet) segs = segs.filter(function (sg) { return !(sg.c.s === 'match' && !sg.c.w); });
-    if (!segs.length) return last ? bdStayHtml(r.d) : '';
-    return '<ul class="v1-bd-blocks">' + segs.map(function (sg) {
-      var c = sg.c, body;
+    return { stay: last ? bdStayData(r.d) : null, blocks: segs.map(function (sg) {
+      var c = sg.c, o = { lab: sg.lab, s: c.s, pre: !!c.pre };
       // The other half of a full-day idea's day (3 Dec 2026): taken by it, never Free. Placeholder copy
-      if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); body = '<span class="v1-bd-tk">Taken by ' + esc(tk ? tk.title : 'an idea') + ', ' + esc(((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase()) + '</span>'; }
-      else if (c.s === 'used') body = bdIdea(c.id, g, c.k, r.d, sheet);
+      if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); o.taken = true; o.text = 'Taken by ' + (tk ? tk.title : 'an idea') + ', ' + ((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase(); }
+      else if (c.s === 'used') o.idea = bdIdea(c.id, g, c.k, r.d, sheet);
       // The match itself, not "Taken by the match" (9 Dec 2026, asked for): who, kick-off and where
-      else if (c.s === 'match') body = '<span class="v1-bd-m">' + (c.w ? 'Watching ' + esc(c.w.matchName) + ' at ' + esc(c.w.title) : c.m && c.m.length ? c.m.map(bdMatch).join('; ') : 'Your match') + '</span>';
-      else if (c.s === 'off' && c.away) body = '<span class="v1-bd-off">In ' + esc(c.away.f.a) + ' for ' + esc(matchName(c.away.f)) + '</span>';
-      else if (c.s === 'off' && c.mine) body = '<span class="v1-bd-off">Away</span>';
-      else if (c.s === 'off' && c.travel) body = '<span class="v1-bd-off">Travel</span>';
-      else if (c.s === 'off') body = '<span class="v1-bd-off">' + (sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available') + '</span>';
-      else body = '<span class="v1-bd-free">Nothing planned yet</span>' + (sheet ? '' : bdFillHtml(r, sg.b, sg.lab));   // not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
-      return '<li class="v1-bd-b is-' + c.s + (c.pre ? ' is-pre' : '') + (c.s === 'used' && !c.taken ? ' has-img' : '') + '"><span class="v1-bd-l">' + sg.lab + '</span><span class="v1-bd-c">' + body + '</span></li>';
-    }).join('') + '</ul>' + (last ? bdStayHtml(r.d) : '');
+      else if (c.s === 'match') o.text = c.w ? 'Watching ' + c.w.matchName + ' at ' + c.w.title : c.m && c.m.length ? c.m.map(bdMatch).join('; ') : 'Your match';
+      else if (c.s === 'off') o.text = c.away ? 'In ' + c.away.f.a + ' for ' + matchName(c.away.f) : c.mine ? 'Away' : c.travel ? 'Travel'
+        : sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available';
+      else o.fill = sheet ? null : bdFillData(r, sg.b, sg.lab);   // Nothing planned yet, not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
+      return o;
+    }) };
   }
   /* Stay longer (9 Dec 2026, asked for): under the last day, a stepper adds days after it. Nothing changes until Add; the
      number is kept if the plan closes first (check 10, unconfirmed input). The axis ends on 13 Nov. Placeholder copy. */
   var bdStay = 0;
-  function bdStayHtml(z) {
-    var room = 43 - z; if (room < 1) return '';
-    var n = Math.min(bdStay, room), lab = n + (n === 1 ? ' day' : ' days');
-    return '<div class="v1-bd-stay" role="group" aria-labelledby="v1-bd-stay-h"><p class="v1-bd-stay-h" id="v1-bd-stay-h">Staying longer?</p><div class="v1-bd-stay-row">' +
-      '<div class="v1-stp"><button type="button" class="v1-stp-b" data-bd-stay="-1" aria-label="One day fewer"' + (n ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
-      '<output class="v1-stp-v" aria-live="polite">' + esc(lab) + '</output>' +
-      '<button type="button" class="v1-stp-b" data-bd-stay="1" aria-label="One more day"' + (n < room ? '' : ' disabled') + '>' + window.tpIcons.add + '</button></div>' +
-      (n ? '<button type="button" class="v1-bd-stay-go" data-bd-stay-go="' + n + '">Add ' + esc(lab) + '</button>' : '') + '</div>' +
-      (n ? '<p class="v1-bd-stay-n">Your last day becomes ' + esc(dayLabel(z + n)) + '.</p>' : '') + '</div>';
+  function bdStayData(z) {
+    var room = 43 - z; if (room < 1) return null;
+    var n = Math.min(bdStay, room);
+    return { room: room, n: n, last: dayLabel(z + n) };
   }
   /* A free half day has its own way in (3 Dec 2026, asked for after testing: an afternoon said Free and nothing showed how to fill
      it). Add an idea opens, in place, the half-day ideas that fit, nearest first to what is on the other half of that day (the
@@ -1914,19 +1906,19 @@
     list.sort(function (x, y) { return x.k - y.k || x.i.title.localeCompare(y.i.title); });
     return { from: oi && from ? oi : null, from2: from, list: list };
   }
-  function bdFillHtml(r, b, lab) {
+  function bdFillData(r, b, lab) {
     var key = r.d + (b || 'all'), part = lab.toLowerCase(), f = b ? bdFillList(r, b) : null, all = b ? null : ideasForDay(r.d);
-    if (b ? !f.list.length : !all.length) return '';
-    var open = bdFill === key, when = dayLabel(r.d) + (b ? ', ' + part : '');
-    var h = ' <button type="button" class="rb-act v1-bd-add" data-bd-fill="' + key + '" aria-expanded="' + open + '">' + '<span>Show more ideas</span><span class="visually-hidden"> for ' + esc(when) + '</span><svg class="v1-bd-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';   // Show more ideas with a chevron (9 Dec 2026, asked for: Add an idea beside each idea's Add read as two adds)
-    if (!open) return h;
-    var hd = b ? 'Half-day ideas, nearest to ' + (f.from ? f.from.title : basePlace() || 'where you\u2019re staying') + ' first' : 'Ideas that fit ' + dayLabel(r.d);
+    if (b ? !f.list.length : !all.length) return null;
+    var open = bdFill === key, when = dayLabel(r.d) + (b ? ', ' + part : ''), out = { key: key, open: open, when: when };
+    if (!open) return out;
+    out.head = b ? 'Half-day ideas, nearest to ' + (f.from ? f.from.title : basePlace() || 'where you\u2019re staying') + ' first' : 'Ideas that fit ' + dayLabel(r.d);
     var rows = b ? f.list.slice(0, 5).map(function (x) {
       var tt = f.from2 && x.ll ? ttBetween(f.from2, x.ll) : '', line = tt ? tt + ' from ' + f.from.title : ideaTT(x.i);
       return irRow(x.i.img || x.i.title, 'idea:i:' + x.i.id + '@' + r.d, x.i.title, line,
         '<button type="button" class="tp-add" data-bd-put="' + esc(x.i.id) + '" data-bd-at="' + key + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(x.i.title) + ', ' + esc(dayLabel(r.d) + ' ' + part) + '</span></button>');
     }) : all.slice(0, 5).map(function (x) { return ideaRow(x.i, r.d, x.c); });
-    return h + '<div class="v1-bd-fl" role="group" aria-label="Ideas for ' + esc(when) + '"><p class="rb-move-h">' + esc(hd) + '</p><ul class="v1-ir-list">' + rows.join('') + '</ul></div>';
+    out.rows = rows.join('');   // the ideas' own rows (irRow)
+    return out;
   }
   /* The ideas that fit a day, or a run of empty days, as compact rows for the day's sheet (9 Dec 2026, v1-plan.js). Each is
      offered on the first of the days it fits; over several days, the ones that take two days come first. Add puts it where
@@ -1958,7 +1950,8 @@
         '<button type="button" class="rb-act pd-o-b" data-open="ideaday:' + esc(i.id) + '" aria-haspopup="dialog">Choose a day<span class="visually-hidden"> for ' + esc(i.title) + '</span></button>');
     }).join('') };
   };
-  tp.dayBlocks = function (d, sheet) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g, sheet) : ''; };
+  tp.dayBlockData = function (d, sheet) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g, sheet) : null; };
+  tp.dayBlocks = function (d, sheet) { var x = tp.dayBlockData(d, sheet); return x ? window.exPlanDay.blocks(x.blocks) + window.exPlanDay.stay(x.stay) : ''; };
   tp.stayGrid = function () { return IDEAS.length ? stayGrid() : null; }; // the plan's calendar draws the same blocks (9 Dec 2026)
   tp.freeLine = function () { var g = IDEAS.length ? stayGrid() : null; return g ? sbSummary(g) : null; };
   function bdLiked(g) {
@@ -2616,6 +2609,7 @@
   tp.venueLL = function (v) { return GEO && GEO.venues[v] ? GEO.venues[v] : null; };
   tp.freeDays = function () { return FREEINFO.map(function (x) { return { d: x.d, filled: x.filled, count: x.count }; }); };
   tp.imgKey = function (title) { return imgKey(title); };
+  tp.imgSlug = imgSlug;
   tp.itemClosed = function (it, d) { return (it.kind === 'product' || it.kind === 'place' || it.kind === 'poi') && !it.unplaced && !openOn(it, d); };
 
   /* ---------- Saved, not placed yet ----------

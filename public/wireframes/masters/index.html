@@ -153,6 +153,9 @@
   .tg input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .tg-t { font-weight: 600; line-height: 1.4; }
   .tg-w { color: var(--ink-3); font-size: 14px; line-height: 1.4; }
+  .tg--opt { grid-template-columns: minmax(0, 1fr); row-gap: 4px; cursor: default; }
+  .tg--opt select { font: inherit; font-size: 15px; padding: 6px 8px; border: 1px solid var(--ink); border-radius: 0; background: var(--chalk); color: var(--ink); max-width: 100%; }
+  .tg--opt select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .tg input, .tg input::after { transition: none; } }
 
   @media (max-width: 599px) {
@@ -333,6 +336,22 @@
           bed: { c: 'sheet-frame', screen: true, toggles: [
             { k: 'drill', label: 'Drilled down one level', where: 'Phase 2, a link inside a sheet' },
             { k: 'save', label: 'A change made: the Save bar', where: 'Phase 2, the match sheet and others that change your plan' }] } },
+        { name: 'Plan day', src: 'plan-day/', what: 'One day of the plan: its date, what kind of day it is, a clash, the matches and what is planned, where to watch an interstate match, then its morning, afternoon or evening. The same day as a row of Your plan\u2019s List view and in the day\u2019s own sheet. Drawn here from sample data, one switch for each way a day can look.',
+          quiet: 'Phase 2 hands the component plain data (what the day holds) and keeps handling the clicks, so the buttons here do nothing. In the day\u2019s sheet the date and the kind of day are the sheet\u2019s own heading, and the ideas that fit are listed under the day; the calendar\u2019s cells are not part of it. Some combinations can\u2019t happen in the planner (a later round on a day marked away); the bed draws them anyway.',
+          bed: { c: 'plan-day', sel: '#mb-pd', toggles: [
+            { k: 'as', label: 'Shown in', opts: [['', 'A row of the List view'], ['sheet', 'The day\u2019s own sheet']], where: 'Phase 2: Your plan\u2019s List view, or a day tapped on its calendar' },
+            { k: 'day', label: 'What is on the day', opts: [['', 'Nothing yet'], ['nsw', 'A match in NSW (Match day)'], ['watch', 'A match interstate, to watch in NSW (Watch day)'], ['away', 'A match interstate they\u2019re going to (Away day)'], ['ko', 'A later round, not picked'], ['kogo', 'A later round they\u2019re going to'], ['mixed', 'One match they\u2019re going to, one they\u2019re not'], ['clash', 'A clash: two matches they picked'], ['away-marked', 'Nothing, and marked away']], where: 'Phase 2, from the matches picked on Your matches' },
+            { k: 'plan', label: 'What is planned', opts: [['', 'Nothing'], ['half', 'A half-day idea'], ['full', 'A full-day idea'], ['two', 'A two-day idea, its first day'], ['place', 'A place, with Change day'], ['night', 'A night of a longer trip']], where: 'Phase 2, once something is added' },
+            { k: 'arrive', label: 'Their first day: Arrival day, Arriving', where: 'Phase 2, the first day of their dates' },
+            { k: 'last', label: 'Their last day: Last day, Heading home, Staying longer?', where: 'Phase 2, the last day of their dates' },
+            { k: 'stay', label: 'Staying longer, two more days set', where: 'Phase 2, the last day, after the stepper' },
+            { k: 'fan', label: 'The fan zone added', where: 'Phase 2, a Watch day or a later round not picked' },
+            { k: 'ideas', label: 'Show more ideas open', where: 'Phase 2, the List view, a block with nothing planned' },
+            { k: 'move', label: 'Move to\u2026 or Change day open', where: 'Phase 2, something planned' },
+            { k: 'pick', label: 'A match chosen in the clash', where: 'Phase 2, a clash, before Done' },
+            { k: 'iclash', label: 'The place clashes with something else', where: 'Phase 2, a place planned' },
+            { k: 'sel', label: 'The day open in its sheet: the row tinted', where: 'Phase 2, the List view on desktop' },
+            { k: 'long', label: 'Long names', where: 'Phase 2, any day' }] } },
         { name: 'Section bar', what: 'The row of section links under the top bar.', live: { experimental: '#tp-cap' } },
         { name: 'Make more of match day', what: 'Things to do around the matches.', live: { experimental: '#v1-p-venues' } },
         { name: 'The planner', what: 'Which teams are you following?, Your trip, Where to watch, Around the NSW matches, Fan zones and fan villages, and the plan’s day by day view and ribbon.', in: EXP, how: 'Opens from Plan around your matches on Pick a team, once a team is picked.' },
@@ -444,6 +463,16 @@
       var ctl = el('div', 'ctl'), box = el('fieldset', 'tgs');
       box.appendChild(el('legend', 'mono', 'Settings'));
       it.bed.toggles.forEach(function (t, i) {
+        // A setting with several values (opts) is a list to pick from, not a switch
+        if (t.opts) {
+          var lb = el('label', 'tg tg--opt'), sl = document.createElement('select'), ww = el('span', 'tg-w', t.where.charAt(0).toUpperCase() + t.where.slice(1));
+          t.opts.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; sl.appendChild(op); });
+          ww.id = c.id + '-w' + i; sl.setAttribute('aria-describedby', ww.id);
+          sl.addEventListener('change', function () { cd.st[t.k] = sl.value; cd.key = stKey(cd.st); around(cd); layout(cd); });
+          lb.appendChild(el('span', 'tg-t', t.label)); lb.appendChild(sl); lb.appendChild(ww);
+          box.appendChild(lb);
+          return;
+        }
         var lab = el('label', 'tg'), inp = document.createElement('input'), w = el('span', 'tg-w', t.where.charAt(0).toUpperCase() + t.where.slice(1));
         inp.type = 'checkbox'; inp.setAttribute('role', 'switch');
         w.id = c.id + '-w' + i; inp.setAttribute('aria-describedby', w.id);
@@ -471,7 +500,7 @@
   // The view on show and every view one switch away; any other is let go
   function around(cd) {
     var want = [cd.key];
-    cd.it.bed.toggles.forEach(function (t) { var st = Object.assign({}, cd.st); st[t.k] = st[t.k] ? '' : (t.v || '1'); want.push(stKey(st)); });
+    cd.it.bed.toggles.forEach(function (t) { if (t.opts) return; var st = Object.assign({}, cd.st); st[t.k] = st[t.k] ? '' : (t.v || '1'); want.push(stKey(st)); });   // a list's other values load when picked
     if (cd.shown != null && want.indexOf(cd.shown) < 0) want.push(cd.shown); // kept on show until the new one is drawn
     want.forEach(function (k) { bedView(cd, k); });
     cd.keys.slice().forEach(function (k) {

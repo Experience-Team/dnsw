@@ -64,38 +64,14 @@
 .v1-bd { margin-top: var(--space-6); padding-bottom: var(--space-4); }
 .v1-bd[hidden] { display: none; }
 .v1-bd-h { margin: 0 0 var(--space-3); font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.25; }
-.v1-bd-days, .v1-bd-blocks, .v1-bd-liked { list-style: none; margin: 0; padding: 0; }
+.v1-bd-days, .v1-bd-liked { list-style: none; margin: 0; padding: 0; }
 .v1-bd-days { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6); }
 .v1-bd-dh { margin: 0 0 var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
-.v1-bd-tag, .v1-bd-part { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); margin-left: var(--space-2); }
-.v1-bd-part { margin-left: var(--space-1); }
-/* A day's blocks (3 Dec 2026, layout pass): no rule between them, so the rules left split days, not halves; the label column
-   is wide enough for Before the match on one line; each block's Add sits on the right, in the same column as every other Add */
-.v1-bd-blocks { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-3); }
-.v1-bd-b { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: var(--space-2); font-size: var(--fs-sm); line-height: 1.4; }
-.v1-bd-l { display: flex; align-items: center; min-height: 36px; font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); } /* centred on the block's first line, also while its ideas are open below */
-.v1-bd-c { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0; min-height: 36px; }
-.v1-bd-c > :first-child { flex: 1 1 auto; min-width: 0; }
-.v1-bd-free { color: var(--c-ink-2); }
-.v1-bd-off { color: var(--c-ink-2); }
-.v1-bd-b.is-match .v1-bd-m { font-weight: var(--fw-semi); }
-.v1-bd-b.is-match .v1-bd-l::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c-accent); }
-.v1-bd-b.is-used .v1-bd-c { font-weight: var(--fw-semi); }
+.v1-bd-tag { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); margin-left: var(--space-2); }
 .v1-bd .rb-acts { margin-top: var(--space-2); }
 .v1-bd-lk { padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft); }
 .v1-bd-lt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
 
-/* A free half day's Add an idea, and its list in place; the other half of a full-day idea (3 Dec 2026) */
-/* Add an idea is the same pill as Add (3 Dec 2026, layout pass: it was a link in a middle column, beside a pill Add) */
-.v1-bd-c .v1-bd-add { flex: none; margin-left: auto; min-height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-btn, var(--radius-pill)); background: color-mix(in srgb, var(--c-ink) 6%, transparent); font-size: var(--fs-sm); font-weight: var(--fw-bold); text-decoration: none; }
-@media (hover: hover) { .v1-bd-c .v1-bd-add:hover { background: color-mix(in srgb, var(--c-ink) 11%, transparent); } }
-/* Show more ideas (9 Dec 2026): a disclosure, so it stays light when open and its chevron turns up */
-.v1-bd-c .v1-bd-add { display: inline-flex; align-items: center; gap: var(--space-1); }
-.v1-bd-chev { width: 16px; height: 16px; flex: none; transition: transform 200ms var(--ease-out); }
-.v1-bd-c .v1-bd-add[aria-expanded="true"] .v1-bd-chev { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { .v1-bd-chev { transition: none; } }
-.v1-bd-fl { flex: 1 0 100%; margin: var(--space-2) 0 var(--space-3) calc(-104px - var(--space-2)); } /* the list takes the block's full width, under its label */
-.v1-bd-fl .rb-move-h { margin-bottom: var(--space-1); font-weight: var(--fw-regular, 400); }
 
 /* One compact row for an idea inside the plan (3 Dec 2026, Experimental): a square picture, the title (it opens the idea's
    details) and one line, Add on the right. Used by Add an idea in the Your plan sheet and the places near the stadium on the
@@ -110,8 +86,6 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .v1-ir-t:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .v1-ir-k { font-size: var(--fs-xs); line-height: 1.35; color: var(--c-ink-2); }
 .v1-ir .tp-add { justify-self: end; }
-.v1-bd-tk { color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
-.v1-bd-tt { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
 
 /* Where you're staying on a phone: the place is a native select (30 Nov 2026), styled like the search box it replaces */
 .tp-place--native select { min-height: 44px; padding: 0 var(--space-3); border: var(--bw-2) solid var(--c-line-strong); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: 1rem; font-weight: 400; }
@@ -276,16 +250,10 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 @media (prefers-reduced-motion: reduce) { .v1-ic-mv.is-in { animation: none; } }
 @media (min-width: 1024px) { .pv-device #tp-phone .v1-ic-addcol { margin-left: 0; } }
 
-/* Staying longer? under the last day (9 Dec 2026): a stepper and Add, set under the blocks */
-.v1-bd-stay { margin: var(--space-4) 0 0; }
-.v1-bd-stay-h { margin: 0 0 var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
-.v1-bd-stay-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .v1-stp { display: inline-flex; align-items: center; gap: var(--space-2); }
 .v1-stp-b { appearance: none; display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--c-ink) 6%, transparent); color: var(--c-ink); cursor: pointer; }
 .v1-stp-b .tp-ico { width: 20px; height: 20px; }
 .v1-stp-b:disabled { opacity: .35; cursor: default; }
 @media (hover: hover) { .v1-stp-b:not(:disabled):hover { background: color-mix(in srgb, var(--c-ink) 11%, transparent); } }
 .v1-stp-v { min-width: 4.5em; text-align: center; font-size: var(--fs-sm); font-weight: var(--fw-semi); font-variant-numeric: tabular-nums; }
-.v1-bd-stay-go { appearance: none; min-height: 36px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-btn, var(--radius-pill)); background: var(--c-btn, var(--c-ink)); color: var(--c-on-dark, var(--c-surface)); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
-.v1-bd-stay-n { margin: var(--space-2) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
 .tp-place-r { color: var(--c-ink-2); } /* the region a place was found by (9 Dec 2026) */
