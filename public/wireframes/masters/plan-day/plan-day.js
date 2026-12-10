@@ -26,7 +26,8 @@
                   part: 'Morning' | 'Afternoon' | 'Evening' | '' (the part it kicks off in) }
                 { k: 'not', name, open, when, place, far }: a match on the day they are not going to
                 { k: 'tbd', name, ko, when, where, dist }: a later round they have not picked
-                { k: 'item', id, name, img, open, sub, time, dist, clash, move: { can, open, moves: [{ day, label }] }, flash }
+                { k: 'item', id, name, img, open, sub, time, dist, clash, move: { can }, flash }: Move opens the page's
+                  move:<id> sheet, a calendar of the days it can go on (11 Dec 2026)
                 { k: 'night', name, img, sub }: a night of a longer trip
                 dist { gap, from }: how far from where they stay, the sample part (gap) marked in pink
      watch      { line, offers: [offer] } or null: where to watch an interstate match or a later round
@@ -35,7 +36,7 @@
                 block { lab, s: 'free' | 'used' | 'match' | 'off', pre, taken, text, idea, fill }
                   free   Nothing planned yet, and fill { key, open, when, head, rows } (Show more ideas; rows are the
                          ideas' own rows, drawn by the page)
-                  used   idea { id, at, name, img, open, part, tt, move: { open, moves } } or, taken, text (Taken by…)
+                  used   idea { id, at, name, img, open, part, tt } (its Move opens move:<id>) or, taken, text (Taken by…)
                   match  text (the match, or Watching it at a fan zone)
                   off    text (Arriving, Heading home, Travel, Away, In Brisbane for…, Not available)
                 stay { room, n, last, open }: closed, a quiet Stay longer beside Heading home; open, the stepper
@@ -58,10 +59,9 @@
       var mv = x.move || {}, h = '<li class="rb-it' + (x.flash ? ' is-flash' : '') + '" data-id="' + esc(x.id) + '"><span class="ph-img rb-img"' + img(x.img) + ' aria-hidden="true"></span><div class="rb-it-b">' +
         '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
         '<span class="rb-m2">' + esc(x.sub) + '</span>' + (x.time ? '<span class="rb-m2">' + esc(x.time) + '</span>' : '') + dist(x.dist) + (x.clash ? '<span class="rb-m2 rb-clash">' + esc(x.clash) + '</span>' : '');
-      h += '<div class="rb-acts">' + (mv.can ? '<button type="button" class="rb-act" data-dc-move="' + esc(x.id) + '" aria-expanded="' + !!mv.open + '"><span>Move</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' : '') +
+      // Move opens a calendar of the days it can go on (11 Dec 2026, asked for: the row of day pills was hard to choose from)
+      h += '<div class="rb-acts">' + (mv.can ? '<button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Move</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' : '') +
         '<button type="button" class="rb-act" data-dc-remove="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
-      if (mv.open) h += mv.moves.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(x.name) + ' to"><p class="rb-move-h">Move it to</p>' + mv.moves.map(function (m) { return '<button type="button" class="tp-chip" data-dc-to="' + m.day + '" data-dc-id="' + esc(x.id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
-        : '<p class="rb-move-none">No other days fit it now. Remove it, or change your days.</p>';
       return h + '</div></li>';
     }
     // A later round they have not picked: its name, who could be in it, when and where. Going is changed on Your matches
@@ -103,13 +103,10 @@
 
   /* ---------- The blocks: morning, afternoon or evening ---------- */
   function idea(x) {
-    var mv = x.move || {};
     var h = '<span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
       (x.part ? ' <span class="v1-bd-part">' + esc(x.part) + '</span>' : '') + (x.tt ? '<span class="v1-bd-tt">' + esc(x.tt) + '</span>' : '');
-    h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(x.id) + '" aria-expanded="' + !!mv.open + '"><span>Move</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' +
+    h += '<div class="rb-acts"><button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Move</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' +
       '<button type="button" class="rb-act" data-bd-rm="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
-    if (mv.open) h += mv.moves.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(x.name) + ' to"><p class="rb-move-h">Move it to</p>' + mv.moves.map(function (m) { return '<button type="button" class="tp-chip" data-bd-to="' + m.day + '" data-bd-id="' + esc(x.id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
-      : '<p class="rb-move-none">No other day has room for it. Remove it, or something else, to make space.</p>';
     return h + '</span>';
   }
   function fill(f) {

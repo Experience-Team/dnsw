@@ -48,7 +48,6 @@
 .rb-act { appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: 24px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); line-height: 20px; color: var(--c-ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
 @media (hover: hover) { .rb-act:hover { color: var(--c-ink); } }
 .rb-act .tp-ico, .rb-act svg { width: 16px; height: 16px; flex: none; }
-.rb-move { margin-top: var(--space-2); display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .rb-move-h { flex: 0 0 100%; margin: 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
 .rb-move-none { margin: var(--space-1, 4px) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
 .rb-it.is-flash { animation: rb-flash 1.4s ease-out; }
@@ -66,9 +65,7 @@
 .v1-bd-b.has-img .v1-bd-c { flex-direction: row; flex-wrap: nowrap; align-items: flex-start; gap: var(--space-3); }
 .v1-bd-b.has-img .v1-bd-c > .v1-bd-img { flex: none; }
 .v1-bd-ib { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; min-width: 0; }
-.v1-bd-ib .rb-move, .v1-bd-ib .rb-move-none { margin-top: var(--space-2); }
 /* The days to move it to use the sheet's full width, not the narrow column beside the picture */
-.v1-bd-b.has-img .v1-bd-ib .rb-move { align-self: stretch; margin-left: calc(-44px - var(--space-3)); }
 
 /* ---- The blocks: morning, afternoon or evening (from v1-ideas-list.css) ---- */
 .v1-bd-part { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); margin-left: var(--space-1); }

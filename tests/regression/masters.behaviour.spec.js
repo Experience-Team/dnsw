@@ -137,11 +137,11 @@ test.describe('Plan day on the test bed', () => {
     await expect(added.locator('.v1-bd-b.is-match .rb-nm')).toHaveText('England v Tonga');   // said once, not again as Watching…
   });
 
-  test('each switch shows its state: a clash chosen, Show more ideas, Move to, Staying longer, the row picked, long names', async ({ page: p }) => {
+  test('each switch shows its state: a clash chosen, Show more ideas, Move opens a calendar, Staying longer, the row picked, long names', async ({ page: p }) => {
     await expect((await draw(p, 'day=clash')).locator('[data-cl-done]')).toBeDisabled();
     await expect((await draw(p, 'day=clash&pick=1')).locator('[data-cl-pick][aria-pressed="true"]')).toHaveCount(1);
     await expect((await draw(p, 'ideas=1')).locator('.v1-bd-fl .v1-ir')).toHaveCount(2);
-    await expect((await draw(p, 'plan=half&move=1')).locator('.rb-move .tp-chip')).toHaveCount(2);
+    await expect((await draw(p, 'plan=half')).locator('.rb-act[data-open="move:i:x"]')).toHaveAttribute('aria-haspopup', 'dialog');   // Move opens the page's calendar (11 Dec 2026)
     const last = await draw(p, 'last=1');
     await expect(last.locator('[data-bd-stay-open]')).toHaveAttribute('aria-expanded', 'false');   // Stay longer, beside Heading home
     await expect(last.locator('.v1-stp')).toHaveCount(0);
@@ -206,7 +206,7 @@ test.describe('The components page', () => {
     const shown = () => card.locator('.col:not(.pre) .open a').first();
     await expect(shown()).toHaveAttribute('href', /bed\.html\?phone&c=plan-day$/);
     await expect(card.locator('select')).toHaveCount(3);
-    await expect(card.locator('input[role=switch]')).toHaveCount(10);
+    await expect(card.locator('input[role=switch]')).toHaveCount(9);   // Move to… open went with the pills (11 Dec 2026)
     await card.locator('select').nth(1).selectOption('watch');
     await expect(shown()).toHaveAttribute('href', /c=plan-day&day=watch$/, { timeout: 20000 });
     await expect(card.locator('.col:not(.pre) iframe').first().contentFrame().locator('.v1-fo')).toBeVisible({ timeout: 15000 });

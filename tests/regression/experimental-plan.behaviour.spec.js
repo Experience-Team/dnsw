@@ -61,7 +61,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await pd.locator('[data-pd-add]').first().click();
     const row = pd.locator('.v1-bd-b.has-img');
     await expect(row.locator('.v1-bd-img')).toBeVisible();
-    await expect(row.locator('[data-bd-move]')).toBeVisible();
+    await expect(row.locator('.rb-act[data-open^="move:"]')).toBeVisible();   // Move opens its calendar (11 Dec 2026)
     await expect(row.locator('[data-bd-rm]')).toBeVisible();
     await expect(row.locator('[data-bd-det]')).toHaveCount(0);        // the name no longer hides the actions
     await row.locator('.rb-nm').click();                                // a drill-down to the idea's own details
@@ -73,6 +73,34 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await pd.locator('[data-bd-rm]').click();
     await expect(pd.locator('.v1-bd-b.has-img')).toHaveCount(0);
     expect(await pd.locator('[data-pd-add]').evaluateAll((bs) => bs.map((b) => b.dataset.pdAdd))).toEqual(offered);
+  });
+
+  // 11 Dec 2026, asked for: Move opens a calendar of the days it can go on, in place of a row of day pills
+  test('Move: a calendar drills down from the day, Move here moves it, back on the day with a toast saying where', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Thu 7 Oct', 'Sun 31 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#pc .v1-pc-d[data-z="11"]').click();
+    const pd = page.locator('.pd');
+    await pd.locator('[data-pd-add]').first().click();
+    const mv = pd.locator('.v1-bd-b.has-img .rb-act[data-open^="move:"]');
+    const name = await pd.locator('.v1-bd-b.has-img .rb-nm').first().innerText();
+    await mv.first().click();
+    await settled(page);
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Move');
+    await expect(page.locator('.tp-pm-move .v1-pc-h')).toHaveText(name);
+    await expect(page.locator('.tp-pm-move .v1-pc-d.is-now')).not.toHaveCount(0);   // where it is now
+    await expect(page.locator('[data-mv-ok]')).toBeDisabled();
+    const to = page.locator('[data-mv-day]:not([disabled]):not(.is-now)').last();
+    const d = await to.getAttribute('data-mv-day');
+    await to.click();
+    await expect(page.locator('[data-mv-day="' + d + '"]')).toHaveClass(/is-sel/);
+    await expect(page.locator('.v1-pc-sum')).toContainText('Moves to');
+    await page.locator('[data-mv-ok]').click();
+    await settled(page);
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');                // back on the day
+    await expect(pd.locator('.v1-bd-b.has-img')).toHaveCount(0);                      // it has left this day
+    await expect(page.locator('.tp-toast, [role=status]').filter({ hasText: name + ' moved to' }).first()).toBeVisible();
+    expect(await page.evaluate((n) => window.tpPicker.state.added.filter((x) => x.title === n).map((x) => x.slots[0].d)[0], name)).toBe(+d);
   });
 
   // 10 Dec 2026, asked for: adding an idea no longer hides the others. Those that still fit keep Add under their own
@@ -428,7 +456,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(pm.locator('#tp-pm-title')).toHaveText('Stadium Australia');
   });
 
-  test('calendar: a day opens its sheet; previous and next move between days; an empty day takes ideas, a run of days and an away mark', async ({ page }) => {
+  test('calendar: a day opens its sheet; previous and next move between days; free days in a row are one band and one sheet, with ideas for a day or longer and an away link', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
     await page.locator('#tp-tl-toggle').click();
     await settled(page);   // the sheet rises
@@ -455,35 +483,46 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(pd.locator('.pd-t')).toHaveText('Sat 16 Oct');
     await expect(pd).toContainText('England v Wales');
     await expect(cal.locator('.v1-pc-d.is-sel')).toHaveAttribute('data-z', '15');
-    // Next names where it goes; the day after has nothing on it
-    await expect(pd.locator('[data-pd-go="1"]')).toContainText('Sun 17 Oct');
+    // Next names where it goes: the free days after it
+    await expect(pd.locator('[data-pd-go="1"]')).toContainText('Sun 17 to Wed 20 Oct');   // the free days after it, as one
     await pd.locator('[data-pd-go="1"]').click();
     await settled(page);
-    await expect(pd.locator('.pd-t')).toHaveText('Sun 17 Oct');
-    await expect(pd.locator('[data-pd-go="1"]')).toBeFocused();
-    await expect(pd).toContainText('Nothing planned yet');
-    // The stepper takes in the empty days that follow, and away marks them all
-    await pd.locator('[data-pd-step="1"]').click();
-    await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Mon 18 Oct');
+    await expect(pd.locator('[data-pd-go="-1"]')).toBeFocused();   // the last of the trip: next has gone, so focus is on previous
+    // Free days in a row are one band on the calendar and one sheet, whichever is tapped (11 Dec 2026: it was a stepper)
+    await expect(cal.locator('.v1-pc-d[data-z="16"]')).toHaveClass(/is-run/);
+    await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-run/);
+    await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Wed 20 Oct');
+    await expect(pd.locator('.pd-k')).toHaveText('Four free days');
+    await expect(cal.locator('.v1-pc-d.is-sel')).toHaveCount(4);
+    await expect(pd.locator('#pd-ideas-h')).toHaveText('For a day');
+    await expect(pd.locator('#pd-long-h')).toHaveText('Overnight or longer');
+    // The away link marks the whole run, and takes it off again
+    await expect(pd.locator('[data-pd-away]')).toHaveText('I’m away these days');
     await pd.locator('[data-pd-away]').click();
     await expect(pd.locator('[data-pd-away]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(cal.locator('.v1-pc-d.is-away')).toHaveCount(2);            // away days are grey, with no plus
+    await expect(cal.locator('.v1-pc-d.is-away')).toHaveCount(4);            // away days are grey, with no plus
     await expect(cal.locator('.v1-pc-d.is-away .pc-plus')).toHaveCount(0);
-    await expect(cal.locator('.v1-pc-d.is-away .pc-away')).toHaveText(['Away', 'Away']);   // the word sits where the plus would (10 Dec 2026)
+    await expect(cal.locator('.v1-pc-d.is-away .pc-away')).toHaveText(['Away', 'Away', 'Away', 'Away']);   // the word sits where the plus would (10 Dec 2026)
     await expect(pd.locator('.pd-ideas')).toHaveCount(0);
     expect(await page.evaluate(() => window.tpPicker.ideasForDay(16).length + window.tpPicker.ideasForDay(17).length)).toBe(0);
     await pd.locator('[data-pd-away]').click();
-    await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Mon 18 Oct');
-    await pd.locator('[data-pd-step="-1"]').click();
+    await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Wed 20 Oct');
+    // Tapping a later day of the run opens the same sheet
+    await page.locator('#tp-pm [data-pm-close]').click();
+    await settled(page);
+    await cal.locator('.v1-pc-d[data-z="18"]').click();
+    await settled(page);
+    await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Wed 20 Oct');
     // Add from the ideas that fit: it shows on the day at once
     const name = await pd.locator('.pd-ideas .v1-ir-t').first().innerText();
     await pd.locator('.pd-ideas [data-pd-add]').first().click();
     await settled(page);
-    await expect(pd.locator('.v1-bd-blocks')).toContainText(name);
+    await expect(pd.locator('.v1-bd-blocks').first()).toContainText(name);
+    await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Wed 20 Oct');   // the sheet stays on the run, each day under its date
     // The cross closes it, and focus is back on that day in the calendar
     await page.locator('#tp-pm [data-pm-close]').click();
     await settled(page);
-    await expect(cal.locator('.v1-pc-d[data-z="16"]')).toBeFocused();
+    await expect(cal.locator('.v1-pc-d[data-z="18"]')).toBeFocused();   // the day that opened it
     await expect(cal.locator('.v1-pc-d.is-sel')).toHaveCount(0);
     await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-th--p')).toHaveCount(1);   // what was planned shows as its photo
     await page.locator('[data-rb-view="list"]').click();

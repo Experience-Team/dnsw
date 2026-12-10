@@ -196,6 +196,11 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .v1-pc-d.is-opt { border-style: dashed; color: var(--c-ink-2); }
 .v1-pc-d.is-off { border-color: transparent; background: none; color: var(--c-ink-2); opacity: .5; cursor: default; }
 .v1-pc-d.is-sel { background: var(--c-btn, #111); border-color: var(--c-btn, #111); border-style: solid; color: var(--c-on-dark, #fff); }
+/* Move (11 Dec 2026): where the thing is now, a firm frame on a soft fill; the days it can go on stay ready to tap */
+.v1-pc-d.is-now { border: 2px solid var(--c-ink); background: color-mix(in srgb, var(--c-ink) 8%, var(--c-surface)); color: var(--c-ink); opacity: 1; cursor: default; }
+.v1-pc-d.is-now.is-sel { background: var(--c-btn, #111); border-color: var(--c-btn, #111); color: var(--c-on-dark, #fff); cursor: pointer; }
+.tp-pm-move .v1-pc-d.is-sel { opacity: 1; }   /* the later days of something that takes several days, picked with its first */
+.v1-pc-sw.is-now { border-width: 2px; border-color: var(--c-ink); background: color-mix(in srgb, var(--c-ink) 8%, var(--c-surface)); }
 .v1-pc-d:not(:disabled):active { transform: scale(.96); }
 .v1-pc-d:focus-visible, .v1-pc-bt:focus-visible, .v1-pc-ok:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (hover: hover) { .v1-pc-d.is-free:not(.is-sel):hover, .v1-pc-d.is-opt:not(.is-sel):hover { background: var(--c-surface-2); } }
