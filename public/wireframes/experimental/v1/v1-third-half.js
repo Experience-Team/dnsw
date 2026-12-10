@@ -1879,8 +1879,7 @@
     function kickPart(c) { var k = kickMins(c.w ? c.w.kick : c.m && c.m[0] && c.m[0].f.k); return k === null || k === undefined ? '' : k >= 1080 ? 'Evening' : k >= 720 ? 'Afternoon' : 'Morning'; }
     if (same(A, P) && !r.ev) segs.push({ lab: (A.s === 'match' && kickPart(A)) || 'All day', c: A }); else { segs.push({ lab: A.pre ? 'Before the match' : 'Morning', c: A, b: 'am' }); segs.push({ lab: (P.s === 'match' && kickPart(P)) || 'Afternoon', c: P, b: 'pm' }); }
     if (r.ev) segs.push({ lab: 'Evening', c: r.ev });
-    // In the day's sheet the match is said once, in full, above (10 Dec 2026): its own block would repeat it
-    if (sheet) segs = segs.filter(function (sg) { return !(sg.c.s === 'match' && !sg.c.w); });
+    // The match is said once, in the part it kicks off in: the plan-day master puts it there (11 Dec 2026)
     return { stay: last ? bdStayData(r.d) : null, blocks: segs.map(function (sg) {
       var c = sg.c, o = { lab: sg.lab, s: c.s, pre: !!c.pre };
       // The other half of a full-day idea's day (3 Dec 2026): taken by it, never Free. Placeholder copy
@@ -1896,11 +1895,12 @@
   }
   /* Stay longer (9 Dec 2026, asked for): under the last day, a stepper adds days after it. Nothing changes until Add; the
      number is kept if the plan closes first (check 10, unconfirmed input). The axis ends on 13 Nov. Placeholder copy. */
-  var bdStay = 0;
+  // Closed, it is a quiet Stay longer beside Heading home; open, the stepper (11 Dec 2026, the clean-up)
+  var bdStay = 0, bdStayOpen = false;
   function bdStayData(z) {
     var room = 43 - z; if (room < 1) return null;
     var n = Math.min(bdStay, room);
-    return { room: room, n: n, last: dayLabel(z + n) };
+    return { room: room, n: n, last: dayLabel(z + n), open: bdStayOpen };
   }
   /* A free half day has its own way in (3 Dec 2026, asked for after testing: an afternoon said Free and nothing showed how to fill
      it). Add an idea opens, in place, the half-day ideas that fit, nearest first to what is on the other half of that day (the
@@ -1991,7 +1991,8 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-det],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-pd-add]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-det],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-bd-stay-open],[data-pd-add]'); if (!b) return; var d = b.dataset;
+    if (d.bdStayOpen !== undefined) { bdStayOpen = !bdStayOpen; renderBlk(bdStayOpen ? '[data-bd-stay="1"]' : '[data-bd-stay-open]'); return; }
     if (d.pdAdd) {
       var pi = IDEAS.filter(function (x) { return x.id === d.pdAdd; })[0], px = pi && ideasForDay(+d.pdDay).filter(function (x) { return x.i === pi; })[0]; if (!px) return;
       var pit = px.c && px.c.slots ? ilItemFor(pi, px.c) : { id: 'i:' + pi.id, kind: 'place', idea: pi.kind, title: pi.title, kindLabel: pi.dur || (pi.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(pi), day: dayLabel(+d.pdDay) };
@@ -2006,7 +2007,7 @@
       return; }
     if (d.bdStayGo) {
       var t0 = trip(), s0 = stay(); if (!t0 || !s0) return;
-      var to = isoOf(s0.z + +d.bdStayGo), was = snap(); bdStay = 0;
+      var to = isoOf(s0.z + +d.bdStayGo), was = snap(); bdStay = 0; bdStayOpen = false;
       tp.setTrip(Object.assign({}, t0, { to: to }));
       tp.say('Your days: ' + tp.isoRange(t0.from, to) + '.');
       changedSince(was, '');   // no toast: the new days show right where they acted, and a toast would sit over the stepper (check 11)

@@ -208,25 +208,25 @@
     var am = free('Morning'), pm = free('Afternoon'), eve = null;
     if (on('arrive')) am = { lab: 'Morning', s: 'off', text: 'Arriving' };
     if (on('last')) pm = { lab: 'Afternoon', s: 'off', text: 'Heading home' };
-    var match = { k: 'match', name: NAME, open: [sheet ? 'data-open' : 'data-dc-match', 'm1'], ko: '', when: '7:45pm Sydney time', watch: false, away: false, go: '', flags: [flag(A), flag(B)], where: 'Stadium Australia, Sydney Olympic Park', dist: dist };
-    if (kind === 'nsw') { v.kinds.push('Match day'); v.things.push(match); am = Object.assign(am, { lab: am.s === 'off' ? 'Morning' : 'Before the match', pre: am.s !== 'off' }); eve = { lab: 'Evening', s: 'match', text: NAME + ', 7:45pm at Stadium Australia' }; pm = null; }
+    var match = { k: 'match', name: NAME, open: [sheet ? 'data-open' : 'data-dc-match', 'm1'], ko: '', when: '7:45pm Sydney time', part: 'Evening', watch: false, away: false, go: '', flags: [flag(A), flag(B)], where: 'Stadium Australia, Sydney Olympic Park', dist: dist };
+    if (kind === 'nsw') { v.kinds.push('Match day'); v.things.push(match); eve = { lab: 'Evening', s: 'match', text: NAME + ', 7:45pm at Stadium Australia' }; }   // a 7:45pm kick-off leaves the morning and afternoon free
     if (kind === 'watch' || kind === 'away') {
-      var far = Object.assign({}, match, { when: '8:15pm Sydney time', away: true, where: 'Brisbane Stadium, Brisbane (interstate)', dist: null });
+      var far = Object.assign({}, match, { when: '8:15pm Sydney time', away: true, where: 'Played in Brisbane', dist: null });
       v.things.push(far);
       if (kind === 'watch') {
         v.kinds.push('Watch day');
         v.watch = { line: 'Played in Brisbane. Watch it in NSW.', offers: [{ id: 'w:1', name: FZ, match: NAME, on: on('fan'), label: FZ + ' for ' + NAME + ' on Sat 2 Oct' }] };
-        if (on('fan')) { eve = { lab: 'Evening', s: 'match', text: 'Watching ' + NAME + ' at ' + FZ }; pm = null; }   // it takes the blocks around kick-off
+        if (on('fan')) eve = { lab: 'Evening', s: 'match', text: 'Watching ' + NAME + ' at ' + FZ };   // an evening kick-off is the Evening; the afternoon stays free
       } else { v.kinds.push('Away day'); am = { lab: 'All day', s: 'off', text: 'In Brisbane for ' + NAME }; pm = null; }
     }
     if (kind === 'ko' || kind === 'kogo') {
-      var ko = { name: 'Quarter-final 1', ko: 'Teams to be decided', when: '4:45pm Sydney time', where: 'Stadium Australia, Sydney Olympic Park', dist: dist };
+      var ko = { name: 'Quarter-final 1', ko: 'Teams to be decided', when: '4:45pm Sydney time', part: 'Afternoon', where: 'Stadium Australia, Sydney Olympic Park', dist: dist };
       if (kind === 'ko') {
         v.kinds.push('Later round'); v.things.push(Object.assign({ k: 'tbd' }, ko));
         v.watch = { line: '', offers: [{ id: 'w:2', name: FZ, match: 'Quarter-final 1', on: on('fan'), label: FZ + ' for Quarter-final 1 on Sat 2 Oct' }] };
         if (on('fan')) { eve = { lab: 'Afternoon', s: 'match', text: 'Watching Quarter-final 1 at ' + FZ }; pm = null; }
       } else {
-        v.kinds.push('Match day'); v.things.push(Object.assign({}, match, { name: 'Quarter-final 1', ko: 'Teams to be decided', when: '4:45pm Sydney time', flags: [] }));
+        v.kinds.push('Match day'); v.things.push(Object.assign({}, match, { name: 'Quarter-final 1', ko: 'Teams to be decided', when: '4:45pm Sydney time', flags: [], part: 'Afternoon' }));
         am = Object.assign(am, { lab: am.s === 'off' ? 'Morning' : 'Before the match', pre: am.s !== 'off' }); pm = null; eve = { lab: 'Afternoon', s: 'match', text: 'Quarter-final 1, 4:45pm at Stadium Australia' };
       }
     }
@@ -237,7 +237,7 @@
       else v.clash = { id: 'mb-cl-h', d: 1, chosen: on('pick'), title: 'You can’t be at both', text: 'These matches are in Brisbane and Sydney on the same day. Choose the one you’re going to.',
         cards: [{ key: 'm2', time: '4:10pm Sydney time', name: 'Australia v Chile', on: false, where: 'Played in Brisbane', teams: [{ name: 'Australia', flag: flag('Australia') }, { name: 'Chile', flag: flag('Chile') }] },
           { key: 'm1', time: '7:45pm Sydney time', name: NAME, on: on('pick'), where: 'Stadium Australia, Sydney Olympic Park', teams: [{ name: A, flag: flag(A) }, { name: B, flag: flag(B) }] }] };
-      am = Object.assign(am, { lab: am.s === 'off' ? 'Morning' : 'Before the match', pre: am.s !== 'off' }); pm = null; eve = { lab: 'Evening', s: 'match', text: NAME + ', 7:45pm at Stadium Australia' };
+      eve = { lab: 'Evening', s: 'match', text: NAME + ', 7:45pm at Stadium Australia' };
     }
     if (kind === 'away-marked') { v.kinds.push('Away'); am = { lab: 'All day', s: 'off', text: 'Away' }; pm = null; }
     // What is planned in it
@@ -254,12 +254,10 @@
     if (am.s === 'free' && pm && pm.s === 'free' && !eve) { am = free('All day'); pm = null; }
     v.blocks = [am, pm, eve].filter(Boolean);
     var fb = v.blocks.filter(function (b) { return b.fill; })[0]; if (fb && on('ideas')) fb.fill.open = true;   // Show more ideas, open
-    // In the day's sheet the match is said once, above: its own block would repeat it
-    if (sheet) v.blocks = v.blocks.filter(function (b) { return !(b.s === 'match' && !/^Watching /.test(b.text)); });
     v.has = !!(v.things.length || v.clash || plan || (kind !== 'free' && kind !== 'away-marked'));
     if (on('arrive')) v.kinds.unshift('Arrival day');
-    if (on('last')) { v.kinds.push('Last day'); v.stay = { room: 20, n: on('stay') ? 2 : 0, last: on('stay') ? 'Mon 4 Oct' : 'Sat 2 Oct' }; }
-    if (sheet) host.innerHTML = '<div class="pd"><h2 class="cn-pp-title pd-t">' + v.date.label + '</h2>' + (v.kinds.filter(function (k) { return k !== 'Away'; }).length ? '<p class="rb-r-k pd-k">' + esc(v.kinds.filter(function (k) { return k !== 'Away'; }).join(' · ')) + '</p>' : '') + '<div class="pd-day">' + PD.body(v) + '</div></div>';
+    if (on('last')) { v.kinds.push('Last day'); v.stay = { room: 20, n: on('stay') ? 2 : 0, last: on('stay') ? 'Mon 4 Oct' : 'Sat 2 Oct', open: on('stay') }; }
+    if (sheet) host.innerHTML = '<div class="pd"><h2 class="cn-pp-title pd-t">' + v.date.label + '</h2>' + (v.kinds.filter(function (k) { return k !== 'Away'; }).length ? '<p class="pd-k">' + esc(v.kinds.filter(function (k) { return k !== 'Away'; }).join(' · ')) + '</p>' : '') + '<div class="pd-day">' + PD.body(v) + '</div></div>';
     else host.innerHTML = '<div class="tp-dc" id="tp-dc"><ol class="rb-list" id="rb-list">' + PD.row(v) + '</ol></div>';
     // the pictures, as Phase 2's page paints them
     var s = document.createElement('script'); s.src = 'experimental/pv-device.js'; document.body.appendChild(s);

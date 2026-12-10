@@ -148,11 +148,13 @@
     var f = x.f, when = f.k ? f.k + ' Sydney time' : TBC;
     // A later round they have not picked: its name, who could be in it, when and where. No Add here: going is changed in one
     // place, Your matches, and the row offers where to watch it (9 Dec 2026, from testing)
-    if (x.k === 'tbd') return { k: 'tbd', name: x.name, ko: koSub(f), when: when, where: VN(f.v) + ', ' + f.p, dist: distData(tp.venueLL(f.v)) };
+    var km = /^(\d+):(\d+)(am|pm)$/.exec(f.k || ''), kmin = km ? ((+km[1] % 12) + (km[3] === 'pm' ? 12 : 0)) * 60 + +km[2] : null;
+    var part = kmin === null ? '' : kmin >= 1080 ? 'Evening' : kmin >= 720 ? 'Afternoon' : 'Morning';   // the part of the day it kicks off in
+    if (x.k === 'tbd') return { k: 'tbd', name: x.name, ko: koSub(f), when: when, where: VN(f.v) + ', ' + f.p, dist: distData(tp.venueLL(f.v)), part: part };
     var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : x.key || '', op = sheet ? ['data-open', 'match:' + key] : ['data-dc-match', key];
     if (x.go === 'no') return { k: 'not', name: x.name, open: op, when: when, place: f.a || f.p, far: !!x.far };
-    return { k: 'match', name: x.name, open: op, ko: koSub(f), when: when, watch: x.k === 'watch', away: !!f.a, go: x.go === 'yes' ? 'yes' : '', flags: flags(f),
-      where: f.a ? VN(f.v) + ', ' + f.a + ' (interstate)' : VN(f.v) + ', ' + f.p, dist: f.a ? null : distData(tp.venueLL(f.v)) };
+    return { k: 'match', name: x.name, open: op, ko: koSub(f), when: when, watch: x.k === 'watch', part: part, away: !!f.a, go: x.go === 'yes' ? 'yes' : '', flags: flags(f),
+      where: f.a ? 'Played in ' + f.a : VN(f.v) + ', ' + f.p, dist: f.a ? null : distData(tp.venueLL(f.v)) };
   }
 
   /* ---------- The calendar ----------
@@ -348,7 +350,7 @@
       for (var d = a; d <= z; d++) {
         var x = M0.byD[d]; if (!x) continue;
         var k = (many ? [dayLabel(d)] : []).concat(x.kinds.filter(function (q) { return q !== 'Away'; }));
-        if (k.length) h += '<p class="rb-r-k pd-k' + (many ? ' pd-k--day' : '') + '">' + esc(k.join(' · ')) + '</p>';
+        if (k.length) h += '<p class="pd-k' + (many ? ' pd-k--day' : '') + '">' + esc(k.join(' · ')) + '</p>';
         h += '<div class="pd-day">' + bodyHtml(x, true) + '</div>';
       }
       // What else could go on it stays in view once something is planned (10 Dec 2026, asked for). Placeholder copy
@@ -362,7 +364,7 @@
     var days = [], aw = day.away, room = aw ? 1 : roomFrom(a), n = aw ? z - a + 1 : Math.max(1, Math.min(spanN, room));
     for (var q = a; q < a + n; q++) days.push(q);
     var kinds = day.kinds.filter(function (q2) { return q2 !== 'Away'; });
-    h += '<p class="rb-r-k pd-k">' + esc(kinds.concat([aw ? 'Away' : 'Nothing planned yet']).join(' · ')) + '</p>';
+    h += '<p class="pd-k">' + esc(kinds.concat([aw ? 'Away' : 'Nothing planned yet']).join(' · ')) + '</p>';
     h += '<div class="pd-set">';
     if (room > 1) h += '<div class="v1-stp pd-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-pd-step="-1" aria-label="One day fewer"' + (n > 1 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
       '<output class="v1-stp-v" aria-live="polite">' + n + (n === 1 ? ' day' : ' days') + '</output>' +
@@ -385,7 +387,7 @@
     if (f && !f.disabled) f.focus({ preventScroll: true }); else if (hadFocus || focusSel) nu.querySelector('.pd-t').focus({ preventScroll: true });
   }
   function snapSel(a) {
-    var attrs = ['pdGo', 'pdStep', 'pdAway', 'clPick', 'clDone', 'dcMove', 'dcRemove', 'dcTo', 'bdIt', 'bdFill', 'bdMove', 'open'];
+    var attrs = ['pdGo', 'pdStep', 'pdAway', 'clPick', 'clDone', 'dcMove', 'dcRemove', 'dcTo', 'bdIt', 'bdFill', 'bdMove', 'bdStayOpen', 'item', 'open'];
     for (var i = 0; i < attrs.length; i++) if (a.dataset[attrs[i]] !== undefined) return '[data-' + attrs[i].replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + '="' + CSS.escape(a.dataset[attrs[i]]) + '"]';
     return null;
   }
