@@ -282,7 +282,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
 
   // 10 Dec 2026, asked for: a match of their team's played interstate, never picked, marked the day as a clash with the
   // one they have tickets for. A day belongs to the match they are going to; a clash is two they picked
-  test('a day with a match they are going to and one they are not: no clash, You’re going first, and Going to it after all? makes the clash', async ({ page }) => {
+  test('a day with a match they are going to and one they are not: no clash, You’re going first; Going to it after all? makes the clash, settled on the day', async ({ page }) => {
     await toPlanWith(page, ['Wales', 'Australia'], 'Thu 7 Oct', 'Sun 31 Oct');
     await page.locator('#tp-tl-toggle').click();
     const cell = page.locator('#pc .v1-pc-d[data-z="15"]');             // Sat 16 Oct: England v Wales in Sydney, Australia v Chile in Brisbane
@@ -305,12 +305,28 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await page.locator('[data-pm-back]').click();
     await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
     await settled(page);
-    await expect(pd.locator('.rb-warn')).toContainText('You’ve picked matches in 2 cities this day.');
-    await expect(pd.locator('.rb-go')).toHaveCount(0);
-    await pd.locator('.rb-ms').click();                                 // one link to where going is changed
-    await expect(page.locator('#tp-pm-kind')).toHaveText('Your matches');
-    await page.locator('[data-pm-close]').click();
+    // The clash is settled where it shows: a panel with the two matches as cards, one chosen, saved by Done
+    const cl = pd.locator('.rb-cl');
+    await expect(cl.locator('.rb-cl-h')).toHaveText('You can’t be at both');
+    await expect(cl.locator('.rb-cl-p')).toContainText('Brisbane and Sydney');
+    await expect(cl.locator('[data-cl-pick]')).toHaveCount(2);
+    await expect(pd.locator('.rb-things .rb-it--m')).toHaveCount(0);    // the cards are the matches: no rows repeat them
+    await expect(cl.locator('[data-cl-done]')).toBeDisabled();
+    await cl.locator('[data-cl-pick]').nth(0).click();
+    await cl.locator('[data-cl-pick]').nth(1).click();                  // single choice: the second replaces the first
+    await expect(cl.locator('[data-cl-pick][aria-pressed="true"]')).toHaveCount(1);
+    await expect(cl.locator('[data-cl-pick]').nth(1)).toBeFocused();
+    await page.locator('[data-pm-close]').click();                      // nothing is saved before Done
     await expect(cell).toHaveClass(/is-clash/);
+    await cell.click();
+    await expect(cl.locator('[data-cl-pick]').nth(1)).toHaveAttribute('aria-pressed', 'true');   // and the choice is kept
+    await cl.locator('[data-cl-done]').click();
+    await expect(pd.locator('.rb-cl')).toHaveCount(0);
+    await expect(ms.nth(0)).toContainText('England v Wales');
+    await expect(ms.nth(1)).toContainText('Not going');
+    await expect(ms.nth(1)).toContainText('Australia v Chile');
+    await page.locator('[data-pm-close]').click();
+    await expect(cell).not.toHaveClass(/is-clash/);
   });
 
   test('trip map: a stadium opens the stadium and how to get there, never the stay form; a stay beside it joins its pin', async ({ page }) => {
