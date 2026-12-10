@@ -413,6 +413,28 @@
       "why": {
         "all": "Every Google Maps and Apple Maps link the plan builds (3 Dec 2026, asked for after testing): each stop by its coordinates, a suburb or region by a fixed centre point, the name only a label. Phase 1 and Phase 2."
       }
+    },
+    "plan-day": {
+      "files": [
+        "plan-day.js",
+        "plan-day.css"
+      ],
+      "in": {
+        "experimental": []
+      },
+      "bed": "experimental",
+      "settings": {
+        "experimental": {
+          "tokens": {
+            "ICONS": "window.tpIcons"
+          }
+        }
+      },
+      "why": {
+        "all": "One day of the plan: the Your plan sheet's List view row and the day's own sheet (10 Dec 2026, asked for, so every way a day can look is on the components page with a switch each). It draws from plain data the page hands it, so its looks change in one place. Phase 2 only: Phase 1 has no days.",
+        "tokens": "ICONS: the page's own icons (Add, Added, Remove), so the day's buttons match every other one on the page.",
+        "bed": "Drawn on the test bed in Phase 2's page styles, the one prototype that has it."
+      }
     }
   },
   "why": {

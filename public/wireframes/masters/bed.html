@@ -59,7 +59,8 @@
       .split('__G__').join(p.global).split('__H__').join(p.heading);
   }
   function run(js) { var s = document.createElement('script'); s.textContent = js; document.body.appendChild(s); }
-  function css(text) { var s = document.createElement('style'); s.textContent = text; document.head.appendChild(s); }
+  // A master's styles go where the page loads its copy's (the marker), else after everything
+  function css(text) { var s = document.createElement('style'), at = document.getElementById('mb-css-at'); s.textContent = text; if (at) document.head.insertBefore(s, at); else document.head.appendChild(s); }
   function say(m) { var l = document.getElementById('tp-live'); if (l) { l.textContent = ''; setTimeout(function () { l.textContent = m; }, 30); } }
 
   /* The team picker the components read (window.v2Picker): the teams from the fixtures, their flags, and the team picked
@@ -87,6 +88,7 @@
     'share-options': '<section class="tp-home-sec" id="mb-so" aria-labelledby="mb-so-title"><h2 class="tp-sec-title" id="mb-so-title">Share and export options</h2></section>',
     'articles': '<section class="tp-home-sec" id="tp-home-reads" aria-labelledby="tp-home-reads-title"><h2 class="tp-sec-title" id="tp-home-reads-title">Some Post-Match Highlights</h2><ul class="tp-reads" id="tp-reads"></ul></section>',
     'faqs': '<section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title"><h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2><div class="tp-faq" id="tp-faq"></div></section>',
+    'plan-day': '<section class="tp-home-sec" id="mb-pd" style="padding: 16px"></section>',
     'sheet-frame': '<section class="tp-home-sec" id="mb-sf"><h2 class="tp-sec-title">A page under the sheet</h2><p class="tp-home-intro">The sheet frame on its own, with three sample levels: Open a sheet, follow its link to drill down, and mark a change to see the Save bar.</p><p style="margin-top: 16px"><button type="button" class="tp-pill tp-pill--dark" data-mb-open="one">Open a sheet</button></p></section>',
     // Section links: a page of sample sections, each marked with the label its link shows (as a page marks its own)
     'section-links': '<section class="tp-home-hero" style="height: 480px; background: var(--c-fill-soft)"></section>' + ['Highlights', 'Pick a team', 'Matches', 'Play Drop Goal', 'Go beyond', 'FAQs', 'At a glance', 'Get updates'].map(function (l, i) { return '<section class="tp-home-sec" id="mb-sl-' + i + '" data-v2-sl="' + l + '"><h2 class="tp-sec-title">' + l + '</h2><p class="tp-home-intro">A sample section. Scroll the page and the link for the section being read is marked; tap a link to go to its section.</p><div style="height: 520px; background: var(--c-fill-soft)"></div></section>'; }).join(''),
@@ -158,12 +160,118 @@
     if (on('save')) F.said(SF_LEVELS[on('drill') ? 'two' : 'one'].change);
   }
 
+  /* A master only Phase 2 has (plan-day) is drawn in Phase 2's page: its stylesheets, in the order its page loads them, with the
+     master's own styles where the page loads its copy, its high fidelity pictures (pv-device.js) and its icons. Read, never saved to */
+  function phase2Page() {
+    var root = document.documentElement;
+    root.setAttribute('data-flow', 'c');
+    Array.prototype.forEach.call(document.querySelectorAll('link[href^="v2/"]'), function (l) { l.remove(); });
+    window.tpIcons = {
+      add: '<svg class="tp-ico tp-ico-circ" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7"/><path d="M8 4.75v6.5M4.75 8h6.5"/></svg>',
+      remove: '<svg class="tp-ico tp-ico-circ" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7"/><path d="M4.75 8h6.5"/></svg>',
+      added: '<svg class="tp-ico tp-ico-circ" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7"/><path d="M5 8.2l2 2 4-4.2"/></svg>'
+    };
+    return fetch('experimental/frame.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (page) {
+      var re = /<link rel="stylesheet" href="(v1\/[^"?]+)[^"]*" \/>/g, m, head = document.head;
+      while ((m = re.exec(page))) {
+        if (m[1] === 'v1/ex-' + C + '.css') { var at = document.createElement('meta'); at.id = 'mb-css-at'; head.appendChild(at); continue; }
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'experimental/' + m[1]; head.appendChild(l);
+      }
+    });
+  }
+
+  /* One day of the plan (plan-day), from sample data: every way a day can look, switched from the address as the components
+     page's switches set it. as: the List view's row (default) or the day's sheet. day: what is on it. plan: what is planned in
+     it. arrive, last: its first or last day. Each of the others shows one state. */
+  function planDay() {
+    var PD = window.exPlanDay, host = document.getElementById('mb-pd');
+    if (!PD || !host) return;
+    var sheet = Q.get('as') === 'sheet', kind = Q.get('day') || 'free', plan = Q.get('plan') || '', long = on('long');
+    function flag(n) { return '<img class="tp-fl" src="experimental/flags/' + n.toLowerCase().replace(/ /g, '') + '.svg" alt="" width="25" height="16" decoding="async">'; }
+    var FZ = long ? 'Harbour Square Fan Zone and Riverside Big Screen' : 'Harbour Square Fan Zone';
+    var A = long ? 'South Africa' : 'England', B = long ? 'New Zealand' : 'Tonga', NAME = A + ' v ' + B;
+    var IDEA = long ? 'Sydney Opera House, the Botanic Garden and Mrs Macquarie’s Chair' : 'Bondi to Coogee coastal walk';
+    var v = { d: 1, date: { n: 2, wd: 'Sat', label: 'Sat 2 Oct' }, has: false, sel: on('sel'), sheet: sheet, kinds: [], things: [], blocks: [], stay: null, clash: null, watch: null };
+    function fill(lab) {
+      if (sheet) return null;   // the day's sheet lists its ideas under the day instead
+      return { key: lab, open: false, when: 'Sat 2 Oct' + (lab === 'All day' ? '' : ', ' + lab.toLowerCase()), head: lab === 'All day' ? 'Ideas that fit Sat 2 Oct' : 'Half-day ideas, nearest to Sydney CBD first',
+        rows: ['The Rocks and Barangaroo Reserve', 'Newtown and King Street'].map(function (t) {
+          return '<li class="v1-ir"><span class="ph-img v1-ir-img" data-img="' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '" aria-hidden="true"></span><span class="v1-ir-b"><button type="button" class="v1-ir-t">' + esc(t) + '</button><span class="v1-ir-k">Half day · 15 min walk from Sydney CBD</span></span>' +
+            '<button type="button" class="tp-add" aria-pressed="false"><span aria-hidden="true">' + window.tpIcons.add + '<span class="tp-add-t">Add</span></span><span class="visually-hidden">Add ' + esc(t) + ' to your plan</span></button></li>';
+        }).join('') };
+    }
+    function free(lab, pre) { return { lab: lab, s: 'free', pre: !!pre, fill: fill(lab) }; }
+    var moves = on('move') ? [{ day: 3, label: 'Mon 4 Oct' }, { day: 5, label: 'Wed 6 Oct' }] : [];
+    function idea(part) { return { id: 'i:x', at: 'i:x@1', name: IDEA, img: 'bondi-to-coogee-coastal-walk', open: [sheet ? 'data-open' : 'data-bd-det', 'idea:i:x@1'], part: part || '', tt: '15 to 25 min away from Sydney CBD', move: { open: on('move'), moves: moves } }; }
+    var dist = { gap: '30 to 45 min away', from: 'Sydney CBD' };
+    // What is on the day
+    var am = free('Morning'), pm = free('Afternoon'), eve = null;
+    if (on('arrive')) am = { lab: 'Morning', s: 'off', text: 'Arriving' };
+    if (on('last')) pm = { lab: 'Afternoon', s: 'off', text: 'Heading home' };
+    var match = { k: 'match', name: NAME, open: [sheet ? 'data-open' : 'data-dc-match', 'm1'], ko: '', when: '7:45pm Sydney time', watch: false, away: false, go: '', flags: [flag(A), flag(B)], where: 'Stadium Australia, Sydney Olympic Park', dist: dist };
+    if (kind === 'nsw') { v.kinds.push('Match day'); v.things.push(match); am = Object.assign(am, { lab: am.s === 'off' ? 'Morning' : 'Before the match', pre: am.s !== 'off' }); eve = { lab: 'Evening', s: 'match', text: NAME + ', 7:45pm at Stadium Australia' }; pm = null; }
+    if (kind === 'watch' || kind === 'away') {
+      var far = Object.assign({}, match, { when: '8:15pm Sydney time', away: true, where: 'Brisbane Stadium, Brisbane (interstate)', dist: null });
+      v.things.push(far);
+      if (kind === 'watch') {
+        v.kinds.push('Watch day');
+        v.watch = { line: 'Played in Brisbane. Watch it in NSW.', offers: [{ id: 'w:1', name: FZ, match: NAME, on: on('fan'), label: FZ + ' for ' + NAME + ' on Sat 2 Oct' }] };
+        if (on('fan')) { eve = { lab: 'Evening', s: 'match', text: 'Watching ' + NAME + ' at ' + FZ }; pm = null; }   // it takes the blocks around kick-off
+      } else { v.kinds.push('Away day'); am = { lab: 'All day', s: 'off', text: 'In Brisbane for ' + NAME }; pm = null; }
+    }
+    if (kind === 'ko' || kind === 'kogo') {
+      var ko = { name: 'Quarter-final 1', ko: 'Teams to be decided', when: '4:45pm Sydney time', where: 'Stadium Australia, Sydney Olympic Park', dist: dist };
+      if (kind === 'ko') {
+        v.kinds.push('Later round'); v.things.push(Object.assign({ k: 'tbd' }, ko));
+        v.watch = { line: '', offers: [{ id: 'w:2', name: FZ, match: 'Quarter-final 1', on: on('fan'), label: FZ + ' for Quarter-final 1 on Sat 2 Oct' }] };
+        if (on('fan')) { eve = { lab: 'Afternoon', s: 'match', text: 'Watching Quarter-final 1 at ' + FZ }; pm = null; }
+      } else {
+        v.kinds.push('Match day'); v.things.push(Object.assign({}, match, { name: 'Quarter-final 1', ko: 'Teams to be decided', when: '4:45pm Sydney time', flags: [] }));
+        am = Object.assign(am, { lab: am.s === 'off' ? 'Morning' : 'Before the match', pre: am.s !== 'off' }); pm = null; eve = { lab: 'Afternoon', s: 'match', text: 'Quarter-final 1, 4:45pm at Stadium Australia' };
+      }
+    }
+    if (kind === 'mixed' || kind === 'clash') {
+      v.kinds.push('Match day');
+      var other = { k: 'not', name: 'Australia v Chile', open: [sheet ? 'data-open' : 'data-dc-match', 'm2'], when: '4:10pm Sydney time', place: 'Brisbane', far: false };
+      if (kind === 'mixed') { v.things.push(Object.assign({}, match, { go: 'yes' })); v.things.push(other); }
+      else v.clash = { id: 'mb-cl-h', d: 1, chosen: on('pick'), title: 'You can’t be at both', text: 'These matches are in Brisbane and Sydney on the same day. Choose the one you’re going to.',
+        cards: [{ key: 'm2', time: '4:10pm Sydney time', name: 'Australia v Chile', on: false, where: 'Played in Brisbane', teams: [{ name: 'Australia', flag: flag('Australia') }, { name: 'Chile', flag: flag('Chile') }] },
+          { key: 'm1', time: '7:45pm Sydney time', name: NAME, on: on('pick'), where: 'Stadium Australia, Sydney Olympic Park', teams: [{ name: A, flag: flag(A) }, { name: B, flag: flag(B) }] }] };
+      am = Object.assign(am, { lab: am.s === 'off' ? 'Morning' : 'Before the match', pre: am.s !== 'off' }); pm = null; eve = { lab: 'Evening', s: 'match', text: NAME + ', 7:45pm at Stadium Australia' };
+    }
+    if (kind === 'away-marked') { v.kinds.push('Away'); am = { lab: 'All day', s: 'off', text: 'Away' }; pm = null; }
+    // What is planned in it
+    if (plan === 'half') { if (am.s === 'free') am = { lab: am.lab, s: 'used', pre: am.pre, idea: idea() }; else if (pm && pm.s === 'free') pm = { lab: 'Afternoon', s: 'used', idea: idea() }; }
+    if (plan === 'full' && am.s === 'free' && (!pm || pm.s === 'free')) { am = { lab: 'Morning', s: 'used', idea: idea() }; pm = { lab: 'Afternoon', s: 'used', taken: true, text: 'Taken by ' + IDEA + ', full day' }; }
+    if (plan === 'two' && am.s === 'free' && (!pm || pm.s === 'free')) { am = { lab: 'All day', s: 'used', idea: idea('Day 1 of 2') }; pm = null; }
+    if (plan === 'place' || plan === 'night') {
+      var it = plan === 'place' ? { k: 'item', id: 'p1', name: long ? 'The Grounds of Alexandria, Garden Bar and Potting Shed' : 'The Grounds of Alexandria', img: 'the-grounds-of-alexandria', open: [sheet ? 'data-open' : 'data-dc-open', sheet ? 'item:p1' : 'p1'],
+        sub: 'Café · Alexandria', time: 'Open 7am to 4pm', dist: { gap: '20 min away', from: 'Sydney CBD' }, clash: on('iclash') ? 'Clashes with ' + IDEA + ', Sat 2 Oct. Nothing has been moved.' : '', flash: false,
+        move: { can: true, open: on('move'), moves: moves } }
+        : { k: 'night', name: 'Hunter Valley wine weekend, night 2', img: 'hunter', sub: 'Longer trip' };
+      v.things.push(it);
+    }
+    if (am.s === 'free' && pm && pm.s === 'free' && !eve) { am = free('All day'); pm = null; }
+    v.blocks = [am, pm, eve].filter(Boolean);
+    var fb = v.blocks.filter(function (b) { return b.fill; })[0]; if (fb && on('ideas')) fb.fill.open = true;   // Show more ideas, open
+    // In the day's sheet the match is said once, above: its own block would repeat it
+    if (sheet) v.blocks = v.blocks.filter(function (b) { return !(b.s === 'match' && !/^Watching /.test(b.text)); });
+    v.has = !!(v.things.length || v.clash || plan || (kind !== 'free' && kind !== 'away-marked'));
+    if (on('arrive')) v.kinds.unshift('Arrival day');
+    if (on('last')) { v.kinds.push('Last day'); v.stay = { room: 20, n: on('stay') ? 2 : 0, last: on('stay') ? 'Mon 4 Oct' : 'Sat 2 Oct' }; }
+    if (sheet) host.innerHTML = '<div class="pd"><h2 class="cn-pp-title pd-t">' + v.date.label + '</h2>' + (v.kinds.filter(function (k) { return k !== 'Away'; }).length ? '<p class="rb-r-k pd-k">' + esc(v.kinds.filter(function (k) { return k !== 'Away'; }).join(' · ')) + '</p>' : '') + '<div class="pd-day">' + PD.body(v) + '</div></div>';
+    else host.innerHTML = '<div class="tp-dc" id="tp-dc"><ol class="rb-list" id="rb-list">' + PD.row(v) + '</ol></div>';
+    // the pictures, as Phase 2's page paints them
+    var s = document.createElement('script'); s.src = 'experimental/pv-device.js'; document.body.appendChild(s);
+  }
+
   get('prototypes.json').then(JSON.parse).then(function (cfg) {
     var comp = cfg.components[C];
     if (!comp) { home.innerHTML = '<p class="tp-home-intro">No master called ' + esc(C) + '.</p>'; return; }
-    var base = cfg.prototypes.phase1;
+    // A master only one prototype has is drawn in that prototype's page ("bed" in prototypes.json); the rest in Phase 1's
+    var BK = comp.bed || 'phase1', base = cfg.prototypes[BK];
     function opts(name) {
-      var c = cfg.components[name], s = (c.settings || {}).phase1 || {}, p = Object.assign({}, base, s);
+      var c = cfg.components[name], s = (c.settings || {})[BK] || {}, p = Object.assign({}, base, s);
       p.tokens = Object.assign({}, s.tokens || {});
       // The Play section's demo plays Drop goal from this test bed; the game reads ?demo and ?team= anywhere in the address
       if (name === 'play-section') Object.assign(p.tokens, { PLAY: 'mbPlay', GAME: 'masters/bed.html?c=drop-goal&g=' });
@@ -187,6 +295,9 @@
         document.open(); document.write(html); document.close();
       });
     }
+    var ready = BK === 'experimental' ? phase2Page() : Promise.resolve();
+    return ready.then(function () { return draw(); });
+    function draw() {
     home.innerHTML = HOST[C] || '';
     var list = [];
     (comp.needs || []).forEach(function (n) { cfg.components[n].files.forEach(function (f) { list.push({ name: n, file: f }); }); });
@@ -211,6 +322,7 @@
       if (C === 'nsw-basemap') baseMap();
       if (C === 'articles' && window.v2Articles) document.getElementById('tp-reads').innerHTML = window.v2Articles.grid().map(function (a) { return window.v2Articles.tile(a); }).join('');
       if (C === 'sheet-frame') sheetDemo();
+      if (C === 'plan-day') planDay();
       // Share and export options with a sample plan, as a page hands over what its plan holds
       if (C === 'share-options' && window.v2Share) {
         var SAMPLE = 'Your plan: Rugby World Cup 2027 in NSW (following Wales)\n\nMatches\n- Wales v Fiji: Sun 3 Oct, 3:15pm Sydney time \u00b7 Sydney Football Stadium, Sydney\n\nPlaces\n- The Rocks: a walk by the harbour';
@@ -235,6 +347,7 @@
       // Sydney on social with its viewer open: the first post, as a tap would open it
       if (C === 'social' && on('viewer')) setTimeout(function () { var b = document.querySelector('#v2-soc-posts button, #v2-soc-posts a'); if (b) b.click(); }, 300);
     });
+    }
   }).catch(function (e) { home.innerHTML = '<p class="tp-home-intro">The test bed could not draw this: ' + esc(e.message) + '</p>'; });
 })();
 </script>
