@@ -4173,16 +4173,26 @@
     return 'Hi! I am a Rugby World Cup 2027 fan planning time in New South Wales, Australia. Please turn my plan below into a practical day-by-day itinerary. Keep my matches fixed, put things that are close to each other on the same day, and tell me if something does not fit.\n\n' + planText();
   }
   function fileName(ext) { var t = trip(); return 'rwc-2027-plan' + (t && t.from ? '-' + t.from + '-to-' + t.to : '') + '.' + ext; }
-  /* Copy link (27 Nov 2026, sandbox): this page's address with the plan as it is now packed into it (the two saved
-     records, the picks and the questions' progress), so the link opens the same plan anywhere. Read back by the first
-     script in index.html. The theme and phone view stay on the address; nothing else does */
+  /* Copy link (27 Nov 2026, sandbox; a short sample link since 10 Dec 2026, asked for: the plan packed into the address ran to
+     some 1,600 characters in the copied text). The link ends ?p= and a short code, as the real site's would, where a server
+     would keep the plan under that code. The prototype has no server, so the plan as it is now (the two saved records, the
+     picks and the questions' progress) is kept in this browser under the code (tp-links-v1, the last 20), and the link opens
+     it only in the browser that made it. The same plan gives the same code. Read back by the first script in frame.html,
+     which still opens the older ?plan= links. The theme and phone view stay on the address; nothing else does */
   function planLink() {
     var rec = {};
     try { rec.p = JSON.parse(localStorage.getItem('tp-pick-v1') || 'null'); rec.f = JSON.parse(localStorage.getItem('tp-fc-v1') || 'null'); } catch (e) {}
-    var code = btoa(unescape(encodeURIComponent(JSON.stringify(rec)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    var json = JSON.stringify(rec), h = 5381;
+    for (var i = 0; i < json.length; i++) h = ((h * 33) ^ json.charCodeAt(i)) >>> 0;
+    var code = ('000000' + h.toString(36)).slice(-6);
+    try {
+      var all = JSON.parse(localStorage.getItem('tp-links-v1') || '[]'); if (!Array.isArray(all)) all = [];
+      all = all.filter(function (x) { return x && x.c !== code; }); all.push({ c: code, r: rec });
+      localStorage.setItem('tp-links-v1', JSON.stringify(all.slice(-20)));
+    } catch (e) {}
     var u = new URL(location.href), keep = new URLSearchParams();
     ['phone', 'theme'].forEach(function (k) { if (u.searchParams.has(k)) keep.set(k, u.searchParams.get(k)); });
-    keep.set('plan', code);
+    keep.set('p', code);
     return u.origin + u.pathname + '?' + keep.toString().replace(/=(?=&|$)/g, '');
   }
   /* Maps links by coordinates (3 Dec 2026, the maps-links component, ex-maps-links.js): each stop is sent as lat,lng from its

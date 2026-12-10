@@ -5,6 +5,10 @@
 
 /* Share is for phones only: on the desktop layout (the page filling a window 1024px or wider) the phone has no share options to open */
 @media (min-width: 1024px) { .pv-device .__P__ss-li--phone { display: none; } }
+/* Download table is the other way round (10 Dec 2026, asked for): a .csv file is for a desktop's spreadsheet app, so the row
+   shows only on the desktop layout. Copy for a spreadsheet stays on a phone */
+.__P__ss-li--wide { display: none; }
+@media (min-width: 1024px) { .pv-device .__P__ss-li--wide { display: list-item; } }
 
 /* The note at the top shows only once it has something to say (sent) */
 .__P__ss-opts > .cn-note:has(> #__P__ss-note:empty) { display: none; }

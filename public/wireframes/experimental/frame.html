@@ -58,21 +58,25 @@
   });
 })();</script>
 <script>(function () {
-  /* Copy link (Share and export options, 27 Nov 2026): a link ending ?plan=... carries the plan as it was when the link
-     was copied (the teams, days, stay and everything added, and where the questions had got to). Opening it puts that
-     plan in this browser, in place of any plan here, before anything reads it; the code then comes off the address,
-     so a refresh keeps later changes. A link that can't be read is ignored. Made by v1/v1-third-half.js (planLink). */
+  /* Copy link (Share and export options, 27 Nov 2026; a short sample link since 10 Dec 2026). A link ending ?p= and a short
+     code opens the plan this browser kept under that code when the link was copied (v1/v1-third-half.js, planLink: the
+     real site would keep it on a server, so the link would open anywhere). An older link ending ?plan=... still carries
+     its plan in the address. Either puts that plan in this browser, in place of any plan here, before anything reads it;
+     the code then comes off the address, so a refresh keeps later changes. A code this browser does not know, or a link
+     that can't be read, is ignored. */
   try {
-    var pm = /[?&]plan=([A-Za-z0-9_-]+)/.exec(location.search);
-    if (pm) {
+    var pm = /[?&]plan=([A-Za-z0-9_-]+)/.exec(location.search), sm = /[?&]p=([a-z0-9]{6})(?=&|$)/.exec(location.search);
+    if (pm || sm) {
       try {
-        var rec = JSON.parse(decodeURIComponent(escape(atob(pm[1].replace(/-/g, '+').replace(/_/g, '/')))));
+        var rec = null;
+        if (sm) { var all = JSON.parse(localStorage.getItem('tp-links-v1') || '[]'), hit = Array.isArray(all) ? all.filter(function (x) { return x && x.c === sm[1]; })[0] : null; rec = hit ? hit.r : null; }
+        else rec = JSON.parse(decodeURIComponent(escape(atob(pm[1].replace(/-/g, '+').replace(/_/g, '/')))));
         if (rec && rec.p && typeof rec.p === 'object') {
           localStorage.setItem('tp-pick-v1', JSON.stringify(rec.p));
           if (rec.f && typeof rec.f === 'object') localStorage.setItem('tp-fc-v1', JSON.stringify(rec.f)); else localStorage.removeItem('tp-fc-v1');
         }
       } catch (e) {}
-      var u = new URL(location.href); u.searchParams.delete('plan'); u.searchParams.delete('reset');
+      var u = new URL(location.href); u.searchParams.delete('plan'); u.searchParams.delete('p'); u.searchParams.delete('reset');
       history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash);
     }
   } catch (e) {}
@@ -1565,7 +1569,8 @@
       "Copy plan: four formats. Detailed (the full plan), For group chat (short, one line each with an emoji to scan by, and a link to the plan; 3 Dec 2026, asked for), Compact (one line per item with day, time and place) and For AI assistant (the plan with a short request).",
       "Calendar and map links (9 Dec 2026, asked for) sit under the lines of the Detailed plan, not in two options of their own: Calendar (Google, Outlook) for each match or dated thing, at kick-off, Sydney time, for two hours, with no .ics file; Map (Google, Apple) for each place, with the whole route in Google Maps under the text. Interstate venues have no map link.",
       "Copy takes the text with one Google Maps link per place and no calendar links, which run to some 300 characters each and would bury the plan. Placeholder copy: Your plan as text, with calendar and map links.",
-      "Download table (.csv with Date, Time, What, Type, Where, Notes) and Copy for a spreadsheet.",
+      "Download table (.csv with Date, Time, What, Type, Where, Notes) and Copy for a spreadsheet. Download table shows on desktop only (10 Dec 2026, asked for): a .csv file is for a desktop\u2019s spreadsheet app.",
+      "The plan link is a short sample link (10 Dec 2026, asked for: the plan packed into the address ran to some 1,600 characters in the copied text). It ends ?p= and a six-character code, as the real site\u2019s would, where a server would keep the plan under the code. The prototype has no server, so the plan is kept in this browser and the link opens it only in the browser that made it. Older ?plan= links still open.",
       "Each copy or download shows a tick and says so. If copying is blocked, the text shows selected to copy by hand."
     ] },
 

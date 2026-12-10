@@ -1,4 +1,4 @@
-/* COPY of masters/share-options/share-options.js for Phase 2 (tp-), made 2026-12-10 by npm run component:copy. Don't edit: change the master and copy again. master:86b49100eaf1 copy:4099227dc103 */
+/* COPY of masters/share-options/share-options.js for Phase 2 (tp-), made 2026-12-10 by npm run component:copy. Don't edit: change the master and copy again. master:813e24c81a7e copy:d423d3ca17a0 */
 /* Share and export options (3 Dec 2026, from Phase 2's Save & share sheet: the #tp-ss markup in its page and the Save & share
    block of v1/v1-third-half.js). One master, in masters/share-options/, which no page loads. Each prototype has its own copy,
    made with
@@ -17,7 +17,7 @@
        (9 Dec 2026, asked for): on screen each line that names a match or a thing has a quiet line of links under it
        (Calendar: Google, Outlook; Map: Google, Apple), and the copied text has one Google Maps link per place and no
        calendar links, which run to some 300 characters each
-     Open in your apps: Download table, Copy for a spreadsheet
+     Open in your apps: Download table (not on a phone, 10 Dec 2026), Copy for a spreadsheet
    Email and the rows with a peek open in place under themselves, one at a time; the same row closes it. A copy or download
    ticks its row and says so in a toast that stays with the sheet (sticky at its foot). Where copying is blocked, the text
    shows selected under the options.
@@ -91,7 +91,7 @@
         '</div></li>' +
         '<li>' + row('copy', 'copy', 'Copy plan', 'Your plan as text, with calendar and map links.', true, 'peek') + '</li></ul>' +
       '<h4 class="cn-sub cn-sub--copy">Open in your apps</h4><ul class="' + P + 'list" id="' + P + 'apps">' +
-        '<li>' + row('csv', 'csv', 'Download table', 'A .csv for Excel, Sheets or Numbers') + '</li>' +
+        '<li class="' + P + 'li--wide">' + row('csv', 'csv', 'Download table', 'A .csv for Excel, Sheets or Numbers') + '</li>' +
         '<li>' + row('sheet', 'sheet', 'Copy for a spreadsheet', 'Paste straight into cells') + '</li></ul>' +
       // The peek: one panel, moved under whichever row opened it
       '<div class="' + P + 'peek" id="' + P + 'peek" hidden>' +

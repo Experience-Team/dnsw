@@ -524,13 +524,13 @@ async function openShare(page, key, size) {
 for (const key of Object.keys(CFG.components['share-options'].in)) {
   const p = settings('share-options', key), P = p.prefix + 'ss-';
   test.describe(`Share and export options, in ${p.name}`, () => {
-    test('the same groups and rows; Share only on a phone', async ({ page }) => {
+    test('the same groups and rows; Share only on a phone, Download table only on desktop', async ({ page }) => {
       for (const [size, phone] of [[PHONE, true], [{ width: 1440, height: 900 }, false]]) {
         await openShare(page, key, size);
         const opts = page.locator(`.${P}opts`);
         await expect(opts.locator('.cn-sub')).toHaveText(['Share', 'Keep a copy', 'Open in your apps']);
         const names = await opts.locator(`.${P}row:visible .${P}row-name`).allTextContents();
-        expect(names).toEqual([...(phone ? ['Share'] : []), 'Copy link', 'Email', 'Copy plan', 'Download table', 'Copy for a spreadsheet']);
+        expect(names).toEqual([...(phone ? ['Share'] : []), 'Copy link', 'Email', 'Copy plan', ...(phone ? [] : ['Download table']), 'Copy for a spreadsheet']);   // a .csv is for a desktop (10 Dec 2026)
       }
     });
     test('Copy link ticks its row and says so in the toast; a row opens under itself, one at a time, and closes when tapped again; Email sends and says so', async ({ page, context }) => {
@@ -539,7 +539,7 @@ for (const key of Object.keys(CFG.components['share-options'].in)) {
       await page.locator(`#${P}link`).click();
       await expect(page.locator(`#${P}toast`)).toHaveText('Link copied. It opens this plan as it is now.');
       await expect(page.locator(`#${P}link`)).toHaveClass(/is-copied/);
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/[?&]plan=/);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/[?&](plan|p)=/);   // Phase 2's is a short sample link, ?p= (10 Dec 2026)
       const copy = page.locator(`#${P}copy`), text = page.locator(`#${P}peek-text`);
       await copy.click();
       await expect(copy).toHaveAttribute('aria-expanded', 'true');
