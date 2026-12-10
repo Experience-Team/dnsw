@@ -55,6 +55,14 @@
 .rb-img { flex: none; width: 44px; height: 44px; border-radius: 6px; }
 .rb-nm { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); }
 .rb-nm--b { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 24px; text-align: left; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--c-accent); cursor: pointer; align-self: flex-start; }
+/* You're going / Not going (10 Dec 2026): a small label over a match on a day that holds both kinds; the one they are
+   not at is one quiet line, with no flags */
+.rb-go { display: block; font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .04em; text-transform: uppercase; color: var(--c-ink); }
+.rb-it--not .rb-go, .rb-it--not .rb-nm, .rb-it--not .rb-m2 { color: var(--c-ink-3); }
+.rb-it--not .rb-nm { font-weight: var(--fw-semi); }
+.rb-m2.rb-warn { margin: 0 0 var(--space-2); color: var(--c-danger); }
+.rb-warn .rb-ms { display: block; color: var(--c-ink); font-size: inherit; min-height: 0; }
+.tp-pm-going { margin: var(--space-2) 0 var(--space-4); }
 .rb-m2 { font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 .rb-clash { color: var(--c-danger); }
 .rb-acts { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4); margin-top: var(--space-1, 4px); }

@@ -277,7 +277,40 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     });
     await expect(page.locator('#v1-nar-s1').first()).toHaveText(/^You’re here between .+ for the rugby\.$/);
     await expect(page.locator('#tp-tl-toggle')).toContainText('3 matches');
-    await expect(page.locator('[data-blk="m16"] .v1-md-clash')).toContainText('Matches in 2 cities');
+    await expect(page.locator('[data-blk="m16"] .v1-md-clash')).toContainText('You’ve picked matches in 2 cities this day');
+  });
+
+  // 10 Dec 2026, asked for: a match of their team's played interstate, never picked, marked the day as a clash with the
+  // one they have tickets for. A day belongs to the match they are going to; a clash is two they picked
+  test('a day with a match they are going to and one they are not: no clash, You’re going first, and Going to it after all? makes the clash', async ({ page }) => {
+    await toPlanWith(page, ['Wales', 'Australia'], 'Thu 7 Oct', 'Sun 31 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    const cell = page.locator('#pc .v1-pc-d[data-z="15"]');             // Sat 16 Oct: England v Wales in Sydney, Australia v Chile in Brisbane
+    await expect(cell).not.toHaveClass(/is-clash/);
+    await expect(cell.locator('.pc-th--m')).toHaveCount(1);             // only the flags of the match they are going to
+    await cell.click();
+    const pd = page.locator('.pd');
+    const ms = pd.locator('.rb-it--m');
+    await expect(ms.nth(0)).toContainText('You’re going');
+    await expect(ms.nth(0)).toContainText('England v Wales');
+    await expect(ms.nth(1)).toHaveClass(/rb-it--not/);
+    await expect(ms.nth(1)).toContainText('Not going');
+    await expect(ms.nth(1)).toContainText('Australia v Chile');
+    await expect(pd.locator('.rb-warn')).toHaveCount(0);
+    await expect(pd.locator('.v1-bd-b.is-match')).toHaveCount(0);       // the match is said once: no block repeats it
+    await ms.nth(1).locator('.rb-nm').click();                          // its sheet says so, with the way to change it
+    await expect(page.locator('.tp-pm-not')).toHaveText('You’re not going to this match.');
+    await page.locator('.tp-pm-going').click();
+    await expect(page.locator('.tp-pm-instead')).toBeFocused();
+    await page.locator('[data-pm-back]').click();
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
+    await settled(page);
+    await expect(pd.locator('.rb-warn')).toContainText('You’ve picked matches in 2 cities this day.');
+    await expect(pd.locator('.rb-go')).toHaveCount(0);
+    await pd.locator('.rb-ms').click();                                 // one link to where going is changed
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Your matches');
+    await page.locator('[data-pm-close]').click();
+    await expect(cell).toHaveClass(/is-clash/);
   });
 
   test('trip map: a stadium opens the stadium and how to get there, never the stay form; a stay beside it joins its pin', async ({ page }) => {
