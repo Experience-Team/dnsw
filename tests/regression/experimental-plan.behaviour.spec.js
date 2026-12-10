@@ -541,8 +541,10 @@ test.describe('Phase 2: one current stay and one set of days', () => {
       const sh = window.__shares[window.__shares.length - 1];
       sh.formats.forEach((f) => { if (R.test(f.text())) hits.push('copied ' + f.id); });
       for (const k of ['table', 'cal', 'places', 'route', 'share']) { const v = JSON.stringify(sh[k]()); if (R.test(decodeURIComponent(v))) hits.push(k); }
-      const code = new URL(sh.link()).searchParams.get('plan');
-      if (R.test(decodeURIComponent(escape(atob(code.replace(/-/g, '+').replace(/_/g, '/')))))) hits.push('share link');
+      // The link is a short code (10 Dec 2026); what it opens is the record this browser kept under that code
+      const code = new URL(sh.link()).searchParams.get('p');
+      const kept = JSON.parse(localStorage.getItem('tp-links-v1') || '[]').filter((x) => x.c === code)[0];
+      if (!kept || R.test(JSON.stringify(kept.r))) hits.push('share link');
       return hits;
     }, OLD.source);
   }
