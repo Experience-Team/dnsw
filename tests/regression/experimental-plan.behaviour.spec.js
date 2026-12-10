@@ -291,6 +291,24 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(det.locator('.v1-bd-blocks')).toContainText('Nothing planned yet');
   });
 
+  // 10 Dec 2026, Mopo: the Add beside "Watch it at ..." in a day's own sheet did nothing (only the List view row's worked)
+  test('a watch day in the day sheet: Add beside “Watch it at” adds the fan zone, and pressed again takes it off', async ({ page }) => {
+    await toPlanWith(page, ['Wales', 'Fiji', 'Italy'], 'Fri 1 Oct', 'Sat 30 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#pc .v1-pc-d[data-z="1"]').click();          // Sat 2 Oct, Wales v Zimbabwe in Adelaide
+    const day = page.locator('.pd');
+    const add = day.locator('.v1-fo .tp-add');
+    await expect(add).toHaveAttribute('aria-pressed', 'false');
+    await add.click();
+    await expect(day.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
+    await expect(day).toContainText('Watching Wales v Zimbabwe at');
+    await expect(day.locator('.v1-fo .tp-add')).toBeFocused();        // the redrawn button keeps focus
+    await expect(page.locator('#tp-pm')).toHaveClass(/is-open/);      // the sheet stays open
+    await day.locator('.v1-fo .tp-add').click();
+    await expect(day.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'false');
+    await expect(day).not.toContainText('Watching Wales v Zimbabwe at');
+  });
+
   test('no team: the NSW matches picked on Your matches are on the plan, counted in the sentence, and a clash is named on the day', async ({ page }) => {
     await toPlanWith(page, [], 'Wed 13 Oct', 'Wed 20 Oct', 'Sydney CBD', async () => {
       const cards = page.locator('.tp-ms-c:visible');

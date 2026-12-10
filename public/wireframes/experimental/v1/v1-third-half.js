@@ -3448,7 +3448,20 @@
     }
     // A screening's Add in a match's own sheet (Where to watch it in NSW): adds or takes it off, and the sheet redraws so
     // every Add in it stays live (they did nothing before: the page's handler leaves the sheet alone)
+    // A day's own sheet (the plan's calendar): its fan zone offers ("Watch it at ...") work the same way, and the plan
+    // redraws the day itself once the item is added or taken off
     var vb = e.target.closest('.tp-add[data-item]');
+    if (vb && F.open && F.open.id.indexOf('day:') === 0) {
+      var di = ITEMS[vb.dataset.item]; if (!di) return;
+      var don = !added(di.id);
+      if (don) tp.addItem(Object.assign({}, di)); else tp.removeItem(di.id);
+      said(di.title + (don ? ' added to your plan on ' + di.day + '.' : ' removed from your plan.'));
+      e.stopPropagation();
+      var db = pm.querySelector('.tp-add[data-item="' + CSS.escape(di.id) + '"]'); if (db) db.focus({ preventScroll: true });
+      planToast(di.id, di.title, don);
+      tp.say(F.saidText + ' ' + state.added.length + ' added.');
+      return;
+    }
     if (vb && F.open && (F.open.id.indexOf('match:') === 0 || F.open.id.indexOf('wt:') === 0)) {
       var vid = vb.dataset.item, vi = ITEMS[vid], isWt = F.open.id.indexOf('wt:') === 0;
       var redraw = function () { pmBody.innerHTML = isWt ? pmWt(F.open.id.slice(3)) : pmMatch(F.open.id.slice(6)); };
