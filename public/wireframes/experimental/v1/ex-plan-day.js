@@ -1,13 +1,14 @@
-/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-10 by npm run component:copy. Don't edit: change the master and copy again. master:6d7bd4e13fc3 copy:88ccdc32bbad */
+/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-11 by npm run component:copy. Don't edit: change the master and copy again. master:e3727a21c55b copy:d70a4755b8c6 */
 /* PLAN DAY (master, 10 Dec 2026, asked for): one day of the plan, as the Your plan sheet's List view draws it in a row and
    the day's own sheet draws it under its date. It draws from plain data only: the page works out what is on the day and
    hands it over as a day (below); the component knows nothing of the plan, the fixtures or what was clicked. Every action
    it draws is a button with the page's own data attributes, so the page keeps handling the clicks.
 
    window.exPlanDay
-     row(day)     the List view's row: the date in its circle, then body(day)
-     body(day)    what the day holds, in order: what kind of day it is, a clash, the matches and things planned, where to
-                  watch an interstate match, then its morning, afternoon or evening blocks
+     row(day)     the List view's row: the date (weekday over its number) on the left, then body(day)
+     body(day)    what the day holds, in order: a clash, the things planned outside its parts, then its parts (morning,
+                  afternoon, evening), each a quiet label over what is in it. A match is said once, in the part it kicks
+                  off in, with where to watch it under it (11 Dec 2026, Mopo: the clean-up mock, built)
      offer(o)     one "Watch it at [fan zone]" line with Add (the plan page draws it too)
      blocks(bs)   the day's blocks; stay(s) the Staying longer stepper under the last day
      WARN         the clash panel's warning mark, which the calendar's clash cell wears too
@@ -17,11 +18,12 @@
      has        anything on it (a day with nothing has a dotted circle and says Nothing planned yet)
      sel        the day open in its sheet (the row is tinted)
      sheet      drawn in the day's sheet, not a row: the sheet says the kind of day under its own title
-     kinds      ['Arrival day', 'Watch day']: what kind of day it is, said above everything
+     kinds      ['Arrival day', 'Watch day']: what kind of day it is (the sheet's title says it; the row no longer does)
      clash      { id, title, text, cards: [card], d, chosen } or null: two matches they picked and can't both be at
                 card { key, time, teams: [{ name, flag }] or [], name, where, on }
      things     [thing]: the matches and anything planned that the blocks don't hold
-                { k: 'match', name, open: [attr, value], when, where, ko, watch, away, go: 'yes' | '', flags: [html, html], dist }
+                { k: 'match', name, open: [attr, value], when, where, ko, watch, away, go: 'yes' | '', flags: [html, html], dist,
+                  part: 'Morning' | 'Afternoon' | 'Evening' | '' (the part it kicks off in) }
                 { k: 'not', name, open, when, place, far }: a match on the day they are not going to
                 { k: 'tbd', name, ko, when, where, dist }: a later round they have not picked
                 { k: 'item', id, name, img, open, sub, time, dist, clash, move: { can, open, moves: [{ day, label }] }, flash }
@@ -36,7 +38,7 @@
                   used   idea { id, at, name, img, open, part, tt, move: { open, moves } } or, taken, text (Taken by…)
                   match  text (the match, or Watching it at a fan zone)
                   off    text (Arriving, Heading home, Travel, Away, In Brisbane for…, Not available)
-                stay { room, n, last }
+                stay { room, n, last, open }: closed, a quiet Stay longer beside Heading home; open, the stepper
    The classes are Phase 2's (rb-, v1-bd-, v1-fo), which its page, styles and tests use. Placeholder copy. */
 (function () {
   var I = window.tpIcons;
@@ -47,7 +49,6 @@
   function ko(t) { return t ? '<span class="rb-m2">' + esc(t) + '</span>' : ''; }
   var WARN = '<svg class="rb-cl-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.3 11H1.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.5v3.2M8 11.6v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var TICK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var CAL = '<svg class="tp-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   var CHEV = '<svg class="v1-bd-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   /* ---------- The things on a day ---------- */
@@ -57,20 +58,25 @@
       var mv = x.move || {}, h = '<li class="rb-it' + (x.flash ? ' is-flash' : '') + '" data-id="' + esc(x.id) + '"><span class="ph-img rb-img"' + img(x.img) + ' aria-hidden="true"></span><div class="rb-it-b">' +
         '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
         '<span class="rb-m2">' + esc(x.sub) + '</span>' + (x.time ? '<span class="rb-m2">' + esc(x.time) + '</span>' : '') + dist(x.dist) + (x.clash ? '<span class="rb-m2 rb-clash">' + esc(x.clash) + '</span>' : '');
-      h += '<div class="rb-acts">' + (mv.can ? '<button type="button" class="rb-act" data-dc-move="' + esc(x.id) + '" aria-expanded="' + !!mv.open + '">' + CAL + '<span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' : '') +
-        '<button type="button" class="rb-act" data-dc-remove="' + esc(x.id) + '">' + I.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
+      h += '<div class="rb-acts">' + (mv.can ? '<button type="button" class="rb-act" data-dc-move="' + esc(x.id) + '" aria-expanded="' + !!mv.open + '"><span>Move</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' : '') +
+        '<button type="button" class="rb-act" data-dc-remove="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
       if (mv.open) h += mv.moves.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(x.name) + ' to"><p class="rb-move-h">Move it to</p>' + mv.moves.map(function (m) { return '<button type="button" class="tp-chip" data-dc-to="' + m.day + '" data-dc-id="' + esc(x.id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
         : '<p class="rb-move-none">No other days fit it now. Remove it, or change your days.</p>';
       return h + '</div></li>';
     }
     // A later round they have not picked: its name, who could be in it, when and where. Going is changed on Your matches
-    if (x.k === 'tbd') return '<li class="rb-it rb-it--ko"><div class="rb-it-b"><span class="rb-nm">' + esc(x.name) + '</span>' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + dist(x.dist) + '</div></li>';
+    if (x.k === 'tbd') return '<li class="rb-it rb-it--ko">' + tbd(x) + '</li>';
     // A match on a day they are at another: one quiet line, no flags
     if (x.k === 'not') return '<li class="rb-it rb-it--m rb-it--not"><div class="rb-it-b"><span class="rb-go">Not going</span><button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
       '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.place) + (x.far ? '' : ' · to watch in NSW') + '</span></div></li>';
+    return '<li class="rb-it rb-it--m' + (x.away ? ' is-away' : '') + '">' + match(x) + '</li>';
+  }
+  function tbd(x) { return '<div class="rb-it-b"><span class="rb-nm">' + esc(x.name) + '</span>' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + dist(x.dist) + '</div>'; }
+  // A match: the flags beside its name, then one line for when and where (11 Dec 2026, the clean-up)
+  function match(x) {
     var fl = x.flags && x.flags[0] && x.flags[1] ? '<span class="tp-dc-flags" aria-hidden="true">' + x.flags[0] + x.flags[1] + '</span>' : '';
-    return '<li class="rb-it rb-it--m' + (x.away ? ' is-away' : '') + '">' + (x.go === 'yes' ? '<span class="rb-go">You’re going</span>' : '') + fl + '<div class="rb-it-b"><button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' + ko(x.ko) +
-      '<span class="rb-m2">' + esc(x.when) + (x.watch ? ' · to watch in NSW' : '') + '</span><span class="rb-m2">' + esc(x.where) + '</span>' + (x.away ? '' : dist(x.dist)) + '</div></li>';
+    return (x.go === 'yes' ? '<span class="rb-go">You’re going</span>' : '') + '<span class="rb-mt">' + fl + '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button></span>' +
+      '<div class="rb-it-b">' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + (x.away ? '' : dist(x.dist)) + '</div>';
   }
 
   /* ---------- A clash: the matches as the Your matches cards, one chosen, saved by Done ---------- */
@@ -93,14 +99,15 @@
       '<span aria-hidden="true">' + (on ? I.added : I.add) + '<span class="tp-add-t">' + (on ? 'Added' : 'Add') + '</span></span><span class="visually-hidden">' + (on ? 'Added: ' : 'Add ') + esc(o.label) + (on ? '. Press to remove' : ' to your plan') + '</span></button>';
   }
   function offer(o) { return '<div class="v1-fo"><p class="v1-fo-l">Watch it at <b>' + esc(o.name) + '</b><span class="visually-hidden">: ' + esc(o.match) + '</span></p>' + add(o) + '</div>'; }
+  function watchBox(w) { return w && w.offers.length ? '<div class="rb-watch">' + w.offers.map(offer).join('') + '</div>' : ''; }
 
   /* ---------- The blocks: morning, afternoon or evening ---------- */
   function idea(x) {
     var mv = x.move || {};
     var h = '<span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
       (x.part ? ' <span class="v1-bd-part">' + esc(x.part) + '</span>' : '') + (x.tt ? '<span class="v1-bd-tt">' + esc(x.tt) + '</span>' : '');
-    h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(x.id) + '" aria-expanded="' + !!mv.open + '"><span>Move to…</span></button>' +
-      '<button type="button" class="rb-act" data-bd-rm="' + esc(x.id) + '">' + I.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
+    h += '<div class="rb-acts"><button type="button" class="rb-act" data-bd-move="' + esc(x.id) + '" aria-expanded="' + !!mv.open + '"><span>Move</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' +
+      '<button type="button" class="rb-act" data-bd-rm="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
     if (mv.open) h += mv.moves.length ? '<div class="rb-move" role="group" aria-label="Move ' + esc(x.name) + ' to"><p class="rb-move-h">Move it to</p>' + mv.moves.map(function (m) { return '<button type="button" class="tp-chip" data-bd-to="' + m.day + '" data-bd-id="' + esc(x.id) + '">' + esc(m.label) + '</button>'; }).join('') + '</div>'
       : '<p class="rb-move-none">No other day has room for it. Remove it, or something else, to make space.</p>';
     return h + '</span>';
@@ -112,19 +119,21 @@
   }
   function block(b) {
     var body;
+    if (b.m) return '<li class="v1-bd-b is-match"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + (b.m.k === 'tbd' ? '<span class="rb-it rb-it--ko">' + tbd(b.m) + '</span>' : '<span class="rb-it rb-it--m' + (b.m.away ? ' is-away' : '') + '">' + match(b.m) + '</span>') + watchBox(b.w) + '</span></li>';
     if (b.s === 'used' && b.taken) body = '<span class="v1-bd-tk">' + esc(b.text) + '</span>';
     else if (b.s === 'used') body = b.idea ? idea(b.idea) : '';
     else if (b.s === 'match') body = '<span class="v1-bd-m">' + esc(b.text) + '</span>';
-    else if (b.s === 'off') body = '<span class="v1-bd-off">' + esc(b.text) + '</span>';
+    else if (b.s === 'off') body = '<span class="v1-bd-off">' + esc(b.text) + '</span>' + (b.stay || '');
     else body = '<span class="v1-bd-free">Nothing planned yet</span>' + fill(b.fill);
     return '<li class="v1-bd-b is-' + b.s + (b.pre ? ' is-pre' : '') + (b.s === 'used' && !b.taken ? ' has-img' : '') + '"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + body + '</span></li>';
   }
   function blocks(bs) { return bs && bs.length ? '<ul class="v1-bd-blocks">' + bs.map(block).join('') + '</ul>' : ''; }
   /* Staying longer? Under the last day, a stepper adds days after it; nothing changes until Add */
+  function stayLink(s) { return '<button type="button" class="rb-act v1-bd-stay-o" data-bd-stay-open aria-expanded="' + !!s.open + '">Stay longer</button>'; }
   function stay(s) {
-    if (!s || s.room < 1) return '';
+    if (!s || s.room < 1 || !s.open) return '';
     var n = Math.min(s.n, s.room), lab = n + (n === 1 ? ' day' : ' days');
-    return '<div class="v1-bd-stay" role="group" aria-labelledby="v1-bd-stay-h"><p class="v1-bd-stay-h" id="v1-bd-stay-h">Staying longer?</p><div class="v1-bd-stay-row">' +
+    return '<div class="v1-bd-stay" role="group" aria-labelledby="v1-bd-stay-h"><p class="visually-hidden" id="v1-bd-stay-h">Staying longer?</p><div class="v1-bd-stay-row">' +
       '<div class="v1-stp"><button type="button" class="v1-stp-b" data-bd-stay="-1" aria-label="One day fewer"' + (n ? '' : ' disabled') + '>' + I.remove + '</button>' +
       '<output class="v1-stp-v" aria-live="polite">' + esc(lab) + '</output>' +
       '<button type="button" class="v1-stp-b" data-bd-stay="1" aria-label="One more day"' + (n < s.room ? '' : ' disabled') + '>' + I.add + '</button></div>' +
@@ -133,20 +142,39 @@
   }
 
   /* ---------- A day ---------- */
+  /* The parts of a day, with each match it is going to or watching in the part it kicks off in: the part the match already
+     takes, or a part of its own in order (a watch day's match before a fan zone is added). Where to watch it sits under it. */
+  var ORDER = { 'Morning': 0, 'Before the match': 0, 'All day': 0.5, 'Afternoon': 1, 'Evening': 2 };
+  function parts(v) {
+    var bs = (v.blocks || []).map(function (b) { return Object.assign({}, b); }), left = [], w = v.watch, wUsed = false;
+    (v.things || []).forEach(function (x) {
+      if (!(x.k === 'match' || x.k === 'tbd') || (x.away && x.go === 'yes')) { left.push(x); return; }   // at a match interstate, the day is away: it stays above
+      var t = bs.filter(function (b) { return b.s === 'match' && !b.m; })[0];
+      // A whole free day before a match of its own part says so: Before the match, not All day
+      if (!t) { bs.forEach(function (b) { if (b.lab === 'All day' && b.s === 'free') b.lab = 'Before the match'; }); t = { lab: x.part || 'Match', s: 'match' }; var at = bs.length; while (at > 0 && (ORDER[bs[at - 1].lab] || 0) > (ORDER[t.lab] || 0)) at--; bs.splice(at, 0, t); }
+      t.m = x; if ((x.away || x.k === 'tbd') && w && !wUsed) { t.w = w; wUsed = true; }
+    });
+    // A screening already added says so on its Add (Added), so it is not listed again above the parts
+    var on = w ? w.offers.filter(function (o) { return o.on; }).map(function (o) { return o.id; }) : [];
+    if (wUsed) left = left.filter(function (x) { return !(x.k === 'item' && on.indexOf(x.id) > -1); });
+    if (v.stay && v.stay.room > 0) { var hb = bs.filter(function (b) { return b.s === 'off'; }).pop(); if (hb) hb.stay = stayLink(v.stay); }
+    // Anything planned outside the parts comes first; matches they are not at, and later rounds, are quieter and come after
+    var after = left.filter(function (x) { return x.k === 'not'; });
+    return { blocks: bs, things: left.filter(function (x) { return after.indexOf(x) < 0; }), after: after, watch: wUsed ? null : w };
+  }
   function body(v) {
-    var h = '', blk = blocks(v.blocks) + stay(v.stay);
-    if (v.kinds && v.kinds.length && !v.sheet) h += '<p class="rb-r-k">' + esc(v.kinds.join(' · ')) + '</p>';
-    if (!v.has) return h + (blk || '<p class="rb-r-free">Nothing planned yet</p>');
+    var h = '', P = parts(v), st = v.stay && v.stay.open ? stay(v.stay) : '';
+    var blk = blocks(P.blocks) + (v.stay && v.stay.room > 0 && !P.blocks.some(function (b) { return b.stay; }) ? stayLink(v.stay) : '') + st;
     if (v.clash) h += clash(v.clash);
-    // The match first, then where to watch it
-    if (v.things && v.things.length) h += '<ul class="rb-things">' + v.things.map(thing).join('') + '</ul>';
-    if (v.watch) h += '<div class="rb-watch">' + (v.watch.line ? '<p class="rb-m2">' + esc(v.watch.line) + '</p>' : '') + v.watch.offers.map(offer).join('') + '</div>';
-    return h + blk;
+    if (P.things.length) h += '<ul class="rb-things">' + P.things.map(thing).join('') + '</ul>';
+    if (P.watch) h += '<div class="rb-watch">' + (P.watch.line ? '<p class="rb-m2">' + esc(P.watch.line) + '</p>' : '') + P.watch.offers.map(offer).join('') + '</div>';
+    if (!v.has && !blk) return h + '<p class="rb-r-free">Nothing planned yet</p>';
+    return h + blk + (P.after.length ? '<ul class="rb-things rb-things--after">' + P.after.map(thing).join('') + '</ul>' : '');
   }
   function row(v) {
     var sel = !!v.sel;
     return '<li class="rb-row' + (sel ? ' is-sel' : '') + (v.has ? '' : ' is-free') + '" data-d="' + v.d + '"' + (sel ? ' aria-current="true"' : '') + '>' +
-      '<span class="rb-r-date" id="rb-r-' + v.d + '" tabindex="-1"><b>' + v.date.n + '</b><small>' + esc(v.date.wd) + '</small><span class="visually-hidden">' + esc(v.date.label) + '</span></span><div class="rb-r-b">' + body(v) + '</div></li>';
+      '<span class="rb-r-date" id="rb-r-' + v.d + '" tabindex="-1"><small aria-hidden="true">' + esc(v.date.wd) + '</small><b aria-hidden="true">' + v.date.n + '</b><span class="visually-hidden">' + esc(v.date.label) + '</span></span><div class="rb-r-b">' + body(v) + '</div></li>';
   }
   window.exPlanDay = { row: row, body: body, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
 })();

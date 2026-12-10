@@ -275,17 +275,23 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     expect(await page.evaluate(() => [1, 2, 3, 5, 18].every((d) => window.tpPicker.ideasForDay(d).length > 0))).toBe(true);
   });
 
-  test('a watch day: “Watch day”, the fan zone offer, and once added it takes the blocks around kick-off', async ({ page }) => {
+  test('a watch day: the match in its part, the fan zone offer under it, and once added it takes the blocks around kick-off', async ({ page }) => {
     await toPlanWith(page, ['Wales', 'Fiji', 'Italy'], 'Fri 1 Oct', 'Sat 30 Oct');
     await page.locator('#tp-tl-toggle').click();
     await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     const before = await page.locator('#tp-tl-value').innerText();
     const det = page.locator('.rb-row[data-d="1"]');    // Sat 2 Oct, Wales v Zimbabwe in Adelaide
-    await expect(det).toContainText('Watch day');
-    await expect(det).toContainText('Played in Adelaide. Watch it in NSW.');
-    await expect(det.locator('.v1-fo')).toContainText('Watch it at');
-    await det.locator('.v1-fo .tp-add').click();
-    await expect(det.locator('.v1-bd-blocks')).toContainText('Watching Wales v Zimbabwe at');
+    // The plan day clean-up (11 Dec 2026): no eyebrow; the match said once, in the part it kicks off in, where to watch it under it
+    await expect(det.locator('.rb-r-k')).toHaveCount(0);
+    const part = det.locator('.v1-bd-b.is-match');
+    await expect(part.locator('.v1-bd-l')).toHaveText('Afternoon');
+    await expect(part).toContainText('12:45pm Sydney time · Played in Adelaide');
+    await expect(part.locator('.v1-fo')).toContainText('Watch it at');
+    await expect(det.locator('.v1-bd-b').first().locator('.v1-bd-l')).toHaveText('Before the match');   // not All day
+    await part.locator('.v1-fo .tp-add').click();
+    await expect(det.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
+    await expect(det.locator('.v1-bd-b.is-free')).toHaveCount(0);   // a 12:45pm kick-off takes the day
+    await expect(det.locator('.rb-things')).toHaveCount(0);        // the screening is not listed again: its Add says Added
     expect(await page.locator('#tp-tl-value').innerText()).not.toBe(before);
     await det.locator('.v1-fo .tp-add').click();                  // Remove
     await expect(det.locator('.v1-bd-blocks')).toContainText('Nothing planned yet');
@@ -303,7 +309,8 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(parts).toContainText('Arriving');
     await expect(parts).toContainText('Afternoon');
     await expect(parts).toContainText('Nothing planned yet');
-    await expect(parts).toContainText('Watching England v Tonga at');
+    await expect(parts.locator('.v1-bd-b.is-match .v1-bd-l')).toHaveText('Evening');
+    await expect(parts.locator('.v1-bd-b.is-match')).toContainText('England v Tonga');
     await expect(day.locator('[data-pd-add]').first()).toBeVisible();   // You still have time for
   });
 
@@ -317,12 +324,12 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(add).toHaveAttribute('aria-pressed', 'false');
     await add.click();
     await expect(day.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
-    await expect(day).toContainText('Watching Wales v Zimbabwe at');
+    await expect(day.locator('.v1-fo .tp-add')).toContainText('Added');
     await expect(day.locator('.v1-fo .tp-add')).toBeFocused();        // the redrawn button keeps focus
     await expect(page.locator('#tp-pm')).toHaveClass(/is-open/);      // the sheet stays open
     await day.locator('.v1-fo .tp-add').click();
     await expect(day.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'false');
-    await expect(day).not.toContainText('Watching Wales v Zimbabwe at');
+    await expect(day.locator('.v1-fo .tp-add')).toContainText('Add');
   });
 
   test('no team: the NSW matches picked on Your matches are on the plan, counted in the sentence, and a clash is named on the day', async ({ page }) => {
@@ -353,7 +360,8 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(ms.nth(1)).toContainText('Not going');
     await expect(ms.nth(1)).toContainText('Australia v Chile');
     await expect(pd.locator('.rb-warn')).toHaveCount(0);
-    await expect(pd.locator('.v1-bd-b.is-match')).toHaveCount(0);       // the match is said once: no block repeats it
+    await expect(pd.locator('.v1-bd-b.is-match .rb-it--m')).toContainText('England v Wales');   // said once, in the part it kicks off in (11 Dec 2026)
+    await expect(pd.locator('.v1-bd-b.is-match .v1-bd-m')).toHaveCount(0);   // no second line repeats it
     await ms.nth(1).locator('.rb-nm').click();                          // its sheet says so, with the way to change it
     await expect(page.locator('.tp-pm-not')).toHaveText('You’re not going to this match.');
     await page.locator('.tp-pm-going').click();
@@ -729,7 +737,7 @@ test.describe('Phase 2: the plan panel, trimmed (3 Dec 2026)', () => {
     const rows = list.locator('.v1-ir');
     expect(await rows.count()).toBeGreaterThan(0);
     const img = rows.first().locator('.v1-ir-img');
-    expect(await img.evaluate((e) => { const s = getComputedStyle(e); return [Math.round(e.getBoundingClientRect().width), s.borderTopLeftRadius]; })).toEqual([56, '0px']);
+    expect(await img.evaluate((e) => { const s = getComputedStyle(e); return [Math.round(e.getBoundingClientRect().width), s.borderTopLeftRadius]; })).toEqual([44, '6px']);   // the day's own list: 44px with soft corners (11 Dec 2026, the clean-up)
     // Fill toggle again closes the list
     await fill.click();
     await expect(day.locator('.v1-bd-fl')).toHaveCount(0);

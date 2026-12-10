@@ -191,6 +191,13 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   (`nsw`, `watch`, `away`, `ko`, `kogo`, `mixed`, `clash`, `away-marked`), `plan` (`half`, `full`, `two`, `place`, `night`),
   and switches `arrive`, `last`, `stay`, `fan`, `ideas`, `move`, `pick`, `iclash`, `sel`, `long`. On the components page a
   setting with several values is a list (`opts` on a toggle).
+- **The clean-up (11 Dec 2026, Mopo asked for it after a mock).** Both forms read the same way: the date on the left (weekday
+  over its number), no eyebrow, each part a quiet label over what is in it. `body()` puts each match the day is going to or
+  watching into the part it kicks off in (`part` on the match: the part it already takes, or a part of its own), with where
+  to watch it under it in a soft panel; a screening already added is not listed again. Matches they are not going to follow
+  the parts. Move and Remove are quiet text links. Show more ideas is a quieter pill under Nothing planned yet, and its ideas
+  open 24px below it with Add under each idea's words. Stay longer (`stay.open`) is a link beside Heading home that opens the
+  stepper. The bed's `stay` switch opens it.
 - Token: `ICONS`, the page's own icons (`window.tpIcons`).
 
 ## Go beyond the match
