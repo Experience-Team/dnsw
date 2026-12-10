@@ -1015,7 +1015,7 @@
     if (!own.length) {
       // A whole free day: both halves free in the stay's blocks, its own day trip aside (so once added it keeps its card, Added).
       // Anything else already on that day (even half of it) leaves no whole day
-      var g = stayGrid('mt:' + m.key), row = g && g.rows.filter(function (r) { return r.d === d; })[0], whole = !!row && row.am.s === 'free' && row.pm.s === 'free';
+      var g = stayGrid('mt:' + m.key), row = g && g.rows.filter(function (r) { return r.d === d; })[0], whole = !!row && row.am.s === 'free' && row.pm.s === 'free' && !row.ev;
       return freeOn(d) && cityOf(f.v) !== 'sydney' && whole ? { state: 'C', m: m } : null;
     }
     if (ko === null || own.some(function (o) { return kickMins(o.f.k) === null; })) return null;
@@ -1507,6 +1507,15 @@
       if (on.length) {
         var k0 = on.indexOf(null) > -1 ? null : Math.min.apply(null, on), pre = k0 === null ? 0 : k0 - MATCH_PAD - AM[0];
         var mk = function () { var c = { s: 'match' }; if (ms && ms !== 'away') c.m = ms.slice(); else c.w = scr; return c; };
+        /* An evening kick-off (10 Dec 2026, Mopo): when the afternoon still has PRE_MIN minutes before MATCH_PAD ahead of
+           kick-off, the match is the day's Evening, a third part, and the morning and afternoon stay as they were. Before,
+           the match took the whole afternoon, so on an arrival day an 8:15pm screening hid a free afternoon and its ideas.
+           On the last day they head home after the match, so its afternoon is free too. */
+        if (k0 !== null && k0 - MATCH_PAD - PM[0] >= PRE_MIN) {
+          r.ev = mk();
+          if (d === z && d !== a && r.pm.s === 'off' && !r.pm.away && !r.pm.mine) r.pm = { s: 'free' };
+          rows.push(r); rowOf[d] = r; continue;
+        }
         if (r.am.s === 'free') r.am = pre >= PRE_MIN ? { s: 'free', pre: true } : mk();
         if (r.pm.s === 'free' || (d === z && d !== a)) r.pm = mk();   // the last day's match keeps its afternoon: they head home after it, not before (9 Dec 2026)
       }
@@ -1544,7 +1553,7 @@
      there: it takes no block, so the strip, the summary and Your free time is full are not touched (the item has no slots). */
   function capFirst(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function busyNote(r) {
-    var t = []; ['am', 'pm'].forEach(function (b) { var c = r[b], x = c.s === 'used' ? addedItem(c.id) : null; var n = x ? x.title : c.s === 'match' ? 'The match' : ''; if (n && t.indexOf(n) < 0) t.push(n); });
+    var t = []; ['am', 'pm', 'ev'].forEach(function (b) { if (!r[b]) return; var c = r[b], x = c.s === 'used' ? addedItem(c.id) : null; var n = x ? x.title : c.s === 'match' ? 'The match' : ''; if (n && t.indexOf(n) < 0) t.push(n); });
     return t.length ? 'Already has ' + t.join(' and ') : 'No room left';
   }
   function ilChoices(i, g, n) {
@@ -1622,7 +1631,7 @@
   function ilCands(need, g, n) {
     n = Math.max(2, n || 2);
     var rows = g.rows, cand = [];
-    function whole(r) { return !!r && r.am.s === 'free' && r.pm.s === 'free'; }
+    function whole(r) { return !!r && r.am.s === 'free' && r.pm.s === 'free' && !r.ev; }   // an evening match leaves no whole day
     rows.forEach(function (r, k) {
       if (need === 'half') { ['am', 'pm'].some(function (b) { if (r[b].s !== 'free') return false; cand.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b) }); return true; }); }
       else if (need === 'full') { if (whole(r)) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }], when: whenDay(r.d) }); }
@@ -1868,7 +1877,8 @@
     function same(x, y) { return x.s === y.s && !x.pre && !y.pre && !x.travel === !y.travel && (x.s !== 'used' || (x.id === y.id && !x.taken && !y.taken)); }
     // A match sits under the part of the day it kicks off in: an evening kick-off is Evening, not Afternoon (9 Dec 2026, from testing)
     function kickPart(c) { var k = kickMins(c.w ? c.w.kick : c.m && c.m[0] && c.m[0].f.k); return k === null || k === undefined ? '' : k >= 1080 ? 'Evening' : k >= 720 ? 'Afternoon' : 'Morning'; }
-    if (same(A, P)) segs.push({ lab: (A.s === 'match' && kickPart(A)) || 'All day', c: A }); else { segs.push({ lab: A.pre ? 'Before the match' : 'Morning', c: A, b: 'am' }); segs.push({ lab: (P.s === 'match' && kickPart(P)) || 'Afternoon', c: P, b: 'pm' }); }
+    if (same(A, P) && !r.ev) segs.push({ lab: (A.s === 'match' && kickPart(A)) || 'All day', c: A }); else { segs.push({ lab: A.pre ? 'Before the match' : 'Morning', c: A, b: 'am' }); segs.push({ lab: (P.s === 'match' && kickPart(P)) || 'Afternoon', c: P, b: 'pm' }); }
+    if (r.ev) segs.push({ lab: 'Evening', c: r.ev });
     // In the day's sheet the match is said once, in full, above (10 Dec 2026): its own block would repeat it
     if (sheet) segs = segs.filter(function (sg) { return !(sg.c.s === 'match' && !sg.c.w); });
     return { stay: last ? bdStayData(r.d) : null, blocks: segs.map(function (sg) {
@@ -3448,7 +3458,20 @@
     }
     // A screening's Add in a match's own sheet (Where to watch it in NSW): adds or takes it off, and the sheet redraws so
     // every Add in it stays live (they did nothing before: the page's handler leaves the sheet alone)
+    // A day's own sheet (the plan's calendar): its fan zone offers ("Watch it at ...") work the same way, and the plan
+    // redraws the day itself once the item is added or taken off
     var vb = e.target.closest('.tp-add[data-item]');
+    if (vb && F.open && F.open.id.indexOf('day:') === 0) {
+      var di = ITEMS[vb.dataset.item]; if (!di) return;
+      var don = !added(di.id);
+      if (don) tp.addItem(Object.assign({}, di)); else tp.removeItem(di.id);
+      said(di.title + (don ? ' added to your plan on ' + di.day + '.' : ' removed from your plan.'));
+      e.stopPropagation();
+      var db = pm.querySelector('.tp-add[data-item="' + CSS.escape(di.id) + '"]'); if (db) db.focus({ preventScroll: true });
+      planToast(di.id, di.title, don);
+      tp.say(F.saidText + ' ' + state.added.length + ' added.');
+      return;
+    }
     if (vb && F.open && (F.open.id.indexOf('match:') === 0 || F.open.id.indexOf('wt:') === 0)) {
       var vid = vb.dataset.item, vi = ITEMS[vid], isWt = F.open.id.indexOf('wt:') === 0;
       var redraw = function () { pmBody.innerHTML = isWt ? pmWt(F.open.id.slice(3)) : pmMatch(F.open.id.slice(6)); };
