@@ -89,10 +89,22 @@
        under Not going. A day with only one kind needs no labels. */
     var go = day.ms.filter(function (m) { return tp.goingTo(m); }), mix = go.length > 0 && go.length < day.ms.length;
     go.concat(day.ms.filter(function (m) { return go.indexOf(m) < 0; })).forEach(function (m) {
-      out.push({ k: m.f.a ? (K.hasTicket && K.hasTicket(m) ? 'gone' : 'away') : 'nsw', f: m.f, name: mName(m.f), time: m.f.k || '', go: mix ? (go.indexOf(m) > -1 ? 'yes' : 'no') : '' });
+      out.push({ k: m.f.a ? (K.hasTicket && K.hasTicket(m) ? 'gone' : 'away') : 'nsw', f: m.f, name: mName(m.f), time: m.f.k || '', go: mix ? (go.indexOf(m) > -1 ? 'yes' : 'no') : '', g: go.indexOf(m) > -1 });
     });
     (day.kos || []).forEach(function (m) { out.push({ k: 'tbd', f: m.f, name: K.koName(m.f), time: m.f.k || '' }); });
-    day.extra.forEach(function (m) { out.push({ k: 'watch', f: m.f, name: mName(m.f), time: m.f.k || '' }); });
+    day.extra.forEach(function (m) { out.push({ k: 'watch', f: m.f, name: mName(m.f), time: m.f.k || '', go: go.length && tp.matchTaken && tp.matchTaken(m.key) ? 'no' : '' }); });
+    // A match of theirs in NSW they took off, on a day they are at another: still on the day, as Not going (10 Dec 2026). On a
+    // day away interstate it is not theirs to watch in NSW either, so it is only named
+    if (go.length && tp.matchTaken) {
+      var far = go.some(function (m) { return !!m.f.a; });
+      out.forEach(function (x) { if (x.go === 'no') x.far = far; });
+      tp.allMatches().forEach(function (m) {
+        if (m.day !== day.d || !m.f.t || !tp.matchTaken(m.key) || day.ms.indexOf(m) > -1 || day.extra.indexOf(m) > -1) return;
+        if (tp.stepMatches().indexOf(m) < 0) return;
+        out.push({ k: 'watch', f: m.f, key: m.key, name: mName(m.f), time: m.f.k || '', go: 'no', far: far });
+      });
+    }
+    if (out.some(function (x) { return x.go === 'no'; })) out.forEach(function (x) { if (x.g) x.go = 'yes'; });
     day.its.forEach(function (it) { out.push({ k: 'item', it: it, name: it.title, time: '' }); });
     day.nights.forEach(function (x) { out.push({ k: 'night', it: x.it, name: x.it.title + ', night ' + x.n, time: '' }); });
     return out;
@@ -146,10 +158,10 @@
     if (x.k === 'tbd') {
       return '<li class="rb-it rb-it--ko"><div class="rb-it-b"><span class="rb-nm">' + esc(x.name) + '</span>' + koSub(f) + '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + ' · ' + esc(VN(f.v) + ', ' + f.p) + '</span>' + distHtml(tp.venueLL(f.v)) + '</div></li>';
     }
-    var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : '', where = f.a ? VN(f.v) + ', ' + f.a + ' (interstate)' : VN(f.v) + ', ' + f.p;
+    var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : x.key || '', where = f.a ? VN(f.v) + ', ' + f.a + ' (interstate)' : VN(f.v) + ', ' + f.p;
     if (x.go === 'no') {
       return '<li class="rb-it rb-it--m rb-it--not"><div class="rb-it-b"><span class="rb-go">Not going</span><button type="button" class="rb-nm rb-nm--b" ' + (sheet ? 'data-open="match:' : 'data-dc-match="') + esc(key) + '" aria-haspopup="dialog">' + esc(x.name) + '</button>' +
-        '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + ' \u00b7 ' + esc(f.a || f.p) + ' \u00b7 to watch in NSW</span></div></li>';
+        '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + ' \u00b7 ' + esc(f.a || f.p) + (x.far ? '' : ' \u00b7 to watch in NSW') + '</span></div></li>';
     }
     return '<li class="rb-it rb-it--m' + (f.a ? ' is-away' : '') + '">' + (x.go === 'yes' ? '<span class="rb-go">You\u2019re going</span>' : '') + flags(f) + '<div class="rb-it-b"><button type="button" class="rb-nm rb-nm--b" ' + (sheet ? 'data-open="match:' : 'data-dc-match="') + esc(key) + '" aria-haspopup="dialog">' + esc(x.name) + '</button>' + koSub(f) +
       '<span class="rb-m2">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + (x.k === 'watch' ? ' · to watch in NSW' : '') + '</span><span class="rb-m2">' + esc(where) + '</span>' + (f.a ? '' : distHtml(tp.venueLL(f.v))) + '</div></li>';
@@ -213,7 +225,7 @@
         var clash = !!mc || !!(day && tp.tlClash && day.its.some(function (it) { return tp.tlClash(it.id); }));
         var look = day && day.away ? ' is-away' : (day && !day.has && room ? ' is-empty' : '') + (!room ? ' is-full' : '') + (clash ? ' is-clash' : '');
         if (clash) say += '. Clash';
-        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + look + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span>' + (room && !(day && day.away) ? PLUS : '') + '</button>';
+        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + look + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span>' + (clash ? WARN.replace('rb-cl-i', 'rb-cl-i pc-warn') : room && !(day && day.away) ? PLUS : '')   /* a clash: the panel's own mark where the plus sits, so the cell and the open day read as one (10 Dec 2026, asked for) */ + '</button>';
       });
       h += '</div>';
     });
@@ -232,15 +244,54 @@
     if (day.kinds.length && !sheet) h += '<p class="rb-r-k">' + esc(day.kinds.join(' · ')) + '</p>';
     if (!day.has) return h + (blk || '<p class="rb-r-free">Nothing planned yet</p>');
     var mc = tp.matchClash ? tp.matchClash(d) : null;
-    // A real clash: two matches they picked and cannot both be at. It says so, and one link leads to where going is changed
-    if (mc) h += '<p class="rb-m2 rb-warn">' + esc(mc.line) + '. <button type="button" class="tp-link rb-ms" ' + (sheet ? 'data-open="matches"' : 'data-rb-ms') + ' aria-haspopup="dialog">Choose which you\u2019re going to</button></p>';
+    /* A real clash: two matches they picked and cannot both be at. It is settled where it shows (10 Dec 2026, asked for: the
+       line and its link were easy to miss, and led away to Your matches): a panel in the warning colour holds the matches
+       as cards, the Your matches card, of which one is chosen; Done saves it and the others become Not going. Nothing
+       changes until Done, and the choice is kept if the day is redrawn first (check 10). Placeholder copy */
+    var inClash = [];
+    if (mc) {
+      inClash = mc.ms.map(function (m) { return m.f; });
+      var pick = clashSel[d], hid = 'rb-cl-h-' + d + (sheet ? 's' : 'l');
+      h += '<div class="rb-cl" role="group" aria-labelledby="' + hid + '"><p class="rb-cl-h" id="' + hid + '">' + WARN + '<span>You can\u2019t be at both</span></p>' +
+        '<p class="rb-cl-p">' + esc(mc.kind === 'time' ? 'These matches kick off at the same time.' : 'These matches are in ' + mc.ms.map(function (m) { return m.f.a || (window.cnVenueCity || {})[m.f.v] || m.f.p; }).filter(function (c, i, a2) { return a2.indexOf(c) === i; }).join(' and ') + ' on the same day.') + ' Choose the one you\u2019re going to.</p><ul class="tp-ms-l rb-cl-l">' +
+        mc.ms.map(function (m) {
+          var f = m.f, t = f.t ? f.t.split(' v ') : [], where = f.a ? 'Played in ' + f.a : VN(f.v) + (f.p ? ', ' + f.p : ''), on = pick === m.key;
+          function fl(n) { var g = tp.flag ? tp.flag(n) : ''; return g ? '<span class="tp-ms-flag" aria-hidden="true">' + g + '</span>' : ''; }
+          return '<li><button type="button" class="tp-ms-c" data-cl-pick="' + esc(m.key) + '" data-cl-day="' + d + '" aria-pressed="' + on + '">' +
+            '<span class="tp-ms-top"><span class="tp-ms-d">' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICK + '</span></span>' +
+            '<span class="tp-ms-n">' + (t.length === 2 ? fl(t[0]) + esc(t[0]) + ' <span class="tp-ms-v">v</span> ' + fl(t[1]) + esc(t[1]) : esc(mName(f))) + '</span>' +
+            '<span class="tp-ms-w">' + esc(where) + '</span></button></li>';
+        }).join('') + '</ul><button type="button" class="tp-pill rb-cl-done" data-cl-done="' + d + '"' + (pick ? '' : ' disabled') + '>Done</button></div>';
+    }
     // The match first, then where to watch it (3 Dec 2026, Experimental: the watch line used to come before the match it is for)
-    var plain = ths.filter(notInBlocks(blk));
+    var plain = ths.filter(notInBlocks(blk)).filter(function (q) { return !(q.f && inClash.indexOf(q.f) > -1); });   // the clash's matches are its cards
     if (plain.length) h += '<ul class="rb-things">' + plain.map(function (q) { return thingHtml(q, day, true, sheet); }).join('') + '</ul>';
     // A match they are not at, interstate or a later round they have not picked: the fan zone to watch it at, with Add
     if (aw) h += '<div class="rb-watch"><p class="rb-m2">' + esc(W.awayLine ? W.awayLine(aw) : 'Played in ' + tp.list(aw) + '. Watch it in NSW.') + '</p>' + (tp.fanOffers && day.inTrip ? tp.fanOffers(d) : '') + '</div>';
     else if (day.kos.length && tp.fanOffers && day.inTrip) h += '<div class="rb-watch">' + tp.fanOffers(d) + '</div>';
     return h + blk;
+  }
+  var clashSel = {};
+  var WARN = '<svg class="rb-cl-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.2l6.3 11H1.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.5v3.2M8 11.6v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var TICK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // A card in the clash panel is chosen, or Done saves the choice. redraw(focusSel) draws where the click was: the day's sheet or the list
+  function clashClick(b, redraw) {
+    var ds = b.dataset;
+    if (ds.clPick) {
+      clashSel[+ds.clDay] = ds.clPick; redraw('[data-cl-pick="' + CSS.escape(ds.clPick) + '"]');
+      var pm = tp.match(ds.clPick); tp.say(pm ? mName(pm.f) + ', chosen. Done saves it.' : '');
+      return true;
+    }
+    if (ds.clDone) {
+      var d = +ds.clDone, key = clashSel[d], mc = tp.matchClash(d); if (!key || !mc) return true;
+      var keep = mc.ms.filter(function (m) { return m.key === key; })[0], drop = mc.ms.filter(function (m) { return m.key !== key; }); if (!keep) return true;
+      delete clashSel[d];
+      drop.forEach(function (m) { tp.setGoing(m, false); });
+      render(); redraw('[data-open="match:' + CSS.escape(key) + '"], [data-dc-match="' + CSS.escape(key) + '"]');
+      tp.say('You\u2019re going to ' + mName(keep.f) + '. Not going to ' + tp.list(drop.map(function (m) { return mName(m.f); })) + '.');
+      return true;
+    }
+    return false;
   }
   function rowHtml(day) {
     var d = day.d, x = dateOf(d), on = sel === d;
@@ -342,7 +393,7 @@
     if (f && !f.disabled) f.focus({ preventScroll: true }); else if (hadFocus || focusSel) nu.querySelector('.pd-t').focus({ preventScroll: true });
   }
   function snapSel(a) {
-    var attrs = ['pdGo', 'pdStep', 'pdAway', 'dcMove', 'dcRemove', 'dcTo', 'bdIt', 'bdFill', 'bdMove', 'open'];
+    var attrs = ['pdGo', 'pdStep', 'pdAway', 'clPick', 'clDone', 'dcMove', 'dcRemove', 'dcTo', 'bdIt', 'bdFill', 'bdMove', 'open'];
     for (var i = 0; i < attrs.length; i++) if (a.dataset[attrs[i]] !== undefined) return '[data-' + attrs[i].replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + '="' + CSS.escape(a.dataset[attrs[i]]) + '"]';
     return null;
   }
@@ -361,6 +412,7 @@
     var el = pdEl(); if (!el || !el.contains(e.target)) return;
     var b = e.target.closest('button'); if (!b) return; var ds = b.dataset;
     if (ds.pdGo) { goDay(+ds.pdGo); return; }
+    if ((ds.clPick || ds.clDone) && clashClick(b, function (fs) { drawDay(0, fs); })) return;
     if (ds.pdStep) {
       spanN = Math.max(1, Math.min(roomFrom(cur), spanN + +ds.pdStep)); sel = cur;
       drawDay(0, '[data-pd-step="' + ds.pdStep + '"]');
@@ -514,7 +566,7 @@
     }
     if (ds.dcOpen) { tp.openSheet('item:' + ds.dcOpen, b); return; }
     if (ds.dcMatch) { tp.openSheet('match:' + ds.dcMatch, b); return; }
-    if (ds.rbMs !== undefined) { tp.openSheet('matches', b); return; }
+    if ((ds.clPick || ds.clDone) && clashClick(b, function (fs) { render(); var f = fs && root.querySelector(fs); if (f) f.focus({ preventScroll: true }); })) return;
     acts(b, root);
   });
 
