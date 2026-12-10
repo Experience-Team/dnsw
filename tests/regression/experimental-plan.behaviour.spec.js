@@ -418,6 +418,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(pd.locator('[data-pd-away]')).toHaveAttribute('aria-pressed', 'true');
     await expect(cal.locator('.v1-pc-d.is-away')).toHaveCount(2);            // away days are grey, with no plus
     await expect(cal.locator('.v1-pc-d.is-away .pc-plus')).toHaveCount(0);
+    await expect(cal.locator('.v1-pc-d.is-away .pc-away')).toHaveText(['Away', 'Away']);   // the word sits where the plus would (10 Dec 2026)
     await expect(pd.locator('.pd-ideas')).toHaveCount(0);
     expect(await page.evaluate(() => window.tpPicker.ideasForDay(16).length + window.tpPicker.ideasForDay(17).length)).toBe(0);
     await pd.locator('[data-pd-away]').click();
@@ -813,6 +814,24 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     await expect(page.locator('#v1-ideas')).toBeAttached();
     await settled(page);
   };
+  // 10 Dec 2026 (asked for): on the plan's calendar a knockout round is a diamond, inside a ticket when they are going, and an
+  // interstate match they are going to makes its day Away, the word where the plus would sit
+  test('the calendar marks knockout rounds with a diamond, in a ticket when going, and says Away on an interstate match day', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await toMatches(page, ['Wales'], 'Thu 7 Oct', 'Sun 31 Oct');
+    await page.locator('.tp-ms-c:visible', { hasText: 'Tonga' }).click();            // Wales v Tonga, in Melbourne
+    await page.locator('.tp-ms-c:visible', { hasText: 'Quarter-final 4' }).click();
+    await finish(page);
+    await page.locator('#tp-tl-toggle, .tp-tl-exp').first().click();
+    await settled(page);
+    const cell = (d) => page.locator(`#pc .v1-pc-d[data-z="${d}"]`);
+    await expect(cell(7)).toHaveClass(/is-away/);
+    await expect(cell(7).locator('.pc-away')).toHaveText('Away');
+    await expect(cell(7).locator('.pc-plus')).toHaveCount(0);
+    await expect(cell(29).locator('.pc-ko:not(.pc-ko--go)')).toBeVisible();          // Quarter-final 1: on, not going
+    await expect(cell(30).locator('.pc-ko--go')).toBeVisible();                      // Quarter-final 4: going
+    await expect(cell(15).locator('.pc-ko')).toHaveCount(0);                         // a pool match keeps its flags
+  });
 
   test('with a team: date order, NSW picked and interstate not; a tap or a key toggles the whole card; Clear all from two', async ({ page }) => {
     await toMatches(page, ['Wales'], 'Fri 1 Oct', 'Sun 17 Oct');

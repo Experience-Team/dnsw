@@ -181,7 +181,7 @@
     L.register(root.querySelector('#rb-nar-1'), root.querySelector('#rb-nar-2'), 'rb-nar-');
   }
   /* What is on a day shows as small pictures under its date (9 Dec 2026, asked for; they replaced the morning and afternoon
-     marks): a match as its two flags (a later round with no teams yet, a mark in the match colour), anything planned as its
+     marks): a match as its two flags (a knockout round as a diamond, see below), anything planned as its
      photo. Two fit; more are counted. A picture for something just planned pops in once the calendar is back in view:
      seenUsed is what was planned at the last draw, newUsed what has been planned since and not yet shown arriving. */
   var seenUsed = null, newUsed = {}, calDrawn = '';
@@ -190,9 +190,14 @@
     var out = [];
     // A day belongs to the match they are going to (10 Dec 2026, asked for): only its flags show. A day with none keeps the match it is about
     var gm = day.ms.filter(function (m) { return tp.goingTo(m); });
+    /* A knockout round is a diamond, the mark the dates calendar gives the later rounds (10 Dec 2026, asked for): on its own
+       when it is on in their days and they are not going, inside a ticket when they are. One mark a day, the ticket first. */
+    var kms = day.ms.filter(function (m) { return K.isKo && K.isKo(m.f); }), kgo = kms.some(function (m) { return tp.goingTo(m); });
+    if (kms.length || day.kos.length) out.push(kgo ? KO_TICKET : KO_MARK);
     (gm.length ? gm : day.ms).forEach(function (m) {
+      if (K.isKo && K.isKo(m.f)) return;
       var t = m.f.t ? m.f.t.split(' v ') : [], fl = t.length === 2 && tp.flag(t[0]) && tp.flag(t[1]);
-      out.push(fl ? '<span class="pc-th pc-th--m">' + tp.flag(t[0]) + tp.flag(t[1]) + '</span>' : '<span class="pc-th pc-th--ko"></span>');
+      if (fl) out.push('<span class="pc-th pc-th--m">' + tp.flag(t[0]) + tp.flag(t[1]) + '</span>');
     });
     day.its.concat(day.nights.map(function (x) { return x.it; })).forEach(function (it) {
       var k = day.d + ':' + it.id; used[k] = true;
@@ -206,6 +211,8 @@
     Object.keys(newUsed).forEach(function (k) { var i = calEl.querySelector('.pc-th[data-k="' + CSS.escape(k) + '"]'); if (i) i.classList.add('is-new'); });
     newUsed = {};
   }
+  var KO_MARK = '<svg class="pc-th pc-ko" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 1l5 5-5 5-5-5z" fill="currentColor"/></svg>';
+  var KO_TICKET = '<svg class="pc-th pc-ko pc-ko--go" viewBox="0 0 30 18" aria-hidden="true" focusable="false"><path d="M3 1.75h24A1.25 1.25 0 0 1 28.25 3v3.2a2.8 2.8 0 0 0 0 5.6V15A1.25 1.25 0 0 1 27 16.25H3A1.25 1.25 0 0 1 1.75 15v-3.2a2.8 2.8 0 0 0 0-5.6V3A1.25 1.25 0 0 1 3 1.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 4.5L19.5 9 15 13.500 10.5 9z" fill="currentColor"/></svg>';
   var PLUS = '<svg class="pc-plus" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function calHtml(M) {
     var g = M.range && tp.stayGrid ? tp.stayGrid() : null; if (!g) return '';
@@ -223,9 +230,11 @@
            foot; full (no free morning or afternoon), a soft fill and no plus; a clash, the warning colour; away, grey. */
         var room = r.am.s === 'free' || r.pm.s === 'free', mc = tp.matchClash ? tp.matchClash(r.d) : null;
         var clash = !!mc || !!(day && tp.tlClash && day.its.some(function (it) { return tp.tlClash(it.id); }));
-        var look = day && day.away ? ' is-away' : (day && !day.has && room ? ' is-empty' : '') + (!room ? ' is-full' : '') + (clash ? ' is-clash' : '');
+        // Away (10 Dec 2026, asked for): a day marked away, or one whose match they are going to is interstate. The word sits where the plus would
+        var gms = day ? day.ms.filter(function (m) { return tp.goingTo(m); }) : [], awayDay = !!day && !clash && (day.away || (gms.length > 0 && gms.every(function (m) { return !!m.f.a; })));
+        var look = awayDay ? ' is-away' : (day && !day.has && room ? ' is-empty' : '') + (!room ? ' is-full' : '') + (clash ? ' is-clash' : '');
         if (clash) say += '. Clash';
-        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + look + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span>' + (clash ? WARN.replace('rb-cl-i', 'rb-cl-i pc-warn') : room && !(day && day.away) ? PLUS : '')   /* a clash: the panel's own mark where the plus sits, so the cell and the open day read as one (10 Dec 2026, asked for) */ + '</button>';
+        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + look + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span>' + (clash ? WARN.replace('rb-cl-i', 'rb-cl-i pc-warn') : awayDay ? '<span class="pc-away" aria-hidden="true">Away</span>' : room ? PLUS : '')   /* a clash: the panel's own mark where the plus sits, so the cell and the open day read as one (10 Dec 2026, asked for) */ + '</button>';
       });
       h += '</div>';
     });

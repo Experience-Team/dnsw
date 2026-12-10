@@ -21,7 +21,10 @@
 .pc-th { display: block; flex: none; }
 .pc-th--m { display: flex; gap: 2px; }
 .pc-th--m .tp-fl { display: block; width: 19px; height: auto; }
-.pc-th--ko { width: 20px; height: 5px; border-radius: 2px; background: var(--c-accent); }
+/* A knockout round (10 Dec 2026): the dates calendar's diamond, inside a ticket when they are going */
+.pc-ko { width: 12px; height: 12px; color: var(--c-ink); }
+.pc-ko--go { width: 30px; height: 18px; }
+.v1-pc-d.is-sel .pc-ko { color: inherit; }
 .pc-th--p { width: 36px; height: 24px; border-radius: 4px; }
 .pc-more { font-size: .6875rem; font-weight: var(--fw-semi); line-height: 1; color: var(--c-ink-2); }
 .v1-pc-d.is-sel .pc-more { color: inherit; }
@@ -147,6 +150,9 @@
 .pc .v1-pc-d { position: relative; padding-bottom: 24px; }
 .pc-plus { position: absolute; left: 50%; bottom: 6px; width: 14px; height: 14px; margin-left: -7px; color: var(--c-ink-2); }
 .v1-pc-d.is-sel .pc-plus { color: inherit; }
+/* Away (10 Dec 2026): the word where the plus would sit */
+.pc-away { position: absolute; left: 0; right: 0; bottom: 6px; font-size: .6875rem; font-weight: var(--fw-semi); line-height: 14px; text-align: center; color: var(--c-ink-2); }
+.v1-pc-d.is-sel .pc-away { color: inherit; }
 .pc .v1-pc-d.is-empty:not(.is-sel) { border: 1px dashed color-mix(in srgb, var(--c-ink) 38%, transparent); }
 .pc .v1-pc-d.is-full:not(.is-sel) { background: color-mix(in srgb, var(--c-ink) 7%, var(--c-surface)); }
 .pc .v1-pc-d.is-clash:not(.is-sel) { border-color: var(--c-danger); box-shadow: inset 0 0 0 1px var(--c-danger); }
