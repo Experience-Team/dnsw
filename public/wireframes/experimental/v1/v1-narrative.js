@@ -567,6 +567,7 @@
   third.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.narDay !== undefined) { highlight(b.dataset.narDay); return; }
+    if ((b.dataset.clPick || b.dataset.clDone) && tp.clashClick && tp.clashClick(b, function (fs) { tp.render(true, fs); })) return;
     // Show on map and Show route on map go up to the map (their labels say so) and leave a way back to the day on it
     if (b.dataset.narRoute !== undefined || b.dataset.narOnmap !== undefined) { backSet(b); light(b.dataset.narRoute !== undefined ? b.dataset.narRoute : b.dataset.narOnmap, true); scrollTo(swEl, 12); return; }
     if (b.dataset.narTab !== undefined) { var p = b.dataset.narTab.split('|'); state.tab[p[0]] = p[1]; tp.render(true, '[data-nar-tab="' + CSS.escape(b.dataset.narTab) + '"]'); return; }
@@ -640,9 +641,9 @@
   tp.narMatchBody = function (b, M) {
     var ms = b.ms.slice().sort(function (x, y) { return (K.kickMins(x.f.k) || 0) - (K.kickMins(y.f.k) || 0); }), m = ms[0], f = m.f, venue = f.v, vv = G.venues[venue];
     var ko = K.kickMins(f.k), early = ko !== null && ko < 15 * 60;
-    // Two of their matches on one day: the same line the Your plan sheet shows, first, so they know to choose one
-    var mc = b.ms.length > 1 && tp.matchClash ? tp.matchClash(b.day) : null;
-    var h = mc ? '<p class="v1-md-s v1-md-clash">' + esc(mc.line) + '. Choose the one you’re going to and remove the other.</p>' : '';
+    // Two matches they picked and can't both be at: the clash panel the Your plan sheet shows (cards, one chosen, Done), first,
+    // so they settle it here (11 Dec 2026, approved; it was a line of words only)
+    var h = tp.clashPanel ? tp.clashPanel(b.day) : '';
     // 1. The opening sentence: the match, today or tonight, the ground, and how far from where they stay
     var np = K.nearerPlace(venue), pp = np && G.places[np], tt = travelPhrase(pp && vv ? K.ttBetween(pp, vv) : ''), two = K.placesOf().length > 1;
     h += '<p class="v1-md-s v1-tl-open">It’s ' + matchLink(m) + (ko === null ? '' : ko < 17 * 60 ? ' today' : ' tonight') + ' at ' + esc(VN(venue)) +

@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-11 by npm run component:copy. Don't edit: change the master and copy again. master:e3727a21c55b copy:d70a4755b8c6 */
+/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-11 by npm run component:copy. Don't edit: change the master and copy again. master:a4e69e653b6b copy:bdd1daf7ab89 */
 /* PLAN DAY (master, 10 Dec 2026, asked for): one day of the plan, as the Your plan sheet's List view draws it in a row and
    the day's own sheet draws it under its date. It draws from plain data only: the page works out what is on the day and
    hands it over as a day (below); the component knows nothing of the plan, the fixtures or what was clicked. Every action
@@ -11,6 +11,7 @@
                   off in, with where to watch it under it (11 Dec 2026, Mopo: the clean-up mock, built)
      offer(o)     one "Watch it at [fan zone]" line with Add (the plan page draws it too)
      blocks(bs)   the day's blocks; stay(s) the Staying longer stepper under the last day
+     clash(c)     the clash panel on its own, for a page that shows a clash outside a day (the plan page's match day)
      WARN         the clash panel's warning mark, which the calendar's clash cell wears too
 
    A day:
@@ -176,5 +177,5 @@
     return '<li class="rb-row' + (sel ? ' is-sel' : '') + (v.has ? '' : ' is-free') + '" data-d="' + v.d + '"' + (sel ? ' aria-current="true"' : '') + '>' +
       '<span class="rb-r-date" id="rb-r-' + v.d + '" tabindex="-1"><small aria-hidden="true">' + esc(v.date.wd) + '</small><b aria-hidden="true">' + v.date.n + '</b><span class="visually-hidden">' + esc(v.date.label) + '</span></span><div class="rb-r-b">' + body(v) + '</div></li>';
   }
-  window.exPlanDay = { row: row, body: body, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
+  window.exPlanDay = { row: row, body: body, clash: clash, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
 })();

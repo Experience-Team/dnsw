@@ -10,6 +10,7 @@
                   off in, with where to watch it under it (11 Dec 2026, Mopo: the clean-up mock, built)
      offer(o)     one "Watch it at [fan zone]" line with Add (the plan page draws it too)
      blocks(bs)   the day's blocks; stay(s) the Staying longer stepper under the last day
+     clash(c)     the clash panel on its own, for a page that shows a clash outside a day (the plan page's match day)
      WARN         the clash panel's warning mark, which the calendar's clash cell wears too
 
    A day:
@@ -175,5 +176,5 @@
     return '<li class="rb-row' + (sel ? ' is-sel' : '') + (v.has ? '' : ' is-free') + '" data-d="' + v.d + '"' + (sel ? ' aria-current="true"' : '') + '>' +
       '<span class="rb-r-date" id="rb-r-' + v.d + '" tabindex="-1"><small aria-hidden="true">' + esc(v.date.wd) + '</small><b aria-hidden="true">' + v.date.n + '</b><span class="visually-hidden">' + esc(v.date.label) + '</span></span><div class="rb-r-b">' + body(v) + '</div></li>';
   }
-  window.__G__PlanDay = { row: row, body: body, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
+  window.__G__PlanDay = { row: row, body: body, clash: clash, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
 })();

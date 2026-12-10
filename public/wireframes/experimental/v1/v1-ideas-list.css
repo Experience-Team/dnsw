@@ -128,11 +128,11 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .v1-lk-row .v1-lk-x { grid-column: 2; grid-row: 1; margin: 0; }
 .v1-lk-row > :not(.v1-lk-t):not(.v1-lk-x) { grid-column: 1 / -1; grid-row: 2; }
 
-/* Your plan sheet, layout pass: the device note ends the list instead of being pinned; Share is a neutral button so the days lead */
+/* Your plan sheet, layout pass: the device note ends the list instead of being pinned. Share and export options is the
+   sheet's primary button again, in the brand colour (11 Dec 2026, asked for: it needs to stand out; it was neutral so the
+   days led) */
 .tp-tl-panel > .tp-tl-device { margin: var(--space-4) 0 0; }
 .tp-tl-panel:has(.tp-tl-foot .tp-tl-share[hidden]) > .tp-tl-device { display: none; }
-:root[data-theme="hifi"] .cn-phone #tp-tl-share { border-color: var(--c-line-ink); background: var(--c-surface); color: var(--c-ink); }
-@media (hover: hover) { :root[data-theme="hifi"] .cn-phone #tp-tl-share:hover { background: var(--c-surface-2); } }
 
 /* Done cards (added, or on the waiting list) fold to a row in place: a 4:3 thumbnail, name and length, then the action row */
 .v1-ic.is-done:not(.is-added) { gap: var(--space-2); animation: v1-ic-fold 200ms var(--ease-out) both; }

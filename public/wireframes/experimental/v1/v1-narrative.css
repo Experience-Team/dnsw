@@ -256,7 +256,6 @@ button.v1-nar-day { cursor: pointer; }
 
 /* The later rounds on in your days, a quiet line under the opening sentences (30 Nov 2026) */
 /* Two matches on one day: the sheet's clash line, in the day's own block (30 Nov 2026) */
-.v1-md-clash { font-weight: var(--fw-semi); }
 
 /* A match day as the story of the day (30 Nov 2026): a thin line, a dot per moment, a small grey time label above each moment.
    Kick-off is the only filled dot, in a light grey box. Existing colours only. */
