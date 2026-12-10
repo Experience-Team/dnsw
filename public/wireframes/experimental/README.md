@@ -17,7 +17,9 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
 
 - **Free time by block.** The stay is morning and afternoon blocks; half day, full day and two days or more fill one,
   two or four. The plan bar's strip and summary, the open Your plan sheet's day rows and the Ideas list all read the
-  same blocks (`v1/v1-third-half.js`, `stayGrid`).
+  same blocks (`v1/v1-third-half.js`, `stayGrid`). A match or screening kicking off at 6pm or later is a third part, the
+  day's Evening (`r.ev`), and leaves the morning and afternoon free; an earlier kick-off takes the afternoon, with one
+  Before the match slot when the morning has time. No full-day idea fits a day with an evening match (10 Dec 2026).
 - **Ideas for your free time.** One list (`v1/v1-ideas-sample.js` is sample data, `v1/v1-travel.js` turns distances into
   times). A card's suggested day opens Choose a day, a calendar sheet; busy days are added as options (no block taken).
 - **Waiting list.** Ideas that did not fit; its day link opens Your plan at the list and Add to… opens Choose a day.
