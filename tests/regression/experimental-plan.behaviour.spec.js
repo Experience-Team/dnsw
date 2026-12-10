@@ -332,7 +332,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(day.locator('.v1-fo .tp-add')).toContainText('Add');
   });
 
-  test('no team: the NSW matches picked on Your matches are on the plan, counted in the sentence, and a clash is named on the day', async ({ page }) => {
+  test('no team: the NSW matches picked on Your matches are on the plan, counted in the sentence, and a clash is settled on the day with the clash panel', async ({ page }) => {
     await toPlanWith(page, [], 'Wed 13 Oct', 'Wed 20 Oct', 'Sydney CBD', async () => {
       const cards = page.locator('.tp-ms-c:visible');
       await expect(cards).toHaveCount(3);
@@ -340,7 +340,16 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     });
     await expect(page.locator('#v1-nar-s1').first()).toHaveText(/^You’re here between .+ for the rugby\.$/);
     await expect(page.locator('#tp-tl-toggle')).toContainText('3 matches');
-    await expect(page.locator('[data-blk="m16"] .v1-md-clash')).toContainText('You’ve picked matches in 2 cities this day');
+    // The plan page's match day has the clash panel, as in the Your plan sheet (11 Dec 2026, approved): pick one, Done saves it
+    const cl = page.locator('[data-blk="m16"] .rb-cl');
+    await expect(cl).toContainText('You can’t be at both');
+    await expect(cl.locator('.tp-ms-c')).toHaveCount(2);
+    await expect(cl.locator('[data-cl-done]')).toBeDisabled();
+    await cl.locator('.tp-ms-c').first().click();
+    await expect(page.locator('[data-blk="m16"] .rb-cl .tp-ms-c').first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-blk="m16"] .rb-cl .tp-ms-c').first()).toBeFocused();
+    await page.locator('[data-blk="m16"] [data-cl-done]').click();
+    await expect(page.locator('#tp-third .rb-cl')).toHaveCount(0);
   });
 
   // 10 Dec 2026, asked for: a match of their team's played interstate, never picked, marked the day as a clash with the

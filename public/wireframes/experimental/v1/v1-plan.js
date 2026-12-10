@@ -237,6 +237,24 @@
   /* ---------- The list: one row a day, always ---------- */
   /* What a day holds, in order: what kind of day it is, the match and where to watch it, what is planned, then each open
      morning or afternoon. The list's rows and the day's sheet draw the same thing; in the sheet a name drills down. */
+  /* A real clash: two matches they picked and cannot both be at. It is settled where it shows (10 Dec 2026, asked for: the
+     line and its link were easy to miss, and led away to Your matches): a panel in the warning colour holds the matches
+     as cards, the Your matches card, of which one is chosen; Done saves it and the others become Not going. Nothing
+     changes until Done, and the choice is kept if the day is redrawn first (check 10). The same panel shows on the plan
+     page's match day (11 Dec 2026, approved), so sfx keeps its heading id apart: s the sheet, l the list, p the page.
+     Placeholder copy */
+  function clashData(d, sfx) {
+    var mc = tp.matchClash ? tp.matchClash(d) : null; if (!mc) return null;
+    var pick = clashSel[d];
+    return { id: 'rb-cl-h-' + d + sfx, d: d, chosen: !!pick, title: 'You can\u2019t be at both',
+      text: (mc.kind === 'time' ? 'These matches kick off at the same time.' : 'These matches are in ' + mc.ms.map(function (m) { return m.f.a || (window.cnVenueCity || {})[m.f.v] || m.f.p; }).filter(function (c, i, a2) { return a2.indexOf(c) === i; }).join(' and ') + ' on the same day.') + ' Choose the one you\u2019re going to.',
+      cards: mc.ms.map(function (m) {
+        var f = m.f, t = f.t ? f.t.split(' v ') : [];
+        return { key: m.key, time: f.k ? f.k + ' Sydney time' : TBC, name: mName(f), on: pick === m.key, where: f.a ? 'Played in ' + f.a : VN(f.v) + (f.p ? ', ' + f.p : ''),
+          teams: t.length === 2 ? t.map(function (n) { return { name: n, flag: tp.flag ? tp.flag(n) : '' }; }) : [] };
+      }) };
+  }
+  tp.clashPanel = function (d) { var c = clashData(d, 'p'); return c ? PD.clash(c) : ''; };
   function dayData(day, sheet) {
     var d = day.d, x = dateOf(d), aw = awayCities(day), W = window.TP_WORDS || {}, ths = thingsOf(day);
     var bd = day.inTrip && tp.dayBlockData ? tp.dayBlockData(d, sheet) : null;
@@ -244,22 +262,8 @@
       blocks: bd ? bd.blocks : null, stay: bd ? bd.stay : null, clash: null, things: [], watch: null };
     if (!day.has) return v;
     var mc = tp.matchClash ? tp.matchClash(d) : null;
-    /* A real clash: two matches they picked and cannot both be at. It is settled where it shows (10 Dec 2026, asked for: the
-       line and its link were easy to miss, and led away to Your matches): a panel in the warning colour holds the matches
-       as cards, the Your matches card, of which one is chosen; Done saves it and the others become Not going. Nothing
-       changes until Done, and the choice is kept if the day is redrawn first (check 10). Placeholder copy */
-    var inClash = [];
-    if (mc) {
-      inClash = mc.ms.map(function (m) { return m.f; });
-      var pick = clashSel[d];
-      v.clash = { id: 'rb-cl-h-' + d + (sheet ? 's' : 'l'), d: d, chosen: !!pick, title: 'You can\u2019t be at both',
-        text: (mc.kind === 'time' ? 'These matches kick off at the same time.' : 'These matches are in ' + mc.ms.map(function (m) { return m.f.a || (window.cnVenueCity || {})[m.f.v] || m.f.p; }).filter(function (c, i, a2) { return a2.indexOf(c) === i; }).join(' and ') + ' on the same day.') + ' Choose the one you\u2019re going to.',
-        cards: mc.ms.map(function (m) {
-          var f = m.f, t = f.t ? f.t.split(' v ') : [];
-          return { key: m.key, time: f.k ? f.k + ' Sydney time' : TBC, name: mName(f), on: pick === m.key, where: f.a ? 'Played in ' + f.a : VN(f.v) + (f.p ? ', ' + f.p : ''),
-            teams: t.length === 2 ? t.map(function (n) { return { name: n, flag: tp.flag ? tp.flag(n) : '' }; }) : [] };
-        }) };
-    }
+    v.clash = clashData(d, sheet ? 's' : 'l');
+    var inClash = mc ? mc.ms.map(function (m) { return m.f; }) : [];
     // The match first, then where to watch it (3 Dec 2026, Experimental: the watch line used to come before the match it is for)
     var inBlocks = (v.blocks || []).filter(function (b) { return b.idea; }).map(function (b) { return b.idea.id; });
     v.things = ths.filter(notInBlocks(inBlocks)).filter(function (q) { return !(q.f && inClash.indexOf(q.f) > -1); })   // the clash's matches are its cards
@@ -291,6 +295,7 @@
     }
     return false;
   }
+  tp.clashClick = clashClick;
   function rowHtml(day) { return PD.row(dayData(day, false)); }
   function listHtml() { return M0.days.filter(function (x) { return x.inTrip || x.has; }).map(rowHtml).join(''); }
 
