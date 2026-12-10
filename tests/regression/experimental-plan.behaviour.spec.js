@@ -318,6 +318,8 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cl.locator('[data-cl-pick]').nth(1)).toBeFocused();
     await page.locator('[data-pm-close]').click();                      // nothing is saved before Done
     await expect(cell).toHaveClass(/is-clash/);
+    await expect(cell.locator('.pc-warn')).toBeVisible();               // the panel's mark, where the plus sat
+    await expect(cell.locator('.pc-plus')).toHaveCount(0);
     await cell.click();
     await expect(cl.locator('[data-cl-pick]').nth(1)).toHaveAttribute('aria-pressed', 'true');   // and the choice is kept
     await cl.locator('[data-cl-done]').click();

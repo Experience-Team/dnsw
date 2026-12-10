@@ -151,6 +151,10 @@
 .pc .v1-pc-d.is-full:not(.is-sel) { background: color-mix(in srgb, var(--c-ink) 7%, var(--c-surface)); }
 .pc .v1-pc-d.is-clash:not(.is-sel) { border-color: var(--c-danger); box-shadow: inset 0 0 0 1px var(--c-danger); }
 .pc .v1-pc-d.is-clash:not(.is-sel) .v1-pc-n { color: var(--c-danger); }
+/* The clash cell wears the open day's clash panel: its tint, its frame and its mark, in the plus's place */
+.pc .v1-pc-d.is-clash:not(.is-sel) { background: color-mix(in srgb, var(--c-danger) 6%, var(--c-surface)); }
+.pc-warn { position: absolute; left: 50%; bottom: 5px; width: 16px; height: 16px; margin-left: -8px; color: var(--c-danger); }
+.v1-pc-d.is-sel .pc-warn { color: inherit; }
 .pc .v1-pc-d.is-away:not(.is-sel) { border-color: transparent; background: color-mix(in srgb, var(--c-ink) 12%, var(--c-surface)); }
 .pc .v1-pc-d.is-away:not(.is-sel) .v1-pc-n { color: var(--c-ink-2); }
 
