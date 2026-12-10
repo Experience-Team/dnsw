@@ -201,8 +201,7 @@
         }).join('') };
     }
     function free(lab, pre) { return { lab: lab, s: 'free', pre: !!pre, fill: fill(lab) }; }
-    var moves = on('move') ? [{ day: 3, label: 'Mon 4 Oct' }, { day: 5, label: 'Wed 6 Oct' }] : [];
-    function idea(part) { return { id: 'i:x', at: 'i:x@1', name: IDEA, img: 'bondi-to-coogee-coastal-walk', open: [sheet ? 'data-open' : 'data-bd-det', 'idea:i:x@1'], part: part || '', tt: '15 to 25 min away from Sydney CBD', move: { open: on('move'), moves: moves } }; }
+    function idea(part) { return { id: 'i:x', at: 'i:x@1', name: IDEA, img: 'bondi-to-coogee-coastal-walk', open: [sheet ? 'data-open' : 'data-bd-det', 'idea:i:x@1'], part: part || '', tt: '15 to 25 min away from Sydney CBD' }; }
     var dist = { gap: '30 to 45 min away', from: 'Sydney CBD' };
     // What is on the day
     var am = free('Morning'), pm = free('Afternoon'), eve = null;
@@ -247,7 +246,7 @@
     if (plan === 'place' || plan === 'night') {
       var it = plan === 'place' ? { k: 'item', id: 'p1', name: long ? 'The Grounds of Alexandria, Garden Bar and Potting Shed' : 'The Grounds of Alexandria', img: 'the-grounds-of-alexandria', open: [sheet ? 'data-open' : 'data-dc-open', sheet ? 'item:p1' : 'p1'],
         sub: 'Café · Alexandria', time: 'Open 7am to 4pm', dist: { gap: '20 min away', from: 'Sydney CBD' }, clash: on('iclash') ? 'Clashes with ' + IDEA + ', Sat 2 Oct. Nothing has been moved.' : '', flash: false,
-        move: { can: true, open: on('move'), moves: moves } }
+        move: { can: true } }
         : { k: 'night', name: 'Hunter Valley wine weekend, night 2', img: 'hunter', sub: 'Longer trip' };
       v.things.push(it);
     }

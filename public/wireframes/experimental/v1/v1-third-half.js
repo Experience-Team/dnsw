@@ -1616,6 +1616,61 @@
     var top = pmBody.scrollTop; pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pick">' + pmPick(i) + '</div>'; pmBody.scrollTop = top;
     var f = focusSel && pmBody.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
   }
+  /* Move, as a calendar (11 Dec 2026, asked for: the row of day pills under Move it to was hard to choose from, and said
+     nothing about the rest of the trip). Move on anything planned opens this: the trip's days in weeks, the days it can go on
+     ready to tap, where it is now marked, the rest greyed. A day with a free morning and afternoon asks which; Move here moves
+     it, the sheet goes back to where Move was pressed, and a toast says where it landed (check 11). Placeholder copy. */
+  var moveSel = null;
+  function moveChoices(it) {
+    if (!it || it.kind === 'screening') return [];
+    if (it.slots) {
+      var g = stayGrid(it.id); if (!g) return [];
+      var need = itemNeed(it), cur = it.slots.map(function (x) { return x.d + x.b; }).join(), out = [];
+      if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'free') out.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b) }); }); });
+      else out = ilCands(need, g, slotDays(it).length);
+      return out.filter(function (c) { return c.slots.map(function (x) { return x.d + x.b; }).join() !== cur; });
+    }
+    if (it.kind === 'trip') return tripMoves(it.id, true).map(function (m) { return { d: m.start, when: m.label }; });
+    if ((it.kind !== 'product' && it.kind !== 'place' && it.kind !== 'poi') || it.unplaced) return [];
+    var now = tp.dayOf(it.day), st = stay(), a = st ? Math.max(0, st.a) : 0, z = st ? Math.min(43, st.z) : 43, o = [];
+    for (var d = a; d <= z; d++) if (d !== now && openOn(it, d)) o.push({ d: d, when: dayLabel(d) });
+    return o;
+  }
+  // The days it takes, from a start day: a two-day idea or a longer trip covers more than one
+  function moveLen(it) { return it.slots ? slotDays(it).length : it.kind === 'trip' && it.nights ? it.nights + 1 : 1; }
+  function moveNow(it) { var a = it.slots ? slotDays(it)[0] : it.kind === 'trip' ? it.start : tp.dayOf(it.day), n = moveLen(it), o = []; if (a === null || a === undefined) return o; for (var k = 0; k < n; k++) o.push(a + k); return o; }
+  function pmMove(it) {
+    var g = stayGrid(it.id); if (!g) return '<p class="tp-empty">Set your days to move it.</p>';
+    var ch = moveChoices(it), by = {}, now = moveNow(it), n = moveLen(it), c = moveSel && moveSel.c, span = [];
+    ch.forEach(function (x) { (by[x.d] = by[x.d] || []).push(x); });
+    if (c) for (var k = 0; k < n; k++) span.push(c.d + k);
+    var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(it.title) + '</h3><p class="v1-pc-p">On <b>' + esc(it.when || it.day) + '</b> now. ' +
+      (ch.length ? (n > 1 ? 'Tap the first day it can start on.' : 'Tap a day it can go on.') : 'No other day has room for it. Remove it, or something else, to make space.') + '</p>';
+    h += '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-free"></i>Room for it</li><li><i class="v1-pc-sw is-now"></i>Where it is now</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
+    var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>';
+    var months = [], mm = null;
+    g.rows.forEach(function (r) { var q = dayParts(r.d); if (!mm || mm.mon !== q.mon) { mm = { mon: q.mon, rows: [] }; months.push(mm); } mm.rows.push({ r: r, q: q }); });
+    months.forEach(function (m) {
+      h += '<p class="v1-pc-m">' + esc(MONN[m.mon] || m.mon) + '</p>' + wdRow + '<div class="v1-pc-g" role="group" aria-label="' + esc(MONN[m.mon] || m.mon) + '">';
+      for (var k2 = 0; k2 < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k2++) h += '<span></span>';
+      m.rows.forEach(function (x) {
+        var r = x.r, e = by[r.d], isNow = now.indexOf(r.d) > -1, st = e ? 'free' : isNow ? 'now' : 'off', on = span.indexOf(r.d) > -1;
+        var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (isNow ? 'where it is now' + (e ? ', and there is room' : '') : e ? (e.length > 1 ? 'morning and afternoon free' : 'room for it') : r.am.s === 'match' || r.pm.s === 'match' ? 'taken by the match' : 'no room');
+        h += '<button type="button" class="v1-pc-d is-' + st + (isNow && e ? ' is-now' : '') + (on ? ' is-sel' : '') + '" data-mv-day="' + r.d + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"' + (e ? '' : ' disabled') + '><span class="v1-pc-n">' + esc(x.q.n) + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i></span></button>';
+      });
+      h += '</div>';
+    });
+    var parts = c && by[c.d] ? by[c.d] : [];
+    h += '<div class="v1-pc-foot">';
+    if (parts.length > 1) h += '<div class="v1-pc-blk" role="group" aria-label="Which part of the day">' + parts.map(function (x, k3) { return '<button type="button" class="v1-pc-bt" data-mv-blk="' + k3 + '" aria-pressed="' + sameChoice(x, c) + '">' + esc(capFirst(x.part || '')) + '</button>'; }).join('') + '</div>';
+    h += '<p class="v1-pc-sum">' + (c ? 'Moves to <b>' + esc(c.when) + '</b>' : ch.length ? 'Tap a day' : 'Nowhere else to go yet') + '</p><button type="button" class="v1-pc-ok" data-mv-ok' + (c ? '' : ' disabled') + '>Move here</button></div>';
+    return h;
+  }
+  function pmMoveDraw(focusSel) {
+    var it = F.open && F.open.id.indexOf('move:') === 0 ? addedItem(F.open.id.slice(5)) : null; if (!it) return;
+    var top = pmBody.scrollTop; pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pick tp-pm-move">' + pmMove(it) + '</div>'; pmBody.scrollTop = top;
+    var f = focusSel && pmBody.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
+  }
   function ilNeed(i) { return i.dur === 'Two days or more' ? 'two' : i.dur === 'Full day' ? 'full' : 'half'; }
   function gridFree(g) { var n = 0; g.rows.forEach(function (r) { if (r.am.s === 'free') n++; if (r.pm.s === 'free') n++; }); return n; }
   // The day with its date, as suggestions say it (30 Nov 2026): "Thu 14 Oct", and two days "Thu 14 and Fri 15 Oct"
@@ -1855,19 +1910,18 @@
      what is placed, the match and what is unavailable; tap an idea for Move to and Remove) and the Waiting list (Add to
      the days with room, or why nothing fits). Move and Remove are the same actions the day cards use, so the strip, the summary
      and the ideas list follow. */
-  var bdEl = document.getElementById('v1-bd'), bdMoving = '', bdFill = '';
+  var bdEl = document.getElementById('v1-bd'), bdFill = '';
   function bdMatchText(ms) { return (ms || []).map(function (m) { var f = m.f || {}; return (isKo(f) ? koName(f) + ', ' + (f.t || 'teams to be decided') : matchName(f)) + (f.k ? ', ' + f.k : ''); }).join('; '); }
   function bdIdea(id, g, key, day, sheet) {
     var it = addedItem(id); if (!it) return null;
-    var at = id + '@' + day, mv = bdMoving === id ? itemMoves(it) : [], need = itemNeed(it), part = '';
+    var at = id + '@' + day, need = itemNeed(it), part = '';
     if (need === 'two' && it.slots) { var sds = slotDays(it), k = Math.max(1, sds.indexOf(day) + 1); part = 'Day ' + k + ' of ' + sds.length; }
     /* An idea in a day (9 Dec 2026, asked for) reads like anything else planned there: its picture, its name opening its
        details, and Move to… and Remove in view, not behind a tap on the name. In the day's sheet the details drill down
        (check 10); in the list they open as a sheet over the plan. Drawn by the plan's day component (masters/plan-day). */
     var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0], det = idea ? 'idea:' + id + '@' + day : 'item:' + id;
     return { id: id, at: at, name: it.title, img: imgSlug((idea && idea.img) || it.title), open: [sheet ? 'data-open' : 'data-bd-det', det], part: part,
-      tt: idea ? ideaTT(idea) : '',   // the same time the idea's card shows
-      move: { open: bdMoving === id, moves: mv.map(function (m) { return { day: m.day, label: m.label }; }) } };
+      tt: idea ? ideaTT(idea) : '' };   // the same time the idea's card shows; its Move opens move:<id>
   }
   // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
   function bdMatch(m) { var f = m.f; return (isKo(f) ? koName(f) : matchName(f)) + (f.k ? ', ' + f.k : '') + ' at ' + VN(f.v); }
@@ -1944,7 +1998,12 @@
     return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + r.d, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
       '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>');
   }
-  tp.dayIdeaRows = function (days, max) { return dayFits(days).slice(0, max).map(dayFitRow).join(''); };
+  // The ideas that fit a run of free days, in two groups (11 Dec 2026, asked for): those for a day (half days and day trips)
+  // and those that take overnight or longer, which fill the days they need when added. max rows in each
+  tp.dayIdeaGroups = function (days, max) {
+    var rows = dayFits(days);
+    return { day: rows.filter(function (r) { return r.two; }).slice(0, max).map(dayFitRow).join(''), long: rows.filter(function (r) { return !r.two; }).slice(0, max).map(dayFitRow).join('') };
+  };
   /* A day with something on it keeps its ideas (10 Dec 2026, asked for: adding one hid the rest, so there was nothing to
      compare it with). Under the day's plan, the ideas that still fit keep their Add; once an idea is on the day, the ones
      that no longer fit stay below them, quieter, and Choose a day puts one on another day. max rows in all. */
@@ -1980,7 +2039,6 @@
     if (!bdEl) return;
     var g = IDEAS.length ? stayGrid() : null;
     if (!g) { bdEl.hidden = true; bdEl.innerHTML = ''; return; }
-    if (bdMoving && !addedItem(bdMoving)) bdMoving = '';
     var lk = bdLiked(g);
     bdEl.hidden = !lk; bdEl.innerHTML = lk;
     // The day rows (v1-plan.js) hold the blocks: draw them again, then put focus back on the copy in the list
@@ -1991,7 +2049,7 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-det],[data-bd-move],[data-bd-to],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-bd-stay-open],[data-pd-add]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-det],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-bd-stay-open],[data-pd-add]'); if (!b) return; var d = b.dataset;
     if (d.bdStayOpen !== undefined) { bdStayOpen = !bdStayOpen; renderBlk(bdStayOpen ? '[data-bd-stay="1"]' : '[data-bd-stay-open]'); return; }
     if (d.pdAdd) {
       var pi = IDEAS.filter(function (x) { return x.id === d.pdAdd; })[0], px = pi && ideasForDay(+d.pdDay).filter(function (x) { return x.i === pi; })[0]; if (!px) return;
@@ -2023,14 +2081,9 @@
       renderBlk('[data-bd-it="' + CSS.escape('i:' + idea.id + '@' + row.d) + '"]'); return;
     }
     if (d.bdDet) { tp.openSheet(d.bdDet, b); return; }
-    if (d.bdMove) { bdMoving = bdMoving === d.bdMove ? '' : d.bdMove; renderBlk(bdMoving ? '[data-bd-to]' : '[data-bd-move="' + CSS.escape(d.bdMove) + '"]'); return; }
-    if (d.bdTo) {
-      var id = d.bdId; bdMoving = ''; moveItem(id, +d.bdTo);
-      renderBlk('[data-bd-it^="' + CSS.escape(id) + '@"]'); return;
-    }
     if (d.bdRm) {
       var it = addedItem(d.bdRm); if (!it) return;
-      bdMoving = ''; tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
+      tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
     }
     if (d.bdAddto) { pickAddNext = true; tp.openSheet('ideaday:' + d.bdAddto, b); return; }
     if (d.bdUnkeep) { ilLiked = ilLiked.filter(function (x) { return x !== d.bdUnkeep; }); ilSave(); ilRedraw(null, ''); renderBlk('.rb-row .rb-r-date'); return; }
@@ -2238,7 +2291,7 @@
     refresh: function () { notesRefresh(); },
     // A place, product or idea page has one change, and its button says it (Added to your plan): no Save bar (26 Nov
     // 2026). The days sheet holds its dates until Use these dates, its own button
-    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:|day:|stay:)/.test(root); },
+    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:|day:|stay:|move:)/.test(root); },
     behind: function () { return [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')]; },
     layer: '.tp-mapfs:not([hidden])', // a full-screen map (the overview in full screen, Follow day by day)
     // A day's ideas, lent to the sheet over the plan: when the sheet closes they go home, and what was added settles in
@@ -2780,10 +2833,10 @@
       h += '<p class="tp-tl-d-clash">' + (who.length ? 'Clashes with ' + esc(tp.list(who.map(function (c) { return c.name + ', ' + c.day; }))) + '. ' : '') + (shut ? '<span class="provenance-gap">It is closed that day (opening hours).</span> ' : '') + 'Nothing has been moved.</p>';
     }
     if (it.kind === 'screening') h += '<p class="tp-pm-note">A screening is for one match, so it stays on that match’s day. Remove it if your plans change.</p>';
-    else if (mv.length) h += '<h3 class="cn-pp-h">Move it to</h3><div class="tp-move" role="group" aria-label="Move ' + esc(it.title) + ' to">' + mv.map(function (m) { return '<button type="button" class="tp-chip" data-pm-move="' + m.day + '">' + esc(m.label) + '</button>'; }).join('') + '</div>' +
-      (it.kind === 'trip' ? '' : '<p class="tp-pm-note">Days it is open<span class="provenance-gap"> (indicative opening hours)</span>' + (stay() ? ', within your days in NSW.' : '.') + '</p>');
-    else h += '<p class="tp-pm-note">No other days fit it now. Remove it, or change your days.</p>';
-    h += '<div class="tp-pm-acts"><button type="button" class="tp-link" data-pm-remove="' + esc(id) + '">' + window.tpIcons.remove + '<span class="tp-u">Remove from plan</span></button></div>';
+    else if (!mv.length) h += '<p class="tp-pm-note">No other days fit it now. Remove it, or change your days.</p>';
+    // Move to another day opens the calendar as the next level (11 Dec 2026; it was a row of day pills)
+    h += '<div class="tp-pm-acts">' + (it.kind !== 'screening' && mv.length ? '<button type="button" class="tp-link" data-open="move:' + esc(id) + '" aria-haspopup="dialog"><span class="tp-u">Move to another day</span></button>' : '') +
+      '<button type="button" class="tp-link" data-pm-remove="' + esc(id) + '">' + window.tpIcons.remove + '<span class="tp-u">Remove from plan</span></button></div>';
     h += '<p class="tp-pm-said" aria-hidden="true">' + esc(F.saidText) + '</p></div>';
     return h;
   }
@@ -2913,6 +2966,20 @@
       tp.say('Your matches, opened.'); notesRefresh();
       return true;
     }
+    // Move: a calendar of the days it can go on (11 Dec 2026). Drills down from a day's sheet or an item's sheet
+    if (id.indexOf('move:') === 0) {
+      var mit = addedItem(id.slice(5)); if (!mit) return false;
+      if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
+      tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
+      if (!moveSel || moveSel.id !== mit.id) moveSel = { id: mit.id, c: null };
+      pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pick tp-pm-move">' + pmMove(mit) + '</div>';
+      pmBody.scrollTop = 0; pmKind.textContent = 'Move';
+      F.open = { id: id, opener: opener && opener.dataset.open };
+      if (swap) return true;
+      if (stacked) F.showStacked(opener, true); else F.show(true, true);
+      tp.say('Move ' + mit.title + ', opened.'); notesRefresh();
+      return true;
+    }
     /* A day of the plan (9 Dec 2026, asked for): opened from the calendar in Your plan, drawn by v1-plan.js. Every change in
        it shows where it was made, so it has no Save bar. */
     if (id.indexOf('day:') === 0) {
@@ -2963,6 +3030,37 @@
     tp.say(isPick ? 'Choose a day for ' + pickI.title + ', opened.' : isCity ? HOSTS[id.slice(5)].title + ', details opened.' : isPoi || isIdea || isItem ? (isPoi ? poiP.title : isIdea ? ideaI.title : x.it.title) + ', details opened.' : isKo || isWt ? pmKind.textContent + ', opened.' : isDays ? (dStay ? 'Where you\u2019re staying, opened.' : 'Your days, opened. Pick your first day, then your last.') : (isMatch ? matchName(x.m.f) + ', ' + x.m.f.d : x.type === 'product' ? x.p.title : x.type === 'trip' ? x.t.title : isRoute ? 'Getting there and back, ' + matchName(x.m.f) : (x.sp || x.s).name) + (asSheet ? ', details opened.' : ', page opened.'));
     notesRefresh();
   }
+  // Move: tap a day (and a part of it if both are free), then Move here
+  pmBody.addEventListener('click', function (e) {
+    if (!F.open || F.open.id.indexOf('move:') !== 0) return;
+    var id = F.open.id.slice(5), it = addedItem(id); if (!it) return;
+    var dB = e.target.closest('[data-mv-day]'), bB = e.target.closest('[data-mv-blk]'), ok = e.target.closest('[data-mv-ok]');
+    var ch = moveChoices(it);
+    if (dB) {
+      var d = +dB.dataset.mvDay, on = ch.filter(function (c) { return c.d === d; }), keep = moveSel && moveSel.c && on.filter(function (c) { return sameChoice(c, moveSel.c); })[0];
+      moveSel = { id: id, c: keep || on[0] || null };
+      pmMoveDraw('[data-mv-day="' + d + '"]'); tp.say(moveSel.c ? 'Moves to ' + moveSel.c.when + '.' : '');
+      return;
+    }
+    if (bB) {
+      var cur = moveSel && moveSel.c, on2 = cur ? ch.filter(function (c) { return c.d === cur.d; }) : [], c2 = on2[+bB.dataset.mvBlk];
+      if (c2) { moveSel = { id: id, c: c2 }; pmMoveDraw('[data-mv-blk="' + bB.dataset.mvBlk + '"]'); tp.say('Moves to ' + c2.when + '.'); }
+      return;
+    }
+    if (ok && moveSel && moveSel.c) {
+      var c = moveSel.c, nid = id; moveSel = null;
+      if (it.slots) { ilMoving = true; tp.removeItem(id); tp.addItem(Object.assign({}, it, { day: dayLabel(c.d), slots: c.slots, when: c.when })); ilMoving = false; render(true); }
+      else nid = moveItem(id, c.d) || id;
+      var line = it.title + ' moved to ' + c.when + '.';
+      tp.say(line);
+      if (window.tpPlan) window.tpPlan.render();
+      // Back to where Move was pressed: the day's sheet or the item's sheet (its id can change with the day), or the plan
+      var quiet = false;   // back on the item's own sheet, its When line shows the new day: no toast (check 11)
+      if (F.history.length) { var top = F.history[F.history.length - 1]; if (top.id === 'item:' + id) { top.id = 'item:' + nid; quiet = true; } pmPop(); }
+      else { var nb = phone.querySelector('[data-open="move:' + CSS.escape(nid) + '"]'); if (nb) { F.openerEl = nb; if (F.stacked && tp.stackSetOpener) tp.stackSetOpener(nb); } closePm(); }   // focus back on its Move, in its new row
+      if (!quiet) setTimeout(function () { tp.toast(line); }, 0);
+    }
+  });
   // Choose a day: tap a day to select it, a part of the day if there is a choice, and Add on this day to add it there
   pmBody.addEventListener('click', function (e) {
     if (!F.open || F.open.id.indexOf('ideaday:') !== 0) return;
@@ -3391,18 +3489,7 @@
     // From the travel sheet: Where are you staying? as the next level; Done comes back to the route, now their own
     var gst = e.target.closest('[data-go-stay]');
     if (gst) { dStay = true; dsel = dRange(); pmPush('days:stay', gst); return; }
-    // An added item's sheet: Move to another day, or Remove
-    var mvb = e.target.closest('[data-pm-move]');
-    if (mvb && F.open && F.open.id.indexOf('item:') === 0) {
-      var nid = moveItem(F.open.id.slice(5), +mvb.dataset.pmMove);
-      F.open.id = 'item:' + nid;
-      var moved = addedItem(nid);
-      said(moved ? moved.title + ' moved to ' + (moved.when || moved.day) + '.' : '');
-      pmBody.innerHTML = pmItem(nid);
-      if (typeof tp.tlSelect === 'function') tp.tlSelect(-1, false, nid); // its marker stays the chosen one, on its new day
-      var again = pm.querySelector('[data-pm-move], [data-pm-remove]'); if (again) again.focus({ preventScroll: true });
-      return;
-    }
+    // An added item's sheet: Remove (Move to another day drills down to its calendar, move:<id>)
     var rmb = e.target.closest('[data-pm-remove]');
     if (rmb) {
       var gone = addedItem(rmb.dataset.pmRemove);

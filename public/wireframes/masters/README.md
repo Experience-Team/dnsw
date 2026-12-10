@@ -189,7 +189,7 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 - **The test bed** draws it in Phase 2's page (`"bed": "experimental"` in `prototypes.json`): Phase 2's stylesheets in its
   page's order, the master's where the copy sits, Phase 2's pictures and icons. Its settings: `as` (row or `sheet`), `day`
   (`nsw`, `watch`, `away`, `ko`, `kogo`, `mixed`, `clash`, `away-marked`), `plan` (`half`, `full`, `two`, `place`, `night`),
-  and switches `arrive`, `last`, `stay`, `fan`, `ideas`, `move`, `pick`, `iclash`, `sel`, `long`. On the components page a
+  and switches `arrive`, `last`, `stay`, `fan`, `ideas`, `pick`, `iclash`, `sel`, `long`. On the components page a
   setting with several values is a list (`opts` on a toggle).
 - **The clean-up (11 Dec 2026, Mopo asked for it after a mock).** Both forms read the same way: the date on the left (weekday
   over its number), no eyebrow, each part a quiet label over what is in it. `body()` puts each match the day is going to or
@@ -198,6 +198,9 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   the parts. Move and Remove are quiet text links. Show more ideas is a quieter pill under Nothing planned yet, and its ideas
   open 24px below it with Add under each idea's words. Stay longer (`stay.open`) is a link beside Heading home that opens the
   stepper. The bed's `stay` switch opens it.
+- **Move opens a calendar (11 Dec 2026, asked for).** Move on something planned is a link to the page's `move:<id>` sheet, a
+  calendar of the days it can go on, so the component no longer draws a row of day pills (`move` is `{ can }` on an item; an
+  idea's Move always shows). The bed's `move` switch went with the pills.
 - Token: `ICONS`, the page's own icons (`window.tpIcons`).
 
 ## Go beyond the match
