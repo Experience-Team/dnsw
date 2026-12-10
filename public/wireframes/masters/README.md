@@ -155,7 +155,7 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 ## Share and export options
 
 - From Phase 2's Save & share (3 Dec 2026, asked for). The options in three groups: Share (Share, Copy link), Keep a copy (Email,
-  Copy plan) and Open in your apps (Download table, Copy for a spreadsheet). Email and Copy plan open under their row, one at
+  Copy plan) and Open in your apps (Download table, on desktop only since 10 Dec 2026, and Copy for a spreadsheet). Email and Copy plan open under their row, one at
   a time; the same row closes it. Since 9 Dec 2026 (asked for) the calendar and map links are in Copy plan's full text, not in
   two options of their own: on screen each line that names a match or a thing has a quiet line of links under it (Calendar:
   Google, Outlook; Map: Google, Apple), found by the name the line uses, and anything no line names is listed after the text. The

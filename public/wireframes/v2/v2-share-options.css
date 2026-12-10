@@ -1,4 +1,4 @@
-/* COPY of masters/share-options/share-options.css for Phase 1 (v2-), made 2026-12-10 by npm run component:copy. Don't edit: change the master and copy again. master:d2bf77845eec copy:05f7e86019f7 */
+/* COPY of masters/share-options/share-options.css for Phase 1 (v2-), made 2026-12-10 by npm run component:copy. Don't edit: change the master and copy again. master:597a5acb2335 copy:fc8873f15f19 */
 /* Share and export options, styles (3 Dec 2026, from Phase 2's Save & share: the .tp-ss rules of v1/shared.css). One master,
    which no page loads: it is copied with npm run component:copy (share-options.js lists the tokens). The values are Phase 2's
    own, so they change nothing there. It leans on the page's base styles for the parts every prototype already has (.cn-note,
@@ -6,6 +6,10 @@
 
 /* Share is for phones only: on the desktop layout (the page filling a window 1024px or wider) the phone has no share options to open */
 @media (min-width: 1024px) { .pv-device .v2-ss-li--phone { display: none; } }
+/* Download table is the other way round (10 Dec 2026, asked for): a .csv file is for a desktop's spreadsheet app, so the row
+   shows only on the desktop layout. Copy for a spreadsheet stays on a phone */
+.v2-ss-li--wide { display: none; }
+@media (min-width: 1024px) { .pv-device .v2-ss-li--wide { display: list-item; } }
 
 /* The note at the top shows only once it has something to say (sent) */
 .v2-ss-opts > .cn-note:has(> #v2-ss-note:empty) { display: none; }

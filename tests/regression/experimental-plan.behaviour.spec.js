@@ -194,7 +194,29 @@ test.describe('Phase 2: Copy plan for a group chat (3 Dec 2026)', () => {
     await expect(pre).toContainText('In NSW 13 to 20 Oct');
     await expect(pre).toContainText('Sat 16 Oct, 7:45pm · England v Wales · Stadium Australia');
     await expect(pre).toContainText(title);
-    await expect(pre).toContainText(/Who’s in\? The whole plan: http\S+plan=/);
+    await expect(pre).toContainText(/Who’s in\? The whole plan: http\S+[?&]p=[a-z0-9]{6}/);   // a short sample link (10 Dec 2026)
+  });
+
+  // 10 Dec 2026, asked for: the link in the copied text is short, as the real site's would be. With no server, the plan is
+  // kept in this browser under the code, so the link opens it here only; a code the browser does not know changes nothing
+  test('the plan link is a short code that opens the plan in the browser that made it, and an unknown code is ignored', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#tp-tl-share').click();
+    await page.locator('#tp-ss-copy').click();
+    await page.locator('#tp-ss-fmt .tp-chip', { hasText: 'For group chat' }).click();
+    const text = await page.locator('#tp-ss-peek-text').innerText();
+    const link = /The whole plan: (http\S+)/.exec(text)[1];
+    expect(link.length).toBeLessThan(120);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tp-links-v1')).length)).toBe(1);   // the same plan, the same code
+    await page.evaluate(() => { localStorage.removeItem('tp-pick-v1'); localStorage.removeItem('tp-fc-v1'); });
+    await page.goto(link);
+    await expect(page.locator('#v1-nar-s1').first()).toContainText('Wed 13 Oct');
+    expect(page.url()).not.toMatch(/[?&]p=/);                            // the code comes off the address
+    const before = await page.evaluate(() => localStorage.getItem('tp-pick-v1'));
+    await page.goto(link.replace(/p=[a-z0-9]{6}/, 'p=zzzzzz'));
+    expect(await page.evaluate(() => localStorage.getItem('tp-pick-v1'))).toBe(before);
+    expect(page.url()).not.toMatch(/[?&]p=/);
   });
 });
 
@@ -519,8 +541,10 @@ test.describe('Phase 2: one current stay and one set of days', () => {
       const sh = window.__shares[window.__shares.length - 1];
       sh.formats.forEach((f) => { if (R.test(f.text())) hits.push('copied ' + f.id); });
       for (const k of ['table', 'cal', 'places', 'route', 'share']) { const v = JSON.stringify(sh[k]()); if (R.test(decodeURIComponent(v))) hits.push(k); }
-      const code = new URL(sh.link()).searchParams.get('plan');
-      if (R.test(decodeURIComponent(escape(atob(code.replace(/-/g, '+').replace(/_/g, '/')))))) hits.push('share link');
+      // The link is a short code (10 Dec 2026); what it opens is the record this browser kept under that code
+      const code = new URL(sh.link()).searchParams.get('p');
+      const kept = JSON.parse(localStorage.getItem('tp-links-v1') || '[]').filter((x) => x.c === code)[0];
+      if (!kept || R.test(JSON.stringify(kept.r))) hits.push('share link');
       return hits;
     }, OLD.source);
   }
