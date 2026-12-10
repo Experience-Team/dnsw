@@ -291,6 +291,22 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(det.locator('.v1-bd-blocks')).toContainText('Nothing planned yet');
   });
 
+  // 10 Dec 2026, Mopo: on an arrival day, adding an 8:15pm screening took the whole afternoon, so its ideas disappeared
+  test('an evening screening on the arrival day is the Evening, and the afternoon stays free with its ideas', async ({ page }) => {
+    await toPlanWith(page, ['England'], 'Sat 2 Oct', 'Tue 12 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#pc .v1-pc-d[data-z="1"]').click();          // Sat 2 Oct: arriving, England v Tonga at 8:15pm in Brisbane
+    const day = page.locator('.pd');
+    await day.locator('.v1-fo .tp-add').click();
+    await expect(day.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
+    const parts = day.locator('.v1-bd-blocks');
+    await expect(parts).toContainText('Arriving');
+    await expect(parts).toContainText('Afternoon');
+    await expect(parts).toContainText('Nothing planned yet');
+    await expect(parts).toContainText('Watching England v Tonga at');
+    await expect(day.locator('[data-pd-add]').first()).toBeVisible();   // You still have time for
+  });
+
   // 10 Dec 2026, Mopo: the Add beside "Watch it at ..." in a day's own sheet did nothing (only the List view row's worked)
   test('a watch day in the day sheet: Add beside “Watch it at” adds the fan zone, and pressed again takes it off', async ({ page }) => {
     await toPlanWith(page, ['Wales', 'Fiji', 'Italy'], 'Fri 1 Oct', 'Sat 30 Oct');
@@ -654,8 +670,8 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
     await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
     await page.getByRole('button', { name: /See your plan/ }).click();
     await settled(page);
-    // England v Wales, Sat 16 Oct at 7:45pm: one free slot before the match, the rest the match's
-    expect(await blocks(page, 15)).toBe('Before the match Nothing planned yet Show more ideas Evening England v Wales, 7:45pm at Stadium Australia');   // the match itself, not Taken by the match (9 Dec 2026)
+    // England v Wales, Sat 16 Oct at 7:45pm: an evening kick-off is the day's Evening, and the morning and afternoon stay free (10 Dec 2026, Mopo)
+    expect(await blocks(page, 15)).toBe('Morning Nothing planned yet Show more ideas Afternoon Nothing planned yet Show more ideas Evening England v Wales, 7:45pm at Stadium Australia');   // the match itself, not Taken by the match (9 Dec 2026)
     // A full-day idea holding only a morning (an older save): the afternoon is taken by it, never Free, and counts as used
     const free = () => page.evaluate(() => window.tpPicker.stayGrid().rows.reduce((n, r) => n + (r.am.s === 'used') + (r.pm.s === 'used'), 0) / 2);
     const before = Number(await free());
