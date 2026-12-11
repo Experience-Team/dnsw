@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-11 by npm run component:copy. Don't edit: change the master and copy again. master:64768ea3e29c copy:64768ea3e29c */
+/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-11 by npm run component:copy. Don't edit: change the master and copy again. master:32e712cadd68 copy:32e712cadd68 */
 /* PLAN DAY (master, 10 Dec 2026): one day of the plan, the List view's row and the day's sheet (plan-day.js). Moved here
    from Phase 2's v1-plan-sheet.css and v1-ideas-list.css as they were, so nothing changed on the page. The page keeps what
    holds the days (the list, the sheet, the calendar) and the parts a day borrows from elsewhere on the page: Add (tp-add),
@@ -29,11 +29,11 @@
 .rb-img { flex: none; width: 44px; height: 44px; border-radius: 6px; }
 .rb-nm { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); }
 .rb-nm--b { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 24px; text-align: left; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: currentColor; cursor: pointer; align-self: flex-start; }   /* ink, not the accent: the accent means yours (11 Dec 2026, gestalt review) */
-/* You're going / Not going (10 Dec 2026): a small label over a match on a day that holds both kinds; the one they are
-   not at is one quiet line, with no flags */
-.rb-go { display: block; font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .04em; text-transform: uppercase; color: var(--c-ink); }
-.rb-it--not .rb-go, .rb-it--not .rb-nm, .rb-it--not .rb-m2 { color: var(--c-ink-3); }
-.rb-it--not .rb-nm { font-weight: var(--fw-semi); }
+/* A match they are not at (10 Dec 2026): one quiet line, no flags, in the part it kicks off in. No You're going / Not going
+   labels since 11 Dec 2026 (gestalt review) */
+.rb-it--not .rb-nm, .rb-it--not .rb-m2 { color: var(--c-ink-3); }
+.rb-it--not .rb-nm { font-weight: var(--fw-regular, 400); }   /* weight, not a label, says it is not theirs (11 Dec 2026) */
+.rb-things--in { margin: var(--space-2) 0 0; }   /* a match they are not at, in its own part, under what the part holds */
 /* The clash panel (10 Dec 2026): its heading says what is wrong, and the matches are the Your
    matches cards (v1-dates.css), one chosen, saved by Done */
 .rb-cl { margin: 0 0 var(--space-4); }   /* no frame or tint: one region, the cards (11 Dec 2026, gestalt review) */

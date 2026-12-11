@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-11 by npm run component:copy. Don't edit: change the master and copy again. master:08439063a7ff copy:d5f82c62c1c8 */
+/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-11 by npm run component:copy. Don't edit: change the master and copy again. master:af01ea590614 copy:3461df1708c0 */
 /* PLAN DAY (master, 10 Dec 2026, asked for): one day of the plan, as the Your plan sheet's List view draws it in a row and
    the day's own sheet draws it under its date. It draws from plain data only: the page works out what is on the day and
    hands it over as a day (below); the component knows nothing of the plan, the fixtures or what was clicked. Every action
@@ -25,7 +25,8 @@
      things     [thing]: the matches and anything planned that the blocks don't hold
                 { k: 'match', name, open: [attr, value], when, where, ko, watch, away, go: 'yes' | '', flags: [html, html], dist,
                   part: 'Morning' | 'Afternoon' | 'Evening' | '' (the part it kicks off in) }
-                { k: 'not', name, open, when, place, far }: a match on the day they are not going to
+                { k: 'not', name, open, when, place, far, part }: a match on the day they are not going to, listed quietly in
+                  the part it kicks off in, so time order holds (11 Dec 2026, gestalt review)
                 { k: 'tbd', name, ko, when, where, dist }: a later round they have not picked
                 { k: 'item', id, name, img, open, sub, time, dist, clash, move: { can }, flash }: Move opens the page's
                   move:<id> sheet, a calendar of the days it can go on (11 Dec 2026)
@@ -68,15 +69,16 @@
     // A later round they have not picked: its name, who could be in it, when and where. Going is changed on Your matches
     if (x.k === 'tbd') return '<li class="rb-it rb-it--ko">' + tbd(x) + '</li>';
     // A match on a day they are at another: one quiet line, no flags
-    if (x.k === 'not') return '<li class="rb-it rb-it--m rb-it--not"><div class="rb-it-b"><span class="rb-go">Not going</span><button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
-      '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.place) + (x.far ? '' : ' · to watch in NSW') + '</span></div></li>';
+    // No eyebrow (11 Dec 2026, gestalt review): grey and regular weight say it is not theirs, and the line says Not going in words
+    if (x.k === 'not') return '<li class="rb-it rb-it--m rb-it--not"><div class="rb-it-b"><button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
+      '<span class="rb-m2">Not going · ' + esc(x.when) + ' · ' + esc(x.place) + (x.far ? '' : ' · to watch in NSW') + '</span></div></li>';
     return '<li class="rb-it rb-it--m' + (x.away ? ' is-away' : '') + '">' + match(x) + '</li>';
   }
   function tbd(x) { return '<div class="rb-it-b"><span class="rb-nm">' + esc(x.name) + '</span>' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + dist(x.dist) + '</div>'; }
   // A match: the flags beside its name, then one line for when and where (11 Dec 2026, the clean-up)
   function match(x) {
     var fl = x.flags && x.flags[0] && x.flags[1] ? '<span class="tp-dc-flags" aria-hidden="true">' + x.flags[0] + x.flags[1] + '</span>' : '';
-    return (x.go === 'yes' ? '<span class="rb-go">You’re going</span>' : '') + '<span class="rb-mt">' + fl + '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button></span>' +
+    return (x.go === 'yes' ? '<span class="visually-hidden">You’re going: </span>' : '') + '<span class="rb-mt">' + fl + '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button></span>' +
       '<div class="rb-it-b">' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + (x.away ? '' : dist(x.dist)) + '</div>';
   }
 
@@ -116,15 +118,17 @@
     var h = ' <button type="button" class="rb-act v1-bd-add" data-bd-fill="' + esc(f.key) + '" aria-expanded="' + !!f.open + '"><span>Show more ideas</span><span class="visually-hidden"> for ' + esc(f.when) + '</span>' + CHEV + '</button>';
     return f.open ? h + '<div class="v1-bd-fl" role="group" aria-label="Ideas for ' + esc(f.when) + '"><p class="rb-move-h">' + esc(f.head) + '</p><ul class="v1-ir-list">' + f.rows + '</ul></div>' : h;
   }
+  // The matches they are not going to that kick off in this part, quiet, after what the part holds
+  function nots(b) { return b.not && b.not.length ? '<ul class="rb-things rb-things--in">' + b.not.map(thing).join('') + '</ul>' : ''; }
   function block(b) {
     var body;
-    if (b.m) return '<li class="v1-bd-b is-match"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + (b.m.k === 'tbd' ? '<span class="rb-it rb-it--ko">' + tbd(b.m) + '</span>' : '<span class="rb-it rb-it--m' + (b.m.away ? ' is-away' : '') + '">' + match(b.m) + '</span>') + watchBox(b.w) + '</span></li>';
+    if (b.m) return '<li class="v1-bd-b is-match"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + (b.m.k === 'tbd' ? '<span class="rb-it rb-it--ko">' + tbd(b.m) + '</span>' : '<span class="rb-it rb-it--m' + (b.m.away ? ' is-away' : '') + '">' + match(b.m) + '</span>') + watchBox(b.w) + nots(b) + '</span></li>';
     if (b.s === 'used' && b.taken) body = '<span class="v1-bd-tk">' + esc(b.text) + '</span>';
     else if (b.s === 'used') body = b.idea ? idea(b.idea) : '';
     else if (b.s === 'match') body = '<span class="v1-bd-m">' + esc(b.text) + '</span>';
     else if (b.s === 'off') body = '<span class="v1-bd-off">' + esc(b.text) + '</span>' + (b.stay || '');
     else body = '<span class="v1-bd-free">Nothing planned yet</span>' + fill(b.fill);
-    return '<li class="v1-bd-b is-' + b.s + (b.pre ? ' is-pre' : '') + (b.s === 'used' && !b.taken ? ' has-img' : '') + '"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + body + '</span></li>';
+    return '<li class="v1-bd-b is-' + b.s + (b.pre ? ' is-pre' : '') + (b.s === 'used' && !b.taken ? ' has-img' : '') + '"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + body + nots(b) + '</span></li>';
   }
   function blocks(bs) { return bs && bs.length ? '<ul class="v1-bd-blocks">' + bs.map(block).join('') + '</ul>' : ''; }
   /* Staying longer? Under the last day, a stepper adds days after it; nothing changes until Add */
@@ -157,8 +161,24 @@
     var on = w ? w.offers.filter(function (o) { return o.on; }).map(function (o) { return o.id; }) : [];
     if (wUsed) left = left.filter(function (x) { return !(x.k === 'item' && on.indexOf(x.id) > -1); });
     if (v.stay && v.stay.room > 0) { var hb = bs.filter(function (b) { return b.s === 'off'; }).pop(); if (hb) hb.stay = stayLink(v.stay); }
-    // Anything planned outside the parts comes first; matches they are not at, and later rounds, are quieter and come after
-    var after = left.filter(function (x) { return x.k === 'not'; });
+    // A match they are not at sits, quietly, in the part it kicks off in, so time order and meaning agree (11 Dec 2026, gestalt
+    // review: a 4:10pm match was listed under Evening). Without a part of that name it stays after the parts.
+    var PART = { 'Morning': ['Morning', 'Before the match', 'All day'], 'Afternoon': ['Afternoon', 'All day'], 'Evening': ['Evening'] };
+    var after = left.filter(function (x) {
+      if (x.k !== 'not') return false;
+      var t = x.part && bs.filter(function (b) { return (PART[x.part] || []).indexOf(b.lab) > -1; })[0];
+      if (t) { (t.not = t.not || []).push(x); return false; }
+      return true;
+    });
+    left = left.filter(function (x) { return x.k !== 'not' || after.indexOf(x) > -1; });
+    // Free parts in a row are one part, "Morning and afternoon" (11 Dec 2026, gestalt review: an empty part took as much room
+    // as a full one). It keeps the first part's Show more ideas; once that part is used the other shows on its own again.
+    bs = bs.reduce(function (out, b) {
+      var p = out[out.length - 1];
+      if (p && p.s === 'free' && b.s === 'free' && !p.stay && !b.stay) { p.lab = p.lab + ' and ' + b.lab.toLowerCase(); if (b.not) p.not = (p.not || []).concat(b.not); if (p.fill) p.fill = Object.assign({}, p.fill, { when: p.lab.toLowerCase() }); }
+      else out.push(b);
+      return out;
+    }, []);
     return { blocks: bs, things: left.filter(function (x) { return after.indexOf(x) < 0; }), after: after, watch: wUsed ? null : w };
   }
   function body(v) {
