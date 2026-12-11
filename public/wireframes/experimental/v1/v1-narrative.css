@@ -8,7 +8,7 @@
 .v1-nar { margin-top: var(--space-4); }
 .v1-nar-s { margin: 0 0 var(--space-3); font-size: 24px; line-height: 1.35; }
 .v1-nar-b { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-align: left;
-  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--c-accent); cursor: pointer; border-radius: 2px; }
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: currentColor; cursor: pointer; border-radius: 2px; }
 .v1-nar-b:focus-visible, .v1-nar-day:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 
 
