@@ -181,6 +181,12 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 /* Choose a day, as a calendar (30 Nov 2026). The days of the stay in weeks; each carries its morning and afternoon block, drawn as
    in the plan strip. Solid outline = free for this idea, dashed = busy (added as an option), plain = taken. */
 .tp-pm-pick { display: block; padding: 0 var(--space-4); }
+/* Move and Choose a day (11 Dec 2026, asked for): the foot with Move here sits on the sheet's bottom edge, however short the
+   calendar, as the days sheet's bar does; the calendar scrolls under it when it is taller */
+.cn-pp.tp-pm .cn-pp-body:has(> .tp-pm-pick > .v1-pc-foot) { display: flex; flex-direction: column; padding-bottom: 0; }
+.tp-pm .cn-pp-body > .tp-pm-pick { display: flex; flex-direction: column; align-items: stretch; gap: 0; flex: 1 0 auto; padding-bottom: 0; }
+.tp-pm-pick > .v1-pc-foot { margin-top: auto; }
+.tp-pm .cn-pp-body > .tp-pm-pick > :is(.v1-pc-key, .v1-pc-stp) + .v1-pc-m { margin-top: 0; }   /* flex keeps margins apart: the 16px they shared before */
 .v1-pc-h { margin: var(--space-4) 0 var(--space-1); font-size: var(--fs-xl); line-height: 1.25; }
 .v1-pc-p { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 .v1-pc-stp { margin: 0 0 var(--space-4); }   /* how many days a two-days-or-more idea runs (9 Dec 2026) */
