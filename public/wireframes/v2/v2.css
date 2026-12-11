@@ -276,3 +276,15 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
 /* Safety net (1 Dec 2026): a Home section with the hidden attribute stays hidden on desktop, where shared.css's layout can give a
    section display: grid, which beats the attribute. Retired sections are removed, not hidden; this only catches a mistake */
 #tp-phone #tp-home > section[hidden] { display: none !important; }
+
+/* Articles on a phone: two columns whose rows line up (11 Dec 2026, gestalt review). The staggered masonry left each Add at a
+   different height and the reading order unclear (down the left, then the right, or across). Now each row of two reads across,
+   every picture has the same 4:3 shape, and each Add sits at the foot of its tile, level with its neighbour's. Order and copy
+   are unchanged (sells stay in full); desktop keeps its three columns. */
+@media (max-width: 1023px) {
+  html[data-flow="v2"] #tp-phone #tp-home-reads .tp-reads { columns: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-3); row-gap: var(--space-5); }
+  html[data-flow="v2"] #tp-phone #tp-home-reads .tp-read { display: flex; flex-direction: column; margin-bottom: 0; }
+  html[data-flow="v2"] #tp-phone #tp-home-reads .tp-read-img { aspect-ratio: 4 / 3 !important; }   /* over each picture's own ratio, set inline for the masonry */
+  html[data-flow="v2"] #tp-phone #tp-home-reads .tp-read > .v2-add { margin-top: auto; align-self: flex-start; }
+  html[data-flow="v2"] #tp-phone #tp-home-reads .tp-read-a { margin-bottom: var(--space-3); }
+}

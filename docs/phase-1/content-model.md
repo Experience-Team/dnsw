@@ -17,7 +17,7 @@ Post-Match Highlights (the grid) and opened at `?a=<slug>`.
 | `title` | string | tile heading, page `h1` of the article | not offered |
 | `dek` | string | the sell: under the title on the tile, and the standfirst | left out. **Official copy: always shown in full, never trimmed or rewritten to fit.** |
 | `img` | image key | tile and article picture | an empty frame |
-| `r` | aspect ratio, e.g. `'4 / 3'` | the tile picture's shape in the masonry grid | `'4 / 3'` |
+| `r` | aspect ratio, e.g. `'4 / 3'` | the tile picture's shape in the desktop masonry grid (phones show every picture at 4:3) | `'4 / 3'` |
 | `body` | list of `[kind, ...]`: `h` heading, `p` paragraph, `i` picture with `[i, key, what it shows]` | the article | the page says the article is to come |
 | `q`, `answer` | string, string | the reading block's question and short answer (for search and answer engines) | left out |
 | `facts` | list of `[label, value]` | key facts table (Where, Getting there, Cost, Good for) | left out |
