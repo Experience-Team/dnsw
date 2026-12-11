@@ -48,6 +48,8 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
   that shows once a card is picked (masters/plan-day).
   The plan page's days are drawn like the plan's days (11 Dec 2026, gestalt review): weekday over a big number, no tile;
   the title on the number's line; part labels in quiet grey; the match-day detail stays, lined up under the title.
+- **The dates calendar** (`calMonth` in `v1/v1-third-half.js`, `v1/v1-dates.css`): one mark, an orange dot under their match days;
+  the picked days one soft band with rounded ends, no black discs; later rounds a line under the month; no key (11 Dec 2026).
 - **Step 1 on a phone** (`v1/v1-teams.js`, `grouped()`): the team grid is in two groups, Playing in NSW and Playing elsewhere,
   with no NSW tag on its cards (11 Dec 2026, gestalt review). Home's grid and the Pick another team sheet are grouped too (`gridHTML` in `v1/v1-phase.js`); the desktop hand and Drop goal keep the tag.
 - **The opening sentence**: later rounds on a quiet line of their own (`v1/v1-trip-lines.js`); knockout names without commas.
