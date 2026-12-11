@@ -58,7 +58,11 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   test('with no team every section still works and shows everything', async ({ page }) => {
     await home(page);
     await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);
-    await expect(page.locator('#v2-p1-pick .v2-p1-t-nsw')).toHaveCount(15);   // the teams that play in NSW are marked
+    // grouped, not tagged (11 Dec 2026, gestalt review): 15 teams under Playing in NSW, 9 under Playing elsewhere
+    await expect(page.locator('#v2-p1-pick .v2-p1-grp')).toHaveText(['Playing in NSW', 'Playing elsewhere']);
+    await expect(page.locator('#v2-p1-pick .v2-p1-grid').nth(0).locator('.v2-p1-t')).toHaveCount(15);
+    await expect(page.locator('#v2-p1-pick .v2-p1-grid').nth(1).locator('.v2-p1-t')).toHaveCount(9);
+    await expect(page.locator('#v2-p1-pick .v2-p1-t-nsw')).toHaveCount(0);
     await expect(page.locator('#v2-p1-quiet')).toHaveText('No team? Everything below works without one.');
     await expect(rows(page)).toHaveCount(17);
     await expect(page.locator('#v2-p1-regions > li')).toHaveCount(7);
@@ -351,11 +355,12 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('.tp-foot-promo')).toHaveCount(0);
   });
 
-  test('the team grid\'s cards are one height, on a phone and on desktop', async ({ page }) => {
+  test('the team grid\'s cards are one height in each group, on a phone and on desktop', async ({ page }) => {
     for (const size of [PHONE, { width: 1440, height: 900 }]) {
       await home(page, 'reset', size);
-      const hs = await page.locator('#v2-p1-pick .v2-p1-t').evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().height)))]);
-      expect(hs.length).toBe(1);
+      // Two groups since 11 Dec 2026 (gestalt review): each grid's rows take its tallest card
+      const hs = await page.locator('#v2-p1-pick .v2-p1-grid').evaluateAll((gs) => gs.map((g) => new Set([...g.querySelectorAll('.v2-p1-t')].map((e) => Math.round(e.getBoundingClientRect().height))).size));
+      expect(hs).toEqual([1, 1]);
     }
   });
 

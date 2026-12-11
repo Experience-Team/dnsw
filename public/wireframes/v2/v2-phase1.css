@@ -7,9 +7,13 @@
 #tp-phone .v2-p1-quiet { margin: var(--space-4) 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-3); }
 
 /* ---------- Pick a team ---------- */
-#tp-phone .v2-p1-grid { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
-/* Every team card the same height (30 Nov 2026): each row takes the tallest card's height (a two-line name, the NSW tag), so the
-   grid reads as even tiles; the name stays under the flag and the tag at the foot */
+/* Two groups, Playing in NSW then Playing elsewhere (11 Dec 2026, gestalt review): a quiet label 8px over each grid, 24px
+   between the groups; the NSW tag on the cards is gone */
+#tp-phone .v2-p1-grp { margin: var(--space-4) 0 0; font-size: 13px; font-weight: var(--fw-semi); line-height: 16px; color: var(--c-ink-2); }
+#tp-phone .v2-p1-grid + .v2-p1-grp { margin-top: var(--space-5); }
+#tp-phone .v2-p1-grid { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+/* Every team card the same height (30 Nov 2026): each row takes the tallest card's height (a two-line name), so the
+   grid reads as even tiles; the name stays under the flag */
 #tp-phone .v2-p1-grid { grid-auto-rows: 1fr; }
 #tp-phone .v2-p1-grid > li { display: flex; }
 #tp-phone .v2-p1-grid .v2-p1-t { height: 100%; }
@@ -20,8 +24,6 @@
 #tp-phone .v2-p1-t-f { display: inline-flex; }
 #tp-phone .v2-p1-t-f .tp-fl { display: block; width: 25px; height: 16px; }
 #tp-phone .v2-p1-t-n { grid-column: 1 / -1; min-width: 0; font-weight: var(--fw-semi); line-height: 1.15; overflow-wrap: break-word; hyphens: manual; }
-#tp-phone .v2-p1-t-nsw { align-self: start; justify-self: end; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--c-accent); color: var(--c-ink); font-size: .625rem; font-weight: var(--fw-bold); letter-spacing: .04em; line-height: 1.4; }
-#tp-phone .v2-p1-t.is-on .v2-p1-t-nsw { background: var(--c-surface); }
 #tp-phone .v2-p1-t:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
 #tp-phone .v2-p1-changing { margin: var(--space-4) 0 0; font-size: var(--fs-sm); }
 
@@ -95,3 +97,9 @@
 /* At a glance (3 Dec 2026): the chalk card is the content tint, without its line, like the plan panel and the match cards; the
    colourway and ink cards keep their fills */
 :root[data-theme="hifi"] #tp-phone .tp-gl-card--1 .tp-gl-body { background: var(--c-surface-2); box-shadow: none; }
+/* At 320 CSS pixels (WCAG reflow) a three-across card is too narrow for Zimbabwe at 16px, which broke inside the word: the
+   cards take less padding and the names 14px, so every name keeps its words whole (11 Dec 2026) */
+@media (max-width: 359px) {
+  #tp-phone .v2-p1-t { padding: var(--space-2); }
+  #tp-phone .v2-p1-t-n { font-size: .875rem; }
+}

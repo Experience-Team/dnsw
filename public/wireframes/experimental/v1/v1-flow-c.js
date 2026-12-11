@@ -271,7 +271,7 @@
   if (window.ResizeObserver) new ResizeObserver(sbw).observe(body);
 
   function stepNote(s) {
-    if (s === 'teams') return 'Pick one or more teams to see their matches. Teams marked NSW play a match in NSW.'; // the NSW mark is explained where it is first met (9 Dec 2026, from testing)
+    if (s === 'teams') return 'Pick one or more teams to see their matches.' + (isWide() ? ' Teams marked NSW play a match in NSW.' : ''); // on a phone the grid is grouped by where they play (11 Dec 2026), so there is no mark to explain; the wide hand keeps it
     if (s === 'days') {
       // On a phone the calendar's own line ("Tap your first day, then your last.") and the foot's line already say this,
       // so the note goes and the calendar sits higher (30 Nov 2026)
