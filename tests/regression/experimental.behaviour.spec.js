@@ -69,7 +69,8 @@ test.describe('Phase 2: the question steps (30 Nov 2026)', () => {
   test('the team grid lays itself out again when its width arrives', async ({ page }) => {
     await page.goto(URL);
     await page.getByText('Plan your 3rd half', { exact: true }).first().click();
-    const lefts = () => page.evaluate(() => [...document.querySelectorAll('#tp-fan2 .tp-card2')].slice(0, 4).map((c) => Math.round(c.getBoundingClientRect().left)));
+    // the first row of the grid: Playing in NSW comes first (11 Dec 2026, gestalt review)
+    const lefts = () => page.evaluate(() => ['Australia', 'England', 'Fiji', 'France'].map((n) => Math.round(document.querySelector('#tp-fan2 .tp-card2[data-name="' + n + '"]').getBoundingClientRect().left)));
     await settled(page);   // the cards deal in
     const before = await lefts();
     await page.evaluate(() => { document.querySelectorAll('#tp-fan2 .tp-card2').forEach((c) => { c.style.left = '0px'; }); document.getElementById('tp-fan2-wrap').style.marginRight = '-12px'; });

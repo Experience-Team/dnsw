@@ -27,20 +27,19 @@
 .rb-mt .tp-fl { display: block; width: 20px; height: auto; }
 .rb-img { flex: none; width: 44px; height: 44px; border-radius: 6px; }
 .rb-nm { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); }
-.rb-nm--b { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 24px; text-align: left; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: var(--c-accent); cursor: pointer; align-self: flex-start; }
-/* You're going / Not going (10 Dec 2026): a small label over a match on a day that holds both kinds; the one they are
-   not at is one quiet line, with no flags */
-.rb-go { display: block; font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .04em; text-transform: uppercase; color: var(--c-ink); }
-.rb-it--not .rb-go, .rb-it--not .rb-nm, .rb-it--not .rb-m2 { color: var(--c-ink-3); }
-.rb-it--not .rb-nm { font-weight: var(--fw-semi); }
-/* The clash panel (10 Dec 2026): the warning colour frames it, its heading says what is wrong, and the matches are the Your
+.rb-nm--b { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 24px; text-align: left; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: currentColor; cursor: pointer; align-self: flex-start; }   /* ink, not the accent: the accent means yours (11 Dec 2026, gestalt review) */
+/* A match they are not at (10 Dec 2026): one quiet line, no flags, in the part it kicks off in. No You're going / Not going
+   labels since 11 Dec 2026 (gestalt review) */
+.rb-it--not .rb-nm, .rb-it--not .rb-m2 { color: var(--c-ink-3); }
+.rb-it--not .rb-nm { font-weight: var(--fw-regular, 400); }   /* weight, not a label, says it is not theirs (11 Dec 2026) */
+.rb-things--in { margin: var(--space-2) 0 0; }   /* a match they are not at, in its own part, under what the part holds */
+/* The clash panel (10 Dec 2026): its heading says what is wrong, and the matches are the Your
    matches cards (v1-dates.css), one chosen, saved by Done */
-.rb-cl { margin: 0 0 var(--space-4); padding: var(--space-4); border: 2px solid var(--c-danger); border-radius: var(--radius-md, 8px); background: color-mix(in srgb, var(--c-danger) 6%, var(--c-surface)); }
+.rb-cl { margin: 0 0 var(--space-4); }   /* no frame or tint: one region, the cards (11 Dec 2026, gestalt review) */
 .rb-cl-h { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--c-danger); }
 .rb-cl-i { flex: none; width: 20px; height: 20px; fill: none; }
 .rb-cl-p { margin: var(--space-1) 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink); }
-.rb-cl-done { margin-top: var(--space-4); width: 100%; justify-content: center; }
-.rb-cl-done[disabled] { opacity: .4; cursor: default; }
+.rb-cl-done { margin-top: var(--space-4); width: 100%; justify-content: center; border-color: var(--c-btn); background: var(--c-btn); color: var(--c-on-dark); }   /* a main action, black */
 .rb-m2 { font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 .rb-clash { color: var(--c-danger); }
 .rb-acts { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4); margin-top: var(--space-1, 4px); }

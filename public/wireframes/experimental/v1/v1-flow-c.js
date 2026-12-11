@@ -153,7 +153,7 @@
     return '<li><button type="button" class="tp-ms-c' + (f.a ? ' is-away' : '') + '" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(label) + '">' +
       '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(f.k) + ' Sydney time' : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
       '<span class="tp-ms-n">' + msFlag(teams[0]) + esc(teams[0]) + ' <span class="tp-ms-v">v</span> ' + msFlag(teams[1]) + esc(teams[1]) + '</span>' +
-      '<span class="tp-ms-w">' + esc(where) + (f.a ? '' : ' <span class="tp-tag tp-tag--inline tp-ms-tag">In NSW</span>') + '</span></button></li>';
+      '<span class="tp-ms-w">' + esc(where) + '' + '</span></button></li>';
   }
   function msPicked(list) { return list.filter(function (m) { return tp.goingTo(m); }).length; }
   /* The list is drawn in two places (9 Dec 2026, from testing: nothing led back to it once the plan was open): the step and the
@@ -271,7 +271,7 @@
   if (window.ResizeObserver) new ResizeObserver(sbw).observe(body);
 
   function stepNote(s) {
-    if (s === 'teams') return 'Pick one or more teams to see their matches. Teams marked NSW play a match in NSW.'; // the NSW mark is explained where it is first met (9 Dec 2026, from testing)
+    if (s === 'teams') return 'Pick one or more teams to see their matches.' + (isWide() ? ' Teams marked NSW play a match in NSW.' : ''); // on a phone the grid is grouped by where they play (11 Dec 2026), so there is no mark to explain; the wide hand keeps it
     if (s === 'days') {
       // On a phone the calendar's own line ("Tap your first day, then your last.") and the foot's line already say this,
       // so the note goes and the calendar sits higher (30 Nov 2026)

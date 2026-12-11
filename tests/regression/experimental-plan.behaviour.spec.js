@@ -7,6 +7,40 @@ import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   test.use({ viewport: PHONE });
 
+  // 11 Dec 2026, asked for: Add on an idea's own sheet shows a small toast, only Go to the day
+  test('an idea\u2019s sheet: Add shows a toast that is only Go to the day, which opens the plan on that day', async ({ page }) => {
+    await toPlan(page);
+    const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
+    await card.locator('.v1-ic-main').click();
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Idea for a free day');
+    await page.locator('[data-pm-add]').click();
+    const toast = page.locator('.tp-toast');
+    await expect(toast.locator('.tp-toast-act')).toHaveText('Go to the day');
+    await expect(toast.locator('.tp-toast-txt')).toBeHidden();             // only the link: small and out of the way
+    await toast.locator('.tp-toast-act').click();
+    await settled(page);
+    await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
+    await expect(page.locator('#tp-pm')).toBeHidden();
+  });
+
+  // 11 Dec 2026, asked for: Move from a short sheet rises to the sheet's full height, with Move here on its bottom edge
+  test('Move from an item\u2019s sheet opens at full height, with its foot on the bottom edge', async ({ page }) => {
+    await toPlan(page);
+    const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
+    await card.locator('.tp-add').click();
+    await card.locator('.v1-ic-mv').click();
+    await expect(page.locator('#tp-pm-kind')).toHaveText('On your plan');
+    await page.locator('#tp-pm [data-open^="move:"]').click();
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Move');
+    await settled(page);
+    const m = await page.evaluate(() => {
+      const pm = document.getElementById('tp-pm'), f = pm.querySelector('.v1-pc-foot'), ph = pm.offsetParent;
+      return { h: pm.offsetHeight / ph.clientHeight, gap: pm.getBoundingClientRect().bottom - f.getBoundingClientRect().bottom };
+    });
+    expect(m.h).toBeGreaterThan(0.86);
+    expect(Math.abs(m.gap)).toBeLessThan(1);
+  });
+
   test('a card suggests a day, says it can change, and Add places it', async ({ page }) => {
     await toPlan(page);
     const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
@@ -125,7 +159,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#tp-pm-kind')).toHaveText('Choose a day');
     await page.locator('[data-pc-ok]').click();
     await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
-    await expect(page.locator('.tp-toast')).toContainText(name + ' added to your plan, ');
+    await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('Go to the day');   // 11 Dec 2026: only the link
     await settled(page);
     await expect(pd.locator('.pd-other .v1-ir-t', { hasText: name })).toHaveCount(0);
     await pd.locator('[data-pd-go="1"]').click();                       // the next day now holds it, with half the day free
@@ -199,7 +233,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
 test.describe('Phase 2: Your plan sheet', () => {
   test.use({ viewport: PHONE });
 
-  test('the trip card preview and counts line are gone and Share is a neutral button', async ({ page }) => {
+  test('the trip card preview and counts line are gone and Share is the main action in button ink', async ({ page }) => {
     await toPlan(page);
     await page.locator('.v1-ic:not(.v1-ic--trip) .tp-add').first().click();
     await page.locator('#tp-tl-toggle').click();
@@ -207,7 +241,11 @@ test.describe('Phase 2: Your plan sheet', () => {
     await expect(page.locator('.rb-card-wrap')).toBeHidden();
     const share = page.locator('#tp-tl-share');
     await expect(share).toBeVisible();
-    expect(await share.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe('rgb(31, 31, 31)');
+    // Share and export options is the main action, in the button ink every main action uses (11 Dec 2026, the gestalt review:
+    // the accent means yours, so it is no longer the colourway)
+    const ink = await page.evaluate(() => getComputedStyle(document.getElementById('tp-phone')).getPropertyValue('--c-btn').trim());
+    const probe = await page.evaluate((c) => { const i = document.createElement('i'); i.style.color = c; document.getElementById('tp-phone').appendChild(i); const v = getComputedStyle(i).color; i.remove(); return v; }, ink);
+    expect(await share.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(probe);
   });
 });
 
@@ -378,7 +416,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     const cl = page.locator('[data-blk="m16"] .rb-cl');
     await expect(cl).toContainText('You can’t be at both');
     await expect(cl.locator('.tp-ms-c')).toHaveCount(2);
-    await expect(cl.locator('[data-cl-done]')).toBeDisabled();
+    await expect(cl.locator('[data-cl-done]')).toHaveCount(0);
     await cl.locator('.tp-ms-c').first().click();
     await expect(page.locator('[data-blk="m16"] .rb-cl .tp-ms-c').first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-blk="m16"] .rb-cl .tp-ms-c').first()).toBeFocused();
@@ -390,22 +428,28 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
   // one they have tickets for. A day belongs to the match they are going to; a clash is two they picked
   test('a day with a match they are going to and one they are not: no clash, You’re going first; Going to it after all? makes the clash, settled on the day', async ({ page }) => {
     await toPlanWith(page, ['Wales', 'Australia'], 'Thu 7 Oct', 'Sun 31 Oct');
+    await expect(page.locator('#tp-tl-toggle .tp-tl-lteams')).toBeVisible();   // the closed bar names the teams
     await page.locator('#tp-tl-toggle').click();
+    await expect(page.locator('#tp-tl-toggle .tp-tl-lteams')).toBeHidden();    // open, the sentence names them, not the bar too (11 Dec 2026)
     const cell = page.locator('#pc .v1-pc-d[data-z="15"]');             // Sat 16 Oct: England v Wales in Sydney, Australia v Chile in Brisbane
     await expect(cell).not.toHaveClass(/is-clash/);
     await expect(cell.locator('.pc-th--m')).toHaveCount(1);             // only the flags of the match they are going to
     await cell.click();
     const pd = page.locator('.pd');
     const ms = pd.locator('.rb-it--m');
-    await expect(ms.nth(0)).toContainText('You’re going');
-    await expect(ms.nth(0)).toContainText('England v Wales');
-    await expect(ms.nth(1)).toHaveClass(/rb-it--not/);
-    await expect(ms.nth(1)).toContainText('Not going');
-    await expect(ms.nth(1)).toContainText('Australia v Chile');
+    // In time order (11 Dec 2026, gestalt review): the 4:10pm match they are not at sits quietly in the free part it kicks off
+    // in, merged as Morning and afternoon; the 7:45pm one they are going to is the Evening. No eyebrows: Not going is in its line
+    await expect(ms.nth(0)).toHaveClass(/rb-it--not/);
+    await expect(ms.nth(0)).toContainText('Not going · 4:10pm');
+    await expect(ms.nth(0)).toContainText('Australia v Chile');
+    await expect(pd.locator('.v1-bd-b').first().locator('.v1-bd-l')).toHaveText('Morning and afternoon');
+    await expect(pd.locator('.v1-bd-b').first().locator('.rb-it--not')).toHaveCount(1);
+    await expect(ms.nth(1)).toContainText('England v Wales');
+    await expect(pd.locator('.rb-go')).toHaveCount(0);
     await expect(pd.locator('.rb-warn')).toHaveCount(0);
     await expect(pd.locator('.v1-bd-b.is-match .rb-it--m')).toContainText('England v Wales');   // said once, in the part it kicks off in (11 Dec 2026)
     await expect(pd.locator('.v1-bd-b.is-match .v1-bd-m')).toHaveCount(0);   // no second line repeats it
-    await ms.nth(1).locator('.rb-nm').click();                          // its sheet says so, with the way to change it
+    await ms.nth(0).locator('.rb-nm').click();                          // its sheet says so, with the way to change it
     await expect(page.locator('.tp-pm-not')).toHaveText('You’re not going to this match.');
     await page.locator('.tp-pm-going').click();
     await expect(page.locator('.tp-pm-instead')).toBeFocused();
@@ -418,10 +462,11 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cl.locator('.rb-cl-p')).toContainText('Brisbane and Sydney');
     await expect(cl.locator('[data-cl-pick]')).toHaveCount(2);
     await expect(pd.locator('.rb-things .rb-it--m')).toHaveCount(0);    // the cards are the matches: no rows repeat them
-    await expect(cl.locator('[data-cl-done]')).toBeDisabled();
+    await expect(cl.locator('[data-cl-done]')).toHaveCount(0);
     await cl.locator('[data-cl-pick]').nth(0).click();
     await cl.locator('[data-cl-pick]').nth(1).click();                  // single choice: the second replaces the first
     await expect(cl.locator('[data-cl-pick][aria-pressed="true"]')).toHaveCount(1);
+    await expect(cl.locator('[data-cl-done]')).toBeVisible();          // Done shows once a card is picked (11 Dec 2026)
     await expect(cl.locator('[data-cl-pick]').nth(1)).toBeFocused();
     await page.locator('[data-pm-close]').click();                      // nothing is saved before Done
     await expect(cell).toHaveClass(/is-clash/);
@@ -431,9 +476,9 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cl.locator('[data-cl-pick]').nth(1)).toHaveAttribute('aria-pressed', 'true');   // and the choice is kept
     await cl.locator('[data-cl-done]').click();
     await expect(pd.locator('.rb-cl')).toHaveCount(0);
-    await expect(ms.nth(0)).toContainText('England v Wales');
-    await expect(ms.nth(1)).toContainText('Not going');
-    await expect(ms.nth(1)).toContainText('Australia v Chile');
+    await expect(ms.nth(0)).toContainText('Not going');
+    await expect(ms.nth(0)).toContainText('Australia v Chile');
+    await expect(ms.nth(1)).toContainText('England v Wales');
     await page.locator('[data-pm-close]').click();
     await expect(cell).not.toHaveClass(/is-clash/);
   });
@@ -473,10 +518,13 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cal.locator('.v1-pc-d[data-z="15"] .pc-th--m .tp-fl')).toHaveCount(2);
     await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-th')).toHaveCount(0);
     expect(await cal.locator('.v1-pc-d[data-z="15"]').evaluate((e) => e.offsetHeight)).toBeGreaterThanOrEqual(96);
-    // A cell says its state: empty is dashed with a plus; the match day has room before kick-off, so it keeps its plus
+    // No frame, fill or plus on a cell (11 Dec 2026, the gestalt review): what is on the day is the figure, and a day with
+    // nothing on it has a quieter date
     await expect(cal.locator('.v1-pc-d[data-z="16"]')).toHaveClass(/is-empty/);
-    await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-plus')).toHaveCount(1);
-    await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-empty|is-full|is-clash/);
+    await expect(cal.locator('.pc-plus')).toHaveCount(0);
+    await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-empty|is-clash/);
+    expect(await cal.locator('.v1-pc-d[data-z="15"]').evaluate((e) => getComputedStyle(e).borderTopColor)).toBe('rgba(0, 0, 0, 0)');
+    expect(await cal.locator('.v1-pc-d[data-z="16"] .v1-pc-n').evaluate((e) => getComputedStyle(e).fontWeight)).toBe('400');
     // The opening sentences sit above the calendar, quietly, with their controls
     await expect(page.locator('#rb-nar-1')).toHaveText(/^You’re here between .+ to cheer on Wales\.$/);
     expect(await page.locator('#rb-nar-1').evaluate((e) => getComputedStyle(e).fontSize)).toBe('16px');
@@ -497,6 +545,8 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     // Free days in a row are one band on the calendar and one sheet, whichever is tapped (11 Dec 2026: it was a stepper)
     await expect(cal.locator('.v1-pc-d[data-z="16"]')).toHaveClass(/is-run/);
     await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-run/);
+    await expect(cal.locator('.pc-run')).toHaveText(['3 free days', '4 free days']);   // one line under each run, saying how long it is (11 Dec 2026)
+    await expect(cal.locator('.v1-pc-d[data-z="17"] .pc-run')).toHaveCount(1);   // under its longest stretch in a week: Mon 18 to Wed 20
     await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Wed 20 Oct');
     await expect(pd.locator('.pd-k')).toHaveText('Four free days');
     await expect(cal.locator('.v1-pc-d.is-sel')).toHaveCount(4);

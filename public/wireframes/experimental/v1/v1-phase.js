@@ -65,15 +65,22 @@
     var where = f.a ? VN(f.v) + ', ' + f.a : VN(f.v) + ', ' + cityOf(f);
     return '<li class="v1-p-pm"><span class="v1-p-pm-d">' + esc(f.d) + '</span> <span class="v1-p-pm-t">' + esc(teams) + '</span> <span class="v1-p-pm-w">' + esc(where) + ', ' + esc(kick(f)) + '</span></li>';
   }
+  /* The teams in two groups, Playing in NSW then Playing elsewhere, each a list named by its heading (11 Dec 2026, gestalt
+     review: an NSW tag on 15 of 24 teams marked the majority, so where a team sits now says it). gridN keeps the ids apart
+     when the grid is drawn twice (the page and the team sheet). */
+  var gridN = 0;
   function gridHTML(ts) {
-    return '<ul class="v1-p-grid" aria-label="Teams">' + NAMES.map(function (n) {
-      var t = tp.teams[n], nsw = t.nsw > 0, on = ts.indexOf(n) > -1;
-      return '<li><button type="button" class="v1-p-t' + (on ? ' is-on' : '') + '" data-v1-team="' + esc(n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        '<span class="v1-p-t-f" aria-hidden="true">' + flag(n) + '</span>' +
-        '<span class="v1-p-t-n">' + esc(n) + '</span>' +
-        (nsw ? '<span class="v1-p-t-nsw" aria-hidden="true">NSW</span><span class="visually-hidden">, plays in NSW</span>' : '') +
-        '</button></li>';
-    }).join('') + '</ul>';
+    var k = ++gridN;
+    function list(ns, lab, id) {
+      return '<p class="v1-p-grp" id="' + id + '">' + lab + '</p><ul class="v1-p-grid" aria-labelledby="' + id + '">' + ns.map(function (n) {
+        var on = ts.indexOf(n) > -1;
+        return '<li><button type="button" class="v1-p-t' + (on ? ' is-on' : '') + '" data-v1-team="' + esc(n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="v1-p-t-f" aria-hidden="true">' + flag(n) + '</span>' +
+          '<span class="v1-p-t-n">' + esc(n) + '</span></button></li>';
+      }).join('') + '</ul>';
+    }
+    return '<div class="v1-p-grps">' + list(NAMES.filter(function (n) { return tp.teams[n].nsw > 0; }), 'Playing in NSW', 'v1-p-g' + k + 'a') +
+      list(NAMES.filter(function (n) { return !(tp.teams[n].nsw > 0); }), 'Playing elsewhere', 'v1-p-g' + k + 'b') + '</div>';
   }
   function followHTML(ts) {
     var nsw = FX.filter(function (f) { return !f.a && plays(f, ts); }).sort(byDate), inter = FX.filter(function (f) { return f.a && plays(f, ts); }).sort(byDate), h = '';
@@ -149,7 +156,7 @@
     var t = e.target.closest('.tp-pm-pickteam [data-v1-team]'); if (!t) return;
     var n = t.getAttribute('data-v1-team'), adding = teams().indexOf(n) < 0, btn = pick.querySelector('[data-open="team"]'), at = btn ? btn.getBoundingClientRect().top : null;
     still = true; toggle(n); still = false;
-    var g = t.closest('.v1-p-grid'); if (g) { g.outerHTML = gridHTML(teams()); var nt = document.querySelector('.tp-pm-pickteam [data-v1-team="' + n + '"]'); if (nt) nt.focus({ preventScroll: true }); }
+    var g = t.closest('.v1-p-grps'); if (g) { g.outerHTML = gridHTML(teams()); var nt = document.querySelector('.tp-pm-pickteam [data-v1-team="' + n + '"]'); if (nt) nt.focus({ preventScroll: true }); }
     var nb = pick.querySelector('[data-open="team"]');
     if (nb && at != null && scroller) {
       var d = nb.getBoundingClientRect().top - at;

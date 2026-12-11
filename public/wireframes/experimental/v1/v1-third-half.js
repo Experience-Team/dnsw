@@ -232,21 +232,23 @@
       (tt ? ', ' + tt + ' from ' + esc(VN(f.v)) : '')) + '</p>';
   }
   tp.fanNear = fanNearHtml;
-  /* A day's heading on the plan page (27 Nov 2026): the date as a small tile, so the days can be scanned down the page, and
-     the kind of day beside it with the full date quiet underneath. A run of free days shows its first and last date. The words
+  /* A day's heading on the plan page (27 Nov 2026): the date, so the days can be scanned down the page, and the kind of day
+     beside it with the full date quiet after it. Since 11 Dec 2026 (the gestalt review) the date is drawn as the plan's day
+     row and day sheet draw it (masters/plan-day): the weekday over a big number, no tile, and the day's body hangs to its
+     right, so a day has one shape wherever it shows. A run of free days shows its first and last date. The words
      are the page's own (heading()); anything not in the usual shapes keeps the plain text. */
   // eyebrow (9 Dec 2026, asked for): the kind of day, small above the heading, when the heading names what is on
   // ("Later round" over "Quarter-final 4", "Away day" over the match)
   function narDayHead(when, kind, eyebrow) {
     var m = /^(\w{3}) (\d{1,2}) (\w{3}) · (.+)$/.exec(when), r = /^(\d+) free days? · (.+)$/.exec(when);
     if (m) {
-      var dk = '<span class="v1-dk"><span class="tp-blk-when">' + esc(m[4]) + '</span><small>' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</small></span>';
-      return '<span class="v1-dt' + (kind === 'match' || kind === 'ko' ? ' is-match' : '') + '" aria-hidden="true"><b>' + m[2] + '</b><i>' + m[1] + '</i></span>' +
+      var dk = '<span class="v1-dk"><span class="tp-blk-when">' + esc(m[4]) + '</span></span>'; // the date shows once, in the date column (11 Dec 2026, gestalt review); screen readers hear it below
+      return '<span class="v1-dt' + (kind === 'match' || kind === 'ko' ? ' is-match' : '') + '" aria-hidden="true"><i>' + m[1] + '</i><b>' + m[2] + '</b></span>' +
         (eyebrow ? '<span class="v1-dk-wrap"><small class="v1-dk-eb">' + esc(eyebrow) + '<span class="visually-hidden">: </span></small>' + dk + '</span>' : dk) + '<span class="visually-hidden">, ' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</span>';
     }
     if (r) {
       // One free day: its date, like a match day's tile (a single date has no second number, so it used to be blank); a run: first and last day
-      var nums = /(\d+)\D+(\d+)/.exec(r[2]), one = /^(\w{3}) (\d{1,2}) \w{3}$/.exec(r[2]), tile = one ? '<b>' + one[2] + '</b><i>' + one[1] + '</i>' : '<b>' + (nums ? nums[1] + '–' + nums[2] : (/\d+/.exec(r[2]) || [''])[0]) + '</b>';
+      var nums = /(\d+)\D+(\d+)/.exec(r[2]), one = /^(\w{3}) (\d{1,2}) \w{3}$/.exec(r[2]), tile = one ? '<i>' + one[1] + '</i><b>' + one[2] + '</b>' : '<b>' + (nums ? nums[1] + '–' + nums[2] : (/\d+/.exec(r[2]) || [''])[0]) + '</b>';
       return '<span class="v1-dt is-run' + (one ? ' is-one' : '') + '" aria-hidden="true">' + tile + '</span>' +
         '<span class="v1-dk"><span class="tp-blk-when">' + esc(r[1] + (r[1] === '1' ? ' free day' : ' free days')) + '</span><small>' + esc(r[2]) + '</small></span>';
     }
@@ -2942,7 +2944,7 @@
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pickteam"><h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">Pick another team</h2>' +
-        '<p class="tp-pm-note">Pick as many as you like. Teams marked NSW play matches here.</p>' + window.exHomeTeam.grid() + '</div>';
+        '<p class="tp-pm-note">Pick as many as you like.</p>' + window.exHomeTeam.grid() + '</div>';
       pmBody.scrollTop = 0; pmKind.textContent = 'Your team';
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
@@ -2975,7 +2977,7 @@
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pick tp-pm-move">' + pmMove(mit) + '</div>';
       pmBody.scrollTop = 0; pmKind.textContent = 'Move';
       F.open = { id: id, opener: opener && opener.dataset.open };
-      if (swap) return true;
+      if (swap) { pmTall(); return true; }
       if (stacked) F.showStacked(opener, true); else F.show(true, true);
       tp.say('Move ' + mit.title + ', opened.'); notesRefresh();
       return true;
@@ -3018,7 +3020,7 @@
     pmBody.scrollTop = 0;
     pmKind.textContent = isPick ? 'Choose a day' : isCity ? 'Host city' : isPoi ? (poiP.near === 'village' ? 'Near the fan village' : 'Near the stadium') : isIdea ? 'Idea for a free day' : isIdeas ? 'Ideas for a free day' : isKo ? LR_C + ' in NSW' : isWt ? 'Where to watch in NSW' : isDays ? (dStay ? 'Your trip' : 'Your days') : isMatch ? 'Match' : isItem ? 'On your plan' : x.type === 'product' ? thirdName() : x.type === 'trip' ? (x.t.kind === 'day' ? 'Day trip' : 'Longer trip') : isRoute ? 'Match day' : x.type === 'fanspot' ? 'Where to watch' : (SPOT_TYPE[x.sp.type] || 'Where to watch');
     F.open = { id: id, opener: opener && opener.dataset.open };
-    if (swap) return true; // a sheet over a sheet (pmPush, pmPop): the sheet is already open, only its content changes
+    if (swap) { if (isPick) pmTall(); return true; } // a sheet over a sheet (pmPush, pmPop): the sheet is already open, only its content changes
     if (stacked) {
       // Over the open plan: the stacked-sheet pattern does the motion, scrim, Tab, Escape, drag and focus return
       F.showStacked(opener, isMatch || isDays || isIdeas);
@@ -3029,6 +3031,13 @@
     F.show(asSheet, isMatch || isDays);
     tp.say(isPick ? 'Choose a day for ' + pickI.title + ', opened.' : isCity ? HOSTS[id.slice(5)].title + ', details opened.' : isPoi || isIdea || isItem ? (isPoi ? poiP.title : isIdea ? ideaI.title : x.it.title) + ', details opened.' : isKo || isWt ? pmKind.textContent + ', opened.' : isDays ? (dStay ? 'Where you\u2019re staying, opened.' : 'Your days, opened. Pick your first day, then your last.') : (isMatch ? matchName(x.m.f) + ', ' + x.m.f.d : x.type === 'product' ? x.p.title : x.type === 'trip' ? x.t.title : isRoute ? 'Getting there and back, ' + matchName(x.m.f) : (x.sp || x.s).name) + (asSheet ? ', details opened.' : ', page opened.'));
     notesRefresh();
+  }
+  /* A calendar drilled from a short sheet (Move, Choose a day) rises to the sheet's full height (11 Dec 2026, asked for: it
+     kept the short height it opened at, so the calendar was cut off under Move here). It glides up, and going back keeps it */
+  function pmTall() {
+    if (F.stacked || wideModal() || !pm.classList.contains('is-sheet')) return;
+    var from = pm.offsetHeight; pm.style.height = '88%'; var to = pm.offsetHeight;
+    if (to - from > 1 && !reduce.matches && pm.animate) pm.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 320, easing: 'cubic-bezier(.3, .2, .25, 1)' });
   }
   // Move: tap a day (and a part of it if both are free), then Move here
   pmBody.addEventListener('click', function (e) {
@@ -3100,7 +3109,7 @@
       var inDay = /^day:/.test(F.root || '');   // from a day's sheet in Your plan: it lands on another day, out of view, so a toast says where (check 11)
       tp.addItem(nu); tp.say(line + ' ' + state.added.length + ' added.');
       closePm();
-      if (inDay && !fromList) { setTimeout(function () { tp.toast(i.title + ' added to your plan, ' + pc.when + '.'); }, 0); return; }
+      if (inDay && !fromList) { setTimeout(function () { var sd = seeDayAct(pc.d); tp.toast(sd ? '' : i.title + ' added to your plan, ' + pc.when + '.', sd); }, 0); return; }
       if (fromList) { render(true); renderBlk('#v1-bd-lh, .rb-row .rb-r-date'); return; }   // from the waiting list in Your plan: it leaves the list
       setTimeout(function () { ilRedraw('[data-open="item:' + CSS.escape(nu.id) + '"]', line); planToast(nu.id, i.title, true); }, 0);
     }
@@ -3197,7 +3206,7 @@
     var card = function (m) {
       var f = m.f, nsw = !f.a;
       return '<li class="v1-dm-card' + (nsw ? ' is-nsw' : '') + '"><span class="v1-dm-d">' + esc(dayLabel(m.day)) + '<span class="v1-dm-w"> · ' + esc(f.a ? 'in ' + f.a : CITY[cityOf(f.v)] || cityOf(f.v)) + '</span></span>' +
-        '<span class="v1-dm-n">' + esc(matchName(f)) + (nsw ? ' <span class="tp-tag tp-tag--inline v1-dm-tag">In NSW</span>' : '') + '</span></li>';
+        '<span class="v1-dm-n">' + esc(matchName(f)) + '</span></li>';   // the place is said in words above (Sydney, or in Brisbane): no In NSW tag (11 Dec 2026, gestalt review)
     };
     return '<section class="v1-dm" aria-labelledby="v1-dm-h"><h4 class="v1-dm-h" id="v1-dm-h">Your matches</h4><ul class="v1-dm-c" tabindex="0" aria-labelledby="v1-dm-h">' + ms.map(card).join('') + '</ul></section>';
   }
@@ -3340,22 +3349,22 @@
     var days = calDays(cal), nb = cal.querySelector('.tp-cal-d[data-' + attr + '="' + to + '"]') || (to < d ? days[0] : days[days.length - 1]);
     if (nb && nb !== b) { setStop(cal, nb); nb.focus({ preventScroll: false }); }
   });
-  /* The key to the calendar's marks (26 Nov 2026; it went with the strip and is back): two entries, each only when that mark
-     is on the calendar. It sits between the Your matches list and the calendar (above the calendar where there is no list).
-     Interstate matches are not marked, so they are not keyed. Screen readers hear each day's own label, so it is hidden from them. */
-  function calKeyHtml(ms) {
-    var items = [];
-    if (Object.keys(ms || {}).length) items.push('<span class="v1-k v1-k-mine">' + (tp.rugby() ? 'Match in NSW' : 'Your match in NSW') + '</span>');
-    if (Object.keys(koDays()).length) items.push('<span class="v1-k v1-k-ko">Later rounds</span>');
-    return items.length ? '<p class="v1-cal-key" aria-hidden="true">' + items.join('') + '</p>' : '';
+  /* No key (11 Dec 2026, gestalt review: a legend was a sign the marks were not self-evident). The calendar has one mark, the
+     orange dot under a day with one of their matches, which the Your matches cards above it name. The later rounds are one quiet
+     line under the month they are in, not a mark on each day. */
+  function koLineHtml(mo, kd) {
+    var ds = Object.keys(kd).map(Number).filter(function (d) { return new Date(Date.UTC(2027, 9, 1 + d)).getUTCMonth() === mo; }).sort(function (a, b) { return a - b; });
+    if (!ds.length) return '';
+    var ns = ds.map(function (d) { return new Date(Date.UTC(2027, 9, 1 + d)).getUTCDate(); });
+    return '<p class="tp-cal-ko">Later rounds in NSW on ' + (ns.length > 1 ? ns.slice(0, -1).join(', ') + ' and ' + ns[ns.length - 1] : ns[0]) + ' ' + (mo === 9 ? 'Oct' : 'Nov') + '</p>';
   }
-  function calMonth(y, mo, ms, sel, attr, key) {
+  function calMonth(y, mo, ms, sel, attr) {
     sel = sel === undefined ? dsel : sel; attr = attr || 'dday';
     var kd = koDays();
     // Monday-first weeks; days outside 29 Sep to 15 Nov are shown but cannot be picked
     var first = new Date(Date.UTC(y, mo, 1)), lead = (first.getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
     var name = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][mo];
-    var h = '<div class="tp-cal-m">' + (key ? '<div class="tp-cal-hrow"><h4 class="tp-cal-h">' + name + ' ' + y + '</h4>' + key + '</div>' : '<h4 class="tp-cal-h">' + name + ' ' + y + '</h4>') + '<div class="tp-cal-g" role="group" aria-label="' + name + ' ' + y + '">' +
+    var h = '<div class="tp-cal-m"><h4 class="tp-cal-h">' + name + ' ' + y + '</h4>' + koLineHtml(mo, kd) + '<div class="tp-cal-g" role="group" aria-label="' + name + ' ' + y + '">' +
       ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(function (d) { return '<span class="tp-cal-wd" aria-hidden="true">' + d + '</span>'; }).join('');
     var start = Math.round((first - Date.UTC(2027, 9, 1)) / 864e5) - lead, cells = Math.ceil((lead + days) / 7) * 7;
     cells = Math.min(cells, Math.ceil((RMAX - start + 1) / 7) * 7); // no weeks after 15 Nov
@@ -3388,7 +3397,7 @@
     var sum = !dsel ? 'Tap your first day, then your last.' : dsel.z === null ? 'First day: ' + dayLabel(dsel.a) + '. Now tap your last day.'
       : tp.isoRange(isoOf(dsel.a), isoOf(dsel.z)) + ' · ' + n + (n === 1 ? ' day' : ' days') + (Object.keys(ms).length ? ', ' + matchCount(inN) : '');
     h += '<h2 class="cn-pp-title" id="tp-pm-title">Your days in NSW</h2><p class="tp-days-note">' + esc(WHY) + '</p>' +
-      '<div class="tp-cal">' + calMonth(2027, 9, ms, undefined, undefined, calKeyHtml(ms)) + calMonth(2027, 10, ms) + '</div>' +
+      '<div class="tp-cal">' + calMonth(2027, 9, ms) + calMonth(2027, 10, ms) + '</div>' +
       // Fixed to the bottom of the sheet (16 Nov): the calendar runs below the fold, so what is picked and Use these
       // dates stay in view and it is clear the plan waits for that tap
       '<div class="tp-days-bar"><p class="tp-days-draft" hidden></p><p class="tp-days-sum" aria-live="polite">' + esc(sum) + '</p>' +
@@ -3619,6 +3628,8 @@
     b.querySelector('.tp-pm-add-l').innerHTML = addLabel(on, on ? 'Added' : 'Add');
     tp.say(it.title + (on ? ' added to your plan on ' + it.day + '. ' : ' removed from your plan. ') + state.added.length + ' added.');
     planToast(it.id, it.title, on);
+    // An idea's own sheet (11 Dec 2026, asked for): the day it landed on is out of view, so a small toast offers Go to the day
+    if (on && F.open && F.open.id.indexOf('idea:') === 0) ideaToast(it.id, it.title);
   });
   pm.addEventListener('change', function (e) { if (e.target.id === 'tp-splace-sel') pickPlace('s', e.target.parentNode, e.target.value); });
   pm.addEventListener('input', function (e) {
@@ -3729,6 +3740,28 @@
     if (!it) return;
     if (it.unplaced) tp.toast(title + ' saved. It goes ' + (it.fixed ? 'on ' + it.fixed + ' once you set your days.' : 'into a free day once ' + (stay() ? 'one fits it.' : 'you set your days.')), act);
     else tp.toast(title + ' added to your plan, ' + it.day + '.', act);
+  }
+  /* Go to the day (11 Dec 2026, asked for), the toast after an idea is added, on its own: it takes them to the day an idea landed on. Drilled
+     from a day's sheet, it goes back to that sheet, turned to the day; over the plan, the sheet closes and the day's sheet
+     opens; from the page, the sheet closes and the plan opens on the day */
+  function seeDayAct(d) {
+    var P = window.tpPlan; if (!P || !P.showDay || d == null || isNaN(d)) return null;
+    return { label: 'Go to the day', fn: function () {
+      var at = -1; F.history.forEach(function (h, k) { if (/^day:/.test(h.id)) at = k; });
+      if (F.open && at > -1) { while (F.history.length > at) pmPop(); P.showDay(d); return; }
+      var opener = (F.history[0] && F.history[0].openerEl) || F.openerEl, planOpen = document.getElementById('tp-tl').classList.contains('is-open');
+      var stacked = F.stacked;
+      if (F.open) { pmClearHistory(); closePm(); }
+      if (!planOpen) { tp.openPlanDay(d, opener && document.contains(opener) ? opener : null); return; }
+      // Over the plan: the day's sheet opens once this one has gone
+      if (stacked && !reduce.matches) setTimeout(function () { P.showDay(d); }, 360); else P.showDay(d);
+    } };
+  }
+  function ideaToast(id, title) {
+    var it = addedItem(id); if (!it || it.unplaced || !it.day) return;
+    var d = null; try { d = tp.dayOf(it.day); } catch (e) { d = null; }
+    // Small and out of the way (11 Dec 2026, asked for): only the link, as the Added button and screen readers already say it
+    var sd = seeDayAct(d); if (sd) setTimeout(function () { tp.toast('', sd); }, 0);
   }
   function flash(sec) { sec.classList.remove('is-changed'); void sec.offsetWidth; sec.classList.add('is-changed'); }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
@@ -3915,7 +3948,7 @@
         (step === 'days' ? stepMatchesHtml() : '') +
         // The summary of the dates sits above the calendar (28 Nov 2026), so on a phone it is seen without scrolling past two months
         '<p class="tp-days-sum v1-cal-sum" aria-live="polite">' + esc(askSum(asel)) + '</p>' +
-        '<div class="tp-cal v1-cal">' + calMonth(2027, 9, dMatches(), asel, 'cday', calKeyHtml(dMatches())) + calMonth(2027, 10, dMatches(), asel, 'cday') + '</div>' +
+        '<div class="tp-cal v1-cal">' + calMonth(2027, 9, dMatches(), asel, 'cday') + calMonth(2027, 10, dMatches(), asel, 'cday') + '</div>' +
         (askError ? '<p class="tp-ask-err" role="alert">' + esc(askError) + '</p>' : '') +
         ((askUndo.length || has || (askDraft && (askDraft.from || askDraft.to))) ? '<div class="tp-ask-acts tp-ask-acts--links">' +
           (askUndo.length ? '<button type="button" class="tp-link tp-ico-link" data-act="undo">' + I_UNDO + 'Undo</button>' : '') +

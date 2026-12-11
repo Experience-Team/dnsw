@@ -118,7 +118,7 @@ What it has:
 
 | File | What it holds |
 | --- | --- |
-| `v2-phase1.js` | Draws and runs Pick a team (all 24 teams, the 15 that play in NSW marked, one tap, no confirm; the grid stays once picked, with the team's card under it; a team with no NSW match), and the Share card. The map and match list, the regions (Go beyond the match) and the FAQs are shared components (below). The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
+| `v2-phase1.js` | Draws and runs Pick a team (all 24 teams in two groups, Playing in NSW and Playing elsewhere, one tap, no confirm; the grid stays once picked, with the team's card under it; a team with no NSW match), and the Share card. The map and match list, the regions (Go beyond the match) and the FAQs are shared components (below). The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
 | `v2-phase1.css` | Its styles (`v2-p1-`). |
 | `v2-fanspots.js` | Sample fan zones, fan villages and pubs for the map's Fan zones and pubs layer, a copy of `../masters/fan-spots/`. Every detail is sample. |
 | `../prototype-pick-your-team-desktop.html` | Phase 1 at 1440 x 900, scaled to fit the window, so the desktop layout shows whatever the window size or zoom. |
