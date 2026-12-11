@@ -138,7 +138,7 @@ test.describe('Plan day on the test bed', () => {
   });
 
   test('each switch shows its state: a clash chosen, Show more ideas, Move opens a calendar, Staying longer, the row picked, long names', async ({ page: p }) => {
-    await expect((await draw(p, 'day=clash')).locator('[data-cl-done]')).toBeDisabled();
+    await expect((await draw(p, 'day=clash')).locator('[data-cl-done]')).toHaveCount(0);
     await expect((await draw(p, 'day=clash&pick=1')).locator('[data-cl-pick][aria-pressed="true"]')).toHaveCount(1);
     await expect((await draw(p, 'ideas=1')).locator('.v1-bd-fl .v1-ir')).toHaveCount(2);
     await expect((await draw(p, 'plan=half')).locator('.rb-act[data-open="move:i:x"]')).toHaveAttribute('aria-haspopup', 'dialog');   // Move opens the page's calendar (11 Dec 2026)

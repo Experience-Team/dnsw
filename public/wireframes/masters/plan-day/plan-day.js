@@ -79,7 +79,8 @@
       '<div class="rb-it-b">' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + (x.away ? '' : dist(x.dist)) + '</div>';
   }
 
-  /* ---------- A clash: the matches as the Your matches cards, one chosen, saved by Done ---------- */
+  /* ---------- A clash: the matches as the Your matches cards, one chosen, saved by Done. One level deep (11 Dec 2026, gestalt
+     review): a red line says what is wrong, the cards sit straight on the day, and Done shows once a card is picked ---------- */
   function clash(c) {
     return '<div class="rb-cl" role="group" aria-labelledby="' + esc(c.id) + '"><p class="rb-cl-h" id="' + esc(c.id) + '">' + WARN + '<span>' + esc(c.title) + '</span></p>' +
       '<p class="rb-cl-p">' + esc(c.text) + '</p><ul class="tp-ms-l rb-cl-l">' +
@@ -89,7 +90,7 @@
           '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(m.time) + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICK + '</span></span>' +
           '<span class="tp-ms-n">' + (m.teams.length === 2 ? fl(m.teams[0]) + esc(m.teams[0].name) + ' <span class="tp-ms-v">v</span> ' + fl(m.teams[1]) + esc(m.teams[1].name) : esc(m.name)) + '</span>' +
           '<span class="tp-ms-w">' + esc(m.where) + '</span></button></li>';
-      }).join('') + '</ul><button type="button" class="tp-pill rb-cl-done" data-cl-done="' + c.d + '"' + (c.chosen ? '' : ' disabled') + '>Done</button></div>';
+      }).join('') + '</ul>' + (c.chosen ? '<button type="button" class="tp-pill rb-cl-done" data-cl-done="' + c.d + '">Done</button>' : '') + '</div>';
   }
 
   /* ---------- Where to watch: "Watch it at [fan zone]" with Add (no time: the match line has it) ---------- */
