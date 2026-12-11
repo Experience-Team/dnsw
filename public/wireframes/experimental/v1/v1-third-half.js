@@ -232,21 +232,23 @@
       (tt ? ', ' + tt + ' from ' + esc(VN(f.v)) : '')) + '</p>';
   }
   tp.fanNear = fanNearHtml;
-  /* A day's heading on the plan page (27 Nov 2026): the date as a small tile, so the days can be scanned down the page, and
-     the kind of day beside it with the full date quiet underneath. A run of free days shows its first and last date. The words
+  /* A day's heading on the plan page (27 Nov 2026): the date, so the days can be scanned down the page, and the kind of day
+     beside it with the full date quiet after it. Since 11 Dec 2026 (the gestalt review) the date is drawn as the plan's day
+     row and day sheet draw it (masters/plan-day): the weekday over a big number, no tile, and the day's body hangs to its
+     right, so a day has one shape wherever it shows. A run of free days shows its first and last date. The words
      are the page's own (heading()); anything not in the usual shapes keeps the plain text. */
   // eyebrow (9 Dec 2026, asked for): the kind of day, small above the heading, when the heading names what is on
   // ("Later round" over "Quarter-final 4", "Away day" over the match)
   function narDayHead(when, kind, eyebrow) {
     var m = /^(\w{3}) (\d{1,2}) (\w{3}) · (.+)$/.exec(when), r = /^(\d+) free days? · (.+)$/.exec(when);
     if (m) {
-      var dk = '<span class="v1-dk"><span class="tp-blk-when">' + esc(m[4]) + '</span><small>' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</small></span>';
-      return '<span class="v1-dt' + (kind === 'match' || kind === 'ko' ? ' is-match' : '') + '" aria-hidden="true"><b>' + m[2] + '</b><i>' + m[1] + '</i></span>' +
+      var dk = '<span class="v1-dk"><span class="tp-blk-when">' + esc(m[4]) + '</span></span>'; // the date shows once, in the date column (11 Dec 2026, gestalt review); screen readers hear it below
+      return '<span class="v1-dt' + (kind === 'match' || kind === 'ko' ? ' is-match' : '') + '" aria-hidden="true"><i>' + m[1] + '</i><b>' + m[2] + '</b></span>' +
         (eyebrow ? '<span class="v1-dk-wrap"><small class="v1-dk-eb">' + esc(eyebrow) + '<span class="visually-hidden">: </span></small>' + dk + '</span>' : dk) + '<span class="visually-hidden">, ' + esc(m[1] + ' ' + m[2] + ' ' + m[3]) + '</span>';
     }
     if (r) {
       // One free day: its date, like a match day's tile (a single date has no second number, so it used to be blank); a run: first and last day
-      var nums = /(\d+)\D+(\d+)/.exec(r[2]), one = /^(\w{3}) (\d{1,2}) \w{3}$/.exec(r[2]), tile = one ? '<b>' + one[2] + '</b><i>' + one[1] + '</i>' : '<b>' + (nums ? nums[1] + '–' + nums[2] : (/\d+/.exec(r[2]) || [''])[0]) + '</b>';
+      var nums = /(\d+)\D+(\d+)/.exec(r[2]), one = /^(\w{3}) (\d{1,2}) \w{3}$/.exec(r[2]), tile = one ? '<i>' + one[1] + '</i><b>' + one[2] + '</b>' : '<b>' + (nums ? nums[1] + '–' + nums[2] : (/\d+/.exec(r[2]) || [''])[0]) + '</b>';
       return '<span class="v1-dt is-run' + (one ? ' is-one' : '') + '" aria-hidden="true">' + tile + '</span>' +
         '<span class="v1-dk"><span class="tp-blk-when">' + esc(r[1] + (r[1] === '1' ? ' free day' : ' free days')) + '</span><small>' + esc(r[2]) + '</small></span>';
     }
