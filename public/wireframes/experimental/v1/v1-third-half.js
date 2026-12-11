@@ -1845,7 +1845,8 @@
       IL_FILTERS.map(function (f) { return '<button type="button" class="v1-il-chip" data-il-filter="' + esc(f) + '" aria-pressed="' + (f === ilFilter) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
     var trips = ilFilter === 'All' || ilFilter === 'Full day' ? tp.tripC() : [];
     h += show.length || trips.length ? '<ul class="v1-il-list">' + trips.map(ilTripCard).join('') + show.map(function (i) { return ilCard(i, g); }).join('') + '</ul>' : '<p class="tp-empty">No ideas of that length yet.</p>';
-    if (all.length > show.length) h += '<button type="button" class="v1-il-more" data-il-more>Show more</button>';
+    // One look for show more (11 Dec 2026, gestalt review): the plan's quiet pill with its chevron, not a full-width outlined box
+    if (all.length > show.length) h += '<button type="button" class="v1-il-more" data-il-more><span>Show more ideas</span><svg class="v1-il-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
     h += ilPile(g) + '<p class="visually-hidden" role="status" id="v1-il-live"></p>';   // the waiting list sits under the list, so adding to it moves nothing above
     ilPrev = cur;
     // One confirmation for an idea add (30 Nov 2026): the toast with Undo; the plan bar no longer flashes "Added to …", but its
