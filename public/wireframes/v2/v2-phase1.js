@@ -73,15 +73,19 @@
     var where = f.a ? VN(f.v) + ', ' + f.a : VN(f.v) + ', ' + cityOf(f);
     return '<li class="v2-p1-pm"><span class="v2-p1-pm-d">' + esc(f.d) + '</span> <span class="v2-p1-pm-t">' + esc(teams) + '</span> <span class="v2-p1-pm-w">' + esc(where) + ', ' + esc(kick(f)) + '</span></li>';
   }
+  /* The teams in two groups, Playing in NSW then Playing elsewhere, each a list named by its heading (11 Dec 2026, gestalt
+     review: an NSW tag on 15 of 24 teams marked the majority, so where a team sits now says it) */
   function gridHTML(cur) {
-    return '<ul class="v2-p1-grid" aria-label="Teams">' + NAMES.map(function (n) {
-      var t = tp.teams[n], nsw = t.nsw > 0, on = n === cur;
-      return '<li><button type="button" class="v2-p1-t' + (on ? ' is-on' : '') + '" data-v2-team="' + esc(n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        '<span class="v2-p1-t-f" aria-hidden="true">' + flag(n) + '</span>' +
-        '<span class="v2-p1-t-n">' + esc(n) + '</span>' +
-        (nsw ? '<span class="v2-p1-t-nsw" aria-hidden="true">NSW</span><span class="visually-hidden">, plays in NSW</span>' : '') +
-        '</button></li>';
-    }).join('') + '</ul>';
+    function list(ns, lab, id) {
+      return '<p class="v2-p1-grp" id="' + id + '">' + lab + '</p><ul class="v2-p1-grid" aria-labelledby="' + id + '">' + ns.map(function (n) {
+        var on = n === cur;
+        return '<li><button type="button" class="v2-p1-t' + (on ? ' is-on' : '') + '" data-v2-team="' + esc(n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="v2-p1-t-f" aria-hidden="true">' + flag(n) + '</span>' +
+          '<span class="v2-p1-t-n">' + esc(n) + '</span></button></li>';
+      }).join('') + '</ul>';
+    }
+    return '<div class="v2-p1-grps">' + list(NAMES.filter(function (n) { return tp.teams[n].nsw > 0; }), 'Playing in NSW', 'v2-p1-ga') +
+      list(NAMES.filter(function (n) { return !(tp.teams[n].nsw > 0); }), 'Playing elsewhere', 'v2-p1-gb') + '</div>';
   }
   function flagSrc(n) { var m = /src="([^"]+)"/.exec(flag(n)); return m ? m[1] : ''; }
   /* Following (30 Nov 2026): the team's card is the moment the page turns to their side. It wears the colourway (the fan's own),

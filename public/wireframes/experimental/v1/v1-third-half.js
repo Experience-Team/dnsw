@@ -2944,7 +2944,7 @@
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pickteam"><h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">Pick another team</h2>' +
-        '<p class="tp-pm-note">Pick as many as you like. Teams marked NSW play matches here.</p>' + window.exHomeTeam.grid() + '</div>';
+        '<p class="tp-pm-note">Pick as many as you like.</p>' + window.exHomeTeam.grid() + '</div>';
       pmBody.scrollTop = 0; pmKind.textContent = 'Your team';
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
@@ -3206,7 +3206,7 @@
     var card = function (m) {
       var f = m.f, nsw = !f.a;
       return '<li class="v1-dm-card' + (nsw ? ' is-nsw' : '') + '"><span class="v1-dm-d">' + esc(dayLabel(m.day)) + '<span class="v1-dm-w"> · ' + esc(f.a ? 'in ' + f.a : CITY[cityOf(f.v)] || cityOf(f.v)) + '</span></span>' +
-        '<span class="v1-dm-n">' + esc(matchName(f)) + (nsw ? ' <span class="tp-tag tp-tag--inline v1-dm-tag">In NSW</span>' : '') + '</span></li>';
+        '<span class="v1-dm-n">' + esc(matchName(f)) + '</span></li>';   // the place is said in words above (Sydney, or in Brisbane): no In NSW tag (11 Dec 2026, gestalt review)
     };
     return '<section class="v1-dm" aria-labelledby="v1-dm-h"><h4 class="v1-dm-h" id="v1-dm-h">Your matches</h4><ul class="v1-dm-c" tabindex="0" aria-labelledby="v1-dm-h">' + ms.map(card).join('') + '</ul></section>';
   }
@@ -3349,22 +3349,22 @@
     var days = calDays(cal), nb = cal.querySelector('.tp-cal-d[data-' + attr + '="' + to + '"]') || (to < d ? days[0] : days[days.length - 1]);
     if (nb && nb !== b) { setStop(cal, nb); nb.focus({ preventScroll: false }); }
   });
-  /* The key to the calendar's marks (26 Nov 2026; it went with the strip and is back): two entries, each only when that mark
-     is on the calendar. It sits between the Your matches list and the calendar (above the calendar where there is no list).
-     Interstate matches are not marked, so they are not keyed. Screen readers hear each day's own label, so it is hidden from them. */
-  function calKeyHtml(ms) {
-    var items = [];
-    if (Object.keys(ms || {}).length) items.push('<span class="v1-k v1-k-mine">' + (tp.rugby() ? 'Match in NSW' : 'Your match in NSW') + '</span>');
-    if (Object.keys(koDays()).length) items.push('<span class="v1-k v1-k-ko">Later rounds</span>');
-    return items.length ? '<p class="v1-cal-key" aria-hidden="true">' + items.join('') + '</p>' : '';
+  /* No key (11 Dec 2026, gestalt review: a legend was a sign the marks were not self-evident). The calendar has one mark, the
+     orange dot under a day with one of their matches, which the Your matches cards above it name. The later rounds are one quiet
+     line under the month they are in, not a mark on each day. */
+  function koLineHtml(mo, kd) {
+    var ds = Object.keys(kd).map(Number).filter(function (d) { return new Date(Date.UTC(2027, 9, 1 + d)).getUTCMonth() === mo; }).sort(function (a, b) { return a - b; });
+    if (!ds.length) return '';
+    var ns = ds.map(function (d) { return new Date(Date.UTC(2027, 9, 1 + d)).getUTCDate(); });
+    return '<p class="tp-cal-ko">Later rounds in NSW on ' + (ns.length > 1 ? ns.slice(0, -1).join(', ') + ' and ' + ns[ns.length - 1] : ns[0]) + ' ' + (mo === 9 ? 'Oct' : 'Nov') + '</p>';
   }
-  function calMonth(y, mo, ms, sel, attr, key) {
+  function calMonth(y, mo, ms, sel, attr) {
     sel = sel === undefined ? dsel : sel; attr = attr || 'dday';
     var kd = koDays();
     // Monday-first weeks; days outside 29 Sep to 15 Nov are shown but cannot be picked
     var first = new Date(Date.UTC(y, mo, 1)), lead = (first.getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
     var name = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][mo];
-    var h = '<div class="tp-cal-m">' + (key ? '<div class="tp-cal-hrow"><h4 class="tp-cal-h">' + name + ' ' + y + '</h4>' + key + '</div>' : '<h4 class="tp-cal-h">' + name + ' ' + y + '</h4>') + '<div class="tp-cal-g" role="group" aria-label="' + name + ' ' + y + '">' +
+    var h = '<div class="tp-cal-m"><h4 class="tp-cal-h">' + name + ' ' + y + '</h4>' + koLineHtml(mo, kd) + '<div class="tp-cal-g" role="group" aria-label="' + name + ' ' + y + '">' +
       ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(function (d) { return '<span class="tp-cal-wd" aria-hidden="true">' + d + '</span>'; }).join('');
     var start = Math.round((first - Date.UTC(2027, 9, 1)) / 864e5) - lead, cells = Math.ceil((lead + days) / 7) * 7;
     cells = Math.min(cells, Math.ceil((RMAX - start + 1) / 7) * 7); // no weeks after 15 Nov
@@ -3397,7 +3397,7 @@
     var sum = !dsel ? 'Tap your first day, then your last.' : dsel.z === null ? 'First day: ' + dayLabel(dsel.a) + '. Now tap your last day.'
       : tp.isoRange(isoOf(dsel.a), isoOf(dsel.z)) + ' · ' + n + (n === 1 ? ' day' : ' days') + (Object.keys(ms).length ? ', ' + matchCount(inN) : '');
     h += '<h2 class="cn-pp-title" id="tp-pm-title">Your days in NSW</h2><p class="tp-days-note">' + esc(WHY) + '</p>' +
-      '<div class="tp-cal">' + calMonth(2027, 9, ms, undefined, undefined, calKeyHtml(ms)) + calMonth(2027, 10, ms) + '</div>' +
+      '<div class="tp-cal">' + calMonth(2027, 9, ms) + calMonth(2027, 10, ms) + '</div>' +
       // Fixed to the bottom of the sheet (16 Nov): the calendar runs below the fold, so what is picked and Use these
       // dates stay in view and it is clear the plan waits for that tap
       '<div class="tp-days-bar"><p class="tp-days-draft" hidden></p><p class="tp-days-sum" aria-live="polite">' + esc(sum) + '</p>' +
@@ -3948,7 +3948,7 @@
         (step === 'days' ? stepMatchesHtml() : '') +
         // The summary of the dates sits above the calendar (28 Nov 2026), so on a phone it is seen without scrolling past two months
         '<p class="tp-days-sum v1-cal-sum" aria-live="polite">' + esc(askSum(asel)) + '</p>' +
-        '<div class="tp-cal v1-cal">' + calMonth(2027, 9, dMatches(), asel, 'cday', calKeyHtml(dMatches())) + calMonth(2027, 10, dMatches(), asel, 'cday') + '</div>' +
+        '<div class="tp-cal v1-cal">' + calMonth(2027, 9, dMatches(), asel, 'cday') + calMonth(2027, 10, dMatches(), asel, 'cday') + '</div>' +
         (askError ? '<p class="tp-ask-err" role="alert">' + esc(askError) + '</p>' : '') +
         ((askUndo.length || has || (askDraft && (askDraft.from || askDraft.to))) ? '<div class="tp-ask-acts tp-ask-acts--links">' +
           (askUndo.length ? '<button type="button" class="tp-link tp-ico-link" data-act="undo">' + I_UNDO + 'Undo</button>' : '') +

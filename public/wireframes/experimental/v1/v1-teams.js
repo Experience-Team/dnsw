@@ -397,8 +397,29 @@
      there they are 16px taller, to keep the same room under the name as the others */
   function gridH() { return fan2Wrap && fan2Wrap.closest('.sb-ob') ? G.h + 16 : G.h; }
   function slotGrid(k) {
-    var row = Math.floor(k / G.cols), col = k % G.cols, w = '((100% - ' + (G.x0 * 2 + G.gap * (G.cols - 1)) + 'px) / ' + G.cols + ')';
-    return { css: true, left: 'calc(' + G.x0 + 'px + ' + col + ' * (' + w + ' + ' + G.gap + 'px))', top: G.y0 + row * (gridH() + G.gap), w: 'calc' + w, h: gridH(), origin: '50% 50%', a: 0, z: k };
+    var gp = grouped() ? groupAt(k) : null, kk = gp ? gp.k : k, y = gp ? gp.y : G.y0;
+    var row = Math.floor(kk / G.cols), col = kk % G.cols, w = '((100% - ' + (G.x0 * 2 + G.gap * (G.cols - 1)) + 'px) / ' + G.cols + ')';
+    return { css: true, left: 'calc(' + G.x0 + 'px + ' + col + ' * (' + w + ' + ' + G.gap + 'px))', top: y + row * (gridH() + G.gap), w: 'calc' + w, h: gridH(), origin: '50% 50%', a: 0, z: k };
+  }
+  /* Step 1's grid in two groups (11 Dec 2026, gestalt review): Playing in NSW, then Playing elsewhere, each under a quiet
+     heading, 24px apart, in place of an NSW tag on 15 of 24 cards. Proximity says who plays here; every card is the same
+     shape. The hand and Home's grid keep the tag. seq is put in group order while grouped, so the arrow keys follow it. */
+  var GH = { lab: 32, between: 24 }, gHeads = null;
+  function grouped() { return fcGrid() && !(fan2Wrap && fan2Wrap.closest('.sb-ob')); }   // not in Drop goal's team step, which has its own frame
+  function cardInNsw(i) { var c = CARDS[i]; return !!(c.rugby || c.nsw > 0); }
+  function groupCounts() { var a = seq.filter(cardInNsw).length; return { a: a, b: seq.length - a }; }
+  function groupTops() { var n = groupCounts(), rowsA = Math.ceil(n.a / G.cols), y1 = G.y0 + GH.lab, y2 = y1 + (n.a ? rowsA * (gridH() + G.gap) - G.gap + GH.between : 0) + GH.lab; return { y1: y1, y2: y2, n: n }; }
+  function groupAt(k) { var t = groupTops(); return k < t.n.a ? { k: k, y: t.y1 } : { k: k - t.n.a, y: t.y2 }; }
+  function groupHeight() { var t = groupTops(); return t.y2 + Math.ceil(t.n.b / G.cols) * (gridH() + G.gap) - G.gap + G.y0; }
+  function groupHeads() {
+    if (!fan2Wrap) return;
+    if (!gHeads) {
+      gHeads = ['Playing in NSW', 'Playing elsewhere'].map(function (t) { var h = document.createElement('p'); h.className = 'tp-grp-h'; h.textContent = t; h.hidden = true; fan2Wrap.appendChild(h); return h; });
+    }
+    var on = grouped(), t = groupTops();
+    fan2Wrap.classList.toggle('is-grouped', on);
+    gHeads[0].hidden = !on || !t.n.a; gHeads[1].hidden = !on || !t.n.b;
+    gHeads[0].style.top = (t.y1 - GH.lab) + 'px'; gHeads[1].style.top = (t.y2 - GH.lab) + 'px';
   }
   /* The grid's places come from the wrap's width. If it was laid out while hidden (width 0: on a phone the cards could all sit
      piled at the left edge when the questions first opened, 30 Nov 2026), lay it out again once it has a width, and whenever
@@ -410,6 +431,9 @@
   function gridHeight(n) { return G.y0 * 2 + Math.ceil(n / G.cols) * (gridH() + G.gap) - G.gap; }
   function sync2(animate) {
     if (!cards2) return;
+    seq.sort(grouped() ? function (x, y) { return (cardInNsw(y) - cardInNsw(x)) || x - y; } : function (x, y) { return x - y; });
+    groupHeads();
+    if (grid() && fan2Wrap) fan2Wrap.style.height = (grouped() ? groupHeight() : gridHeight(seq.length)) + 'px';
     var vis = seq.filter(function (i) { return true; }), n = vis.length;
     // The grid fills the box: drop any width and offset the wider fan left on it (3 Dec 2026)
     if (grid() && fan2) { fan2.style.width = ''; fan2.style.right = ''; fan2.style.left = ''; fan2Wrap.classList.add('is-grid'); }
@@ -437,7 +461,7 @@
     if (!fan2) return;
     fan2Wrap.hidden = false;
     fan2Wrap.classList.toggle('is-grid', grid());
-    fan2Wrap.style.height = grid() ? gridHeight(seq.length) + 'px' : '';
+    fan2Wrap.style.height = grid() ? (grouped() ? groupHeight() : gridHeight(seq.length)) + 'px' : '';
     fitHand();
     sync2(!!animate);
     deal2();

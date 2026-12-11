@@ -435,15 +435,19 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await cell.click();
     const pd = page.locator('.pd');
     const ms = pd.locator('.rb-it--m');
-    await expect(ms.nth(0)).toContainText('You’re going');
-    await expect(ms.nth(0)).toContainText('England v Wales');
-    await expect(ms.nth(1)).toHaveClass(/rb-it--not/);
-    await expect(ms.nth(1)).toContainText('Not going');
-    await expect(ms.nth(1)).toContainText('Australia v Chile');
+    // In time order (11 Dec 2026, gestalt review): the 4:10pm match they are not at sits quietly in the free part it kicks off
+    // in, merged as Morning and afternoon; the 7:45pm one they are going to is the Evening. No eyebrows: Not going is in its line
+    await expect(ms.nth(0)).toHaveClass(/rb-it--not/);
+    await expect(ms.nth(0)).toContainText('Not going · 4:10pm');
+    await expect(ms.nth(0)).toContainText('Australia v Chile');
+    await expect(pd.locator('.v1-bd-b').first().locator('.v1-bd-l')).toHaveText('Morning and afternoon');
+    await expect(pd.locator('.v1-bd-b').first().locator('.rb-it--not')).toHaveCount(1);
+    await expect(ms.nth(1)).toContainText('England v Wales');
+    await expect(pd.locator('.rb-go')).toHaveCount(0);
     await expect(pd.locator('.rb-warn')).toHaveCount(0);
     await expect(pd.locator('.v1-bd-b.is-match .rb-it--m')).toContainText('England v Wales');   // said once, in the part it kicks off in (11 Dec 2026)
     await expect(pd.locator('.v1-bd-b.is-match .v1-bd-m')).toHaveCount(0);   // no second line repeats it
-    await ms.nth(1).locator('.rb-nm').click();                          // its sheet says so, with the way to change it
+    await ms.nth(0).locator('.rb-nm').click();                          // its sheet says so, with the way to change it
     await expect(page.locator('.tp-pm-not')).toHaveText('You’re not going to this match.');
     await page.locator('.tp-pm-going').click();
     await expect(page.locator('.tp-pm-instead')).toBeFocused();
@@ -470,9 +474,9 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cl.locator('[data-cl-pick]').nth(1)).toHaveAttribute('aria-pressed', 'true');   // and the choice is kept
     await cl.locator('[data-cl-done]').click();
     await expect(pd.locator('.rb-cl')).toHaveCount(0);
-    await expect(ms.nth(0)).toContainText('England v Wales');
-    await expect(ms.nth(1)).toContainText('Not going');
-    await expect(ms.nth(1)).toContainText('Australia v Chile');
+    await expect(ms.nth(0)).toContainText('Not going');
+    await expect(ms.nth(0)).toContainText('Australia v Chile');
+    await expect(ms.nth(1)).toContainText('England v Wales');
     await page.locator('[data-pm-close]').click();
     await expect(cell).not.toHaveClass(/is-clash/);
   });
