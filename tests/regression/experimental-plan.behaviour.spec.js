@@ -7,18 +7,17 @@ import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   test.use({ viewport: PHONE });
 
-  // 11 Dec 2026, asked for: Add on an idea's own sheet says where it landed, with See the day, as after a move
-  test('an idea\u2019s sheet: Add shows a toast with See the day, which opens the plan on that day', async ({ page }) => {
+  // 11 Dec 2026, asked for: Add on an idea's own sheet shows a small toast, only Go to the day
+  test('an idea\u2019s sheet: Add shows a toast that is only Go to the day, which opens the plan on that day', async ({ page }) => {
     await toPlan(page);
     const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
     await card.locator('.v1-ic-main').click();
     await expect(page.locator('#tp-pm-kind')).toHaveText('Idea for a free day');
     await page.locator('[data-pm-add]').click();
     const toast = page.locator('.tp-toast');
-    await expect(toast).toContainText(' added to your plan, ');
-    const day = await page.evaluate(() => { const a = window.tpPicker.state.added; return a[a.length - 1].day; });
-    await expect(toast).toContainText(day);
-    await toast.locator('.tp-toast-act', { hasText: 'See the day' }).click();
+    await expect(toast.locator('.tp-toast-act')).toHaveText('Go to the day');
+    await expect(toast.locator('.tp-toast-txt')).toBeHidden();             // only the link: small and out of the way
+    await toast.locator('.tp-toast-act').click();
     await settled(page);
     await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
     await expect(page.locator('#tp-pm')).toBeHidden();
@@ -160,7 +159,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#tp-pm-kind')).toHaveText('Choose a day');
     await page.locator('[data-pc-ok]').click();
     await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
-    await expect(page.locator('.tp-toast')).toContainText(name + ' added to your plan, ');
+    await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('Go to the day');   // 11 Dec 2026: only the link
     await settled(page);
     await expect(pd.locator('.pd-other .v1-ir-t', { hasText: name })).toHaveCount(0);
     await pd.locator('[data-pd-go="1"]').click();                       // the next day now holds it, with half the day free

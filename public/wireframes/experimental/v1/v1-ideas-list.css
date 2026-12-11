@@ -102,6 +102,7 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 @media (prefers-reduced-motion: reduce) { .v1-tl-b.is-land, .v1-tl-blocks.is-sweep .v1-tl-b.is-used { animation: none; } }
 
 /* The toast's close cross, and room under the ideas list so the last control clears a two-line toast (30 Nov 2026) */
+.tp-toast-txt:empty { display: none; }   /* a toast that is only its link: Go to the day after an idea is added (11 Dec 2026) */
 .tp-toast-x { flex: none; width: 28px; height: 28px; margin: -2px -6px -2px 0; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
 .tp-toast-x:active { transform: scale(.96); }
 .tp-toast .tp-toast-x:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }

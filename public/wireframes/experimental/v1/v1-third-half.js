@@ -3109,7 +3109,7 @@
       var inDay = /^day:/.test(F.root || '');   // from a day's sheet in Your plan: it lands on another day, out of view, so a toast says where (check 11)
       tp.addItem(nu); tp.say(line + ' ' + state.added.length + ' added.');
       closePm();
-      if (inDay && !fromList) { setTimeout(function () { tp.toast(i.title + ' added to your plan, ' + pc.when + '.', seeDayAct(pc.d)); }, 0); return; }
+      if (inDay && !fromList) { setTimeout(function () { var sd = seeDayAct(pc.d); tp.toast(sd ? '' : i.title + ' added to your plan, ' + pc.when + '.', sd); }, 0); return; }
       if (fromList) { render(true); renderBlk('#v1-bd-lh, .rb-row .rb-r-date'); return; }   // from the waiting list in Your plan: it leaves the list
       setTimeout(function () { ilRedraw('[data-open="item:' + CSS.escape(nu.id) + '"]', line); planToast(nu.id, i.title, true); }, 0);
     }
@@ -3628,7 +3628,7 @@
     b.querySelector('.tp-pm-add-l').innerHTML = addLabel(on, on ? 'Added' : 'Add');
     tp.say(it.title + (on ? ' added to your plan on ' + it.day + '. ' : ' removed from your plan. ') + state.added.length + ' added.');
     planToast(it.id, it.title, on);
-    // An idea's own sheet (11 Dec 2026, asked for): the day it landed on is out of view, so a toast says where, with See the day
+    // An idea's own sheet (11 Dec 2026, asked for): the day it landed on is out of view, so a small toast offers Go to the day
     if (on && F.open && F.open.id.indexOf('idea:') === 0) ideaToast(it.id, it.title);
   });
   pm.addEventListener('change', function (e) { if (e.target.id === 'tp-splace-sel') pickPlace('s', e.target.parentNode, e.target.value); });
@@ -3741,12 +3741,12 @@
     if (it.unplaced) tp.toast(title + ' saved. It goes ' + (it.fixed ? 'on ' + it.fixed + ' once you set your days.' : 'into a free day once ' + (stay() ? 'one fits it.' : 'you set your days.')), act);
     else tp.toast(title + ' added to your plan, ' + it.day + '.', act);
   }
-  /* See the day (11 Dec 2026, asked for), as on the toast after a move: it takes them to the day an idea landed on. Drilled
+  /* Go to the day (11 Dec 2026, asked for), the toast after an idea is added, on its own: it takes them to the day an idea landed on. Drilled
      from a day's sheet, it goes back to that sheet, turned to the day; over the plan, the sheet closes and the day's sheet
      opens; from the page, the sheet closes and the plan opens on the day */
   function seeDayAct(d) {
     var P = window.tpPlan; if (!P || !P.showDay || d == null || isNaN(d)) return null;
-    return { label: 'See the day', fn: function () {
+    return { label: 'Go to the day', fn: function () {
       var at = -1; F.history.forEach(function (h, k) { if (/^day:/.test(h.id)) at = k; });
       if (F.open && at > -1) { while (F.history.length > at) pmPop(); P.showDay(d); return; }
       var opener = (F.history[0] && F.history[0].openerEl) || F.openerEl, planOpen = document.getElementById('tp-tl').classList.contains('is-open');
@@ -3760,7 +3760,8 @@
   function ideaToast(id, title) {
     var it = addedItem(id); if (!it || it.unplaced || !it.day) return;
     var d = null; try { d = tp.dayOf(it.day); } catch (e) { d = null; }
-    setTimeout(function () { tp.toast(title + ' added to your plan, ' + it.day + '.', seeDayAct(d)); }, 0);
+    // Small and out of the way (11 Dec 2026, asked for): only the link, as the Added button and screen readers already say it
+    var sd = seeDayAct(d); if (sd) setTimeout(function () { tp.toast('', sd); }, 0);
   }
   function flash(sec) { sec.classList.remove('is-changed'); void sec.offsetWidth; sec.classList.add('is-changed'); }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
