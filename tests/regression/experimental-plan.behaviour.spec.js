@@ -473,10 +473,13 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cal.locator('.v1-pc-d[data-z="15"] .pc-th--m .tp-fl')).toHaveCount(2);
     await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-th')).toHaveCount(0);
     expect(await cal.locator('.v1-pc-d[data-z="15"]').evaluate((e) => e.offsetHeight)).toBeGreaterThanOrEqual(96);
-    // A cell says its state: empty is dashed with a plus; the match day has room before kick-off, so it keeps its plus
+    // No frame, fill or plus on a cell (11 Dec 2026, the gestalt review): what is on the day is the figure, and a day with
+    // nothing on it has a quieter date
     await expect(cal.locator('.v1-pc-d[data-z="16"]')).toHaveClass(/is-empty/);
-    await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-plus')).toHaveCount(1);
-    await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-empty|is-full|is-clash/);
+    await expect(cal.locator('.pc-plus')).toHaveCount(0);
+    await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-empty|is-clash/);
+    expect(await cal.locator('.v1-pc-d[data-z="15"]').evaluate((e) => getComputedStyle(e).borderTopColor)).toBe('rgba(0, 0, 0, 0)');
+    expect(await cal.locator('.v1-pc-d[data-z="16"] .v1-pc-n').evaluate((e) => getComputedStyle(e).fontWeight)).toBe('400');
     // The opening sentences sit above the calendar, quietly, with their controls
     await expect(page.locator('#rb-nar-1')).toHaveText(/^You’re here between .+ to cheer on Wales\.$/);
     expect(await page.locator('#rb-nar-1').evaluate((e) => getComputedStyle(e).fontSize)).toBe('16px');
@@ -497,6 +500,8 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     // Free days in a row are one band on the calendar and one sheet, whichever is tapped (11 Dec 2026: it was a stepper)
     await expect(cal.locator('.v1-pc-d[data-z="16"]')).toHaveClass(/is-run/);
     await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-run/);
+    await expect(cal.locator('.pc-run')).toHaveText(['3 free days', '4 free days']);   // one line under each run, saying how long it is (11 Dec 2026)
+    await expect(cal.locator('.v1-pc-d[data-z="17"] .pc-run')).toHaveCount(1);   // under its longest stretch in a week: Mon 18 to Wed 20
     await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Wed 20 Oct');
     await expect(pd.locator('.pd-k')).toHaveText('Four free days');
     await expect(cal.locator('.v1-pc-d.is-sel')).toHaveCount(4);
