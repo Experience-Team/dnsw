@@ -152,7 +152,7 @@
     var part = kmin === null ? '' : kmin >= 1080 ? 'Evening' : kmin >= 720 ? 'Afternoon' : 'Morning';   // the part of the day it kicks off in
     if (x.k === 'tbd') return { k: 'tbd', name: x.name, ko: koSub(f), when: when, where: VN(f.v) + ', ' + f.p, dist: distData(tp.venueLL(f.v)), part: part };
     var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : x.key || '', op = sheet ? ['data-open', 'match:' + key] : ['data-dc-match', key];
-    if (x.go === 'no') return { k: 'not', name: x.name, open: op, when: when, place: f.a || f.p, far: !!x.far };
+    if (x.go === 'no') return { k: 'not', name: x.name, open: op, when: when, place: f.a || f.p, far: !!x.far, part: part };   // part: it sits in its own time (11 Dec 2026)
     return { k: 'match', name: x.name, open: op, ko: koSub(f), when: when, watch: x.k === 'watch', part: part, away: !!f.a, go: x.go === 'yes' ? 'yes' : '', flags: flags(f),
       where: f.a ? 'Played in ' + f.a : VN(f.v) + ', ' + f.p, dist: f.a ? null : distData(tp.venueLL(f.v)) };
   }
