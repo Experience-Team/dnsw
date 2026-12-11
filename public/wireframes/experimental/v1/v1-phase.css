@@ -8,9 +8,13 @@
 #tp-phone .v1-p-quiet { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
 
 /* ---------- Pick a team ---------- */
-#tp-phone .v1-p-grid { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
-/* Every team card the same height (30 Nov 2026): each row takes the tallest card's height (a two-line name, the NSW tag), so the
-   grid reads as even tiles; the name stays under the flag and the tag at the foot */
+/* Two groups, Playing in NSW then Playing elsewhere (11 Dec 2026, gestalt review): a quiet label 8px over each grid, 24px
+   between the groups; the NSW tag on the cards is gone */
+#tp-phone .v1-p-grp { margin: var(--space-4) 0 0; font-size: 13px; font-weight: var(--fw-semi); line-height: 16px; color: var(--c-ink-2); }
+#tp-phone .v1-p-grid + .v1-p-grp { margin-top: var(--space-5); }
+#tp-phone .v1-p-grid { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+/* Every team card the same height (30 Nov 2026): each row takes the tallest card's height (a two-line name), so the
+   grid reads as even tiles; the name stays under the flag */
 #tp-phone .v1-p-grid { grid-auto-rows: 1fr; }
 #tp-phone .v1-p-grid > li { display: flex; }
 #tp-phone .v1-p-grid .v1-p-t { height: 100%; }
@@ -21,8 +25,6 @@
 #tp-phone .v1-p-t-f { display: inline-flex; }
 #tp-phone .v1-p-t-f .tp-fl { display: block; width: 25px; height: 16px; }
 #tp-phone .v1-p-t-n { grid-column: 1 / -1; min-width: 0; font-weight: var(--fw-semi); line-height: 1.15; overflow-wrap: break-word; hyphens: manual; }
-#tp-phone .v1-p-t-nsw { align-self: start; justify-self: end; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--c-accent); color: var(--c-ink); font-size: .625rem; font-weight: var(--fw-bold); letter-spacing: .04em; line-height: 1.4; }
-#tp-phone .v1-p-t.is-on .v1-p-t-nsw { background: var(--c-paper, #faf7f0); }
 #tp-phone .v1-p-t:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
 #tp-phone .v1-p-changing { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); }
 
@@ -90,4 +92,4 @@
 
 }
 /* Pick another team's sheet: the same grid across the sheet's width (the sheet body shrink-wraps its children) */
-#tp-phone .tp-pm-pickteam .v1-p-grid { align-self: stretch; }
+#tp-phone .tp-pm-pickteam .v1-p-grps { align-self: stretch; }

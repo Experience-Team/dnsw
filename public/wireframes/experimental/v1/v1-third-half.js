@@ -2944,7 +2944,7 @@
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pickteam"><h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">Pick another team</h2>' +
-        '<p class="tp-pm-note">Pick as many as you like. Teams marked NSW play matches here.</p>' + window.exHomeTeam.grid() + '</div>';
+        '<p class="tp-pm-note">Pick as many as you like.</p>' + window.exHomeTeam.grid() + '</div>';
       pmBody.scrollTop = 0; pmKind.textContent = 'Your team';
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
