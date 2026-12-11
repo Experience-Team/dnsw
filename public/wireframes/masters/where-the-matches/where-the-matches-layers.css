@@ -15,7 +15,7 @@
 #tp-phone .__P__wm-dot i::after { content: ""; position: absolute; inset: -8px; }   /* a 28px target round a 12px mark */
 #tp-phone .__P__wm-dot.is-fz i { border-radius: 2px; transform: rotate(45deg); }
 #tp-phone .__P__wm-dot.is-pub i { border-radius: 2px; }
-#tp-phone .__P__wm-dot.is-added i { background: var(--c-ink); }   /* in Your plan */
+#tp-phone .__P__wm-dot.is-added i { background: var(--c-accent); }   /* in Your plan: orange, as orange means yours (11 Dec 2026, gestalt review) */
 #tp-phone .__P__wm-dot b { position: absolute; left: 10px; top: -10px; padding: 1px 6px; border-radius: 3px; background: color-mix(in srgb, var(--c-surface) 92%, transparent); color: var(--c-ink); font-size: .75rem; font-weight: 400; line-height: 18px; white-space: nowrap; transition: opacity .35s var(--ease-out); }   /* the name is part of the pin's button: a tap on it opens the pin, as a tap on the mark does (2 Dec 2026) */
 #tp-phone .__P__wm-dot-e { margin-right: 4px; font-size: .6875rem; transition: none; }   /* the idea pins' lightbulb, before the name (2 Dec 2026); it shows and hides with its label, never animating on its own (a page-wide reduced-motion rule otherwise gave it a 1ms visibility transition) */
 #tp-phone .__P__wm-dot.is-l b { left: auto; right: 10px; }
@@ -31,10 +31,11 @@
 #tp-phone .__P__wm-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: .75rem; line-height: 18px; color: var(--c-ink-2); }
 #tp-phone .__P__wm-key-i { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 #tp-phone .__P__wm-key-m { flex: none; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; background: var(--c-float, #fff); border: 2px solid var(--c-ink); }
-#tp-phone .__P__wm-key-m.is-stadium { width: 14px; height: 14px; border: 2px solid var(--c-float, #fff); background: var(--c-accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+/* Stadiums in ink, not the brand orange (11 Dec 2026, gestalt review): orange means yours, and every stadium is not */
+#tp-phone .__P__wm-key-m.is-stadium { width: 14px; height: 14px; border: 2px solid var(--c-float, #fff); background: var(--c-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
 #tp-phone .__P__wm-key-m.is-fz { margin: 0 2px; border-radius: 2px; transform: rotate(45deg); }
 #tp-phone .__P__wm-key-m.is-pub { border-radius: 2px; }
-#tp-phone .__P__wm-key-m.is-added { background: var(--c-ink); }
+#tp-phone .__P__wm-key-m.is-added { background: var(--c-accent); }
 /* Full screen, the key sits inside the map at its foot, on a panel like the switches; the one under the map is out of sight then */
 #tp-phone .__P__wm-key.is-in { display: none; }
 #tp-phone .__P__wm-map.is-full .__P__wm-key.is-in { display: flex; position: absolute; left: var(--space-4); bottom: var(--space-4); z-index: 3; max-width: calc(100% - 32px); margin: 0; padding: 6px 12px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--c-surface) 94%, transparent); box-shadow: 0 1px 4px rgba(17, 17, 17, .18); }
