@@ -382,7 +382,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     const cl = page.locator('[data-blk="m16"] .rb-cl');
     await expect(cl).toContainText('You can’t be at both');
     await expect(cl.locator('.tp-ms-c')).toHaveCount(2);
-    await expect(cl.locator('[data-cl-done]')).toBeDisabled();
+    await expect(cl.locator('[data-cl-done]')).toHaveCount(0);
     await cl.locator('.tp-ms-c').first().click();
     await expect(page.locator('[data-blk="m16"] .rb-cl .tp-ms-c').first()).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-blk="m16"] .rb-cl .tp-ms-c').first()).toBeFocused();
@@ -422,10 +422,11 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cl.locator('.rb-cl-p')).toContainText('Brisbane and Sydney');
     await expect(cl.locator('[data-cl-pick]')).toHaveCount(2);
     await expect(pd.locator('.rb-things .rb-it--m')).toHaveCount(0);    // the cards are the matches: no rows repeat them
-    await expect(cl.locator('[data-cl-done]')).toBeDisabled();
+    await expect(cl.locator('[data-cl-done]')).toHaveCount(0);
     await cl.locator('[data-cl-pick]').nth(0).click();
     await cl.locator('[data-cl-pick]').nth(1).click();                  // single choice: the second replaces the first
     await expect(cl.locator('[data-cl-pick][aria-pressed="true"]')).toHaveCount(1);
+    await expect(cl.locator('[data-cl-done]')).toBeVisible();          // Done shows once a card is picked (11 Dec 2026)
     await expect(cl.locator('[data-cl-pick]').nth(1)).toBeFocused();
     await page.locator('[data-pm-close]').click();                      // nothing is saved before Done
     await expect(cell).toHaveClass(/is-clash/);

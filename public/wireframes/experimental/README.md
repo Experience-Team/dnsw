@@ -44,6 +44,8 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
   blocks around kick-off in `stayGrid` ("Watching … at …").
 - **No team**: every NSW group match in the days is on the plan (`tlShownAll` in `v1/v1-teams.js`); the sentence counts them.
   A same-day clash shows the clash panel (pick one, Done) at the top of the plan page's day block (11 Dec 2026).
+  The clash panel is one level deep (11 Dec 2026, gestalt review): a red line, the cards straight on the day, and a black Done
+  that shows once a card is picked (masters/plan-day).
   The plan page's days are drawn like the plan's days (11 Dec 2026, gestalt review): weekday over a big number, no tile;
   the title on the number's line; part labels in quiet grey; the match-day detail stays, lined up under the title.
 - **The opening sentence**: later rounds on a quiet line of their own (`v1/v1-trip-lines.js`); knockout names without commas.
