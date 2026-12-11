@@ -7,6 +7,40 @@ import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   test.use({ viewport: PHONE });
 
+  // 11 Dec 2026, asked for: Add on an idea's own sheet shows a small toast, only Go to the day
+  test('an idea\u2019s sheet: Add shows a toast that is only Go to the day, which opens the plan on that day', async ({ page }) => {
+    await toPlan(page);
+    const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
+    await card.locator('.v1-ic-main').click();
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Idea for a free day');
+    await page.locator('[data-pm-add]').click();
+    const toast = page.locator('.tp-toast');
+    await expect(toast.locator('.tp-toast-act')).toHaveText('Go to the day');
+    await expect(toast.locator('.tp-toast-txt')).toBeHidden();             // only the link: small and out of the way
+    await toast.locator('.tp-toast-act').click();
+    await settled(page);
+    await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
+    await expect(page.locator('#tp-pm')).toBeHidden();
+  });
+
+  // 11 Dec 2026, asked for: Move from a short sheet rises to the sheet's full height, with Move here on its bottom edge
+  test('Move from an item\u2019s sheet opens at full height, with its foot on the bottom edge', async ({ page }) => {
+    await toPlan(page);
+    const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
+    await card.locator('.tp-add').click();
+    await card.locator('.v1-ic-mv').click();
+    await expect(page.locator('#tp-pm-kind')).toHaveText('On your plan');
+    await page.locator('#tp-pm [data-open^="move:"]').click();
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Move');
+    await settled(page);
+    const m = await page.evaluate(() => {
+      const pm = document.getElementById('tp-pm'), f = pm.querySelector('.v1-pc-foot'), ph = pm.offsetParent;
+      return { h: pm.offsetHeight / ph.clientHeight, gap: pm.getBoundingClientRect().bottom - f.getBoundingClientRect().bottom };
+    });
+    expect(m.h).toBeGreaterThan(0.86);
+    expect(Math.abs(m.gap)).toBeLessThan(1);
+  });
+
   test('a card suggests a day, says it can change, and Add places it', async ({ page }) => {
     await toPlan(page);
     const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
@@ -125,7 +159,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#tp-pm-kind')).toHaveText('Choose a day');
     await page.locator('[data-pc-ok]').click();
     await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
-    await expect(page.locator('.tp-toast')).toContainText(name + ' added to your plan, ');
+    await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('Go to the day');   // 11 Dec 2026: only the link
     await settled(page);
     await expect(pd.locator('.pd-other .v1-ir-t', { hasText: name })).toHaveCount(0);
     await pd.locator('[data-pd-go="1"]').click();                       // the next day now holds it, with half the day free

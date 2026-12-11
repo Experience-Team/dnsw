@@ -2977,7 +2977,7 @@
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pick tp-pm-move">' + pmMove(mit) + '</div>';
       pmBody.scrollTop = 0; pmKind.textContent = 'Move';
       F.open = { id: id, opener: opener && opener.dataset.open };
-      if (swap) return true;
+      if (swap) { pmTall(); return true; }
       if (stacked) F.showStacked(opener, true); else F.show(true, true);
       tp.say('Move ' + mit.title + ', opened.'); notesRefresh();
       return true;
@@ -3020,7 +3020,7 @@
     pmBody.scrollTop = 0;
     pmKind.textContent = isPick ? 'Choose a day' : isCity ? 'Host city' : isPoi ? (poiP.near === 'village' ? 'Near the fan village' : 'Near the stadium') : isIdea ? 'Idea for a free day' : isIdeas ? 'Ideas for a free day' : isKo ? LR_C + ' in NSW' : isWt ? 'Where to watch in NSW' : isDays ? (dStay ? 'Your trip' : 'Your days') : isMatch ? 'Match' : isItem ? 'On your plan' : x.type === 'product' ? thirdName() : x.type === 'trip' ? (x.t.kind === 'day' ? 'Day trip' : 'Longer trip') : isRoute ? 'Match day' : x.type === 'fanspot' ? 'Where to watch' : (SPOT_TYPE[x.sp.type] || 'Where to watch');
     F.open = { id: id, opener: opener && opener.dataset.open };
-    if (swap) return true; // a sheet over a sheet (pmPush, pmPop): the sheet is already open, only its content changes
+    if (swap) { if (isPick) pmTall(); return true; } // a sheet over a sheet (pmPush, pmPop): the sheet is already open, only its content changes
     if (stacked) {
       // Over the open plan: the stacked-sheet pattern does the motion, scrim, Tab, Escape, drag and focus return
       F.showStacked(opener, isMatch || isDays || isIdeas);
@@ -3031,6 +3031,13 @@
     F.show(asSheet, isMatch || isDays);
     tp.say(isPick ? 'Choose a day for ' + pickI.title + ', opened.' : isCity ? HOSTS[id.slice(5)].title + ', details opened.' : isPoi || isIdea || isItem ? (isPoi ? poiP.title : isIdea ? ideaI.title : x.it.title) + ', details opened.' : isKo || isWt ? pmKind.textContent + ', opened.' : isDays ? (dStay ? 'Where you\u2019re staying, opened.' : 'Your days, opened. Pick your first day, then your last.') : (isMatch ? matchName(x.m.f) + ', ' + x.m.f.d : x.type === 'product' ? x.p.title : x.type === 'trip' ? x.t.title : isRoute ? 'Getting there and back, ' + matchName(x.m.f) : (x.sp || x.s).name) + (asSheet ? ', details opened.' : ', page opened.'));
     notesRefresh();
+  }
+  /* A calendar drilled from a short sheet (Move, Choose a day) rises to the sheet's full height (11 Dec 2026, asked for: it
+     kept the short height it opened at, so the calendar was cut off under Move here). It glides up, and going back keeps it */
+  function pmTall() {
+    if (F.stacked || wideModal() || !pm.classList.contains('is-sheet')) return;
+    var from = pm.offsetHeight; pm.style.height = '88%'; var to = pm.offsetHeight;
+    if (to - from > 1 && !reduce.matches && pm.animate) pm.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 320, easing: 'cubic-bezier(.3, .2, .25, 1)' });
   }
   // Move: tap a day (and a part of it if both are free), then Move here
   pmBody.addEventListener('click', function (e) {
@@ -3102,7 +3109,7 @@
       var inDay = /^day:/.test(F.root || '');   // from a day's sheet in Your plan: it lands on another day, out of view, so a toast says where (check 11)
       tp.addItem(nu); tp.say(line + ' ' + state.added.length + ' added.');
       closePm();
-      if (inDay && !fromList) { setTimeout(function () { tp.toast(i.title + ' added to your plan, ' + pc.when + '.'); }, 0); return; }
+      if (inDay && !fromList) { setTimeout(function () { var sd = seeDayAct(pc.d); tp.toast(sd ? '' : i.title + ' added to your plan, ' + pc.when + '.', sd); }, 0); return; }
       if (fromList) { render(true); renderBlk('#v1-bd-lh, .rb-row .rb-r-date'); return; }   // from the waiting list in Your plan: it leaves the list
       setTimeout(function () { ilRedraw('[data-open="item:' + CSS.escape(nu.id) + '"]', line); planToast(nu.id, i.title, true); }, 0);
     }
@@ -3621,6 +3628,8 @@
     b.querySelector('.tp-pm-add-l').innerHTML = addLabel(on, on ? 'Added' : 'Add');
     tp.say(it.title + (on ? ' added to your plan on ' + it.day + '. ' : ' removed from your plan. ') + state.added.length + ' added.');
     planToast(it.id, it.title, on);
+    // An idea's own sheet (11 Dec 2026, asked for): the day it landed on is out of view, so a small toast offers Go to the day
+    if (on && F.open && F.open.id.indexOf('idea:') === 0) ideaToast(it.id, it.title);
   });
   pm.addEventListener('change', function (e) { if (e.target.id === 'tp-splace-sel') pickPlace('s', e.target.parentNode, e.target.value); });
   pm.addEventListener('input', function (e) {
@@ -3731,6 +3740,28 @@
     if (!it) return;
     if (it.unplaced) tp.toast(title + ' saved. It goes ' + (it.fixed ? 'on ' + it.fixed + ' once you set your days.' : 'into a free day once ' + (stay() ? 'one fits it.' : 'you set your days.')), act);
     else tp.toast(title + ' added to your plan, ' + it.day + '.', act);
+  }
+  /* Go to the day (11 Dec 2026, asked for), the toast after an idea is added, on its own: it takes them to the day an idea landed on. Drilled
+     from a day's sheet, it goes back to that sheet, turned to the day; over the plan, the sheet closes and the day's sheet
+     opens; from the page, the sheet closes and the plan opens on the day */
+  function seeDayAct(d) {
+    var P = window.tpPlan; if (!P || !P.showDay || d == null || isNaN(d)) return null;
+    return { label: 'Go to the day', fn: function () {
+      var at = -1; F.history.forEach(function (h, k) { if (/^day:/.test(h.id)) at = k; });
+      if (F.open && at > -1) { while (F.history.length > at) pmPop(); P.showDay(d); return; }
+      var opener = (F.history[0] && F.history[0].openerEl) || F.openerEl, planOpen = document.getElementById('tp-tl').classList.contains('is-open');
+      var stacked = F.stacked;
+      if (F.open) { pmClearHistory(); closePm(); }
+      if (!planOpen) { tp.openPlanDay(d, opener && document.contains(opener) ? opener : null); return; }
+      // Over the plan: the day's sheet opens once this one has gone
+      if (stacked && !reduce.matches) setTimeout(function () { P.showDay(d); }, 360); else P.showDay(d);
+    } };
+  }
+  function ideaToast(id, title) {
+    var it = addedItem(id); if (!it || it.unplaced || !it.day) return;
+    var d = null; try { d = tp.dayOf(it.day); } catch (e) { d = null; }
+    // Small and out of the way (11 Dec 2026, asked for): only the link, as the Added button and screen readers already say it
+    var sd = seeDayAct(d); if (sd) setTimeout(function () { tp.toast('', sd); }, 0);
   }
   function flash(sec) { sec.classList.remove('is-changed'); void sec.offsetWidth; sec.classList.add('is-changed'); }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
