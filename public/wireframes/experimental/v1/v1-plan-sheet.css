@@ -92,33 +92,29 @@
 .rb-view-b[aria-pressed="true"] { color: var(--c-ink); border-bottom-color: var(--c-ink); }
 .rb-view-b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .pc[hidden] + .rb-list, .rb-view:not([hidden]) ~ .rb-list { margin-top: 0; }
-/* A day marked away: its date steps back, nothing else */
-/* A day's cell says its state (9 Dec 2026): empty, a grey dashed outline; room left, a plus at its foot; full, a soft fill
-   and no plus; a clash, the warning colour; away, grey all over */
+/* A day's cell (11 Dec 2026, the gestalt review): no frame and no fill, so the flags and pictures are the figure. A day with
+   nothing on it has a quieter date; a clash keeps the warning colour; away says so in words. It had an outline, a dashed
+   outline, a fill and a plus by state, and free days a soft band in the picked colour. */
 .pc .v1-pc-d { position: relative; padding-bottom: 24px; }
-.pc-plus { position: absolute; left: 50%; bottom: 6px; width: 14px; height: 14px; margin-left: -7px; color: var(--c-ink-2); }
-.v1-pc-d.is-sel .pc-plus { color: inherit; }
-/* Away (10 Dec 2026): the word where the plus would sit */
+.pc .v1-pc-d:not(.is-sel) { border-color: transparent; background: none; }
+@media (hover: hover) { .pc .v1-pc-d:not(.is-sel):hover { background: var(--c-surface-2); } }
+.pc .v1-pc-d.is-empty:not(.is-sel) .v1-pc-n { font-weight: 400; color: var(--c-ink-2); }
+/* Away (10 Dec 2026): the word at the cell's foot */
 .pc-away { position: absolute; left: 0; right: 0; bottom: 6px; font-size: .6875rem; font-weight: var(--fw-semi); line-height: 14px; text-align: center; color: var(--c-ink-2); }
 .v1-pc-d.is-sel .pc-away { color: inherit; }
-.pc .v1-pc-d.is-empty:not(.is-sel) { border: 1px dashed color-mix(in srgb, var(--c-ink) 38%, transparent); }
-.pc .v1-pc-d.is-full:not(.is-sel) { background: color-mix(in srgb, var(--c-ink) 7%, var(--c-surface)); }
-.pc .v1-pc-d.is-clash:not(.is-sel) { border-color: var(--c-danger); box-shadow: inset 0 0 0 1px var(--c-danger); }
+.pc .v1-pc-d.is-away:not(.is-sel) .v1-pc-n { font-weight: 400; color: var(--c-ink-2); }
+.pc .v1-pc-d.is-clash:not(.is-sel) { border-color: var(--c-danger); box-shadow: inset 0 0 0 1px var(--c-danger); background: color-mix(in srgb, var(--c-danger) 6%, var(--c-surface)); }
 .pc .v1-pc-d.is-clash:not(.is-sel) .v1-pc-n { color: var(--c-danger); }
-/* The clash cell wears the open day's clash panel: its tint, its frame and its mark, in the plus's place */
-.pc .v1-pc-d.is-clash:not(.is-sel) { background: color-mix(in srgb, var(--c-danger) 6%, var(--c-surface)); }
 .pc-warn { position: absolute; left: 50%; bottom: 5px; width: 16px; height: 16px; margin-left: -8px; color: var(--c-danger); }
 .v1-pc-d.is-sel .pc-warn { color: inherit; }
-.pc .v1-pc-d.is-away:not(.is-sel) { border-color: transparent; background: color-mix(in srgb, var(--c-ink) 12%, var(--c-surface)); }
-.pc .v1-pc-d.is-away:not(.is-sel) .v1-pc-n { color: var(--c-ink-2); }
-/* Free days in a row (11 Dec 2026, asked for): one soft band across their cells, like a range on a booking calendar,
-   squared where it runs on and bridged across the gap between cells; broken at the week's edge. Picked, the band is the
-   picked colour all the way along */
-.pc .v1-pc-d.is-run:not(.is-sel) { border: 1px solid transparent; background: color-mix(in srgb, var(--c-accent) 12%, var(--c-surface)); }
-.pc .v1-pc-d.is-run:not(.run-s) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.pc .v1-pc-d.is-run:not(.run-e) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.pc .v1-pc-d.is-run:not(.run-s)::before { content: ""; position: absolute; top: -1px; bottom: -1px; right: 100%; width: calc(var(--space-1) + 2px); margin-right: 1px; background: inherit; }
-.pc .v1-pc-d.is-run.is-sel { background: var(--c-btn, #111); border-color: var(--c-btn, #111); }
+/* Free days in a row: one 2px line along the foot of their cells, bridged across the gap between cells and broken only at the
+   week's edge, with how many days it is under its longest stretch. Picked, the run is the picked colour. */
+.pc .v1-pc-d.is-run::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 22px; height: 2px; border-radius: 1px; background: currentColor; }
+.pc .v1-pc-d.is-run:not(.run-s)::after { left: calc(var(--space-1) * -1 - 2px); border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.pc .v1-pc-d.is-run:not(.run-e)::after { right: -1px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.pc .v1-pc-d.is-run.is-empty:not(.is-sel)::after { background: var(--c-ink); }
+.pc-run { position: absolute; left: 6px; bottom: 5px; font-size: .6875rem; font-weight: var(--fw-semi); line-height: 14px; white-space: nowrap; color: var(--c-ink); pointer-events: none; z-index: 1; }
+.v1-pc-d.is-sel .pc-run { color: inherit; }
 
 /* The day's sheet (9 Dec 2026): the way to the day before and after, the date, then the day in the list's own order */
 .tp-pm-day { touch-action: pan-y; overflow-x: clip; }
