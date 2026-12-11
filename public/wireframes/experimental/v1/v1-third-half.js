@@ -3058,7 +3058,9 @@
       var quiet = false;   // back on the item's own sheet, its When line shows the new day: no toast (check 11)
       if (F.history.length) { var top = F.history[F.history.length - 1]; if (top.id === 'item:' + id) { top.id = 'item:' + nid; quiet = true; } pmPop(); }
       else { var nb = phone.querySelector('[data-open="move:' + CSS.escape(nid) + '"]'); if (nb) { F.openerEl = nb; if (F.stacked && tp.stackSetOpener) tp.stackSetOpener(nb); } closePm(); }   // focus back on its Move, in its new row
-      if (!quiet) setTimeout(function () { tp.toast(line); }, 0);
+      // See the day (11 Dec 2026, asked for): the toast offers the day it went to, unless the open day's sheet already shows it
+      var P = window.tpPlan, see = P && P.showDay && !P.dayShown(c.d) ? { label: 'See the day', fn: function () { P.showDay(c.d); } } : null;
+      if (!quiet) setTimeout(function () { tp.toast(line, see); }, 0);
     }
   });
   // Choose a day: tap a day to select it, a part of the day if there is a choice, and Add on this day to add it there
