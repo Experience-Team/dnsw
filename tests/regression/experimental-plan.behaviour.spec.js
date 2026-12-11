@@ -221,7 +221,7 @@ test.describe('Phase 2: Copy plan for a group chat (3 Dec 2026)', () => {
     await page.locator('#tp-tl-toggle').click();
     await page.locator('#tp-tl-share').click();
     await page.locator('#tp-ss-copy').click();
-    await expect(page.locator('#tp-ss-fmt .tp-chip')).toHaveText(['Detailed', 'For group chat', 'Compact', 'For AI assistant']);
+    await expect(page.locator('#tp-ss-fmt .tp-chip')).toHaveText(['Detailed', 'For group chat', 'For AI assistant']);
     await page.locator('#tp-ss-fmt .tp-chip', { hasText: 'For group chat' }).click();
     const pre = page.locator('#tp-ss-peek-text');
     await expect(pre).toContainText('Rugby World Cup 2027 in NSW');
