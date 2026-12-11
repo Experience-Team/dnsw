@@ -140,9 +140,10 @@
 /* On a Where to watch picture the outline tag sits on chalk, so it reads over any photo */
 :root[data-theme="hifi"] .cn-phone .tp-ws-media .tp-tag--away { background: var(--tth-surface-page); }
 
-/* Button / Brand: one colourway moment per screen: the timeline's Save & share, and the hero's Pick your teams (rarely on screen together); ink text (chalk fails at this size) */
-:root[data-theme="hifi"] .cn-phone :is(#tp-tl-share, .rb-wide-share) { border-color: var(--tth-surface-brand); background: var(--tth-surface-brand); color: var(--tth-text-on-brand-small); }
-@media (hover: hover) { :root[data-theme="hifi"] .cn-phone :is(#tp-tl-share, .rb-wide-share):hover { filter: brightness(.94); } }
+/* Share and export options: the main action at the plan's foot, in the button ink every main action uses, as the questions'
+   Next does (11 Dec 2026, from the gestalt review: it was the colourway, which in the planner means yours) */
+:root[data-theme="hifi"] .cn-phone :is(#tp-tl-share, .rb-wide-share) { border-color: var(--c-btn, #111); background: var(--c-btn, #111); color: var(--c-on-dark, #fff); }
+@media (hover: hover) { :root[data-theme="hifi"] .cn-phone :is(#tp-tl-share, .rb-wide-share):hover { filter: brightness(1.25); } }
 
 /* Hero (Figma 309:644): chalk, ink, the logo, the lockup slot in the colourway's dashes, the headline in Tertiary
    Condensed Regular caps, and the two pictures at 182 x 102, offset left then right */

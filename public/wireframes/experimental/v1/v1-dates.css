@@ -22,8 +22,8 @@
 .v1-dm-l { list-style: none; margin: 0; padding: 0; }
 .v1-dm-l li { display: grid; grid-template-columns: 5.25rem 1fr; column-gap: var(--space-3); padding: 6px 0; border-top: var(--bw-1) solid var(--c-line-soft); font-size: var(--fs-sm); line-height: 1.35; }
 .v1-dm-d { font-weight: var(--fw-bold); }
-/* NSW matches picked out: a soft tint across the row, a bolder name, and the In NSW tag */
-.v1-dm-l li.is-nsw { background: color-mix(in srgb, var(--c-accent) 12%, var(--c-surface)); margin: 0 calc(var(--space-2) * -1); padding-inline: var(--space-2); border-radius: var(--radius-sm); }
+/* NSW matches picked out: a bolder name and the In NSW tag (the soft tint in the accent went, 11 Dec 2026: the accent means yours) */
+.v1-dm-l li.is-nsw { margin: 0 calc(var(--space-2) * -1); padding-inline: var(--space-2); border-radius: var(--radius-sm); }
 .v1-dm-l li.is-nsw .v1-dm-n { font-weight: var(--fw-bold); }
 .v1-dm-l li.is-nsw { align-items: center; }
 .v1-dm-tag { margin-left: var(--space-1); }
@@ -87,7 +87,6 @@
 .v1-dm-c::-webkit-scrollbar { display: none; }
 .v1-dm-c:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
 .v1-dm-card { flex: none; width: 236px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface); font-size: var(--fs-sm); line-height: 1.35; }
-.v1-dm-card.is-nsw { background: color-mix(in srgb, var(--c-accent) 12%, var(--c-surface)); border-color: color-mix(in srgb, var(--c-accent) 40%, var(--c-line)); }
 .v1-dm-card .v1-dm-n { font-weight: var(--fw-semi); }
 .v1-dm-card.is-nsw .v1-dm-n { font-weight: var(--fw-bold); }
 /* On the desktop website the carousel starts on its column's left edge and runs on to the window's right edge (3 Dec 2026,
@@ -95,7 +94,8 @@
 @media (min-width: 1024px) { .pv-device #tp-phone .v1-dm-c { margin: 0 calc(-1 * var(--dm-br, 0px)) 0 0; padding: 2px var(--dm-br, 0px) var(--space-2) 0; scroll-padding-inline: 0; } }
 
 /* Your matches (9 Dec 2026, v1-flow-c.js): "Which of [teams]' matches are you going to?" Each match is one card, and the
-   whole card is a toggle button. Picked: a tinted fill, a heavier edge and a filled tick; not picked: an empty ring.
+   whole card is a toggle button. Picked: a heavier edge and a filled tick in the accent, which means yours (the tinted fill
+   went on 11 Dec 2026, from the gestalt review: one signal, not three); not picked: an empty ring.
    The edge thickens by an inset shadow, so a pick never shifts the text. */
 .tp-ms { margin: var(--space-6) 0 0; }
 .tp-ms-l { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
@@ -103,7 +103,7 @@
   font: inherit; color: var(--c-ink); background: var(--c-surface); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md);
   cursor: pointer; transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
 .tp-ms-c:hover { border-color: var(--c-ink-2); }
-.tp-ms-c[aria-pressed="true"] { background: color-mix(in srgb, var(--c-accent) 12%, var(--c-surface)); border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
+.tp-ms-c[aria-pressed="true"] { border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
 .tp-ms-c:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .tp-ms-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .tp-ms-d { font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink-2); }
