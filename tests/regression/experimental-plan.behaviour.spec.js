@@ -101,6 +101,12 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(pd.locator('.v1-bd-b.has-img')).toHaveCount(0);                      // it has left this day
     await expect(page.locator('.tp-toast, [role=status]').filter({ hasText: name + ' moved to' }).first()).toBeVisible();
     expect(await page.evaluate((n) => window.tpPicker.state.added.filter((x) => x.title === n).map((x) => x.slots[0].d)[0], name)).toBe(+d);
+    // 11 Dec 2026, asked for: the toast offers the day it went to; the day's sheet turns to it
+    await page.locator('.tp-toast-act').filter({ hasText: 'See the day' }).click();
+    await settled(page);
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
+    await expect(pd.locator('.v1-bd-b.has-img .rb-nm', { hasText: name })).toBeVisible();
+    await expect(page.locator('#pc .v1-pc-d[data-z="' + d + '"]')).toHaveClass(/is-sel/);
   });
 
   // 10 Dec 2026, asked for: adding an idea no longer hides the others. Those that still fit keep Add under their own
@@ -215,7 +221,7 @@ test.describe('Phase 2: Copy plan for a group chat (3 Dec 2026)', () => {
     await page.locator('#tp-tl-toggle').click();
     await page.locator('#tp-tl-share').click();
     await page.locator('#tp-ss-copy').click();
-    await expect(page.locator('#tp-ss-fmt .tp-chip')).toHaveText(['Detailed', 'For group chat', 'Compact', 'For AI assistant']);
+    await expect(page.locator('#tp-ss-fmt .tp-chip')).toHaveText(['Detailed', 'For group chat', 'For AI assistant']);
     await page.locator('#tp-ss-fmt .tp-chip', { hasText: 'For group chat' }).click();
     const pre = page.locator('#tp-ss-peek-text');
     await expect(pre).toContainText('Rugby World Cup 2027 in NSW');

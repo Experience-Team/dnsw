@@ -167,7 +167,7 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   frame on a desktop screen is a phone, so keeps it. Everything else is the same on both.
 - **What each page keeps.** The sheet the options open in (Phase 1 drills down inside Your plan; Experimental stacks
   `#tp-ss` over the open plan) and what its plan holds, handed over as `src` (listed in `share-options.js`): Copy plan's formats
-  (Phase 1: Plain text and For AI assistant; Experimental adds Compact, a line per day), the share text, the link,
+  (Phase 1: Plain text and For AI assistant; Phase 2: Detailed, For group chat and For AI assistant), the share text, the link,
   the table, the calendar and maps lists and the route. `create(src)` returns `el`, which the page puts in its sheet once,
   `reset()`, called each time the sheet opens, and `refresh()`, when the plan changes while the options show.
 - Experimental keeps its `tp-ss` ids and classes (the prefix `tp-`, file `v1-share-options.js`), which its page and tests use,

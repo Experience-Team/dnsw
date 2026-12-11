@@ -417,6 +417,31 @@
     tp.say(spanLabel(u[0], u[1]) + ', day ' + (ds.indexOf(cur) + 1) + ' of ' + ds.length + '.');
     return true;
   }
+  /* See the day, from the toast after a move (11 Dec 2026, asked for): with the day's sheet up it turns to that day, as next and
+     previous do; from the plan, the day's sheet opens from its calendar cell; in the list or the full width view the
+     day's row comes into view. dayShown says whether the open sheet already shows the day, so the toast needs no link */
+  function daySheetUp() { var el = pdEl(); return !!(el && el.getClientRects().length && cur !== null); }
+  function dayShown(d) { if (!daySheetUp()) return false; var u = unitOf(cur); return d >= u[0] && d <= u[1]; }
+  function showDay(d) {
+    if (!M0) render(); if (!M0 || !M0.byD[d]) return;
+    if (daySheetUp()) {
+      var was = cur; openAt(d); sel = cur; syncSel();
+      if (tp.sheetSwap) tp.sheetSwap('day:' + cur);
+      var cell = calEl && calEl.querySelector('[data-z="' + cur + '"]'); if (cell && tp.stackSetOpener) tp.stackSetOpener(cell);
+      var b = pmBody(); if (b) b.scrollTop = 0;
+      drawDay(cur === was ? 0 : cur > was ? 1 : -1, '.pd-t');
+      var u = unitOf(cur); tp.say(spanLabel(u[0], u[1]) + '.');
+      return;
+    }
+    if (view === 'cal' && !wideOn && !building()) {
+      openAt(d); sel = cur; syncSel();
+      tp.openSheet('day:' + cur, calEl && calEl.querySelector('[data-z="' + cur + '"]'));
+      return;
+    }
+    goTo(d, false);
+    var head = document.getElementById('rb-r-' + d); if (head) head.focus({ preventScroll: true });
+    tp.say(dayLabel(d) + '.');
+  }
   phoneEl().addEventListener('click', function (e) {
     var el = pdEl(); if (!el || !el.contains(e.target)) return;
     var b = e.target.closest('button'); if (!b) return; var ds = b.dataset;
@@ -626,6 +651,8 @@
     render: function () { render(); },
     goTo: goTo,
     openOn: openOn,
+    showDay: showDay,
+    dayShown: dayShown,
     // The day's sheet, for the sheet frame to draw (v1-third-half.js, openPm 'day:<d>')
     dayView: function (d) { if (!M0) render(); if (!M0 || !M0.byD[d]) return null; if (cur !== d) openAt(d); var u = unitOf(cur); return { html: dayHtml(), title: spanLabel(u[0], u[1]) }; },
     focusCurrent: function () { var b = sel !== null && calEl ? calEl.querySelector('[data-z="' + sel + '"]') : null; if (b) b.focus({ preventScroll: true }); },
