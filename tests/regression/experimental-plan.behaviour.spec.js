@@ -394,7 +394,9 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
   // one they have tickets for. A day belongs to the match they are going to; a clash is two they picked
   test('a day with a match they are going to and one they are not: no clash, You’re going first; Going to it after all? makes the clash, settled on the day', async ({ page }) => {
     await toPlanWith(page, ['Wales', 'Australia'], 'Thu 7 Oct', 'Sun 31 Oct');
+    await expect(page.locator('#tp-tl-toggle .tp-tl-lteams')).toBeVisible();   // the closed bar names the teams
     await page.locator('#tp-tl-toggle').click();
+    await expect(page.locator('#tp-tl-toggle .tp-tl-lteams')).toBeHidden();    // open, the sentence names them, not the bar too (11 Dec 2026)
     const cell = page.locator('#pc .v1-pc-d[data-z="15"]');             // Sat 16 Oct: England v Wales in Sydney, Australia v Chile in Brisbane
     await expect(cell).not.toHaveClass(/is-clash/);
     await expect(cell.locator('.pc-th--m')).toHaveCount(1);             // only the flags of the match they are going to
