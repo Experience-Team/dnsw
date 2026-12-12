@@ -325,6 +325,14 @@
     var why = s === 'stay' ? 'Pick a place to see your plan.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.';
     // No Skip on any step (30 Nov 2026): on Your teams it only showed once a team was picked, and then did what Next does
     var left = '';
+    // Step 4: Staying outside of NSW is a centred checkbox above See your plan (12 Dec 2026), under the line saying why it is
+    // off; ticked, it is the answer and See your plan turns on; a place picked unticks it, and a second tap takes it back
+    if (s === 'stay') {
+      var outOn = !!(state.trip && state.trip.base === 'outside');
+      return '<div class="tp-fc-out-wrap">' + (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : '') +
+        '<button type="button" class="tp-fc-out" role="checkbox" data-fc-out aria-checked="' + outOn + '"><i aria-hidden="true"></i>Staying outside of NSW</button></div>' +
+        '<div class="tp-fc-nav tp-fc-nav--one"><button type="button" class="tp-home-cta tp-fc-next" data-fc-go="1"' + (need ? ' aria-disabled="true" aria-describedby="tp-fc-why"' : '') + '>' + NEXT[s] + ARR + '</button></div>';
+    }
     return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? You can pick from every NSW match after your dates.</p>' : '') +
       '<div class="tp-fc-nav tp-fc-nav--one">' + left +
       '<button type="button" class="tp-home-cta tp-fc-next" data-fc-go="1"' + (need ? ' aria-disabled="true" aria-describedby="tp-fc-why"' : '') + '>' + NEXT[s] + ARR + '</button></div>';
@@ -334,7 +342,7 @@
   // Redrawn whenever the answers change; the control with focus is found again by what it does
   function focusKey(el) {
     if (!el || !el.dataset) return null;
-    var ks = ['fcDone', 'fcSkip', 'fcAll'];
+    var ks = ['fcDone', 'fcSkip', 'fcAll', 'fcOut'];
     for (var i = 0; i < ks.length; i++) if (el.dataset[ks[i]] !== undefined) return '[data-' + ks[i].replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + ']';
     if (el.dataset.fcGo) return '[data-fc-go="' + el.dataset.fcGo + '"]';
     if (el.dataset.fcCard) return '[data-fc-card="' + el.dataset.fcCard + '"]';
@@ -472,6 +480,7 @@
     // Next on step 1 with nothing picked: it says why (the line is also its description) and stays where it is
     if (b.getAttribute('aria-disabled') === 'true') { tp.say(s === 'stay' ? 'Pick a place to see your plan.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.'); return; }
     if (b.dataset.fcHome !== undefined) { if (window.tpView) window.tpView.go('event'); return; }
+    if (b.dataset.fcOut !== undefined) { if (tp.stayOut) tp.stayOut(); return; }
     if (b.dataset.fcAll !== undefined) { tp.addRugby(b); go('days', 1); return; }
     if (b.dataset.fcGo) { var d = +b.dataset.fcGo, j = i + d; if (s === 'teams' && d > 0 && !state.picked.length) tp.addRugby(b); // no team picked: every NSW match is assumed (27 Nov 2026)
       go(j >= STEPS.length ? 'done' : STEPS[Math.max(0, j)], d); return; }

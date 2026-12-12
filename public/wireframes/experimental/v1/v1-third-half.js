@@ -3899,6 +3899,9 @@
       pickPlace(psPre, from, b.getAttribute('data-ps'));
     });
   }
+  // The bar's Or staying outside of NSW? (step 4) goes through the handler the pill uses: a button with data-out, put in the
+  // panel and clicked, so it does the same (a switch: on for outside NSW, off again on a second tap)
+  tp.stayOut = function () { var from = ask && ask.querySelector('.tp-refine-panel'); if (!from) return; var o = document.createElement('button'); o.type = 'button'; o.hidden = true; o.setAttribute('data-out', ''); from.appendChild(o); o.click(); if (o.isConnected) o.remove(); };
   // The select's pick goes through the handler a tapped suggestion uses (a button with data-[pre]base, put in the panel and clicked)
   function pickPlace(pre, from, v) {
     if (!v) return;
@@ -3909,8 +3912,9 @@
     var t = trip() || {}, pre = o.pre || '', out = t.base === 'outside', on = staysOf(t), opts = stayOptions();
     // A place found by search, or saved earlier, that is not a quick answer joins the pills, picked
     on.forEach(function (n) { if (!opts.some(function (x) { return x[0] === n; })) opts.push([n, n]); });
+    // On the step's own screen the outside answer is a link in the bar, above See your plan (12 Dec 2026, v1-flow-c.js)
     var h = '<div class="tp-quick" role="group" aria-labelledby="' + o.labelId + '">' + opts.map(function (x) { return chip(pre + 'base', x[0], x[1], on.indexOf(x[0]) > -1); }).join('') +
-      '<button type="button" class="tp-chip tp-chip--out" data-' + pre + 'out aria-pressed="' + out + '">Or staying outside of NSW?</button></div>';
+      (o.noOut ? '' : '<button type="button" class="tp-chip tp-chip--out" data-' + pre + 'out aria-pressed="' + out + '">Or staying outside of NSW?</button>') + '</div>';
     var lbl = on.length ? 'Add another place in NSW' : 'Find a place in NSW';
     h += nativePlaces() && !pre ? placeField(pre, lbl) : nativePlaces() ? placeSelect(pre, on.length ? lbl : 'Or choose a place in NSW')
       : '<label class="tp-place"><span>' + lbl + '</span><input type="search" id="tp-' + pre + 'place" autocomplete="off" placeholder="For example Parramatta" value="' + esc(o.q) + '" aria-controls="tp-' + pre + 'place-list" aria-expanded="' + !!o.q + '"></label>' +
@@ -3971,7 +3975,7 @@
         (step === 'stay' ? '<h4 class="tp-refine-q visually-hidden" id="tp-q-base">Where are you staying, or thinking of staying?</h4>'
           : card ? '<h4 class="tp-refine-q" id="tp-q-base">Where are you staying, or thinking of staying?</h4><p class="tp-sec-note tp-q-base-note">The plan starts from here.</p>'
           : '<h4 class="tp-refine-q" id="tp-q-base">Where are you staying, or thinking of staying?</h4>') +
-        stayChoicesHtml({ pre: '', q: placeQ, labelId: 'tp-q-base' }) +
+        stayChoicesHtml({ pre: '', q: placeQ, labelId: 'tp-q-base', noOut: step === 'stay' }) +
         '</div>';
     }
     h += '</div>';
