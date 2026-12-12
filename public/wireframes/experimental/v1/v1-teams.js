@@ -1947,8 +1947,9 @@
   function railFollow() {
     if (!wide()) { tl.style.removeProperty('--rail-top'); return; }
     tl.style.setProperty('--sbw', (body.offsetWidth - body.clientWidth) + 'px'); // the page's scrollbar, so the bar centres on the page
-    railTop = 120;
+    railTop = 72;   // opened, the plan fills the window under the section nav (12 Dec 2026, asked for)
     tlFit();
+    sidePlace();
   }
   function tlFit() {
     var h = wide() ? phoneEl.clientHeight - railTop - barH() - 24 : phoneEl.clientHeight - barH() - TL_STRIP;
@@ -2049,8 +2050,10 @@
     requestAnimationFrame(valueFit); // the count's row is a different width open and closed (check 6)
     tlToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     tlPanel.inert = !open;
-    body.inert = open && !wide(); // the screen behind waits under the scrim while the plan is open (not beside the desktop rail)
-    tlScrim.classList.toggle('is-on', open && !wide());
+    /* The screen behind waits under the scrim while the plan is open. On desktop too since 12 Dec 2026 (asked for): the plan
+       is almost the window's width, so the page behind is darkened rather than left usable beside it */
+    body.inert = open;
+    tlScrim.classList.toggle('is-on', open);
     if (typeof toastEl !== 'undefined' && toastEl && !toastEl.hidden) toastPlace(); // a message on screen moves above or below the bar with it
     if (wide()) railFollow();
     if (open) {
@@ -2157,7 +2160,21 @@
   function liveOpener(el) { return el && !el.isConnected ? (window.tpPlan && window.tpPlan.same(el)) || (el.id && document.getElementById(el.id)) || el : el; }
   var stackScrim = document.getElementById('tp-stack-scrim'), stackEl = null, stackOpener = null, fwdT;
   var BACK_LIFT = 10, STACK_GAP = 16;
-  function stackHide(sh) { sh.classList.remove('is-open', 'is-dragging'); sh.style.transform = ''; sh.inert = true; }
+  function stackHide(sh) { sh.classList.remove('is-open', 'is-dragging'); sh.style.transform = ''; sh.inert = true; tl.classList.remove('has-side'); } // a sidebar keeps is-side while it fades where it was
+  /* A day's sheet beside the calendar (desktop, 12 Dec 2026, asked for): with the plan almost the window's width, a tap on a
+     day opens its details in a sidebar on the plan's right, not a second sheet over it. The plan stays usable beside it (a
+     panel beside the page, check 10): another day swaps what the sidebar shows, and the calendar narrows to make room.
+     The cross, Escape or closing the plan close it. tp.stackSide() asks for it, for the next sheet only. */
+  var sideNext = false;
+  function sidePlace() {
+    var sh = stackEl && stackEl.classList.contains('is-side') ? stackEl : null; if (!sh) return;
+    var pr = tl.offsetParent && tl.offsetParent.getBoundingClientRect(); if (!pr) return;
+    var r = tl.getBoundingClientRect(), p = tlPanel.getBoundingClientRect(), top = p.top - pr.top + 1;   // under the panel's top rule
+    sh.style.setProperty('--side-top', top + 'px');
+    sh.style.setProperty('--side-h', (r.bottom - pr.top - top) + 'px');
+    sh.style.setProperty('--side-right', (pr.right - r.right) + 'px');
+  }
+  window.addEventListener('resize', sidePlace);
   /* Your teams and Add team (20 Nov; check 10, Changes say they're kept): their pinned Done turns into Save, with a
      line naming the latest change, once a team is added or taken off; both close the sheet. Reset each time it opens */
   var teamSnap = null, teamPrev = null;
@@ -2180,9 +2197,21 @@
     acts.querySelector('[data-stack-close]').textContent = 'Save';
   });
   function stackOpen(sheet, opener) {
+    var side = sideNext && wide(); sideNext = false;
     if (!tlOpen || stackEl === sheet) return;
+    if (side) {
+      if (stackEl) stackHide(stackEl); else stackOpener = opener || document.activeElement;
+      stackEl = sheet; sheet.scrollTop = 0; sheet.inert = false;
+      sheet.classList.add('is-side', 'is-open'); tl.classList.add('has-side');
+      sidePlace();
+      if (!reduce.matches && sheet.animate) sheet.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      sheet.focus({ preventScroll: true });
+      notesOnly();
+      return;
+    }
     if (stackEl) stackHide(stackEl); // replace, never a third level
     else stackOpener = opener || document.activeElement;
+    sheet.classList.remove('is-side');
     stackEl = sheet; teamBarReset(sheet);
     sheet.style.setProperty('--stack-top', (tl.offsetTop - BACK_LIFT + STACK_GAP) + 'px');
     sheet.scrollTop = 0;
@@ -2251,7 +2280,7 @@
   phoneEl.addEventListener('click', function (e) { if (stackEl && e.target.closest('[data-stack-close]')) stackClose(); });
   // Tab stays in the top sheet
   document.addEventListener('keydown', function (e) {
-    if (!stackEl || e.key !== 'Tab') return;
+    if (!stackEl || e.key !== 'Tab' || stackEl.classList.contains('is-side')) return; // the sidebar sits beside the plan, which stays in reach
     var f = [].filter.call(stackEl.querySelectorAll('button, input, textarea, select, a[href], [tabindex="0"], summary'), function (x) { return !x.disabled && x.tabIndex > -1 && x.offsetParent !== null; });
     if (!f.length) return;
     var a = document.activeElement;
@@ -2430,7 +2459,7 @@
     say('Prototype reset. No teams picked.');
   });
 
-  window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackSetOpener: function (el) { if (stackEl && el) stackOpener = el; }, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, stepLater: stepLater, goingTo: goingTo, setGoing: setGoing, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
+  window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackSide: function () { sideNext = true; }, stackSetOpener: function (el) { if (stackEl && el) stackOpener = el; }, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, stepLater: stepLater, goingTo: goingTo, setGoing: setGoing, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
     flyToBar: flyToBar, tlLand: tlLand, tlSettle: tlSettle, say: say, allMatches: allMatches, inferTrip: inferTrip, closeTimeline: function () { if (tlOpen) tlSetOpen(false); }, openTimeline: function (focusSel) { tlSetOpen(true); var el = focusSel && tlPanel.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }, side: side, esc: esc, list: list, countPhrase: countPhrase, nswFig: nswFig, isoRange: isoRange, isoDay: isoDay, dayOf: dayOf, reduce: reduce, body: body,
     rugby: function () { return isPicked(RUGBY); }, picked: function () { return state.picked.length > 0; }, own: own,
     // For the match page (concepts-third-half.js): the match by its key, whether a team is picked, picking a team
