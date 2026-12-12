@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-11 by npm run component:copy. Don't edit: change the master and copy again. master:af01ea590614 copy:3461df1708c0 */
+/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-12 by npm run component:copy. Don't edit: change the master and copy again. master:af01ea590614 copy:3461df1708c0 */
 /* PLAN DAY (master, 10 Dec 2026, asked for): one day of the plan, as the Your plan sheet's List view draws it in a row and
    the day's own sheet draws it under its date. It draws from plain data only: the page works out what is on the day and
    hands it over as a day (below); the component knows nothing of the plan, the fixtures or what was clicked. Every action

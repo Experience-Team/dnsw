@@ -77,10 +77,10 @@
 
 /* One compact row for an idea inside the plan (3 Dec 2026, Experimental): a square picture, the title (it opens the idea's
    details) and one line, Add on the right. Used by Add an idea in the Your plan sheet and the places near the stadium on the
-   plan page; Ideas for your free time keeps its full card for browsing. Square corners, rows split by a soft rule */
-.v1-ir-list { list-style: none; margin: 0; padding: 0; }
-.v1-ir { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft); }
-.v1-ir:first-child { border-top: 0; padding-top: var(--space-2); }
+   plan page; Ideas for your free time keeps its full card for browsing. Square corners. Each idea is its own box, a soft
+   border and a subtle fill, 8px apart (12 Dec 2026, asked for: the same on every idea, row or card) */
+.v1-ir-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.v1-ir { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface-2); }
 .v1-ir-img { display: block; width: 56px; height: 56px; border-radius: 0; }
 .v1-ir-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .v1-ir-t { appearance: none; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.3; text-align: left; }
@@ -274,3 +274,14 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 
 .v1-il-more--in { margin-top: 0; }
 .v1-il-more[aria-expanded="true"] .v1-il-chev { transform: rotate(180deg); }
+
+/* Every idea is a box (12 Dec 2026, asked for: "a border and subtle background on individual ideas, consistent across all
+   ideas"). The full cards in Ideas for your free time and the waiting list rows take the compact rows' box: soft border,
+   subtle fill, square corners, 12px inside */
+.v1-ic, .v1-lk-row { padding: var(--space-3); border: 1px solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface-2); }
+.v1-ic { align-items: stretch; }
+/* Desktop, two to a row: the boxes in a row are the same height, with the action row at the foot of each */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .v1-il-list { align-items: stretch; }
+  .pv-device #tp-phone .v1-ic > :last-child { margin-top: auto; }
+}

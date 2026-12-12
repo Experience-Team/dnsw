@@ -1059,3 +1059,32 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     await expect(ko.locator('.tp-blk-when')).toHaveText(/^(Round of 16|Quarter-final|Semi-final)/);
   });
 });
+
+// 12 Dec 2026 (asked for): every idea is its own box, and an idea added from its details takes the days it needs
+test.describe('Phase 2: idea boxes, and adding from an idea’s details', () => {
+  test.use({ viewport: PHONE });
+
+  test('idea rows and idea cards share one box; a two-day idea added from its details in the day sheet takes both days and leaves the lists', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Sat 30 Oct', 'Sat 6 Nov');
+    const box = (loc) => loc.evaluate((e) => { const s = getComputedStyle(e); return [s.borderTopWidth, s.borderTopStyle, s.borderBottomWidth, s.backgroundColor]; });
+    const card = await box(page.locator('#v1-ideas .v1-ic').first());
+    expect(card.slice(0, 3)).toEqual(['1px', 'solid', '1px']);
+    expect(card[3]).not.toBe('rgba(0, 0, 0, 0)');
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.locator('#pc .v1-pc-d[data-z="31"]').click();
+    await settled(page);
+    const pd = page.locator('#tp-pm .pd');
+    expect(await box(pd.locator('.pd-ideas .v1-ir').first())).toEqual(card);   // the same box as the cards on the page
+    await pd.locator('.pd-ideas li', { hasText: 'Southern Highlands' }).locator('[data-open]').click();
+    await settled(page);
+    await page.locator('#tp-pm button:visible', { hasText: /^Add/ }).first().click();
+    await settled(page);
+    const it = await page.evaluate(() => window.tpPicker.state.added.find((a) => a.id === 'i:syd-southern-highlands'));
+    expect(new Set(it.slots.map((x) => x.d)).size).toBe(2);   // both of its days, not one
+    await page.locator('#tp-pm [data-pm-back]').click();
+    await settled(page);
+    await expect(pd.locator('.v1-bd-blocks', { hasText: 'Day 2 of 2' })).toHaveCount(1);
+    await expect(pd.locator('.pd-ideas li', { hasText: 'Southern Highlands' })).toHaveCount(0);
+  });
+});
