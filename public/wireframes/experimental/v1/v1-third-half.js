@@ -3160,7 +3160,7 @@
         var tp0 = F.history.length ? F.history[F.history.length - 1] : null;
         if (tp0 && tp0.id.indexOf('day:') === 0) { pmPop(); window.tpPlan.showDay(c.d); }
         else openPm('day:' + c.d, null, false, true);
-        tp.say(line + ' Drag it, or use Move to, to change the time of day.');
+        tp.say(line + ' Drag it by its handle, or use its menu, to change the time or day.');
         return;
       }
       // Back to where Move was pressed: the day's sheet or the item's sheet (its id can change with the day), or the plan

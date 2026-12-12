@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-12 by npm run component:copy. Don't edit: change the master and copy again. master:f56e5181ce18 copy:f56e5181ce18 */
+/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-13 by npm run component:copy. Don't edit: change the master and copy again. master:2a164477fd3f copy:2a164477fd3f */
 /* PLAN DAY (master, 10 Dec 2026): one day of the plan, the List view's row and the day's sheet (plan-day.js). Moved here
    from Phase 2's v1-plan-sheet.css and v1-ideas-list.css as they were, so nothing changed on the page. The page keeps what
    holds the days (the list, the sheet, the calendar) and the parts a day borrows from elsewhere on the page: Add (tp-add),
@@ -98,28 +98,41 @@
 .v1-bd-stay-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .v1-bd-stay-go { appearance: none; min-height: 36px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-btn, var(--radius-pill)); background: var(--c-btn, var(--c-ink)); color: var(--c-on-dark, var(--c-surface)); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
 .v1-bd-stay-n { margin: var(--space-2) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
-/* Moving an idea to another time or date (12 Dec 2026, asked for). In the day's sheet each idea is a card with a border; one
-   that can move has a drag handle on its left. While it is dragged by the handle a copy follows the pointer (v1-plan.js), the
-   card stays, faded, and the places it can go show a faint outline: a part of the day, or for an idea that takes whole
-   days, the days it would take, all outlined together under the pointer. Arriving from Change day it lifts once */
-.v1-bd-c > .v1-bd-card { flex: 1 1 auto; }
-.v1-bd-card { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; min-width: 0; box-sizing: border-box; padding: var(--space-3); border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); }
-.v1-bd-card.has-hdl { padding-left: 0; gap: var(--space-2); }
+/* The day's sheet, by gestalt principles (12 Dec 2026, asked for). Each part's quiet label sits on top of its content, 4px
+   above it. An idea is one compact card, top-aligned: a handle strip inside its left edge (only on one that can move), its
+   picture, its name with its day and how far, and one quiet menu button; the menu (v1-plan.js opens it) holds Move to,
+   Change day and Remove. An empty part is a dashed box saying Nothing planned yet, so the places to drop read as a set.
+   While an idea is dragged by its handle a copy follows the pointer, its card fades, and the places it can go firm up:
+   a part, or for an idea that takes whole days, the days it would take, all outlined together under the pointer */
+.pd .v1-bd-c { margin-top: var(--space-1); }
+.pd .v1-bd-b.is-free .v1-bd-c, .pd .v1-bd-b.is-free.is-drop .v1-bd-c { align-self: stretch; }
+.pd .v1-bd-free { display: block; align-self: stretch; box-sizing: border-box; padding: var(--space-2) var(--space-3); border: 1px dashed var(--c-line-strong, var(--c-line)); border-radius: var(--radius-md, 8px); font-size: var(--fs-sm); line-height: 1.5; transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+.v1-bd-c > .v1-bd-card { flex: 1 1 auto; align-self: stretch; }
+.v1-bd-card { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; box-sizing: border-box; padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3); border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); transition: box-shadow 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+.v1-bd-card.has-hdl { padding-left: 0; }
 .v1-bd-card > .v1-bd-img { flex: none; }
-.v1-bd-card.has-hdl > .v1-bd-img { margin-right: var(--space-1); }
-.v1-bd-hdl { flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; width: 28px; margin: calc(-1 * var(--space-3)) 0; color: var(--c-ink-2); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.v1-bd-hdl svg { width: 10px; height: 16px; }
-@media (hover: hover) { .v1-bd-hdl:hover { color: var(--c-ink); } }
+.v1-bd-card .v1-bd-ib { padding-top: 1px; }
+.v1-bd-hdl { flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; width: 20px; margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0; border-right: 1px solid var(--c-line-soft, var(--c-line)); border-radius: calc(var(--radius-md, 8px) - 1px) 0 0 calc(var(--radius-md, 8px) - 1px); background: color-mix(in srgb, var(--c-ink) 4%, transparent); color: var(--c-ink-3, var(--c-ink-2)); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.v1-bd-hdl svg { width: 8px; height: 14px; }
+@media (hover: hover) { .v1-bd-hdl:hover { color: var(--c-ink); background: color-mix(in srgb, var(--c-ink) 8%, transparent); } }
+.v1-bd-mn { flex: none; margin-left: auto; }
+.v1-bd-more { appearance: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-pill, 999px); background: transparent; color: var(--c-ink-2); cursor: pointer; }
+.v1-bd-more svg { width: 16px; height: 16px; }
+.v1-bd-more[aria-expanded="true"] { background: color-mix(in srgb, var(--c-ink) 8%, transparent); color: var(--c-ink); }
+@media (hover: hover) { .v1-bd-more:hover { background: color-mix(in srgb, var(--c-ink) 6%, transparent); color: var(--c-ink); } }
+.v1-bd-menu { position: absolute; z-index: 20; top: calc(var(--space-2) + 34px); right: var(--space-1); display: flex; flex-direction: column; min-width: 184px; max-width: calc(100% - var(--space-4)); padding: var(--space-1); border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); box-shadow: 0 10px 28px rgb(0 0 0 / .16); font-weight: var(--fw-regular, 400); }
+.v1-bd-menu[hidden] { display: none; }
+.v1-bd-menu-h { padding: var(--space-2) var(--space-3) var(--space-1); font-size: 13px; line-height: 16px; color: var(--c-ink-3, var(--c-ink-2)); }
+.v1-bd-menu-sep { height: 1px; margin: var(--space-1) 0; background: var(--c-line-soft, var(--c-line)); }
+.v1-bd-mi { appearance: none; display: block; width: 100%; min-height: 36px; padding: 0 var(--space-3); border: 0; border-radius: 6px; background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); text-align: left; white-space: nowrap; cursor: pointer; }
+.v1-bd-mi:hover, .v1-bd-mi:focus-visible { background: color-mix(in srgb, var(--c-ink) 6%, transparent); }
 .is-dragging, .is-dragging * { cursor: grabbing !important; }
 .v1-bd-b.is-moving .v1-bd-card { opacity: .35; }
-.v1-bd-b.is-drop { border-radius: var(--radius-md, 8px); transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
-.is-dragging .v1-bd-b.is-ok { box-shadow: 0 0 0 1px var(--c-line-strong, var(--c-line)); background: color-mix(in srgb, var(--c-ink) 3%, transparent); }
-.is-dragging .v1-bd-b.is-ok.is-over { box-shadow: 0 0 0 2px var(--c-ink); background: color-mix(in srgb, var(--c-ink) 7%, transparent); }
-.is-dragging .v1-bd-b.is-ok { padding: var(--space-2); margin: calc(-1 * var(--space-2)); }
+.is-dragging .v1-bd-b.is-ok .v1-bd-free { border-color: var(--c-ink-2); background: color-mix(in srgb, var(--c-ink) 3%, transparent); }
+.is-dragging .v1-bd-b.is-ok.is-over .v1-bd-free { border-style: solid; border-color: var(--c-ink); box-shadow: 0 0 0 1px var(--c-ink); background: color-mix(in srgb, var(--c-ink) 7%, transparent); }
+.is-dragging .v1-bd-b.is-ok.is-over .v1-bd-card { border-color: var(--c-ink); box-shadow: 0 0 0 1px var(--c-ink); }
 .v1-bd-ghost { position: fixed; z-index: 10000; pointer-events: none; display: flex; align-items: center; gap: var(--space-3); max-width: 80vw; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-radius: var(--radius-md, 8px); background: var(--c-surface); box-shadow: 0 10px 28px rgb(0 0 0 / .22); font-weight: var(--fw-semi); transform: rotate(-1.5deg) scale(1.03); }
 .v1-bd-ghost .v1-bd-ghost-i { width: 40px; height: 40px; border-radius: 6px; flex: none; }
-.v1-bd-b.is-lift .v1-bd-card, .v1-bd-b.is-lift .v1-bd-c > .v1-bd-img { animation: v1-bd-lift 900ms var(--ease-out) 1; }
-@keyframes v1-bd-lift { 0% { transform: none; box-shadow: none; } 35% { transform: translateY(-6px) scale(1.06); box-shadow: 0 10px 20px rgb(0 0 0 / .2); } 100% { transform: none; box-shadow: none; } }
-.v1-bd-to { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin-top: var(--space-1); font-weight: var(--fw-regular, 400); }
-.v1-bd-to-l { font-size: var(--fs-sm); color: var(--c-ink-2); }
-.v1-bd-hint { display: block; margin-top: var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
+.v1-bd-b.is-lift .v1-bd-card { animation: v1-bd-lift 900ms var(--ease-out) 1; }
+@keyframes v1-bd-lift { 0% { transform: none; box-shadow: none; } 35% { transform: translateY(-6px) scale(1.03); box-shadow: 0 10px 20px rgb(0 0 0 / .2); } 100% { transform: none; box-shadow: none; } }
+.v1-bd-hint { display: block; margin-top: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }

@@ -118,8 +118,24 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await pd.locator('[data-pd-add]').first().click();
     const row = pd.locator('.v1-bd-b.has-img');
     await expect(row.locator('.v1-bd-img')).toBeVisible();
-    await expect(row.locator('.rb-act[data-open^="move:"]')).toBeVisible();   // Move opens its calendar (11 Dec 2026)
-    await expect(row.locator('[data-bd-rm]')).toBeVisible();
+    // Its actions are in one quiet menu (12 Dec 2026, asked for, a gestalt review): Change day opens its calendar, and Remove.
+    // It opens with focus on its first item, Escape closes it and focus goes back to the button, as does a tap outside
+    const more = row.locator('[data-bd-more]');
+    await expect(row.locator('[data-bd-rm]')).toBeHidden();
+    await more.click();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    await expect(row.locator('[role="menuitem"][data-open^="move:"]')).toBeVisible();
+    await expect(row.locator('[role="menuitem"][data-bd-rm]')).toBeVisible();
+    await expect(row.locator('[role="menuitem"]').first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(row.locator('[role="menuitem"]').nth(1)).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(row.locator('[role="menu"]')).toBeHidden();
+    await expect(more).toBeFocused();
+    await expect(page.locator('#tp-pm-kind')).toHaveText(DAY_HEAD);     // Escape closed the menu, not the day
+    await more.click();
+    await pd.locator('.pd-k, .v1-bd-l').first().click();
+    await expect(row.locator('[role="menu"]')).toBeHidden();
     await expect(row.locator('[data-bd-det]')).toHaveCount(0);        // the name no longer hides the actions
     await row.locator('.rb-nm').click();                                // a drill-down to the idea's own details
     await expect(page.locator('#tp-pm-kind')).toHaveText('Idea for a free day');
@@ -127,6 +143,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#tp-pm-kind')).toHaveText(DAY_HEAD);
     await settled(page);                                                // the level sliding out is gone
     await expect(pd.locator('.v1-bd-b.has-img [data-bd-rm]')).toHaveCount(1);
+    await pd.locator('.v1-bd-b.has-img [data-bd-more]').click();
     await pd.locator('[data-bd-rm]').click();
     await expect(pd.locator('.v1-bd-b.has-img')).toHaveCount(0);
     expect(await pd.locator('[data-pd-add]').evaluateAll((bs) => bs.map((b) => b.dataset.pdAdd))).toEqual(offered);
@@ -139,8 +156,10 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await page.locator('#pc .v1-pc-d[data-z="11"]').click();
     const pd = page.locator('.pd');
     await pd.locator('[data-pd-add]').first().click();
-    const mv = pd.locator('.v1-bd-b.has-img .rb-act[data-open^="move:"]');
+    const mv = pd.locator('.v1-bd-b.has-img [role="menuitem"][data-open^="move:"]');
     const name = await pd.locator('.v1-bd-b.has-img .rb-nm').first().innerText();
+    await expect(mv.first()).toHaveText('Change day');
+    await pd.locator('.v1-bd-b.has-img [data-bd-more]').first().click();
     await mv.first().click();
     await settled(page);
     await expect(page.locator('#tp-pm-kind')).toHaveText('Move');
@@ -165,8 +184,10 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     const it = await page.evaluate((n) => { const x = window.tpPicker.state.added.filter((q) => q.title === n)[0]; return { need: x.need, b: x.slots[0].b }; }, name);
     if (it.need === 'half') {
       // A half-day idea lands in the day's first free part, lifted, with a line saying it can be dragged or moved
-      await expect(pd.locator('.v1-bd-b.is-lift .v1-bd-hint')).toHaveText('Drag it to another part of the day, or use Move to.');
-      const to2 = pd.locator('[data-bd-to]').last(), part = (await to2.innerText()).replace('Move to ', '').trim();
+      await expect(pd.locator('.v1-bd-b.is-lift .v1-bd-hint')).toHaveText('Drag it by the handle, or use the menu, to move it to another time or day.');
+      // The menu's Move to: the day's other parts by name, then other dates
+      const to2 = pd.locator('[data-bd-to]').filter({ hasText: /^Move to (Morning|Daytime|Night)$/ }).last(), part = (await to2.textContent()).replace('Move to ', '').trim();
+      await pd.locator('.v1-bd-b.is-lift [data-bd-more]').click();
       await to2.click();
       await settled(page);
       await expect(pd.locator('.v1-bd-b.is-used', { hasText: name }).locator('.v1-bd-l')).toHaveText(part);
@@ -244,6 +265,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     // Move to, without a drag: the half day to Sun 17, its first free part there
     const nt = pd.locator('.v1-bd-b[data-bd-drag="i:syd-newtown"]');
     await expect(nt.locator('[data-bd-to]')).toHaveText(['Move to Sun 17', 'Move to Mon 18', 'Move to Tue 19']);   // Mon and Tue: their nights
+    await nt.locator('[data-bd-more]').click();
     await nt.locator('[data-bd-to]').first().click();
     await settled(page);
     expect(await slots('i:syd-newtown')).toEqual([{ d: 16, b: 'am' }]);

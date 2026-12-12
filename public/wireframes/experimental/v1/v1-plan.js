@@ -378,8 +378,11 @@
     if (!empty) {
       for (var d = a; d <= z; d++) {
         var x = M0.byD[d]; if (!x) continue;
-        var k = (many ? [dayLabel(d)] : []).concat(x.kinds.filter(function (q) { return q !== 'Away'; }));
-        if (k.length) h += '<p class="pd-k' + (many ? ' pd-k--day' : '') + '">' + esc(k.join(' · ')) + '</p>';
+        var k = x.kinds.filter(function (q) { return q !== 'Away'; });
+        /* In a run, each date is a region of its own, its date a heading clearly stronger than the parts' labels, with the kind
+           of day quiet beside it (12 Dec 2026, asked for, a gestalt review) */
+        if (many) h += '<h3 class="pd-k pd-k--day"><span class="pd-k-d">' + esc(dayLabel(d)) + '</span>' + (k.length ? '<span class="pd-k-k"> · ' + esc(k.join(' · ')) + '</span>' : '') + '</h3>';
+        else if (k.length) h += '<p class="pd-k">' + esc(k.join(' · ')) + '</p>';
         h += '<div class="pd-day">' + bodyHtml(x, true) + '</div>';
       }
       // What else could go on it stays in view once something is planned (10 Dec 2026, asked for). Placeholder copy
@@ -572,6 +575,47 @@
     phoneEl().addEventListener('pointerup', function () { end(true); });
     phoneEl().addEventListener('pointercancel', function () { end(false); });
     document.addEventListener('keydown', function (e) { if (st && st.on && e.key === 'Escape') { e.stopPropagation(); end(false); } }, true);
+  })();
+  /* An idea's menu in the day's sheet (12 Dec 2026, asked for, a gestalt review): its one quiet button opens a small menu of
+     Move to, Change day and Remove. It opens where the button is, focus goes to its first item, the arrow keys move through
+     it, Escape or a tap outside closes it and returns focus to the button. Its items do what they always did (their own
+     data attributes), so choosing one closes it */
+  (function () {
+    var openBtn = null;
+    function items(m) { return [].slice.call(m.querySelectorAll('[role="menuitem"]')); }
+    function close(back) {
+      if (!openBtn) return; var b = openBtn, m = document.getElementById(b.getAttribute('aria-controls')); openBtn = null;
+      b.setAttribute('aria-expanded', 'false'); if (m) m.hidden = true;
+      if (back && b.isConnected) b.focus({ preventScroll: true });
+    }
+    function open(b) {
+      close(false);
+      var m = document.getElementById(b.getAttribute('aria-controls')); if (!m) return;
+      openBtn = b; b.setAttribute('aria-expanded', 'true'); m.hidden = false;
+      // Opens below the button, or above it when there is no room below in the sheet
+      m.style.top = ''; m.style.bottom = '';
+      var pb = pmBody(), r = m.getBoundingClientRect(), pr = pb && pb.getBoundingClientRect();
+      if (pr && r.bottom > pr.bottom - 8 && r.height + 48 < b.getBoundingClientRect().top - pr.top) { m.style.top = 'auto'; m.style.bottom = 'calc(100% - ' + (b.offsetTop - 2) + 'px)'; }
+      var f = items(m)[0]; if (f) f.focus({ preventScroll: true });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-bd-more]');
+      if (b) { e.stopPropagation(); if (openBtn === b) close(true); else open(b); return; }
+      if (!openBtn) return;
+      var m = document.getElementById(openBtn.getAttribute('aria-controls'));
+      if (m && m.contains(e.target)) { close(false); return; }   // an item: it does its own work
+      close(false);
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (!openBtn) return;
+      var m = document.getElementById(openBtn.getAttribute('aria-controls')); if (!m) return;
+      var its = items(m), i = its.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var n = its[(i + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length]; if (n) n.focus(); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); its[e.key === 'Home' ? 0 : its.length - 1].focus(); }
+      else if (e.key === 'Tab') close(false);
+    }, true);
+    document.addEventListener('tp:stackclose', function () { close(false); });
   })();
   // The sheet has closed: the calendar lets go of the day
   document.addEventListener('tp:stackclose', function (e) { if (e.target && e.target.id === 'tp-pm') tp.planLift = null; if (e.target && e.target.id === 'tp-pm' && cur !== null) { cur = null; span = null; sel = null; syncSel(); } });

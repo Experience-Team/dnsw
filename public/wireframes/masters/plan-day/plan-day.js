@@ -39,10 +39,11 @@
                   free   Nothing planned yet, and fill { key, open, when, head, rows } (Show more ideas; rows are the
                          ideas' own rows, drawn by the page)
                   used   idea { id, at, name, img, open, part, tt, day, card, drag, tgt, to: [{ key, lab }], lift } (its Change
-                         day opens move:<id>; card, drawn in the day's sheet, with a border; drag, it can go to another time
-                         or date in the sheet: a handle on its left, tgt the keys it can be dropped on (data-bd-tgt: '14ev' a
-                         part, '15d13' its day 13 to day 15), to the same for Move to, data-bd-to="<id>|<key>"; lift, it has
-                         just arrived there) or, taken, text (Taken by…)
+                         day opens move:<id>; card, drawn in the day's sheet: a compact card whose actions are in one menu
+                         (data-bd-more, the page opens it); drag, it can go to another time or date in the sheet: a handle
+                         strip on its left, tgt the keys it can be dropped on (data-bd-tgt: '14ev' a part, '15d13' its day 13
+                         to day 15), to the same for the menu's Move to, data-bd-to="<id>|<key>"; lift, it has just arrived
+                         there) or, taken, text (Taken by…)
                   match  text (the match, or Watching it at a fan zone)
                   off    text (Arriving, Heading home, Travel, Away, In Brisbane for…, Not available)
                 stay { room, n, last, open }: closed, a quiet Stay longer beside Heading home; open, the stepper
@@ -112,20 +113,27 @@
 
   /* ---------- The blocks: Morning, Daytime or Night ---------- */
   var GRIP = '<svg viewBox="0 0 10 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></g></svg>';
+  var MORE = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></g></svg>';
   function idea(x) {
-    // In the day's sheet each idea is a card with a border, and one that can move has a drag handle on its left (12 Dec 2026, asked for)
-    var h = (x.drag ? '<span class="v1-bd-hdl" data-bd-hdl aria-hidden="true">' + GRIP + '</span>' : '') +
-      '<span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
+    var nm = '<button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
       (x.part ? ' <span class="v1-bd-part">' + esc(x.part) + '</span>' : '') + (x.tt ? '<span class="v1-bd-tt">' + esc(x.tt) + '</span>' : '');
-    h += '<div class="rb-acts"><button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' +
-      '<button type="button" class="rb-act" data-bd-rm="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
-    /* Another time of day, or another date in the sheet's days (12 Dec 2026, asked for): drag it by its handle, or tap Move to
-       and where, so nothing needs a drag (WCAG 2.5.7). Arriving from Change day, it is lifted for a moment with a line saying so */
-    if (x.to && x.to.length) h += '<span class="v1-bd-to" role="group" aria-label="Move ' + esc(x.name) + ' to another time or day"><span class="v1-bd-to-l" aria-hidden="true">Move to</span>' +
-      x.to.map(function (t) { return '<button type="button" class="rb-act v1-bd-to-b" data-bd-to="' + esc(x.id + '|' + t.key) + '"><span class="visually-hidden">Move to </span>' + esc(t.lab) + '</button>'; }).join('') + '</span>';
-    if (x.lift) h += '<span class="v1-bd-hint">Drag it by the handle to another time or day, or use Move to.</span>';
-    h += '</span>';
-    return x.card ? '<span class="v1-bd-card' + (x.drag ? ' has-hdl' : '') + '">' + h + '</span>' : h;
+    var pic = '<span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span>';
+    // On the card, which day of several it is and how far it is share one quiet line under the name
+    var meta = [x.part, x.tt].filter(Boolean).join(' \u00b7 '), nmC = '<button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' + (meta ? '<span class="v1-bd-tt">' + esc(meta) + '</span>' : '');
+    if (!x.card) return pic + '<span class="v1-bd-ib">' + nm + '<div class="rb-acts"><button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' +
+      '<button type="button" class="rb-act" data-bd-rm="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div></span>';
+    /* In the day's sheet (12 Dec 2026, asked for, a gestalt review): one compact card, its handle a strip inside its left edge,
+       then the picture, the name with its day and how far. The actions are one quiet button that opens a small menu: the other
+       times and dates it can go to (Move to), Change day and Remove, so nothing needs a drag (WCAG 2.5.7) and the actions
+       don't look like the name. Arriving from Change day, it is lifted for a moment with a line saying so */
+    var mid = 'bdm-' + String(x.at).replace(/[^a-z0-9]+/gi, '-'), mi = 'role="menuitem" tabindex="-1" class="v1-bd-mi"';
+    var menu = '<span class="v1-bd-mn"><button type="button" class="v1-bd-more" data-bd-more aria-haspopup="menu" aria-expanded="false" aria-controls="' + mid + '">' + MORE + '<span class="visually-hidden">Options for ' + esc(x.name) + '</span></button>' +
+      '<span class="v1-bd-menu" id="' + mid + '" role="menu" aria-label="' + esc(x.name) + '" hidden>' +
+      (x.to && x.to.length ? '<span class="v1-bd-menu-h" role="presentation">Move to</span>' + x.to.map(function (t) { return '<button type="button" ' + mi + ' data-bd-to="' + esc(x.id + '|' + t.key) + '"><span class="visually-hidden">Move to </span>' + esc(t.lab) + '</button>'; }).join('') + '<span class="v1-bd-menu-sep" role="separator"></span>' : '') +
+      '<button type="button" ' + mi + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button>' +
+      '<button type="button" ' + mi + ' data-bd-rm="' + esc(x.id) + '">Remove</button></span></span>';
+    return '<span class="v1-bd-card' + (x.drag ? ' has-hdl' : '') + '">' + (x.drag ? '<span class="v1-bd-hdl" data-bd-hdl aria-hidden="true">' + GRIP + '</span>' : '') + pic +
+      '<span class="v1-bd-ib">' + nmC + (x.lift ? '<span class="v1-bd-hint">Drag it by the handle, or use the menu, to move it to another time or day.</span>' : '') + '</span>' + menu + '</span>';
   }
   function fill(f) {
     if (!f) return '';
