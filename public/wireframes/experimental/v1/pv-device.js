@@ -1,3 +1,4 @@
+/* COPY of masters/phone-frame/pv-device.js for Phase 2 (ex-), made 2026-12-12 by npm run component:copy. Don't edit: change the master and copy again. master:167a6e2e7091 copy:167a6e2e7091 */
 /* Prototype viewer: phone view, the QR code that opens it, and the theme.
    Phone view (html.pv-device, set in each page's <head> for ?phone, or a touch screen under 500px wide) shows only the
    phone screen, edge to edge, so a real phone uses its own keyboard and controls. Here it keeps the screen the height
@@ -95,7 +96,7 @@
     'north-queensland-stadium': 'hero-stadium', 'nz-v-australia': 'hero-stadium',
     // Others
     'centennial-parklands': 'Bush', 'newcastle-ocean-baths': 'sydneycom_water-activities-in-sydney_2', 'patonga-beach': 'Kiama',
-    // The sample ideas (v1/v1-ideas-sample.js), by idea id (30 Nov 2026): the closest picture already in the folder
+    // Phase 2's sample ideas (its v1-ideas-sample.js), by idea id (30 Nov 2026): the closest picture already in the folder
     'syd-opera-house': 'sydneycom_water-activities-in-sydney_1', 'syd-rocks-barangaroo': 'sydneycom_sydney-markets-guide_1', 'syd-bondi-coogee': 'sydneycom_water-activities-in-sydney_2',
     'syd-newtown': 'sydneycom_sydney-markets-guide_2', 'syd-marrickville': 'marickville-tavern', 'ncl-bathers-way': 'Newcastle baths', 'syd-manly-shelly': 'manly-ferry',
     'syd-taronga-mosman': 'sydneycom_secret-beaches-in-sydney_2', 'syd-watsons-bay': 'sydneycom_secret-beaches-in-sydney_1', 'syd-cronulla-royal': 'coast-headland',

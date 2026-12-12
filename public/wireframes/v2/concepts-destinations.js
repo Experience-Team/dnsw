@@ -1,3 +1,4 @@
+/* COPY of masters/destinations/concepts-destinations.js for Phase 1 (v2-), made 2026-12-12 by npm run component:copy. Don't edit: change the master and copy again. master:2c04a5ee40c0 copy:2c04a5ee40c0 */
 /* REAL DESTINATIONS for the free-day ideas (data contract §19, every field gap). Generated from sydney-towns-aeo.xlsx:
    the town pages on sydney.com and visitnsw.com, read on 22 November 2026. summary is the direct answer; travel is the
    card line, from the sheet's Travel time and Getting there (null where the page does not say, for this start point);

@@ -123,6 +123,8 @@ What it has:
 | `v2-fanspots.js` | Sample fan zones, fan villages and pubs for the map's Fan zones and pubs layer, a copy of `../masters/fan-spots/`. Every detail is sample. |
 | `../prototype-pick-your-team-desktop.html` | Phase 1 at 1440 x 900, scaled to fit the window, so the desktop layout shows whatever the window size or zoom. |
 | `v2-nsw-basemap.js` | Phase 1's copy of `../masters/nsw-basemap/` (1 Dec 2026): the drawn NSW base map (the coast, harbour, lakes and place names as outlines, in a 2000 x 1000 space with its own `bounds`). Where the matches are draws it as an SVG, glides to fit the pins on show, and shows only the names the zoom allows. |
+| `pv-device.js`, `v2-device.css` | The viewer's phone: phone view, View on your phone and its QR code, the pictures painted into `[data-img]`, and the phone drawn round the screen. A copy of `../masters/phone-frame/` since 12 Dec 2026: change the master, then `npm run component:copy -- phone-frame phase1`. |
+| `concepts-destinations.js` | The free-day destinations (`window.cnDestinations`). A copy of `../masters/destinations/` since 12 Dec 2026: change the master, then `npm run component:copy -- destinations phase1`. |
 
 - No team: every section works and shows everything (all 17 NSW matches, every region).
 - A saved pick, and a shared link with `?team=France`, land personalised. Copy link in Share and export options carries the whole plan (`?plan=`).

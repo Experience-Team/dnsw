@@ -84,6 +84,8 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 | Some Post-Match Highlights (the article grid) and the fan zones article | `v1/concepts-articles.js` (name kept), `v1/ex-articles.js`, `.css` | `../masters/articles/` | 2 Dec 2026 | global `exArticles`; fan spots `v1FanSpots` (`SPOTG`); the fan zones article was this prototype's own until 2 Dec 2026 |
 | The FAQs | `v1/ex-faqs.js` | `../masters/faqs/` | 2 Dec 2026 | none |
 | Sheet frame (the panel every planner sheet opens in: scrim, bar, grabber, Save bar, drill-down and stacking over the plan) | `v1/ex-sheet-frame.js` (`window.exSheetFrame`), `.css` loaded before `v1/shared.css`; `v1/v1-third-half.js` draws each sheet's content into it | `../masters/sheet-frame/` (from Phase 2's sheet) | 2 Dec 2026 | none (Phase 2 and Experimental only) |
+| Free-day destinations (`window.cnDestinations`) | `concepts-destinations.js` (name kept, beside the page) | `../masters/destinations/` | 12 Dec 2026 | none |
+| Phone frame (the viewer's phone, phone view, View on your phone and its QR code, the pictures painted into `[data-img]`) | `v1/pv-device.js` (name kept; was `pv-device.js` beside the page), `v1/ex-device.css` (was `v1/v1-device.css`) | `../masters/phone-frame/` (from this prototype's copy, the longer picture list) | 12 Dec 2026 | none |
 
 Since 2 Dec 2026 the game keeps its keys under `exp:flow-c:`, the prefix this page really uses: it used `flow-c:`, so it never found the page's plan (Add counted 0) and its last place never reached the Share card.
 

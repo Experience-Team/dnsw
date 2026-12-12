@@ -1,4 +1,5 @@
-/* A phone around the screen in the prototype viewer (25 Nov 2026), Version 1's own copy (Version 2 has v2/v2-device.css).
+/* COPY of masters/phone-frame/device.css for Phase 2 (ex-), made 2026-12-12 by npm run component:copy. Don't edit: change the master and copy again. master:567408c83c2f copy:567408c83c2f */
+/* A phone around the screen in the prototype viewer (25 Nov 2026; a master since 12 Dec 2026, masters/phone-frame/).
    Only where a version shows its phone beside the left panel: the page is framed (inside prototype-pick-your-team.html)
    and is not a phone view (pv-device), where the screen fills the window and needs no phone. The frame is drawn in CSS so it
    fits a phone of any height: a 7px grey body with rounded corners and a soft inner shade, the screen cut to match, and the

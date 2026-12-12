@@ -23,6 +23,8 @@ own files) and a fix made once reaches every copy when it is copied. Phase 2 was
 | `section-links/` | Section links: a row of links to the page's sections, pinned to the top once the page is scrolled into, marking the section being read (`#__P__sl`; each page marks its sections with `data-__P__sl`) | yes | not yet |
 | `share-options/` | Share and export options: the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, with Share on phones only (`__G__Share.create(src)`). From Phase 2's (3 Dec 2026) | yes, drilled down inside Your plan | yes (keeps `tp-ss`), stacked over the open plan |
 | `plan-day/` | One day of the plan: the Your plan sheet's List view row and the day's own sheet, drawn from plain data (`window.__G__PlanDay`, 10 Dec 2026) | no (no days) | yes |
+| `destinations/` | The free-day destinations (`concepts-destinations.js`, name kept; `window.cnDestinations`, data contract §19) | yes | yes (beside its page, `experimental/`) |
+| `phone-frame/` | The prototype viewer's phone: the phone drawn round the screen (`__P__device.css`), phone view, View on your phone and its QR code, and the pictures painted into `[data-img]` (`pv-device.js`, name kept; 12 Dec 2026) | yes | yes |
 | `maps-links/` | Every Google Maps and Apple Maps link the plan builds: each place as its coordinates, a suburb or region as a fixed centre point, the name only a label (`window.__G__Maps`, 3 Dec 2026) | yes | yes |
 
 Started 1 Dec 2026 with Where the matches are; six more on 2 Dec 2026. Not shared, as they differ on purpose: the Share card (Home's card; its options are `share-options/`),
