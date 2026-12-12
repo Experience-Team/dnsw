@@ -2151,7 +2151,9 @@
     function put() { var f = focusSel && (document.querySelector('.rb-list ' + focusSel) || document.querySelector(focusSel)); if (f) f.focus({ preventScroll: true }); }
     put();
     // The page's own redraw puts focus back a moment later: if it left the sheet, bring it back to where the action was
-    if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
+    /* Not when focus is in the day's sheet (12 Dec 2026): someone who opened an idea's menu straight after Add had focus pulled
+       out of it */
+    if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'), pm = document.getElementById('tp-pm'), a = document.activeElement; if (pn && !pn.contains(a) && !(pm && pm.contains(a) && a !== pm)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
     var b = e.target.closest('[data-bd-det],[data-bd-rm],[data-bd-to],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-bd-stay-open],[data-pd-add]'); if (!b) return; var d = b.dataset;
