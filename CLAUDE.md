@@ -46,6 +46,9 @@
   adapter, so turning them on needs no rebuild. A part waiting for its data counts as waiting for a state, so it is
   hidden, not removed. Phase 2 stays an approval prototype. The plan is the Phase 1 handoff plan
   (https://claude.ai/artifact/7fmPFjuSsD8K7DRU2oLt1h), and `docs/phase-1/architecture.md` maps how Phase 1 is built.
+- **Phase 2 is the main focus (agreed 12 Dec 2026).** Keep Phase 1's shared components up to date with any changes made in
+  Phase 2 (a master change is copied to both), but otherwise Phase 1 shouldn't slow things down or use unnecessary credits.
+  It is now a fallback option, tidied up only if it has to be.
 - Phase 2 is for approval, not a development hand-off. Spend the time on what an approver sees: it looks and
   feels polished on a current phone (390 wide) and on desktop. Don't spend time on hardening a developer would do
   later. For example, don't check or fix Phase 2's layouts for a 320px device.
