@@ -1,3 +1,4 @@
+/* COPY of masters/phone-frame/pv-device.js for Phase 1 (v2-), made 2026-12-12 by npm run component:copy. Don't edit: change the master and copy again. master:167a6e2e7091 copy:167a6e2e7091 */
 /* Prototype viewer: phone view, the QR code that opens it, and the theme.
    Phone view (html.pv-device, set in each page's <head> for ?phone, or a touch screen under 500px wide) shows only the
    phone screen, edge to edge, so a real phone uses its own keyboard and controls. Here it keeps the screen the height
@@ -31,7 +32,7 @@
     'merewether-fish-bar': 'Merwether baths', 'newcastle-foreshore': 'Newcastle baths', 'sydney-football-stadium': 'hero-stadium', 'sydney-fish-market': 'sydneycom_sydney-markets-guide_2',
     'bondi-to-coogee-coastal-walk': 'coast-headland', 'the-northern-stand-hotel': 'lord-nelson', 'the-ironbark': 'sydneycom_best-new-restaurants-in-sydney_3',
     // Home: At a glance
-    'glance-cities': 'sydneycom_secret-beaches-in-sydney_1', 'glance-transport': 'sydneycom_sydney-markets-guide_1',
+    'glance-cities': 'sydneycom_secret-beaches-in-sydney_1', 'glance-tickets': 'rugby-match-1', 'glance-transport': 'sydneycom_sydney-markets-guide_1',
     // Around your matches
     'armory-wharf-cafe': 'sydneycom_guide-to-western-sydney-nightlife_2', 'brickpit-ring-walk': 'sydneycom_things-to-do-in-penrith-with-kids_2',
     'waterview-in-bicentennial-park': 'sydneycom_best-new-restaurants-in-sydney_3',
@@ -95,12 +96,20 @@
     'north-queensland-stadium': 'hero-stadium', 'nz-v-australia': 'hero-stadium',
     // Others
     'centennial-parklands': 'Bush', 'newcastle-ocean-baths': 'sydneycom_water-activities-in-sydney_2', 'patonga-beach': 'Kiama',
+    // Phase 2's sample ideas (its v1-ideas-sample.js), by idea id (30 Nov 2026): the closest picture already in the folder
+    'syd-opera-house': 'sydneycom_water-activities-in-sydney_1', 'syd-rocks-barangaroo': 'sydneycom_sydney-markets-guide_1', 'syd-bondi-coogee': 'sydneycom_water-activities-in-sydney_2',
+    'syd-newtown': 'sydneycom_sydney-markets-guide_2', 'syd-marrickville': 'marickville-tavern', 'ncl-bathers-way': 'Newcastle baths', 'syd-manly-shelly': 'manly-ferry',
+    'syd-taronga-mosman': 'sydneycom_secret-beaches-in-sydney_2', 'syd-watsons-bay': 'sydneycom_secret-beaches-in-sydney_1', 'syd-cronulla-royal': 'coast-headland',
+    'syd-parramatta': 'sydneycom_things-to-do-in-penrith-with-kids_2', 'syd-wollongong': 'sydneycom_secret-beaches-in-sydney_3', 'syd-blue-mountains': 'sydneycom_tv-and-film-locations-in-sydney-and-nsw_1',
+    'ncl-hunter-valley': 'hunter', 'syd-kiama-south-coast': 'Kiama', 'syd-jervis-bay': 'hero-coast', 'ncl-port-stephens': 'port-stephens', 'syd-southern-highlands': 'bowral',
     // The places from RWC_trip_planner_places.xlsx (3 Dec 2026): each day idea and stop has its own picture, named after its title.
     // The longer trips show their place's picture; Byron Bay shows the Cape Byron walk, as its page's picture is of a hotel
     'seal-rocks-overnight': 'seal-rocks', 'seal-rocks-2-nights': 'seal-rocks', 'port-stephens-overnight': 'port-stephens',
     'port-stephens-2-nights': 'port-stephens', 'the-entrance-overnight': 'the-entrance', 'the-entrance-2-nights': 'the-entrance',
     'hawkesbury-2-nights': 'hawkesbury', 'byron-bay-2-nights': 'walgun-cape-byron-walking-track', 'bellingen-2-nights': 'bellingen',
-    'bowral-2-nights': 'bowral'
+    'bowral-2-nights': 'bowral',
+    'ncl-seal-rocks': 'seal-rocks', 'ncl-the-entrance': 'the-entrance', 'syd-hawkesbury': 'hawkesbury', 'syd-ku-ring-gai': 'ku-ring-gai-chase-national-park',
+    'syd-sydney-zoo': 'sydney-zoo', 'syd-action-park': 'sydney-action-park', 'syd-byron-bay': 'walgun-cape-byron-walking-track', 'syd-bellingen': 'bellingen'
   };
 
   // The pictures in assets/images, by name and file type, so each placeholder asks for one file that exists (no

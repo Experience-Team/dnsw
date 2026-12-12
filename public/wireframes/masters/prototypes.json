@@ -435,6 +435,43 @@
         "tokens": "ICONS: the page's own icons (Add, Added, Remove), so the day's buttons match every other one on the page.",
         "bed": "Drawn on the test bed in Phase 2's page styles, the one prototype that has it."
       }
+    },
+    "destinations": {
+      "files": [
+        "concepts-destinations.js"
+      ],
+      "keepNames": true,
+      "in": {
+        "phase1": [],
+        "experimental": []
+      },
+      "settings": {
+        "experimental": {
+          "dir": "experimental"
+        }
+      },
+      "why": {
+        "all": "The free-day destinations (cnDestinations, data contract §19, every field gap): the same data in both prototypes (12 Dec 2026).",
+        "keepNames": "The pages load it as concepts-destinations.js.",
+        "experimental": "Phase 2 keeps it beside its page (experimental/concepts-destinations.js), where its page already loads it."
+      }
+    },
+    "phone-frame": {
+      "files": [
+        "pv-device.js",
+        "device.css"
+      ],
+      "keepNames": [
+        "pv-device.js"
+      ],
+      "in": {
+        "phase1": [],
+        "experimental": []
+      },
+      "why": {
+        "all": "The prototype viewer's phone: phone view, the QR code that opens it, the pictures painted into [data-img] (IMG_ALIAS, IMG_FILES) and the phone drawn round the screen beside the left panel (12 Dec 2026). From Phase 2's copy, whose picture list is the longer: the names it adds are Phase 2's sample ideas and its Tickets glance card, which Phase 1 never names, so no picture Phase 1 shows changed.",
+        "keepNames": "pv-device.js keeps its name, which the pages and notes use."
+      }
     }
   },
   "why": {

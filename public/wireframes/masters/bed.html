@@ -258,8 +258,8 @@
     if (on('last')) { v.kinds.push('Last day'); v.stay = { room: 20, n: on('stay') ? 2 : 0, last: on('stay') ? 'Mon 4 Oct' : 'Sat 2 Oct', open: on('stay') }; }
     if (sheet) host.innerHTML = '<div class="pd"><h2 class="cn-pp-title pd-t">' + v.date.label + '</h2>' + (v.kinds.filter(function (k) { return k !== 'Away'; }).length ? '<p class="pd-k">' + esc(v.kinds.filter(function (k) { return k !== 'Away'; }).join(' · ')) + '</p>' : '') + '<div class="pd-day">' + PD.body(v) + '</div></div>';
     else host.innerHTML = '<div class="tp-dc" id="tp-dc"><ol class="rb-list" id="rb-list">' + PD.row(v) + '</ol></div>';
-    // the pictures, as Phase 2's page paints them
-    var s = document.createElement('script'); s.src = 'experimental/pv-device.js'; document.body.appendChild(s);
+    // the pictures, as the prototypes paint them (the phone-frame master)
+    var s = document.createElement('script'); s.src = 'masters/phone-frame/pv-device.js'; document.body.appendChild(s);
   }
 
   get('prototypes.json').then(JSON.parse).then(function (cfg) {
