@@ -82,11 +82,9 @@ build, check, test or fix reduced-motion behaviour, and don't list it as owed in
 mentions reduced motion (checks 4, 10 and 11, the catch-up list), skip that part. Existing reduced-motion code and tests
 stay as they are: don't remove them, and don't spend time on them when they fail.
 
-**Focus states (filming ended 9 Dec 2026 for both Phase 1 and Phase 2).** Focus states were hidden from 3 Dec 2026 while
-videos were recorded, and each prototype still has its own `no-focus-ring.css`. Phase 1's is deleted in the handoff's
-accessibility step, and its focus states are then built and checked. Phase 2's is deleted in its next change that touches
-the page. Phase 2 is for approval, so don't spend time on its focus-ring styling beyond checking that what shows isn't
-broken.
+**Focus states show (filming ended 9 Dec 2026; the sheets that hid them were removed 12 Dec 2026).** Phase 1's focus
+states are built and checked in the handoff's accessibility step. Phase 2 is for approval, so don't spend time on its
+focus-ring styling beyond checking that what shows isn't broken.
 
 **During a session**
 
