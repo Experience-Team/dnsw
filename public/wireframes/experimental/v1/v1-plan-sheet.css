@@ -31,7 +31,6 @@
 .pc .pc-th.is-new { animation: pc-mark-in 520ms cubic-bezier(.34, 1.4, .64, 1) 220ms both; }
 @keyframes pc-mark-in { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: none; opacity: 1; } }
 
-.rb-warn { color: var(--c-danger); }
 
 /* ---- The list: one row a day ---- */
 .rb-list { list-style: none; margin: var(--space-5) 0 0; padding: 0; }

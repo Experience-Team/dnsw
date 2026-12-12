@@ -73,10 +73,7 @@
 .v1-bd { margin-top: var(--space-6); padding-bottom: var(--space-4); }
 .v1-bd[hidden] { display: none; }
 .v1-bd-h { margin: 0 0 var(--space-3); font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.25; }
-.v1-bd-days, .v1-bd-liked { list-style: none; margin: 0; padding: 0; }
-.v1-bd-days { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6); }
-.v1-bd-dh { margin: 0 0 var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
-.v1-bd-tag { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); margin-left: var(--space-2); }
+.v1-bd-liked { list-style: none; margin: 0; padding: 0; }
 .v1-bd .rb-acts { margin-top: var(--space-2); }
 .v1-bd-lk { padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft); }
 .v1-bd-lt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
@@ -131,7 +128,7 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .v1-ic { gap: var(--space-4); }
 .v1-ic-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); width: 100%; }
 .v1-ic-row .v1-ic-goes { flex: 1 1 auto; min-width: 0; }
-.v1-ic-row .tp-add, .v1-ic-row .tp-added { margin-left: auto; }
+.v1-ic-row .tp-add { margin-left: auto; }
 /* Waiting list rows: name and Remove on one line, the reason under, no repeated advice */
 .v1-lk-row { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: var(--space-1); }
 .v1-lk-row .v1-lk-t { grid-column: 1; grid-row: 1; flex: none; }
@@ -157,7 +154,6 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 
 /* One filter style: the nearby switch matches the ideas chips (outlined pills, the picked one filled) */
 .v1-md-sw.tp-seg { display: flex; flex-wrap: wrap; gap: var(--space-2); background: none; padding: 0; border: 0; }
-.v1-md-sw .tp-seg-thumb { display: none; }
 .v1-md-sw.tp-seg .tp-seg-btn.v1-md-tab { min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--c-line-ink, var(--c-line)) !important; border-radius: var(--radius-pill) !important; background: var(--c-surface) !important; color: var(--c-ink); font-size: var(--fs-xs); font-weight: var(--fw-semi); white-space: nowrap; }
 .v1-md-sw.tp-seg .tp-seg-btn.v1-md-tab[aria-pressed="true"] { background: var(--c-btn, #111) !important; border-color: var(--c-btn, #111) !important; color: var(--c-on-dark, #fff); }
 
@@ -239,7 +235,7 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 @media (min-width: 1024px) {
   .pv-device #tp-phone .v1-ic-row { justify-content: flex-start; gap: var(--space-2) var(--space-4); }
   .pv-device #tp-phone .v1-ic-row .v1-ic-goes { flex: 0 0 auto; }
-  .pv-device #tp-phone .v1-ic-row .tp-add, .pv-device #tp-phone .v1-ic-row .tp-added { margin-left: 0; }
+  .pv-device #tp-phone .v1-ic-row .tp-add { margin-left: 0; }
 }
 
 /* 30 Nov 2026. A folded (added) card reads name first, then its length and travel time */
