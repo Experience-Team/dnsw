@@ -280,6 +280,10 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await page.locator('#pc .v1-pc-d[data-z]').first().click();         // the arrival day: only its afternoon is free
     const pd = page.locator('.pd');
     await pd.locator('[data-pd-add]').first().click();
+    // 12 Dec 2026: its Night is still free, so only Night ideas still fit; one of them fills it
+    await expect(pd.locator('.pd-ideas:not(.pd-other) li')).toHaveCount(6);
+    await expect(pd.locator('.pd-ideas:not(.pd-other) li', { hasText: /Night ·/ })).toHaveCount(6);
+    await pd.locator('.pd-ideas:not(.pd-other) [data-pd-add]').first().click();
     await expect(pd.locator('#pd-ideas-h')).toHaveCount(0);              // the day is full: nothing left to Add
     await expect(pd.locator('#pd-other-h')).toHaveText('For another day');
     await expect(pd.locator('.pd-other [data-pd-add]')).toHaveCount(0);
@@ -322,10 +326,12 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
 
   test('a busy day is added as an option: it takes no block', async ({ page }) => {
     await toPlan(page);
-    await page.locator('.v1-ic:not(.v1-ic--trip) .tp-add').first().click();           // Wed afternoon is now used
+    // Half-day ideas only: a Night idea (12 Dec 2026) would take the Night instead
+    const half = page.locator('.v1-ic:not(.v1-ic--trip)').filter({ has: page.locator('.v1-ic-tag', { hasText: /^Half day$/ }) });
+    await half.locator('.tp-add').first().click();           // Wed afternoon is now used
     // and Wed night too (12 Dec 2026: Night counts as room in Choose a day, so a busy day needs all three taken)
     await page.evaluate(() => window.tpPicker.addItem({ id: 'i:test-night', kind: 'place', idea: 'half', title: 'A night out', kindLabel: 'Half day', day: 'Wed 13 Oct', slots: [{ d: 12, b: 'ev' }], when: 'Wed 13 Oct night', need: 'half', dur: 'Half day' }));
-    await page.locator('.v1-ic:not(.v1-ic--trip):not(.is-done) .v1-ic-day').first().click();
+    await half.and(page.locator(':not(.is-done)')).locator('.v1-ic-day').first().click();
     await page.locator('.v1-pc-d.is-opt').first().click();
     await expect(page.locator('#v1-pc-sum')).toContainText('as an option');
     const used = () => page.evaluate(() => window.tpPicker.stayGrid().rows.reduce((n, r) => n + (r.am.s === 'used') + (r.pm.s === 'used'), 0));
@@ -1295,5 +1301,46 @@ test.describe('Phase 2: idea boxes, and adding from an idea’s details', () => 
     await settled(page);
     await expect(pd.locator('.v1-bd-blocks', { hasText: 'Day 2 of 2' })).toHaveCount(1);
     await expect(pd.locator('.pd-ideas li', { hasText: 'Southern Highlands' })).toHaveCount(0);
+  });
+});
+
+// 12 Dec 2026, asked for: a free Night had nothing to add. Night ideas (made up, listed in the annotations) go only in a Night
+test.describe('Phase 2: ideas for a free Night', () => {
+  test.use({ viewport: PHONE });
+
+  test('a daytime match leaves Night free and the day sheet offers Night ideas; Add puts one in the Night', async ({ page }) => {
+    await toPlanWith(page, ['Ireland'], 'Sat 2 Oct', 'Wed 6 Oct');   // Ireland v Portugal, Mon 4 Oct 5:15pm: Daytime
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.locator('#pc .v1-pc-d[data-z="3"]').click();
+    await settled(page);
+    const pd = page.locator('#tp-pm .pd');
+    await expect(pd.locator('.v1-bd-b .v1-bd-l')).toHaveText(['Before the match', 'Daytime', 'Night']);
+    const nights = pd.locator('.pd-ideas li', { hasText: /Night ·/ });
+    await expect(nights).toHaveCount(2);
+    const id = await nights.first().locator('[data-pd-add]').getAttribute('data-pd-add');
+    await nights.first().locator('[data-pd-add]').click();
+    await settled(page);
+    const it = await page.evaluate((x) => window.tpPicker.state.added.find((a) => a.id === 'i:' + x), id);
+    expect(it.slots).toEqual([{ d: 3, b: 'ev' }]);
+    // A Night idea stays in the Night: its menu has no Move to Morning or Daytime
+    await pd.locator('.v1-bd-card', { hasText: it.title }).locator('[data-bd-more]').click();
+    await expect(pd.locator('.v1-bd-menu:not([hidden]) [data-bd-to]')).toHaveCount(0);
+  });
+
+  test('a free day offers Night ideas too, and the Night of a match of theirs to watch does not', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Mon 4 Oct', 'Sun 10 Oct');   // Wales v Tonga, Fri 8 Oct 6:15pm, in Melbourne
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.locator('#pc .v1-pc-d[data-z="7"]').click();
+    await settled(page);
+    const pd = page.locator('#tp-pm .pd');
+    await expect(pd.locator('.pd-k').first()).toHaveText('Watch day');
+    await expect(pd.locator('.pd-ideas li', { hasText: /Night ·/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await settled(page);
+    await page.locator('#pc .v1-pc-d[data-z="8"]').click();
+    await settled(page);
+    await expect(pd.locator('.pd-ideas li', { hasText: /Night ·/ })).toHaveCount(2);
   });
 });

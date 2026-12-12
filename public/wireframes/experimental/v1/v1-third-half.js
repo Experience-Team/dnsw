@@ -1470,7 +1470,7 @@
      (Show more adds six), and chips for All, Half day, Full day and Two days or more (not filtered by default). Cards are
      image-led. They fade and rise 8px as they first scroll into view (once each: a redraw does not replay it), press to 0.98,
      and the Add button's change to Added plays once; reduced motion turns all of it off (v1-ideas-list.css). */
-  var IL_STEP = 6, IL_FILTERS = ['All', 'Half day', 'Full day', 'Two days or more'], ilFilter = 'All', ilShown = IL_STEP, ilSeen = {}, ilPrev = null, ilIO = null, ilDay = null;
+  var IL_STEP = 6, IL_FILTERS = ['All', 'Half day', 'Night', 'Full day', 'Two days or more'], ilFilter = 'All', ilShown = IL_STEP, ilSeen = {}, ilPrev = null, ilIO = null, ilDay = null;
   function ilFastest(i) { var s = ttStay(i.times ? i : window.cnGeo && window.cnGeo.ideas[i.id]); return s && typeof s.mins === 'number' ? s.mins : 1e9; }
   function ilSorted() {
     var withMins = IDEAS.map(function (i) { return { i: i, m: ilFastest(i) }; });
@@ -1490,10 +1490,12 @@
   function listAnd(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function stayGrid(ex) {
     var M = model(); if (!M || !M.range) return null;
-    var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {}, awayM = {};
+    var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {}, awayM = {}, tvEv = {};
     bs.forEach(function (b) {
       // A later round they have not picked takes no time: it is something to watch, like a match of theirs they are not at (9 Dec 2026, from testing)
       if (b.kind === 'match') { by[b.day] = b.ms; nm += b.ms.length; } else if (b.kind === 'away') { by[b.day] = 'away'; awayM[b.day] = b.m; }
+      // A match of theirs to watch that evening (12 Dec 2026): its Night stays free, but Night ideas are not suggested over it
+      else if (b.kind === 'watch' && b.ms.some(function (m) { var k = kickMins(m.f && m.f.k); return k !== null && k - MATCH_PAD - PM[0] >= PRE_MIN; })) tvEv[b.day] = 1;
     });
     for (var d = a; d <= z; d++) {
       /* Three parts a day (12 Dec 2026, asked for): am Morning, pm Daytime (the afternoon) and ev Night. Arriving takes the
@@ -1532,6 +1534,7 @@
         if (r.pm.s === 'free' || (d === z && d !== a)) r.pm = mk();   // the last day's match keeps its afternoon: they head home after it, not before (9 Dec 2026)
         if (k0 === null && r.ev.s === 'free') r.ev = mk();
       }
+      if (tvEv[d] && r.ev.s === 'free') r.ev.tv = true;
       rows.push(r); rowOf[d] = r;
     }
     // The day before and the day after a match interstate are travel, not free time (9 Dec 2026, from the expert review: about
@@ -1569,11 +1572,11 @@
     var t = []; ['am', 'pm', 'ev'].forEach(function (b) { if (!r[b]) return; var c = r[b], x = c.s === 'used' ? addedItem(c.id) : null; var n = x ? x.title : c.s === 'match' ? 'The match' : ''; if (n && t.indexOf(n) < 0) t.push(n); });
     return t.length ? 'Already has ' + t.join(' and ') : 'No room left';
   }
-  /* night: Choose a day offers Night as well (12 Dec 2026, asked for); the automatic suggestions leave it out and fill only
-     Morning and Daytime */
+  /* night: Choose a day offers Night as well (12 Dec 2026, asked for); the automatic suggestions put half-day ideas only in
+     Morning and Daytime. A Night idea goes only in a Night, wherever it is placed (halfParts) */
   function ilChoices(i, g, n, night) {
     var need = ilNeed(i), free = [], opts = [], fd = {}; n = need === 'two' ? Math.max(2, n || 2) : 1;
-    if (need === 'half') g.rows.forEach(function (r) { (night ? ['am', 'pm', 'ev'] : ['am', 'pm']).forEach(function (b) { if (r[b].s === 'free') { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b), note: r[b].pre ? 'Free before the match' : capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
+    if (need === 'half') g.rows.forEach(function (r) { halfParts(i, night).forEach(function (b) { if (r[b].s === 'free' && (night || !r[b].tv)) { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b), note: r[b].pre ? 'Free before the match' : capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
     else ilCands(need, g, n).forEach(function (c) { c.note = need === 'two' ? capFirst(numWord(n)) + ' whole days free' : 'Whole day free'; free.push(c); fd[c.d] = 1; });
     g.rows.forEach(function (r) {
       if (fd[r.d] || (r.am.s === 'off' && r.pm.s === 'off')) return;
@@ -1643,7 +1646,7 @@
       var need = itemNeed(it), cur = it.slots.map(function (x) { return x.d + x.b; }).join(), out = [];
       /* One choice a day (12 Dec 2026, asked for): Move here puts it in the day's first free part, Night included, and the
          day's sheet opens so it can be dragged to another part there. No Morning or Daytime question here */
-      if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm', 'ev'].some(function (b) { if (r[b].s !== 'free' || (r.d + b) === cur) return false; out.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d), part: partOf(r[b], b) }); return true; }); });
+      if (need === 'half') g.rows.forEach(function (r) { halfParts(it, true).some(function (b) { if (r[b].s !== 'free' || (r.d + b) === cur) return false; out.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d), part: partOf(r[b], b) }); return true; }); });
       else out = ilCands(need, g, slotDays(it).length);
       return out.filter(function (c) { return c.slots.map(function (x) { return x.d + x.b; }).join() !== cur; });
     }
@@ -1687,6 +1690,10 @@
     var f = focusSel && pmBody.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
   }
   function ilNeed(i) { return i.dur === 'Two days or more' ? 'two' : i.dur === 'Full day' ? 'full' : 'half'; }
+  /* Night ideas (12 Dec 2026, asked for: a free Night had nothing to add). An idea, or an item added from one, that lasts a Night
+     takes a half's room but only ever a day's Night; the other half-day ideas keep Morning and Daytime */
+  function nightOnly(x) { return !!x && x.dur === 'Night'; }
+  function halfParts(x, night) { return nightOnly(x) ? ['ev'] : night ? ['am', 'pm', 'ev'] : ['am', 'pm']; }
   function gridFree(g) { var n = 0; g.rows.forEach(function (r) { if (r.am.s === 'free') n++; if (r.pm.s === 'free') n++; }); return n; }
   // The day with its date, as suggestions say it (30 Nov 2026): "Thu 14 Oct", and two days "Thu 14 and Fri 15 Oct"
   function whenDay(d) { return dayLabel(d); }
@@ -1698,22 +1705,22 @@
   // The longest run of whole free days in the stay: as long as a two-days-or-more idea can be made
   function longestRun(g) { var best = 0, run = 0; g.rows.forEach(function (r) { run = r.am.s === 'free' && r.pm.s === 'free' ? run + 1 : 0; if (run > best) best = run; }); return best; }
   // Every place a duration could go: one per day (the first free block for a half day), or per start day for two days or more
-  function ilCands(need, g, n) {
+  function ilCands(need, g, n, ev) {
     n = Math.max(2, n || 2);
     var rows = g.rows, cand = [];
     function whole(r) { return !!r && r.am.s === 'free' && r.pm.s === 'free' && r.ev.s !== 'match'; }   // an evening match leaves no whole day
     rows.forEach(function (r, k) {
-      if (need === 'half') { ['am', 'pm'].some(function (b) { if (r[b].s !== 'free') return false; cand.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b) }); return true; }); }
+      if (need === 'half') { (ev ? ['ev'] : ['am', 'pm']).some(function (b) { if (r[b].s !== 'free' || r[b].tv) return false; cand.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b) }); return true; }); }
       else if (need === 'full') { if (whole(r)) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }], when: whenDay(r.d) }); }
       else { var sl = []; for (var q = 0; q < n; q++) { if (!whole(rows[k + q])) return; sl.push({ d: r.d + q, b: 'am' }, { d: r.d + q, b: 'pm' }); } cand.push({ d: r.d, slots: sl, when: whenSpan(r.d, n) }); }
     });
     return cand;
   }
-  function ilReason(need, g) { return gridFree(g) === 0 ? 'Your free time is full' : need === 'two' ? 'Needs two whole free days in a row' : need === 'full' ? 'Needs a whole free day' : 'Your free time is full'; }
+  function ilReason(need, g, ev) { return ev ? 'Every night is taken' : gridFree(g) === 0 ? 'Your free time is full' : need === 'two' ? 'Needs two whole free days in a row' : need === 'full' ? 'Needs a whole free day' : 'Your free time is full'; }
   // { d, slots, when } where it goes, or { reason } when it cannot go on a day
   function ilFit(i, g, n) {
-    var need = ilNeed(i), rows = g.rows, cand = ilCands(need, g, n);
-    if (!cand.length) return { reason: ilReason(need, g) };
+    var need = ilNeed(i), rows = g.rows, cand = ilCands(need, g, n, nightOnly(i));
+    if (!cand.length) return { reason: ilReason(need, g, nightOnly(i)) };
     var same = {}; rows.forEach(function (r) { if (i.area && ((r.am.s === 'used' && r.am.area === i.area) || (r.pm.s === 'used' && r.pm.area === i.area))) same[r.d] = true; });
     return cand.filter(function (c) { return same[c.d]; })[0] || cand[0];
   }
@@ -1734,7 +1741,7 @@
       if (added('i:' + i.id)) return;
       var c = null;
       var cand = ilAllCands(i, g);
-      if (!cand.length) { out[i.id] = { reason: ilReason(ilNeed(i), g) }; return; }
+      if (!cand.length) { out[i.id] = { reason: ilReason(ilNeed(i), g, nightOnly(i)) }; return; }
       var same = {}; rows.forEach(function (r) { if (i.area && ((r.am.s === 'used' && r.am.area === i.area) || (r.pm.s === 'used' && r.pm.area === i.area))) same[r.d] = true; });
       var open = cand.filter(function (x) { return !taken(x); });
       c = open.filter(function (x) { return same[x.d]; })[0] || open[0] || ilFit(i, g);
@@ -1951,7 +1958,7 @@
     var need = it.need || itemNeed(it), rows = g.rows.filter(function (x) { return x.d >= span[0] && x.d <= span[1]; }), out = [];
     var cur = it.slots.map(function (x) { return x.d + x.b; }).join();
     if (need === 'half') {
-      rows.forEach(function (x) { ['am', 'pm', 'ev'].forEach(function (b) { if (x[b].s === 'free' && (x.d + b) !== cur) out.push({ key: x.d + b, d: x.d, b: b, part: partOf(x[b], b) }); }); });
+      rows.forEach(function (x) { halfParts(it, true).forEach(function (b) { if (x[b].s === 'free' && (x.d + b) !== cur) out.push({ key: x.d + b, d: x.d, b: b, part: partOf(x[b], b) }); }); });
       return out;
     }
     var sds = slotDays(it), n = sds.length, k = Math.max(0, sds.indexOf(day));
@@ -2029,7 +2036,7 @@
      day has one way to add): the ideas that fit that day, as the engine places them. Each idea is a compact row. Placeholder copy. */
   function bdFillList(r, b) {
     var o = r[b === 'pm' ? 'am' : 'pm'], oi = o && o.s === 'used' ? addedItem(o.id) : null, from = oi ? addedLL(oi) : null;
-    var list = IDEAS.filter(function (i) { return !i.watch && ilNeed(i) === 'half' && !added('i:' + i.id); }).map(function (i) {
+    var list = IDEAS.filter(function (i) { return !i.watch && ilNeed(i) === 'half' && nightOnly(i) === (b === 'ev') && !added('i:' + i.id); }).map(function (i) {
       var ll = i.ll || (window.cnGeo && window.cnGeo.ideas[i.id]);
       return { i: i, ll: ll, k: from && ll ? kmBetween(from, ll) : ilFastest(i) };
     });
@@ -2064,18 +2071,25 @@
     return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + r.d, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
       '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>');
   }
+  /* A free Night always gets some of the rows (12 Dec 2026, asked for: Fri 8 Oct's Night had nothing to add): up to two Night
+     ideas, after the day's own, more when fewer day ideas fit */
+  function withNights(rows, max) {
+    var nt = rows.filter(function (r) { return nightOnly(r.x.i); }), dy = rows.filter(function (r) { return !nightOnly(r.x.i); });
+    var nn = Math.min(nt.length, Math.max(2, max - dy.length));
+    return dy.slice(0, max - nn).concat(nt.slice(0, nn));
+  }
   // The ideas that fit a run of free days, in two groups (11 Dec 2026, asked for): those for a day (half days and day trips)
   // and those that take overnight or longer, which fill the days they need when added. max rows in each
   tp.dayIdeaGroups = function (days, max) {
     var rows = dayFits(days);
-    return { day: rows.filter(function (r) { return r.two; }).slice(0, max).map(dayFitRow).join(''), long: rows.filter(function (r) { return !r.two; }).slice(0, max).map(dayFitRow).join('') };
+    return { day: withNights(rows.filter(function (r) { return r.two; }), max).map(dayFitRow).join(''), long: rows.filter(function (r) { return !r.two; }).slice(0, max).map(dayFitRow).join('') };
   };
   /* A day with something on it keeps its ideas (10 Dec 2026, asked for: adding one hid the rest, so there was nothing to
      compare it with). Under the day's plan, the ideas that still fit keep their Add; once an idea is on the day, the ones
      that no longer fit stay below them, quieter, and Choose a day puts one on another day. max rows in all. */
   tp.dayMore = function (days, max) {
     var g = IDEAS.length ? stayGrid() : null; if (!g) return { fit: '', other: '' };
-    var fits = dayFits(days).slice(0, max), has = {}, base = baseCity() || 'sydney';
+    var fits = withNights(dayFits(days), max), has = {}, base = baseCity() || 'sydney';
     fits.forEach(function (r) { has[r.x.i.id] = 1; });
     var planned = g.rows.some(function (r) { return days.indexOf(r.d) > -1 && ((r.am.s === 'used') || (r.pm.s === 'used')); });
     var rest = !planned ? [] : IDEAS.filter(function (i) { return !i.watch && !has[i.id] && !added('i:' + i.id) && ilNeed(i) !== 'two' && ilAllCands(i, g).length; })
@@ -2118,11 +2132,11 @@
     var rows = ilLiked.map(function (id) { return IDEAS.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
     if (!rows.length) return '';
     return '<h4 class="v1-bd-h" id="v1-bd-lh">Waiting list</h4><ul class="v1-bd-liked" aria-labelledby="v1-bd-lh">' + rows.map(function (i) {
-      var need = ilNeed(i), cands = ilCands(need, g), opts = ilChoices(i, g).opts;
+      var need = ilNeed(i), cands = ilCands(need, g, 0, nightOnly(i)), opts = ilChoices(i, g).opts;
       var h = '<li class="v1-bd-lk"><span class="v1-bd-lt"><span class="v1-lk-n">' + esc(i.title) + '</span><span class="v1-ic-tag">' + esc(i.dur) + '</span></span>';
       h += '<div class="rb-acts">' + (cands.length || opts.length ? '<button type="button" class="rb-act" data-bd-addto="' + esc(i.id) + '" aria-haspopup="dialog"><span>Add to…</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>' : '') +
         '<button type="button" class="rb-act" data-bd-unkeep="' + esc(i.id) + '">' + window.tpIcons.remove + '<span>Remove</span><span class="visually-hidden">: ' + esc(i.title) + ' from the waiting list</span></button></div>';
-      if (!cands.length) h += '<p class="rb-move-none">' + esc(ilReason(need, g)) + '. Nothing fits yet. Move or remove something in Your plan to make room, or add it to a busy day as an option.</p>';
+      if (!cands.length) h += '<p class="rb-move-none">' + esc(ilReason(need, g, nightOnly(i))) + '. Nothing fits yet. Move or remove something in Your plan to make room, or add it to a busy day as an option.</p>';
       return h + '</li>';
     }).join('') + '</ul>';
   }
@@ -2881,7 +2895,7 @@
   function slotMoves(it) {
     var g = stayGrid(it.id); if (!g) return [];
     var cur = it.slots.map(function (x) { return x.d + x.b; }).join();
-    return ilCands(itemNeed(it), g, slotDays(it).length).filter(function (c) { return c.slots.map(function (x) { return x.d + x.b; }).join() !== cur; });
+    return ilCands(itemNeed(it), g, slotDays(it).length, nightOnly(it)).filter(function (c) { return c.slots.map(function (x) { return x.d + x.b; }).join() !== cur; });
   }
   function itemMoves(it) {
     if (it.slots) return slotMoves(it).map(function (c) { return { day: c.d, label: c.when }; });
