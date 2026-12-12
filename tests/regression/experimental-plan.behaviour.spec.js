@@ -862,27 +862,88 @@ test.describe('Phase 2: the plan panel, trimmed (3 Dec 2026)', () => {
 test.describe('Phase 2: the plan bar on desktop (3 Dec 2026)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('on the Plan tab the bar floats at the page foot, as on Home, and closes with a cross; full width has Share in its foot', async ({ page }) => {
+  // 12 Dec 2026 (asked for): the bar and the open plan run almost the full window width, the page darkens behind the open
+  // plan, a day opens as a sidebar beside the calendar, and calendar entries carry their names
+  test('the bar floats at the page foot almost full width and closes with a cross; the open plan darkens the page', async ({ page }) => {
     await toPlan(page);
     await settled(page);
     const bar = await page.locator('#tp-tl').evaluate((e) => { const r = e.getBoundingClientRect(); return { b: Math.round(innerHeight - r.bottom), w: Math.round(r.width) }; });
     expect(bar.b).toBe(24);
-    expect(bar.w).toBeLessThanOrEqual(560);
+    expect(bar.w).toBeGreaterThan(1300);
     await page.locator('#tp-tl-toggle').click();
     await settled(page);
     const close = page.locator('#tp-tl-close');
     await expect(close).toHaveAttribute('aria-label', 'Close your plan');
     await expect(close.locator('.cn-x')).toBeVisible();
-    await page.locator('#tp-tl-expand').click();
+    await expect(page.locator('.tp-tl-scrim.is-on')).toBeVisible();
+    await expect(page.locator('#tp-tl-expand')).toHaveCount(0);
+  });
+
+  test('a day opens as a sidebar beside the calendar, swaps to another day, and closes with the same day, Escape or the cross', async ({ page }) => {
+    await toPlan(page);
+    await page.locator('#tp-tl-toggle').click();
     await settled(page);
-    const share = page.locator('.rb-wide-share');
-    await expect(share).toBeVisible();
-    await share.click();
-    await expect(page.getByRole('dialog').last()).toBeVisible();
+    const cell = (z) => page.locator(`#pc .v1-pc-d[data-z="${z}"]:visible`).first();
+    const g = () => page.evaluate(() => {
+      const s = document.querySelector('#tp-pm'), tl = document.querySelector('#tp-tl'), p = tl.querySelector('.tp-tl-panel').getBoundingClientRect(), r = s.getBoundingClientRect();
+      return { open: s.classList.contains('is-open'), side: s.classList.contains('is-side'), right: Math.round(p.right - r.right), top: Math.round(r.top - p.top), w: Math.round(r.width) };
+    });
+    const zs = await page.locator('#pc .v1-pc-d:visible').evaluateAll((els) => els.map((e) => e.dataset.z));
+    const [z1, z2] = [zs[0], zs[zs.length - 1]];
+    await cell(z1).click();
+    await settled(page);
+    let s = await g();
+    const first = await page.locator('#tp-pm').innerText();
+    expect(s.open && s.side).toBe(true);
+    expect(Math.abs(s.right)).toBeLessThanOrEqual(2);
+    expect(Math.abs(s.top)).toBeLessThanOrEqual(2);
+    expect(s.w).toBe(440);
+    // the calendar narrows beside it rather than sitting under it
+    const calR = await page.locator('#pc:visible').first().evaluate((e) => e.getBoundingClientRect().right);
+    expect(calR).toBeLessThanOrEqual(await page.locator('#tp-pm').evaluate((e) => e.getBoundingClientRect().left));
+    // the plan stays usable: another day swaps the sidebar
+    await cell(z2).click();
+    await settled(page);
+    expect((await g()).open).toBe(true);
+    expect(await page.locator('#tp-pm').innerText()).not.toBe(first);
+    await cell(z2).click();
+    await settled(page);
+    expect((await g()).open).toBe(false);
+    await cell(z2).click();
+    await settled(page);
     await page.keyboard.press('Escape');
     await settled(page);
-    // Focus goes back to the Share button that opened the sheet, and the full width view stays open
-    expect(await page.evaluate(() => document.activeElement.classList.contains('rb-wide-share'))).toBe(true);
+    expect((await g()).open).toBe(false);
+    await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
+    await cell(z2).click();
+    await settled(page);
+    await page.locator('#tp-pm .cn-close:visible').first().click();
+    await settled(page);
+    expect((await g()).open).toBe(false);
+  });
+
+  test('calendar entries carry their names on one line, cut with an ellipsis', async ({ page }) => {
+    await toPlan(page);
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    const nm = page.locator('#pc .pc-nm:visible');
+    expect(await nm.count()).toBeGreaterThan(0);
+    const st = await nm.first().evaluate((e) => { const c = getComputedStyle(e); return { ws: c.whiteSpace, to: c.textOverflow, h: e.getBoundingClientRect().height, lh: parseFloat(c.lineHeight) }; });
+    expect(st.ws).toBe('nowrap');
+    expect(st.to).toBe('ellipsis');
+    expect(st.h).toBeLessThan(st.lh * 1.5);
+  });
+
+  test('on a phone the names stay hidden and a day opens as a sheet', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await toPlan(page);
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await expect(page.locator('#pc .pc-nm:visible')).toHaveCount(0);
+    await page.locator('#pc .v1-pc-d:visible').first().click();
+    await settled(page);
+    await expect(page.locator('#tp-pm')).toHaveClass(/is-open/);
+    await expect(page.locator('#tp-pm')).not.toHaveClass(/is-side/);
   });
 });
 

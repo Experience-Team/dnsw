@@ -161,7 +161,7 @@
      The trip's days in weeks, a month at a time, under a weekday row. Each day is a button with its date and two marks, the
      morning and the afternoon, in the states the blocks have everywhere (tp.stayGrid: nothing planned, planned, a match, not
      available). One component with Choose a day, so its classes and styles are that calendar's (v1-ideas-list.css, v1-pc-). */
-  var M0 = null, sel = null, calEl, listEl, outEl, viewEl, wideOn = false, view = 'cal';
+  var M0 = null, sel = null, calEl, listEl, outEl, viewEl, view = 'cal';
   function build() {
     root.innerHTML = '<div class="rb-out" id="rb-out"></div><div class="rb-nar"><p id="rb-nar-1"></p><p id="rb-nar-2"></p></div><div class="rb-view" id="rb-view" role="group" aria-label="Show your days as">' +
       '<button type="button" class="rb-view-b" data-rb-view="cal">Calendar</button><button type="button" class="rb-view-b" data-rb-view="list">List</button></div>' +
@@ -175,6 +175,8 @@
      photo. Two fit; more are counted. A picture for something just planned pops in once the calendar is back in view:
      seenUsed is what was planned at the last draw, newUsed what has been planned since and not yet shown arriving. */
   var seenUsed = null, newUsed = {}, calDrawn = '';
+  /* On desktop each picture has its name beside it (12 Dec 2026, asked for: the cells are wide enough there): the match's
+     teams or round, the planned thing's title, on one line, cut short with an ellipsis. On a phone the names are not shown */
   function thumbs(day, used) {
     if (!day) return '';
     var out = [];
@@ -182,18 +184,19 @@
     var gm = day.ms.filter(function (m) { return tp.goingTo(m); });
     /* A knockout round is a diamond, the mark the dates calendar gives the later rounds (10 Dec 2026, asked for): on its own
        when it is on in their days and they are not going, inside a ticket when they are. One mark a day, the ticket first. */
-    var kms = day.ms.filter(function (m) { return K.isKo && K.isKo(m.f); }), kgo = kms.some(function (m) { return tp.goingTo(m); });
-    if (kms.length || day.kos.length) out.push(kgo ? KO_TICKET : KO_MARK);
+    var kms = day.ms.filter(function (m) { return K.isKo && K.isKo(m.f); }), kgo = kms.filter(function (m) { return tp.goingTo(m); });
+    if (kms.length || day.kos.length) { var kf = (kgo[0] || kms[0] || day.kos[0]).f; out.push({ h: kgo.length ? KO_TICKET : KO_MARK, n: kf ? (kgo.length || kms.length ? mName(kf) : K.koName(kf)) : 'Later round' }); }
     (gm.length ? gm : day.ms).forEach(function (m) {
       if (K.isKo && K.isKo(m.f)) return;
       var t = m.f.t ? m.f.t.split(' v ') : [], fl = t.length === 2 && tp.flag(t[0]) && tp.flag(t[1]);
-      if (fl) out.push('<span class="pc-th pc-th--m">' + tp.flag(t[0]) + tp.flag(t[1]) + '</span>');
+      if (fl) out.push({ h: '<span class="pc-th pc-th--m">' + tp.flag(t[0]) + tp.flag(t[1]) + '</span>', n: mName(m.f) });
     });
     day.its.concat(day.nights.map(function (x) { return x.it; })).forEach(function (it) {
       var k = day.d + ':' + it.id; used[k] = true;
-      out.push('<span class="ph-img pc-th pc-th--p"' + tp.imgKey(it.title) + ' data-k="' + esc(k) + '"></span>');
+      out.push({ h: '<span class="ph-img pc-th pc-th--p"' + tp.imgKey(it.title) + ' data-k="' + esc(k) + '"></span>', n: it.title });
     });
-    return out.slice(0, 2).join('') + (out.length > 2 ? '<span class="pc-more">+' + (out.length - 2) + '</span>' : '');
+    return out.slice(0, 2).map(function (o) { return '<span class="pc-it">' + o.h + '<span class="pc-nm">' + esc(o.n) + '</span></span>'; }).join('') +
+      (out.length > 2 ? '<span class="pc-more">+' + (out.length - 2) + '<span class="pc-nm"> more</span></span>' : '');
   }
   function covered() { return !root.offsetParent || !!root.closest('[inert]'); }
   function playNew() {
@@ -431,23 +434,30 @@
   function dayShown(d) { if (!daySheetUp()) return false; var u = unitOf(cur); return d >= u[0] && d <= u[1]; }
   function showDay(d) {
     if (!M0) render(); if (!M0 || !M0.byD[d]) return;
-    if (daySheetUp()) {
-      var was = cur; openAt(d); sel = cur; syncSel();
-      if (tp.sheetSwap) tp.sheetSwap('day:' + cur);
-      var cell = calEl && calEl.querySelector('[data-z="' + cur + '"]'); if (cell && tp.stackSetOpener) tp.stackSetOpener(cell);
-      var b = pmBody(); if (b) b.scrollTop = 0;
-      drawDay(cur === was ? 0 : cur > was ? 1 : -1, '.pd-t');
-      var u = unitOf(cur); tp.say(spanLabel(u[0], u[1]) + '.');
-      return;
-    }
-    if (view === 'cal' && !wideOn && !building()) {
-      openAt(d); sel = cur; syncSel();
-      tp.openSheet('day:' + cur, calEl && calEl.querySelector('[data-z="' + cur + '"]'));
-      return;
-    }
+    if (daySheetUp()) { swapDay(d, '.pd-t'); return; }
+    if (view === 'cal' && !building()) { openDay(d, calEl && calEl.querySelector('[data-z="' + d + '"]')); return; }
     goTo(d, false);
     var head = document.getElementById('rb-r-' + d); if (head) head.focus({ preventScroll: true });
     tp.say(dayLabel(d) + '.');
+  }
+  // The open day's sheet turns to another day, as next and previous do
+  function swapDay(d, focusSel) {
+    var was = cur; openAt(d); sel = cur; syncSel();
+    if (tp.sheetSwap) tp.sheetSwap('day:' + cur);
+    var cell = calEl && calEl.querySelector('[data-z="' + cur + '"]'); if (cell && tp.stackSetOpener) tp.stackSetOpener(cell);
+    var b = pmBody(); if (b) b.scrollTop = 0;
+    drawDay(cur === was ? 0 : cur > was ? 1 : -1, focusSel);
+    var u = unitOf(cur); tp.say(spanLabel(u[0], u[1]) + '.');
+  }
+  /* A day's sheet opens over the plan on a phone; on desktop beside the calendar, as a sidebar (12 Dec 2026, asked for: the
+     plan is almost the window's width there, so a second sheet over it is not needed). tp.stackSide asks the stack for it */
+  var sideMq = matchMedia('(min-width: 1024px)');
+  function sideOk() { return sideMq.matches && document.documentElement.classList.contains('pv-device'); }
+  function sideUp() { var p = document.getElementById('tp-pm'); return daySheetUp() && !!p && p.classList.contains('is-side'); }
+  function openDay(d, opener) {
+    openAt(d); sel = cur; syncSel();
+    if (sideOk() && tp.stackSide) tp.stackSide();
+    tp.openSheet('day:' + cur, opener);
   }
   phoneEl().addEventListener('click', function (e) {
     var el = pdEl(); if (!el || !el.contains(e.target)) return;
@@ -498,9 +508,9 @@
     if (sel !== null && !M.byD[sel]) sel = null;
     var c = calHtml(M); if (calDrawn !== c) { calEl.innerHTML = c; calDrawn = c; }
     requestAnimationFrame(playNew);
-    // Calendar or List, one at a time. Both while the questions are asked and in the full width view, and the list alone
-    // when there are no days for a calendar. The view not showing is not drawn, so nothing in it can take focus
-    var both = bld || wideOn, list = both || !c || view === 'list';
+    // Calendar or List, one at a time. Both while the questions are asked, and the list alone when there are no days for a
+    // calendar. The view not showing is not drawn, so nothing in it can take focus
+    var both = bld, list = both || !c || view === 'list';
     viewEl.hidden = both || !c;
     viewEl.querySelectorAll('[data-rb-view]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.rbView === view ? 'true' : 'false'); });
     calEl.hidden = !c || (!both && view === 'list');
@@ -528,8 +538,8 @@
     calEl.querySelectorAll('.v1-pc-d').forEach(function (b) { var z = +b.dataset.z, on = sel !== null && z >= u[0] && z <= u[1]; b.classList.toggle('is-sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.tabIndex = +b.dataset.z === tabD ? 0 : -1; });
     listEl.querySelectorAll('.rb-row').forEach(function (r) { var on = +r.dataset.d === sel; r.classList.toggle('is-sel', on); if (on) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
   }
-  // The day's row comes to the top of the sheet (or of the full width view's list), inside it only
-  function scroller() { return wideOn && wm ? wm.querySelector('.rb-wide-body') : panel; }
+  // The day's row comes to the top of the sheet, inside it only
+  function scroller() { return panel; }
   function keepRow(row, instant) {
     var sc = scroller(); if (!sc) return;
     var top = sc.scrollTop + row.getBoundingClientRect().top - sc.getBoundingClientRect().top - 12;
@@ -580,11 +590,12 @@
     var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
     var ds = b.dataset;
     if (ds.rbView) { if (view !== ds.rbView) { view = ds.rbView; sel = null; render(); root.querySelector('[data-rb-view="' + view + '"]').focus({ preventScroll: true }); tp.say(view === 'list' ? 'Your days as a list.' : 'Your days as a calendar.'); } return; }
-    // A day on the calendar opens its sheet over the plan. In the full width view the days are beside the calendar, so
-    // the day's row comes into view instead; the same day again lets go of it
+    // A day on the calendar opens its sheet over the plan, or on desktop its sidebar beside it. With the sidebar up,
+    // another day turns it to that day, and the day it shows closes it
     if (ds.z !== undefined && calEl.contains(b)) {
       var zd = +ds.z;
-      if (!wideOn && !building()) { openAt(zd); sel = cur; syncSel(); tp.openSheet('day:' + cur, b); return; }
+      if (sideUp()) { var su = unitOf(cur); if (zd >= su[0] && zd <= su[1]) tp.stackClose(); else swapDay(zd, null); return; }
+      if (!building()) { openDay(zd, b); return; }
       if (sel === zd) { sel = null; syncSel(); return; }
       goTo(zd, false);
       var head = document.getElementById('rb-r-' + zd); if (head) head.focus({ preventScroll: true });
@@ -595,60 +606,6 @@
     if ((ds.clPick || ds.clDone) && clashClick(b, function (fs) { render(); var f = fs && root.querySelector(fs); if (f) f.focus({ preventScroll: true }); })) return;
     acts(b, root);
   });
-
-  /* ---------- Your plan at full width (desktop, brought back 28 Nov 2026) ----------
-     A button in the rail's header lends the whole panel (the calendar and the days) to a modal across the window: the
-     calendar stays in view on the left while the days scroll beside it. A cross top right, Escape, or a tap on the dark area closes it and focus goes back to the
-     button. A sheet opened from it (a spare day's ideas, the dates) stacks over it. */
-  var wideMq = matchMedia('(min-width: 1024px)'), wm = null, wmHome = null, wmNext = null, wmOpener = null;
-  var expBtn = document.getElementById('tp-tl-expand'); if (expBtn) expBtn.addEventListener('click', function () { openWide(expBtn); });
-  function wideOk() { return wideMq.matches && document.documentElement.classList.contains('pv-device'); }
-  function buildWide() {
-    wm = document.createElement('div');
-    wm.className = 'rb-wide'; wm.id = 'rb-wide'; wm.hidden = true;
-    wm.innerHTML = '<div class="rb-wide-scrim" data-wide-close></div>' +
-      '<div class="rb-wide-box" role="dialog" aria-modal="true" aria-labelledby="rb-wide-h"><div class="rb-wide-head"><h3 id="rb-wide-h" tabindex="-1">Your plan</h3>' +
-      '<button type="button" class="cn-close rb-wide-x" data-wide-close aria-label="Close the full width plan"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>' +
-      '<div class="rb-wide-body"></div>' +
-      // Share and export at the view's foot (3 Dec 2026, Experimental): the rail's own button is behind the view, out of reach
-      '<div class="rb-wide-foot"><button type="button" class="tp-tl-share rb-wide-share" aria-haspopup="dialog" aria-controls="tp-ss">Share and export options</button></div></div>';
-    phoneEl().appendChild(wm);
-    wm.addEventListener('click', function (e) {
-      if (e.target.closest('[data-wide-close]')) closeWide(true);
-      var sh = e.target.closest('.rb-wide-share'); if (sh && tp.openShare) tp.openShare(sh);
-    });
-  }
-  function openWide(opener) {
-    if (!wideOk() || !M0 || !M0.n || building()) return;
-    if (!wm) buildWide();
-    if (!wm.hidden) return;
-    wmOpener = opener || null; wmHome = root.parentNode; wmNext = root.nextSibling;
-    wm.querySelector('.rb-wide-body').appendChild(root);
-    wm.hidden = false; wideOn = true; render();
-    var rs = document.getElementById('tp-tl-share'); wm.querySelector('.rb-wide-foot').hidden = !rs || rs.hidden; // only when there is something to share
-    var ph = phoneEl(), bd = ph.querySelector('.cn-body'), tl = document.getElementById('tp-tl');
-    wm._was = [[bd, bd && bd.inert], [tl, tl && tl.inert]]; wm._was.forEach(function (q) { if (q[0]) q[0].inert = true; });
-    if (!reduce.matches && wm.animate) { wm.querySelector('.rb-wide-box').animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, .8, .2, 1)' }); wm.querySelector('.rb-wide-scrim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }); }
-    wm.querySelector('#rb-wide-h').focus({ preventScroll: true });
-    tp.say('Your plan, full width, opened.');
-  }
-  function closeWide(focusBack) {
-    if (!wm || wm.hidden) return;
-    var back = wmOpener, was = wm._was || [];
-    wm.hidden = true; wideOn = false; sel = null;
-    was.forEach(function (q) { if (q[0]) q[0].inert = q[1]; });
-    if (wmHome) wmHome.insertBefore(root, wmNext && wmNext.parentNode === wmHome ? wmNext : null);
-    render();
-    if (focusBack !== false && back && back.isConnected) back.focus({ preventScroll: true });
-    if (focusBack !== false) tp.say('Back to Your plan.');
-  }
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape' || !wm || wm.hidden) return;
-    if (phoneEl().querySelector('.cn-pp.tp-pm:not([hidden]), .tp-stack.is-open')) return; // a sheet over it goes back first
-    e.preventDefault(); e.stopImmediatePropagation(); // the plan rail behind it stays open
-    closeWide(true);
-  }, true);
-  wideMq.addEventListener('change', function () { if (!wideOk()) closeWide(false); });
 
   function measureFoot() { if (!panel) return; var fh = foot && foot.offsetParent ? foot.offsetHeight : 0; panel.style.scrollPaddingBottom = (fh + 8) + 'px'; panel.style.scrollPaddingTop = '12px'; }
   if (window.ResizeObserver && panel) new ResizeObserver(measureFoot).observe(panel);

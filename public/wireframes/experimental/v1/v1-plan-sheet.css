@@ -46,26 +46,6 @@
   .pv-device #tp-phone .tp-tl.is-building .tp-tl-bar { cursor: default; }
 }
 
-/* ---- Your plan at full width (desktop only): a button in the rail's header and a modal across the window ---- */
-.rb-wide[hidden] { display: none; }
-.rb-wide { position: absolute; inset: 0; z-index: 100; }
-.rb-wide-scrim { position: absolute; inset: 0; background: var(--c-scrim-soft, rgba(0, 0, 0, .4)); }
-/* 3 Dec 2026 (Experimental): the box clears the section nav at the top (it had tucked 4px under it), fills the window below
-   it, scrolls inside its body, and keeps Share and export at its foot. The calendar holds on the left while the days scroll
-   beside it in a reading column (9 Dec 2026) */
-.rb-wide-box { position: absolute; top: 76px; bottom: 24px; left: 0; right: 0; margin: 0 auto; width: calc(100% - 64px); display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; padding: var(--space-4) var(--space-5) 0; border: var(--bw-1) solid var(--c-line); border-radius: 16px; background: var(--c-surface); box-shadow: 0 24px 64px rgba(17, 17, 17, .24); }
-.rb-wide-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.rb-wide-head h3 { margin: 0; font-size: var(--fs-lg-2); font-weight: var(--fw-heavy); letter-spacing: -.01em; }
-.rb-wide-head h3:focus { outline: none; }
-.rb-wide-x { flex: none; }
-.rb-wide-body { flex: 1 1 auto; min-height: 0; overflow: auto; margin: var(--space-3) calc(var(--space-5) * -1) 0; padding: 0 var(--space-5) var(--space-5); }
-.rb-wide-body .tp-dc { display: grid; grid-template-columns: 22rem minmax(0, 44rem); justify-content: center; align-items: start; column-gap: var(--space-8, 48px); margin-top: 0; }
-.rb-wide-body .rb-out { grid-column: 1 / -1; }
-.rb-wide-body .pc { position: sticky; top: 0; }
-.rb-wide-body .rb-list { margin-top: 0; }
-.rb-wide-foot { flex: none; display: flex; justify-content: center; margin: 0 calc(var(--space-5) * -1); padding: var(--space-3) var(--space-5) var(--space-4); border-top: var(--bw-1) solid var(--c-line-soft); background: var(--c-surface); }
-.rb-wide-foot[hidden] { display: none; }
-.rb-wide-foot .rb-wide-share { width: min(100%, 48rem); min-height: 36px; }
 @media (min-width: 1024px) { .pv-device #tp-phone .tp-tl.is-building .rb-list { display: none; } } /* the questions: only the calendar; the days are for the main plan */
 
 /* The pencil to change the teams, top right of the rail's bar, from the dates step on (28 Nov 2026) */
@@ -75,14 +55,6 @@
   .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
 }
 @media (min-width: 1024px) and (hover: hover) { .pv-device #tp-phone .tp-tl.is-building > .tp-tl-editteams:hover { background: color-mix(in srgb, var(--c-ink) 8%, transparent); } }
-
-/* The full width button sits in the rail's header, to the left of the collapse chevron (desktop, 28 Nov 2026) */
-.tp-tl-expand { display: none; }
-@media (min-width: 1024px) {
-  .pv-device #tp-phone #tp-tl.is-open:not(.is-building) > .tp-tl-expand { position: absolute; z-index: 3; top: var(--space-4); right: calc(var(--space-4) + 36px + var(--space-2)); display: inline-grid; margin: 0; }
-}
-
-
 
 /* Calendar or List (9 Dec 2026): two words side by side, the one showing in ink and underlined; no box, so it reads as a
    choice of view, not another control competing with the calendar */
@@ -141,7 +113,6 @@
 .pd-note { margin: var(--space-4) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
 .pd .v1-ir-list { margin: 0; }
 /* Full width (desktop): the days sit beside the calendar, so there is no choice of view */
-.rb-wide-body .rb-view { display: none; }
 .pd-go .tp-ico path { fill: none; stroke: currentColor; }
 /* The date, what kind of day it is, the stepper and the away mark sit on the sheet's centre line (9 Dec 2026, asked for);
    what the day holds below them stays left, where lists read */
@@ -155,9 +126,44 @@
 .rb-nar p { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--c-ink-2); }
 .rb-nar p + p { margin-top: var(--space-1, 4px); }
 #tp-phone .rb-nar .v1-nar-b { font-size: inherit; line-height: inherit; font-weight: var(--fw-semi); color: var(--c-ink-2); }
-.rb-wide-body .rb-nar { grid-column: 1 / -1; }
 
 /* The open plan does not name the teams twice (11 Dec 2026, gestalt review): the opening sentence just under says "to cheer
    on Wales and Australia" with its links, so the bar's flags go while the plan is open, and the calendar sits higher.
    Closed, and while the questions build it, the bar keeps them. Screen readers still hear the teams in the bar's label. */
 #tp-phone .tp-tl.is-open:not(.is-building) .tp-tl-lteams { display: none; }
+
+/* ---- Your plan on desktop (12 Dec 2026, asked for; it was a 560px panel floating over the page, with a full width
+   button for a modal across the window) ----
+   Closed and open, the plan is almost the window's width; open, it fills the window under the section nav and the page
+   behind it is darkened (the scrim closes it). A tap on a day opens the day in a sidebar on the plan's right, beside the
+   calendar, which narrows to make room (v1-teams.js stackOpen, is-side). The calendar's cells name what is on them. */
+.pc-it { display: contents; }
+.pc-nm { display: none; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-tl { width: calc(100% - var(--sbw, 0px) - 64px); }
+  .pv-device #tp-phone .tp-tl-scrim { display: block; }
+  /* The open plan's content keeps a reading width where it is text; the calendar takes the room */
+  .pv-device #tp-phone .tp-tl .rb-nar, .pv-device #tp-phone .tp-tl .tp-tl-device, .pv-device #tp-phone .tp-tl .rb-list { max-width: 48rem; }
+  .pv-device #tp-phone .tp-tl-panel { padding-inline: var(--space-5); transition: padding-right .26s cubic-bezier(.2, .8, .2, 1); }
+  .pv-device #tp-phone .tp-tl.has-side .tp-tl-panel { padding-right: calc(var(--side-w) + var(--space-5)); }
+  .pv-device #tp-phone .tp-tl { --side-w: 440px; }
+  /* The sidebar: the day's sheet, docked to the plan's right under its bar, its own column with a rule on its left */
+  .pv-device #tp-phone .cn-pp.tp-pm.tp-stack.is-side { inset: auto; top: var(--side-top); right: calc(var(--side-right) + 1px); width: 440px; height: calc(var(--side-h) - 1px); max-height: none; margin: 0; border: 0; border-left: var(--bw-1) solid var(--c-line); border-radius: 0 0 11px 0; box-shadow: none; transform: none; opacity: 1; }
+  .pv-device #tp-phone .cn-pp.tp-pm.tp-stack.is-side:not(.is-open) { opacity: 0; }
+  .pv-device #tp-phone .cn-pp.tp-pm.is-side .cn-bar { border-radius: 0; }
+  .pv-device #tp-phone .tp-tl .pc :is(.v1-pc-wd, .v1-pc-g) { grid-template-columns: repeat(7, minmax(0, 1fr)); } /* equal columns, whatever the names */
+  /* A cell names what is on it: each picture with its name beside it on one line, cut short with an ellipsis */
+  .pv-device #tp-phone .tp-tl .pc .pc-ths { align-self: stretch; align-items: stretch; padding-inline: var(--space-2); }
+  .pv-device #tp-phone .tp-tl .pc .v1-pc-d { container-type: inline-size; }
+  .pv-device #tp-phone .tp-tl .pc .pc-it { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  /* A narrow cell (the sidebar open, or a smaller window): the picture over its name, so the name keeps the cell's width */
+  @container (max-width: 150px) {
+    .pv-device #tp-phone .tp-tl .pc .pc-it { flex-direction: column; gap: 2px; }
+    .pv-device #tp-phone .tp-tl .pc .pc-it .pc-nm { align-self: stretch; text-align: center; }
+  }
+  .pv-device #tp-phone .tp-tl .pc .pc-it > .pc-th { flex: none; }
+  .pv-device #tp-phone .tp-tl .pc .pc-nm { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs, .75rem); font-weight: var(--fw-semi); line-height: 1.3; text-align: left; color: var(--c-ink); }
+  .pv-device #tp-phone .tp-tl .pc .pc-more { align-self: flex-start; }
+  .pv-device #tp-phone .tp-tl .pc .pc-more .pc-nm { display: inline; font-weight: inherit; color: inherit; }
+  .pv-device #tp-phone .tp-tl .pc .v1-pc-d.is-sel .pc-nm { color: inherit; }
+}
