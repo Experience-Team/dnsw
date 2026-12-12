@@ -14,7 +14,7 @@
   var third = document.getElementById('tp-third'), pick = document.getElementById('tp-pick');
   if (!third || !pick || !pick.parentNode) return;
   var B = G.bounds, BM = window.exBaseMap || { land: '', lakes: '', names: [] }, IW = 2000, IH = 1000, MAP_H = 280;
-  var state = { tab: {}, more: {}, near: {}, lit: '' };
+  var state = { tab: {}, more: {}, lit: '' };
   tp.narState = state;
 
   /* ---------- The section: two sentences, then the map ---------- */
@@ -571,7 +571,6 @@
     // Show on map and Show route on map go up to the map (their labels say so) and leave a way back to the day on it
     if (b.dataset.narRoute !== undefined || b.dataset.narOnmap !== undefined) { backSet(b); light(b.dataset.narRoute !== undefined ? b.dataset.narRoute : b.dataset.narOnmap, true); scrollTo(swEl, 12); return; }
     if (b.dataset.narTab !== undefined) { var p = b.dataset.narTab.split('|'); state.tab[p[0]] = p[1]; tp.render(true, '[data-nar-tab="' + CSS.escape(b.dataset.narTab) + '"]'); return; }
-    if (b.dataset.narNear !== undefined) { state.near[b.dataset.narNear] = !state.near[b.dataset.narNear]; tp.render(true, '[data-nar-near="' + CSS.escape(b.dataset.narNear) + '"]'); return; }
     if (b.dataset.narMore !== undefined) { state.more[b.dataset.narMore] = !state.more[b.dataset.narMore]; tp.render(true, '[data-nar-more="' + CSS.escape(b.dataset.narMore) + '"]'); return; }
   });
 
@@ -624,18 +623,16 @@
   function nearPlaces(b, m, f, after) {
     var food = cardData('food', m, f), todo = cardData('do', m, f), n = food.length + todo.length;
     if (!n) return '';
-    var pics = food.concat(todo).slice(0, 3).map(function (c) { return '<span class="ph-img v1-tl-pic"' + K.imgKey(c.img) + ' aria-hidden="true"></span>'; }).join('');
-    var open = !!state.near[b.key], h = '<p class="v1-tl-s">' + (after ? 'The rest of the day is yours. Take it slow near the stadium: a long lunch, a walk, somewhere to sit.' : 'Take it slow near the stadium before the build-up: a long lunch, a walk, somewhere to sit.') + '</p>' +
-      '<div class="v1-tl-pics">' + pics + '</div><p class="v1-tl-acts"><button type="button" class="tp-link" data-nar-near="' + esc(b.key) + '" aria-expanded="' + open + '">' + n + (n === 1 ? ' place' : ' places') + ' near the stadium</button></p>';
-    if (open) {
-      // The food and things to do near the ground (no places to stay on a match day)
-      var tab = state.tab[b.key] === 'do' ? 'do' : 'food', cards = tab === 'do' ? todo : food, more = !!state.more[b.key], shown = more ? cards : cards.slice(0, 2);
-      h += '<div class="v1-md-sw tp-seg" role="group" aria-label="Near ' + esc(VN(f.v)) + '">' + [['food', 'Food and drink'], ['do', 'Things to do']].map(function (t) {
-        return '<button type="button" class="tp-seg-btn v1-md-tab" data-nar-tab="' + esc(b.key + '|' + t[0]) + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>';
-      }).join('') + '</div>';
-      h += cards.length ? '<ul class="v1-ir-list v1-nc-list">' + shown.map(function (c) { return cardHtml(c, f); }).join('') + '</ul>' : '<p class="tp-empty">Nothing listed here is open on ' + esc(f.d) + ' yet.</p>';
-      if (cards.length > 2) h += '<p class="v1-tl-acts"><button type="button" class="v1-il-more v1-il-more--in" data-nar-more="' + esc(b.key) + '" aria-expanded="' + more + '"><span>' + (more ? 'Show fewer' : 'Show more') + '</span><svg class="v1-il-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>';   // the one Show more look (11 Dec 2026)
-    }
+    /* The places show open, under their two tabs (12 Dec 2026, asked for): the thumbnails could not be tapped and the
+       "places near the stadium" toggle hid the list. Three a tab, and Show more only when a tab has more */
+    var h = '<p class="v1-tl-s">' + (after ? 'The rest of the day is yours. Take it slow near the stadium: a long lunch, a walk, somewhere to sit.' : 'Take it slow near the stadium before the build-up: a long lunch, a walk, somewhere to sit.') + '</p>';
+    // The food and things to do near the ground (no places to stay on a match day)
+    var tab = state.tab[b.key] === 'do' ? 'do' : 'food', cards = tab === 'do' ? todo : food, more = !!state.more[b.key], shown = more ? cards : cards.slice(0, 3);
+    h += '<div class="v1-md-sw tp-seg" role="group" aria-label="Near ' + esc(VN(f.v)) + '">' + [['food', 'Food and drink'], ['do', 'Things to do']].map(function (t) {
+      return '<button type="button" class="tp-seg-btn v1-md-tab" data-nar-tab="' + esc(b.key + '|' + t[0]) + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>';
+    }).join('') + '</div>';
+    h += cards.length ? '<ul class="v1-ir-list v1-nc-list">' + shown.map(function (c) { return cardHtml(c, f); }).join('') + '</ul>' : '<p class="tp-empty">Nothing listed here is open on ' + esc(f.d) + ' yet.</p>';
+    if (cards.length > 3) h += '<p class="v1-tl-acts"><button type="button" class="v1-il-more v1-il-more--in" data-nar-more="' + esc(b.key) + '" aria-expanded="' + more + '"><span>' + (more ? 'Show fewer' : 'Show more') + '</span><svg class="v1-il-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>';   // the one Show more look (11 Dec 2026)
     return moment(after ? 'Afternoon and evening' : (K.kickMins(f.k) >= 15 * 60 ? 'Afternoon' : 'Morning'), h);
   }
   tp.narMatchBody = function (b, M) {

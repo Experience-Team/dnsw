@@ -643,9 +643,21 @@ test.describe('Phase 2: second match on a day, and the match day timeline', () =
     await expect(day.locator('.v1-tl-when')).toHaveText(['12:15pm', 'Afternoon', 'From 5pm', 'Kick-off 7:45pm', 'After the match']);
     await expect(day.locator('.v1-tl-m').last()).not.toContainText('Walk back');
     await expect(day.locator('.v1-tl-m').last().locator('[data-open^="go:"]')).toHaveCount(1);
-    // places near the stadium: food and things to do, no places to stay
-    await day.locator('[data-nar-near]').click();
+    // places near the stadium: food and things to do, no places to stay. They show open, with no thumbnails and no toggle
+    // (12 Dec 2026, asked for), three a tab and Show more only when a tab has more
     await expect(day.locator('.v1-md-tab')).toHaveText(['Food and drink', 'Things to do']);
+    await expect(day.locator('.v1-tl-pic, [data-nar-near]')).toHaveCount(0);
+    await expect(day.locator('.v1-nc-list .v1-ir')).toHaveCount(3);   // three food places at Sydney Football Stadium: no Show more
+    await expect(day.locator('[data-nar-more]')).toHaveCount(0);
+    // Stadium Australia has four things to do: three show, and Show more brings the fourth
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
+    const sa = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
+    await sa.locator('[data-nar-tab$="|do"]').click();
+    await expect(sa.locator('[data-nar-tab$="|do"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sa.locator('.v1-nc-list .v1-ir')).toHaveCount(3);
+    await sa.locator('[data-nar-more]').click();
+    await expect(sa.locator('.v1-nc-list .v1-ir')).toHaveCount(4);
+    await expect(sa.locator('[data-nar-more]')).toHaveText('Show fewer');
   });
 
   test('a kick-off before 3pm reads today, with the build-up first; staying beside the ground walks home', async ({ page }) => {
@@ -854,9 +866,8 @@ test.describe('Phase 2: the plan panel, trimmed (3 Dec 2026)', () => {
 
   test('the ideas near the stadium are compact rows too', async ({ page }) => {
     await toPlan(page);
-    const near = page.locator('[data-nar-near]:visible').first();
+    const near = page.locator('.v1-nc-list:visible').first();   // shown open since 12 Dec 2026
     await near.scrollIntoViewIfNeeded();
-    await near.click();
     await settled(page);
     await expect(page.locator('.v1-nc-list .v1-ir').first()).toBeVisible();
     expect(await page.locator('.v1-nc-list .v1-ir-img').first().evaluate((e) => Math.round(e.getBoundingClientRect().width))).toBe(56);
