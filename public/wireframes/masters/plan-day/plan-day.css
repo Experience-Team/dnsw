@@ -86,8 +86,7 @@
 @media (prefers-reduced-motion: reduce) { .v1-bd-chev { transition: none; } }
 /* The ideas, open: 24px under the button (11 Dec 2026, Mopo: more space between them), each idea's Add under its words */
 .v1-bd-fl { align-self: stretch; margin: var(--space-5) 0 var(--space-2); }
-.v1-bd-fl .v1-ir { grid-template-columns: 44px minmax(0, 1fr); align-items: start; padding: 0; border-top: 0; }
-.v1-bd-fl .v1-ir + .v1-ir { margin-top: var(--space-4); }
+.v1-bd-fl .v1-ir { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }   /* the row's own box: border, fill and padding (12 Dec 2026) */
 .v1-bd-fl .v1-ir-img { width: 44px; height: 44px; border-radius: 6px; }
 .v1-bd-fl .v1-ir .tp-add { grid-column: 2; justify-self: start; margin-top: var(--space-3); }
 .v1-bd-fl .rb-move-h { margin-bottom: var(--space-1); font-weight: var(--fw-regular, 400); }

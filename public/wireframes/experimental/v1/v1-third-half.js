@@ -947,7 +947,11 @@
   function ideaDetail(i, d, noBack) {
     var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), tt = ideaTT(i);
     // An Add from the details keeps the placement its card registered (30 Nov 2026: it used to lose the block)
-    if (!(ITEMS[key] && ITEMS[key].slots)) ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
+    // and with none registered it asks the engine where it goes that day, so a two-day idea takes both its days (12 Dec 2026:
+    // added from its details in the day sheet it took one day)
+    var fit0 = ITEMS[key] && ITEMS[key].slots ? null : ideasForDay(d).filter(function (x) { return x.i === i; })[0];
+    if (fit0 && fit0.c && fit0.c.slots) ITEMS[key] = ilItemFor(i, fit0.c);
+    else if (!(ITEMS[key] && ITEMS[key].slots)) ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     // The sheet's contents are the idea-sheet component's (masters/idea-sheet, 2 Dec 2026): this page gives it the text and its Add
     var title = i.dest && i.dest.place || i.title;
     return IS.body({
