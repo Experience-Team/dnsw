@@ -1021,7 +1021,7 @@
     if (!own.length) {
       // A whole free day: both halves free in the stay's blocks, its own day trip aside (so once added it keeps its card, Added).
       // Anything else already on that day (even half of it) leaves no whole day
-      var g = stayGrid('mt:' + m.key), row = g && g.rows.filter(function (r) { return r.d === d; })[0], whole = !!row && row.am.s === 'free' && row.pm.s === 'free' && !row.ev;
+      var g = stayGrid('mt:' + m.key), row = g && g.rows.filter(function (r) { return r.d === d; })[0], whole = !!row && row.am.s === 'free' && row.pm.s === 'free' && row.ev.s === 'free';
       return freeOn(d) && cityOf(f.v) !== 'sydney' && whole ? { state: 'C', m: m } : null;
     }
     if (ko === null || own.some(function (o) { return kickMins(o.f.k) === null; })) return null;
@@ -1483,9 +1483,11 @@
      match. A half day idea is one block, a full day both blocks of one day, two days or more both blocks of two free days in a row.
      An idea goes on a day that already has an idea in the same area if it fits there, otherwise the first gap in date order that fits.
      Nothing is ever moved or tidied: removing an idea just frees its blocks. A block's use is read from each added idea's slots. */
-  var AM = [480, 720], PM = [720, 1080], MATCH_PAD = 180, PRE_MIN = 180, BN = { am: 'morning', pm: 'afternoon' };
+  var AM = [480, 720], PM = [720, 1080], MATCH_PAD = 180, PRE_MIN = 180, BN = { am: 'morning', pm: 'daytime', ev: 'night' };
   // A block's name: Before the match on a match day (its one free slot), otherwise morning or afternoon. Placeholder copy (3 Dec 2026)
   function partOf(c, b) { return c && c.pre ? 'before the match' : BN[b]; }
+  // "morning, daytime and night"
+  function listAnd(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function stayGrid(ex) {
     var M = model(); if (!M || !M.range) return null;
     var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {}, awayM = {};
@@ -1494,11 +1496,13 @@
       if (b.kind === 'match') { by[b.day] = b.ms; nm += b.ms.length; } else if (b.kind === 'away') { by[b.day] = 'away'; awayM[b.day] = b.m; }
     });
     for (var d = a; d <= z; d++) {
-      var r = { d: d, am: { s: 'free' }, pm: { s: 'free' } }, ms = by[d];
-      if (a === z) r.am.s = r.pm.s = 'off'; else { if (d === a) r.am.s = 'off'; if (d === z) r.pm.s = 'off'; }
-      if (ms === 'away') { r.am = { s: 'off', away: awayM[d] }; r.pm = { s: 'off', away: awayM[d] }; } // at their match interstate (9 Dec 2026)
+      /* Three parts a day (12 Dec 2026, asked for): am Morning, pm Daytime (the afternoon) and ev Night. Arriving takes the
+         first morning; heading home takes the last daytime and night */
+      var r = { d: d, am: { s: 'free' }, pm: { s: 'free' }, ev: { s: 'free' } }, ms = by[d];
+      if (a === z) r.am.s = r.pm.s = r.ev.s = 'off'; else { if (d === a) r.am.s = 'off'; if (d === z) r.pm.s = r.ev.s = 'off'; }
+      if (ms === 'away') { r.am = { s: 'off', away: awayM[d] }; r.pm = { s: 'off', away: awayM[d] }; r.ev = { s: 'off', away: awayM[d] }; } // at their match interstate (9 Dec 2026)
       // A day they marked as away in its sheet (9 Dec 2026, v1-plan.js): nothing goes on it. A match that day still wins
-      else if (!ms && tp.awayDay && tp.awayDay(d)) { r.am = { s: 'off', mine: true }; r.pm = { s: 'off', mine: true }; }
+      else if (!ms && tp.awayDay && tp.awayDay(d)) { r.am = { s: 'off', mine: true }; r.pm = { s: 'off', mine: true }; r.ev = { s: 'off', mine: true }; }
       /* A match day (3 Dec 2026, asked for after testing): the time before kick-off is one slot, Before the match, when there are
          at least PRE_MIN minutes from the morning's start to MATCH_PAD before kick-off; the rest of the day is the match's. A
          screening they added (watching a match at a fan zone, 30 Nov 2026) makes a match day the same way. The earliest kick-off
@@ -1522,15 +1526,18 @@
           if (d === z && d !== a && r.pm.s === 'off' && !r.pm.away && !r.pm.mine) r.pm = { s: 'free' };
           rows.push(r); rowOf[d] = r; continue;
         }
+        /* An afternoon kick-off fills Daytime, and Night stays free (12 Dec 2026, asked for). A kick-off with no time yet takes
+           the whole day */
         if (r.am.s === 'free') r.am = pre >= PRE_MIN ? { s: 'free', pre: true } : mk();
         if (r.pm.s === 'free' || (d === z && d !== a)) r.pm = mk();   // the last day's match keeps its afternoon: they head home after it, not before (9 Dec 2026)
+        if (k0 === null && r.ev.s === 'free') r.ev = mk();
       }
       rows.push(r); rowOf[d] = r;
     }
     // The day before and the day after a match interstate are travel, not free time (9 Dec 2026, from the expert review: about
     // five hours each way). Only time that was free: a match, or arriving and heading home, stays as it is
     Object.keys(awayM).forEach(function (k) {
-      [+k - 1, +k + 1].forEach(function (d) { var r = rowOf[d]; if (!r) return; ['am', 'pm'].forEach(function (b) { if (r[b].s === 'free') r[b] = { s: 'off', travel: awayM[k] }; }); });
+      [+k - 1, +k + 1].forEach(function (d) { var r = rowOf[d]; if (!r) return; ['am', 'pm', 'ev'].forEach(function (b) { if (r[b].s === 'free') r[b] = { s: 'off', travel: awayM[k] }; }); });
     });
     state.added.forEach(function (x) {
       if (x.id === ex) return;
@@ -1562,9 +1569,11 @@
     var t = []; ['am', 'pm', 'ev'].forEach(function (b) { if (!r[b]) return; var c = r[b], x = c.s === 'used' ? addedItem(c.id) : null; var n = x ? x.title : c.s === 'match' ? 'The match' : ''; if (n && t.indexOf(n) < 0) t.push(n); });
     return t.length ? 'Already has ' + t.join(' and ') : 'No room left';
   }
-  function ilChoices(i, g, n) {
+  /* night: Choose a day offers Night as well (12 Dec 2026, asked for); the automatic suggestions leave it out and fill only
+     Morning and Daytime */
+  function ilChoices(i, g, n, night) {
     var need = ilNeed(i), free = [], opts = [], fd = {}; n = need === 'two' ? Math.max(2, n || 2) : 1;
-    if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'free') { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b), note: r[b].pre ? 'Free before the match' : capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
+    if (need === 'half') g.rows.forEach(function (r) { (night ? ['am', 'pm', 'ev'] : ['am', 'pm']).forEach(function (b) { if (r[b].s === 'free') { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b), note: r[b].pre ? 'Free before the match' : capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
     else ilCands(need, g, n).forEach(function (c) { c.note = need === 'two' ? capFirst(numWord(n)) + ' whole days free' : 'Whole day free'; free.push(c); fd[c.d] = 1; });
     g.rows.forEach(function (r) {
       if (fd[r.d] || (r.am.s === 'off' && r.pm.s === 'off')) return;
@@ -1585,12 +1594,12 @@
     var g = stayGrid(); if (!g) return '<p class="tp-empty">Set your days to choose.</p>';
     var need = ilNeed(i), by = {};
     if (!pickSel || pickSel.iid !== i.id) { var n0 = need === 'two' ? Math.max(2, slotDays(addedItem('i:' + i.id)).length) : 1; pickSel = { iid: i.id, n: n0, c: ilFit(i, g, n0) }; }
-    var n = need === 'two' ? Math.max(2, pickSel.n || 2) : 1, room = need === 'two' ? Math.max(2, longestRun(g)) : 1, ch = ilChoices(i, g, n);
+    var n = need === 'two' ? Math.max(2, pickSel.n || 2) : 1, room = need === 'two' ? Math.max(2, longestRun(g)) : 1, ch = ilChoices(i, g, n, true);
     ch.free.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).free.push(c); });
     ch.opts.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).opt = c; });
     var cur = pickSel.c && !pickSel.c.reason ? pickSel.c : null;
     var span = []; if (cur) for (var sd = 0; sd < n; sd++) span.push(cur.d + sd);
-    var intro = need === 'two' ? 'It takes ' + numWord(n) + ' free days in a row.' : need === 'full' ? 'It takes a whole free day.' : 'It takes a morning or an afternoon.';
+    var intro = need === 'two' ? 'It takes ' + numWord(n) + ' free days in a row.' : need === 'full' ? 'It takes a whole free day.' : 'It takes a morning, a daytime or a night.';
     var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(i.title) + '</h3><p class="v1-pc-p">' + esc(i.dur || '') + '. ' + intro + '</p>';
     // How long a two-days-or-more idea runs (9 Dec 2026, asked for): from two days up to the longest run of free days
     if (room > 2) h += '<div class="v1-stp v1-pc-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-pc-step="-1" aria-label="One day fewer"' + (n > 2 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
@@ -1606,8 +1615,8 @@
       for (var k = 0; k < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k++) h += '<span></span>';
       m.rows.forEach(function (x) {
         var r = x.r, e = by[r.d], st = e && e.free.length ? 'free' : e && e.opt ? 'opt' : 'off', sel = span.indexOf(r.d) > -1;
-        var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (st === 'free' ? (e.free.length > 1 ? 'morning and afternoon free' : e.free[0].note.toLowerCase()) : st === 'opt' ? e.opt.note.toLowerCase() + ', add as an option' : (r.am.s === 'match' || r.pm.s === 'match' ? 'taken by the match' : 'not available'));
-        h += '<button type="button" class="v1-pc-d is-' + st + (sel ? ' is-sel' : '') + '" data-pc-day="' + r.d + '" aria-pressed="' + sel + '" aria-label="' + esc(say) + '"' + (st === 'off' ? ' disabled' : '') + '><span class="v1-pc-n">' + esc(x.q.n) + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i></span></button>';
+        var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (st === 'free' ? (e.free.length > 1 ? listAnd(e.free.map(function (c) { return (c.part || BN[c.slots[0].b]).toLowerCase(); })) + ' free' : e.free[0].note.toLowerCase()) : st === 'opt' ? e.opt.note.toLowerCase() + ', add as an option' : (r.am.s === 'match' || r.pm.s === 'match' ? 'taken by the match' : 'not available'));
+        h += '<button type="button" class="v1-pc-d is-' + st + (sel ? ' is-sel' : '') + '" data-pc-day="' + r.d + '" aria-pressed="' + sel + '" aria-label="' + esc(say) + '"' + (st === 'off' ? ' disabled' : '') + '><span class="v1-pc-n">' + esc(x.q.n) + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i><i class="is-' + r.ev.s + '"></i></span></button>';
       });
       h += '</div>';
     });
@@ -1632,7 +1641,9 @@
     if (it.slots) {
       var g = stayGrid(it.id); if (!g) return [];
       var need = itemNeed(it), cur = it.slots.map(function (x) { return x.d + x.b; }).join(), out = [];
-      if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'free') out.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b) }); }); });
+      /* One choice a day (12 Dec 2026, asked for): Move here puts it in the day's first free part, Night included, and the
+         day's sheet opens so it can be dragged to another part there. No Morning or Daytime question here */
+      if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm', 'ev'].some(function (b) { if (r[b].s !== 'free' || (r.d + b) === cur) return false; out.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d), part: partOf(r[b], b) }); return true; }); });
       else out = ilCands(need, g, slotDays(it).length);
       return out.filter(function (c) { return c.slots.map(function (x) { return x.d + x.b; }).join() !== cur; });
     }
@@ -1661,14 +1672,12 @@
       for (var k2 = 0; k2 < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k2++) h += '<span></span>';
       m.rows.forEach(function (x) {
         var r = x.r, e = by[r.d], isNow = now.indexOf(r.d) > -1, st = e ? 'free' : isNow ? 'now' : 'off', on = span.indexOf(r.d) > -1;
-        var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (isNow ? 'where it is now' + (e ? ', and there is room' : '') : e ? (e.length > 1 ? 'morning and afternoon free' : 'room for it') : r.am.s === 'match' || r.pm.s === 'match' ? 'taken by the match' : 'no room');
-        h += '<button type="button" class="v1-pc-d is-' + st + (isNow && e ? ' is-now' : '') + (on ? ' is-sel' : '') + '" data-mv-day="' + r.d + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"' + (e ? '' : ' disabled') + '><span class="v1-pc-n">' + esc(x.q.n) + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i></span></button>';
+        var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (isNow ? 'where it is now' + (e ? ', and there is room' : '') : e ? 'room for it' : r.am.s === 'match' || r.pm.s === 'match' || r.ev.s === 'match' ? 'taken by the match' : 'no room');
+        h += '<button type="button" class="v1-pc-d is-' + st + (isNow && e ? ' is-now' : '') + (on ? ' is-sel' : '') + '" data-mv-day="' + r.d + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"' + (e ? '' : ' disabled') + '><span class="v1-pc-n">' + esc(x.q.n) + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i><i class="is-' + r.ev.s + '"></i></span></button>';
       });
       h += '</div>';
     });
-    var parts = c && by[c.d] ? by[c.d] : [];
     h += '<div class="v1-pc-foot">';
-    if (parts.length > 1) h += '<div class="v1-pc-blk" role="group" aria-label="Which part of the day">' + parts.map(function (x, k3) { return '<button type="button" class="v1-pc-bt" data-mv-blk="' + k3 + '" aria-pressed="' + sameChoice(x, c) + '">' + esc(capFirst(x.part || '')) + '</button>'; }).join('') + '</div>';
     h += '<p class="v1-pc-sum">' + (c ? 'Moves to <b>' + esc(c.when) + '</b>' : ch.length ? 'Tap a day' : 'Nowhere else to go yet') + '</p><button type="button" class="v1-pc-ok" data-mv-ok' + (c ? '' : ' disabled') + '>Move here</button></div>';
     return h;
   }
@@ -1692,7 +1701,7 @@
   function ilCands(need, g, n) {
     n = Math.max(2, n || 2);
     var rows = g.rows, cand = [];
-    function whole(r) { return !!r && r.am.s === 'free' && r.pm.s === 'free' && !r.ev; }   // an evening match leaves no whole day
+    function whole(r) { return !!r && r.am.s === 'free' && r.pm.s === 'free' && r.ev.s !== 'match'; }   // an evening match leaves no whole day
     rows.forEach(function (r, k) {
       if (need === 'half') { ['am', 'pm'].some(function (b) { if (r[b].s !== 'free') return false; cand.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b) }); return true; }); }
       else if (need === 'full') { if (whole(r)) cand.push({ d: r.d, slots: [{ d: r.d, b: 'am' }, { d: r.d, b: 'pm' }], when: whenDay(r.d) }); }
@@ -1882,7 +1891,8 @@
     if (!box) { box = document.createElement('span'); box.className = 'v1-tl-blocks'; strip.appendChild(box); }
     strip.classList.add('v1-stay-on');
     var h = '', n = 0, cls = [];
-    g.rows.forEach(function (r) { h += '<span class="v1-tl-day">' + ['am', 'pm'].map(function (b) { cls.push(r[b].s); return '<i class="v1-tl-b is-' + r[b].s + '" style="--i:' + Math.min(n++, 14) + '"></i>'; }).join('') + '</span>'; });
+    // Three marks a day, morning, daytime and night (12 Dec 2026)
+    g.rows.forEach(function (r) { h += '<span class="v1-tl-day">' + ['am', 'pm', 'ev'].map(function (b) { cls.push(r[b].s); return '<i class="v1-tl-b is-' + r[b].s + '" style="--i:' + Math.min(n++, 14) + '"></i>'; }).join('') + '</span>'; });
     if (box.innerHTML !== h) {
       box.innerHTML = h;
       sbNewIdx = []; cls.forEach(function (c, k) { if (c === 'used' && sbPrevCls[k] !== undefined && sbPrevCls[k] !== 'used') sbNewIdx.push(k); });
@@ -1927,29 +1937,78 @@
        details, and Move to… and Remove in view, not behind a tap on the name. In the day's sheet the details drill down
        (check 10); in the list they open as a sheet over the plan. Drawn by the plan's day component (masters/plan-day). */
     var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0], det = idea ? 'idea:' + id + '@' + day : 'item:' + id;
-    return { id: id, at: at, name: it.title, img: imgSlug((idea && idea.img) || it.title), open: [sheet ? 'data-open' : 'data-bd-det', det], part: part,
+    return { id: id, at: at, day: day, name: it.title, img: imgSlug((idea && idea.img) || it.title), open: [sheet ? 'data-open' : 'data-bd-det', det], part: part,
       tt: idea ? ideaTT(idea) : '' };   // the same time the idea's card shows; its Move opens move:<id>
   }
   // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
   function bdMatch(m) { var f = m.f; return (isKo(f) ? koName(f) : matchName(f)) + (f.k ? ', ' + f.k : '') + ' at ' + VN(f.v); }
+  /* Where an idea in the day's sheet can go (12 Dec 2026, asked for): a free part of any day the sheet shows (span, set by
+     v1-plan.js while it draws), or, for an idea that takes whole days, another date there, the day it was held on landing
+     on that date and the rest moving with it (Day 1 of 2 dropped on Thu: Thu and Fri). Keys: '14ev' a part, '15d13' day 13
+     to day 15. Its own place is left out of the grid, so a two-day idea can shift by one day */
+  function bdTargets(it, day, span) {
+    var g = it && it.slots ? stayGrid(it.id) : null; if (!g) return [];
+    var need = it.need || itemNeed(it), rows = g.rows.filter(function (x) { return x.d >= span[0] && x.d <= span[1]; }), out = [];
+    var cur = it.slots.map(function (x) { return x.d + x.b; }).join();
+    if (need === 'half') {
+      rows.forEach(function (x) { ['am', 'pm', 'ev'].forEach(function (b) { if (x[b].s === 'free' && (x.d + b) !== cur) out.push({ key: x.d + b, d: x.d, b: b, part: partOf(x[b], b) }); }); });
+      return out;
+    }
+    var sds = slotDays(it), n = sds.length, k = Math.max(0, sds.indexOf(day));
+    function whole(x) { return !!x && x.am.s === 'free' && x.pm.s === 'free' && x.ev.s !== 'match'; }
+    rows.forEach(function (x) {
+      if (x.d === day) return;
+      for (var q = 0; q < n; q++) { var y = g.rows.filter(function (z) { return z.d === x.d - k + q; })[0]; if (!whole(y)) return; }
+      out.push({ key: x.d + 'd' + day, d: x.d, span: n > 1 ? whenSpan(x.d - k, n) : '' });
+    });
+    return out;
+  }
+  // The Move to buttons: on its own day the parts by name, then one per other date, which takes it to that date's first free part
+  function bdToList(ts, day) {
+    var o = [], seen = {};
+    ts.forEach(function (t) {
+      if (t.b && t.d === day) o.push({ key: t.key, lab: capFirst(t.part) });
+      else if (!seen[t.d]) { seen[t.d] = 1; o.push({ key: t.key, lab: t.span || dayLabel(t.d).replace(/ \w+$/, ''), d: t.d }); }   // an idea of several days names them all
+    });
+    return o;
+  }
+  // Something in the sheet's days can be dragged: then every day there shows its parts apart, so each is a place to put it
+  function bdSpanDrag(g, span) {
+    return g.rows.some(function (x) { return x.d >= span[0] && x.d <= span[1] && ['am', 'pm', 'ev'].some(function (b) { var c = x[b], it = c.s === 'used' && !c.taken ? addedItem(c.id) : null; return it && it.slots && bdTargets(it, x.d, span).length; }); });
+  }
   // What the blocks hold, as data for the plan's day component (masters/plan-day, 10 Dec 2026): { blocks, stay }
   function bdBlocks(r, g, sheet) {
     var segs = [], first = r.d === g.a, last = r.d === g.z, A = r.am, P = r.pm;
     function same(x, y) { return x.s === y.s && !x.pre && !y.pre && !x.travel === !y.travel && (x.s !== 'used' || (x.id === y.id && !x.taken && !y.taken)); }
     // A match sits under the part of the day it kicks off in: an evening kick-off is Evening, not Afternoon (9 Dec 2026, from testing)
-    function kickPart(c) { var k = kickMins(c.w ? c.w.kick : c.m && c.m[0] && c.m[0].f.k); return k === null || k === undefined ? '' : k >= 1080 ? 'Evening' : k >= 720 ? 'Afternoon' : 'Morning'; }
-    if (same(A, P) && !r.ev) segs.push({ lab: (A.s === 'match' && kickPart(A)) || 'All day', c: A }); else { segs.push({ lab: A.pre ? 'Before the match' : 'Morning', c: A, b: 'am' }); segs.push({ lab: (P.s === 'match' && kickPart(P)) || 'Afternoon', c: P, b: 'pm' }); }
-    if (r.ev) segs.push({ lab: 'Evening', c: r.ev });
+    function kickPart(c) { var k = kickMins(c.w ? c.w.kick : c.m && c.m[0] && c.m[0].f.k); return k === null || k === undefined ? '' : k >= 1080 ? 'Night' : k >= 720 ? 'Daytime' : 'Morning'; }
+    /* Morning, Daytime and Night (12 Dec 2026, asked for). A day the same all through (away, a match with no time yet) is one
+       part, All day; Morning and Daytime the same (a full-day idea, a match that takes both) are one, with Night after */
+    /* In the day's sheet, a day with an idea that can move between parts shows each part on its own, so each is a place to put
+       it (split). Otherwise free parts that run together are one, as before: All day, or Morning and daytime, offering the
+       ideas for the whole day. Before an evening match there is no whole day, so its morning and daytime stay apart */
+    var N = r.ev, span = sheet ? (tp.bdSpan || [r.d, r.d]) : null, split = !!sheet && bdSpanDrag(g, span);
+    if (same(A, P) && same(P, N) && (A.s !== 'free' || !split)) segs.push({ lab: (A.s === 'match' && kickPart(A)) || 'All day', c: A });
+    else {
+      if (same(A, P) && (A.s !== 'free' || (!split && N.s !== 'match'))) segs.push({ lab: (A.s === 'match' && kickPart(A)) || 'Morning and daytime', c: A });
+      else { segs.push({ lab: A.pre ? 'Before the match' : 'Morning', c: A, b: 'am' }); segs.push({ lab: (P.s === 'match' && kickPart(P)) || 'Daytime', c: P, b: 'pm' }); }
+      segs.push({ lab: 'Night', c: N, b: 'ev' });
+    }
     // The match is said once, in the part it kicks off in: the plan-day master puts it there (11 Dec 2026)
-    return { stay: last ? bdStayData(r.d) : null, blocks: segs.map(function (sg) {
-      var c = sg.c, o = { lab: sg.lab, s: c.s, pre: !!c.pre };
+    return { stay: last ? bdStayData(r.d) : null, split: split, blocks: segs.map(function (sg) {
+      var c = sg.c, o = { lab: sg.lab, s: c.s, pre: !!c.pre, at: split ? r.d + (sg.b || 'am') : '' };   // a joined part goes by its first
       // The other half of a full-day idea's day (3 Dec 2026): taken by it, never Free. Placeholder copy
       if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); o.taken = true; o.text = 'Taken by ' + (tk ? tk.title : 'an idea') + ', ' + ((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase(); }
-      else if (c.s === 'used') o.idea = bdIdea(c.id, g, c.k, r.d, sheet);
+      else if (c.s === 'used') {
+        o.idea = bdIdea(c.id, g, c.k, r.d, sheet);
+        var ui = addedItem(c.id), ts = o.idea && split && ui ? bdTargets(ui, r.d, span) : [];
+        if (o.idea) o.idea.card = !!sheet;
+        if (ts.length) { o.idea.drag = true; o.idea.tgt = ts.map(function (t) { return t.key; }); o.idea.to = bdToList(ts, r.d); o.idea.lift = tp.planLift === c.id; }
+      }
       // The match itself, not "Taken by the match" (9 Dec 2026, asked for): who, kick-off and where
       else if (c.s === 'match') o.text = c.w ? 'Watching ' + c.w.matchName + ' at ' + c.w.title : c.m && c.m.length ? c.m.map(bdMatch).join('; ') : 'Your match';
       else if (c.s === 'off') o.text = c.away ? 'In ' + c.away.f.a + ' for ' + matchName(c.away.f) : c.mine ? 'Away' : c.travel ? 'Travel'
-        : sg.lab !== 'All day' && first && sg.lab === 'Morning' ? 'Arriving' : sg.lab !== 'All day' && last && sg.lab === 'Afternoon' ? 'Heading home' : 'Not available';
+        : first && sg.lab === 'Morning' ? 'Arriving' : last && (sg.lab === 'Daytime' || sg.lab === 'Night') ? 'Heading home' : 'Not available';
       else o.fill = sheet ? null : bdFillData(r, sg.b, sg.lab);   // Nothing planned yet, not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
       return o;
     }) };
@@ -1969,7 +2028,7 @@
      that block. A whole free day (All day) has one too (3 Dec 2026, Experimental: it replaced the day's Suggest ideas, so a free
      day has one way to add): the ideas that fit that day, as the engine places them. Each idea is a compact row. Placeholder copy. */
   function bdFillList(r, b) {
-    var o = r[b === 'am' ? 'pm' : 'am'], oi = o && o.s === 'used' ? addedItem(o.id) : null, from = oi ? addedLL(oi) : null;
+    var o = r[b === 'pm' ? 'am' : 'pm'], oi = o && o.s === 'used' ? addedItem(o.id) : null, from = oi ? addedLL(oi) : null;
     var list = IDEAS.filter(function (i) { return !i.watch && ilNeed(i) === 'half' && !added('i:' + i.id); }).map(function (i) {
       var ll = i.ll || (window.cnGeo && window.cnGeo.ideas[i.id]);
       return { i: i, ll: ll, k: from && ll ? kmBetween(from, ll) : ilFastest(i) };
@@ -2026,6 +2085,31 @@
         '<button type="button" class="rb-act pd-o-b" data-open="ideaday:' + esc(i.id) + '" aria-haspopup="dialog">Choose a day<span class="visually-hidden"> for ' + esc(i.title) + '</span></button>');
     }).join('') };
   };
+  /* An idea to another part of its day (12 Dec 2026, asked for), by Move to or a drag in the day's sheet: only into a free
+     part. The change shows where it was made, so no toast (check 11); focus goes to its name in its new part */
+  /* An idea that takes whole days to another date in the sheet (12 Dec 2026, asked for): the day it was held on lands on d and
+     the rest move with it; Morning and Daytime, as before */
+  tp.bdMoveDay = function (id, from, d) {
+    var it = addedItem(id); tp.planLift = null; if (!it || !it.slots) return false;
+    var ok = bdTargets(it, from, [d, d]).filter(function (t) { return t.key === d + 'd' + from; })[0]; if (!ok) return false;
+    var sds = slotDays(it), start = d - Math.max(0, sds.indexOf(from)), n = sds.length, sl = [];
+    for (var q = 0; q < n; q++) sl.push({ d: start + q, b: 'am' }, { d: start + q, b: 'pm' });
+    var when = n > 1 ? whenSpan(start, n) : whenDay(start);
+    ilMoving = true; tp.removeItem(id); tp.addItem(Object.assign({}, it, { day: dayLabel(start), slots: sl, when: when })); ilMoving = false;
+    render(true); renderBlk('[data-bd-it="' + CSS.escape(id + '@' + d) + '"]');
+    tp.say(it.title + ' moved to ' + when + '.');
+    return true;
+  };
+  tp.bdMoveTo = function (id, d, b) {
+    var it = addedItem(id), g = stayGrid(id), row = g && g.rows.filter(function (x) { return x.d === d; })[0];
+    tp.planLift = null;
+    if (!it || !it.slots || !row || !row[b] || row[b].s !== 'free') return false;
+    var c = { d: d, slots: [{ d: d, b: b }], when: whenDay(d) + ' ' + partOf(row[b], b) };
+    ilMoving = true; tp.removeItem(id); tp.addItem(Object.assign({}, it, { day: dayLabel(d), slots: c.slots, when: c.when })); ilMoving = false;
+    render(true); renderBlk('[data-bd-it="' + CSS.escape(id + '@' + d) + '"]');
+    tp.say(it.title + ' moved to ' + partOf(row[b], b) + '.');
+    return true;
+  };
   tp.dayBlockData = function (d, sheet) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? bdBlocks(r, g, sheet) : null; };
   tp.dayBlocks = function (d, sheet) { var x = tp.dayBlockData(d, sheet); return x ? window.exPlanDay.blocks(x.blocks) + window.exPlanDay.stay(x.stay) : ''; };
   tp.stayGrid = function () { return IDEAS.length ? stayGrid() : null; }; // the plan's calendar draws the same blocks (9 Dec 2026)
@@ -2056,7 +2140,7 @@
     if (focusSel) setTimeout(function () { var pn = document.getElementById('tp-tl-panel'); if (pn && !pn.contains(document.activeElement)) put(); }, 200);
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-bd-det],[data-bd-rm],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-bd-stay-open],[data-pd-add]'); if (!b) return; var d = b.dataset;
+    var b = e.target.closest('[data-bd-det],[data-bd-rm],[data-bd-to],[data-bd-addto],[data-bd-unkeep],[data-bd-fill],[data-bd-put],[data-bd-stay],[data-bd-stay-go],[data-bd-stay-open],[data-pd-add]'); if (!b) return; var d = b.dataset;
     if (d.bdStayOpen !== undefined) { bdStayOpen = !bdStayOpen; renderBlk(bdStayOpen ? '[data-bd-stay="1"]' : '[data-bd-stay-open]'); return; }
     if (d.pdAdd) {
       var pi = IDEAS.filter(function (x) { return x.id === d.pdAdd; })[0], px = pi && ideasForDay(+d.pdDay).filter(function (x) { return x.i === pi; })[0]; if (!px) return;
@@ -2080,7 +2164,7 @@
     }
     if (d.bdFill) { bdFill = bdFill === d.bdFill ? '' : d.bdFill; renderBlk(bdFill ? '.v1-bd-fl .tp-add' : '[data-bd-fill="' + d.bdFill + '"]'); return; }
     if (d.bdPut) {
-      var at = /^(\d+)(am|pm)$/.exec(d.bdAt), idea = IDEAS.filter(function (x) { return x.id === d.bdPut; })[0], g = stayGrid(), row = g && at && g.rows.filter(function (x) { return x.d === +at[1]; })[0];
+      var at = /^(\d+)(am|pm|ev)$/.exec(d.bdAt), idea = IDEAS.filter(function (x) { return x.id === d.bdPut; })[0], g = stayGrid(), row = g && at && g.rows.filter(function (x) { return x.d === +at[1]; })[0];
       if (!idea || !row || row[at[2]].s !== 'free') return;
       var c = { d: row.d, slots: [{ d: row.d, b: at[2] }], when: whenDay(row.d) + ' ' + partOf(row[at[2]], at[2]) };
       bdFill = ''; tp.addItem(ilItem(idea, c)); render(true);
@@ -2088,6 +2172,7 @@
       renderBlk('[data-bd-it="' + CSS.escape('i:' + idea.id + '@' + row.d) + '"]'); return;
     }
     if (d.bdDet) { tp.openSheet(d.bdDet, b); return; }
+    if (d.bdTo) { var t2 = /^(.*)\|(\d+)(am|pm|ev)$/.exec(d.bdTo), t3 = /^(.*)\|(\d+)d(\d+)$/.exec(d.bdTo); if (t2) tp.bdMoveTo(t2[1], +t2[2], t2[3]); else if (t3) tp.bdMoveDay(t3[1], +t3[3], +t3[2]); return; }
     if (d.bdRm) {
       var it = addedItem(d.bdRm); if (!it) return;
       tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
@@ -3068,6 +3153,16 @@
       var line = it.title + ' moved to ' + c.when + '.';
       tp.say(line);
       if (window.tpPlan) window.tpPlan.render();
+      /* An idea that takes part of a day lands on that day's sheet (12 Dec 2026, asked for): in its first free part, lifted
+         for a moment, with a line saying it can be dragged or moved to another part. The change shows there, so no toast */
+      if (it.slots && window.tpPlan && window.tpPlan.dayView) {
+        tp.planLift = it.id;
+        var tp0 = F.history.length ? F.history[F.history.length - 1] : null;
+        if (tp0 && tp0.id.indexOf('day:') === 0) { pmPop(); window.tpPlan.showDay(c.d); }
+        else openPm('day:' + c.d, null, false, true);
+        tp.say(line + ' Drag it by its handle, or use its menu, to change the time or day.');
+        return;
+      }
       // Back to where Move was pressed: the day's sheet or the item's sheet (its id can change with the day), or the plan
       var quiet = false;   // back on the item's own sheet, its When line shows the new day: no toast (check 11)
       if (F.history.length) { var top = F.history[F.history.length - 1]; if (top.id === 'item:' + id) { top.id = 'item:' + nid; quiet = true; } pmPop(); }
@@ -3085,7 +3180,7 @@
     var pn = (pickSel && pickSel.iid === iid && pickSel.n) || 2;
     if (stp) {
       // The start day stays where it is if the new length fits there; otherwise it moves to the nearest run that fits
-      var n2 = Math.max(2, Math.min(Math.max(2, longestRun(g)), pn + +stp.dataset.pcStep)), was = pickSel && pickSel.c, ch2 = ilChoices(i, g, n2);
+      var n2 = Math.max(2, Math.min(Math.max(2, longestRun(g)), pn + +stp.dataset.pcStep)), was = pickSel && pickSel.c, ch2 = ilChoices(i, g, n2, true);
       var at = was ? ch2.free.filter(function (c) { return c.d === was.d; })[0] || (was.opt && ch2.opts.filter(function (c) { return c.d === was.d; })[0]) : null;
       var near = was ? ch2.free.slice().sort(function (x, y) { return Math.abs(x.d - was.d) - Math.abs(y.d - was.d); })[0] : ch2.free[0];
       pickSel = { iid: iid, n: n2, c: at || near || (was && ch2.opts.filter(function (c) { return c.d === was.d; })[0]) || ch2.opts[0] || null };
@@ -3095,14 +3190,14 @@
       return;
     }
     if (dBtn) {
-      var d = +dBtn.dataset.pcDay, ch = ilChoices(i, g, pn), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
+      var d = +dBtn.dataset.pcDay, ch = ilChoices(i, g, pn, true), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
       var keep = pickSel && pickSel.c && fr.filter(function (c) { return sameChoice(c, pickSel.c); })[0];
       pickSel = { iid: iid, n: pn, c: keep || fr[0] || op || null };
       pmPickDraw('[data-pc-day="' + d + '"]'); tp.say(pickSel.c ? 'Goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') + '.' : '');
       return;
     }
     if (bBtn) {
-      var cur = pickSel && pickSel.c, fr2 = cur ? ilChoices(i, g, pn).free.filter(function (c) { return c.d === cur.d; }) : [], c2 = fr2[+bBtn.dataset.pcBlk];
+      var cur = pickSel && pickSel.c, fr2 = cur ? ilChoices(i, g, pn, true).free.filter(function (c) { return c.d === cur.d; }) : [], c2 = fr2[+bBtn.dataset.pcBlk];
       if (c2) { pickSel = { iid: iid, n: pn, c: c2 }; pmPickDraw('[data-pc-blk="' + bBtn.dataset.pcBlk + '"]'); tp.say('Goes on ' + c2.when + '.'); }
       return;
     }

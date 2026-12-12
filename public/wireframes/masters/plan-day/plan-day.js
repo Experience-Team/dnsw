@@ -5,8 +5,8 @@
 
    window.__G__PlanDay
      row(day)     the List view's row: the date (weekday over its number) on the left, then body(day)
-     body(day)    what the day holds, in order: a clash, the things planned outside its parts, then its parts (morning,
-                  afternoon, evening), each a quiet label over what is in it. A match is said once, in the part it kicks
+     body(day)    what the day holds, in order: a clash, the things planned outside its parts, then its parts (Morning,
+                  Daytime, Night: 12 Dec 2026), each a quiet label over what is in it. A match is said once, in the part it kicks
                   off in, with where to watch it under it (11 Dec 2026, Mopo: the clean-up mock, built)
      offer(o)     one "Watch it at [fan zone]" line with Add (the plan page draws it too)
      blocks(bs)   the day's blocks; stay(s) the Staying longer stepper under the last day
@@ -23,7 +23,7 @@
                 card { key, time, teams: [{ name, flag }] or [], name, where, on }
      things     [thing]: the matches and anything planned that the blocks don't hold
                 { k: 'match', name, open: [attr, value], when, where, ko, watch, away, go: 'yes' | '', flags: [html, html], dist,
-                  part: 'Morning' | 'Afternoon' | 'Evening' | '' (the part it kicks off in) }
+                  part: 'Morning' | 'Daytime' | 'Night' | '' (the part it kicks off in) }
                 { k: 'not', name, open, when, place, far, part }: a match on the day they are not going to, listed quietly in
                   the part it kicks off in, so time order holds (11 Dec 2026, gestalt review)
                 { k: 'tbd', name, ko, when, where, dist }: a later round they have not picked
@@ -34,10 +34,16 @@
      watch      { line, offers: [offer] } or null: where to watch an interstate match or a later round
                 offer { id, name, match, on, label }: label names it for screen readers
      blocks     [block] or null; stay: the Staying longer stepper or null
-                block { lab, s: 'free' | 'used' | 'match' | 'off', pre, taken, text, idea, fill }
+                block { lab, s: 'free' | 'used' | 'match' | 'off', pre, taken, text, idea, fill, at }
+                  at     in a split day, the part's key ('14ev'): a free part is a place to drop an idea (is-drop)
                   free   Nothing planned yet, and fill { key, open, when, head, rows } (Show more ideas; rows are the
                          ideas' own rows, drawn by the page)
-                  used   idea { id, at, name, img, open, part, tt } (its Move opens move:<id>) or, taken, text (Taken by…)
+                  used   idea { id, at, name, img, open, part, tt, day, card, drag, tgt, to: [{ key, lab }], lift } (its Change
+                         day opens move:<id>; card, drawn in the day's sheet: a compact card whose actions are in one menu
+                         (data-bd-more, the page opens it); drag, it can go to another time or date in the sheet: a handle
+                         strip on its left, tgt the keys it can be dropped on (data-bd-tgt: '14ev' a part, '15d13' its day 13
+                         to day 15), to the same for the menu's Move to, data-bd-to="<id>|<key>"; lift, it has just arrived
+                         there) or, taken, text (Taken by…)
                   match  text (the match, or Watching it at a fan zone)
                   off    text (Arriving, Heading home, Travel, Away, In Brisbane for…, Not available)
                 stay { room, n, last, open }: closed, a quiet Stay longer beside Heading home; open, the stepper
@@ -60,8 +66,9 @@
       var mv = x.move || {}, h = '<li class="rb-it' + (x.flash ? ' is-flash' : '') + '" data-id="' + esc(x.id) + '"><span class="ph-img rb-img"' + img(x.img) + ' aria-hidden="true"></span><div class="rb-it-b">' +
         '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
         '<span class="rb-m2">' + esc(x.sub) + '</span>' + (x.time ? '<span class="rb-m2">' + esc(x.time) + '</span>' : '') + dist(x.dist) + (x.clash ? '<span class="rb-m2 rb-clash">' + esc(x.clash) + '</span>' : '');
-      // Move opens a calendar of the days it can go on (11 Dec 2026, asked for: the row of day pills was hard to choose from)
-      h += '<div class="rb-acts">' + (mv.can ? '<button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Move</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' : '') +
+      // Change day opens a calendar of the days it can go on (11 Dec 2026, asked for: the row of day pills was hard to choose
+      // from; named Change day on 12 Dec 2026, asked for, so Move to is only about the time of day)
+      h += '<div class="rb-acts">' + (mv.can ? '<button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' : '') +
         '<button type="button" class="rb-act" data-dc-remove="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
       return h + '</div></li>';
     }
@@ -104,13 +111,29 @@
   function offer(o) { return '<div class="v1-fo"><p class="v1-fo-l">Watch it at <b>' + esc(o.name) + '</b><span class="visually-hidden">: ' + esc(o.match) + '</span></p>' + add(o) + '</div>'; }
   function watchBox(w) { return w && w.offers.length ? '<div class="rb-watch">' + w.offers.map(offer).join('') + '</div>' : ''; }
 
-  /* ---------- The blocks: morning, afternoon or evening ---------- */
+  /* ---------- The blocks: Morning, Daytime or Night ---------- */
+  var GRIP = '<svg viewBox="0 0 10 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></g></svg>';
+  var MORE = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></g></svg>';
   function idea(x) {
-    var h = '<span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
+    var nm = '<button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
       (x.part ? ' <span class="v1-bd-part">' + esc(x.part) + '</span>' : '') + (x.tt ? '<span class="v1-bd-tt">' + esc(x.tt) + '</span>' : '');
-    h += '<div class="rb-acts"><button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Move</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' +
-      '<button type="button" class="rb-act" data-bd-rm="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
-    return h + '</span>';
+    var pic = '<span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span>';
+    // On the card, which day of several it is and how far it is share one quiet line under the name
+    var meta = [x.part, x.tt].filter(Boolean).join(' \u00b7 '), nmC = '<button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' + (meta ? '<span class="v1-bd-tt">' + esc(meta) + '</span>' : '');
+    if (!x.card) return pic + '<span class="v1-bd-ib">' + nm + '<div class="rb-acts"><button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' +
+      '<button type="button" class="rb-act" data-bd-rm="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div></span>';
+    /* In the day's sheet (12 Dec 2026, asked for, a gestalt review): one compact card, its handle a strip inside its left edge,
+       then the picture, the name with its day and how far. The actions are one quiet button that opens a small menu: the other
+       times and dates it can go to (Move to), Change day and Remove, so nothing needs a drag (WCAG 2.5.7) and the actions
+       don't look like the name. Arriving from Change day, it is lifted for a moment with a line saying so */
+    var mid = 'bdm-' + String(x.at).replace(/[^a-z0-9]+/gi, '-'), mi = 'role="menuitem" tabindex="-1" class="v1-bd-mi"';
+    var menu = '<span class="v1-bd-mn"><button type="button" class="v1-bd-more" data-bd-more aria-haspopup="menu" aria-expanded="false" aria-controls="' + mid + '">' + MORE + '<span class="visually-hidden">Options for ' + esc(x.name) + '</span></button>' +
+      '<span class="v1-bd-menu" id="' + mid + '" role="menu" aria-label="' + esc(x.name) + '" hidden>' +
+      (x.to && x.to.length ? '<span class="v1-bd-menu-h" role="presentation">Move to</span>' + x.to.map(function (t) { return '<button type="button" ' + mi + ' data-bd-to="' + esc(x.id + '|' + t.key) + '"><span class="visually-hidden">Move to </span>' + esc(t.lab) + '</button>'; }).join('') + '<span class="v1-bd-menu-sep" role="separator"></span>' : '') +
+      '<button type="button" ' + mi + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button>' +
+      '<button type="button" ' + mi + ' data-bd-rm="' + esc(x.id) + '">Remove</button></span></span>';
+    return '<span class="v1-bd-card' + (x.drag ? ' has-hdl' : '') + '">' + (x.drag ? '<span class="v1-bd-hdl" data-bd-hdl aria-hidden="true">' + GRIP + '</span>' : '') + pic +
+      '<span class="v1-bd-ib">' + nmC + (x.lift ? '<span class="v1-bd-hint">Drag it by the handle, or use the menu, to move it to another time or day.</span>' : '') + '</span>' + menu + '</span>';
   }
   function fill(f) {
     if (!f) return '';
@@ -123,11 +146,13 @@
     var body;
     if (b.m) return '<li class="v1-bd-b is-match"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + (b.m.k === 'tbd' ? '<span class="rb-it rb-it--ko">' + tbd(b.m) + '</span>' : '<span class="rb-it rb-it--m' + (b.m.away ? ' is-away' : '') + '">' + match(b.m) + '</span>') + watchBox(b.w) + nots(b) + '</span></li>';
     if (b.s === 'used' && b.taken) body = '<span class="v1-bd-tk">' + esc(b.text) + '</span>';
-    else if (b.s === 'used') body = b.idea ? idea(b.idea) : '';
+    else if (b.s === 'used') body = b.idea ? idea(b.idea) : '';   // a draggable idea: its block holds the drag handle (data-bd-drag)
     else if (b.s === 'match') body = '<span class="v1-bd-m">' + esc(b.text) + '</span>';
     else if (b.s === 'off') body = '<span class="v1-bd-off">' + esc(b.text) + '</span>' + (b.stay || '');
     else body = '<span class="v1-bd-free">Nothing planned yet</span>' + fill(b.fill);
-    return '<li class="v1-bd-b is-' + b.s + (b.pre ? ' is-pre' : '') + (b.s === 'used' && !b.taken ? ' has-img' : '') + '"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + body + nots(b) + '</span></li>';
+    var dr = b.s === 'used' && b.idea && b.idea.drag;
+    return '<li class="v1-bd-b is-' + b.s + (b.pre ? ' is-pre' : '') + (b.s === 'used' && !b.taken ? ' has-img' : '') + (b.at && b.s === 'free' ? ' is-drop' : '') + (dr ? ' is-drag' + (b.idea.lift ? ' is-lift' : '') : '') + '"' +
+      (b.at ? ' data-bd-part="' + esc(b.at) + '"' : '') + (dr ? ' data-bd-drag="' + esc(b.idea.id) + '" data-bd-tgt="' + esc((b.idea.tgt || []).join(' ')) + '"' : '') + '><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + body + nots(b) + '</span></li>';
   }
   function blocks(bs) { return bs && bs.length ? '<ul class="v1-bd-blocks">' + bs.map(block).join('') + '</ul>' : ''; }
   /* Staying longer? Under the last day, a stepper adds days after it; nothing changes until Add */
@@ -146,7 +171,7 @@
   /* ---------- A day ---------- */
   /* The parts of a day, with each match it is going to or watching in the part it kicks off in: the part the match already
      takes, or a part of its own in order (a watch day's match before a fan zone is added). Where to watch it sits under it. */
-  var ORDER = { 'Morning': 0, 'Before the match': 0, 'All day': 0.5, 'Afternoon': 1, 'Evening': 2 };
+  var ORDER = { 'Morning': 0, 'Before the match': 0, 'All day': 0.5, 'Morning and daytime': 0.5, 'Daytime': 1, 'Night': 2 };
   function parts(v) {
     var bs = (v.blocks || []).map(function (b) { return Object.assign({}, b); }), left = [], w = v.watch, wUsed = false;
     (v.things || []).forEach(function (x) {
@@ -161,8 +186,8 @@
     if (wUsed) left = left.filter(function (x) { return !(x.k === 'item' && on.indexOf(x.id) > -1); });
     if (v.stay && v.stay.room > 0) { var hb = bs.filter(function (b) { return b.s === 'off'; }).pop(); if (hb) hb.stay = stayLink(v.stay); }
     // A match they are not at sits, quietly, in the part it kicks off in, so time order and meaning agree (11 Dec 2026, gestalt
-    // review: a 4:10pm match was listed under Evening). Without a part of that name it stays after the parts.
-    var PART = { 'Morning': ['Morning', 'Before the match', 'All day'], 'Afternoon': ['Afternoon', 'All day'], 'Evening': ['Evening'] };
+    // review: a 4:10pm match was listed under Night). Without a part of that name it stays after the parts.
+    var PART = { 'Morning': ['Morning', 'Before the match', 'All day', 'Morning and daytime'], 'Daytime': ['Daytime', 'All day', 'Morning and daytime'], 'Night': ['Night', 'All day'] };
     var after = left.filter(function (x) {
       if (x.k !== 'not') return false;
       var t = x.part && bs.filter(function (b) { return (PART[x.part] || []).indexOf(b.lab) > -1; })[0];
@@ -170,11 +195,12 @@
       return true;
     });
     left = left.filter(function (x) { return x.k !== 'not' || after.indexOf(x) > -1; });
-    // Free parts in a row are one part, "Morning and afternoon" (11 Dec 2026, gestalt review: an empty part took as much room
+    // Free parts in a row are one part, "Daytime and night" (11 Dec 2026, gestalt review: an empty part took as much room
     // as a full one). It keeps the first part's Show more ideas; once that part is used the other shows on its own again.
     bs = bs.reduce(function (out, b) {
       var p = out[out.length - 1];
-      if (p && p.s === 'free' && b.s === 'free' && !p.stay && !b.stay) { p.lab = p.lab + ' and ' + b.lab.toLowerCase(); if (b.not) p.not = (p.not || []).concat(b.not); if (p.fill) p.fill = Object.assign({}, p.fill, { when: p.lab.toLowerCase() }); }
+      // In a split day (b.at) each part is a place to drop an idea, so they stay apart. Three free parts read "Morning, daytime and night", and Show more ideas keeps its date ("Thu 14 Oct, daytime and night")
+      if (p && p.s === 'free' && b.s === 'free' && !p.stay && !b.stay && !b.at) { p.lab = (p.lab.indexOf(' and ') > -1 ? p.lab.replace(' and ', ', ') : p.lab) + ' and ' + b.lab.toLowerCase(); if (b.not) p.not = (p.not || []).concat(b.not); if (p.fill) p.fill = Object.assign({}, p.fill, { when: /, /.test(p.fill.when) ? p.fill.when.replace(/, .*$/, ', ' + p.lab.toLowerCase()) : p.lab.toLowerCase() }); }
       else out.push(b);
       return out;
     }, []);
