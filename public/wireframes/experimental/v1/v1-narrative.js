@@ -633,7 +633,7 @@
     }).join('') + '</div>';
     h += cards.length ? '<ul class="v1-ir-list v1-nc-list">' + shown.map(function (c) { return cardHtml(c, f); }).join('') + '</ul>' : '<p class="tp-empty">Nothing listed here is open on ' + esc(f.d) + ' yet.</p>';
     if (cards.length > 3) h += '<p class="v1-tl-acts"><button type="button" class="v1-il-more v1-il-more--in" data-nar-more="' + esc(b.key) + '" aria-expanded="' + more + '"><span>' + (more ? 'Show fewer' : 'Show more') + '</span><svg class="v1-il-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>';   // the one Show more look (11 Dec 2026)
-    return moment(after ? 'Afternoon and evening' : (K.kickMins(f.k) >= 15 * 60 ? 'Afternoon' : 'Morning'), h);
+    return moment(after ? 'Daytime and night' : (K.kickMins(f.k) >= 15 * 60 ? 'Daytime' : 'Morning'), h);   // the parts of a day are Morning, Daytime and Night (12 Dec 2026, asked for)
   }
   tp.narMatchBody = function (b, M) {
     var ms = b.ms.slice().sort(function (x, y) { return (K.kickMins(x.f.k) || 0) - (K.kickMins(y.f.k) || 0); }), m = ms[0], f = m.f, venue = f.v, vv = G.venues[venue];

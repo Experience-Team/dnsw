@@ -112,7 +112,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   });
 
   // 11 Dec 2026, asked for: Move opens a calendar of the days it can go on, in place of a row of day pills
-  test('Move: a calendar drills down from the day, Move here moves it, back on the day with a toast saying where', async ({ page }) => {
+  test('Move: a calendar drills down from the day, Move here moves it and opens the day it went to, where it can be moved within the day', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Thu 7 Oct', 'Sun 31 Oct');
     await page.locator('#tp-tl-toggle').click();
     await page.locator('#pc .v1-pc-d[data-z="11"]').click();
@@ -131,18 +131,58 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await to.click();
     await expect(page.locator('[data-mv-day="' + d + '"]')).toHaveClass(/is-sel/);
     await expect(page.locator('.v1-pc-sum')).toContainText('Moves to');
+    await expect(page.locator('[data-mv-blk]')).toHaveCount(0);                     // no Morning or Daytime question (12 Dec 2026)
     await page.locator('[data-mv-ok]').click();
     await settled(page);
-    await expect(page.locator('#tp-pm-kind')).toHaveText(DAY_HEAD);                // back on the day
-    await expect(pd.locator('.v1-bd-b.has-img')).toHaveCount(0);                      // it has left this day
-    await expect(page.locator('.tp-toast, [role=status]').filter({ hasText: name + ' moved to' }).first()).toBeVisible();
     expect(await page.evaluate((n) => window.tpPicker.state.added.filter((x) => x.title === n).map((x) => x.slots[0].d)[0], name)).toBe(+d);
-    // 11 Dec 2026, asked for: the toast offers the day it went to; the day's sheet turns to it
-    await page.locator('.tp-toast-act').filter({ hasText: 'See the day' }).click();
-    await settled(page);
+    // 12 Dec 2026, asked for: Move here opens the day it went to, with the idea there and nothing else to tap; no toast,
+    // as the change shows where they are
     await expect(page.locator('#tp-pm-kind')).toHaveText(DAY_HEAD);
     await expect(pd.locator('.v1-bd-b.has-img .rb-nm', { hasText: name })).toBeVisible();
     await expect(page.locator('#pc .v1-pc-d[data-z="' + d + '"]')).toHaveClass(/is-sel/);
+    await expect(page.locator('.tp-toast').filter({ hasText: name + ' moved to' })).toHaveCount(0);
+    const it = await page.evaluate((n) => { const x = window.tpPicker.state.added.filter((q) => q.title === n)[0]; return { need: x.need, b: x.slots[0].b }; }, name);
+    if (it.need === 'half') {
+      // A half-day idea lands in the day's first free part, lifted, with a line saying it can be dragged or moved
+      await expect(pd.locator('.v1-bd-b.is-lift .v1-bd-hint')).toHaveText('Drag it to another part of the day, or use Move to.');
+      const to2 = pd.locator('[data-bd-to]').last(), part = (await to2.innerText()).replace('Move to ', '').trim();
+      await to2.click();
+      await settled(page);
+      await expect(pd.locator('.v1-bd-b.is-used', { hasText: name }).locator('.v1-bd-l')).toHaveText(part);
+      await expect(pd.locator('.v1-bd-hint')).toHaveCount(0);
+    }
+  });
+
+  // 12 Dec 2026, asked for: a day is Morning, Daytime and Night, and an idea can be dragged between its free parts in the
+  // day's sheet; a press that does not move is still a tap
+  test('the day sheet: a half-day idea drags from Morning to Night, and a tap on its name still opens it', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
+    await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-newtown', kind: 'place', idea: 'half', title: 'Newtown and King Street', kindLabel: 'Half day', day: 'Thu 14 Oct', slots: [{ d: 13, b: 'am' }], when: 'Thu 14 Oct morning', need: 'half', dur: 'Half day' }));
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    // Three marks a day on the strip
+    expect(await page.locator('.v1-tl-day').first().locator('.v1-tl-b').count()).toBe(3);
+    await page.locator('#pc .v1-pc-d[data-z="13"]').click();
+    await settled(page);
+    const pd = page.locator('.pd');
+    await expect(pd.locator('.v1-bd-b .v1-bd-l')).toHaveText(['Morning', 'Daytime', 'Night']);
+    await expect(pd.locator('[data-bd-to]')).toHaveText(['Move to Daytime', 'Move to Night']);
+    const src = pd.locator('.v1-bd-b.is-drag'), dst = pd.locator('.v1-bd-b.is-drop', { hasText: 'Night' });
+    const a = await src.locator('.v1-bd-img').boundingBox(), z = await dst.boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) { await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2 + (z.y + z.height / 2 - a.y - a.height / 2) * i / 10); await page.waitForTimeout(25); }
+    await expect(pd.locator('.v1-bd-blocks')).toHaveClass(/is-dragging/);
+    await expect(dst).toHaveClass(/is-over/);
+    await page.mouse.up();
+    await settled(page);
+    expect(await page.evaluate(() => window.tpPicker.state.added.find((x) => x.id === 'i:syd-newtown').slots)).toEqual([{ d: 13, b: 'ev' }]);
+    await expect(pd.locator('.v1-bd-b.is-used .v1-bd-l')).toHaveText('Night');
+    await expect(page.locator('.v1-bd-ghost')).toHaveCount(0);
+    await expect(pd).toBeVisible();                                    // the drag's last click opened nothing
+    await pd.locator('.v1-bd-b.is-used .rb-nm').click();
+    await settled(page);
+    await expect(page.locator('#tp-pm-kind')).not.toHaveText('Thu 14 Oct');   // a tap still drills into its details
   });
 
   // 10 Dec 2026, asked for: adding an idea no longer hides the others. Those that still fit keep Add under their own
@@ -336,15 +376,18 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(day.locator('.v1-bd-blocks')).toContainText(name);
   });
 
-  test('a match day keeps one travel time; a day with no free block draws no Add an idea', async ({ page }) => {
+  test('a match day keeps one travel time; a part that is not free draws no Add an idea', async ({ page }) => {
     await toPlanWith(page, ['Wales', 'Fiji', 'Italy'], 'Fri 1 Oct', 'Sat 30 Oct');
     await page.locator('#tp-tl-toggle').click();
     await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     const sat = page.locator('.rb-row[data-d="15"]');   // Sat 16 Oct, England v Wales
     await expect(sat).not.toContainText('Travel from');
     await expect(sat).toContainText('min away');
-    // Sun 17 Oct, Italy v Georgia at 12:15pm takes both blocks
-    await expect(page.locator('.rb-row[data-d="16"] [data-bd-fill]')).toHaveCount(0);
+    // Sun 17 Oct, Italy v Georgia at 12:15pm takes the morning and daytime; its night stays free (12 Dec 2026), so only
+    // the night offers ideas
+    const sun = page.locator('.rb-row[data-d="16"]');
+    await expect(sun.locator('[data-bd-fill]')).toHaveCount(1);
+    await expect(sun.locator('.v1-bd-b:has([data-bd-fill]) .v1-bd-l')).toHaveText('Night');
     // Mon 4 Oct, Fiji v Spain at 2:15pm, has one slot before the match (3 Dec 2026), so ideas fit it
     expect(await page.evaluate(() => [1, 2, 3, 5, 18].every((d) => window.tpPicker.ideasForDay(d).length > 0))).toBe(true);
   });
@@ -358,13 +401,13 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     // The plan day clean-up (11 Dec 2026): no eyebrow; the match said once, in the part it kicks off in, where to watch it under it
     await expect(det.locator('.rb-r-k')).toHaveCount(0);
     const part = det.locator('.v1-bd-b.is-match');
-    await expect(part.locator('.v1-bd-l')).toHaveText('Afternoon');
+    await expect(part.locator('.v1-bd-l')).toHaveText('Daytime');   // Morning, Daytime and Night (12 Dec 2026)
     await expect(part).toContainText('12:45pm Sydney time · Played in Adelaide');
     await expect(part.locator('.v1-fo')).toContainText('Watch it at');
     await expect(det.locator('.v1-bd-b').first().locator('.v1-bd-l')).toHaveText('Before the match');   // not All day
     await part.locator('.v1-fo .tp-add').click();
     await expect(det.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
-    await expect(det.locator('.v1-bd-b.is-free')).toHaveCount(0);   // a 12:45pm kick-off takes the day
+    await expect(det.locator('.v1-bd-b.is-free .v1-bd-l')).toHaveText(['Night']);   // a 12:45pm kick-off takes the morning and daytime; the night stays free
     await expect(det.locator('.rb-things')).toHaveCount(0);        // the screening is not listed again: its Add says Added
     expect(await page.locator('#tp-tl-value').innerText()).not.toBe(before);
     await det.locator('.v1-fo .tp-add').click();                  // Remove
@@ -372,7 +415,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
   });
 
   // 10 Dec 2026, Mopo: on an arrival day, adding an 8:15pm screening took the whole afternoon, so its ideas disappeared
-  test('an evening screening on the arrival day is the Evening, and the afternoon stays free with its ideas', async ({ page }) => {
+  test('an evening screening on the arrival day is the Night, and the daytime stays free with its ideas', async ({ page }) => {
     await toPlanWith(page, ['England'], 'Sat 2 Oct', 'Tue 12 Oct');
     await page.locator('#tp-tl-toggle').click();
     await page.locator('#pc .v1-pc-d[data-z="1"]').click();          // Sat 2 Oct: arriving, England v Tonga at 8:15pm in Brisbane
@@ -381,9 +424,9 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(day.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
     const parts = day.locator('.v1-bd-blocks');
     await expect(parts).toContainText('Arriving');
-    await expect(parts).toContainText('Afternoon');
+    await expect(parts).toContainText('Daytime');
     await expect(parts).toContainText('Nothing planned yet');
-    await expect(parts.locator('.v1-bd-b.is-match .v1-bd-l')).toHaveText('Evening');
+    await expect(parts.locator('.v1-bd-b.is-match .v1-bd-l')).toHaveText('Night');
     await expect(parts.locator('.v1-bd-b.is-match')).toContainText('England v Tonga');
     await expect(day.locator('[data-pd-add]').first()).toBeVisible();   // You still have time for
   });
@@ -440,11 +483,11 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     const pd = page.locator('.pd');
     const ms = pd.locator('.rb-it--m');
     // In time order (11 Dec 2026, gestalt review): the 4:10pm match they are not at sits quietly in the free part it kicks off
-    // in, merged as Morning and afternoon; the 7:45pm one they are going to is the Evening. No eyebrows: Not going is in its line
+    // in, merged as Morning and daytime; the 7:45pm one they are going to is the Night (12 Dec 2026: Morning, Daytime and Night). No eyebrows: Not going is in its line
     await expect(ms.nth(0)).toHaveClass(/rb-it--not/);
     await expect(ms.nth(0)).toContainText('Not going · 4:10pm');
     await expect(ms.nth(0)).toContainText('Australia v Chile');
-    await expect(pd.locator('.v1-bd-b').first().locator('.v1-bd-l')).toHaveText('Morning and afternoon');
+    await expect(pd.locator('.v1-bd-b').first().locator('.v1-bd-l')).toHaveText('Morning and daytime');
     await expect(pd.locator('.v1-bd-b').first().locator('.rb-it--not')).toHaveCount(1);
     await expect(ms.nth(1)).toContainText('England v Wales');
     await expect(pd.locator('.rb-go')).toHaveCount(0);
@@ -640,7 +683,7 @@ test.describe('Phase 2: second match on a day, and the match day timeline', () =
     const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
     await expect(day.locator('.v1-tl-open')).toContainText('It’s France v Samoa tonight at Sydney Football Stadium');
     await expect(day.locator('.v1-tl-m--ko')).toHaveCount(1);
-    await expect(day.locator('.v1-tl-when')).toHaveText(['12:15pm', 'Afternoon', 'From 5pm', 'Kick-off 7:45pm', 'After the match']);
+    await expect(day.locator('.v1-tl-when')).toHaveText(['12:15pm', 'Daytime', 'From 5pm', 'Kick-off 7:45pm', 'After the match']);
     await expect(day.locator('.v1-tl-m').last()).not.toContainText('Walk back');
     await expect(day.locator('.v1-tl-m').last().locator('[data-open^="go:"]')).toHaveCount(1);
     // places near the stadium: food and things to do, no places to stay. They show open, with no thumbnails and no toggle
@@ -664,7 +707,7 @@ test.describe('Phase 2: second match on a day, and the match day timeline', () =
     await toPlanWith(page, ['Italy'], 'Sat 16 Oct', 'Mon 18 Oct', 'Newcastle');
     const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
     await expect(day.locator('.v1-tl-open')).toContainText('today at Newcastle Stadium');
-    await expect(day.locator('.v1-tl-when')).toHaveText(['From 10am', 'Kick-off 12:15pm', 'After the match', 'Afternoon and evening']);
+    await expect(day.locator('.v1-tl-when')).toHaveText(['From 10am', 'Kick-off 12:15pm', 'After the match', 'Daytime and night']);
     await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct', 'Moore Park');
     await expect(page.locator('section.v1-nar-blk:has(.v1-tl) .v1-tl-m').last()).toContainText('Walk back to where you’re staying');
   });
@@ -674,7 +717,7 @@ test.describe('Phase 2: second match on a day, and the match day timeline', () =
     await page.evaluate(() => { (window.v1FanSpots || []).forEach((s) => { s.opens = ''; }); window.tpPicker.render(true); });
     expect((await states(page))['Italy v Georgia']).toBeUndefined();
     const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
-    await expect(day.locator('.v1-tl-when')).toHaveText(['Afternoon', 'From 5pm', 'Kick-off 7:45pm', 'After the match']);
+    await expect(day.locator('.v1-tl-when')).toHaveText(['Daytime', 'From 5pm', 'Kick-off 7:45pm', 'After the match']);
     await expect(day.locator('.v1-tl-m').last()).not.toContainText('fan zone');
     await expect(day).not.toContainText('Italy v Georgia');   // no Also on in NSW line (D removed)
   });
@@ -799,22 +842,22 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
     await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
     await page.getByRole('button', { name: /See your plan/ }).click();
     await settled(page);
-    // England v Wales, Sat 16 Oct at 7:45pm: an evening kick-off is the day's Evening, and the morning and afternoon stay free (10 Dec 2026, Mopo)
-    expect(await blocks(page, 15)).toBe('Morning Nothing planned yet Show more ideas Afternoon Nothing planned yet Show more ideas Evening England v Wales, 7:45pm at Stadium Australia');   // the match itself, not Taken by the match (9 Dec 2026)
-    // A full-day idea holding only a morning (an older save): the afternoon is taken by it, never Free, and counts as used
+    // England v Wales, Sat 16 Oct at 7:45pm: an evening kick-off is the day's Night, and the morning and daytime stay free (10 Dec 2026, Mopo; named Night 12 Dec 2026)
+    expect(await blocks(page, 15)).toBe('Morning Nothing planned yet Show more ideas Daytime Nothing planned yet Show more ideas Night England v Wales, 7:45pm at Stadium Australia');   // the match itself, not Taken by the match (9 Dec 2026)
+    // A full-day idea holding only a morning (an older save): the daytime is taken by it, never Free, and counts as used
     const free = () => page.evaluate(() => window.tpPicker.stayGrid().rows.reduce((n, r) => n + (r.am.s === 'used') + (r.pm.s === 'used'), 0) / 2);
     const before = Number(await free());
     await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-taronga-mosman', kind: 'place', idea: 'day', title: 'Taronga Zoo and Balmoral', kindLabel: 'Full day', day: 'Sun 17 Oct', slots: [{ d: 16, b: 'am' }], when: 'Sun 17 Oct morning', need: 'full', dur: 'Full day' }));
     await settled(page);
-    expect(await blocks(page, 16)).toMatch(/^Morning Taronga Zoo and Balmoral( [^A]*)? Afternoon Taken by Taronga Zoo and Balmoral, full day$/);
+    expect(await blocks(page, 16)).toMatch(/^Morning Taronga Zoo and Balmoral( [^D]*)? Daytime Taken by Taronga Zoo and Balmoral, full day Night Nothing planned yet Show more ideas$/);   // its night stays free (12 Dec 2026)
     expect(Number(await free())).toBe(before + 1);
-    // A half-day idea in a morning: the afternoon's Add an idea lists half-day ideas nearest that morning's place first
+    // A half-day idea in a morning: the daytime's Add an idea lists half-day ideas nearest that morning's place first
     await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-newtown', kind: 'place', idea: 'half', title: 'Newtown and King Street', kindLabel: 'Half day', day: 'Thu 14 Oct', slots: [{ d: 13, b: 'am' }], when: 'Thu 14 Oct morning', need: 'half', dur: 'Half day' }));
     await settled(page);
     await page.locator('#tp-tl-toggle, .tp-tl-exp').first().click();
     await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     await settled(page);
-    const add = page.locator('button.v1-bd-add:visible', { hasText: 'Show more ideas' }).filter({ has: page.locator('text=Thu 14 Oct, afternoon') });
+    const add = page.locator('button.v1-bd-add:visible', { hasText: 'Show more ideas' }).filter({ has: page.locator('text=Thu 14 Oct, daytime and night') });
     await add.scrollIntoViewIfNeeded(); await add.click(); await settled(page);
     const list = page.locator('.v1-bd-fl:visible');
     await expect(list.locator('.rb-move-h')).toHaveText(/nearest to Newtown and King Street first/);
