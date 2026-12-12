@@ -201,32 +201,32 @@
         }).join('') };
     }
     function free(lab, pre) { return { lab: lab, s: 'free', pre: !!pre, fill: fill(lab) }; }
-    function idea(part) { return { id: 'i:x', at: 'i:x@1', name: IDEA, img: 'bondi-to-coogee-coastal-walk', open: [sheet ? 'data-open' : 'data-bd-det', 'idea:i:x@1'], part: part || '', tt: '15 to 25 min away from Sydney CBD' }; }
+    function idea(part) { return { id: 'i:x', at: 'i:x@1', name: IDEA, img: 'bondi-to-coogee-coastal-walk', open: [sheet ? 'data-open' : 'data-bd-det', 'idea:i:x@1'], part: part || '', tt: '15 to 25 min away from Sydney CBD', card: !!sheet }; }
     var dist = { gap: '30 to 45 min away', from: 'Sydney CBD' };
     // What is on the day
-    var am = free('Morning'), pm = free('Afternoon'), eve = null;
+    var am = free('Morning'), pm = free('Daytime'), eve = null;
     if (on('arrive')) am = { lab: 'Morning', s: 'off', text: 'Arriving' };
-    if (on('last')) pm = { lab: 'Afternoon', s: 'off', text: 'Heading home' };
-    var match = { k: 'match', name: NAME, open: [sheet ? 'data-open' : 'data-dc-match', 'm1'], ko: '', when: '7:45pm Sydney time', part: 'Evening', watch: false, away: false, go: '', flags: [flag(A), flag(B)], where: 'Stadium Australia, Sydney Olympic Park', dist: dist };
-    if (kind === 'nsw') { v.kinds.push('Match day'); v.things.push(match); eve = { lab: 'Evening', s: 'match', text: NAME + ', 7:45pm at Stadium Australia' }; }   // a 7:45pm kick-off leaves the morning and afternoon free
+    if (on('last')) pm = { lab: 'Daytime', s: 'off', text: 'Heading home' };
+    var match = { k: 'match', name: NAME, open: [sheet ? 'data-open' : 'data-dc-match', 'm1'], ko: '', when: '7:45pm Sydney time', part: 'Night', watch: false, away: false, go: '', flags: [flag(A), flag(B)], where: 'Stadium Australia, Sydney Olympic Park', dist: dist };
+    if (kind === 'nsw') { v.kinds.push('Match day'); v.things.push(match); eve = { lab: 'Night', s: 'match', text: NAME + ', 7:45pm at Stadium Australia' }; }   // a 7:45pm kick-off is the Night, and leaves the morning and daytime free
     if (kind === 'watch' || kind === 'away') {
       var far = Object.assign({}, match, { when: '8:15pm Sydney time', away: true, where: 'Played in Brisbane', dist: null });
       v.things.push(far);
       if (kind === 'watch') {
         v.kinds.push('Watch day');
         v.watch = { line: 'Played in Brisbane. Watch it in NSW.', offers: [{ id: 'w:1', name: FZ, match: NAME, on: on('fan'), label: FZ + ' for ' + NAME + ' on Sat 2 Oct' }] };
-        if (on('fan')) eve = { lab: 'Evening', s: 'match', text: 'Watching ' + NAME + ' at ' + FZ };   // an evening kick-off is the Evening; the afternoon stays free
+        if (on('fan')) eve = { lab: 'Night', s: 'match', text: 'Watching ' + NAME + ' at ' + FZ };   // an evening kick-off is the Night; the daytime stays free
       } else { v.kinds.push('Away day'); am = { lab: 'All day', s: 'off', text: 'In Brisbane for ' + NAME }; pm = null; }
     }
     if (kind === 'ko' || kind === 'kogo') {
-      var ko = { name: 'Quarter-final 1', ko: 'Teams to be decided', when: '4:45pm Sydney time', part: 'Afternoon', where: 'Stadium Australia, Sydney Olympic Park', dist: dist };
+      var ko = { name: 'Quarter-final 1', ko: 'Teams to be decided', when: '4:45pm Sydney time', part: 'Daytime', where: 'Stadium Australia, Sydney Olympic Park', dist: dist };
       if (kind === 'ko') {
         v.kinds.push('Later round'); v.things.push(Object.assign({ k: 'tbd' }, ko));
         v.watch = { line: '', offers: [{ id: 'w:2', name: FZ, match: 'Quarter-final 1', on: on('fan'), label: FZ + ' for Quarter-final 1 on Sat 2 Oct' }] };
-        if (on('fan')) { eve = { lab: 'Afternoon', s: 'match', text: 'Watching Quarter-final 1 at ' + FZ }; pm = null; }
+        if (on('fan')) { eve = { lab: 'Daytime', s: 'match', text: 'Watching Quarter-final 1 at ' + FZ }; pm = null; }
       } else {
-        v.kinds.push('Match day'); v.things.push(Object.assign({}, match, { name: 'Quarter-final 1', ko: 'Teams to be decided', when: '4:45pm Sydney time', flags: [], part: 'Afternoon' }));
-        am = Object.assign(am, { lab: am.s === 'off' ? 'Morning' : 'Before the match', pre: am.s !== 'off' }); pm = null; eve = { lab: 'Afternoon', s: 'match', text: 'Quarter-final 1, 4:45pm at Stadium Australia' };
+        v.kinds.push('Match day'); v.things.push(Object.assign({}, match, { name: 'Quarter-final 1', ko: 'Teams to be decided', when: '4:45pm Sydney time', flags: [], part: 'Daytime' }));
+        am = Object.assign(am, { lab: am.s === 'off' ? 'Morning' : 'Before the match', pre: am.s !== 'off' }); pm = null; eve = { lab: 'Daytime', s: 'match', text: 'Quarter-final 1, 4:45pm at Stadium Australia' };
       }
     }
     if (kind === 'mixed' || kind === 'clash') {
@@ -236,12 +236,12 @@
       else v.clash = { id: 'mb-cl-h', d: 1, chosen: on('pick'), title: 'You can’t be at both', text: 'These matches are in Brisbane and Sydney on the same day. Choose the one you’re going to.',
         cards: [{ key: 'm2', time: '4:10pm Sydney time', name: 'Australia v Chile', on: false, where: 'Played in Brisbane', teams: [{ name: 'Australia', flag: flag('Australia') }, { name: 'Chile', flag: flag('Chile') }] },
           { key: 'm1', time: '7:45pm Sydney time', name: NAME, on: on('pick'), where: 'Stadium Australia, Sydney Olympic Park', teams: [{ name: A, flag: flag(A) }, { name: B, flag: flag(B) }] }] };
-      eve = { lab: 'Evening', s: 'match', text: NAME + ', 7:45pm at Stadium Australia' };
+      eve = { lab: 'Night', s: 'match', text: NAME + ', 7:45pm at Stadium Australia' };
     }
     if (kind === 'away-marked') { v.kinds.push('Away'); am = { lab: 'All day', s: 'off', text: 'Away' }; pm = null; }
     // What is planned in it
-    if (plan === 'half') { if (am.s === 'free') am = { lab: am.lab, s: 'used', pre: am.pre, idea: idea() }; else if (pm && pm.s === 'free') pm = { lab: 'Afternoon', s: 'used', idea: idea() }; }
-    if (plan === 'full' && am.s === 'free' && (!pm || pm.s === 'free')) { am = { lab: 'Morning', s: 'used', idea: idea() }; pm = { lab: 'Afternoon', s: 'used', taken: true, text: 'Taken by ' + IDEA + ', full day' }; }
+    if (plan === 'half') { if (am.s === 'free') am = { lab: am.lab, s: 'used', pre: am.pre, idea: idea() }; else if (pm && pm.s === 'free') pm = { lab: 'Daytime', s: 'used', idea: idea() }; }
+    if (plan === 'full' && am.s === 'free' && (!pm || pm.s === 'free')) { am = { lab: 'Morning', s: 'used', idea: idea() }; pm = { lab: 'Daytime', s: 'used', taken: true, text: 'Taken by ' + IDEA + ', full day' }; }
     if (plan === 'two' && am.s === 'free' && (!pm || pm.s === 'free')) { am = { lab: 'All day', s: 'used', idea: idea('Day 1 of 2') }; pm = null; }
     if (plan === 'place' || plan === 'night') {
       var it = plan === 'place' ? { k: 'item', id: 'p1', name: long ? 'The Grounds of Alexandria, Garden Bar and Potting Shed' : 'The Grounds of Alexandria', img: 'the-grounds-of-alexandria', open: [sheet ? 'data-open' : 'data-dc-open', sheet ? 'item:p1' : 'p1'],
@@ -250,7 +250,8 @@
         : { k: 'night', name: 'Hunter Valley wine weekend, night 2', img: 'hunter', sub: 'Longer trip' };
       v.things.push(it);
     }
-    if (am.s === 'free' && pm && pm.s === 'free' && !eve) { am = free('All day'); pm = null; }
+    if (!eve && !(am.s === 'off' && !pm) && !v.things.some(function (x) { return (x.k === 'match' || x.k === 'tbd') && !(x.away && x.go === 'yes') && x.part === 'Night'; })) eve = on('last') ? { lab: 'Night', s: 'off', text: 'Heading home' } : free('Night');   // a day has a Night too (12 Dec 2026)
+    if (am.s === 'free' && pm && pm.s === 'free' && eve && eve.s === 'free') { am = free('All day'); pm = null; eve = null; }
     v.blocks = [am, pm, eve].filter(Boolean);
     var fb = v.blocks.filter(function (b) { return b.fill; })[0]; if (fb && on('ideas')) fb.fill.open = true;   // Show more ideas, open
     v.has = !!(v.things.length || v.clash || plan || (kind !== 'free' && kind !== 'away-marked'));

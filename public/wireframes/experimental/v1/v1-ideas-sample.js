@@ -3,7 +3,7 @@
    with real data before any build. Nothing in the UI says sample.
    image names the file already in assets/images that stands in; pv-device.js's IMG_ALIAS maps each idea id to it.
    times[stay] = { walk (only where it could be walked), pt (public transport), car }. image is a file in assets/images
-   (no extension; a name in pv-device.js's picture list also works). duration is "Half day", "Full day" or "Two days or more".
+   (no extension; a name in pv-device.js's picture list also works). duration is "Half day", "Full day", "Two days or more" or "Night" (12 Dec 2026, a day's Night only).
    Generated from coordinates with idea-specific speeds, then tidied by hand.
    3 Dec 2026: eight more from RWC_trip_planner_places.xlsx (Seal Rocks to Bellingen, at the end). Their times are the same estimate
    as v1-travel.js, scaled so the drive (and train, where given) from Sydney CBD or Newcastle matches the sheet; no public transport
@@ -270,6 +270,30 @@ window.cnSampleIdeas = [{ "id": "syd-opera-house", "name": "Sydney Opera House a
  "Newcastle": { "car": 236 } } }
 ];
 
+/* NIGHT IDEAS, MADE UP (12 Dec 2026, asked for: a free Night had nothing to add). Twelve evening ideas, nine around Sydney and three
+   in Newcastle, so every free part of a day (Morning, Daytime and Night, on match days and free days) has something to offer.
+   Invented for the prototype and listed in the annotations so the team can source real ones. Duration "Night": they go only in
+   a day's Night. Each borrows the travel times of the sample idea nearest to it (from), plus a few minutes (add); img is a
+   picture already in assets/images whose name is lower case with hyphens, as the cards ask for it by a slug. */
+window.cnSampleIdeas = window.cnSampleIdeas.concat([
+  ['syd-night-quay-dinner', 'Dinner on the harbour at Circular Quay', 'City', 'Tables along the water with the Bridge and the Opera House lit up across the Quay.', 'city-dining', [-33.8611, 151.2108], 'syd-opera-house', 0],
+  ['syd-night-opera-show', 'An evening show at the Opera House', 'City', 'Opera, theatre or a concert in one of its halls, with a drink on the forecourt first.', 'art-sydney-opera-house-foyer', [-33.8572, 151.2151], 'syd-opera-house', 1],
+  ['syd-night-rocks-pubs', 'Old pubs of The Rocks', 'City', 'Sandstone pubs that have poured since the 1800s, a short wander apart.', 'lord-nelson', [-33.8587, 151.2069], 'syd-rocks-barangaroo', 0],
+  ['syd-night-rooftop', 'Rooftop bars in the city', 'City', 'Cocktails above George Street, with the city lights all round.', 'ivy-rooftop', [-33.8676, 151.2071], 'syd-rocks-barangaroo', 2],
+  ['syd-night-darling-harbour', 'Darling Harbour and Barangaroo by night', 'City', 'Waterfront dining from Cockle Bay to Barangaroo, on a walk that stays busy late.', 'art-vitos-sydney-entrance', [-33.8688, 151.2010], 'syd-rocks-barangaroo', 3],
+  ['syd-night-newtown-music', 'Live music on King Street, Newtown', 'Inner west', 'Small venues and late kitchens along King Street, most nights of the week.', 'village', [-33.8970, 151.1790], 'syd-newtown', 0],
+  ['syd-night-eat-street', 'Eat Street, Parramatta', 'Western Sydney', 'A street of restaurants from every corner of the world, a short walk from the river.', 'art-hong-kong-french-toast', [-33.8150, 151.0030], 'syd-parramatta', 0],
+  ['syd-night-manly-ferry', 'Sunset ferry to Manly and dinner on the Corso', 'Harbour', 'The ferry out as the sun goes down, then fish and chips or a table by the beach.', 'little-beach-boathouse', [-33.7990, 151.2860], 'syd-manly-shelly', 0],
+  ['syd-night-bondi-dinner', 'Dinner above the waves at Bondi', 'Eastern beaches', 'Restaurants and bars along Campbell Parade looking over the beach.', 'the-savoy', [-33.8915, 151.2767], 'syd-bondi-coogee', 0],
+  ['ncl-night-darby-st', 'Bars and dinner on Darby Street', 'Newcastle', 'Newcastle\u2019s eat street: small bars, pizza and late dessert.', 'kembali-cafe', [-32.9290, 151.7710], 'ncl-bathers-way', 2],
+  ['ncl-night-honeysuckle', 'Honeysuckle waterfront', 'Newcastle', 'Restaurants on the old wharves, looking across the harbour to Stockton.', 'art-newcastle-fish-and-chips', [-32.9240, 151.7640], 'ncl-bathers-way', 3],
+  ['ncl-night-pub-music', 'Live music in a Newcastle pub', 'Newcastle', 'Local bands in the city\u2019s old pubs, most nights from about 8pm.', 'golden-barley', [-32.9270, 151.7760], 'ncl-bathers-way', 1]
+].map(function (r) {
+  var from = window.cnSampleIdeas.filter(function (x) { return x.id === r[6]; })[0], times = {}, k, m;
+  for (k in from.times) { times[k] = {}; for (m in from.times[k]) times[k][m] = from.times[k][m] + r[7]; }
+  return { id: r[0], name: r[1], area: r[2], blurb: r[3], image: r[4], img: r[4], duration: 'Night', city: r[0].indexOf('ncl-') === 0 ? 'newcastle' : 'sydney', ll: r[5], times: times };
+}));
+
 /* The ideas list reads cnFreeIdeas (kind half or day, city, dest) and the idea coordinates in cnGeo.ideas. This sample set replaces
    cnFreeIdeas and adds its points to cnGeo.ideas for Experimental: Half day is a half, Full day and Two days or more are days, and dur keeps the label the cards show. */
 /* A price cue for each idea (9 Dec 2026, asked for after testing: someone on a budget had to guess what was free). SAMPLE: the
@@ -278,12 +302,15 @@ window.cnSampleIdeas = [{ "id": "syd-opera-house", "name": "Sydney Opera House a
 var cnSamplePrice = { 'syd-opera-house': 'Free', 'syd-rocks-barangaroo': 'Free', 'syd-bondi-coogee': 'Free', 'syd-newtown': 'Free', 'syd-marrickville': 'Free', 'ncl-bathers-way': 'Free',
   'syd-manly-shelly': 'From $20', 'syd-taronga-mosman': 'From $50', 'syd-watsons-bay': 'From $20', 'syd-cronulla-royal': 'From $15', 'syd-parramatta': 'Free', 'syd-wollongong': 'Free',
   'syd-blue-mountains': 'From $20', 'ncl-hunter-valley': 'From $150', 'syd-kiama-south-coast': 'Free', 'syd-jervis-bay': 'From $180', 'ncl-port-stephens': 'From $40', 'syd-southern-highlands': 'Free',
-  'ncl-seal-rocks': 'From $10', 'ncl-the-entrance': 'Free', 'syd-hawkesbury': 'Free', 'syd-ku-ring-gai': 'From $15', 'syd-sydney-zoo': 'From $45', 'syd-action-park': 'From $60', 'syd-byron-bay': 'From $200', 'syd-bellingen': 'From $160' };
+  'ncl-seal-rocks': 'From $10', 'ncl-the-entrance': 'Free', 'syd-hawkesbury': 'Free', 'syd-ku-ring-gai': 'From $15', 'syd-sydney-zoo': 'From $45', 'syd-action-park': 'From $60', 'syd-byron-bay': 'From $200', 'syd-bellingen': 'From $160',
+  'syd-night-quay-dinner': 'From $60', 'syd-night-opera-show': 'From $70', 'syd-night-rocks-pubs': 'From $12', 'syd-night-rooftop': 'From $22', 'syd-night-darling-harbour': 'From $40',
+  'syd-night-newtown-music': 'From $15', 'syd-night-eat-street': 'From $25', 'syd-night-manly-ferry': 'From $30', 'syd-night-bondi-dinner': 'From $50', 'ncl-night-darby-st': 'From $25',
+  'ncl-night-honeysuckle': 'From $40', 'ncl-night-pub-music': 'Free' };
 (function () {
   var G = window.cnGeo, ALL = ['solo', 'couple', 'friends', 'family'], coords = {};
   window.cnFreeIdeas = window.cnSampleIdeas.map(function (x) {
     coords[x.id] = x.ll;
-    return { id: x.id, title: x.name, area: x.area, kind: x.duration === 'Half day' ? 'half' : 'day', dur: x.duration, city: x.city, img: x.id, sample: true, price_band: cnSamplePrice[x.id] || '',
+    return { id: x.id, title: x.name, area: x.area, kind: x.duration === 'Half day' || x.duration === 'Night' ? 'half' : 'day', dur: x.duration, city: x.city, img: x.img || x.id, sample: true, price_band: cnSamplePrice[x.id] || '',
       ll: x.ll, times: x.times, dest: { summary: x.blurb, travel: null, getting: null, place: x.name }, how: { mode: '', from: '', mins: null }, party: ALL };
   });
   // The sample ideas' points are added to the destinations' ones, never in their place (2 Dec 2026): the home page map's Ideas layer

@@ -131,7 +131,7 @@ test.describe('Plan day on the test bed', () => {
     const part = pd.locator('.v1-bd-b.is-match');
     await expect(part.locator('.rb-it--m .rb-nm')).toHaveText('England v Tonga');
     await expect(part.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'false');
-    expect(await pd.locator('.v1-bd-l').allInnerTexts()).toEqual(['Morning', 'Afternoon', 'Evening']);
+    expect(await pd.locator('.v1-bd-l').allInnerTexts()).toEqual(['Morning', 'Daytime', 'Night']);
     const added = await draw(p, 'day=watch&fan=1');
     await expect(added.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
     await expect(added.locator('.v1-bd-b.is-match .rb-nm')).toHaveText('England v Tonga');   // said once, not again as Watching…

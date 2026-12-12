@@ -117,7 +117,9 @@
 /* The date, what kind of day it is, the stepper and the away mark sit on the sheet's centre line (9 Dec 2026, asked for);
    what the day holds below them stays left, where lists read */
 .pd-t, .pd .pd-k { text-align: center; }
-.pd .pd-k--day { text-align: left; }
+.pd .pd-k--day { margin-bottom: var(--space-3); text-align: left; font-size: var(--fs-md); line-height: 1.4; color: var(--c-ink); }
+.pd-k--day .pd-k-d { font-weight: var(--fw-bold); }
+.pd-k--day .pd-k-k { font-size: var(--fs-sm); color: var(--c-ink-2); }
 .pd-t + .pd-k--day { margin-top: var(--space-4); }
 .pd-set { align-items: center; }
 /* The opening sentences in the sheet: quiet, 16px, above the Calendar / List choice */
