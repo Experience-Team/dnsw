@@ -35,7 +35,7 @@ Order matters: each step relies on the ones above it.
 | 3a | `<script src>`, `<head>` | `v2-back.js`: the browser's Back closes what is open over the page, as Escape does (section 6). In the head so its Back handler runs before the article reader's and Drop goal's. |
 | 4 | Inline, `<head>` | Restores a shared plan: a `?plan=` code is decoded into the saved state, then removed from the address. Only the shape is checked here; the contents are checked on load like any saved plan (section 5). |
 | 5 | Inline, `<head>` | Sets the phone view class (`?phone`, or a small touch screen), `data-flow="v2"` and `data-theme="hifi"`. |
-| 6 | `<link>` x 17 | Styles. `shared.css` (457 KB, shared history with Options A to C) first, then `hifi.css` (fonts and a few component rules) and `tokens.css` (every design token, by role: see `tokens.md`), then the components, `no-focus-ring.css` last. |
+| 6 | `<link>` x 16 | Styles. `shared.css` (457 KB, shared history with Options A to C) first, then `hifi.css` (fonts and a few component rules) and `tokens.css` (every design token, by role: see `tokens.md`), then the components. |
 | 7 | `<script>` x 31, end of `<body>` | Data files, then the team engine (`v2-teams.js`, which defines `window.v2Picker`), then components, then `v2-section-links.js` and `pv-device.js`. |
 
 ## 3. Page sections, top to bottom
@@ -215,7 +215,6 @@ These exist for approvals and filming, and are separated from the product in han
   `pv-device.js`, `v2-device.css`.
 - Annotations: `v2Notes`, and placeholder links `.tp-out` (`href="#"`) that say where they will go.
 - The storage key patch (boot step 3).
-- `no-focus-ring.css`, which hides every focus state while videos are recorded. It must not ship (WCAG 2.4.7).
 - Test and demo hooks: `?tp-now=`, `?demo`, `window.__dg*`.
 
 ## 10. Data status

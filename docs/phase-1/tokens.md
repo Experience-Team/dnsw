@@ -48,7 +48,7 @@ accent follows. One colourway per layout, always paired with chalk.
 - `shared.css` still opens with the old wireframe token values on `:root`, which `tokens.css` overrides. They, and the
   rest of the unused shared styles, go in handoff step 8.
 - Focus styles still use a few raw colours (white and ink rings over the pitch and photos, a blue ring on social
-  posts). They are rebuilt in step 7, with `no-focus-ring.css` removed.
+  posts). They are rebuilt in step 7. `no-focus-ring.css`, which hid them for the videos, was removed on 12 Dec 2026.
 - Shared components (the masters, also used by Phase 2) refer to the new tokens with today's value as a fallback,
   for example `var(--c-pitch, #5f9c50)`, because Phase 2 doesn't define them. Phase 1 always has the token.
 - `--c-ink-soft` and `--c-paper` were used but never defined; their uses now point at `--c-ink-2` (secondary text)
