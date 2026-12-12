@@ -325,12 +325,12 @@
     var why = s === 'stay' ? 'Pick a place to see your plan.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.';
     // No Skip on any step (30 Nov 2026): on Your teams it only showed once a team was picked, and then did what Next does
     var left = '';
-    // Step 4: Or staying outside of NSW? is a centred link above See your plan (12 Dec 2026), under the line saying why it
-    // is off; a switch, as the pill was, so once chosen it reads as chosen and a second tap takes it back
+    // Step 4: Staying outside of NSW is a centred checkbox above See your plan (12 Dec 2026), under the line saying why it is
+    // off; ticked, it is the answer and See your plan turns on; a place picked unticks it, and a second tap takes it back
     if (s === 'stay') {
       var outOn = !!(state.trip && state.trip.base === 'outside');
       return '<div class="tp-fc-out-wrap">' + (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : '') +
-        '<button type="button" class="tp-link tp-fc-out" data-fc-out aria-pressed="' + outOn + '">' + (outOn ? TICKI + 'Staying outside of NSW' : 'Or staying outside of NSW?') + '</button></div>' +
+        '<button type="button" class="tp-fc-out" role="checkbox" data-fc-out aria-checked="' + outOn + '"><i aria-hidden="true"></i>Staying outside of NSW</button></div>' +
         '<div class="tp-fc-nav tp-fc-nav--one"><button type="button" class="tp-home-cta tp-fc-next" data-fc-go="1"' + (need ? ' aria-disabled="true" aria-describedby="tp-fc-why"' : '') + '>' + NEXT[s] + ARR + '</button></div>';
     }
     return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? You can pick from every NSW match after your dates.</p>' : '') +
