@@ -37,9 +37,6 @@ window.TP_WORDS = {
   // Stage C (F-029): the match-day group for whoever is not at the game, and the tag on its places
   notGoing: 'Not going to the match?',
   eveningTag: 'Evening',
-  // Stage D (F-048): a day whose matches are all interstate, on its card and in the strip's screen reader label
-  awayLine: function (cities) { return 'Away from NSW: ' + cities.join(', '); },
-  awaySay: function (cities) { return 'away from NSW, ' + (cities.length < 2 ? cities.join('') : cities.slice(0, -1).join(', ') + ' and ' + cities[cities.length - 1]); },
   // Stage D: the count, with days set and none of the NSW matches inside them; and the number of teams (two or more)
   noneInDays: 'none in your days',
   teamsCount: function (n) { return n + ' teams'; },
