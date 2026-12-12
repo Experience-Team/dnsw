@@ -278,8 +278,6 @@ button.v1-nar-day { cursor: pointer; }
 .v1-tl-row .v1-tl-s { flex: 1; min-width: 0; }
 .v1-tl-ko { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md, 8px); background: var(--c-surface-2); }
 .v1-tl-ko .v1-tl-s { font-weight: var(--fw-semi); }
-.v1-tl-pics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
-.v1-tl-pic { display: block; height: 64px; border-radius: 6px; }
 /* A link inside a sentence takes the sentence's line height, not a button's minimum height */
 .v1-tl-s .tp-link, .v1-tl-s .v1-nar-b { min-height: 0; display: inline; line-height: inherit; vertical-align: baseline; }
 /* The line ends at the last dot: below it, the last moment covers the line with the page's background */
@@ -289,3 +287,4 @@ button.v1-nar-day { cursor: pointer; }
 .v1-dk-eb { font-size: 13px; font-weight: var(--fw-regular, 400); line-height: 16px; color: var(--c-ink-3); }   /* sentence case, quiet: the plan-day part label's look (11 Dec 2026) */
 .tp-blk--away.v1-nar-blk .tp-blk-when { font-size: inherit; color: inherit; } /* the Away day block on the plan page reads like the other days (9 Dec 2026) */
 .tp-blk--away.v1-nar-blk { padding: 0; }
+.v1-tl .v1-md-sw.tp-seg { max-width: 36rem; }   /* the tabs end where the places list does (12 Dec 2026) */
