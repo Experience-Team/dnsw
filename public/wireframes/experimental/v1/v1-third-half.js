@@ -1486,6 +1486,8 @@
   var AM = [480, 720], PM = [720, 1080], MATCH_PAD = 180, PRE_MIN = 180, BN = { am: 'morning', pm: 'daytime', ev: 'night' };
   // A block's name: Before the match on a match day (its one free slot), otherwise morning or afternoon. Placeholder copy (3 Dec 2026)
   function partOf(c, b) { return c && c.pre ? 'before the match' : BN[b]; }
+  // "morning, daytime and night"
+  function listAnd(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function stayGrid(ex) {
     var M = model(); if (!M || !M.range) return null;
     var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {}, awayM = {};
@@ -1567,9 +1569,11 @@
     var t = []; ['am', 'pm', 'ev'].forEach(function (b) { if (!r[b]) return; var c = r[b], x = c.s === 'used' ? addedItem(c.id) : null; var n = x ? x.title : c.s === 'match' ? 'The match' : ''; if (n && t.indexOf(n) < 0) t.push(n); });
     return t.length ? 'Already has ' + t.join(' and ') : 'No room left';
   }
-  function ilChoices(i, g, n) {
+  /* night: Choose a day offers Night as well (12 Dec 2026, asked for); the automatic suggestions leave it out and fill only
+     Morning and Daytime */
+  function ilChoices(i, g, n, night) {
     var need = ilNeed(i), free = [], opts = [], fd = {}; n = need === 'two' ? Math.max(2, n || 2) : 1;
-    if (need === 'half') g.rows.forEach(function (r) { ['am', 'pm'].forEach(function (b) { if (r[b].s === 'free') { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b), note: r[b].pre ? 'Free before the match' : capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
+    if (need === 'half') g.rows.forEach(function (r) { (night ? ['am', 'pm', 'ev'] : ['am', 'pm']).forEach(function (b) { if (r[b].s === 'free') { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b), note: r[b].pre ? 'Free before the match' : capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
     else ilCands(need, g, n).forEach(function (c) { c.note = need === 'two' ? capFirst(numWord(n)) + ' whole days free' : 'Whole day free'; free.push(c); fd[c.d] = 1; });
     g.rows.forEach(function (r) {
       if (fd[r.d] || (r.am.s === 'off' && r.pm.s === 'off')) return;
@@ -1590,12 +1594,12 @@
     var g = stayGrid(); if (!g) return '<p class="tp-empty">Set your days to choose.</p>';
     var need = ilNeed(i), by = {};
     if (!pickSel || pickSel.iid !== i.id) { var n0 = need === 'two' ? Math.max(2, slotDays(addedItem('i:' + i.id)).length) : 1; pickSel = { iid: i.id, n: n0, c: ilFit(i, g, n0) }; }
-    var n = need === 'two' ? Math.max(2, pickSel.n || 2) : 1, room = need === 'two' ? Math.max(2, longestRun(g)) : 1, ch = ilChoices(i, g, n);
+    var n = need === 'two' ? Math.max(2, pickSel.n || 2) : 1, room = need === 'two' ? Math.max(2, longestRun(g)) : 1, ch = ilChoices(i, g, n, true);
     ch.free.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).free.push(c); });
     ch.opts.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).opt = c; });
     var cur = pickSel.c && !pickSel.c.reason ? pickSel.c : null;
     var span = []; if (cur) for (var sd = 0; sd < n; sd++) span.push(cur.d + sd);
-    var intro = need === 'two' ? 'It takes ' + numWord(n) + ' free days in a row.' : need === 'full' ? 'It takes a whole free day.' : 'It takes a morning or a daytime.';
+    var intro = need === 'two' ? 'It takes ' + numWord(n) + ' free days in a row.' : need === 'full' ? 'It takes a whole free day.' : 'It takes a morning, a daytime or a night.';
     var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(i.title) + '</h3><p class="v1-pc-p">' + esc(i.dur || '') + '. ' + intro + '</p>';
     // How long a two-days-or-more idea runs (9 Dec 2026, asked for): from two days up to the longest run of free days
     if (room > 2) h += '<div class="v1-stp v1-pc-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-pc-step="-1" aria-label="One day fewer"' + (n > 2 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
@@ -1611,7 +1615,7 @@
       for (var k = 0; k < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k++) h += '<span></span>';
       m.rows.forEach(function (x) {
         var r = x.r, e = by[r.d], st = e && e.free.length ? 'free' : e && e.opt ? 'opt' : 'off', sel = span.indexOf(r.d) > -1;
-        var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (st === 'free' ? (e.free.length > 1 ? 'morning and daytime free' : e.free[0].note.toLowerCase()) : st === 'opt' ? e.opt.note.toLowerCase() + ', add as an option' : (r.am.s === 'match' || r.pm.s === 'match' ? 'taken by the match' : 'not available'));
+        var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (st === 'free' ? (e.free.length > 1 ? listAnd(e.free.map(function (c) { return (c.part || BN[c.slots[0].b]).toLowerCase(); })) + ' free' : e.free[0].note.toLowerCase()) : st === 'opt' ? e.opt.note.toLowerCase() + ', add as an option' : (r.am.s === 'match' || r.pm.s === 'match' ? 'taken by the match' : 'not available'));
         h += '<button type="button" class="v1-pc-d is-' + st + (sel ? ' is-sel' : '') + '" data-pc-day="' + r.d + '" aria-pressed="' + sel + '" aria-label="' + esc(say) + '"' + (st === 'off' ? ' disabled' : '') + '><span class="v1-pc-n">' + esc(x.q.n) + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i><i class="is-' + r.ev.s + '"></i></span></button>';
       });
       h += '</div>';
@@ -3130,7 +3134,7 @@
     var pn = (pickSel && pickSel.iid === iid && pickSel.n) || 2;
     if (stp) {
       // The start day stays where it is if the new length fits there; otherwise it moves to the nearest run that fits
-      var n2 = Math.max(2, Math.min(Math.max(2, longestRun(g)), pn + +stp.dataset.pcStep)), was = pickSel && pickSel.c, ch2 = ilChoices(i, g, n2);
+      var n2 = Math.max(2, Math.min(Math.max(2, longestRun(g)), pn + +stp.dataset.pcStep)), was = pickSel && pickSel.c, ch2 = ilChoices(i, g, n2, true);
       var at = was ? ch2.free.filter(function (c) { return c.d === was.d; })[0] || (was.opt && ch2.opts.filter(function (c) { return c.d === was.d; })[0]) : null;
       var near = was ? ch2.free.slice().sort(function (x, y) { return Math.abs(x.d - was.d) - Math.abs(y.d - was.d); })[0] : ch2.free[0];
       pickSel = { iid: iid, n: n2, c: at || near || (was && ch2.opts.filter(function (c) { return c.d === was.d; })[0]) || ch2.opts[0] || null };
@@ -3140,14 +3144,14 @@
       return;
     }
     if (dBtn) {
-      var d = +dBtn.dataset.pcDay, ch = ilChoices(i, g, pn), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
+      var d = +dBtn.dataset.pcDay, ch = ilChoices(i, g, pn, true), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
       var keep = pickSel && pickSel.c && fr.filter(function (c) { return sameChoice(c, pickSel.c); })[0];
       pickSel = { iid: iid, n: pn, c: keep || fr[0] || op || null };
       pmPickDraw('[data-pc-day="' + d + '"]'); tp.say(pickSel.c ? 'Goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') + '.' : '');
       return;
     }
     if (bBtn) {
-      var cur = pickSel && pickSel.c, fr2 = cur ? ilChoices(i, g, pn).free.filter(function (c) { return c.d === cur.d; }) : [], c2 = fr2[+bBtn.dataset.pcBlk];
+      var cur = pickSel && pickSel.c, fr2 = cur ? ilChoices(i, g, pn, true).free.filter(function (c) { return c.d === cur.d; }) : [], c2 = fr2[+bBtn.dataset.pcBlk];
       if (c2) { pickSel = { iid: iid, n: pn, c: c2 }; pmPickDraw('[data-pc-blk="' + bBtn.dataset.pcBlk + '"]'); tp.say('Goes on ' + c2.when + '.'); }
       return;
     }

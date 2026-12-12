@@ -43,6 +43,27 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect(Math.abs(m.gap)).toBeLessThan(1);
   });
 
+  // 12 Dec 2026, asked for: Choose a day offers Night as well as Morning and Daytime
+  test('Choose a day: a half-day idea can go at Night', async ({ page }) => {
+    await toPlan(page);
+    const card = page.locator('.v1-ic:not(.v1-ic--trip):has-text("Half day")').first();
+    const id = 'i:' + (await card.locator('.v1-ic-day').getAttribute('data-open')).slice(8);
+    await card.locator('.v1-ic-day').click();
+    await settled(page);
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Choose a day');
+    const sheet = page.locator('#tp-pm');
+    await expect(sheet.locator('.v1-pc-p')).toContainText('It takes a morning, a daytime or a night.');
+    const day = sheet.locator('.v1-pc-d.is-free:not([disabled])', { has: page.locator('i.is-free + i.is-free + i.is-free') }).first();
+    await expect(day).toHaveAttribute('aria-label', /morning, daytime and night free/);
+    await day.click();
+    await expect(sheet.locator('[data-pc-blk]')).toHaveText(['Morning', 'Daytime', 'Night']);
+    await sheet.locator('[data-pc-blk]', { hasText: 'Night' }).click();
+    await expect(sheet.locator('#v1-pc-sum')).toContainText('night');
+    await sheet.locator('[data-pc-ok]').click();
+    await settled(page);
+    expect(await page.evaluate((i) => window.tpPicker.state.added.find((x) => x.id === i).slots[0].b, id)).toBe('ev');
+  });
+
   test('a card suggests a day, says it can change, and Add places it', async ({ page }) => {
     await toPlan(page);
     const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
@@ -236,6 +257,8 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   test('a busy day is added as an option: it takes no block', async ({ page }) => {
     await toPlan(page);
     await page.locator('.v1-ic:not(.v1-ic--trip) .tp-add').first().click();           // Wed afternoon is now used
+    // and Wed night too (12 Dec 2026: Night counts as room in Choose a day, so a busy day needs all three taken)
+    await page.evaluate(() => window.tpPicker.addItem({ id: 'i:test-night', kind: 'place', idea: 'half', title: 'A night out', kindLabel: 'Half day', day: 'Wed 13 Oct', slots: [{ d: 12, b: 'ev' }], when: 'Wed 13 Oct night', need: 'half', dur: 'Half day' }));
     await page.locator('.v1-ic:not(.v1-ic--trip):not(.is-done) .v1-ic-day').first().click();
     await page.locator('.v1-pc-d.is-opt').first().click();
     await expect(page.locator('#v1-pc-sum')).toContainText('as an option');
@@ -243,7 +266,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect(await used()).toBe(1);
     await page.locator('[data-pc-ok]').click();
     expect(await used()).toBe(1);   // still one block used
-    await expect(page.locator('#tp-tl-toggle')).toContainText('2 things planned');
+    await expect(page.locator('#tp-tl-toggle')).toContainText('3 things planned');
     await expect(page.locator('#tp-tl-badge')).toHaveCount(0);
   });
 
