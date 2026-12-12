@@ -46,19 +46,22 @@
   // The pieces of a scope: its own parts, every row, and in the calendar each picture
   function pieces(sc) {
     if (sc.k === 'pc') return sc.el.querySelectorAll('.pc-th[data-img]');
-    return Array.prototype.filter.call(sc.el.querySelectorAll(':scope > *, li, .rb-row, .pd-day'), function (el) { return !el.closest('.tp-mo-ghost'); });
+    return Array.prototype.filter.call(sc.el.querySelectorAll(':scope > *, li, .rb-row, .pd-day, .pd-day > *, .rb-cl, .rb-cl > *'), function (el) { return !el.closest('.tp-mo-ghost'); });
   }
   // A piece's name, the same before and after: a row by its picture or what it opens, anything else by its words
   function nameOf(el, cal) {
     if (cal) return 'pic:' + String(el.dataset.k || el.dataset.img).replace(/^\d+:/, '').replace(/^i:/, '').replace(/@\d+$/, '');   // the item it stands for, whatever day it is on
-    var img = el.tagName === 'LI' && el.querySelector('[data-img]');
-    if (img) return 'pic:' + img.dataset.img;
-    var o = el.tagName === 'LI' && el.querySelector('[data-open],[data-dc-match],[data-cl-pick],[data-dc-open]');
-    if (o) return 'o:' + String(o.dataset.open || o.dataset.dcMatch || o.dataset.clPick || o.dataset.dcOpen).replace(/^[a-z]+:/, '').replace(/@\d+$/, '');
+    // A day is the same day whatever is in it: a list row by its day, a day in the sheet by the date over it
     if (el.classList.contains('rb-row')) return 'row:' + el.dataset.d;
-    // A day in the sheet is the same day whatever is in it: named by the date over it
     if (el.classList.contains('pd-day')) { var lab = el.previousElementSibling; return 'day:' + (lab ? lab.textContent.trim() : ''); }
-    return 't:' + (el.className.split(' ')[0] || el.tagName) + ':' + el.textContent.trim().replace(/\s+/g, ' ').slice(0, 48);
+    var leaf = el.tagName === 'LI' && !el.querySelector('li');   // a part that holds a list of its own (opened ideas) goes by its label
+    var img = leaf && el.querySelector(':scope > [data-img], :scope > * > [data-img]');
+    if (img) return 'pic:' + img.dataset.img;
+    var o = leaf && el.querySelector('[data-open],[data-dc-match],[data-cl-pick],[data-dc-open]');
+    if (o) return 'o:' + String(o.dataset.open || o.dataset.dcMatch || o.dataset.clPick || o.dataset.dcOpen).replace(/^[a-z]+:/, '').replace(/@\d+$/, '');
+    // A part of a day by its label (its first line), which stays when what is under it opens or changes
+    var words = el.tagName === 'LI' && el.firstElementChild ? el.firstElementChild : el;
+    return 't:' + (el.className.split(' ')[0] || el.tagName) + ':' + words.textContent.trim().replace(/\s+/g, ' ').slice(0, 48);
   }
   function snapScope(sc) {
     var base = sc.el.getBoundingClientRect(), seen = {}, list = [];
@@ -69,7 +72,17 @@
       list.push({ n: n, el: el, cls: el.className.split(' ')[0], x: r.left - base.left, y: r.top - base.top, ax: r.left, ay: r.top, w: r.width, h: r.height,
         pic: pic && shown(pic) ? rel(pic.getBoundingClientRect(), r) : null });
     });
-    return { k: sc.k, list: list, covered: covered(sc.el) };
+    return { k: sc.k, list: list, covered: covered(sc.el), runs: sc.k === 'pc' ? runsOf(sc.el) : null };
+  }
+  // The free-day line: a run of free days is one thin line drawn a piece per day (each day's ::after), with how many days
+  // it is written under its longest stretch (.pc-run)
+  function runsOf(pc) {
+    var out = {};
+    pc.querySelectorAll('.v1-pc-d[data-z]').forEach(function (c) {
+      var on = c.classList.contains('is-run'), a = on ? getComputedStyle(c, '::after') : null, lab = c.querySelector('.pc-run');
+      out[c.dataset.z] = { on: on, lab: lab ? lab.textContent : '', seg: a ? { left: a.left, right: a.right, bottom: a.bottom, height: a.height, bg: a.backgroundColor, rad: a.borderRadius } : null };
+    });
+    return out;
   }
   function rel(a, b) { return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; }
   function covered(el) { return !!el.closest('[inert]'); }
@@ -124,9 +137,17 @@
         pic.style.transformOrigin = '0 0';
       } else if (cal) {
         m.el.dataset.fl = '1';   // the calendar's own pop-in (is-new) is for things that are new, not for this
+        var nm = m.el.parentElement && m.el.parentElement.querySelector('.pc-nm');   // its name (desktop) arrives with it
+        if (nm) nm.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: delay + dur * .6, easing: ARRIVE, fill: 'backwards' });
         m.el.animate([{ scale: '1' }, { scale: '1.6', offset: .45 }, { scale: '1' }], { duration: dur, delay: delay, easing: TRAVEL, fill: 'backwards' });
       }
     });
+    if (cal) {
+      // A picture taken off the calendar goes back to where it came from when that is on show (the idea's card in the
+      // desktop sidebar), and otherwise shrinks away in its day
+      old.list.forEach(function (p) { if (!used[p.n]) flyOff(p, opt.to && opt.to[p.n], wait); });
+      if (old.runs) runs(old.runs, sc.el, wait + (lead ? FOLLOW : 0));
+    }
     // What has gone folds away where it was (or leaves the way it went), and what was under it closes up
     var gone = cal ? [] : old.list.filter(function (p) {
       return !used[p.n] && !old.list.some(function (o) { return o !== p && !used[o.n] && o.el.contains(p.el); });   // its container goes with it
@@ -149,6 +170,51 @@
       f.el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: delay, easing: ARRIVE, fill: 'backwards' });
     });
   }
+  function strip(c) {
+    [c].concat(Array.prototype.slice.call(c.querySelectorAll('*'))).forEach(function (x) {
+      Array.prototype.slice.call(x.attributes).forEach(function (a) { if (a.name === 'id' || a.name === 'for' || a.name === 'aria-labelledby' || (a.name.indexOf('data-') === 0 && a.name !== 'data-img')) x.removeAttribute(a.name); });
+      if (/^(BUTTON|A|INPUT)$/.test(x.tagName)) x.tabIndex = -1;
+    });
+    c.setAttribute('aria-hidden', 'true'); c.inert = true;
+    return c;
+  }
+  function flyOff(p, to, wait) {
+    if (!p.el || !inView({ top: p.ay, bottom: p.ay + p.h })) return;
+    var ph = phone.getBoundingClientRect(), g = strip(p.el.cloneNode(true));
+    g.classList.remove('is-new'); g.classList.add('tp-mo-fly');
+    g.style.left = (p.ax - ph.left) + 'px'; g.style.top = (p.ay - ph.top) + 'px'; g.style.width = p.w + 'px'; g.style.height = p.h + 'px';
+    phone.appendChild(g);
+    var a;
+    if (to) {
+      var dx = to.left - p.ax, dy = to.top - p.ay, sc = to.width / (p.w || 1);
+      a = g.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx * .5 + 'px,' + (dy * .5) + 'px) scale(' + (1 + sc) * .55 + ')', opacity: 1, offset: .5 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: 0 }], { duration: 460, delay: wait, easing: TRAVEL, fill: 'both' });
+    } else a = g.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(0)', opacity: 0 }], { duration: 240, delay: wait, easing: LEAVE, fill: 'both' });
+    a.onfinish = a.oncancel = function () { g.remove(); };
+  }
+  // A run that is split or shortened pulls its line back towards the free days left; one that grows draws out from them
+  function runs(was, pc, wait) {
+    pc.querySelectorAll('.v1-pc-d[data-z]').forEach(function (c) {
+      var z = c.dataset.z, o = was[z], on = c.classList.contains('is-run'); if (!o || !shown(c)) return;
+      var r = c.getBoundingClientRect();
+      function nb(d, now) {   // the neighbour on the same week row, whether its piece of line is there now (or was)
+        var n = pc.querySelector('.v1-pc-d[data-z="' + (+z + d) + '"]'); if (!n || Math.abs(n.getBoundingClientRect().top - r.top) > 2) return false;
+        return now ? n.classList.contains('is-run') : !!(was[n.dataset.z] && was[n.dataset.z].on);
+      }
+      function origin(now) { var l = nb(-1, now), rr = nb(1, now); return l && !rr ? 'left' : rr && !l ? 'right' : 'center'; }
+      if (o.on && !on && o.seg) {
+        var g = document.createElement('span'); g.className = 'tp-mo-seg'; g.setAttribute('aria-hidden', 'true');
+        g.style.cssText = 'left:' + o.seg.left + ';right:' + o.seg.right + ';bottom:' + o.seg.bottom + ';height:' + o.seg.height + ';background:' + o.seg.bg + ';border-radius:' + o.seg.rad + ';transform-origin:' + origin(true) + ' center';
+        c.appendChild(g);
+        var a = g.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 320, delay: wait, easing: TRAVEL, fill: 'both' });
+        a.onfinish = a.oncancel = function () { g.remove(); };
+      } else if (!o.on && on) {
+        c.animate([{ transform: 'scaleX(0)', transformOrigin: origin(false) + ' center' }, { transform: 'scaleX(1)', transformOrigin: origin(false) + ' center' }], { duration: 320, delay: wait, easing: TRAVEL, fill: 'backwards', pseudoElement: '::after' });
+      }
+      var lab = c.querySelector('.pc-run');
+      if (lab && lab.textContent !== o.lab) lab.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: wait + 160, easing: ARRIVE, fill: 'backwards' });
+    });
+  }
   function ghost(p, root, base, opt, wait, many, go) {
     if (!p.el.parentElement) return;
     var dir = opt.dir, gx = opt.rel ? p.x : p.ax - base.left, gy = opt.rel ? p.y : p.ay - base.top;
@@ -157,11 +223,7 @@
     box.className += ' tp-mo-ghost'; box.setAttribute('aria-hidden', 'true'); box.inert = true;
     box.style.left = gx + 'px'; box.style.top = gy + 'px'; box.style.width = p.w + 'px';
     // A still, not a copy: no ids or data- names, so nothing the page looks up (a button, a day) ever finds it
-    var c = p.el.cloneNode(true);
-    [c].concat(Array.prototype.slice.call(c.querySelectorAll('*'))).forEach(function (x) {
-      Array.prototype.slice.call(x.attributes).forEach(function (a) { if (a.name === 'id' || a.name === 'for' || a.name === 'aria-labelledby' || (a.name.indexOf('data-') === 0 && a.name !== 'data-img')) x.removeAttribute(a.name); });
-      if (/^(BUTTON|A|INPUT)$/.test(x.tagName)) x.tabIndex = -1;
-    });
+    var c = strip(p.el.cloneNode(true));
     Array.prototype.slice.call(box.attributes).forEach(function (a) { if (a.name.indexOf('data-') === 0) box.removeAttribute(a.name); });
     box.appendChild(c); root.appendChild(box);
     var far = dir ? (dir > 0 ? 60 : -60) : 0, a;
@@ -185,10 +247,11 @@
     requestAnimationFrame(function () { run(before, from, {}); });
   }, true);
   function run(before, from, opt) {
+    var to = picsNow();   // measured before anything starts to move
     before.forEach(function (old) {
       var el = find(old.k); if (!el || !shown(el)) return;
       if (old.covered || covered(el)) { if (old.k === 'pc' && !calWait) calWait = old; return; }
-      play(old, { k: old.k, el: el }, Object.assign({ from: old.k === 'pc' ? from : null }, opt));
+      play(old, { k: old.k, el: el }, Object.assign({ from: old.k === 'pc' ? from : null, to: old.k === 'pc' ? to : null }, opt));
     });
   }
   // Where each picture was on screen, so a calendar picture can come from the row it stands for (the desktop sidebar)
@@ -200,6 +263,32 @@
     });
     return out;
   }
+
+  // Where each idea's picture is now in the day's sheet (on desktop, beside the calendar)
+  function picsNow() {
+    var out = {};
+    days().forEach(function (pd) { if (!shown(pd)) return; pd.querySelectorAll('li [data-img]').forEach(function (im) { var li = im.closest('li'), r = shown(im); if (li && r) { var n = nameOf(li, false); if (!out[n]) out[n] = r; } }); });
+    return out;
+  }
+
+  /* ---------- Calendar or List ---------- */
+  // The two views sit side by side in their switch (Calendar, then List), so they slide as neighbours do: to List, the
+  // calendar leaves to the left and the list comes in from the right; back to Calendar, the other way
+  window.addEventListener('click', function (e) {
+    if (reduce.matches) return;
+    var b = e.target.closest && e.target.closest('[data-rb-view]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
+    var dc = document.getElementById('tp-dc'), pc = document.getElementById('pc'), rl = document.getElementById('rb-list'); if (!dc || !pc || !rl) return;
+    var was = shown(pc) ? pc : shown(rl) ? rl : null; if (!was) return;
+    var base = dc.getBoundingClientRect(), r = was.getBoundingClientRect(), g = strip(was.cloneNode(true)), dir = b.dataset.rbView === 'list' ? 1 : -1;
+    g.classList.add('tp-mo-view'); g.style.left = (r.left - base.left) + 'px'; g.style.top = (r.top - base.top) + 'px'; g.style.width = r.width + 'px';
+    requestAnimationFrame(function () {
+      var now = shown(pc) ? pc : shown(rl) ? rl : null; if (!now || now === was) return;
+      dc.appendChild(g);
+      var a = g.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-dir * 32) + 'px)' }], { duration: 200, easing: LEAVE, fill: 'both' });
+      a.onfinish = a.oncancel = function () { g.remove(); };
+      now.animate([{ opacity: 0, transform: 'translateX(' + (dir * 32) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 80, easing: ARRIVE, fill: 'backwards' });
+    });
+  }, true);
 
   // The calendar under the day's sheet (a phone): measured before anything planned in the sheet changes it
   var calWait = null;
