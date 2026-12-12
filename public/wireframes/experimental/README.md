@@ -30,8 +30,8 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
 - **Fan zones** are an article page (`?a=fan-zones`) linked from Home.
 - **No toasts in the questions** (4 Dec 2026): `toast()` in `v1/v1-teams.js` shows nothing while a question step is on screen
   (`tpFlowC.step()` and `#tp-fc` showing), and closes one raised on Home when the questions come up.
-- **Focus states hidden for the videos** (4 Dec 2026, temporary): `v1/no-focus-ring.css`, loaded by `frame.html` and, through
-  the `FOCUSRING` token, by Drop goal. Delete both before production (WCAG 2.4.7).
+- **Focus states show again** (12 Dec 2026): the project is approved, so `v1/no-focus-ring.css`, which hid them while videos
+  were filmed (from 4 Dec 2026), is gone, with Drop goal's `FOCUSRING` token.
 
 ### The plan and the questions
 

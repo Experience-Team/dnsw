@@ -1,5 +1,5 @@
 // Things changed on 25 Nov 2026 that had no test (docs/handovers/handover-25-nov.md): the one-line toast, the Where to watch
-// ticket lines, the saved-on-this-device line that was removed, Home's pictures, the hidden focus rings and the end of
+// ticket lines, the saved-on-this-device line that was removed, Home's pictures, the focus rings and the end of
 // Version 2's page. Version 1's tests went when Phase 2 was archived (4 Dec 2026); Version 2 (Phase 1) is its own page.
 import { test, expect, phone, SIZES } from './helpers.js';
 
@@ -54,25 +54,22 @@ test.describe('25 Nov changes', () => {
   });
 });
 
-// Every focus state hidden for the videos (4 Dec 2026, asked for) in Phase 1 and Experimental, each with its own no-focus-ring.css:
-// tabbing through the page shows no outline and no ring drawn as a shadow. Phase 2 is frozen and keeps its rings (test above)
+// Focus states show again (12 Dec 2026): the project is approved, so the sheet that hid them for the videos is gone.
+// Tabbing through the page in Phase 1 and Phase 2 shows a focus state (an outline or a ring drawn as a shadow).
 for (const [name, url] of [['Phase 1', '/wireframes/prototype-pick-your-team-v2-frame.html?phone&reset'], ['Phase 2', '/wireframes/experimental/frame.html?phone&reset']]) {
-  test(`${name}: tabbing shows no focus state`, async ({ page }) => {
+  test(`${name}: tabbing shows a focus state`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(url);
-    await expect(page.locator('link[href*="no-focus-ring"]')).toHaveCount(1);
-    const rings = [];
-    for (let i = 0; i < 40; i++) {
+    await expect(page.locator('link[href*="no-focus-ring"]')).toHaveCount(0);
+    let rings = 0;
+    for (let i = 0; i < 12; i++) {
       await page.keyboard.press('Tab');
-      const r = await page.evaluate(() => {
-        const a = document.activeElement; if (!a || a === document.body) return null;
+      rings += await page.evaluate(() => {
+        const a = document.activeElement; if (!a || a === document.body) return 0;
         const c = getComputedStyle(a), b = getComputedStyle(a, '::before');
-        const ring = (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0) || /0px 0px 0px [1-9]/.test(c.boxShadow) || /0px 0px 0px [1-9]/.test(b.boxShadow);
-        return ring ? a.className || a.tagName : null;
+        return (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0) || /0px 0px 0px [1-9]/.test(c.boxShadow) || /0px 0px 0px [1-9]/.test(b.boxShadow) ? 1 : 0;
       });
-      if (r) rings.push(r);
     }
-    expect(rings).toEqual([]);
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('button')).webkitTapHighlightColor)).toBe('rgba(0, 0, 0, 0)');
+    expect(rings).toBeGreaterThan(0);
   });
 }
