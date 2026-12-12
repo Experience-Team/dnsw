@@ -139,3 +139,5 @@
 .v1-bd-card .rb-m2 { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: var(--fw-regular, 400); }
 .v1-bd-card .rb-nm { font-weight: var(--fw-semi); }
 .v1-bd-hint { display: block; margin-top: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
+/* Two matches to watch in one part (12 Dec 2026): the second starts clear of the first one's Watch it at line */
+.v1-bd-b.is-match .rb-watch + .rb-it { margin-top: var(--space-4); }

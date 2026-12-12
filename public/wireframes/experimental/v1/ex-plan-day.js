@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-13 by npm run component:copy. Don't edit: change the master and copy again. master:9eef776aafae copy:c3923ac22b8d */
+/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-13 by npm run component:copy. Don't edit: change the master and copy again. master:5c0efd572f36 copy:9327dd212054 */
 /* PLAN DAY (master, 10 Dec 2026, asked for): one day of the plan, as the Your plan sheet's List view draws it in a row and
    the day's own sheet draws it under its date. It draws from plain data only: the page works out what is on the day and
    hands it over as a day (below); the component knows nothing of the plan, the fixtures or what was clicked. Every action
@@ -158,7 +158,10 @@
   function nots(b) { return b.not && b.not.length ? '<ul class="rb-things rb-things--in">' + b.not.map(thing).join('') + '</ul>' : ''; }
   function block(b) {
     var body;
-    if (b.m) return '<li class="v1-bd-b is-match"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + (b.m.k === 'tbd' ? '<span class="rb-it rb-it--ko">' + tbd(b.m) + '</span>' : '<span class="rb-it rb-it--m' + (b.m.away ? ' is-away' : '') + '">' + match(b.m) + '</span>') + watchBox(b.w) + nots(b) + '</span></li>';
+    // A part can hold more than one match (two to watch in the same Daytime): each with where to watch it, under one label
+    if (b.m) return '<li class="v1-bd-b is-match"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + (b.ms || [{ m: b.m, w: b.w }]).map(function (e) {
+      return (e.m.k === 'tbd' ? '<span class="rb-it rb-it--ko">' + tbd(e.m) + '</span>' : '<span class="rb-it rb-it--m' + (e.m.away ? ' is-away' : '') + '">' + match(e.m) + '</span>') + watchBox(e.w);
+    }).join('') + nots(b) + '</span></li>';
     if (b.s === 'used' && b.taken) body = '<span class="v1-bd-tk">' + esc(b.text) + '</span>';
     else if (b.s === 'used') body = b.idea ? idea(b.idea) : '';   // a draggable idea: its block holds the drag handle (data-bd-drag)
     else if (b.s === 'match') body = '<span class="v1-bd-m">' + esc(b.text) + '</span>';
@@ -192,21 +195,30 @@
       if (!(x.k === 'match' || x.k === 'tbd') || (x.away && x.go === 'yes')) { left.push(x); return; }   // at a match interstate, the day is away: it stays above
       var t = bs.filter(function (b) { return b.s === 'match' && !b.m; })[0];
       // A whole free day before a match of its own part says so: Before the match, not All day
-      if (!t) { bs.forEach(function (b) { if (b.lab === 'All day' && b.s === 'free') b.lab = 'Before the match'; }); t = { lab: x.part || 'Match', s: 'match' }; var at = bs.length; while (at > 0 && (ORDER[bs[at - 1].lab] || 0) > (ORDER[t.lab] || 0)) at--; bs.splice(at, 0, t); }
+      /* A match to watch fills the part it kicks off in (12 Dec 2026, asked for: an empty Night, then the match under a second
+         Night). A free part of that name takes it; a part that already holds a match to watch takes a second one under the
+         same label. Only otherwise does it get a part of its own */
+      var watch = x.away || x.k === 'tbd', lab = x.part || 'Match';
+      if (!t && watch) {
+        t = bs.filter(function (b) { return b.lab === lab && (b.s === 'free' || b.ms); })[0];
+        if (t && t.s === 'free') { t.s = 'match'; delete t.at; delete t.fill; delete t.pre; }
+      }
+      if (!t) { bs.forEach(function (b) { if (b.lab === 'All day' && b.s === 'free') b.lab = 'Before the match'; }); t = { lab: lab, s: 'match' }; var at = bs.length; while (at > 0 && (ORDER[bs[at - 1].lab] || 0) > (ORDER[t.lab] || 0)) at--; bs.splice(at, 0, t); }
+      var en = { m: x }; (t.ms = t.ms || []).push(en); if (!t.m) t.m = x;
       /* Each match gets the offers for it alone (12 Dec 2026, asked for: with two matches to watch on a day, both offers sat
          under the first, so "Watch it at Moore Park Fan Zone" read twice under one match). An offer names its match (o.match) */
       if ((x.away || x.k === 'tbd') && w) {
         var mine = w.offers.filter(function (o) { return o.match === x.name && wGot.indexOf(o) < 0; });
-        if (mine.length) { t.w = { line: w.line, offers: mine }; wGot = wGot.concat(mine); }
+        if (mine.length) { en.w = { line: w.line, offers: mine }; wGot = wGot.concat(mine); }
         wUsed = true;   // the watch belongs to the matches, not after the parts
       }
-      t.m = x;
     });
     // Offers that name no match on the day (or none matched by name) go with the first match to watch, as before
     if (w) {
       var rest = w.offers.filter(function (o) { return wGot.indexOf(o) < 0; });
       var first = bs.filter(function (b) { return b.m && (b.m.away || b.m.k === 'tbd'); })[0];
-      if (rest.length && first) { first.w = { line: w.line, offers: (first.w ? first.w.offers : []).concat(rest) }; wGot = wGot.concat(rest); wUsed = true; }
+      var fe = first && (first.ms || []).filter(function (e) { return e.m.away || e.m.k === 'tbd'; })[0];
+      if (rest.length && fe) { fe.w = { line: w.line, offers: (fe.w ? fe.w.offers : []).concat(rest) }; wGot = wGot.concat(rest); wUsed = true; }
     }
     // A screening already added says so on its Add (Added), so it is not listed again above the parts
     var on = w ? w.offers.filter(function (o) { return o.on; }).map(function (o) { return o.id; }) : [];

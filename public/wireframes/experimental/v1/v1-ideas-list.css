@@ -2,6 +2,13 @@
 .v1-il { margin-top: var(--space-7, 48px); }
 .v1-il-h { margin: 0 0 var(--space-3); font-size: var(--fs-xl); line-height: 1.25; }
 .v1-il-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
+/* On a phone the filters hold one row and scroll sideways, running to the screen's edges past the 16px margins (check 6), rather
+   than wrapping onto a second row (12 Dec 2026, asked for, once Night made five) */
+@media (max-width: 1023px) {
+  #tp-phone .v1-il-chips { flex-wrap: nowrap; overflow-x: auto; margin-left: calc(-1 * var(--space-4)); margin-right: calc(-1 * var(--space-4)); padding: 2px var(--space-4); scroll-padding-inline: var(--space-4); scrollbar-width: none; overscroll-behavior-x: contain; }
+  #tp-phone .v1-il-chips::-webkit-scrollbar { display: none; }
+  #tp-phone .v1-il-chip { flex: none; }
+}
 .v1-il-chip { min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--c-line-ink, var(--c-line)); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
 .v1-il-chip[aria-pressed="true"] { background: var(--c-btn, #111); border-color: var(--c-btn, #111); color: var(--c-on-dark, #fff); }
 .v1-il-chip:focus-visible, .v1-il-more:focus-visible, .v1-ic-main:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }

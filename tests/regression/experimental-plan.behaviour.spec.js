@@ -1355,12 +1355,45 @@ test.describe('Phase 2: where to watch, one offer per match', () => {
     await settled(page);
     await page.locator('#pc .v1-pc-d[data-z="9"]').click();
     await settled(page);
-    const parts = page.locator('#tp-pm .pd .v1-bd-b.is-match');
-    await expect(parts).toHaveCount(2);
-    for (const name of ['Fiji v Canada', 'Argentina v Spain']) {
-      const part = parts.filter({ hasText: name });
-      await expect(part.locator('.v1-fo')).toHaveCount(1);
-      await expect(part.locator('.v1-fo-l')).toContainText(name);   // the offer under a match is for that match
-    }
+    // Both kick off in Daytime: one Daytime part holds the two, each match followed by its own offer
+    const pd = page.locator('#tp-pm .pd');
+    await expect(pd.locator('.v1-bd-b .v1-bd-l')).toHaveText(['Before the match', 'Daytime']);
+    const offers = pd.locator('.v1-bd-b.is-match .v1-fo-l');
+    await expect(offers).toHaveCount(2);
+    await expect(offers.nth(0)).toContainText('Fiji v Canada');
+    await expect(offers.nth(1)).toContainText('Argentina v Spain');
+  });
+
+  // 12 Dec 2026, asked for: an empty Night, then the match under a second Night. A match to watch fills its part
+  test('a match to watch sits in its part of the day: one heading per part, no empty part beside it', async ({ page }) => {
+    await toPlanWith(page, ['Fiji', 'Ireland'], 'Fri 8 Oct', 'Tue 12 Oct');   // Sun 10 Oct: Fiji v Canada 12:45pm, Ireland v Scotland 8:45pm
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.locator('#pc .v1-pc-d[data-z="9"]').click();
+    await settled(page);
+    const pd = page.locator('#tp-pm .pd');
+    await pd.locator('[data-pd-add]').first().click();                  // an idea splits the day into its parts
+    await settled(page);
+    const labs = await pd.locator('.v1-bd-b .v1-bd-l').allInnerTexts();
+    expect(labs.filter((l) => l === 'Night')).toHaveLength(1);
+    expect(labs.filter((l) => l === 'Daytime')).toHaveLength(1);
+    await expect(pd.locator('.v1-bd-b', { hasText: 'Ireland v Scotland' }).locator('.v1-bd-free')).toHaveCount(0);
+  });
+});
+
+test.describe('Phase 2: the ideas list filters on a phone', () => {
+  test.use({ viewport: PHONE });
+
+  test('the five filters hold one row that scrolls sideways to the screen edge, first one on the margin', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
+    const row = page.locator('.v1-il-chips');
+    await row.scrollIntoViewIfNeeded();
+    const m = await row.evaluate((e) => { const r = e.getBoundingClientRect(), c = [...e.children].map((x) => x.getBoundingClientRect()); return { l: r.left, r: r.right, tops: new Set(c.map((q) => Math.round(q.top))).size, first: c[0].left, sw: e.scrollWidth, cw: e.clientWidth }; });
+    expect(m.tops).toBe(1);
+    expect(m.l).toBe(0);
+    expect(m.r).toBe(390);
+    expect(m.first).toBe(16);
+    expect(m.sw).toBeGreaterThan(m.cw);
+    expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBe(390);
   });
 });
