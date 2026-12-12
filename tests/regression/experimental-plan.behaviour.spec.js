@@ -3,6 +3,8 @@
 import { test, expect } from '@playwright/test';
 import { settled } from './helpers.js';
 import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
+// A day's sheet is headed by its date since 12 Dec 2026 ("Sat 9 Oct", or "Mon 4 to Fri 8 Oct" for a run of days), not Your day
+const DAY_HEAD = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+/;
 
 test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   test.use({ viewport: PHONE });
@@ -101,7 +103,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await row.locator('.rb-nm').click();                                // a drill-down to the idea's own details
     await expect(page.locator('#tp-pm-kind')).toHaveText('Idea for a free day');
     await page.keyboard.press('Escape');                                // back one step, to the day
-    await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
+    await expect(page.locator('#tp-pm-kind')).toHaveText(DAY_HEAD);
     await settled(page);                                                // the level sliding out is gone
     await expect(pd.locator('.v1-bd-b.has-img [data-bd-rm]')).toHaveCount(1);
     await pd.locator('[data-bd-rm]').click();
@@ -131,14 +133,14 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('.v1-pc-sum')).toContainText('Moves to');
     await page.locator('[data-mv-ok]').click();
     await settled(page);
-    await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');                // back on the day
+    await expect(page.locator('#tp-pm-kind')).toHaveText(DAY_HEAD);                // back on the day
     await expect(pd.locator('.v1-bd-b.has-img')).toHaveCount(0);                      // it has left this day
     await expect(page.locator('.tp-toast, [role=status]').filter({ hasText: name + ' moved to' }).first()).toBeVisible();
     expect(await page.evaluate((n) => window.tpPicker.state.added.filter((x) => x.title === n).map((x) => x.slots[0].d)[0], name)).toBe(+d);
     // 11 Dec 2026, asked for: the toast offers the day it went to; the day's sheet turns to it
     await page.locator('.tp-toast-act').filter({ hasText: 'See the day' }).click();
     await settled(page);
-    await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
+    await expect(page.locator('#tp-pm-kind')).toHaveText(DAY_HEAD);
     await expect(pd.locator('.v1-bd-b.has-img .rb-nm', { hasText: name })).toBeVisible();
     await expect(page.locator('#pc .v1-pc-d[data-z="' + d + '"]')).toHaveClass(/is-sel/);
   });
@@ -158,7 +160,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await pd.locator('.pd-other .pd-o-b').first().click();              // a drill-down to Choose a day
     await expect(page.locator('#tp-pm-kind')).toHaveText('Choose a day');
     await page.locator('[data-pc-ok]').click();
-    await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
+    await expect(page.locator('#tp-pm-kind')).toHaveText(DAY_HEAD);
     await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('Go to the day');   // 11 Dec 2026: only the link
     await settled(page);
     await expect(pd.locator('.pd-other .v1-ir-t', { hasText: name })).toHaveCount(0);
@@ -454,7 +456,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await page.locator('.tp-pm-going').click();
     await expect(page.locator('.tp-pm-instead')).toBeFocused();
     await page.locator('[data-pm-back]').click();
-    await expect(page.locator('#tp-pm-kind')).toHaveText('Your day');
+    await expect(page.locator('#tp-pm-kind')).toHaveText(DAY_HEAD);
     await settled(page);
     // The clash is settled where it shows: a panel with the two matches as cards, one chosen, saved by Done
     const cl = pd.locator('.rb-cl');
@@ -535,6 +537,8 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await settled(page);
     const pd = page.locator('#tp-pm .pd');
     await expect(pd.locator('.pd-t')).toHaveText('Sat 16 Oct');
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Sat 16 Oct');   // the date heads the sheet (12 Dec 2026); in the body it is for screen readers
+    await expect(pd.locator('.pd-t')).toHaveClass(/visually-hidden/);
     await expect(pd).toContainText('England v Wales');
     await expect(cal.locator('.v1-pc-d.is-sel')).toHaveAttribute('data-z', '15');
     // Next names where it goes: the free days after it
@@ -549,6 +553,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cal.locator('.v1-pc-d[data-z="17"] .pc-run')).toHaveCount(1);   // under its longest stretch in a week: Mon 18 to Wed 20
     await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Wed 20 Oct');
     await expect(pd.locator('.pd-k')).toHaveText('Four free days');
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Sun 17 to Wed 20 Oct');   // the header follows Next
     await expect(cal.locator('.v1-pc-d.is-sel')).toHaveCount(4);
     await expect(pd.locator('#pd-ideas-h')).toHaveText('For a day');
     await expect(pd.locator('#pd-long-h')).toHaveText('Overnight or longer');

@@ -2994,7 +2994,7 @@
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-day">' + DV.html + '</div>';
-      pmBody.scrollTop = 0; pmKind.textContent = 'Your day';
+      pmBody.scrollTop = 0; pmKind.textContent = DV.title; // the date heads the sheet, in place of Your day (12 Dec 2026, asked for); it follows Previous and Next
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
       if (stacked) F.showStacked(opener, true); else F.show(true, true);

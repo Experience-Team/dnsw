@@ -369,7 +369,9 @@
     var h = '<div class="pd" data-pd="' + a + '"><div class="pd-nav">' +
       (prev !== null ? '<button type="button" class="pd-go" data-pd-go="-1">' + CHEV_L + '<span class="visually-hidden">Previous: </span><span>' + esc(navLabel(prev)) + '</span></button>' : '<span></span>') +
       (next !== null ? '<button type="button" class="pd-go" data-pd-go="1"><span class="visually-hidden">Next: </span><span>' + esc(navLabel(next)) + '</span>' + CHEV_R + '</button>' : '') + '</div>';
-    h += '<h2 class="cn-pp-title pd-t" id="tp-pm-title" tabindex="-1">' + esc(spanLabel(a, z)) + '</h2>';
+    // The date shows in the sheet's header (12 Dec 2026, asked for), so here it is for screen readers only: it still names the
+    // sheet and takes focus when a day opens
+    h += '<h2 class="cn-pp-title pd-t visually-hidden" id="tp-pm-title" tabindex="-1">' + esc(spanLabel(a, z)) + '</h2>';
     var empty = true; for (var e0 = a; e0 <= z; e0++) if (longSpan(e0) || (M0.byD[e0] && M0.byD[e0].has)) empty = false;
     if (!empty) {
       for (var d = a; d <= z; d++) {
@@ -407,6 +409,9 @@
     var a = document.activeElement, keep = focusSel || (a && el.contains(a) ? snapSel(a) : null), hadFocus = a && el.contains(a);
     var box = document.createElement('div'); box.innerHTML = dayHtml(); var nu = box.firstChild;
     el.replaceWith(nu);
+    // The sheet's header is the date (12 Dec 2026, asked for), so it follows the day shown
+    var kind = document.getElementById('tp-pm-kind'), u = unitOf(cur);
+    var pb = pmBody(); if (kind && pb && pb.contains(nu)) kind.textContent = spanLabel(u[0], u[1]);
     if (dir && !reduce.matches && nu.animate) nu.animate([{ transform: 'translateX(' + (dir > 0 ? 100 : -100) + '%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.3, .2, .25, 1)' });
     var f = keep && nu.querySelector(keep);
     if (f && !f.disabled) f.focus({ preventScroll: true }); else if (hadFocus || focusSel) nu.querySelector('.pd-t').focus({ preventScroll: true });
