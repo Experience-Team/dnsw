@@ -27,8 +27,9 @@
                 { k: 'not', name, open, when, place, far, part }: a match on the day they are not going to, listed quietly in
                   the part it kicks off in, so time order holds (11 Dec 2026, gestalt review)
                 { k: 'tbd', name, ko, when, where, dist }: a later round they have not picked
-                { k: 'item', id, name, img, open, sub, time, dist, clash, move: { can }, flash }: Move opens the page's
-                  move:<id> sheet, a calendar of the days it can go on (11 Dec 2026)
+                { k: 'item', id, name, img, open, sub, time, dist, clash, move: { can }, flash, card }: Change day opens the
+                  page's move:<id> sheet, a calendar of the days it can go on (11 Dec 2026); card, in the day's sheet: the
+                  ideas' card, its Change day and Remove in the one menu (12 Dec 2026)
                 { k: 'night', name, img, sub }: a night of a longer trip
                 dist { gap, from }: how far from where they stay, the sample part (gap) marked in pink
      watch      { line, offers: [offer] } or null: where to watch an interstate match or a later round
@@ -62,6 +63,14 @@
   /* ---------- The things on a day ---------- */
   function thing(x) {
     if (x.k === 'night') return '<li class="rb-it"><span class="ph-img rb-img"' + img(x.img) + ' aria-hidden="true"></span><div class="rb-it-b"><span class="rb-nm">' + esc(x.name) + '</span><span class="rb-m2">' + esc(x.sub) + '</span></div></li>';
+    if (x.k === 'item' && x.card) {
+      // In the day's sheet, the same card as an idea's (12 Dec 2026, asked for): its picture, name and lines, and one menu
+      var mv2 = x.move || {};
+      return '<li class="rb-it rb-it--c' + (x.flash ? ' is-flash' : '') + '" data-id="' + esc(x.id) + '"><span class="v1-bd-card"><span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib">' +
+        '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
+        '<span class="v1-bd-tt">' + esc([x.sub, x.time].filter(Boolean).join(' \u00b7 ')) + '</span>' + dist(x.dist) + (x.clash ? '<span class="rb-m2 rb-clash">' + esc(x.clash) + '</span>' : '') + '</span>' +
+        menuHtml('it-' + x.id, x.name, '', (mv2.can ? '<button type="button" ' + MI + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button>' : '') + '<button type="button" ' + MI + ' data-dc-remove="' + esc(x.id) + '">Remove</button>') + '</span></li>';
+    }
     if (x.k === 'item') {
       var mv = x.move || {}, h = '<li class="rb-it' + (x.flash ? ' is-flash' : '') + '" data-id="' + esc(x.id) + '"><span class="ph-img rb-img"' + img(x.img) + ' aria-hidden="true"></span><div class="rb-it-b">' +
         '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
@@ -114,6 +123,14 @@
   /* ---------- The blocks: Morning, Daytime or Night ---------- */
   var GRIP = '<svg viewBox="0 0 10 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></g></svg>';
   var MORE = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></g></svg>';
+  /* The one quiet menu button and its menu (12 Dec 2026, asked for): on the ideas' cards and on everything else planned in the
+     day's sheet, so every card's actions read alike. key names it (unique on the page); items is the menu's buttons */
+  var MI = 'role="menuitem" tabindex="-1" class="v1-bd-mi"';
+  function menuHtml(key, name, pre, items) {
+    var mid = 'bdm-' + String(key).replace(/[^a-z0-9]+/gi, '-');
+    return '<span class="v1-bd-mn"><button type="button" class="v1-bd-more" data-bd-more aria-haspopup="menu" aria-expanded="false" aria-controls="' + mid + '">' + MORE + '<span class="visually-hidden">Options for ' + esc(name) + '</span></button>' +
+      '<span class="v1-bd-menu" id="' + mid + '" role="menu" aria-label="' + esc(name) + '" hidden>' + pre + items + '</span></span>';
+  }
   function idea(x) {
     var nm = '<button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
       (x.part ? ' <span class="v1-bd-part">' + esc(x.part) + '</span>' : '') + (x.tt ? '<span class="v1-bd-tt">' + esc(x.tt) + '</span>' : '');
@@ -126,12 +143,8 @@
        then the picture, the name with its day and how far. The actions are one quiet button that opens a small menu: the other
        times and dates it can go to (Move to), Change day and Remove, so nothing needs a drag (WCAG 2.5.7) and the actions
        don't look like the name. Arriving from Change day, it is lifted for a moment with a line saying so */
-    var mid = 'bdm-' + String(x.at).replace(/[^a-z0-9]+/gi, '-'), mi = 'role="menuitem" tabindex="-1" class="v1-bd-mi"';
-    var menu = '<span class="v1-bd-mn"><button type="button" class="v1-bd-more" data-bd-more aria-haspopup="menu" aria-expanded="false" aria-controls="' + mid + '">' + MORE + '<span class="visually-hidden">Options for ' + esc(x.name) + '</span></button>' +
-      '<span class="v1-bd-menu" id="' + mid + '" role="menu" aria-label="' + esc(x.name) + '" hidden>' +
-      (x.to && x.to.length ? '<span class="v1-bd-menu-h" role="presentation">Move to</span>' + x.to.map(function (t) { return '<button type="button" ' + mi + ' data-bd-to="' + esc(x.id + '|' + t.key) + '"><span class="visually-hidden">Move to </span>' + esc(t.lab) + '</button>'; }).join('') + '<span class="v1-bd-menu-sep" role="separator"></span>' : '') +
-      '<button type="button" ' + mi + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button>' +
-      '<button type="button" ' + mi + ' data-bd-rm="' + esc(x.id) + '">Remove</button></span></span>';
+    var menu = menuHtml(x.at, x.name, x.to && x.to.length ? '<span class="v1-bd-menu-h" role="presentation">Move to</span>' + x.to.map(function (t) { return '<button type="button" ' + MI + ' data-bd-to="' + esc(x.id + '|' + t.key) + '"><span class="visually-hidden">Move to </span>' + esc(t.lab) + '</button>'; }).join('') + '<span class="v1-bd-menu-sep" role="separator"></span>' : '',
+      '<button type="button" ' + MI + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button>' + '<button type="button" ' + MI + ' data-bd-rm="' + esc(x.id) + '">Remove</button>');
     return '<span class="v1-bd-card' + (x.drag ? ' has-hdl' : '') + '">' + (x.drag ? '<span class="v1-bd-hdl" data-bd-hdl aria-hidden="true">' + GRIP + '</span>' : '') + pic +
       '<span class="v1-bd-ib">' + nmC + (x.lift ? '<span class="v1-bd-hint">Drag it by the handle, or use the menu, to move it to another time or day.</span>' : '') + '</span>' + menu + '</span>';
   }

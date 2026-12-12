@@ -143,7 +143,7 @@
         sub: (it.kindLabel || 'Added') + (tp.itemPlace(it) ? ' · ' + tp.itemPlace(it) : ''), time: itemTime(it, day),
         dist: it.slots || it.idea ? null : distData(tp.itemLL ? tp.itemLL(it) : null),   // an idea's place line already gives its travel time
         clash: clash, flash: flashIds.indexOf(it.id) > -1,
-        move: { can: it.kind !== 'screening' } };   // Move opens the move:<id> calendar (v1-third-half.js, 11 Dec 2026)
+        move: { can: it.kind !== 'screening' }, card: !!sheet };   // Change day opens the move:<id> calendar (v1-third-half.js, 11 Dec 2026); in the sheet, a card with the ideas' menu
     }
     var f = x.f, when = f.k ? f.k + ' Sydney time' : TBC;
     // A later round they have not picked: its name, who could be in it, when and where. No Add here: going is changed in one
