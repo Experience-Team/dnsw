@@ -1344,3 +1344,23 @@ test.describe('Phase 2: ideas for a free Night', () => {
     await expect(pd.locator('.pd-ideas li', { hasText: /Night ·/ })).toHaveCount(2);
   });
 });
+
+// 12 Dec 2026, asked for: two matches to watch on one day put both fan zone offers under the first, so one read twice
+test.describe('Phase 2: where to watch, one offer per match', () => {
+  test.use({ viewport: PHONE });
+
+  test('two matches to watch on a day: each has its own Watch it at line, under it', async ({ page }) => {
+    await toPlanWith(page, ['Fiji', 'Argentina'], 'Fri 8 Oct', 'Tue 12 Oct');   // Sun 10 Oct: Fiji v Canada and Argentina v Spain, both interstate
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.locator('#pc .v1-pc-d[data-z="9"]').click();
+    await settled(page);
+    const parts = page.locator('#tp-pm .pd .v1-bd-b.is-match');
+    await expect(parts).toHaveCount(2);
+    for (const name of ['Fiji v Canada', 'Argentina v Spain']) {
+      const part = parts.filter({ hasText: name });
+      await expect(part.locator('.v1-fo')).toHaveCount(1);
+      await expect(part.locator('.v1-fo-l')).toContainText(name);   // the offer under a match is for that match
+    }
+  });
+});

@@ -186,14 +186,27 @@
      takes, or a part of its own in order (a watch day's match before a fan zone is added). Where to watch it sits under it. */
   var ORDER = { 'Morning': 0, 'Before the match': 0, 'All day': 0.5, 'Morning and daytime': 0.5, 'Daytime': 1, 'Night': 2 };
   function parts(v) {
-    var bs = (v.blocks || []).map(function (b) { return Object.assign({}, b); }), left = [], w = v.watch, wUsed = false;
+    var bs = (v.blocks || []).map(function (b) { return Object.assign({}, b); }), left = [], w = v.watch, wUsed = false, wGot = [];
     (v.things || []).forEach(function (x) {
       if (!(x.k === 'match' || x.k === 'tbd') || (x.away && x.go === 'yes')) { left.push(x); return; }   // at a match interstate, the day is away: it stays above
       var t = bs.filter(function (b) { return b.s === 'match' && !b.m; })[0];
       // A whole free day before a match of its own part says so: Before the match, not All day
       if (!t) { bs.forEach(function (b) { if (b.lab === 'All day' && b.s === 'free') b.lab = 'Before the match'; }); t = { lab: x.part || 'Match', s: 'match' }; var at = bs.length; while (at > 0 && (ORDER[bs[at - 1].lab] || 0) > (ORDER[t.lab] || 0)) at--; bs.splice(at, 0, t); }
-      t.m = x; if ((x.away || x.k === 'tbd') && w && !wUsed) { t.w = w; wUsed = true; }
+      /* Each match gets the offers for it alone (12 Dec 2026, asked for: with two matches to watch on a day, both offers sat
+         under the first, so "Watch it at Moore Park Fan Zone" read twice under one match). An offer names its match (o.match) */
+      if ((x.away || x.k === 'tbd') && w) {
+        var mine = w.offers.filter(function (o) { return o.match === x.name && wGot.indexOf(o) < 0; });
+        if (mine.length) { t.w = { line: w.line, offers: mine }; wGot = wGot.concat(mine); }
+        wUsed = true;   // the watch belongs to the matches, not after the parts
+      }
+      t.m = x;
     });
+    // Offers that name no match on the day (or none matched by name) go with the first match to watch, as before
+    if (w) {
+      var rest = w.offers.filter(function (o) { return wGot.indexOf(o) < 0; });
+      var first = bs.filter(function (b) { return b.m && (b.m.away || b.m.k === 'tbd'); })[0];
+      if (rest.length && first) { first.w = { line: w.line, offers: (first.w ? first.w.offers : []).concat(rest) }; wGot = wGot.concat(rest); wUsed = true; }
+    }
     // A screening already added says so on its Add (Added), so it is not listed again above the parts
     var on = w ? w.offers.filter(function (o) { return o.on; }).map(function (o) { return o.id; }) : [];
     if (wUsed) left = left.filter(function (x) { return !(x.k === 'item' && on.indexOf(x.id) > -1); });
