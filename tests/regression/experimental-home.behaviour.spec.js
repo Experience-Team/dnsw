@@ -70,7 +70,7 @@ test.describe('Phase 2: find a place in a sheet on a phone', () => {
     expect(await page.evaluate(() => window.tpPicker.state.trip.base)).toBe('outside');
   });
 
-  // 9 Dec 2026: the places are pills picked together; the search adds a picked pill; Staying outside NSW is a pill that replaces them
+  // 9 Dec 2026: the places are pills picked together; the search adds a picked pill; Staying outside NSW (a link in the bar since 12 Dec 2026) replaces them
   test('the stay pills: several can be picked, a searched place joins them picked, and Staying outside NSW replaces them and is replaced', async ({ page }) => {
     await toStay(page);
     const pill = (t) => page.locator('.tp-quick .tp-chip:visible', { hasText: t });
@@ -98,16 +98,25 @@ test.describe('Phase 2: find a place in a sheet on a phone', () => {
     // A pill is a switch
     await quick.nth(1).click();
     expect(await stays()).toEqual(['Sydney CBD', 'Parramatta']);
-    // Outside NSW looks different (an outline, no fill), replaces the places, and a place replaces it
-    const out = pill('Or staying outside of NSW?');
-    expect(await out.evaluate((e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderTopStyle, s.borderTopWidth]; })).toEqual(['rgba(0, 0, 0, 0)', 'solid', '1px']);
+    // Since 12 Dec 2026 Outside NSW is not a pill: it is a centred link in the bar above See your plan, a switch that
+    // replaces the places, and a place replaces it
+    await expect(pill('Or staying outside of NSW?')).toHaveCount(0);
+    const out = page.locator('.tp-fc-foot [data-fc-out]');
+    await expect(out).toHaveText('Or staying outside of NSW?');
     await out.click();
     expect(await stays()).toEqual(['outside']);
-    await expect(page.locator('.tp-quick .tp-chip[aria-pressed="true"]:visible')).toHaveCount(1);
+    await expect(out).toHaveAttribute('aria-pressed', 'true');
+    await expect(out).toHaveText('Staying outside of NSW');
+    await expect(out).toBeFocused();
+    await expect(page.locator('.tp-quick .tp-chip[aria-pressed="true"]:visible')).toHaveCount(0);
     await expect(next).toBeEnabled();
     await pill('Sydney CBD').click();
     expect(await stays()).toEqual(['Sydney CBD']);
     await expect(out).toHaveAttribute('aria-pressed', 'false');
+    await out.click(); await out.click();   // a second tap takes it back: nothing picked
+    expect(await stays()).toEqual([]);
+    await expect(next).toBeDisabled();
+    await pill('Sydney CBD').click();
     await pill('Sydney CBD').click();   // none picked is not an answer
     await expect(next).toBeDisabled();
   });

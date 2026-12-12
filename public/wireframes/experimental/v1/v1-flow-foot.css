@@ -4,3 +4,12 @@
 .tp-fc-top .tp-fc-backbtn[data-fc-go="-1"] { display: none; }
 .tp-fc-nav .tp-fc-foot-back, .pv-device #tp-phone .tp-fc-nav .tp-fc-foot-back { flex: 0 0 36px; width: 36px; min-width: 36px; padding: 0; } /* the wide-screen buttons are 220px at least (shared.css), and this is not one of them */
 .tp-fc-nav .tp-fc-foot-back svg { width: 16px; height: 16px; }
+
+/* Step 4 (12 Dec 2026): Or staying outside of NSW? moved from the place pills to the bar, a centred link above See your plan.
+   The line saying why the button is off sits just above it, centred with it, so the two read as one note on the button. Once
+   chosen, a tick and Staying outside of NSW, in the ink colour; a second tap takes it back, as the pill did. */
+#tp-phone .tp-fc-out-wrap { display: flex; flex-direction: column; align-items: center; gap: var(--space-1, 4px); margin: 0 0 var(--space-3, 12px); text-align: center; }
+#tp-phone .tp-fc-out-wrap .tp-fc-why { margin: 0; text-align: center; }
+#tp-phone .tp-fc-out { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 4px; font-size: var(--fs-sm); font-weight: 600; }
+#tp-phone .tp-fc-out[aria-pressed="true"] { text-decoration: none; color: var(--c-ink); }
+#tp-phone .tp-fc-out svg { flex: none; }
