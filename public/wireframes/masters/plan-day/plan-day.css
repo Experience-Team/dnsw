@@ -97,18 +97,27 @@
 .v1-bd-stay-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .v1-bd-stay-go { appearance: none; min-height: 36px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-btn, var(--radius-pill)); background: var(--c-btn, var(--c-ink)); color: var(--c-on-dark, var(--c-surface)); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
 .v1-bd-stay-n { margin: var(--space-2) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
-/* Moving an idea to another part of the day (12 Dec 2026, asked for). A free part of a split day is a place to drop it: a
-   faint dashed outline while an idea is dragged, a firmer one under it. The idea's row is the handle; while it is dragged a
-   copy follows the finger (v1-plan.js) and the row stays, faded. Arriving from Move it lifts once */
-.v1-bd-b.is-drag { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
-.v1-bd-b.is-drag.is-moving { opacity: .35; }
+/* Moving an idea to another time or date (12 Dec 2026, asked for). In the day's sheet each idea is a card with a border; one
+   that can move has a drag handle on its left. While it is dragged by the handle a copy follows the pointer (v1-plan.js), the
+   card stays, faded, and the places it can go show a faint outline: a part of the day, or for an idea that takes whole
+   days, the days it would take, all outlined together under the pointer. Arriving from Change day it lifts once */
+.v1-bd-c > .v1-bd-card { flex: 1 1 auto; }
+.v1-bd-card { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; min-width: 0; box-sizing: border-box; padding: var(--space-3); border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); }
+.v1-bd-card.has-hdl { padding-left: 0; gap: var(--space-2); }
+.v1-bd-card > .v1-bd-img { flex: none; }
+.v1-bd-card.has-hdl > .v1-bd-img { margin-right: var(--space-1); }
+.v1-bd-hdl { flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; width: 28px; margin: calc(-1 * var(--space-3)) 0; color: var(--c-ink-2); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.v1-bd-hdl svg { width: 10px; height: 16px; }
+@media (hover: hover) { .v1-bd-hdl:hover { color: var(--c-ink); } }
+.is-dragging, .is-dragging * { cursor: grabbing !important; }
+.v1-bd-b.is-moving .v1-bd-card { opacity: .35; }
 .v1-bd-b.is-drop { border-radius: var(--radius-md, 8px); transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
-.v1-bd-blocks.is-dragging .v1-bd-b.is-drop { box-shadow: 0 0 0 1px var(--c-line-strong, var(--c-line)); background: color-mix(in srgb, var(--c-ink) 3%, transparent); }
-.v1-bd-blocks.is-dragging .v1-bd-b.is-drop.is-over { box-shadow: 0 0 0 2px var(--c-ink); background: color-mix(in srgb, var(--c-ink) 7%, transparent); }
-.v1-bd-blocks.is-dragging .v1-bd-b { padding: var(--space-2); margin: calc(-1 * var(--space-2)); }
+.is-dragging .v1-bd-b.is-ok { box-shadow: 0 0 0 1px var(--c-line-strong, var(--c-line)); background: color-mix(in srgb, var(--c-ink) 3%, transparent); }
+.is-dragging .v1-bd-b.is-ok.is-over { box-shadow: 0 0 0 2px var(--c-ink); background: color-mix(in srgb, var(--c-ink) 7%, transparent); }
+.is-dragging .v1-bd-b.is-ok { padding: var(--space-2); margin: calc(-1 * var(--space-2)); }
 .v1-bd-ghost { position: fixed; z-index: 10000; pointer-events: none; display: flex; align-items: center; gap: var(--space-3); max-width: 80vw; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-radius: var(--radius-md, 8px); background: var(--c-surface); box-shadow: 0 10px 28px rgb(0 0 0 / .22); font-weight: var(--fw-semi); transform: rotate(-1.5deg) scale(1.03); }
 .v1-bd-ghost .v1-bd-ghost-i { width: 40px; height: 40px; border-radius: 6px; flex: none; }
-.v1-bd-b.is-lift .v1-bd-img { animation: v1-bd-lift 900ms var(--ease-out) 1; }
+.v1-bd-b.is-lift .v1-bd-card, .v1-bd-b.is-lift .v1-bd-c > .v1-bd-img { animation: v1-bd-lift 900ms var(--ease-out) 1; }
 @keyframes v1-bd-lift { 0% { transform: none; box-shadow: none; } 35% { transform: translateY(-6px) scale(1.06); box-shadow: 0 10px 20px rgb(0 0 0 / .2); } 100% { transform: none; box-shadow: none; } }
 .v1-bd-to { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin-top: var(--space-1); font-weight: var(--fw-regular, 400); }
 .v1-bd-to-l { font-size: var(--fs-sm); color: var(--c-ink-2); }

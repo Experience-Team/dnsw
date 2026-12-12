@@ -176,7 +176,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
 
   // 12 Dec 2026, asked for: a day is Morning, Daytime and Night, and an idea can be dragged between its free parts in the
   // day's sheet; a press that does not move is still a tap
-  test('the day sheet: a half-day idea drags from Morning to Night, and a tap on its name still opens it', async ({ page }) => {
+  test('the day sheet: a half-day idea drags by its handle from Morning to Night, and a tap on its name still opens it', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
     await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-newtown', kind: 'place', idea: 'half', title: 'Newtown and King Street', kindLabel: 'Half day', day: 'Thu 14 Oct', slots: [{ d: 13, b: 'am' }], when: 'Thu 14 Oct morning', need: 'half', dur: 'Half day' }));
     await page.locator('#tp-tl-toggle').click();
@@ -188,12 +188,16 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     const pd = page.locator('.pd');
     await expect(pd.locator('.v1-bd-b .v1-bd-l')).toHaveText(['Morning', 'Daytime', 'Night']);
     await expect(pd.locator('[data-bd-to]')).toHaveText(['Move to Daytime', 'Move to Night']);
+    // Held by the handle on the card's left (12 Dec 2026, asked for): a border around the idea, a handle only on one that can move
     const src = pd.locator('.v1-bd-b.is-drag'), dst = pd.locator('.v1-bd-b.is-drop', { hasText: 'Night' });
-    const a = await src.locator('.v1-bd-img').boundingBox(), z = await dst.boundingBox();
+    await expect(src.locator('.v1-bd-card.has-hdl [data-bd-hdl]')).toHaveCount(1);
+    expect(await src.locator('.v1-bd-card').evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('1px');
+    const a = await src.locator('[data-bd-hdl]').boundingBox(), z = await dst.boundingBox();
     await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
     await page.mouse.down();
     for (let i = 1; i <= 10; i++) { await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2 + (z.y + z.height / 2 - a.y - a.height / 2) * i / 10); await page.waitForTimeout(25); }
-    await expect(pd.locator('.v1-bd-blocks')).toHaveClass(/is-dragging/);
+    await expect(pd).toHaveClass(/is-dragging/);
+    await expect(dst).toHaveClass(/is-ok/);
     await expect(dst).toHaveClass(/is-over/);
     await page.mouse.up();
     await settled(page);
@@ -201,9 +205,49 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(pd.locator('.v1-bd-b.is-used .v1-bd-l')).toHaveText('Night');
     await expect(page.locator('.v1-bd-ghost')).toHaveCount(0);
     await expect(pd).toBeVisible();                                    // the drag's last click opened nothing
+    await expect(pd.locator('.is-ok, .is-over, .is-moving')).toHaveCount(0);
     await pd.locator('.v1-bd-b.is-used .rb-nm').click();
     await settled(page);
     await expect(page.locator('#tp-pm-kind')).not.toHaveText('Thu 14 Oct');   // a tap still drills into its details
+  });
+
+  // 12 Dec 2026, asked for: in a run of days, an idea drags to another date there; a two-day idea moves as one, and Move to
+  // names the dates without a drag
+  test('the day sheet over a run of days: a two-day idea drags to another date, and Move to takes a half day to another date', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.locator('#pc .v1-pc-d[data-z="16"]').click();
+    await settled(page);
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Sun 17 to Wed 20 Oct');
+    await page.locator('[data-pd-add="syd-southern-highlands"]').click();
+    await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-newtown', kind: 'place', idea: 'half', title: 'Newtown and King Street', kindLabel: 'Half day', day: 'Wed 20 Oct', slots: [{ d: 19, b: 'am' }], when: 'Wed 20 Oct morning', need: 'half', dur: 'Half day' }));
+    await settled(page);
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Sun 17 to Wed 20 Oct');   // the sheet stays on the run
+    const pd = page.locator('.pd'), sh = pd.locator('.v1-bd-b[data-bd-drag="i:syd-southern-highlands"]');
+    await expect(sh).toHaveCount(2);                                                  // Day 1 of 2 and Day 2 of 2
+    await expect(sh.first().locator('[data-bd-to]')).toHaveText(['Move to Mon 18 and Tue 19 Oct']);
+    // Day 1's handle onto Mon 18: it takes Mon 18 and Tue 19
+    await sh.first().locator('[data-bd-hdl]').scrollIntoViewIfNeeded();
+    const a = await sh.first().locator('[data-bd-hdl]').boundingBox(), zone = pd.locator('.v1-bd-b[data-bd-part="17am"]');
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) { const z = await zone.boundingBox(); await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2 + (z.y + z.height / 2 - a.y - a.height / 2) * i / 10); await page.waitForTimeout(25); }
+    await expect(sh.first()).toHaveClass(/is-moving/);
+    await expect(sh.nth(1)).toHaveClass(/is-moving/);                                // both its days fade
+    // what it would take: Mon 18 (its own Day 2 now, one joined part) and Tue 19's Morning and Daytime
+    expect(await pd.locator('.v1-bd-b.is-over').evaluateAll((ls) => ls.map((l) => l.dataset.bdPart))).toEqual(['17am', '18am', '18pm']);
+    await page.mouse.up();
+    await settled(page);
+    const slots = (id) => page.evaluate((i) => window.tpPicker.state.added.find((x) => x.id === i).slots, id);
+    expect(await slots('i:syd-southern-highlands')).toEqual([{ d: 17, b: 'am' }, { d: 17, b: 'pm' }, { d: 18, b: 'am' }, { d: 18, b: 'pm' }]);
+    // Move to, without a drag: the half day to Sun 17, its first free part there
+    const nt = pd.locator('.v1-bd-b[data-bd-drag="i:syd-newtown"]');
+    await expect(nt.locator('[data-bd-to]')).toHaveText(['Move to Sun 17', 'Move to Mon 18', 'Move to Tue 19']);   // Mon and Tue: their nights
+    await nt.locator('[data-bd-to]').first().click();
+    await settled(page);
+    expect(await slots('i:syd-newtown')).toEqual([{ d: 16, b: 'am' }]);
+    await expect(page.locator('#tp-pm-kind')).toHaveText('Sun 17 to Wed 20 Oct');
   });
 
   // 10 Dec 2026, asked for: adding an idea no longer hides the others. Those that still fit keep Add under their own

@@ -1942,6 +1942,40 @@
   }
   // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
   function bdMatch(m) { var f = m.f; return (isKo(f) ? koName(f) : matchName(f)) + (f.k ? ', ' + f.k : '') + ' at ' + VN(f.v); }
+  /* Where an idea in the day's sheet can go (12 Dec 2026, asked for): a free part of any day the sheet shows (span, set by
+     v1-plan.js while it draws), or, for an idea that takes whole days, another date there, the day it was held on landing
+     on that date and the rest moving with it (Day 1 of 2 dropped on Thu: Thu and Fri). Keys: '14ev' a part, '15d13' day 13
+     to day 15. Its own place is left out of the grid, so a two-day idea can shift by one day */
+  function bdTargets(it, day, span) {
+    var g = it && it.slots ? stayGrid(it.id) : null; if (!g) return [];
+    var need = it.need || itemNeed(it), rows = g.rows.filter(function (x) { return x.d >= span[0] && x.d <= span[1]; }), out = [];
+    var cur = it.slots.map(function (x) { return x.d + x.b; }).join();
+    if (need === 'half') {
+      rows.forEach(function (x) { ['am', 'pm', 'ev'].forEach(function (b) { if (x[b].s === 'free' && (x.d + b) !== cur) out.push({ key: x.d + b, d: x.d, b: b, part: partOf(x[b], b) }); }); });
+      return out;
+    }
+    var sds = slotDays(it), n = sds.length, k = Math.max(0, sds.indexOf(day));
+    function whole(x) { return !!x && x.am.s === 'free' && x.pm.s === 'free' && x.ev.s !== 'match'; }
+    rows.forEach(function (x) {
+      if (x.d === day) return;
+      for (var q = 0; q < n; q++) { var y = g.rows.filter(function (z) { return z.d === x.d - k + q; })[0]; if (!whole(y)) return; }
+      out.push({ key: x.d + 'd' + day, d: x.d, span: n > 1 ? whenSpan(x.d - k, n) : '' });
+    });
+    return out;
+  }
+  // The Move to buttons: on its own day the parts by name, then one per other date, which takes it to that date's first free part
+  function bdToList(ts, day) {
+    var o = [], seen = {};
+    ts.forEach(function (t) {
+      if (t.b && t.d === day) o.push({ key: t.key, lab: capFirst(t.part) });
+      else if (!seen[t.d]) { seen[t.d] = 1; o.push({ key: t.key, lab: t.span || dayLabel(t.d).replace(/ \w+$/, ''), d: t.d }); }   // an idea of several days names them all
+    });
+    return o;
+  }
+  // Something in the sheet's days can be dragged: then every day there shows its parts apart, so each is a place to put it
+  function bdSpanDrag(g, span) {
+    return g.rows.some(function (x) { return x.d >= span[0] && x.d <= span[1] && ['am', 'pm', 'ev'].some(function (b) { var c = x[b], it = c.s === 'used' && !c.taken ? addedItem(c.id) : null; return it && it.slots && bdTargets(it, x.d, span).length; }); });
+  }
   // What the blocks hold, as data for the plan's day component (masters/plan-day, 10 Dec 2026): { blocks, stay }
   function bdBlocks(r, g, sheet) {
     var segs = [], first = r.d === g.a, last = r.d === g.z, A = r.am, P = r.pm;
@@ -1953,7 +1987,7 @@
     /* In the day's sheet, a day with an idea that can move between parts shows each part on its own, so each is a place to put
        it (split). Otherwise free parts that run together are one, as before: All day, or Morning and daytime, offering the
        ideas for the whole day. Before an evening match there is no whole day, so its morning and daytime stay apart */
-    var N = r.ev, split = !!sheet && [A, P, N].some(function (c) { var x = c.s === 'used' && !c.taken ? addedItem(c.id) : null; return x && (x.need || itemNeed(x)) === 'half'; });
+    var N = r.ev, span = sheet ? (tp.bdSpan || [r.d, r.d]) : null, split = !!sheet && bdSpanDrag(g, span);
     if (same(A, P) && same(P, N) && (A.s !== 'free' || !split)) segs.push({ lab: (A.s === 'match' && kickPart(A)) || 'All day', c: A });
     else {
       if (same(A, P) && (A.s !== 'free' || (!split && N.s !== 'match'))) segs.push({ lab: (A.s === 'match' && kickPart(A)) || 'Morning and daytime', c: A });
@@ -1961,16 +1995,15 @@
       segs.push({ lab: 'Night', c: N, b: 'ev' });
     }
     // The match is said once, in the part it kicks off in: the plan-day master puts it there (11 Dec 2026)
-    // Where a half-day idea on this day can go instead: the day's other free parts, named for Move to (12 Dec 2026, asked for)
-    var freeB = split ? segs.filter(function (sg) { return sg.b && sg.c.s === 'free'; }).map(function (sg) { return { b: sg.b, lab: sg.lab }; }) : [];
     return { stay: last ? bdStayData(r.d) : null, split: split, blocks: segs.map(function (sg) {
-      var c = sg.c, o = { lab: sg.lab, s: c.s, pre: !!c.pre, at: split && sg.b ? r.d + sg.b : '' };
+      var c = sg.c, o = { lab: sg.lab, s: c.s, pre: !!c.pre, at: split ? r.d + (sg.b || 'am') : '' };   // a joined part goes by its first
       // The other half of a full-day idea's day (3 Dec 2026): taken by it, never Free. Placeholder copy
       if (c.s === 'used' && c.taken) { var tk = addedItem(c.id); o.taken = true; o.text = 'Taken by ' + (tk ? tk.title : 'an idea') + ', ' + ((tk && (tk.dur || tk.need === 'two' && 'two days')) || 'full day').toLowerCase(); }
       else if (c.s === 'used') {
         o.idea = bdIdea(c.id, g, c.k, r.d, sheet);
-        var ui = addedItem(c.id);
-        if (o.idea && split && sg.b && ui && (ui.need || itemNeed(ui)) === 'half' && freeB.length) { o.idea.drag = true; o.idea.to = freeB; o.idea.lift = tp.planLift === c.id; }
+        var ui = addedItem(c.id), ts = o.idea && split && ui ? bdTargets(ui, r.d, span) : [];
+        if (o.idea) o.idea.card = !!sheet;
+        if (ts.length) { o.idea.drag = true; o.idea.tgt = ts.map(function (t) { return t.key; }); o.idea.to = bdToList(ts, r.d); o.idea.lift = tp.planLift === c.id; }
       }
       // The match itself, not "Taken by the match" (9 Dec 2026, asked for): who, kick-off and where
       else if (c.s === 'match') o.text = c.w ? 'Watching ' + c.w.matchName + ' at ' + c.w.title : c.m && c.m.length ? c.m.map(bdMatch).join('; ') : 'Your match';
@@ -2054,6 +2087,19 @@
   };
   /* An idea to another part of its day (12 Dec 2026, asked for), by Move to or a drag in the day's sheet: only into a free
      part. The change shows where it was made, so no toast (check 11); focus goes to its name in its new part */
+  /* An idea that takes whole days to another date in the sheet (12 Dec 2026, asked for): the day it was held on lands on d and
+     the rest move with it; Morning and Daytime, as before */
+  tp.bdMoveDay = function (id, from, d) {
+    var it = addedItem(id); tp.planLift = null; if (!it || !it.slots) return false;
+    var ok = bdTargets(it, from, [d, d]).filter(function (t) { return t.key === d + 'd' + from; })[0]; if (!ok) return false;
+    var sds = slotDays(it), start = d - Math.max(0, sds.indexOf(from)), n = sds.length, sl = [];
+    for (var q = 0; q < n; q++) sl.push({ d: start + q, b: 'am' }, { d: start + q, b: 'pm' });
+    var when = n > 1 ? whenSpan(start, n) : whenDay(start);
+    ilMoving = true; tp.removeItem(id); tp.addItem(Object.assign({}, it, { day: dayLabel(start), slots: sl, when: when })); ilMoving = false;
+    render(true); renderBlk('[data-bd-it="' + CSS.escape(id + '@' + d) + '"]');
+    tp.say(it.title + ' moved to ' + when + '.');
+    return true;
+  };
   tp.bdMoveTo = function (id, d, b) {
     var it = addedItem(id), g = stayGrid(id), row = g && g.rows.filter(function (x) { return x.d === d; })[0];
     tp.planLift = null;
@@ -2126,7 +2172,7 @@
       renderBlk('[data-bd-it="' + CSS.escape('i:' + idea.id + '@' + row.d) + '"]'); return;
     }
     if (d.bdDet) { tp.openSheet(d.bdDet, b); return; }
-    if (d.bdTo) { var t2 = /^(.*)\|(\d+)(am|pm|ev)$/.exec(d.bdTo); if (t2) tp.bdMoveTo(t2[1], +t2[2], t2[3]); return; }
+    if (d.bdTo) { var t2 = /^(.*)\|(\d+)(am|pm|ev)$/.exec(d.bdTo), t3 = /^(.*)\|(\d+)d(\d+)$/.exec(d.bdTo); if (t2) tp.bdMoveTo(t2[1], +t2[2], t2[3]); else if (t3) tp.bdMoveDay(t3[1], +t3[3], +t3[2]); return; }
     if (d.bdRm) {
       var it = addedItem(d.bdRm); if (!it) return;
       tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;

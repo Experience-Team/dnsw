@@ -38,9 +38,11 @@
                   at     in a split day, the part's key ('14ev'): a free part is a place to drop an idea (is-drop)
                   free   Nothing planned yet, and fill { key, open, when, head, rows } (Show more ideas; rows are the
                          ideas' own rows, drawn by the page)
-                  used   idea { id, at, name, img, open, part, tt, day, drag, to: [{ b, lab }], lift } (its Move opens move:<id>;
-                         drag, it can go to another part of the day: to names them for Move to, data-bd-to="<id>|<day><b>";
-                         lift, it has just arrived there) or, taken, text (Taken by…)
+                  used   idea { id, at, name, img, open, part, tt, day, card, drag, tgt, to: [{ key, lab }], lift } (its Change
+                         day opens move:<id>; card, drawn in the day's sheet, with a border; drag, it can go to another time
+                         or date in the sheet: a handle on its left, tgt the keys it can be dropped on (data-bd-tgt: '14ev' a
+                         part, '15d13' its day 13 to day 15), to the same for Move to, data-bd-to="<id>|<key>"; lift, it has
+                         just arrived there) or, taken, text (Taken by…)
                   match  text (the match, or Watching it at a fan zone)
                   off    text (Arriving, Heading home, Travel, Away, In Brisbane for…, Not available)
                 stay { room, n, last, open }: closed, a quiet Stay longer beside Heading home; open, the stepper
@@ -63,8 +65,9 @@
       var mv = x.move || {}, h = '<li class="rb-it' + (x.flash ? ' is-flash' : '') + '" data-id="' + esc(x.id) + '"><span class="ph-img rb-img"' + img(x.img) + ' aria-hidden="true"></span><div class="rb-it-b">' +
         '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
         '<span class="rb-m2">' + esc(x.sub) + '</span>' + (x.time ? '<span class="rb-m2">' + esc(x.time) + '</span>' : '') + dist(x.dist) + (x.clash ? '<span class="rb-m2 rb-clash">' + esc(x.clash) + '</span>' : '');
-      // Move opens a calendar of the days it can go on (11 Dec 2026, asked for: the row of day pills was hard to choose from)
-      h += '<div class="rb-acts">' + (mv.can ? '<button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Move</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' : '') +
+      // Change day opens a calendar of the days it can go on (11 Dec 2026, asked for: the row of day pills was hard to choose
+      // from; named Change day on 12 Dec 2026, asked for, so Move to is only about the time of day)
+      h += '<div class="rb-acts">' + (mv.can ? '<button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' : '') +
         '<button type="button" class="rb-act" data-dc-remove="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
       return h + '</div></li>';
     }
@@ -108,17 +111,21 @@
   function watchBox(w) { return w && w.offers.length ? '<div class="rb-watch">' + w.offers.map(offer).join('') + '</div>' : ''; }
 
   /* ---------- The blocks: Morning, Daytime or Night ---------- */
+  var GRIP = '<svg viewBox="0 0 10 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></g></svg>';
   function idea(x) {
-    var h = '<span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
+    // In the day's sheet each idea is a card with a border, and one that can move has a drag handle on its left (12 Dec 2026, asked for)
+    var h = (x.drag ? '<span class="v1-bd-hdl" data-bd-hdl aria-hidden="true">' + GRIP + '</span>' : '') +
+      '<span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib"><button type="button" class="rb-nm rb-nm--b" data-bd-it="' + esc(x.at) + '" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
       (x.part ? ' <span class="v1-bd-part">' + esc(x.part) + '</span>' : '') + (x.tt ? '<span class="v1-bd-tt">' + esc(x.tt) + '</span>' : '');
-    h += '<div class="rb-acts"><button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Move</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' +
+    h += '<div class="rb-acts"><button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>' +
       '<button type="button" class="rb-act" data-bd-rm="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>';
-    /* Another part of the same day (12 Dec 2026, asked for): drag it there, or tap Move to and a part, so nothing needs a drag
-       (WCAG 2.5.7). Arriving from Move, it is lifted for a moment with a line saying so */
-    if (x.to && x.to.length) h += '<span class="v1-bd-to" role="group" aria-label="Move ' + esc(x.name) + ' to another part of the day"><span class="v1-bd-to-l" aria-hidden="true">Move to</span>' +
-      x.to.map(function (t) { return '<button type="button" class="rb-act v1-bd-to-b" data-bd-to="' + esc(x.id + '|' + x.day + t.b) + '"><span class="visually-hidden">Move to </span>' + esc(t.lab) + '</button>'; }).join('') + '</span>';
-    if (x.lift) h += '<span class="v1-bd-hint">Drag it to another part of the day, or use Move to.</span>';
-    return h + '</span>';
+    /* Another time of day, or another date in the sheet's days (12 Dec 2026, asked for): drag it by its handle, or tap Move to
+       and where, so nothing needs a drag (WCAG 2.5.7). Arriving from Change day, it is lifted for a moment with a line saying so */
+    if (x.to && x.to.length) h += '<span class="v1-bd-to" role="group" aria-label="Move ' + esc(x.name) + ' to another time or day"><span class="v1-bd-to-l" aria-hidden="true">Move to</span>' +
+      x.to.map(function (t) { return '<button type="button" class="rb-act v1-bd-to-b" data-bd-to="' + esc(x.id + '|' + t.key) + '"><span class="visually-hidden">Move to </span>' + esc(t.lab) + '</button>'; }).join('') + '</span>';
+    if (x.lift) h += '<span class="v1-bd-hint">Drag it by the handle to another time or day, or use Move to.</span>';
+    h += '</span>';
+    return x.card ? '<span class="v1-bd-card' + (x.drag ? ' has-hdl' : '') + '">' + h + '</span>' : h;
   }
   function fill(f) {
     if (!f) return '';
@@ -137,7 +144,7 @@
     else body = '<span class="v1-bd-free">Nothing planned yet</span>' + fill(b.fill);
     var dr = b.s === 'used' && b.idea && b.idea.drag;
     return '<li class="v1-bd-b is-' + b.s + (b.pre ? ' is-pre' : '') + (b.s === 'used' && !b.taken ? ' has-img' : '') + (b.at && b.s === 'free' ? ' is-drop' : '') + (dr ? ' is-drag' + (b.idea.lift ? ' is-lift' : '') : '') + '"' +
-      (b.at ? ' data-bd-part="' + esc(b.at) + '"' : '') + (dr ? ' data-bd-drag="' + esc(b.idea.id) + '"' : '') + '><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + body + nots(b) + '</span></li>';
+      (b.at ? ' data-bd-part="' + esc(b.at) + '"' : '') + (dr ? ' data-bd-drag="' + esc(b.idea.id) + '" data-bd-tgt="' + esc((b.idea.tgt || []).join(' ')) + '"' : '') + '><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + body + nots(b) + '</span></li>';
   }
   function blocks(bs) { return bs && bs.length ? '<ul class="v1-bd-blocks">' + bs.map(block).join('') + '</ul>' : ''; }
   /* Staying longer? Under the last day, a stepper adds days after it; nothing changes until Add */

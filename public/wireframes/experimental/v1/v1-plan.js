@@ -363,7 +363,9 @@
   }
   var CHEV_L = '<svg class="tp-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CHEV_R = '<svg class="tp-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function dayHtml() {
+  // The days the sheet shows, for the ideas' drag and Move to (v1-third-half.js bdTargets), while it draws
+  function dayHtml() { var u = unitOf(cur); tp.bdSpan = [u[0], u[1]]; try { return dayHtml0(); } finally { tp.bdSpan = null; } }
+  function dayHtml0() {
     var u = unitOf(cur), a = u[0], z = u[1], day = M0.byD[a], many = z > a, prev = neighbour(-1), next = neighbour(1);
     function navLabel(t) { var l = runOf(t) || freeRun(t); return l ? spanLabel(l[0], l[1]) : dayLabel(t); }
     var h = '<div class="pd" data-pd="' + a + '"><div class="pd-nav">' +
@@ -484,7 +486,7 @@
      and far enough that a tap or a scroll is not taken for one. */
   (function () {
     var x0 = null, y0 = 0;
-    phoneEl().addEventListener('pointerdown', function (e) { var el = pdEl(); x0 = el && pmBody().contains(e.target) && !e.target.closest('.v1-stp, .v1-bd-b.is-drag') ? e.clientX : null; y0 = e.clientY; });
+    phoneEl().addEventListener('pointerdown', function (e) { var el = pdEl(); x0 = el && pmBody().contains(e.target) && !e.target.closest('.v1-stp, [data-bd-hdl]') ? e.clientX : null; y0 = e.clientY; });
     phoneEl().addEventListener('pointerup', function (e) {
       if (x0 === null) return; var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
       if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 2) return;
@@ -492,19 +494,34 @@
     });
     phoneEl().addEventListener('pointercancel', function () { x0 = null; });
   })();
-  /* Dragging an idea to another part of its day (12 Dec 2026, asked for). The idea's row is the handle. With a mouse the drag
-     starts once it moves a few pixels; on a touch screen after a short hold (0.3 s), so a swipe still scrolls the sheet. A copy
-     of the idea follows the pointer, the free parts show where it can go, and letting go over one moves it there
-     (tp.bdMoveTo); anywhere else it goes back. Move to does the same without a drag. A press on Move, Remove or Move to is
-     never a drag */
+  /* Dragging an idea to another time or date (12 Dec 2026, asked for). It is held by the handle on its card's left, which
+     takes the pointer straight away (touch-action: none), so the sheet's scroll and day swipe never start from it, and they
+     still work everywhere else. A copy of the idea follows the pointer; the places it can go (data-bd-tgt) show a faint
+     outline, and the one under the pointer a firm one: a part of a day, or for an idea that takes whole days, the days it
+     would take. Letting go there moves it (tp.bdMoveTo, tp.bdMoveDay); anywhere else it goes back. Move to does the same
+     without a drag */
   (function () {
-    var st = null, HOLD = 300;
-    function partAt(x, y) { var t = document.elementFromPoint(x, y); return t && t.closest('.v1-bd-b.is-drop'); }
+    var st = null;
+    function keyFor(part) {
+      // The move a part of a day stands for, for the idea being dragged: that part, or its date
+      var m = /^(\d+)(am|pm|ev)$/.exec(part || ''); if (!m) return null;
+      if (st.tgt.indexOf(part) > -1) return part;
+      var dk = m[1] + 'd' + st.day; return st.tgt.indexOf(dk) > -1 ? dk : null;
+    }
+    function zoneAt(x, y) { var t = document.elementFromPoint(x, y), b = t && t.closest('.v1-bd-b[data-bd-part]'); return b && b.classList.contains('is-ok') ? b : null; }
+    // What it would take: the one part, or the dates' Morning and Daytime
+    function covers(k) {
+      var m = /^(\d+)d(\d+)$/.exec(k); if (!m) return [].slice.call(pdEl().querySelectorAll('.v1-bd-b[data-bd-part="' + k + '"]'));
+      var start = +m[1] - st.k, o = [];
+      for (var q = 0; q < st.n; q++) ['am', 'pm'].forEach(function (b) { var e = pdEl().querySelector('.v1-bd-b[data-bd-part="' + (start + q) + b + '"]'); if (e) o.push(e); });
+      return o;
+    }
     function start() {
-      if (!st || st.on) return;
-      st.on = true; clearTimeout(st.t);
-      var list = st.row.closest('.v1-bd-blocks'); if (list) list.classList.add('is-dragging');
-      st.row.classList.add('is-moving');
+      st.on = true;
+      var el = pdEl(); el.classList.add('is-dragging');
+      [].forEach.call(el.querySelectorAll('.v1-bd-b[data-bd-part]'), function (b) { if (keyFor(b.dataset.bdPart)) b.classList.add('is-ok'); });
+      st.rows = [].slice.call(el.querySelectorAll('.v1-bd-b[data-bd-drag="' + CSS.escape(st.id) + '"]'));
+      st.rows.forEach(function (r) { r.classList.add('is-moving'); });
       var img = st.row.querySelector('.v1-bd-img'), nm = st.row.querySelector('.rb-nm');
       var gh = document.createElement('div'); gh.className = 'v1-bd-ghost'; gh.setAttribute('aria-hidden', 'true');
       gh.innerHTML = (img ? '<span class="v1-bd-ghost-i"></span>' : '') + '<span>' + esc(nm ? nm.textContent : '') + '</span>';
@@ -512,20 +529,25 @@
       document.body.appendChild(gh); st.gh = gh; move(st.x, st.y);
       if (navigator.vibrate && st.touch) navigator.vibrate(10);
     }
+    function lit(on) { (st.lit || []).forEach(function (e) { e.classList.remove('is-over'); }); st.lit = on || []; st.lit.forEach(function (e) { e.classList.add('is-over'); }); }
     function move(x, y) {
-      if (!st || !st.on) return;
       st.gh.style.left = Math.max(8, Math.min(x - 28, innerWidth - st.gh.offsetWidth - 8)) + 'px'; st.gh.style.top = (y - 28) + 'px';   // kept inside the window
-      var p = partAt(x, y);
-      if (p !== st.over) { if (st.over) st.over.classList.remove('is-over'); st.over = p; if (p) p.classList.add('is-over'); }
+      var z = zoneAt(x, y), k = z ? keyFor(z.dataset.bdPart) : null;
+      if (k !== st.key) { st.key = k; lit(k ? covers(k) : null); }
+      // Near the sheet's top or bottom edge, the sheet scrolls, so a date out of view can be reached
+      var pb = pmBody(), r = pb && pb.getBoundingClientRect();
+      st.vy = r ? (y < r.top + 48 ? -1 : y > r.bottom - 48 ? 1 : 0) : 0;
+      if (st.vy && !st.raf) st.raf = requestAnimationFrame(function tick() { if (!st || !st.vy) { if (st) st.raf = 0; return; } pb.scrollTop += st.vy * 8; move(st.x, st.y); st.raf = requestAnimationFrame(tick); });
     }
     function end(drop) {
-      if (!st) return; var s0 = st; st = null; clearTimeout(s0.t);
+      if (!st) return; var s0 = st; st = null;
       if (!s0.on) return;
+      if (s0.raf) cancelAnimationFrame(s0.raf);
       if (s0.gh) s0.gh.remove();
-      var list = s0.row.closest('.v1-bd-blocks'); if (list) list.classList.remove('is-dragging');
-      s0.row.classList.remove('is-moving'); if (s0.over) s0.over.classList.remove('is-over');
-      var at = drop && s0.over && /^(\d+)(am|pm|ev)$/.exec(s0.over.dataset.bdPart || '');
-      if (at && tp.bdMoveTo) tp.bdMoveTo(s0.id, +at[1], at[2]);
+      var el = pdEl(); if (el) { el.classList.remove('is-dragging'); [].forEach.call(el.querySelectorAll('.is-ok, .is-over, .is-moving'), function (e) { e.classList.remove('is-ok', 'is-over', 'is-moving'); }); }
+      var k = drop ? s0.key : null, a = k && /^(\d+)(am|pm|ev)$/.exec(k), b = k && /^(\d+)d(\d+)$/.exec(k);
+      if (a && tp.bdMoveTo) tp.bdMoveTo(s0.id, +a[1], a[2]);
+      else if (b && tp.bdMoveDay) tp.bdMoveDay(s0.id, +b[2], +b[1]);
       else tp.say('Not moved.');
       // The click a drag ends with is not a tap: swallow it, if one comes straight after
       function eat(ev) { ev.stopPropagation(); ev.preventDefault(); }
@@ -533,21 +555,23 @@
       setTimeout(function () { window.removeEventListener('click', eat, { capture: true }); }, 0);
     }
     phoneEl().addEventListener('pointerdown', function (e) {
-      var row = e.target.closest('.v1-bd-b.is-drag'); if (!row || !pdEl() || !pdEl().contains(row) || e.target.closest('.rb-act, a') || e.button > 0) return;   // its name can be held or dragged too; a plain tap still opens it
-      st = { row: row, id: row.dataset.bdDrag, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch: e.pointerType !== 'mouse', on: false, over: null };
-      if (st.touch) st.t = setTimeout(start, HOLD);
+      var h = e.target.closest('[data-bd-hdl]'), row = h && h.closest('.v1-bd-b[data-bd-drag]');
+      if (!row || !pdEl() || !pdEl().contains(row) || e.button > 0) return;
+      e.preventDefault();   // no text selection or long-press menu from the handle
+      var day = +(/(\d+)(am|pm|ev)$/.exec(row.dataset.bdPart || '') || [0, -1])[1];
+      var tgt = (row.dataset.bdTgt || '').split(' ').filter(Boolean);
+      var it = (state.added || []).filter(function (x) { return x.id === row.dataset.bdDrag; })[0], sd = it && it.slots ? it.slots.map(function (q) { return q.d; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (x, y) { return x - y; }) : [day];
+      st = { row: row, id: row.dataset.bdDrag, day: day, tgt: tgt, n: sd.length, k: Math.max(0, sd.indexOf(day)), x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch: e.pointerType !== 'mouse', on: false, key: null };
+      try { h.setPointerCapture(e.pointerId); } catch (er) { /* not every pointer can be captured */ }
     });
     phoneEl().addEventListener('pointermove', function (e) {
       if (!st) return; st.x = e.clientX; st.y = e.clientY;
-      var far = Math.abs(e.clientX - st.x0) + Math.abs(e.clientY - st.y0);
-      if (!st.on) { if (st.touch) { if (far > 8) { clearTimeout(st.t); st = null; } } else if (far > 4) start(); return; }
+      if (!st.on) { if (Math.abs(e.clientX - st.x0) + Math.abs(e.clientY - st.y0) > 3) start(); else return; }
       move(e.clientX, e.clientY);
     });
     phoneEl().addEventListener('pointerup', function () { end(true); });
     phoneEl().addEventListener('pointercancel', function () { end(false); });
-    // Once a touch drag has started, the finger moves the idea, not the sheet
-    phoneEl().addEventListener('touchmove', function (e) { if (st && st.on && e.cancelable) e.preventDefault(); }, { passive: false });
-    phoneEl().addEventListener('contextmenu', function (e) { if (st) e.preventDefault(); });
+    document.addEventListener('keydown', function (e) { if (st && st.on && e.key === 'Escape') { e.stopPropagation(); end(false); } }, true);
   })();
   // The sheet has closed: the calendar lets go of the day
   document.addEventListener('tp:stackclose', function (e) { if (e.target && e.target.id === 'tp-pm') tp.planLift = null; if (e.target && e.target.id === 'tp-pm' && cur !== null) { cur = null; span = null; sel = null; syncSel(); } });
