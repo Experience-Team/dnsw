@@ -647,6 +647,23 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(pm.locator('#tp-pm-title')).toHaveText('Stadium Australia');
   });
 
+  // 13 Dec 2026 (asked for): an idea whose name would run past the map's edge used to be hidden whole, so a tap where it
+  // sat landed on the map and expanded it. Now only the name steps out, and the dot opens the idea.
+  test('trip map: an idea whose name does not fit keeps its dot, and a tap on the dot opens the idea', async ({ page }) => {
+    await toPlanWith(page, ['Australia'], 'Sat 9 Oct', 'Sun 17 Oct');
+    const map = page.locator('#v1-tm');
+    await map.scrollIntoViewIfNeeded();
+    await settled(page);
+    const pin = map.locator('.v1-tm-pin[data-open="idea:i:syd-taronga-mosman@9"]');
+    await expect(pin.locator('i')).toBeVisible();
+    expect(await pin.locator('b').evaluate((e) => getComputedStyle(e).visibility)).toBe('hidden');   // the name is cut, so it steps out
+    const dot = await pin.locator('i').boundingBox();
+    await page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
+    await settled(page);
+    await expect(page.locator('#tp-pm-title')).toHaveText('Taronga Zoo and Balmoral');
+    await expect(map).not.toHaveClass(/is-full/);   // the tap opened the idea, not the expanded map
+  });
+
   test('calendar: a day opens its sheet; previous and next move between days; free days in a row are one band and one sheet, with ideas for a day or longer and an away link', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
     await page.locator('#tp-tl-toggle').click();

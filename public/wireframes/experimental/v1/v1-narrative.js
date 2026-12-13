@@ -278,12 +278,14 @@
       var cut = l < 4 || r > W - 4 || t < 4 || bt > H - 4 || (r > W - pad - 40 && t < pad + 124) || (back && l < 180 && t < pad + 40);
       if (kids[i]) kids[i].style.visibility = cut ? 'hidden' : '';
     });
-    // The same for a switched-on pin (an idea, a fan zone or pub) whose name would be cut: it shows once it is clear of the edge
+    // The same for a switched-on pin (an idea, a fan zone or pub) whose name would be cut: its name shows once it is clear of
+    // the edge, and its dot always shows, so it can always be tapped (13 Dec 2026, asked for: hiding the whole pin left a
+    // tap there landing on the map, which expanded it instead of opening the idea)
     L.it.forEach(function (o) {
       if (o.hide || o.p.own || !o.lab || !pinEls[o.p.key]) return;
-      var l = o.lab.r[0] + ox, t = o.lab.r[1] + oy, r = o.lab.r[2] + ox, bt = o.lab.r[3] + oy, x = o.u + ox, y = o.v + oy, pad = full ? 16 : 8;
+      var l = o.lab.r[0] + ox, t = o.lab.r[1] + oy, r = o.lab.r[2] + ox, bt = o.lab.r[3] + oy, pad = full ? 16 : 8;
       var inView = r > 0 && l < W && bt > 0 && t < H, cut = inView && (l < 4 || r > W - 4 || t < 4 || bt > H - 4 || (r > W - pad - 40 && t < pad + 124 && bt > pad));
-      pinEls[o.p.key].style.visibility = cut ? 'hidden' : '';
+      var nm = pinEls[o.p.key].querySelector('b'); if (nm) nm.style.visibility = cut ? 'hidden' : '';
     });
   }
   function pinClass(o) {
