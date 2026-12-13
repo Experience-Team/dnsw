@@ -1,11 +1,11 @@
-/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-13 by npm run component:copy. Don't edit: change the master and copy again. master:b324060a1b00 copy:3a17e2dae533 */
+/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-13 by npm run component:copy. Don't edit: change the master and copy again. master:a4d35e8a3caa copy:97ab55ffea86 */
 /* PLAN DAY (master, 10 Dec 2026, asked for): one day of the plan, as the Your plan sheet's List view draws it in a row and
    the day's own sheet draws it under its date. It draws from plain data only: the page works out what is on the day and
    hands it over as a day (below); the component knows nothing of the plan, the fixtures or what was clicked. Every action
    it draws is a button with the page's own data attributes, so the page keeps handling the clicks.
 
    window.exPlanDay
-     row(day)     the List view's row: the date (weekday over its number) on the left, then body(day)
+     cRow(day)    the List view's row, compact (13 Dec 2026): one line a day that opens to show it (see The compact list)
      body(day)    what the day holds, in order: a clash, the things planned outside its parts, then its parts (Morning,
                   Daytime, Night: 12 Dec 2026), each a quiet label over what is in it. A match is said once, in the part it kicks
                   off in, with where to watch it under it (11 Dec 2026, Mopo: the clean-up mock, built)
@@ -254,11 +254,6 @@
     if (!v.has && !blk) return h + '<p class="rb-r-free">Nothing planned yet</p>';
     return h + blk + (P.after.length ? '<ul class="rb-things rb-things--after">' + P.after.map(thing).join('') + '</ul>' : '');
   }
-  function row(v) {
-    var sel = !!v.sel;
-    return '<li class="rb-row' + (sel ? ' is-sel' : '') + (v.has ? '' : ' is-free') + '" data-d="' + v.d + '"' + (sel ? ' aria-current="true"' : '') + '>' +
-      '<span class="rb-r-date" id="rb-r-' + v.d + '" tabindex="-1"><small aria-hidden="true">' + esc(v.date.wd) + '</small><b aria-hidden="true">' + v.date.n + '</b><span class="visually-hidden">' + esc(v.date.label) + '</span></span><div class="rb-r-b">' + body(v) + '</div></li>';
-  }
   /* ---------- The compact list (13 Dec 2026, asked for): a quick overview of the trip ----------
      cRow(day) draws a List view row closed to one line a day: the date, the match and its kick-off, and how full the day is
      (a mark for each of Morning, Daytime and Night, and a count). Opened, the day lists each thing by name under its part;
@@ -379,8 +374,8 @@
       });
     }
     if (on && !inner) inner = '<p class="rb-r-free">Nothing planned yet</p>';
-    return '<li class="rb-row rb-row--c' + (on ? ' is-open' : '') + (v.has ? '' : ' is-free') + (v.clash ? ' is-clash' : '') + (many ? ' is-run' : '') + '" data-d="' + v.d + '"' + (many ? ' data-dz="' + v.z + '"' : '') + '>' + head +
+    return '<li class="rb-row rb-row--c' + (v.sel ? ' is-sel' : '') + (on ? ' is-open' : '') + (v.has ? '' : ' is-free') + (v.clash ? ' is-clash' : '') + (many ? ' is-run' : '') + '" data-d="' + v.d + '"' + (many ? ' data-dz="' + v.z + '"' : '') + '>' + head +
       '<div class="rb-c-body" id="' + id + '"' + (on ? '' : ' hidden') + '>' + inner + '</div></li>';
   }
-  window.exPlanDay = { row: row, cRow: cRow, body: body, clash: clash, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
+  window.exPlanDay = { cRow: cRow, body: body, clash: clash, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
 })();

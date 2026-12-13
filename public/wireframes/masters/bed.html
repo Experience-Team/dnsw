@@ -258,7 +258,22 @@
     if (on('arrive')) v.kinds.unshift('Arrival day');
     if (on('last')) { v.kinds.push('Last day'); v.stay = { room: 20, n: on('stay') ? 2 : 0, last: on('stay') ? 'Mon 4 Oct' : 'Sat 2 Oct', open: on('stay') }; }
     if (sheet) host.innerHTML = '<div class="pd"><h2 class="cn-pp-title pd-t">' + v.date.label + '</h2>' + (v.kinds.filter(function (k) { return k !== 'Away'; }).length ? '<p class="pd-k">' + esc(v.kinds.filter(function (k) { return k !== 'Away'; }).join(' · ')) + '</p>' : '') + '<div class="pd-day">' + PD.body(v) + '</div></div>';
-    else host.innerHTML = '<div class="tp-dc" id="tp-dc"><ol class="rb-list" id="rb-list">' + PD.row(v) + '</ol></div>';
+    else {
+      // The List view's compact row (13 Dec 2026, asked for: the test bed moved to it). It opens with the day and every thing
+      // in it open, so each state shows; its head and each thing open and close here as they do on the page
+      var cs = { open: true, its: {} };
+      var draw = function () { host.innerHTML = '<div class="tp-dc" id="tp-dc"><ol class="rb-list" id="rb-list">' + PD.cRow(Object.assign({}, v, { compact: cs })) + '</ol></div>'; };
+      draw();
+      host.querySelectorAll('[data-rbc-it]').forEach(function (b) { cs.its[b.dataset.rbcIt] = true; });
+      draw();
+      host.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-rbc-day], [data-rbc-it]'); if (!b) return;
+        var k = b.dataset.rbcIt, sel = k ? '[data-rbc-it="' + k + '"]' : '[data-rbc-day]';
+        if (k) cs.its[k] = !cs.its[k]; else cs.open = !cs.open;
+        draw();
+        var f = host.querySelector(sel); if (f) f.focus();
+      });
+    }
     // the pictures, as the prototypes paint them (the phone-frame master)
     var s = document.createElement('script'); s.src = 'masters/phone-frame/pv-device.js'; document.body.appendChild(s);
   }

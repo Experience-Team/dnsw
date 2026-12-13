@@ -4,7 +4,7 @@
    it draws is a button with the page's own data attributes, so the page keeps handling the clicks.
 
    window.__G__PlanDay
-     row(day)     the List view's row: the date (weekday over its number) on the left, then body(day)
+     cRow(day)    the List view's row, compact (13 Dec 2026): one line a day that opens to show it (see The compact list)
      body(day)    what the day holds, in order: a clash, the things planned outside its parts, then its parts (Morning,
                   Daytime, Night: 12 Dec 2026), each a quiet label over what is in it. A match is said once, in the part it kicks
                   off in, with where to watch it under it (11 Dec 2026, Mopo: the clean-up mock, built)
@@ -253,11 +253,6 @@
     if (!v.has && !blk) return h + '<p class="rb-r-free">Nothing planned yet</p>';
     return h + blk + (P.after.length ? '<ul class="rb-things rb-things--after">' + P.after.map(thing).join('') + '</ul>' : '');
   }
-  function row(v) {
-    var sel = !!v.sel;
-    return '<li class="rb-row' + (sel ? ' is-sel' : '') + (v.has ? '' : ' is-free') + '" data-d="' + v.d + '"' + (sel ? ' aria-current="true"' : '') + '>' +
-      '<span class="rb-r-date" id="rb-r-' + v.d + '" tabindex="-1"><small aria-hidden="true">' + esc(v.date.wd) + '</small><b aria-hidden="true">' + v.date.n + '</b><span class="visually-hidden">' + esc(v.date.label) + '</span></span><div class="rb-r-b">' + body(v) + '</div></li>';
-  }
   /* ---------- The compact list (13 Dec 2026, asked for): a quick overview of the trip ----------
      cRow(day) draws a List view row closed to one line a day: the date, the match and its kick-off, and how full the day is
      (a mark for each of Morning, Daytime and Night, and a count). Opened, the day lists each thing by name under its part;
@@ -378,8 +373,8 @@
       });
     }
     if (on && !inner) inner = '<p class="rb-r-free">Nothing planned yet</p>';
-    return '<li class="rb-row rb-row--c' + (on ? ' is-open' : '') + (v.has ? '' : ' is-free') + (v.clash ? ' is-clash' : '') + (many ? ' is-run' : '') + '" data-d="' + v.d + '"' + (many ? ' data-dz="' + v.z + '"' : '') + '>' + head +
+    return '<li class="rb-row rb-row--c' + (v.sel ? ' is-sel' : '') + (on ? ' is-open' : '') + (v.has ? '' : ' is-free') + (v.clash ? ' is-clash' : '') + (many ? ' is-run' : '') + '" data-d="' + v.d + '"' + (many ? ' data-dz="' + v.z + '"' : '') + '>' + head +
       '<div class="rb-c-body" id="' + id + '"' + (on ? '' : ' hidden') + '>' + inner + '</div></li>';
   }
-  window.__G__PlanDay = { row: row, cRow: cRow, body: body, clash: clash, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
+  window.__G__PlanDay = { cRow: cRow, body: body, clash: clash, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
 })();

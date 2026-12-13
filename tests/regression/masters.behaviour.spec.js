@@ -125,29 +125,48 @@ test.describe('Plan day on the test bed', () => {
     expect(errs).toEqual([]);
   });
 
+  test('the row is the List view\'s compact row: it opens with the day and its things open, and each opens and closes again', async ({ page: p }) => {
+    const pd = await draw(p, 'day=nsw&plan=half');
+    const head = pd.locator('.rb-c-h');
+    await expect(head).toHaveAttribute('aria-expanded', 'true');
+    await expect(pd.locator('.rb-c-date')).toHaveText('Sat 2 Oct');
+    await expect(pd.locator('.rb-c-m')).toContainText('England v Tonga · 7:45pm');
+    const idea = pd.locator('.rb-ci-h', { hasText: 'Bondi to Coogee coastal walk' });
+    await expect(idea).toHaveAttribute('aria-expanded', 'true');
+    await idea.click();
+    await expect(pd.locator('.rb-ci-h', { hasText: 'Bondi to Coogee coastal walk' })).toHaveAttribute('aria-expanded', 'false');
+    await expect(pd.locator('.rb-ci-h', { hasText: 'Bondi to Coogee coastal walk' })).toBeFocused();
+    await pd.locator('.rb-c-h').click();
+    await expect(pd.locator('.rb-c-h')).toHaveAttribute('aria-expanded', 'false');
+    await expect(pd.locator('.rb-c-body')).toBeHidden();
+    await expect(pd.locator('.rb-c-h')).toBeFocused();
+    await pd.locator('.rb-c-h').click();
+    await expect(pd.locator('.rb-c-body')).toBeVisible();
+  });
+
   test('a Watch day reads as Phase 2 draws it: no eyebrow, the match in the part it kicks off in, the fan zone under it', async ({ page: p }) => {
     const pd = await draw(p, 'day=watch&arrive=1');
     await expect(pd.locator('.rb-r-k')).toHaveCount(0);    // the clean-up (11 Dec 2026): the sheet's title says the kind of day
     const part = pd.locator('.v1-bd-b.is-match');
-    await expect(part.locator('.rb-it--m .rb-nm')).toHaveText('England v Tonga');
+    await expect(part.locator('.rb-ci--m .rb-ci-n')).toHaveText('England v Tonga');   // the compact row (13 Dec 2026)
     await expect(part.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'false');
     expect(await pd.locator('.v1-bd-l').allInnerTexts()).toEqual(['Morning', 'Daytime', 'Night']);
     const added = await draw(p, 'day=watch&fan=1');
     await expect(added.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
-    await expect(added.locator('.v1-bd-b.is-match .rb-nm')).toHaveText('England v Tonga');   // said once, not again as Watching…
+    await expect(added.locator('.v1-bd-b.is-match .rb-ci-n')).toHaveText('England v Tonga');   // said once, not again as Watching…
   });
 
   test('each switch shows its state: a clash chosen, Show more ideas, Move opens a calendar, Staying longer, the row picked, long names', async ({ page: p }) => {
     await expect((await draw(p, 'day=clash')).locator('[data-cl-done]')).toHaveCount(0);
     await expect((await draw(p, 'day=clash&pick=1')).locator('[data-cl-pick][aria-pressed="true"]')).toHaveCount(1);
     await expect((await draw(p, 'ideas=1')).locator('.v1-bd-fl .v1-ir')).toHaveCount(2);
-    await expect((await draw(p, 'plan=half')).locator('.rb-act[data-open="move:i:x"]')).toHaveAttribute('aria-haspopup', 'dialog');   // Move opens the page's calendar (11 Dec 2026)
+    await expect((await draw(p, 'plan=half')).locator('.v1-bd-mi[data-open="move:i:x"]')).toHaveAttribute('aria-haspopup', 'dialog');   // Change day, in the idea's menu, opens the page's calendar
     const last = await draw(p, 'last=1');
     await expect(last.locator('[data-bd-stay-open]')).toHaveAttribute('aria-expanded', 'false');   // Stay longer, beside Heading home
     await expect(last.locator('.v1-stp')).toHaveCount(0);
     await expect((await draw(p, 'last=1&stay=1')).locator('.v1-bd-stay-n')).toHaveText('Your last day becomes Mon 4 Oct.');
     await expect((await draw(p, 'sel=1')).locator('.rb-row')).toHaveClass(/is-sel/);
-    await expect((await draw(p, 'day=nsw&long=1')).locator('.rb-it--m .rb-nm')).toHaveText('South Africa v New Zealand');
+    await expect((await draw(p, 'day=nsw&long=1')).locator('.rb-ci--m .rb-ci-n')).toHaveText('South Africa v New Zealand');
     // In the sheet, as in the row, the match is said once, in its part; Show more ideas is the sheet's own list instead
     const sh = await draw(p, 'as=sheet&day=nsw');
     await expect(sh.locator('.v1-bd-b.is-match .rb-nm')).toHaveCount(1);
