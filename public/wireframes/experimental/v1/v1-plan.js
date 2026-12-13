@@ -166,7 +166,7 @@
     root.innerHTML = '<div class="rb-out" id="rb-out"></div><div class="rb-nar"><p id="rb-nar-1"></p><p id="rb-nar-2"></p></div><div class="rb-view" id="rb-view" role="group" aria-label="Show your days as">' +
       '<button type="button" class="rb-view-b" data-rb-view="cal">Calendar</button><button type="button" class="rb-view-b" data-rb-view="list">List</button><button type="button" class="rb-view-b" data-rb-view="map">Map</button></div>' +
       '<section class="pc" id="pc" aria-label="Your days, as a calendar"></section><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>' +
-      '<section class="rb-map" id="rb-map" aria-label="Your days on a map" hidden><div class="rb-map-days" role="group" aria-label="Day to show"></div><div class="rb-map-box"></div><div class="rb-map-sum" aria-live="polite"></div></section>';
+      '<section class="rb-map" id="rb-map" aria-label="Your days on a map" hidden><div class="rb-map-days" role="group" aria-label="Day to show"></div><div class="rb-map-box"></div><div class="rb-map-sum"></div></section>';
     calEl = root.querySelector('#pc'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); viewEl = root.querySelector('#rb-view'); mapEl = root.querySelector('#rb-map');
     // The trip's opening sentences, quietly, above the calendar (9 Dec 2026, asked for): the same words and controls as the plan page's
     L.register(root.querySelector('#rb-nar-1'), root.querySelector('#rb-nar-2'), 'rb-nar-');
@@ -680,35 +680,98 @@
      here from the page while the view shows (v1-narrative.js, tp.tripMapDay, which says what it draws). Under the map, the
      day's stops in the order it joins them, each opening what its pin opens; a day with nothing planned says so and opens
      the day's sheet, where its ideas are. Calendar shows when things happen and List what each day holds; Map is where. */
-  var mapD = null, mapChips = '';
+  /* Free days fold (13 Dec 2026, asked for: the planned days should read in order without empty days breaking them up, and
+     the empty days still show, with no other tab or toggle). Each run of days with nothing on it is one slim dashed chip
+     where those days fall, "2 free" (or "1 free"). Tapped, the map shows only where they stay, and a small card lists those
+     days, each with Find ideas for this day. Previous and next under the map, and a swipe across the day's stops, go from
+     one planned day straight to the next. */
+  var mapD = null, mapChips = '', mapFree = false;
   function tlUp() { var t = document.getElementById('tp-tl'); return !!t && t.classList.contains('is-open'); }
   function mapGive() { if (tp.tripMapDay) tp.tripMapDay.hide(); }
-  function dayHas(M, d) { var g = tp.stayGrid && tp.stayGrid(), r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return !!r && ['am', 'pm', 'ev'].some(function (b) { return r[b] && (r[b].s === 'used' || r[b].s === 'match' || r[b].away); }); }
-  function drawMap(M) {
-    var a = M.range ? M.range.a : null, z = M.range ? M.range.z : null; if (a === null) { mapGive(); return; }
-    if (mapD === null || mapD < a || mapD > z) { mapD = a; for (var q = a; q <= z; q++) if (dayHas(M, q)) { mapD = q; break; } }
-    var h = '';
+  function dayHas(d) { var g = tp.stayGrid && tp.stayGrid(), r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return !!r && ['am', 'pm', 'ev'].some(function (b) { return r[b] && (r[b].s === 'used' || r[b].s === 'match' || r[b].away || r[b].travel); }) || (tp.tripMapDay && tp.tripMapDay.dayStops(d).stops.length > 0); }
+  // The trip's days as chips: a planned day each, and each run of free days as one
+  function mapUnits(M) {
+    var out = [], a = M.range.a, z = M.range.z;
     for (var d = a; d <= z; d++) {
-      var p = dayLabel(d).split(' ');
-      h += '<button type="button" class="rb-mc' + (dayHas(M, d) ? ' has' : '') + '" data-rb-mday="' + d + '" aria-pressed="' + (d === mapD) + '" aria-label="' + esc(dayLabel(d)) + '"><span class="rb-mc-w">' + p[0] + '</span><span class="rb-mc-n">' + p[1] + '</span><i aria-hidden="true"></i></button>';
+      if (dayHas(d)) { out.push({ a: d, z: d, free: false }); continue; }
+      var last = out[out.length - 1]; if (last && last.free && last.z === d - 1) last.z = d; else out.push({ a: d, z: d, free: true });
     }
+    return out;
+  }
+  function unitAt(U, d) { return U.filter(function (u) { return d >= u.a && d <= u.z; })[0] || U[0]; }
+  function freeLabel(u) { var n = u.z - u.a + 1; return (n === 1 ? dayLabel(u.a) : u.a + 1 === u.z ? dayLabel(u.a).replace(/ \w+$/, '') + ' and ' + dayLabel(u.z) : dayLabel(u.a).replace(dayLabel(u.z).slice(-4), '') + ' to ' + dayLabel(u.z)) + ', ' + n + (n === 1 ? ' free day' : ' free days'); }
+  var mapU = [];
+  function drawMap(M) {
+    if (!M.range) { mapGive(); return; }
+    var U = mapU = mapUnits(M);
+    if (mapD === null || mapD < M.range.a || mapD > M.range.z) { var f0 = U.filter(function (u) { return !u.free; })[0] || U[0]; mapD = f0.a; }
+    var cu = unitAt(U, mapD); mapD = cu.a; mapFree = cu.free;
+    var h = U.map(function (u) {
+      if (u.free) return '<button type="button" class="rb-mc rb-mc--free" data-rb-mday="' + u.a + '" aria-pressed="' + (u === cu) + '" aria-label="' + esc(freeLabel(u)) + '"><span class="rb-mc-f">' + (u.z - u.a + 1) + ' free</span></button>';
+      var p = dayLabel(u.a).split(' ');
+      return '<button type="button" class="rb-mc" data-rb-mday="' + u.a + '" aria-pressed="' + (u === cu) + '" aria-label="' + esc(dayLabel(u.a)) + '"><span class="rb-mc-w">' + p[0] + '</span><span class="rb-mc-n">' + p[1] + '</span></button>';
+    }).join('');
     var row = mapEl.querySelector('.rb-map-days');
     if (h !== mapChips) { row.innerHTML = h; mapChips = h; }
     if (!tlUp() || !tp.tripMapDay) return;
-    tp.tripMapDay.show(mapEl.querySelector('.rb-map-box'), mapD);
-    tp.tripMapDay.day(mapD);
+    tp.tripMapDay.show(mapEl.querySelector('.rb-map-box'), mapD, mapFree);
+    tp.tripMapDay.day(mapD, mapFree, mapFree ? freeLabel(cu) : '');
     mapSum();
   }
-  function mapSum() {
-    var DS = tp.tripMapDay.dayStops(mapD), h = '<h3 class="rb-map-h">' + esc(dayLabel(mapD)) + '</h3>';
-    if (DS.stops.length) h += '<ol class="rb-map-ol">' + DS.stops.map(function (o) {
-      return '<li><span class="rb-map-n" aria-hidden="true">' + o.n + '</span><span class="rb-map-b"><button type="button" class="rb-map-t" data-open="' + esc(o.open) + '" aria-haspopup="dialog">' + esc(o.label) + '</button>' +
-        (o.sub || o.parts.length ? '<span class="rb-map-k">' + esc([o.sub || '', o.parts.join(' and ').replace(/ and (.)/g, function (m, c) { return ' and ' + c.toLowerCase(); })].filter(Boolean).join(' \u00b7 ')) + '</span>' : '') + '</span></li>';
-    }).join('') + '</ol>';
-    DS.far.filter(function (f) { return f.city; }).forEach(function (f) { h += '<p class="rb-map-far">' + esc(f.label) + ': <span class="provenance-gap">' + esc(tp.tripMapDay.farTime(f.ll)) + '</span> from ' + esc(K.placesOf()[0] || 'where you\u2019re staying') + '.</p>'; });
-    if (!DS.stops.length && !DS.far.length) h += '<p class="rb-map-none">Nothing planned on ' + esc(dayLabel(mapD)) + ' yet.</p><button type="button" class="rb-act rb-map-ideas" data-rb-mideas="' + mapD + '" aria-haspopup="dialog">See ideas for this day</button>';
-    mapEl.querySelector('.rb-map-sum').innerHTML = h;
+  // The planned days either side of what is showing: previous and next skip the free runs
+  function mapStep(dir) {
+    var cu = unitAt(mapU, mapD), P = mapU.filter(function (u) { return !u.free; });
+    return dir < 0 ? P.filter(function (u) { return u.z < cu.a; }).pop() || null : P.filter(function (u) { return u.a > cu.z; })[0] || null;
   }
+  function mapSum() {
+    var cu = unitAt(mapU, mapD), h = '', prev = mapStep(-1), next = mapStep(1), P = mapU.filter(function (u) { return !u.free; });
+    // Previous and next, named for where they go, gone at either end
+    h += '<div class="rb-map-step">' + (prev ? '<button type="button" class="rb-map-sb" data-rb-mstep="' + prev.a + '"><span aria-hidden="true">\u2190 </span>' + esc(dayLabel(prev.a)) + '<span class="visually-hidden">, previous planned day</span></button>' : '<span></span>') +
+      (next ? '<button type="button" class="rb-map-sb" data-rb-mstep="' + next.a + '">' + esc(dayLabel(next.a)) + '<span class="visually-hidden">, next planned day</span><span aria-hidden="true"> \u2192</span></button>' : '') + '</div>';
+    var body = '';
+    if (cu.free) {
+      var n = cu.z - cu.a + 1, rows = '';
+      for (var d = cu.a; d <= cu.z; d++) rows += '<li><span class="rb-map-fd">' + esc(dayLabel(d)) + '</span><button type="button" class="rb-act" data-rb-mideas="' + d + '" aria-haspopup="dialog">Find ideas for this day<span class="visually-hidden">, ' + esc(dayLabel(d)) + '</span></button></li>';
+      body = '<div class="rb-map-free"><h3 class="rb-map-h">' + (n === 1 ? '1 free day' : n + ' free days') + '</h3><p class="rb-map-none">Nothing planned yet.</p><ul class="rb-map-fl">' + rows + '</ul></div>';
+    } else {
+      var DS = tp.tripMapDay.dayStops(mapD);
+      body = '<h3 class="rb-map-h">' + esc(dayLabel(mapD)) + '</h3>';
+      if (DS.stops.length) body += '<ol class="rb-map-ol">' + DS.stops.map(function (o) {
+        return '<li><span class="rb-map-n" aria-hidden="true">' + o.n + '</span><span class="rb-map-b"><button type="button" class="rb-map-t" data-open="' + esc(o.open) + '" aria-haspopup="dialog">' + esc(o.label) + '</button>' +
+          (o.sub || o.parts.length ? '<span class="rb-map-k">' + esc([o.sub || '', o.parts.join(' and ').replace(/ and (.)/g, function (m, c) { return ' and ' + c.toLowerCase(); })].filter(Boolean).join(' \u00b7 ')) + '</span>' : '') + '</span></li>';
+      }).join('') + '</ol>';
+      DS.far.filter(function (f) { return f.city; }).forEach(function (f) { body += '<p class="rb-map-far">' + esc(f.label) + ': <span class="provenance-gap">' + esc(tp.tripMapDay.farTime(f.ll)) + '</span> from ' + esc(K.placesOf()[0] || 'where you\u2019re staying') + '.</p>'; });
+    }
+    var sum = mapEl.querySelector('.rb-map-sum');
+    sum.innerHTML = h + '<div class="rb-map-body">' + body + '</div>';
+  }
+  // Going to another chip: the chip is marked, the map glides, the day's stops slide in from the side they come from
+  function mapGo(d, from) {
+    var was = mapD, U = mapU, nu = unitAt(U, d); if (!nu || nu.a === was) return;
+    mapD = nu.a; mapFree = nu.free;
+    mapEl.querySelectorAll('[data-rb-mday]').forEach(function (x) { x.setAttribute('aria-pressed', String(+x.dataset.rbMday === nu.a)); });
+    mapChips = mapEl.querySelector('.rb-map-days').innerHTML;
+    var chip = mapEl.querySelector('[data-rb-mday="' + nu.a + '"]');
+    if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+    tp.tripMapDay.day(nu.a, nu.free, nu.free ? freeLabel(nu) : '');
+    mapSum();
+    var bd = mapEl.querySelector('.rb-map-body');
+    if (bd && !reduce.matches && bd.animate) bd.animate([{ opacity: 0, transform: 'translateX(' + (nu.a > was ? 32 : -32) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, 0, 0, 1)' });
+    var P = U.filter(function (u) { return !u.free; }), k = P.indexOf(nu), n = nu.free ? 0 : tp.tripMapDay.dayStops(nu.a).stops.length;
+    tp.say(nu.free ? freeLabel(nu) + '.' : dayLabel(nu.a) + ', ' + (n ? n + (n === 1 ? ' stop' : ' stops') : 'away') + ', planned day ' + (k + 1) + ' of ' + P.length + '.');
+    if (from === 'step') { var f = mapEl.querySelector('[data-rb-mstep="' + (mapStep(nu.a > was ? 1 : -1) || {}).a + '"]') || mapEl.querySelector('.rb-map-sb'); if (f) f.focus({ preventScroll: true }); }
+  }
+  // A swipe across the day's stops goes to the planned day before or after (the map itself pans, so it is not swiped)
+  (function () {
+    var sx = null, sy = 0;
+    root.addEventListener('pointerdown', function (e) { if (!e.target.closest('#rb-map .rb-map-sum') || e.pointerType === 'mouse') { sx = null; return; } sx = e.clientX; sy = e.clientY; });
+    root.addEventListener('pointerup', function (e) {
+      if (sx === null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      var to = mapStep(dx < 0 ? 1 : -1); if (to) mapGo(to.a);
+    });
+    root.addEventListener('pointercancel', function () { sx = null; });
+  })();
   document.getElementById('tp-phone').addEventListener('tp:tlclose', mapGive);
   function building() { return !!(window.tpFlowC && window.tpFlowC.step()); }
   // A sheet over the plan has closed (focus is back in the plan, or the stack says so): what was planned in it arrives
@@ -783,15 +846,8 @@
     var ds = b.dataset;
     if (ds.rbView) { if (view !== ds.rbView) { view = ds.rbView; sel = null; render(); root.querySelector('[data-rb-view="' + view + '"]').focus({ preventScroll: true }); tp.say(view === 'list' ? 'Your days as a list.' : view === 'map' ? 'Your days on a map, ' + dayLabel(mapD) + '.' : 'Your days as a calendar.'); } return; }
     // Map: a day chip shows that day; a day with nothing planned opens its sheet, where its ideas are
-    if (ds.rbMday !== undefined) {
-      var md = +ds.rbMday; if (md === mapD) return; mapD = md;
-      mapEl.querySelectorAll('[data-rb-mday]').forEach(function (x) { x.setAttribute('aria-pressed', String(+x.dataset.rbMday === md)); });
-      mapChips = mapEl.querySelector('.rb-map-days').innerHTML;
-      b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
-      tp.tripMapDay.day(md); mapSum();
-      var n = tp.tripMapDay.dayStops(md).stops.length;
-      tp.say(dayLabel(md) + ', ' + (n ? n + (n === 1 ? ' stop.' : ' stops.') : 'nothing planned yet.')); return;
-    }
+    if (ds.rbMday !== undefined) { mapGo(+ds.rbMday); return; }
+    if (ds.rbMstep !== undefined) { mapGo(+ds.rbMstep, 'step'); return; }
     if (ds.rbMideas !== undefined) { openDay(+ds.rbMideas, b); return; }
     // A day on the calendar opens its sheet over the plan, or on desktop its sidebar beside it. With the sidebar up,
     // another day turns it to that day, and the day it shows closes it

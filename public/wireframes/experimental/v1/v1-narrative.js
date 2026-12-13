@@ -757,7 +757,8 @@
     });
     // The grounds they are going to, every day, as fixed markers: framed only when the day has nothing else to show
     var bare = !P.some(function (p) { return p.num; }) && !DS.far.length;
-    going().forEach(function (x) { if (G.venues[x.venue]) add({ kind: x.maybe ? 'maybe' : 'stadium', key: x.venue, lit: x.venue, label: VN(x.venue), ll: G.venues[x.venue], own: 1, nofit: !bare }); });
+    // A run of free days (the sheet's free chip): where they stay only
+    if (!mode.bare) going().forEach(function (x) { if (G.venues[x.venue]) add({ kind: x.maybe ? 'maybe' : 'stadium', key: x.venue, lit: x.venue, label: VN(x.venue), ll: G.venues[x.venue], own: 1, nofit: !bare }); });
     mode.far = DS.far; mode.stops = DS.stops;
     // Towards each place off the map, as far as the drawn map goes (a little short of its edge): framed, so the way there shows
     var b0 = px(baseLL());
@@ -814,15 +815,15 @@
   var lentH = 0;
   tp.tripMapDay = {
     // Into the sheet's Map view, showing day d. The page keeps the map's place, so nothing behind the sheet moves
-    show: function (host, d) {
+    show: function (host, d, bare) {
       if (!host || full || busy) return;
       if (!mode) { lentH = slot.offsetHeight; if (lentH) slot.style.height = lentH + 'px'; }
-      var moved = box.parentNode !== host; mode = { d: d };
+      var moved = box.parentNode !== host; mode = { d: d, bare: !!bare };
       if (moved) { host.appendChild(box); box.classList.add('is-day'); fullBtn.hidden = true; box.setAttribute('aria-label', 'Map of ' + K.dayLabel(d)); cam = null; userMoved = false; state.lit = ''; }
       draw();
     },
     // Another day: the map glides to it, its stops numbered and joined
-    day: function (d) { if (!mode || mode.d === d) return; mode.d = d; state.lit = ''; userMoved = false; box.setAttribute('aria-label', 'Map of ' + K.dayLabel(d)); draw(); },
+    day: function (d, bare, label) { if (!mode || (mode.d === d && mode.bare === !!bare)) return; mode.d = d; mode.bare = !!bare; state.lit = ''; userMoved = false; box.setAttribute('aria-label', 'Map of ' + (label || K.dayLabel(d))); draw(); },
     stops: function () { return mode ? { stops: mode.stops || [], far: mode.far || [] } : null; },
     // Back to the page, framed as it was before
     hide: function () {
