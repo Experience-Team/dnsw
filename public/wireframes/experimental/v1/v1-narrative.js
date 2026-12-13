@@ -106,7 +106,7 @@
      ground opens the stadium's own sheet (9 Dec 2026: the ground and how to get there, then the matches there); a fan zone or
      pub opens a place sheet of its own; where they stay opens a small card with Change. No pin opens a form. */
   function opens(p) {
-    if (p.kind === 'idea') return p.open || '';
+    if (p.kind === 'idea' || p.kind === 'step') return p.open || '';
     if (p.kind === 'added') { var x = p.items[0], id = String(x.id); return x.kind === 'poi' ? 'poi:' + x.poi : id.indexOf('i:') === 0 ? 'idea:' + id : 'item:' + id; }
     if (p.kind === 'spot' || p.kind === 'fan') return 'fs:' + (p.spot || p.fan).id;
     if (p.kind === 'stadium' || p.kind === 'maybe' || p.kind === 'extra') return 'stadium:' + p.lit;
@@ -122,6 +122,7 @@
   }
   var STAY_AT_KM = 2;
   function mapPoints() {
+    if (mode) return dayPoints(mode.d);
     var P = [], names = {};
     function add(p) { if (!p.ll || names[p.label]) return; names[p.label] = 1; p.w = px(p.ll); P.push(p); }
     var t = tp.state.trip || {};
@@ -180,7 +181,7 @@
      no other label or pin (right, left, then below or above them, then under or over the pin). Then the switched-on pins, one at a
      time: a pin is shown only if it and its name fit without touching anything already placed; the rest wait for a closer zoom.
      Last, the base map's own names, only where nothing else is. */
-  var ORDER = { stay: 0, stadium: 1, fan: 2, maybe: 3, extra: 4, added: 5, stop: 6, idea: 8, spot: 9 };
+  var ORDER = { stay: 0, step: 1, stadium: 2, fan: 2, maybe: 3, extra: 4, added: 5, stop: 6, idea: 8, spot: 9 };
   function rad(p) { return p.kind === 'stop' ? 5 : 9.5; }
   function hit(a, b, g) { g = g || 0; return a[0] - g < b[2] && a[2] + g > b[0] && a[1] - g < b[3] && a[3] + g > b[1]; }
   function cands(o, z) {
@@ -236,7 +237,7 @@
   }
 
   /* ---- Framing: their own places, as close as FIT_MAX allows, then out in steps until pins and names sit inside the margin ---- */
-  function fitSet(P) { return P.filter(function (p) { return p.own; }); }
+  function fitSet(P) { return P.filter(function (p) { return p.own && !p.nofit; }); }
   function fitCam(P, W, H) {
     var top = full ? swEl.offsetHeight + 16 : 0; // expanded, the switches sit across the top left
     var F = fitSet(P), aw = W - 2 * EDGE - CTL, ah = H - 2 * EDGE - top;
@@ -244,13 +245,19 @@
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     F.forEach(function (p) { x0 = Math.min(x0, p.w[0]); x1 = Math.max(x1, p.w[0]); y0 = Math.min(y0, p.w[1]); y1 = Math.max(y1, p.w[1]); });
     var lo = minS(W, H), s = Math.max(lo, Math.min(FIT_MAX, (aw - 20) / Math.max(x1 - x0, .01), (ah - 20) / Math.max(y1 - y0, .01))), R;
+    // The Map view's day that runs off the map (an away day): the framing takes in the way towards it too (ghost points)
+    var GH = mode && mode.ghost || [];
+    GH.forEach(function (g) { x0 = Math.min(x0, g[0]); x1 = Math.max(x1, g[0]); y0 = Math.min(y0, g[1]); y1 = Math.max(y1, g[1]); });
+    s = Math.max(lo, Math.min(FIT_MAX, (aw - 20) / Math.max(x1 - x0, .01), (ah - 20) / Math.max(y1 - y0, .01)));
+    var bb;
     for (;;) {
-      R = layout(s, F);
-      if ((R.bb[2] - R.bb[0] <= aw && R.bb[3] - R.bb[1] <= ah) || s <= lo + 1e-6) break;
+      R = layout(s, F); bb = R.bb.slice();
+      GH.forEach(function (g) { bb[0] = Math.min(bb[0], g[0] * s); bb[1] = Math.min(bb[1], g[1] * s); bb[2] = Math.max(bb[2], g[0] * s); bb[3] = Math.max(bb[3], g[1] * s); });
+      if ((bb[2] - bb[0] <= aw && bb[3] - bb[1] <= ah) || s <= lo + 1e-6) break;
       s = Math.max(lo, s * .94);
     }
     // The middle of what is drawn sits in the middle of the room left of the controls
-    return clampCam({ x: (R.bb[0] + R.bb[2]) / 2 / s + CTL / 2 / s, y: (R.bb[1] + R.bb[3]) / 2 / s - top / 2 / s, s: s }, W, H);
+    return clampCam({ x: (bb[0] + bb[2]) / 2 / s + CTL / 2 / s, y: (bb[1] + bb[3]) / 2 / s - top / 2 / s, s: s }, W, H);
   }
   function minS(W, H) { return Math.max(S_MIN, H / (Y1 - Y0)); }
   function clampCam(c, W, H) {
@@ -287,12 +294,14 @@
       var inView = r > 0 && l < W && bt > 0 && t < H, cut = inView && (l < 4 || r > W - 4 || t < 4 || bt > H - 4 || (r > W - pad - 40 && t < pad + 124 && bt > pad));
       var nm = pinEls[o.p.key].querySelector('b'); if (nm) nm.style.visibility = cut ? 'hidden' : '';
     });
+    farDraw(W, H, tx, ty);   // after the pins, so its labels can keep clear of them
   }
   function pinClass(o) {
     var p = o.p, lit = state.lit && state.lit === p.lit;
     return 'v1-tm-pin is-' + p.kind + (p.spot ? ' is-' + (p.spot.kind === 'fan_zone' || p.spot.kind === 'fan_village' ? 'fz' : 'pub') : '') + (lit ? ' is-lit' : '') + (state.lit && !lit ? ' is-dim' : '');
   }
   function pinLabel(p) {
+    if (p.num) return p.label + ', stop ' + p.num + ' on ' + K.dayLabel(mode ? mode.d : 0);
     var what = { stay: 'where you’re staying', stadium: 'stadium, on your plan', maybe: 'stadium, a later round is on', fan: 'fan zone, on your plan', extra: 'stadium', added: 'on your plan', idea: 'idea', stop: 'stop on the way' }[p.kind] || (p.spot ? (KINDS[p.spot.kind] || 'Fan zone').toLowerCase() : '');
     return p.label + ', ' + what + (p.stay ? ', near where you\u2019re staying' : '');
   }
@@ -307,7 +316,8 @@
         el.dataset.pin = k; el.innerHTML = '<i></i><b></b>'; pins.appendChild(el);
       }
       if (o.p.kind !== 'stop') { var op = opens(o.p); if (op) el.dataset.open = op; else delete el.dataset.open; }
-      el.className = pinClass(o);
+      el.className = pinClass(o) + (o.p.num ? ' is-num' : '');
+      var dot = el.firstChild, nt = o.p.num ? String(o.p.num) : ''; if (dot.textContent !== nt) dot.textContent = nt;
       if (o.p.kind !== 'stop') el.setAttribute('aria-label', pinLabel(o.p));
       el.style.left = o.u.toFixed(1) + 'px'; el.style.top = o.v.toFixed(1) + 'px';
       var b = el.lastChild;
@@ -319,6 +329,7 @@
     namesEl.innerHTML = L.names.map(function (n) { return '<span class="v1-tm-nm is-' + n.n[5] + '" style="left:' + (n.u - n.w / 2).toFixed(1) + 'px;top:' + (n.v - n.h / 2).toFixed(1) + 'px">' + esc(n.n[0]) + '</span>'; }).join('');
     // The route between: from the nearer place they stay to each ground (or the fan zone)
     var shown = L.it.filter(function (o) { return !o.hide; }), stays = shown.filter(function (o) { return o.p.kind === 'stay'; }), lines = '';
+    if (mode) { routesEl.innerHTML = dayRoute(shown, stays); moreEl.hidden = true; return; }
     shown.forEach(function (o) {
       if (!o.p.going || !stays.length) return;
       var lit = state.lit && state.lit === o.p.lit;
@@ -540,7 +551,7 @@
     if (pb) return; // a pin opens the page's own sheet for it (its data-open, or Where you're staying), handled by the page
     // The map itself: a ringed pin is let go; otherwise the small map expands (the icon in its corner says so)
     if (state.lit) { light(''); return; }
-    if (!full) setFull(true);
+    if (!full && !mode) setFull(true);
   });
   // Pinch on a trackpad (and Ctrl with the wheel) zooms; a plain wheel scrolls the page, except on the expanded map, which has no page under it
   box.addEventListener('wheel', function (e) {
@@ -693,6 +704,134 @@
     });
     var ms = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.day - b.day || (K.kickMins(a.f.k) || 0) - (K.kickMins(b.f.k) || 0); });
     return (some.length && tp.noNswBlock ? tp.noNswBlock(some, ms) : ''); // a team with no match inside the days gets no line here (28 Nov 2026); the dates step still says so
+  };
+
+  /* ---------- The plan's Map view (13 Dec 2026, asked for) ----------
+     The Your plan sheet has Calendar, List and Map. The main trip map above is for finding things: what is out there, ideas,
+     fan zones. The Map view answers another question: does my plan work on the ground? It shows one day at a time (the
+     sheet's day chips, v1-plan.js): where they stay and the grounds they are going to as fixed markers, and that day's planned
+     things numbered in the order of the day (Morning, Daytime, Night), joined from where they stay and back (the way back is
+     fainter). Nothing to browse, no ideas, no switches. A day at a match interstate, or travelling to or from one, and a planned
+     place beyond the drawn map, run off the map's edge towards it with how far it is. It is the same map, lent to the sheet
+     while the view shows and given back when it closes, so it pans, zooms and opens pins the same way. Drive times are rough
+     (straight line, plus a fifth, at 90 km/h), sample. */
+  var mode = null, FAR_LL = { Brisbane: [-27.468, 153.028], Adelaide: [-34.928, 138.601], Melbourne: [-37.814, 144.963], Perth: [-31.951, 115.861], Townsville: [-19.259, 146.818] };
+  var PARTS = [['am', 'Morning'], ['pm', 'Daytime'], ['ev', 'Night']];
+  function onMap(ll) { return !!ll && ll[1] > B.lon0 && ll[1] < B.lon1 && ll[0] > B.lat0 && ll[0] < B.lat1; }
+  function baseLL() { var n = K.placesOf()[0]; return (n && G.places[n]) || G.places['Sydney CBD']; }
+  function farTime(ll) {
+    var h = K.kmBetween(baseLL(), ll) * 1.2 / 90;
+    return h > 16 ? 'a flight away' : h < 1 ? 'about ' + Math.max(10, Math.round(h * 6) * 10) + ' min by car' : 'about ' + Math.round(h) + ' hr by car';
+  }
+  // A day's stops, in the order of the day, and where it runs off the map: { stops: [{ key, label, ll, open, part, venue }], far: [{ label, ll }] }
+  function dayStops(d) {
+    var g = tp.stayGrid && tp.stayGrid(), r = g && g.rows.filter(function (x) { return x.d === d; })[0], out = [], far = [], by = {};
+    function item(id) { return tp.state.added.filter(function (x) { return x.id === id; })[0]; }
+    function push(key, o, part) { if (by[key]) { if (part && by[key].parts.indexOf(part) < 0) by[key].parts.push(part); return; } o.key = key; o.parts = part ? [part] : []; by[key] = o; out.push(o); }
+    function thing(it, part) {
+      var id = String(it.id), ll = addedLL(it); if (!ll) return;
+      push('it|' + id, { label: it.title, ll: ll, open: it.kind === 'poi' ? 'poi:' + it.poi : id.indexOf('i:') === 0 ? 'idea:' + id : 'item:' + id }, part);
+    }
+    if (r) PARTS.forEach(function (pp) {
+      var c = r[pp[0]]; if (!c) return;
+      if (c.s === 'used') { var it = item(c.id); if (it) thing(it, pp[1]); }
+      else if (c.s === 'match') {
+        if (c.w) thing(c.w, pp[1]);
+        (c.m || []).forEach(function (m) { var v = m.f && m.f.v; if (v && G.venues[v] && !m.f.a) push('gd|' + v, { label: VN(v), ll: G.venues[v], open: 'stadium:' + v, venue: v, sub: K.matchName(m.f) + (m.f.k ? ', ' + m.f.k : '') }, pp[1]); });
+      }
+      var am = c.away || c.travel;
+      if (am && am.f && am.f.a && FAR_LL[am.f.a] && !far.some(function (x) { return x.city === am.f.a; })) far.push({ city: am.f.a, ll: FAR_LL[am.f.a], label: (c.away ? 'In ' : 'Travel to and from ') + am.f.a + ' for ' + K.matchName(am.f) });
+    });
+    // Anything else on the day with a place (an option beside what is there, a fan zone or a product), after the day's own parts
+    tp.state.added.forEach(function (it) { if (it.kind !== 'match' && it.day && tp.dayOf(it.day) === d) thing(it, ''); });
+    out.forEach(function (o, i) { o.n = i + 1; if (!onMap(o.ll)) far.push({ ll: o.ll, label: o.n + ' ' + o.label, n: o.n }); });
+    return { stops: out, far: far };
+  }
+  function dayPoints(d) {
+    var P = [], seen = {}, DS = dayStops(d);
+    function add(p) { if (!p.ll || seen[p.key]) return; seen[p.key] = 1; p.w = px(p.ll); P.push(p); }
+    K.placesOf().forEach(function (n) { if (G.places[n]) add({ kind: 'stay', key: 'stay|' + n, lit: n, label: n, ll: G.places[n], own: 1 }); });
+    DS.stops.forEach(function (o) {
+      if (!onMap(o.ll)) return;
+      add(o.venue ? { kind: 'stadium', key: o.venue, lit: o.venue, label: o.label, ll: o.ll, own: 1, num: o.n } : { kind: 'step', key: o.key, lit: o.key, label: o.label, ll: o.ll, own: 1, num: o.n, open: o.open });
+    });
+    // The grounds they are going to, every day, as fixed markers: framed only when the day has nothing else to show
+    var bare = !P.some(function (p) { return p.num; }) && !DS.far.length;
+    going().forEach(function (x) { if (G.venues[x.venue]) add({ kind: x.maybe ? 'maybe' : 'stadium', key: x.venue, lit: x.venue, label: VN(x.venue), ll: G.venues[x.venue], own: 1, nofit: !bare }); });
+    mode.far = DS.far; mode.stops = DS.stops;
+    // Towards each place off the map, as far as the drawn map goes (a little short of its edge): framed, so the way there shows
+    var b0 = px(baseLL());
+    mode.ghost = DS.far.map(function (f) {
+      var w = px(f.ll), dx = w[0] - b0[0], dy = w[1] - b0[1], t = 1;
+      if (dx > 0) t = Math.min(t, (X1 - b0[0]) / dx); if (dx < 0) t = Math.min(t, (X0 - b0[0]) / dx);
+      if (dy > 0) t = Math.min(t, (Y1 - b0[1]) / dy); if (dy < 0) t = Math.min(t, (Y0 - b0[1]) / dy);
+      t = Math.max(0, t) * .85; return [b0[0] + dx * t, b0[1] + dy * t];
+    });
+    return P;
+  }
+  // From where they stay through the day's stops in order (on the map), and the way back, fainter
+  function dayRoute(shown, stays) {
+    var st = shown.filter(function (o) { return o.p.num; }).sort(function (a, b) { return a.p.num - b.p.num; });
+    if (!stays.length || !st.length) return '';
+    var h = stays[0], pt = function (o) { return o.u.toFixed(1) + ' ' + o.v.toFixed(1); }, d = 'M' + pt(h);
+    st.forEach(function (o) { d += ' L' + pt(o); });
+    return '<path class="v1-tm-route is-day" d="' + d + '"/><path class="v1-tm-route is-home" d="M' + pt(st[st.length - 1]) + ' L' + pt(h) + '"/>';
+  }
+  // Off the edge: a dashed line from where they stay to the map's edge, and a label there saying where and how far
+  var farEl = null;
+  function farDraw(W, H, tx, ty) {
+    if (!mode || !mode.far || !mode.far.length || !cam) { if (farEl) farEl.hidden = true; return; }
+    if (!farEl) { farEl = document.createElement('div'); farEl.className = 'v1-tm-far'; box.insertBefore(farEl, box.querySelector('.v1-tm-ctl')); }
+    var b = px(baseLL()), bx = tx + b[0] * cam.s, by = ty + b[1] * cam.s, M = 14, svg = '', labs = '', tips = [];
+    mode.far.forEach(function (f, i) {
+      var w = px(f.ll), dx = tx + w[0] * cam.s - bx, dy = ty + w[1] * cam.s - by, t = 1e9;
+      if (dx > 0) t = Math.min(t, (W - M - bx) / dx); if (dx < 0) t = Math.min(t, (M - bx) / dx);
+      if (dy > 0) t = Math.min(t, (H - M - by) / dy); if (dy < 0) t = Math.min(t, (M - by) / dy);
+      if (!isFinite(t) || t <= 0) return;
+      var ex = bx + dx * t, ey = by + dy * t, ang = Math.atan2(dy, dx), ah = 'M' + (ex - 9 * Math.cos(ang - .5)).toFixed(1) + ' ' + (ey - 9 * Math.sin(ang - .5)).toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + ' L' + (ex - 9 * Math.cos(ang + .5)).toFixed(1) + ' ' + (ey - 9 * Math.sin(ang + .5)).toFixed(1);
+      svg += '<path class="v1-tm-farln" d="M' + bx.toFixed(1) + ' ' + by.toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '"/><path class="v1-tm-farah" d="' + ah + '"/>';
+      tips.push([ex, ey]);
+      labs += '<span class="v1-tm-farl provenance-gap"><b>' + esc(f.city || f.label.replace(/^\d+ /, '')) + '</b> ' + esc(farTime(f.ll)) + '</span>';
+    });
+    farEl.hidden = false;
+    farEl.innerHTML = '<svg width="' + W + '" height="' + H + '" aria-hidden="true" focusable="false">' + svg + '</svg>' + labs;
+    /* Each label sits inside the map by its arrow's tip, below or above it, on whichever side is clear of the pins and their
+       names (and of the labels already placed); inward from the edge the arrow meets */
+    var br = box.getBoundingClientRect(), taken = [];
+    box.querySelectorAll('.v1-tm-pins .v1-tm-pin i, .v1-tm-pins .v1-tm-pin b:not([hidden])').forEach(function (el) { var r = el.getBoundingClientRect(); taken.push([r.left - br.left, r.top - br.top, r.right - br.left, r.bottom - br.top]); });
+    farEl.querySelectorAll('.v1-tm-farl').forEach(function (el, i) {
+      var t = tips[i], w = el.offsetWidth, h = el.offsetHeight, x = t[0] > W / 2 ? t[0] - w - 4 : t[0] + 4;
+      x = Math.max(8, Math.min(W - w - 8, x));
+      var best = null, bestA = 1e9;
+      [t[1] + 8, t[1] - h - 8, t[1] + 8 + h + 4, t[1] - 2 * h - 12].forEach(function (y) {
+        y = Math.max(8, Math.min(H - h - 8, y)); var r = [x, y, x + w, y + h], a = 0;
+        taken.forEach(function (q) { if (hit(r, q, 2)) a += 1; });
+        if (a < bestA) { bestA = a; best = r; }
+      });
+      el.style.left = best[0].toFixed(1) + 'px'; el.style.top = best[1].toFixed(1) + 'px'; taken.push(best);
+    });
+  }
+  var lentH = 0;
+  tp.tripMapDay = {
+    // Into the sheet's Map view, showing day d. The page keeps the map's place, so nothing behind the sheet moves
+    show: function (host, d) {
+      if (!host || full || busy) return;
+      if (!mode) { lentH = slot.offsetHeight; if (lentH) slot.style.height = lentH + 'px'; }
+      var moved = box.parentNode !== host; mode = { d: d };
+      if (moved) { host.appendChild(box); box.classList.add('is-day'); fullBtn.hidden = true; box.setAttribute('aria-label', 'Map of ' + K.dayLabel(d)); cam = null; userMoved = false; state.lit = ''; }
+      draw();
+    },
+    // Another day: the map glides to it, its stops numbered and joined
+    day: function (d) { if (!mode || mode.d === d) return; mode.d = d; state.lit = ''; userMoved = false; box.setAttribute('aria-label', 'Map of ' + K.dayLabel(d)); draw(); },
+    stops: function () { return mode ? { stops: mode.stops || [], far: mode.far || [] } : null; },
+    // Back to the page, framed as it was before
+    hide: function () {
+      if (!mode) return;
+      mode = null; state.lit = ''; box.classList.remove('is-day'); fullBtn.hidden = false; box.setAttribute('aria-label', 'Trip map');
+      if (farEl) farEl.hidden = true;
+      slot.appendChild(box); slot.style.height = ''; cam = null; userMoved = false; lastW = 0; draw();
+    },
+    farTime: farTime, dayStops: dayStops
   };
 
   /* ---------- Rendering: on every change, and the class that swaps the old sections out ---------- */
