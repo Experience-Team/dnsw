@@ -3,6 +3,13 @@
 import { test, expect } from '@playwright/test';
 import { settled } from './helpers.js';
 import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
+
+// The List view is compact (13 Dec 2026): a day opens from its row, and a thing in it from its name
+async function openRow(page, d) {
+  const h = page.locator(`.rb-row[data-d="${d}"] [data-rbc-day]`);
+  if (await h.getAttribute('aria-expanded') !== 'true') await h.click();
+  await expect(h).toHaveAttribute('aria-expanded', 'true');
+}
 // A day's sheet is headed by its date since 12 Dec 2026 ("Sat 9 Oct", or "Mon 4 to Fri 8 Oct" for a run of days), not Your day
 const DAY_HEAD = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+/;
 
@@ -464,6 +471,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await page.locator('#tp-tl-toggle').click();
     await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     const day = page.locator('.rb-row[data-d="13"]');   // Thu 14 Oct: every day is a row under the calendar (9 Dec 2026)
+    await openRow(page, 13);
     await expect(day.locator('.rb-suggest')).toHaveCount(0);   // Suggest ideas is gone (3 Dec 2026)
     await day.locator('[data-bd-fill]').first().click();
     const name = await day.locator('.v1-bd-fl .v1-ir-t').first().innerText();
@@ -476,11 +484,14 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await page.locator('#tp-tl-toggle').click();
     await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     const sat = page.locator('.rb-row[data-d="15"]');   // Sat 16 Oct, England v Wales
+    await openRow(page, 15);
+    await sat.locator('[data-rbc-it]').first().click();   // the match opens to its time, ground and travel
     await expect(sat).not.toContainText('Travel from');
     await expect(sat).toContainText('min away');
     // Sun 17 Oct, Italy v Georgia at 12:15pm takes the morning and daytime; its night stays free (12 Dec 2026), so only
     // the night offers ideas
     const sun = page.locator('.rb-row[data-d="16"]');
+    await openRow(page, 16);
     await expect(sun.locator('[data-bd-fill]')).toHaveCount(1);
     await expect(sun.locator('.v1-bd-b:has([data-bd-fill]) .v1-bd-l')).toHaveText('Night');
     // Mon 4 Oct, Fiji v Spain at 2:15pm, has one slot before the match (3 Dec 2026), so ideas fit it
@@ -493,17 +504,19 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     const before = await page.locator('#tp-tl-value').innerText();
     const det = page.locator('.rb-row[data-d="1"]');    // Sat 2 Oct, Wales v Zimbabwe in Adelaide
+    await openRow(page, 1);
     // The plan day clean-up (11 Dec 2026): no eyebrow; the match said once, in the part it kicks off in, where to watch it under it
     await expect(det.locator('.rb-r-k')).toHaveCount(0);
     const part = det.locator('.v1-bd-b.is-match');
     await expect(part.locator('.v1-bd-l')).toHaveText('Daytime');   // Morning, Daytime and Night (12 Dec 2026)
+    await part.locator('[data-rbc-it]').click();   // the match opens to when and where, and where to watch it
     await expect(part).toContainText('12:45pm Sydney time · Played in Adelaide');
     await expect(part.locator('.v1-fo')).toContainText('Watch it at');
     await expect(det.locator('.v1-bd-b').first().locator('.v1-bd-l')).toHaveText('Before the match');   // not All day
     await part.locator('.v1-fo .tp-add').click();
     await expect(det.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
     await expect(det.locator('.v1-bd-b.is-free .v1-bd-l')).toHaveText(['Night']);   // a 12:45pm kick-off takes the morning and daytime; the night stays free
-    await expect(det.locator('.rb-things')).toHaveCount(0);        // the screening is not listed again: its Add says Added
+    await expect(det.locator('.rb-c-things')).toHaveCount(0);        // the screening is not listed again: its Add says Added
     expect(await page.locator('#tp-tl-value').innerText()).not.toBe(before);
     await det.locator('.v1-fo .tp-add').click();                  // Remove
     await expect(det.locator('.v1-bd-blocks')).toContainText('Nothing planned yet');
@@ -765,6 +778,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cal.locator('.v1-pc-d.is-sel')).toHaveCount(0);
     await expect(cal.locator('.v1-pc-d[data-z="16"] .pc-th--p')).toHaveCount(1);   // what was planned shows as its photo
     await page.locator('[data-rb-view="list"]').click();
+    await openRow(page, 16);
     await expect(page.locator('.rb-row[data-d="16"]')).toContainText(name);
     await expect(cal).toBeHidden();
   });
@@ -992,6 +1006,7 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
     await page.locator('#tp-tl-toggle, .tp-tl-exp').first().click();
     await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     await settled(page);
+    await openRow(page, 13);
     const add = page.locator('button.v1-bd-add:visible', { hasText: 'Show more ideas' }).filter({ has: page.locator('text=Thu 14 Oct, daytime and night') });
     await add.scrollIntoViewIfNeeded(); await add.click(); await settled(page);
     const list = page.locator('.v1-bd-fl:visible');
@@ -1005,6 +1020,79 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
     expect(placed.slots).toEqual([{ d: 13, b: 'pm' }]);
     expect(await blocks(page, 13)).not.toMatch(/Free/);
     await expect(page.locator('.v1-bd-fl:visible')).toHaveCount(0);
+  });
+});
+
+// 13 Dec 2026, asked for: the List view is a quick overview. A day is one line (its date, its match and kick-off, a mark for
+// each part and a count); opened, its things by name under their parts; a name opens to the rest. No prices or travel
+// times until a thing is opened; the days a two-day idea takes are one row
+test.describe('Phase 2: the compact List view (13 Dec 2026)', () => {
+  test.use({ viewport: PHONE });
+
+  test('days open to names and names open to the rest; what is open is kept while the plan is open', async ({ page }) => {
+    await toPlanWith(page, ['Japan'], 'Fri 8 Oct', 'Tue 12 Oct');
+    await page.evaluate(() => {
+      const tp = window.tpPicker;
+      tp.addItem({ id: 'i:syd-opera-house', kind: 'place', idea: 'half', title: 'Sydney Opera House and the Botanic Garden', kindLabel: 'Half day', day: 'Sat 9 Oct', slots: [{ d: 8, b: 'am' }], when: 'Sat 9 Oct morning', need: 'half', dur: 'Half day' });
+      tp.addItem({ id: 'i:syd-blue-mountains', kind: 'place', idea: 'day', title: 'Blue Mountains from Katoomba', kindLabel: 'Two days or more', day: 'Sun 10 Oct', slots: [{ d: 9, b: 'am' }, { d: 9, b: 'pm' }, { d: 10, b: 'am' }, { d: 10, b: 'pm' }], when: 'Sun 10 to Mon 11 Oct', need: 'two', dur: 'Two days or more' });
+    });
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('[data-rb-view="list"]').click();
+    await settled(page);
+    const sat = page.locator('.rb-row[data-d="8"]'), head = sat.locator('[data-rbc-day]');
+    // Closed: one line, no prices or travel times, nothing inside to tab to
+    await expect(head).toHaveAttribute('aria-expanded', 'false');
+    await expect(sat.locator('.rb-c-date')).toHaveText('Sat 9 Oct');
+    await expect(sat.locator('.rb-c-m')).toContainText(/ v .* · \d{1,2}:\d{2}(am|pm)$/);
+    await expect(sat.locator('.rb-c-mk i')).toHaveCount(3);
+    await expect(sat.locator('.rb-c-n')).toHaveText('1 thing planned');
+    const seen = (l) => l.evaluate((e) => e.innerText);   // what shows, not what waits hidden
+    expect(await seen(page.locator('#rb-list'))).not.toMatch(/\$|min walk|hr away|min away/);
+    await expect(sat.locator('.rb-c-body')).toBeHidden();
+    // Opened: the names under their parts, still no price or travel time
+    await head.click();
+    await expect(head).toHaveAttribute('aria-expanded', 'true');
+    await expect(head).toBeFocused();
+    const idea = sat.locator('[data-rbc-it="i:syd-opera-house@8"]');
+    await expect(idea).toHaveText('Sydney Opera House and the Botanic Garden');
+    expect(await seen(sat.locator('.rb-c-body'))).not.toMatch(/\$|Free|min walk|hr away|min away/);
+    // An idea opens to its picture, travel time, price, what it is and its menu
+    await idea.click();
+    const card = sat.locator('.rb-ci-d:visible');
+    await expect(card.locator('.rb-img')).toHaveCount(1);
+    await expect(card.locator('.v1-bd-tt')).toContainText(/min .*· Free/);
+    await expect(card.locator('.rb-ci-p')).toContainText('Bennelong Point');
+    await expect(card.locator('[data-bd-more]')).toHaveCount(1);
+    // A two-day idea: its days are one row (13 Dec 2026, asked for: merge them), the idea once under Both days, then each day
+    const run = page.locator('.rb-row[data-d="9"]');
+    await expect(page.locator('.rb-row[data-d="10"]')).toHaveCount(0);
+    await expect(run.locator('.rb-c-date')).toHaveText('Sun 10 to Mon 11 Oct');
+    await expect(run.locator('.rb-c-mk')).toHaveCount(2);
+    await expect(run.locator('.rb-c-n')).toHaveText('1 thing planned');
+    await openRow(page, 9);
+    await expect(run.locator('.rb-c-long .v1-bd-l')).toHaveText('Both days');
+    await expect(run.locator('[data-rbc-it^="i:syd-blue-mountains@"]')).toHaveCount(1);
+    await expect(run.locator('.rb-c-dh')).toHaveText(['Sun 10 Oct', 'Mon 11 Oct']);
+    await run.locator('[data-rbc-it^="i:syd-blue-mountains@"]').click();
+    await expect(run.locator('.rb-ci-d:visible .v1-bd-tt')).toContainText('Sun 10 to Mon 11 Oct');
+    // Kept across Calendar and back; closed again when the plan next opens
+    await page.locator('[data-rb-view="cal"]').click();
+    await page.locator('[data-rb-view="list"]').click();
+    await expect(head).toHaveAttribute('aria-expanded', 'true');
+    await expect(idea).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await settled(page);
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    if (await page.locator('[data-rb-view="list"]').getAttribute('aria-pressed') !== 'true') await page.locator('[data-rb-view="list"]').click();
+    await expect(page.locator('.rb-row[data-d="8"] [data-rbc-day]')).toHaveAttribute('aria-expanded', 'false');
+    // Remove from an idea's menu: the day stays open and says what is left
+    await openRow(page, 8);
+    await page.locator('[data-rbc-it="i:syd-opera-house@8"]').click();
+    await page.locator('.rb-row[data-d="8"] .rb-ci-d:visible [data-bd-more]').click();
+    await page.locator('.rb-row[data-d="8"] [role="menuitem"]', { hasText: 'Remove' }).click();
+    await expect(page.locator('.rb-row[data-d="8"] [data-rbc-day]')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.rb-row[data-d="8"]')).not.toContainText('Sydney Opera House');
   });
 });
 
@@ -1027,6 +1115,7 @@ test.describe('Phase 2: the plan panel, trimmed (3 Dec 2026)', () => {
     await page.locator('[data-rb-view="list"]').click();   // the days are a list behind the Calendar / List choice (9 Dec 2026)
     await settled(page);
     const day = page.locator('.rb-row[data-d="13"]');   // Thu 14 Oct, nothing planned
+    await openRow(page, 13);
     const fill = day.locator('[data-bd-fill$="all"]');
     await expect(fill).toHaveCount(1);
     await fill.click();

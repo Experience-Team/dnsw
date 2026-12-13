@@ -310,8 +310,28 @@
     return false;
   }
   tp.clashClick = clashClick;
-  function rowHtml(day) { return PD.row(dayData(day, false)); }
-  function listHtml() { return M0.days.filter(function (x) { return x.inTrip || x.has; }).map(rowHtml).join(''); }
+  /* The compact List view (13 Dec 2026, asked for): a quick overview, one line a day, opened a day and a thing at a time.
+     What is open is kept while the plan is open (openDays, openIts) and starts closed each time it opens */
+  var openDays = {}, openIts = {};
+  /* Days a two-day idea (or a longer trip) takes are one row (13 Dec 2026, asked for: merge them), under the run's dates.
+     listUnit(d) is the row a day is in: [first, last] */
+  function listed(x) { return x.inTrip || x.has; }
+  function listUnit(d) {
+    var l = longSpan(d); if (!l) return [d, d];
+    var a = Math.max(l[0], d), z = Math.min(l[1], d);
+    while (a > l[0] && M0.byD[a - 1] && listed(M0.byD[a - 1])) a--;
+    while (z < l[1] && M0.byD[z + 1] && listed(M0.byD[z + 1])) z++;
+    return [a, z];
+  }
+  function cv(day) { return Object.assign(dayData(day, false), { compact: { open: !!openDays[day.d], its: openIts } }); }
+  function rowHtml(day) {
+    var u = listUnit(day.d); if (u[1] === u[0]) return PD.cRow(cv(day));
+    var ds = []; for (var d = u[0]; d <= u[1]; d++) ds.push(cv(M0.byD[d]));
+    return PD.cRow(Object.assign({}, ds[0], { z: u[1], date: { label: spanLabel(u[0], u[1]) }, days: ds, has: ds.some(function (x) { return x.has; }), clash: ds.map(function (x) { return x.clash; }).filter(Boolean)[0] || null }));
+  }
+  function listHtml() { var out = [], to = -1; M0.days.filter(listed).forEach(function (x) { if (x.d <= to) return; to = listUnit(x.d)[1]; out.push(rowHtml(x)); }); return out.join(''); }
+  function rowOf(d) { return listEl && M0 ? listEl.querySelector('.rb-row[data-d="' + listUnit(d)[0] + '"]') : null; }
+  function headOf(d) { return M0 ? document.getElementById('rb-r-' + listUnit(d)[0]) : null; }
 
 
   /* ---------- The day's sheet (9 Dec 2026, asked for) ----------
@@ -446,8 +466,9 @@
     if (!M0) render(); if (!M0 || !M0.byD[d]) return;
     if (daySheetUp()) { swapDay(d, '.pd-t'); return; }
     if (view === 'cal' && !building()) { openDay(d, calEl && calEl.querySelector('[data-z="' + d + '"]')); return; }
+    var ud = listUnit(d)[0]; if (!openDays[ud]) { openDays[ud] = true; render(); }   // the compact list: the day comes open
     goTo(d, false);
-    var head = document.getElementById('rb-r-' + d); if (head) head.focus({ preventScroll: true });
+    var head = headOf(d); if (head) head.focus({ preventScroll: true });
     tp.say(dayLabel(d) + '.');
   }
   // The open day's sheet turns to another day, as next and previous do
@@ -594,7 +615,7 @@
       openBtn = b; b.setAttribute('aria-expanded', 'true'); m.hidden = false;
       // Opens below the button, or above it when there is no room below in the sheet
       m.style.top = ''; m.style.bottom = '';
-      var pb = pmBody(), r = m.getBoundingClientRect(), pr = pb && pb.getBoundingClientRect();
+      var pb = (b.closest('#tp-pm-body') ? pmBody() : panel), r = m.getBoundingClientRect(), pr = pb && pb.getBoundingClientRect();
       if (pr && r.bottom > pr.bottom - 8 && r.height + 48 < b.getBoundingClientRect().top - pr.top) { m.style.top = 'auto'; m.style.bottom = 'calc(100% - ' + (b.offsetTop - 2) + 'px)'; }
       var f = items(m)[0]; if (f) f.focus({ preventScroll: true });
     }
@@ -666,7 +687,7 @@
     var tabD = sel !== null ? sel : M0 && M0.range ? M0.range.a : null;
     var u = sel !== null && sel === cur ? unitOf(cur) : [sel, sel];   // a run open in its sheet: all its days
     calEl.querySelectorAll('.v1-pc-d').forEach(function (b) { var z = +b.dataset.z, on = sel !== null && z >= u[0] && z <= u[1]; b.classList.toggle('is-sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.tabIndex = +b.dataset.z === tabD ? 0 : -1; });
-    listEl.querySelectorAll('.rb-row').forEach(function (r) { var on = +r.dataset.d === sel; r.classList.toggle('is-sel', on); if (on) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
+    listEl.querySelectorAll('.rb-row').forEach(function (r) { var on = sel !== null && sel >= +r.dataset.d && sel <= +(r.dataset.dz || r.dataset.d); r.classList.toggle('is-sel', on); if (on) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current'); });
   }
   // The day's row comes to the top of the sheet, inside it only
   function scroller() { return panel; }
@@ -678,18 +699,19 @@
   function goTo(d, focus, instant) {
     if (!calEl) return;
     d = Math.max(0, Math.min(NDAYS - 1, d)); sel = d; syncSel();
-    var row = listEl.querySelector('.rb-row[data-d="' + d + '"]'); if (row) keepRow(row, instant);
+    var row = rowOf(d); if (row) keepRow(row, instant);
     if (focus) { var b = calEl.querySelector('[data-z="' + d + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
   // Opens at the top, on the calendar; asked for a day (See your match day), on that day's row
   var outNote = '';
   function openOn(at) {
-    outNote = at && at.note || '';
+    outNote = at && at.note || ''; openDays = {}; openIts = {};
+    if (at && at.day != null) { M0 = M0 || model(); openDays[listUnit(Math.max(0, Math.min(NDAYS - 1, at.day)))[0]] = true; }   // See your match day: that day comes open
     sel = at && at.day != null ? Math.max(0, Math.min(NDAYS - 1, at.day)) : null;
     render(); if (!M0 || !M0.n) return;
     outEl.innerHTML = outNote ? '<p class="tp-dc-out">' + esc(outNote) + '</p>' : '';
     syncSel();
-    if (sel !== null) requestAnimationFrame(function () { var row = listEl.querySelector('.rb-row[data-d="' + sel + '"]'); if (row) keepRow(row, true); }); // the sheet's height is known once it is up
+    if (sel !== null) requestAnimationFrame(function () { var row = rowOf(sel); if (row) keepRow(row, true); }); // the sheet's height is known once it is up
   }
   // Arrow keys move through the calendar's days: left and right a day, up and down a week
   root.addEventListener('keydown', function (e) {
@@ -704,7 +726,7 @@
   // Remove on an added thing (Move opens its calendar, move:<id>), in the list (scope: the plan) or in the day's sheet (scope: the sheet's day)
   function acts(b, scope) {
     var ds = b.dataset, inSheet = scope !== root;
-    function back(d) { var f = inSheet ? scope.isConnected ? scope.querySelector('.pd-t') : pdEl() && pdEl().querySelector('.pd-t') : document.getElementById('rb-r-' + d); if (f) f.focus({ preventScroll: true }); }
+    function back(d) { var f = inSheet ? scope.isConnected ? scope.querySelector('.pd-t') : pdEl() && pdEl().querySelector('.pd-t') : headOf(d); if (f) f.focus({ preventScroll: true }); }
     function q(s) { return (inSheet ? pdEl() : root).querySelector(s); }
     if (ds.dcRemove) {
       var gone = item(ds.dcRemove); if (!gone) return true;
@@ -728,8 +750,16 @@
       if (!building()) { openDay(zd, b); return; }
       if (sel === zd) { sel = null; syncSel(); return; }
       goTo(zd, false);
-      var head = document.getElementById('rb-r-' + zd); if (head) head.focus({ preventScroll: true });
+      var head = headOf(zd); if (head) head.focus({ preventScroll: true });
       tp.say(dayLabel(zd) + '.'); return;
+    }
+    // The compact list: a day or a thing opens and closes where it is. Only that row is drawn again, so nothing else moves
+    if (ds.rbcDay !== undefined || ds.rbcIt !== undefined) {
+      var cd = +b.closest('.rb-row').dataset.d;
+      if (ds.rbcDay !== undefined) { if (openDays[cd]) delete openDays[cd]; else openDays[cd] = true; }
+      else { if (openIts[ds.rbcIt]) delete openIts[ds.rbcIt]; else openIts[ds.rbcIt] = true; }
+      redrawRow(cd, ds.rbcDay !== undefined ? '[data-rbc-day="' + cd + '"]' : '[data-rbc-it="' + CSS.escape(ds.rbcIt) + '"]');
+      return;
     }
     if (ds.dcOpen) { tp.openSheet('item:' + ds.dcOpen, b); return; }
     if (ds.dcMatch) { tp.openSheet('match:' + ds.dcMatch, b); return; }
@@ -737,6 +767,12 @@
     acts(b, root);
   });
 
+  function redrawRow(d, focusSel) {
+    var r = rowOf(d), day = M0 && M0.byD[d]; if (!r || !day) return;
+    var t = document.createElement('ul'); t.innerHTML = rowHtml(day); var n = t.firstElementChild; r.replaceWith(n);
+    var f = n.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
+    syncSel(); L.refresh();
+  }
   function measureFoot() { if (!panel) return; var fh = foot && foot.offsetParent ? foot.offsetHeight : 0; panel.style.scrollPaddingBottom = (fh + 8) + 'px'; panel.style.scrollPaddingTop = '12px'; }
   if (window.ResizeObserver && panel) new ResizeObserver(measureFoot).observe(panel);
   if (window.ResizeObserver && foot) new ResizeObserver(measureFoot).observe(foot);
