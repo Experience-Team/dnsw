@@ -168,3 +168,32 @@
   .pv-device #tp-phone .tp-tl .pc .pc-more .pc-nm { display: inline; font-weight: inherit; color: inherit; }
   .pv-device #tp-phone .tp-tl .pc .v1-pc-d.is-sel .pc-nm { color: inherit; }
 }
+
+/* Map, the third view (13 Dec 2026, asked for): day chips, the trip map lent from the page, then the day's stops in order */
+.rb-map[hidden] { display: none; }
+.rb-map-days { display: flex; gap: var(--space-2); margin: 0 calc(-1 * var(--space-4)); padding: 2px var(--space-4) 4px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.rb-map-days::-webkit-scrollbar { display: none; }
+.rb-mc { appearance: none; flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 52px; margin: 0; padding: 0 0 4px; border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); font: inherit; color: var(--c-ink); cursor: pointer; }
+.rb-mc-w { font-size: var(--fs-xs); line-height: 1.2; color: var(--c-ink-2); }
+.rb-mc-n { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.2; }
+.rb-mc i { position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: transparent; }
+.rb-mc.has i { background: var(--c-accent); }
+.rb-mc[aria-pressed="true"] { border-color: var(--c-ink); background: var(--c-ink); color: var(--c-surface); }
+.rb-mc[aria-pressed="true"] .rb-mc-w { color: inherit; opacity: .8; }
+.rb-mc[aria-pressed="true"].has i { background: var(--c-surface); }
+.rb-mc:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) { .rb-mc:not([aria-pressed="true"]):hover { background: var(--c-surface-2, #f1f1f1); } }
+.rb-map-box { height: 360px; margin-top: var(--space-3); }
+.rb-map-sum { margin-top: var(--space-4); }
+.rb-map-h { margin: 0 0 var(--space-2); font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.3; }
+.rb-map-ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
+.rb-map-ol li { display: flex; align-items: flex-start; gap: var(--space-3); }
+.rb-map-n { flex: none; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c-accent); color: #fff; font-size: 12px; font-weight: var(--fw-semi); line-height: 1; }
+.rb-map-b { display: flex; flex-direction: column; min-width: 0; padding-top: 1px; }
+.rb-map-t { appearance: none; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.rb-map-k { font-size: var(--fs-xs); line-height: 1.35; color: var(--c-ink-2); }
+.rb-map-far, .rb-map-none { margin: var(--space-3) 0 0; font-size: var(--fs-sm); line-height: 1.4; }
+.rb-map-ol + .rb-map-far { margin-top: var(--space-4); }
+.rb-map-h + .rb-map-none { margin-top: 0; }
+.rb-map-ideas { margin-top: var(--space-3); }
+@media (min-width: 900px) { .pv-device #tp-phone .rb-map-box { height: 480px; } }

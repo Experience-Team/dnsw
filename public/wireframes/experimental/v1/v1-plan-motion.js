@@ -271,18 +271,20 @@
     return out;
   }
 
-  /* ---------- Calendar or List ---------- */
-  // The two views sit side by side in their switch (Calendar, then List), so they slide as neighbours do: to List, the
-  // calendar leaves to the left and the list comes in from the right; back to Calendar, the other way
+  /* ---------- Calendar, List or Map ---------- */
+  // The views sit side by side in their switch (Calendar, List, then Map, 13 Dec 2026), so they slide as neighbours do: to
+  // one further right, the old view leaves to the left and the new one comes in from the right; back, the other way
+  var VIEWS = ['pc', 'rb-list', 'rb-map'], VKEY = { cal: 0, list: 1, map: 2 };
   window.addEventListener('click', function (e) {
     if (reduce.matches) return;
     var b = e.target.closest && e.target.closest('[data-rb-view]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
-    var dc = document.getElementById('tp-dc'), pc = document.getElementById('pc'), rl = document.getElementById('rb-list'); if (!dc || !pc || !rl) return;
-    var was = shown(pc) ? pc : shown(rl) ? rl : null; if (!was) return;
-    var base = dc.getBoundingClientRect(), r = was.getBoundingClientRect(), g = strip(was.cloneNode(true)), dir = b.dataset.rbView === 'list' ? 1 : -1;
+    var dc = document.getElementById('tp-dc'), els = VIEWS.map(function (id) { return document.getElementById(id); }); if (!dc || !els[0] || !els[1]) return;
+    var wi = -1; els.forEach(function (el, i) { if (wi < 0 && el && shown(el)) wi = i; }); if (wi < 0) return;
+    var was = els[wi], pc = els[0], rl = els[1], mp = els[2];
+    var base = dc.getBoundingClientRect(), r = was.getBoundingClientRect(), g = strip(was.cloneNode(true)), dir = VKEY[b.dataset.rbView] > wi ? 1 : -1;
     g.classList.add('tp-mo-view'); g.style.left = (r.left - base.left) + 'px'; g.style.top = (r.top - base.top) + 'px'; g.style.width = r.width + 'px';
     requestAnimationFrame(function () {
-      var now = shown(pc) ? pc : shown(rl) ? rl : null; if (!now || now === was) return;
+      var now = shown(pc) ? pc : shown(rl) ? rl : mp && shown(mp) ? mp : null; if (!now || now === was) return;
       dc.appendChild(g);
       var a = g.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-dir * 32) + 'px)' }], { duration: 200, easing: LEAVE, fill: 'both' });
       a.onfinish = a.oncancel = function () { g.remove(); };

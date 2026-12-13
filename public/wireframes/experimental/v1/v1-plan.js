@@ -1,6 +1,6 @@
 /* THE YOUR PLAN SHEET (28 Nov 2026; the calendar replaced the ribbon of days on 9 Dec 2026, asked for after testing: the
    ribbon's zoom jumped between ten days and the whole tournament, and nobody could see their trip at once). Top to bottom:
-   - Calendar or List, one at a time (9 Dec 2026, asked for: the sheet is about the calendar and sharing);
+   - Calendar, List or Map, one at a time (9 Dec 2026, asked for: the sheet is about the calendar and sharing; Map 13 Dec 2026);
    - the calendar of the trip's days, the same one Choose a day uses for an idea (v1-third-half.js, pmPick): the days in weeks,
      each with small pictures of what is on it (a match's flags, a planned thing's photo). Tap a day and its sheet opens over the plan (The day's sheet, below);
    - or the list: one row for every day of the trip: the date, what is on, the time, how far from where they stay, and for an
@@ -161,12 +161,13 @@
      The trip's days in weeks, a month at a time, under a weekday row. Each day is a button with its date and two marks, the
      morning and the afternoon, in the states the blocks have everywhere (tp.stayGrid: nothing planned, planned, a match, not
      available). One component with Choose a day, so its classes and styles are that calendar's (v1-ideas-list.css, v1-pc-). */
-  var M0 = null, sel = null, calEl, listEl, outEl, viewEl, view = 'cal';
+  var M0 = null, sel = null, calEl, listEl, outEl, viewEl, mapEl, view = 'cal';
   function build() {
     root.innerHTML = '<div class="rb-out" id="rb-out"></div><div class="rb-nar"><p id="rb-nar-1"></p><p id="rb-nar-2"></p></div><div class="rb-view" id="rb-view" role="group" aria-label="Show your days as">' +
-      '<button type="button" class="rb-view-b" data-rb-view="cal">Calendar</button><button type="button" class="rb-view-b" data-rb-view="list">List</button></div>' +
-      '<section class="pc" id="pc" aria-label="Your days, as a calendar"></section><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>';
-    calEl = root.querySelector('#pc'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); viewEl = root.querySelector('#rb-view');
+      '<button type="button" class="rb-view-b" data-rb-view="cal">Calendar</button><button type="button" class="rb-view-b" data-rb-view="list">List</button><button type="button" class="rb-view-b" data-rb-view="map">Map</button></div>' +
+      '<section class="pc" id="pc" aria-label="Your days, as a calendar"></section><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>' +
+      '<section class="rb-map" id="rb-map" aria-label="Your days on a map" hidden><div class="rb-map-days" role="group" aria-label="Day to show"></div><div class="rb-map-box"></div><div class="rb-map-sum" aria-live="polite"></div></section>';
+    calEl = root.querySelector('#pc'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); viewEl = root.querySelector('#rb-view'); mapEl = root.querySelector('#rb-map');
     // The trip's opening sentences, quietly, above the calendar (9 Dec 2026, asked for): the same words and controls as the plan page's
     L.register(root.querySelector('#rb-nar-1'), root.querySelector('#rb-nar-2'), 'rb-nar-');
   }
@@ -661,17 +662,54 @@
     requestAnimationFrame(playNew);
     // Calendar or List, one at a time. Both while the questions are asked, and the list alone when there are no days for a
     // calendar. The view not showing is not drawn, so nothing in it can take focus
-    var both = bld, list = both || !c || view === 'list';
+    var both = bld, list = both || !c || view === 'list', isMap = !both && !!c && view === 'map';
     viewEl.hidden = both || !c;
     viewEl.querySelectorAll('[data-rb-view]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.rbView === view ? 'true' : 'false'); });
-    calEl.hidden = !c || (!both && view === 'list');
+    calEl.hidden = !c || (!both && view !== 'cal');
     listEl.hidden = !list;
     listEl.innerHTML = list ? listHtml() : '';
+    mapEl.hidden = !isMap;
+    if (isMap) drawMap(M); else mapGive();
     L.refresh();
     restore(snap);
     flashIds = [];
     drawDay(0);
   }
+  /* ---------- Map (13 Dec 2026, asked for) ----------
+     The third view: does the plan work on the ground? Day chips along the top show one day at a time on the trip map, lent
+     here from the page while the view shows (v1-narrative.js, tp.tripMapDay, which says what it draws). Under the map, the
+     day's stops in the order it joins them, each opening what its pin opens; a day with nothing planned says so and opens
+     the day's sheet, where its ideas are. Calendar shows when things happen and List what each day holds; Map is where. */
+  var mapD = null, mapChips = '';
+  function tlUp() { var t = document.getElementById('tp-tl'); return !!t && t.classList.contains('is-open'); }
+  function mapGive() { if (tp.tripMapDay) tp.tripMapDay.hide(); }
+  function dayHas(M, d) { var g = tp.stayGrid && tp.stayGrid(), r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return !!r && ['am', 'pm', 'ev'].some(function (b) { return r[b] && (r[b].s === 'used' || r[b].s === 'match' || r[b].away); }); }
+  function drawMap(M) {
+    var a = M.range ? M.range.a : null, z = M.range ? M.range.z : null; if (a === null) { mapGive(); return; }
+    if (mapD === null || mapD < a || mapD > z) { mapD = a; for (var q = a; q <= z; q++) if (dayHas(M, q)) { mapD = q; break; } }
+    var h = '';
+    for (var d = a; d <= z; d++) {
+      var p = dayLabel(d).split(' ');
+      h += '<button type="button" class="rb-mc' + (dayHas(M, d) ? ' has' : '') + '" data-rb-mday="' + d + '" aria-pressed="' + (d === mapD) + '" aria-label="' + esc(dayLabel(d)) + '"><span class="rb-mc-w">' + p[0] + '</span><span class="rb-mc-n">' + p[1] + '</span><i aria-hidden="true"></i></button>';
+    }
+    var row = mapEl.querySelector('.rb-map-days');
+    if (h !== mapChips) { row.innerHTML = h; mapChips = h; }
+    if (!tlUp() || !tp.tripMapDay) return;
+    tp.tripMapDay.show(mapEl.querySelector('.rb-map-box'), mapD);
+    tp.tripMapDay.day(mapD);
+    mapSum();
+  }
+  function mapSum() {
+    var DS = tp.tripMapDay.dayStops(mapD), h = '<h3 class="rb-map-h">' + esc(dayLabel(mapD)) + '</h3>';
+    if (DS.stops.length) h += '<ol class="rb-map-ol">' + DS.stops.map(function (o) {
+      return '<li><span class="rb-map-n" aria-hidden="true">' + o.n + '</span><span class="rb-map-b"><button type="button" class="rb-map-t" data-open="' + esc(o.open) + '" aria-haspopup="dialog">' + esc(o.label) + '</button>' +
+        (o.sub || o.parts.length ? '<span class="rb-map-k">' + esc([o.sub || '', o.parts.join(' and ').replace(/ and (.)/g, function (m, c) { return ' and ' + c.toLowerCase(); })].filter(Boolean).join(' \u00b7 ')) + '</span>' : '') + '</span></li>';
+    }).join('') + '</ol>';
+    DS.far.filter(function (f) { return f.city; }).forEach(function (f) { h += '<p class="rb-map-far">' + esc(f.label) + ': <span class="provenance-gap">' + esc(tp.tripMapDay.farTime(f.ll)) + '</span> from ' + esc(K.placesOf()[0] || 'where you\u2019re staying') + '.</p>'; });
+    if (!DS.stops.length && !DS.far.length) h += '<p class="rb-map-none">Nothing planned on ' + esc(dayLabel(mapD)) + ' yet.</p><button type="button" class="rb-act rb-map-ideas" data-rb-mideas="' + mapD + '" aria-haspopup="dialog">See ideas for this day</button>';
+    mapEl.querySelector('.rb-map-sum').innerHTML = h;
+  }
+  document.getElementById('tp-phone').addEventListener('tp:tlclose', mapGive);
   function building() { return !!(window.tpFlowC && window.tpFlowC.step()); }
   // A sheet over the plan has closed (focus is back in the plan, or the stack says so): what was planned in it arrives
   document.addEventListener('tp:stackclose', function () { setTimeout(playNew, 0); });
@@ -708,7 +746,9 @@
     outNote = at && at.note || ''; openDays = {}; openIts = {};
     if (at && at.day != null) { M0 = M0 || model(); openDays[listUnit(Math.max(0, Math.min(NDAYS - 1, at.day)))[0]] = true; }   // See your match day: that day comes open
     sel = at && at.day != null ? Math.max(0, Math.min(NDAYS - 1, at.day)) : null;
-    render(); if (!M0 || !M0.n) return;
+    if (at && at.day != null) mapD = sel;
+    render(); if (view === 'map') requestAnimationFrame(render);   // the map is lent once the sheet is up
+    if (!M0 || !M0.n) return;
     outEl.innerHTML = outNote ? '<p class="tp-dc-out">' + esc(outNote) + '</p>' : '';
     syncSel();
     if (sel !== null) requestAnimationFrame(function () { var row = rowOf(sel); if (row) keepRow(row, true); }); // the sheet's height is known once it is up
@@ -741,7 +781,18 @@
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
     var ds = b.dataset;
-    if (ds.rbView) { if (view !== ds.rbView) { view = ds.rbView; sel = null; render(); root.querySelector('[data-rb-view="' + view + '"]').focus({ preventScroll: true }); tp.say(view === 'list' ? 'Your days as a list.' : 'Your days as a calendar.'); } return; }
+    if (ds.rbView) { if (view !== ds.rbView) { view = ds.rbView; sel = null; render(); root.querySelector('[data-rb-view="' + view + '"]').focus({ preventScroll: true }); tp.say(view === 'list' ? 'Your days as a list.' : view === 'map' ? 'Your days on a map, ' + dayLabel(mapD) + '.' : 'Your days as a calendar.'); } return; }
+    // Map: a day chip shows that day; a day with nothing planned opens its sheet, where its ideas are
+    if (ds.rbMday !== undefined) {
+      var md = +ds.rbMday; if (md === mapD) return; mapD = md;
+      mapEl.querySelectorAll('[data-rb-mday]').forEach(function (x) { x.setAttribute('aria-pressed', String(+x.dataset.rbMday === md)); });
+      mapChips = mapEl.querySelector('.rb-map-days').innerHTML;
+      b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+      tp.tripMapDay.day(md); mapSum();
+      var n = tp.tripMapDay.dayStops(md).stops.length;
+      tp.say(dayLabel(md) + ', ' + (n ? n + (n === 1 ? ' stop.' : ' stops.') : 'nothing planned yet.')); return;
+    }
+    if (ds.rbMideas !== undefined) { openDay(+ds.rbMideas, b); return; }
     // A day on the calendar opens its sheet over the plan, or on desktop its sidebar beside it. With the sidebar up,
     // another day turns it to that day, and the day it shows closes it
     if (ds.z !== undefined && calEl.contains(b)) {

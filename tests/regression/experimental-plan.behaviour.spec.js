@@ -1557,3 +1557,64 @@ test.describe('Phase 2: full-day ideas on a daytime watch day', () => {
     await expect(pd.locator('.pd-ideas li', { hasText: /Half day ·/ }).locator('.v1-ir-n')).toHaveCount(0);
   });
 });
+
+// 13 Dec 2026, asked for: Map, a third view in the Your plan sheet beside Calendar and List. One day at a time, the plan's
+// stops numbered and joined from where they stay; an away day runs off the map towards the match; the map is the page's,
+// lent while the view shows
+test.describe('Phase 2: the plan sheet’s Map view', () => {
+  test.use({ viewport: PHONE });
+
+  test('shows a day at a time, says where an away day goes, opens a pin over the plan, and gives the map back on close', async ({ page }) => {
+    const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+    await toPlanWith(page, ['Wales', 'Australia'], 'Fri 1 Oct', 'Sun 17 Oct', 'Sydney CBD', async () => { await settled(page); await page.locator('.tp-ms-c', { hasText: 'Zimbabwe' }).click(); });
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.locator('[data-rb-view="map"]').click();
+    await settled(page);
+    await expect(page.locator('[data-rb-view="map"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#rb-map #v1-tm')).toBeVisible();                 // the page's map, lent to the sheet
+    await expect(page.locator('#pc')).toBeHidden();
+    await expect(page.locator('#rb-map [data-rb-mday]')).toHaveCount(17);        // a chip for each day, 1 to 17 Oct
+    await expect(page.locator('#rb-map [data-tm-full]')).toBeHidden();          // no expand: it is already the plan's map
+    // Sat 2 Oct, at Wales v Zimbabwe in Adelaide: off the map's edge, with how far
+    await page.locator('[data-rb-mday="1"]').click();
+    await settled(page);
+    await expect(page.locator('.rb-map-sum')).toContainText('In Adelaide for Wales v Zimbabwe');
+    await expect(page.locator('#rb-map .v1-tm-farl')).toContainText('Adelaide');
+    // Sat 9 Oct, New Zealand v Australia at Stadium Australia: stop 1, joined from where they stay
+    await page.locator('[data-rb-mday="8"]').click();
+    await settled(page);
+    await expect(page.locator('.rb-map-ol li')).toHaveCount(1);
+    await expect(page.locator('.rb-map-ol li').first()).toContainText('Stadium Australia');
+    await expect(page.locator('.rb-map-ol li').first()).toContainText('New Zealand v Australia, 5:10pm');
+    await expect(page.locator('#rb-map .v1-tm-route.is-day')).toHaveCount(1);
+    await page.locator('#rb-map .v1-tm-pin.is-num i').first().click();          // opens the stadium over the plan
+    await settled(page);
+    await expect(page.locator('#tp-pm')).toHaveClass(/is-open/);
+    await page.keyboard.press('Escape');
+    await settled(page);
+    // A day with nothing planned says so, and opens the day's sheet for its ideas
+    await page.locator('[data-rb-mday="10"]').click();
+    await settled(page);
+    await expect(page.locator('.rb-map-none')).toHaveText('Nothing planned on Mon 11 Oct yet.');
+    await page.locator('[data-rb-mideas="10"]').click();
+    await settled(page);
+    await expect(page.locator('#tp-pm .pd')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await settled(page);
+    // Back to Calendar gives the map back to the page; Map again lends it again
+    await page.locator('[data-rb-view="cal"]').click();
+    await settled(page);
+    await expect(page.locator('#v1-tm-slot #v1-tm')).toBeAttached();
+    await page.locator('[data-rb-view="map"]').click();
+    await settled(page);
+    await expect(page.locator('#rb-map #v1-tm')).toBeVisible();
+    await expect(page.locator('[data-rb-mday="10"]')).toHaveAttribute('aria-pressed', 'true');   // the day it was on
+    // Closing the plan gives it back too, and the page's map still expands
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await expect(page.locator('#v1-tm-slot #v1-tm')).toBeAttached();
+    await expect(page.locator('#v1-tm [data-tm-full]')).toBeVisible();
+    expect(errs).toEqual([]);
+  });
+});

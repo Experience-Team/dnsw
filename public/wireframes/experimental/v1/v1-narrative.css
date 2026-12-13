@@ -288,3 +288,18 @@ button.v1-nar-day { cursor: pointer; }
 .tp-blk--away.v1-nar-blk .tp-blk-when { font-size: inherit; color: inherit; } /* the Away day block on the plan page reads like the other days (9 Dec 2026) */
 .tp-blk--away.v1-nar-blk { padding: 0; }
 .v1-tl .v1-md-sw.tp-seg { max-width: 36rem; }   /* the tabs end where the places list does (12 Dec 2026) */
+
+/* The plan's Map view (13 Dec 2026): the same map in the Your plan sheet, one day at a time (v1-narrative.js, tp.tripMapDay) */
+.v1-tm-pin.is-num i { left: -11px; top: -11px; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; font-size: 11px; font-weight: var(--fw-semi); font-style: normal; line-height: 1; color: #fff; }
+.v1-tm-pin.is-num i::after { inset: -4px; }
+.v1-tm-pin.is-num b { left: 15px; }
+.v1-tm-route.is-day { stroke-dasharray: none; stroke-width: 2.5; opacity: .85; }
+.v1-tm-route.is-home { stroke-dasharray: 4 5; stroke-width: 2; opacity: .4; }
+.v1-tm-far { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.v1-tm-far[hidden] { display: none; }
+.v1-tm-far svg { position: absolute; left: 0; top: 0; }
+.v1-tm-farln { fill: none; stroke: var(--c-ink); stroke-width: 2; stroke-dasharray: 3 5; opacity: .7; }
+.v1-tm-farah { fill: none; stroke: var(--c-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.v1-tm-farl { position: absolute; max-width: calc(100% - 16px); box-sizing: border-box; padding: 2px 6px; border: 1px solid var(--c-line-soft); border-radius: 4px; background: var(--c-surface); font-size: .75rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v1-tm-farl b { font-weight: var(--fw-semi); }
+.v1-tm.is-day [data-tm-full] { display: none; }
