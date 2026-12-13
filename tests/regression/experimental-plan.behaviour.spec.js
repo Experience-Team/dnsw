@@ -1526,3 +1526,34 @@ test.describe('Phase 2: the ideas list filters on a phone', () => {
     expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBe(390);
   });
 });
+
+// 13 Dec 2026, asked for: on a day they watch one of their matches in the daytime, full-day ideas are still offered, with a
+// note that it will be tight. Fiji v Canada, Sun 10 Oct 12:45pm, in Adelaide
+test.describe('Phase 2: full-day ideas on a daytime watch day', () => {
+  test.use({ viewport: PHONE });
+
+  test('are offered with a note that it will be tight, in the day sheet and Choose a day; other days have none', async ({ page }) => {
+    await toPlanWith(page, ['Fiji'], 'Fri 8 Oct', 'Tue 12 Oct');
+    // Choose a day for a full-day idea: Sun 10 Oct says it will be tight, Mon 11 Oct does not
+    await page.locator('#v1-ideas button', { hasText: /^Full day$/ }).first().evaluate((e) => e.click());   // the full-day ideas
+    await settled(page);
+    await expect(page.locator('#v1-ideas .v1-ic-tight').first()).toHaveText('It will be tight: Fiji v Canada is on at 12:45pm');   // a card suggested for Sun 10 Oct
+    await page.locator('[data-open="ideaday:syd-taronga-mosman"]').first().evaluate((e) => e.click());
+    await settled(page);
+    await page.locator('#tp-pm [data-pc-day="9"]').click();
+    await expect(page.locator('#tp-pm [data-pc-day="9"]')).toHaveAttribute('aria-label', /whole day free, but tight/);
+    await expect(page.locator('#v1-pc-sum .v1-pc-tight')).toHaveText('It will be tight: Fiji v Canada is on at 12:45pm');
+    await page.locator('#tp-pm [data-pc-day="10"]').click();
+    await expect(page.locator('#v1-pc-sum .v1-pc-tight')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await settled(page);
+    // The day's sheet: a full-day idea has the note, a half-day one (it fits before the match) does not
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.locator('#pc .v1-pc-d[data-z="9"]').click();
+    await settled(page);
+    const pd = page.locator('#tp-pm .pd');
+    await expect(pd.locator('.pd-ideas li', { hasText: /Full day ·/ }).first().locator('.v1-ir-n')).toHaveText('It will be tight: Fiji v Canada is on at 12:45pm');
+    await expect(pd.locator('.pd-ideas li', { hasText: /Half day ·/ }).locator('.v1-ir-n')).toHaveCount(0);
+  });
+});
