@@ -647,6 +647,46 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(pm.locator('#tp-pm-title')).toHaveText('Stadium Australia');
   });
 
+  // 13 Dec 2026 (asked for): an idea whose name would run past the map's edge used to be hidden whole, so a tap where it
+  // sat landed on the map and expanded it. Now only the name steps out, and the dot opens the idea.
+  test('trip map: an idea whose name does not fit keeps its dot, and a tap on the dot opens the idea', async ({ page }) => {
+    await toPlanWith(page, ['Australia'], 'Sat 9 Oct', 'Sun 17 Oct');
+    const map = page.locator('#v1-tm');
+    await map.scrollIntoViewIfNeeded();
+    await settled(page);
+    const pin = map.locator('.v1-tm-pin[data-open="idea:i:syd-taronga-mosman@9"]');
+    await expect(pin.locator('i')).toBeVisible();
+    expect(await pin.locator('b').evaluate((e) => getComputedStyle(e).visibility)).toBe('hidden');   // the name is cut, so it steps out
+    const dot = await pin.locator('i').boundingBox();
+    await page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
+    await settled(page);
+    await expect(page.locator('#tp-pm-title')).toHaveText('Taronga Zoo and Balmoral');
+    await expect(map).not.toHaveClass(/is-full/);   // the tap opened the idea, not the expanded map
+  });
+
+  // 13 Dec 2026 (reported: the Opera House didn't open, Ku-ring-gai Chase did): an idea in the plan has a pin of its own,
+  // which opens the idea without its day. Its id lost its last letter, so nothing opened; now it opens at its day in the plan.
+  test('trip map: an idea already in the plan opens its details from its pin', async ({ page }) => {
+    await toPlanWith(page, ['Australia'], 'Sat 9 Oct', 'Sun 17 Oct');
+    // Add the Opera House evening show from its details
+    await page.evaluate(() => { const b = document.createElement('button'); b.type = 'button'; b.dataset.open = 'idea:i:syd-night-opera-show@12'; document.querySelector('#v1-tm').parentNode.appendChild(b); b.click(); b.remove(); });
+    await settled(page);
+    await page.locator('#tp-pm [data-pm-add]').first().click();
+    await settled(page);
+    await page.keyboard.press('Escape');
+    await settled(page);
+    const map = page.locator('#v1-tm');
+    await map.scrollIntoViewIfNeeded();
+    await settled(page);
+    const pin = map.locator('.v1-tm-pin.is-added', { hasText: 'An evening show at the Opera House' });
+    await expect(pin).toHaveAttribute('data-open', 'idea:i:syd-night-opera-show');
+    const dot = await pin.locator('i').boundingBox();
+    await page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
+    await settled(page);
+    await expect(page.locator('#tp-pm-title')).toHaveText('An evening show at the Opera House');
+    await expect(page.locator('#tp-pm')).toContainText('Added');
+  });
+
   test('calendar: a day opens its sheet; previous and next move between days; free days in a row are one band and one sheet, with ideas for a day or longer and an away link', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
     await page.locator('#tp-tl-toggle').click();
