@@ -13,6 +13,13 @@ Checks that a change to Version 1 (`public/wireframes/prototype-pick-your-team.h
   apart from Version 1: only its own tabs, none of their behaviour scripts, its own saved state, and no links
   between the two. Drop goal's kick screen: the team's kit, a goal, a wide and a short kick and what each announces,
   reduced motion, and the team choice kept under `v2:`. See `public/wireframes/v2/README.md`.
+- **Phase 2** (`experimental.visual.spec.js`, 13 Dec 2026): the before picture for the move to the high fidelity design.
+  On a phone (390 x 844) and desktop (1440 x 900): the four questions, the open plan as Calendar, List and Map, a day, an
+  idea, a match and Share, each as the screen shows it, and Home and the plan page a screen at a time, top to bottom
+  (`p2-<size>-<state>[-n].png`). A PR meant to change nothing (tokens mapped to today's values) proves it here; a restyle
+  shows exactly which screens it moved. Drop goal playing itself on Home is covered in every shot.
+- **Test bed** (`masters.visual.spec.js`, 13 Dec 2026): each master drawn on its own on `masters/bed.html` on a phone, as it
+  opens (`bed-<component>.png`), so a change to a master shows before it is copied. Drop goal's bed (the game) is left out.
 - **Viewer** (`shell.behaviour.spec.js`): `prototype-pick-your-team.html` holds Phase 1 and Phase 2 as tabs, each in a
   frame (`...-v2-frame.html`, and `experimental/frame.html`, which the other specs open directly). The old Phase 2 was archived
   on 4 Dec 2026, and Experimental took its name and `?phase=2` the same day; `?phase=experimental` opens it too. The tabs and the full and
