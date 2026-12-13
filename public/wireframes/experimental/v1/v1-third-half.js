@@ -907,10 +907,11 @@
   /* One compact row for an idea inside the plan (3 Dec 2026, Experimental): a small square picture, the title (it opens the
      idea's details), one line, and Add on the right. Add an idea in the Your plan sheet and the places near the stadium on the
      plan page use it; the page's Ideas for your free time keeps its full card, for browsing. */
-  function irRow(img, open, title, line, act) {
+  // note: a second line under it, such as tightNote's (13 Dec 2026)
+  function irRow(img, open, title, line, act, note) {
     return '<li class="v1-ir"><span class="ph-img v1-ir-img"' + imgKey(img) + ' aria-hidden="true"></span><span class="v1-ir-b">' +
       (open ? '<button type="button" class="v1-ir-t" data-open="' + esc(open) + '" aria-haspopup="dialog">' + esc(title) + '</button>' : '<span class="v1-ir-t">' + esc(title) + '</span>') +
-      (line ? '<span class="v1-ir-k">' + esc(line) + '</span>' : '') + '</span>' + act + '</li>';
+      (line ? '<span class="v1-ir-k">' + esc(line) + '</span>' : '') + (note ? '<span class="v1-ir-n">' + esc(note) + '</span>' : '') + '</span>' + act + '</li>';
   }
   // An idea as a compact row for a whole free day: what its Add puts on the plan is the engine's placement, as on the cards
   function ideaRow(i, d, c) {
@@ -920,7 +921,7 @@
     }
     var key = 'i:' + i.id + '@' + d, tt = ideaTT(i);
     ITEMS[key] = c && c.slots ? ilItemFor(i, c) : { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(d) };
-    return irRow(i.img || i.title, 'idea:' + key, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), tt || i.area].filter(Boolean).join(' \u00b7 '), addBtn(key, i.title + ' on ' + dayLabel(d)));
+    return irRow(i.img || i.title, 'idea:' + key, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), tt || i.area].filter(Boolean).join(' \u00b7 '), addBtn(key, i.title + ' on ' + dayLabel(d)), tightNote(i, d, c && c.slots ? slotDays(c).length : 0));
   }
   // In the plan's ideas sheet (open) the card's main part is a button that shows the idea's details in the sheet
   function ideaCard(i, d, open, c) {
@@ -1490,12 +1491,15 @@
   function listAnd(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function stayGrid(ex) {
     var M = model(); if (!M || !M.range) return null;
-    var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {}, awayM = {}, tvEv = {};
+    var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {}, awayM = {}, tvEv = {}, tvDay = {};
     bs.forEach(function (b) {
       // A later round they have not picked takes no time: it is something to watch, like a match of theirs they are not at (9 Dec 2026, from testing)
       if (b.kind === 'match') { by[b.day] = b.ms; nm += b.ms.length; } else if (b.kind === 'away') { by[b.day] = 'away'; awayM[b.day] = b.m; }
       // A match of theirs to watch that evening (12 Dec 2026): its Night stays free, but Night ideas are not suggested over it
       else if (b.kind === 'watch' && b.ms.some(function (m) { var k = kickMins(m.f && m.f.k); return k !== null && k - MATCH_PAD - PM[0] >= PRE_MIN; })) tvEv[b.day] = 1;
+      /* A match of theirs to watch in the day (13 Dec 2026, asked for): the day stays free and full-day ideas are still offered
+         on it, with a note that it will be tight (tightNote). The earliest such kick-off is the one named */
+      if (b.kind === 'watch') b.ms.forEach(function (m) { var k = kickMins(m.f && m.f.k); if (k !== null && k - MATCH_PAD - PM[0] < PRE_MIN && (!tvDay[b.day] || k < kickMins(tvDay[b.day].f.k))) tvDay[b.day] = m; });
     });
     for (var d = a; d <= z; d++) {
       /* Three parts a day (12 Dec 2026, asked for): am Morning, pm Daytime (the afternoon) and ev Night. Arriving takes the
@@ -1535,6 +1539,7 @@
         if (k0 === null && r.ev.s === 'free') r.ev = mk();
       }
       if (tvEv[d] && r.ev.s === 'free') r.ev.tv = true;
+      if (tvDay[d]) r.tvDay = tvDay[d];
       rows.push(r); rowOf[d] = r;
     }
     // The day before and the day after a match interstate are travel, not free time (9 Dec 2026, from the expert review: about
@@ -1577,7 +1582,7 @@
   function ilChoices(i, g, n, night) {
     var need = ilNeed(i), free = [], opts = [], fd = {}; n = need === 'two' ? Math.max(2, n || 2) : 1;
     if (need === 'half') g.rows.forEach(function (r) { halfParts(i, night).forEach(function (b) { if (r[b].s === 'free' && (night || !r[b].tv)) { free.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d) + ' ' + partOf(r[b], b), part: partOf(r[b], b), note: r[b].pre ? 'Free before the match' : capFirst(BN[b]) + ' free' }); fd[r.d] = 1; } }); });
-    else ilCands(need, g, n).forEach(function (c) { c.note = need === 'two' ? capFirst(numWord(n)) + ' whole days free' : 'Whole day free'; free.push(c); fd[c.d] = 1; });
+    else ilCands(need, g, n).forEach(function (c) { c.note = (need === 'two' ? capFirst(numWord(n)) + ' whole days free' : 'Whole day free') + (tightNote(i, c.d, n, g) ? ', but tight' : ''); free.push(c); fd[c.d] = 1; });
     g.rows.forEach(function (r) {
       if (fd[r.d] || (r.am.s === 'off' && r.pm.s === 'off')) return;
       if (need === 'two' && !g.rows.some(function (x) { return x.d === r.d + n - 1; })) return;
@@ -1626,7 +1631,8 @@
     var dayChoices = cur && by[cur.d] ? by[cur.d].free : [];
     h += '<div class="v1-pc-foot">';
     if (dayChoices.length > 1) h += '<div class="v1-pc-blk" role="group" aria-label="Which part of the day">' + dayChoices.map(function (c, k) { return '<button type="button" class="v1-pc-bt" data-pc-blk="' + k + '" aria-pressed="' + sameChoice(c, cur) + '">' + esc(capFirst(c.part || BN[c.slots[0].b])) + '</button>'; }).join('') + '</div>';
-    h += '<p class="v1-pc-sum" id="v1-pc-sum">' + (cur ? 'Goes on <b>' + esc(cur.when) + '</b>' + (cur.opt ? ' as an option' : '') : 'Tap a day') + '</p><button type="button" class="v1-pc-ok" data-pc-ok' + (cur ? '' : ' disabled') + '>' + (need === 'two' ? 'Add on these days' : 'Add on this day') + '</button></div>';
+    var tn = cur && !cur.opt ? tightNote(i, cur.d, n, g) : '';   // a day they watch a match in the daytime (13 Dec 2026)
+    h += '<p class="v1-pc-sum" id="v1-pc-sum">' + (cur ? 'Goes on <b>' + esc(cur.when) + '</b>' + (cur.opt ? ' as an option' : '') : 'Tap a day') + (tn ? '<span class="v1-pc-tight">' + esc(tn) + '</span>' : '') + '</p><button type="button" class="v1-pc-ok" data-pc-ok' + (cur ? '' : ' disabled') + '>' + (need === 'two' ? 'Add on these days' : 'Add on this day') + '</button></div>';
     return h;
   }
   function pmPickDraw(focusSel) {
@@ -1690,6 +1696,16 @@
     var f = focusSel && pmBody.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
   }
   function ilNeed(i) { return i.dur === 'Two days or more' ? 'two' : i.dur === 'Full day' ? 'full' : 'half'; }
+  /* A full-day idea (or one of two days or more) offered on a day they are watching one of their matches in the daytime
+     (13 Dec 2026, asked for: offer it, but say so). The note names the match and its kick-off; '' when the days are clear.
+     d is the first day; n the days it takes. Placeholder copy */
+  function tightNote(i, d, n, g) {
+    var need = ilNeed(i); if (need === 'half') return '';
+    g = g || stayGrid(); if (!g) return '';
+    n = need === 'two' ? Math.max(2, n || 2) : 1;
+    var m = null; g.rows.forEach(function (r) { if (!m && r.tvDay && r.d >= d && r.d < d + n) m = r.tvDay; });
+    return m ? 'It will be tight: ' + matchName(m.f) + ' is on at ' + m.f.k : '';
+  }
   /* Night ideas (12 Dec 2026, asked for: a free Night had nothing to add). An idea, or an item added from one, that lasts a Night
      takes a half's room but only ever a day's Night; the other half-day ideas keep Morning and Daytime */
   function nightOnly(x) { return !!x && x.dur === 'Night'; }
@@ -1818,7 +1834,8 @@
         var lab = '<b>' + esc(fit.opt ? fit.when : fit.when) + '</b>' + window.tpIcons.cal + '<span class="visually-hidden">: change the day for ' + esc(i.title) + '</span>';
         goes = '<p class="v1-ic-goes">Suggested: ' + (pile ? '<button type="button" class="v1-ic-chg v1-ic-day" data-wl-plan="' + fit.d + '" data-wl-id="' + esc(i.id) + '" aria-haspopup="dialog">' + lab + '</button>'
           : '<button type="button" class="v1-ic-chg v1-ic-day" data-open="ideaday:' + esc(i.id) + '" aria-haspopup="dialog">' + lab + '</button>') + (fit.opt ? ' as an option' : '') + '</p>';
-        h = '<div class="v1-ic-act"><div class="v1-ic-row">' + goes + h + '</div></div>';
+        var tn = fit.slots && !fit.opt ? tightNote(i, fit.d, slotDays(fit).length) : '';   // a day they watch a match in the daytime (13 Dec 2026)
+        h = '<div class="v1-ic-act"><div class="v1-ic-row">' + goes + h + '</div>' + (tn ? '<p class="v1-ic-tight">' + esc(tn) + '</p>' : '') + '</div>';
       } else if (!pile) {
         // Added (9 Dec 2026, asked for): the card stays as it was, Added on the button, and Move dates appears under it
         var mvd = on && it ? '<button type="button" class="v1-ic-chg v1-ic-mv' + (ilPrev && !ilPrev[it.id] ? ' is-in' : '') + '" data-open="item:' + esc(it.id) + '" aria-haspopup="dialog">Move dates<span class="visually-hidden">: ' + esc(i.title) + '</span></button>' : '';
@@ -2072,7 +2089,7 @@
   function dayFitRow(r) {
     var i = r.x.i;
     return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + r.d, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
-      '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>');
+      '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>', tightNote(i, r.d, r.x.c && r.x.c.slots ? slotDays(r.x.c).length : 0));
   }
   /* A free Night always gets some of the rows (12 Dec 2026, asked for: Fri 8 Oct's Night had nothing to add): up to two Night
      ideas, after the day's own, more when fewer day ideas fit */

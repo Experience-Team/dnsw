@@ -91,6 +91,11 @@
 button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; cursor: pointer; }
 .v1-ir-t:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .v1-ir-k { font-size: var(--fs-xs); line-height: 1.35; color: var(--c-ink-2); }
+/* A full-day idea on a day they watch a match in the daytime: offered, with a note that it will be tight (13 Dec 2026) */
+.v1-ir-n, .v1-ic-tight { display: block; font-size: var(--fs-xs); line-height: 1.35; color: var(--c-ink); font-weight: var(--fw-semi); }
+.v1-ir-n { margin-top: 2px; }
+.v1-ic-tight { margin: var(--space-2) 0 0; }
+.v1-pc-tight { display: block; margin-top: 2px; font-size: var(--fs-xs); line-height: 1.35; font-weight: var(--fw-semi); }
 .v1-ir .tp-add { justify-self: end; }
 
 /* Where you're staying on a phone: the place is a native select (30 Nov 2026), styled like the search box it replaces */
