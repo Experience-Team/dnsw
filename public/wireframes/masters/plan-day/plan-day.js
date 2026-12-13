@@ -258,5 +258,109 @@
     return '<li class="rb-row' + (sel ? ' is-sel' : '') + (v.has ? '' : ' is-free') + '" data-d="' + v.d + '"' + (sel ? ' aria-current="true"' : '') + '>' +
       '<span class="rb-r-date" id="rb-r-' + v.d + '" tabindex="-1"><small aria-hidden="true">' + esc(v.date.wd) + '</small><b aria-hidden="true">' + v.date.n + '</b><span class="visually-hidden">' + esc(v.date.label) + '</span></span><div class="rb-r-b">' + body(v) + '</div></li>';
   }
-  window.__G__PlanDay = { row: row, body: body, clash: clash, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
+  /* ---------- The compact list (13 Dec 2026, asked for): a quick overview of the trip ----------
+     cRow(day) draws a List view row closed to one line a day: the date, the match and its kick-off, and how full the day is
+     (a mark for each of Morning, Daytime and Night, and a count). Opened, the day lists each thing by name under its part;
+     a name opens to the rest (picture, travel time, price, what it is, its menu). Prices and travel times are only ever in
+     an opened thing. The day carries compact { open, its: { key: true } }: which day and things are open (the page keeps
+     them); an idea adds price, blurb, span (the days a longer idea takes, said once on its first day) and cont (a later day
+     of it, said as "…, continued"). Buttons: data-rbc-day="<d>" and data-rbc-it="<key>" toggle; aria-expanded says which. */
+  function covers(lab) {
+    var l = String(lab || '').toLowerCase(), o = [];
+    if (l === 'all day') return ['am', 'pm'];
+    if (l === 'before the match') return ['am'];
+    if (/morning/.test(l)) o.push('am'); if (/daytime/.test(l)) o.push('pm'); if (/night/.test(l)) o.push('ev');
+    return o;
+  }
+  var RANK = { on: 3, free: 2, off: 1 };
+  function marks(bs) {
+    var m = {};
+    bs.forEach(function (b) {
+      var st = b.s === 'free' ? 'free' : b.s === 'off' ? 'off' : 'on';
+      covers(b.lab).forEach(function (k) { if (!m[k] || RANK[st] > RANK[m[k]]) m[k] = st; });
+    });
+    return m;
+  }
+  var PNAME = { am: 'Morning', pm: 'Daytime', ev: 'Night' }, SAY = { on: 'planned', free: 'free', off: 'not available' };
+  function marker(m) {
+    var ks = ['am', 'pm', 'ev'].filter(function (k) { return m[k]; }); if (!ks.length) return '';
+    return '<span class="rb-c-mk" aria-hidden="true">' + ['am', 'pm', 'ev'].map(function (k) { return '<i class="is-' + (m[k] || 'none') + '"></i>'; }).join('') + '</span>' +
+      '<span class="visually-hidden">' + ks.map(function (k) { return PNAME[k] + ' ' + SAY[m[k]]; }).join(', ') + '.</span>';
+  }
+  function cIt(v, key, label, detail, cls) {
+    var on = !!(v.compact.its || {})[key], id = 'rbc-' + String(key).replace(/[^a-z0-9]+/gi, '-');
+    return '<div class="rb-ci' + (cls ? ' ' + cls : '') + (on ? ' is-open' : '') + '"><button type="button" class="rb-ci-h" id="' + id + '-h" data-rbc-it="' + esc(key) + '" aria-expanded="' + on + '" aria-controls="' + id + '">' + label + CHEV + '</button>' +
+      '<div class="rb-ci-d" id="' + id + '"' + (on ? '' : ' hidden') + '>' + detail + '</div></div>';
+  }
+  function flagsOf(x) { return x.flags && x.flags[0] && x.flags[1] ? '<span class="tp-dc-flags" aria-hidden="true">' + x.flags[0] + x.flags[1] + '</span>' : ''; }
+  function kickOf(x) { return String(x.when || '').replace(/ Sydney time$/, ''); }
+  function cMatch(v, e) {
+    var x = e.m;
+    if (x.k === 'tbd') return cIt(v, 'm-' + v.d + '-' + x.name, '<span class="rb-ci-n">' + esc(x.name) + '</span>', '<div class="rb-it-b">' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + dist(x.dist) + '</div>' + watchBox(e.w));
+    return cIt(v, 'm-' + v.d + '-' + x.name, flagsOf(x) + '<span class="rb-ci-n">' + esc(x.name) + '</span>',
+      '<div class="rb-it-b">' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + (x.away ? '' : dist(x.dist)) +
+      '<button type="button" class="rb-act rb-ci-more" ' + open(x.open) + ' aria-haspopup="dialog">Match details<span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>' + watchBox(e.w), 'rb-ci--m');
+  }
+  function cIdea(v, x) {
+    if (x.cont) return '<span class="rb-c-cont">' + esc(x.name) + ', continued</span>';
+    var lines = [x.span, x.tt, x.price].filter(Boolean);
+    return cIt(v, x.at, '<span class="rb-ci-n">' + esc(x.name) + '</span>',
+      '<span class="v1-bd-card rb-ci-card"><span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib">' +
+      (lines.length ? '<span class="v1-bd-tt">' + esc(lines.join(' · ')) + '</span>' : '') + (x.blurb ? '<span class="rb-ci-p">' + esc(x.blurb) + '</span>' : '') +
+      '<button type="button" class="rb-act rb-ci-more" ' + open(x.open) + ' aria-haspopup="dialog">Details<span class="visually-hidden">: ' + esc(x.name) + '</span></button></span>' +
+      menuHtml('c-' + x.at, x.name, '', '<button type="button" ' + MI + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button><button type="button" ' + MI + ' data-bd-rm="' + esc(x.id) + '">Remove</button>') + '</span>');
+  }
+  function cThing(v, x) {
+    if (x.k === 'item') {
+      var mv = x.move || {};
+      return cIt(v, 'i-' + v.d + '-' + x.id, '<span class="rb-ci-n">' + esc(x.name) + '</span>',
+        '<span class="v1-bd-card rb-ci-card"><span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib">' +
+        '<span class="v1-bd-tt">' + esc([x.sub, x.time].filter(Boolean).join(' · ')) + '</span>' + dist(x.dist) + (x.clash ? '<span class="rb-m2 rb-clash">' + esc(x.clash) + '</span>' : '') +
+        '<button type="button" class="rb-act rb-ci-more" ' + open(x.open) + ' aria-haspopup="dialog">Details<span class="visually-hidden">: ' + esc(x.name) + '</span></button></span>' +
+        menuHtml('c-' + v.d + '-' + x.id, x.name, '', (mv.can ? '<button type="button" ' + MI + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button>' : '') + '<button type="button" ' + MI + ' data-dc-remove="' + esc(x.id) + '">Remove</button>') + '</span>',
+        x.clash ? 'is-clash' : '');
+    }
+    if (x.k === 'match' || x.k === 'tbd') return cMatch(v, { m: x });
+    return thing(x).replace(/^<li[^>]*>|<\/li>$/g, '');   // a night of a longer trip, or a match they are not going to: one quiet line already
+  }
+  function cBlock(v, b) {
+    var c;
+    if (b.m) c = (b.ms || [{ m: b.m, w: b.w }]).map(function (e) { return cMatch(v, e); }).join('');
+    else if (b.s === 'used' && b.taken) c = '<span class="v1-bd-tk">' + esc(b.text) + '</span>';
+    else if (b.s === 'used') c = b.idea ? cIdea(v, b.idea) : '';
+    else if (b.s === 'match') c = '<span class="v1-bd-m">' + esc(b.text) + '</span>';
+    else if (b.s === 'off') c = '<span class="v1-bd-off">' + esc(b.text) + '</span>' + (b.stay || '');
+    else c = '<span class="v1-bd-free">Nothing planned yet</span>' + fill(b.fill);
+    return '<li class="v1-bd-b rb-c-b is-' + (b.m ? 'match' : b.s) + '"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + c + nots(b) + '</span></li>';
+  }
+  function cRow(v) {
+    var P = parts(v), on = !!v.compact.open, id = 'rbc-d-' + v.d;
+    var ms = [];
+    P.blocks.forEach(function (b) { (b.ms || (b.m ? [{ m: b.m }] : [])).forEach(function (e) { if (e.m.k === 'match') ms.push(e.m); }); });
+    P.things.forEach(function (x) { if (x.k === 'match') ms.push(x); });
+    var seen = {}, n = 0;
+    P.blocks.forEach(function (b) { if (b.s === 'used' && b.idea && !seen[b.idea.id]) { seen[b.idea.id] = 1; n++; } });
+    P.things.concat(P.after).forEach(function (x) { if ((x.k === 'item' || x.k === 'night') && !seen[x.id || x.name]) { seen[x.id || x.name] = 1; n++; } });
+    var off = P.blocks.filter(function (b) { return b.s === 'off'; })[0];
+    var mt = ms.length ? '<span class="rb-c-m">' + flagsOf(ms[0]) + '<span>' + esc(ms[0].name) + (kickOf(ms[0]) ? ' · ' + esc(kickOf(ms[0])) : '') + '</span>' + (ms.length > 1 ? '<span class="rb-c-x">+' + (ms.length - 1) + '</span>' : '') + '</span>' : '';
+    var cnt = n ? n + (n === 1 ? ' thing planned' : ' things planned') : !ms.length ? (off && !P.blocks.some(function (b) { return b.s === 'free'; }) ? off.text : 'Nothing planned yet') : '';
+    var cl = v.clash ? '<span class="rb-c-cl">' + WARN + '<span>' + esc(v.clash.title) + '</span></span>' : '';
+    var head = '<button type="button" class="rb-c-h" id="rb-r-' + v.d + '" data-rbc-day="' + v.d + '" aria-expanded="' + on + '" aria-controls="' + id + '">' +
+      '<span class="rb-c-date">' + esc(v.date.label) + '</span>' + mt + cl +
+      '<span class="rb-c-f">' + marker(marks(P.blocks)) + (cnt ? '<span class="rb-c-n">' + esc(cnt) + '</span>' : '') + '</span>' + CHEV + '</button>';
+    var st = v.stay && v.stay.open ? stay(v.stay) : '', inner = '';
+    if (on) {
+      if (v.clash) inner += clash(v.clash);
+      if (P.things.length) inner += '<div class="rb-c-things">' + P.things.map(function (x) { return cThing(v, x); }).join('') + '</div>';
+      if (P.watch) inner += '<div class="rb-watch">' + (P.watch.line ? '<p class="rb-m2">' + esc(P.watch.line) + '</p>' : '') + P.watch.offers.map(offer).join('') + '</div>';
+      if (P.blocks.length) inner += '<ul class="v1-bd-blocks rb-c-blocks">' + P.blocks.map(function (b) { return cBlock(v, b); }).join('') + '</ul>';
+      if (v.stay && v.stay.room > 0 && !P.blocks.some(function (b) { return b.stay; })) inner += stayLink(v.stay);
+      inner += st;
+      if (P.after.length) inner += '<div class="rb-c-things">' + P.after.map(function (x) { return cThing(v, x); }).join('') + '</div>';
+      if (!inner) inner = '<p class="rb-r-free">Nothing planned yet</p>';
+    }
+    return '<li class="rb-row rb-row--c' + (on ? ' is-open' : '') + (v.has ? '' : ' is-free') + (v.clash ? ' is-clash' : '') + '" data-d="' + v.d + '">' + head +
+      '<div class="rb-c-body" id="' + id + '"' + (on ? '' : ' hidden') + '>' + inner + '</div></li>';
+  }
+  window.__G__PlanDay = { row: row, cRow: cRow, body: body, clash: clash, offer: offer, blocks: blocks, stay: stay, WARN: WARN };
 })();

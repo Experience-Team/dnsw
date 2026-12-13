@@ -1938,14 +1938,17 @@
   function bdMatchText(ms) { return (ms || []).map(function (m) { var f = m.f || {}; return (isKo(f) ? koName(f) + ', ' + (f.t || 'teams to be decided') : matchName(f)) + (f.k ? ', ' + f.k : ''); }).join('; '); }
   function bdIdea(id, g, key, day, sheet) {
     var it = addedItem(id); if (!it) return null;
-    var at = id + '@' + day, need = itemNeed(it), part = '';
-    if (need === 'two' && it.slots) { var sds = slotDays(it), k = Math.max(1, sds.indexOf(day) + 1); part = 'Day ' + k + ' of ' + sds.length; }
+    var at = id + '@' + day, need = itemNeed(it), part = '', span = '', cont = false;
+    if (need === 'two' && it.slots) { var sds = slotDays(it), k = Math.max(1, sds.indexOf(day) + 1); part = 'Day ' + k + ' of ' + sds.length; span = spanLabel(sds[0], sds[sds.length - 1]); cont = k > 1; }
     /* An idea in a day (9 Dec 2026, asked for) reads like anything else planned there: its picture, its name opening its
        details, and Move to… and Remove in view, not behind a tap on the name. In the day's sheet the details drill down
        (check 10); in the list they open as a sheet over the plan. Drawn by the plan's day component (masters/plan-day). */
     var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0], det = idea ? 'idea:' + id + '@' + day : 'item:' + id;
     return { id: id, at: at, day: day, name: it.title, img: imgSlug((idea && idea.img) || it.title), open: [sheet ? 'data-open' : 'data-bd-det', det], part: part,
-      tt: idea ? ideaTT(idea) : '' };   // the same time the idea's card shows; its Move opens move:<id>
+      tt: idea ? ideaTT(idea) : '',   // the same time the idea's card shows; its Move opens move:<id>
+      // For the compact List view (13 Dec 2026): the price cue and what it is, said only once the idea is opened; a two-day
+      // idea's days (span), said on its first day, and cont on the days after it
+      price: idea && idea.price_band || '', blurb: idea && idea.dest && idea.dest.summary || '', span: span, cont: cont };
   }
   // One day's morning and afternoon blocks, inside that day's row in the open Your plan sheet (30 Nov 2026)
   function bdMatch(m) { var f = m.f; return (isKo(f) ? koName(f) : matchName(f)) + (f.k ? ', ' + f.k : '') + ' at ' + VN(f.v); }
@@ -2191,10 +2194,10 @@
     if (d.bdTo) { var t2 = /^(.*)\|(\d+)(am|pm|ev)$/.exec(d.bdTo), t3 = /^(.*)\|(\d+)d(\d+)$/.exec(d.bdTo); if (t2) tp.bdMoveTo(t2[1], +t2[2], t2[3]); else if (t3) tp.bdMoveDay(t3[1], +t3[3], +t3[2]); return; }
     if (d.bdRm) {
       var it = addedItem(d.bdRm); if (!it) return;
-      tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-r-date'); return;
+      tp.removeItem(it.id); tp.say(it.title + ' removed from your plan. ' + state.added.length + ' added.'); render(true); renderBlk('.rb-row .rb-c-h'); return;
     }
     if (d.bdAddto) { pickAddNext = true; tp.openSheet('ideaday:' + d.bdAddto, b); return; }
-    if (d.bdUnkeep) { ilLiked = ilLiked.filter(function (x) { return x !== d.bdUnkeep; }); ilSave(); ilRedraw(null, ''); renderBlk('.rb-row .rb-r-date'); return; }
+    if (d.bdUnkeep) { ilLiked = ilLiked.filter(function (x) { return x !== d.bdUnkeep; }); ilSave(); ilRedraw(null, ''); renderBlk('.rb-row .rb-c-h'); return; }
   });
   function ilObserve(root) {
     var els = (root || document).querySelectorAll('.v1-ic.is-pre'); if (!els.length) return;
@@ -3230,7 +3233,7 @@
       tp.addItem(nu); tp.say(line + ' ' + state.added.length + ' added.');
       closePm();
       if (inDay && !fromList) { setTimeout(function () { var sd = seeDayAct(pc.d); tp.toast(sd ? '' : i.title + ' added to your plan, ' + pc.when + '.', sd); }, 0); return; }
-      if (fromList) { render(true); renderBlk('#v1-bd-lh, .rb-row .rb-r-date'); return; }   // from the waiting list in Your plan: it leaves the list
+      if (fromList) { render(true); renderBlk('#v1-bd-lh, .rb-row .rb-c-h'); return; }   // from the waiting list in Your plan: it leaves the list
       setTimeout(function () { ilRedraw('[data-open="item:' + CSS.escape(nu.id) + '"]', line); planToast(nu.id, i.title, true); }, 0);
     }
   });

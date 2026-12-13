@@ -310,7 +310,10 @@
     return false;
   }
   tp.clashClick = clashClick;
-  function rowHtml(day) { return PD.row(dayData(day, false)); }
+  /* The compact List view (13 Dec 2026, asked for): a quick overview, one line a day, opened a day and a thing at a time.
+     What is open is kept while the plan is open (openDays, openIts) and starts closed each time it opens */
+  var openDays = {}, openIts = {};
+  function rowHtml(day) { return PD.cRow(Object.assign(dayData(day, false), { compact: { open: !!openDays[day.d], its: openIts } })); }
   function listHtml() { return M0.days.filter(function (x) { return x.inTrip || x.has; }).map(rowHtml).join(''); }
 
 
@@ -446,6 +449,7 @@
     if (!M0) render(); if (!M0 || !M0.byD[d]) return;
     if (daySheetUp()) { swapDay(d, '.pd-t'); return; }
     if (view === 'cal' && !building()) { openDay(d, calEl && calEl.querySelector('[data-z="' + d + '"]')); return; }
+    if (!openDays[d]) { openDays[d] = true; render(); }   // the compact list: the day comes open
     goTo(d, false);
     var head = document.getElementById('rb-r-' + d); if (head) head.focus({ preventScroll: true });
     tp.say(dayLabel(d) + '.');
@@ -594,7 +598,7 @@
       openBtn = b; b.setAttribute('aria-expanded', 'true'); m.hidden = false;
       // Opens below the button, or above it when there is no room below in the sheet
       m.style.top = ''; m.style.bottom = '';
-      var pb = pmBody(), r = m.getBoundingClientRect(), pr = pb && pb.getBoundingClientRect();
+      var pb = (b.closest('#tp-pm-body') ? pmBody() : panel), r = m.getBoundingClientRect(), pr = pb && pb.getBoundingClientRect();
       if (pr && r.bottom > pr.bottom - 8 && r.height + 48 < b.getBoundingClientRect().top - pr.top) { m.style.top = 'auto'; m.style.bottom = 'calc(100% - ' + (b.offsetTop - 2) + 'px)'; }
       var f = items(m)[0]; if (f) f.focus({ preventScroll: true });
     }
@@ -684,7 +688,8 @@
   // Opens at the top, on the calendar; asked for a day (See your match day), on that day's row
   var outNote = '';
   function openOn(at) {
-    outNote = at && at.note || '';
+    outNote = at && at.note || ''; openDays = {}; openIts = {};
+    if (at && at.day != null) openDays[Math.max(0, Math.min(NDAYS - 1, at.day))] = true;   // See your match day: that day comes open
     sel = at && at.day != null ? Math.max(0, Math.min(NDAYS - 1, at.day)) : null;
     render(); if (!M0 || !M0.n) return;
     outEl.innerHTML = outNote ? '<p class="tp-dc-out">' + esc(outNote) + '</p>' : '';
@@ -731,12 +736,26 @@
       var head = document.getElementById('rb-r-' + zd); if (head) head.focus({ preventScroll: true });
       tp.say(dayLabel(zd) + '.'); return;
     }
+    // The compact list: a day or a thing opens and closes where it is. Only that row is drawn again, so nothing else moves
+    if (ds.rbcDay !== undefined || ds.rbcIt !== undefined) {
+      var cd = +b.closest('.rb-row').dataset.d;
+      if (ds.rbcDay !== undefined) { if (openDays[cd]) delete openDays[cd]; else openDays[cd] = true; }
+      else { if (openIts[ds.rbcIt]) delete openIts[ds.rbcIt]; else openIts[ds.rbcIt] = true; }
+      redrawRow(cd, ds.rbcDay !== undefined ? '[data-rbc-day="' + cd + '"]' : '[data-rbc-it="' + CSS.escape(ds.rbcIt) + '"]');
+      return;
+    }
     if (ds.dcOpen) { tp.openSheet('item:' + ds.dcOpen, b); return; }
     if (ds.dcMatch) { tp.openSheet('match:' + ds.dcMatch, b); return; }
     if ((ds.clPick || ds.clDone) && clashClick(b, function (fs) { render(); var f = fs && root.querySelector(fs); if (f) f.focus({ preventScroll: true }); })) return;
     acts(b, root);
   });
 
+  function redrawRow(d, focusSel) {
+    var r = listEl.querySelector('.rb-row[data-d="' + d + '"]'), day = M0 && M0.byD[d]; if (!r || !day) return;
+    var t = document.createElement('ul'); t.innerHTML = rowHtml(day); var n = t.firstElementChild; r.replaceWith(n);
+    var f = n.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
+    syncSel(); L.refresh();
+  }
   function measureFoot() { if (!panel) return; var fh = foot && foot.offsetParent ? foot.offsetHeight : 0; panel.style.scrollPaddingBottom = (fh + 8) + 'px'; panel.style.scrollPaddingTop = '12px'; }
   if (window.ResizeObserver && panel) new ResizeObserver(measureFoot).observe(panel);
   if (window.ResizeObserver && foot) new ResizeObserver(measureFoot).observe(foot);
