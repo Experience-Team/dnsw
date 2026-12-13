@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-13 by npm run component:copy. Don't edit: change the master and copy again. master:e6ab7a7bd5ec copy:e6ab7a7bd5ec */
+/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-13 by npm run component:copy. Don't edit: change the master and copy again. master:6875dc9ef970 copy:6875dc9ef970 */
 /* PLAN DAY (master, 10 Dec 2026): one day of the plan, the List view's row and the day's sheet (plan-day.js). Moved here
    from Phase 2's v1-plan-sheet.css and v1-ideas-list.css as they were, so nothing changed on the page. The page keeps what
    holds the days (the list, the sheet, the calendar) and the parts a day borrows from elsewhere on the page: Add (tp-add),
@@ -186,5 +186,11 @@
 .rb-ci-p { display: block; margin-top: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); line-height: 1.4; color: var(--c-ink); }
 .rb-ci-more { margin-top: var(--space-2); }
 .rb-ci--m .rb-ci-d .rb-watch { margin-top: var(--space-2); }
-.rb-c-cont { color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
 .rb-c-body .rb-r-free { color: var(--c-ink-2); }
+/* Days a two-day idea takes, one row (13 Dec 2026, asked for): each day's marks side by side; opened, the idea once under
+   Both days, then each day under its date, a heading clearly stronger than the parts' labels */
+.rb-c-mks { display: inline-flex; gap: var(--space-2); }
+.rb-c-day > * + * { margin-top: var(--space-2); }
+.rb-c-dh { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 20px; color: var(--c-ink); }
+.rb-c-date { white-space: nowrap; }
+.rb-c-n--l { grid-column: 1 / 3; font-size: var(--fs-sm); line-height: 20px; color: var(--c-ink-2); }

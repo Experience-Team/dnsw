@@ -263,12 +263,11 @@
      (a mark for each of Morning, Daytime and Night, and a count). Opened, the day lists each thing by name under its part;
      a name opens to the rest (picture, travel time, price, what it is, its menu). Prices and travel times are only ever in
      an opened thing. The day carries compact { open, its: { key: true } }: which day and things are open (the page keeps
-     them); an idea adds price, blurb, span (the days a longer idea takes, said once on its first day) and cont (a later day
-     of it, said as "…, continued"). Buttons: data-rbc-day="<d>" and data-rbc-it="<key>" toggle; aria-expanded says which. */
+     them); an idea adds price, blurb, span (the days a longer idea takes, said where the idea is opened). The days a two-day idea takes are one row (v.days, see cRow). Buttons: data-rbc-day="<d>" and data-rbc-it="<key>" toggle; aria-expanded says which. */
   function covers(lab) {
     var l = String(lab || '').toLowerCase(), o = [];
-    if (l === 'all day') return ['am', 'pm'];
-    if (l === 'before the match') return ['am'];
+    if (l === 'all day') return ['am', 'pm', 'ev'];   // a whole free day is one part
+    if (l === 'before the match') return ['am', 'pm'];   // the match's own part, when it is Daytime, outranks it
     if (/morning/.test(l)) o.push('am'); if (/daytime/.test(l)) o.push('pm'); if (/night/.test(l)) o.push('ev');
     return o;
   }
@@ -282,10 +281,10 @@
     return m;
   }
   var PNAME = { am: 'Morning', pm: 'Daytime', ev: 'Night' }, SAY = { on: 'planned', free: 'free', off: 'not available' };
-  function marker(m) {
+  function marker(m, pre) {
     var ks = ['am', 'pm', 'ev'].filter(function (k) { return m[k]; }); if (!ks.length) return '';
     return '<span class="rb-c-mk" aria-hidden="true">' + ['am', 'pm', 'ev'].map(function (k) { return '<i class="is-' + (m[k] || 'none') + '"></i>'; }).join('') + '</span>' +
-      '<span class="visually-hidden">' + ks.map(function (k) { return PNAME[k] + ' ' + SAY[m[k]]; }).join(', ') + '.</span>';
+      '<span class="visually-hidden">' + (pre || '') + ks.map(function (k) { return PNAME[k] + ' ' + SAY[m[k]]; }).join(', ') + '.</span>';
   }
   function cIt(v, key, label, detail, cls) {
     var on = !!(v.compact.its || {})[key], id = 'rbc-' + String(key).replace(/[^a-z0-9]+/gi, '-');
@@ -302,7 +301,6 @@
       '<button type="button" class="rb-act rb-ci-more" ' + open(x.open) + ' aria-haspopup="dialog">Match details<span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>' + watchBox(e.w), 'rb-ci--m');
   }
   function cIdea(v, x) {
-    if (x.cont) return '<span class="rb-c-cont">' + esc(x.name) + ', continued</span>';
     var lines = [x.span, x.tt, x.price].filter(Boolean);
     return cIt(v, x.at, '<span class="rb-ci-n">' + esc(x.name) + '</span>',
       '<span class="v1-bd-card rb-ci-card"><span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib">' +
@@ -333,33 +331,54 @@
     else c = '<span class="v1-bd-free">Nothing planned yet</span>' + fill(b.fill);
     return '<li class="v1-bd-b rb-c-b is-' + (b.m ? 'match' : b.s) + '"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + c + nots(b) + '</span></li>';
   }
+  function cInner(v, P, bs) {
+    var inner = '';
+    if (v.clash) inner += clash(v.clash);
+    if (P.things.length) inner += '<div class="rb-c-things">' + P.things.map(function (x) { return cThing(v, x); }).join('') + '</div>';
+    if (P.watch) inner += '<div class="rb-watch">' + (P.watch.line ? '<p class="rb-m2">' + esc(P.watch.line) + '</p>' : '') + P.watch.offers.map(offer).join('') + '</div>';
+    if (bs.length) inner += '<ul class="v1-bd-blocks rb-c-blocks">' + bs.map(function (b) { return cBlock(v, b); }).join('') + '</ul>';
+    if (v.stay && v.stay.room > 0 && !bs.some(function (b) { return b.stay; })) inner += stayLink(v.stay);
+    inner += v.stay && v.stay.open ? stay(v.stay) : '';
+    if (P.after.length) inner += '<div class="rb-c-things">' + P.after.map(function (x) { return cThing(v, x); }).join('') + '</div>';
+    return inner;
+  }
+  /* A row is one day, or the days a two-day idea (or a longer trip) takes (13 Dec 2026, asked for: merge them into one row).
+     Then v.days holds each day's data and v.z the last day: the head names the run and shows each day's marks; opened, the
+     idea is said once under Both days, then each day under its date with what else it holds */
   function cRow(v) {
-    var P = parts(v), on = !!v.compact.open, id = 'rbc-d-' + v.d;
-    var ms = [];
-    P.blocks.forEach(function (b) { (b.ms || (b.m ? [{ m: b.m }] : [])).forEach(function (e) { if (e.m.k === 'match') ms.push(e.m); }); });
-    P.things.forEach(function (x) { if (x.k === 'match') ms.push(x); });
-    var seen = {}, n = 0;
-    P.blocks.forEach(function (b) { if (b.s === 'used' && b.idea && !seen[b.idea.id]) { seen[b.idea.id] = 1; n++; } });
-    P.things.concat(P.after).forEach(function (x) { if ((x.k === 'item' || x.k === 'night') && !seen[x.id || x.name]) { seen[x.id || x.name] = 1; n++; } });
-    var off = P.blocks.filter(function (b) { return b.s === 'off'; })[0];
+    var vs = v.days || [v], Ps = vs.map(parts), on = !!v.compact.open, id = 'rbc-d-' + v.d, many = vs.length > 1;
+    var ms = [], seen = {}, n = 0;
+    Ps.forEach(function (P) {
+      P.blocks.forEach(function (b) { (b.ms || (b.m ? [{ m: b.m }] : [])).forEach(function (e) { if (e.m.k === 'match') ms.push(e.m); }); });
+      P.things.forEach(function (x) { if (x.k === 'match') ms.push(x); });
+      P.blocks.forEach(function (b) { if (b.s === 'used' && b.idea && !seen[b.idea.id]) { seen[b.idea.id] = 1; n++; } });
+      P.things.concat(P.after).forEach(function (x) { if ((x.k === 'item' || x.k === 'night') && !seen[x.id || x.name]) { seen[x.id || x.name] = 1; n++; } });
+    });
+    var P0 = Ps[0], off = P0.blocks.filter(function (b) { return b.s === 'off'; })[0];
     var mt = ms.length ? '<span class="rb-c-m">' + flagsOf(ms[0]) + '<span>' + esc(ms[0].name) + (kickOf(ms[0]) ? ' · ' + esc(kickOf(ms[0])) : '') + '</span>' + (ms.length > 1 ? '<span class="rb-c-x">+' + (ms.length - 1) + '</span>' : '') + '</span>' : '';
-    var cnt = n ? n + (n === 1 ? ' thing planned' : ' things planned') : !ms.length ? (off && !P.blocks.some(function (b) { return b.s === 'free'; }) ? off.text : 'Nothing planned yet') : '';
+    var cnt = n ? n + (n === 1 ? ' thing planned' : ' things planned') : ms.length ? '' : !many && off && !P0.blocks.some(function (b) { return b.s === 'free'; }) ? off.text : 'Nothing planned yet';
     var cl = v.clash ? '<span class="rb-c-cl">' + WARN + '<span>' + esc(v.clash.title) + '</span></span>' : '';
+    var mk = vs.map(function (x, k) { return marker(marks(Ps[k].blocks), many ? x.date.label + ': ' : ''); }).join('');
     var head = '<button type="button" class="rb-c-h" id="rb-r-' + v.d + '" data-rbc-day="' + v.d + '" aria-expanded="' + on + '" aria-controls="' + id + '">' +
       '<span class="rb-c-date">' + esc(v.date.label) + '</span>' + mt + cl +
-      '<span class="rb-c-f">' + marker(marks(P.blocks)) + (cnt ? '<span class="rb-c-n">' + esc(cnt) + '</span>' : '') + '</span>' + CHEV + '</button>';
-    var st = v.stay && v.stay.open ? stay(v.stay) : '', inner = '';
-    if (on) {
-      if (v.clash) inner += clash(v.clash);
-      if (P.things.length) inner += '<div class="rb-c-things">' + P.things.map(function (x) { return cThing(v, x); }).join('') + '</div>';
-      if (P.watch) inner += '<div class="rb-watch">' + (P.watch.line ? '<p class="rb-m2">' + esc(P.watch.line) + '</p>' : '') + P.watch.offers.map(offer).join('') + '</div>';
-      if (P.blocks.length) inner += '<ul class="v1-bd-blocks rb-c-blocks">' + P.blocks.map(function (b) { return cBlock(v, b); }).join('') + '</ul>';
-      if (v.stay && v.stay.room > 0 && !P.blocks.some(function (b) { return b.stay; })) inner += stayLink(v.stay);
-      inner += st;
-      if (P.after.length) inner += '<div class="rb-c-things">' + P.after.map(function (x) { return cThing(v, x); }).join('') + '</div>';
-      if (!inner) inner = '<p class="rb-r-free">Nothing planned yet</p>';
+      // A run's dates and each day's marks fill the line, so its count has a line of its own under them
+      '<span class="rb-c-f">' + (mk ? '<span class="rb-c-mks">' + mk + '</span>' : '') + (cnt && !many ? '<span class="rb-c-n">' + esc(cnt) + '</span>' : '') + '</span>' +
+      (cnt && many ? '<span class="rb-c-n rb-c-n--l">' + esc(cnt) + '</span>' : '') + CHEV + '</button>';
+    var inner = '';
+    if (on && !many) inner = cInner(v, P0, P0.blocks);
+    if (on && many) {
+      // What runs over the days, said once; the parts it takes on each day are left out of that day
+      var long = [], ids = {}, names = [];
+      Ps.forEach(function (P) { P.blocks.forEach(function (b) { if (b.s === 'used' && b.idea && b.idea.span && !ids[b.idea.id]) { ids[b.idea.id] = 1; names.push(b.idea.name); long.push(b); } }); });
+      if (long.length) inner += '<ul class="v1-bd-blocks rb-c-blocks rb-c-long">' + long.map(function (b) { return cBlock(vs[0], Object.assign({}, b, { lab: vs.length === 2 ? 'Both days' : 'Every day' })); }).join('') + '</ul>';
+      vs.forEach(function (x, k) {
+        var bs = Ps[k].blocks.filter(function (b) { return !(b.idea && ids[b.idea.id]) && !(b.taken && names.some(function (nm) { return String(b.text || '').indexOf(nm) > -1; })); });
+        var di = cInner(x, Ps[k], bs);
+        if (di) inner += '<section class="rb-c-day"><h3 class="rb-c-dh">' + esc(x.date.label) + '</h3>' + di + '</section>';
+      });
     }
-    return '<li class="rb-row rb-row--c' + (on ? ' is-open' : '') + (v.has ? '' : ' is-free') + (v.clash ? ' is-clash' : '') + '" data-d="' + v.d + '">' + head +
+    if (on && !inner) inner = '<p class="rb-r-free">Nothing planned yet</p>';
+    return '<li class="rb-row rb-row--c' + (on ? ' is-open' : '') + (v.has ? '' : ' is-free') + (v.clash ? ' is-clash' : '') + (many ? ' is-run' : '') + '" data-d="' + v.d + '"' + (many ? ' data-dz="' + v.z + '"' : '') + '>' + head +
       '<div class="rb-c-body" id="' + id + '"' + (on ? '' : ' hidden') + '>' + inner + '</div></li>';
   }
   window.__G__PlanDay = { row: row, cRow: cRow, body: body, clash: clash, offer: offer, blocks: blocks, stay: stay, WARN: WARN };

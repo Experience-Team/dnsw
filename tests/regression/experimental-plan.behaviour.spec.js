@@ -1025,7 +1025,7 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
 
 // 13 Dec 2026, asked for: the List view is a quick overview. A day is one line (its date, its match and kick-off, a mark for
 // each part and a count); opened, its things by name under their parts; a name opens to the rest. No prices or travel
-// times until a thing is opened; a two-day idea is said once, then "continued"
+// times until a thing is opened; the days a two-day idea takes are one row
 test.describe('Phase 2: the compact List view (13 Dec 2026)', () => {
   test.use({ viewport: PHONE });
 
@@ -1063,13 +1063,18 @@ test.describe('Phase 2: the compact List view (13 Dec 2026)', () => {
     await expect(card.locator('.v1-bd-tt')).toContainText(/min .*· Free/);
     await expect(card.locator('.rb-ci-p')).toContainText('Bennelong Point');
     await expect(card.locator('[data-bd-more]')).toHaveCount(1);
-    // A two-day idea: its days said on the first, "continued" on the next
+    // A two-day idea: its days are one row (13 Dec 2026, asked for: merge them), the idea once under Both days, then each day
+    const run = page.locator('.rb-row[data-d="9"]');
+    await expect(page.locator('.rb-row[data-d="10"]')).toHaveCount(0);
+    await expect(run.locator('.rb-c-date')).toHaveText('Sun 10 to Mon 11 Oct');
+    await expect(run.locator('.rb-c-mk')).toHaveCount(2);
+    await expect(run.locator('.rb-c-n')).toHaveText('1 thing planned');
     await openRow(page, 9);
-    await page.locator('[data-rbc-it="i:syd-blue-mountains@9"]').click();
-    await expect(page.locator('.rb-row[data-d="9"] .v1-bd-tt')).toContainText('Sun 10 to Mon 11 Oct');
-    await openRow(page, 10);
-    await expect(page.locator('.rb-row[data-d="10"] .rb-c-cont')).toHaveText('Blue Mountains from Katoomba, continued');
-    await expect(page.locator('.rb-row[data-d="10"] .rb-c-n')).toHaveText('1 thing planned');
+    await expect(run.locator('.rb-c-long .v1-bd-l')).toHaveText('Both days');
+    await expect(run.locator('[data-rbc-it^="i:syd-blue-mountains@"]')).toHaveCount(1);
+    await expect(run.locator('.rb-c-dh')).toHaveText(['Sun 10 Oct', 'Mon 11 Oct']);
+    await run.locator('[data-rbc-it^="i:syd-blue-mountains@"]').click();
+    await expect(run.locator('.rb-ci-d:visible .v1-bd-tt')).toContainText('Sun 10 to Mon 11 Oct');
     // Kept across Calendar and back; closed again when the plan next opens
     await page.locator('[data-rb-view="cal"]').click();
     await page.locator('[data-rb-view="list"]').click();
