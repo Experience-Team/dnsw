@@ -1600,8 +1600,23 @@ test.describe('Phase 2: the plan sheet’s Map view', () => {
     await expect(page.locator('[data-rb-view="map"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#rb-map #v1-tm')).toBeVisible();                 // the page's map, lent to the sheet
     await expect(page.locator('#pc')).toBeHidden();
+    // Opens on the whole trip (round 2, 14 Dec 2026): All days first, the page's trip map, each planned day in a line under it
+    await expect(page.locator('.rb-map-days [data-rb-mday="all"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.rb-map-sum .rb-map-h')).toHaveText('Your whole trip');
+    await expect(page.locator('.rb-map-all li')).toHaveCount(5);
+    await expect(page.locator('#rb-map .v1-tm-pin.is-num')).toHaveCount(0);
+    await expect(page.locator('#rb-map .v1-tm-pin.is-stay')).toHaveCount(1);
+    await expect(page.locator('[data-rb-mstep]')).toHaveCount(0);
+    // A day in the list shows that day, its chip pressed
+    await page.locator('.rb-map-all [data-rb-mgo="8"]').click();
+    await settled(page);
+    await expect(page.locator('.rb-map-days [data-rb-mday="8"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.rb-map-days [data-rb-mday="8"]')).toBeFocused();
+    await page.locator('.rb-map-days [data-rb-mday="all"]').click();
+    await settled(page);
+    await expect(page.locator('.rb-map-all li')).toHaveCount(5);
     // Planned days in order, and each run of free days folded into one dashed chip where it falls
-    await expect(page.locator('#rb-map [data-rb-mday]')).toHaveCount(8);
+    await expect(page.locator('.rb-map-days [data-rb-mday]')).toHaveCount(9);
     await expect(page.locator('#rb-map .rb-mc--free')).toHaveText(['5 free', '6 free', '1 free']);
     await expect(page.locator('[data-rb-mday="3"]')).toHaveAttribute('aria-label', 'Mon 4 to Fri 8 Oct, 5 free days');
     await expect(page.locator('#rb-map [data-tm-full]')).toBeHidden();          // no expand: it is already the plan's map

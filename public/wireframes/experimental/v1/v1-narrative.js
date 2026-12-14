@@ -122,13 +122,16 @@
   }
   var STAY_AT_KM = 2;
   function mapPoints() {
-    if (mode) return dayPoints(mode.d);
-    var P = [], names = {};
+    if (mode && !mode.all) return dayPoints(mode.d);
+    // All days in the plan's Map view: the trip map as the page has it, with an arrow towards each interstate match city
+    if (mode) { var fc = {}; mode.far = []; ((tp.stayGrid && tp.stayGrid()) || { rows: [] }).rows.forEach(function (r) { dayStops(r.d).far.forEach(function (f) { if (f.city && !fc[f.city]) { fc[f.city] = 1; mode.far.push({ city: f.city, ll: f.ll, label: f.city }); } }); }); }
+    // the plan's whole trip shows what is in the plan, whatever the page's switches show
+    var sw0 = mode ? { plan: true } : sw, P = [], names = {};
     function add(p) { if (!p.ll || names[p.label]) return; names[p.label] = 1; p.w = px(p.ll); P.push(p); }
     var t = tp.state.trip || {};
     K.placesOf().forEach(function (n) { if (G.places[n]) add({ kind: 'stay', key: 'stay|' + n, lit: n, label: n, ll: G.places[n], own: 1 }); });
     var extras = [];
-    if (sw.plan) {
+    if (sw0.plan) {
       var seenV = {};
       going().forEach(function (x) { if (!seenV[x.venue] && G.venues[x.venue]) { seenV[x.venue] = 1; add({ kind: x.maybe ? 'maybe' : 'stadium', key: x.venue, lit: x.venue, label: VN(x.venue), ll: G.venues[x.venue], own: 1, going: 1 }); } });
       if (watchTeams().length) { var fz = watchFan(); if (fz) add({ kind: 'fan', key: 'fan|' + fz.name, lit: fz.name, label: fz.name, ll: fz.ll, own: 1, going: 1, fan: fz }); }
@@ -147,14 +150,14 @@
         add({ kind: 'added', key: 'it|' + x.title, lit: x.title, label: x.title, ll: ll, own: 1, items: [x] });
       });
     }
-    if (sw.ideas && tp.mapStops) tp.mapStops().forEach(function (st) {
+    if (sw0.ideas && tp.mapStops) tp.mapStops().forEach(function (st) {
       st.items.forEach(function (i) {
         if (!i.ll || /^w:/.test(i.key) || st.kind === 'ko') return;
         var it = K.item(i.key); if (!it || isAdded(it.id)) return;
         add({ kind: 'idea', key: 'it|' + i.title, lit: i.title, label: i.title, ll: i.ll, idea: Object.assign({}, it), type: i.type, d: st.day, open: i.open });
       });
     });
-    if (sw.fans) SPOTS.forEach(function (sp) { add({ kind: 'spot', key: 'it|' + sp.name, lit: sp.name, label: sp.name, ll: sp.ll, spot: sp }); });
+    if (sw0.fans) SPOTS.forEach(function (sp) { add({ kind: 'spot', key: 'it|' + sp.name, lit: sp.name, label: sp.name, ll: sp.ll, spot: sp }); });
     // A stay beside a ground on the map joins the ground's pin (9 Dec 2026): the stadium takes the tap, and says they stay near it
     var grounds = P.filter(function (p) { return p.kind === 'stadium' || p.kind === 'maybe' || p.kind === 'extra'; });
     P = P.filter(function (p) {
@@ -184,9 +187,13 @@
   var ORDER = { stay: 0, step: 1, stadium: 2, fan: 2, maybe: 3, extra: 4, added: 5, stop: 6, idea: 8, spot: 9 };
   function rad(p) { return p.kind === 'stop' ? 5 : 9.5; }
   function hit(a, b, g) { g = g || 0; return a[0] - g < b[2] && a[2] + g > b[0] && a[1] - g < b[3] && a[3] + g > b[1]; }
+  /* Narrow (round 2 testing, 14 Dec 2026): when the plan's own names can't all sit beside their pins inside the map at any zoom,
+     they go under or over their pins first, so none is cut by the map's edge (a phone, the whole trip) */
+  var narrow = false;
   function cands(o, z) {
     var w = z.w, h = z.h, g = o.p.kind === 'stop' ? 8 : 12;
-    return [[g, -h / 2], [-g - w, -h / 2], [g, h / 2 - 2], [-g - w, h / 2 - 2], [g, -h / 2 - h + 2], [-g - w, -h / 2 - h + 2], [-w / 2, 12], [-w / 2, -12 - h]];
+    var c = [[g, -h / 2], [-g - w, -h / 2], [g, h / 2 - 2], [-g - w, h / 2 - 2], [g, -h / 2 - h + 2], [-g - w, -h / 2 - h + 2], [-w / 2, 12], [-w / 2, -12 - h]];
+    return narrow && o.p.own ? c.slice(6).concat(c.slice(0, 6)) : c;
   }
   function layout(s, P) {
     var it = P.map(function (p) { return { p: p, u: p.w[0] * s, v: p.w[1] * s, lab: null, hide: false, pri: state.lit && p.lit === state.lit ? (p.own ? ORDER[p.kind] : 7) : ORDER[p.kind] }; });
@@ -202,7 +209,7 @@
     function circ(o) { var r = rad(o.p); return [o.u - r, o.v - r, o.u + r, o.v + r]; }
     var circs = own.map(circ), placed = [];
     function place(o, must) {
-      var z = sizeOf('is-' + o.p.kind, o.p.label), c = cands(o, z), mine = circ(o), best = null, bestA = 1e9, pref = side[o.p.key];
+      var z = sizeOf('is-' + o.p.kind, o.p.label), c = cands(o, z), mine = circ(o), best = null, bestA = 1e9, pref = narrow && o.p.own ? undefined : side[o.p.key];
       var idx = c.map(function (x, i) { return i; }); if (pref !== undefined && pref < c.length) { idx.splice(idx.indexOf(pref), 1); idx.unshift(pref); }
       for (var n = 0; n < idx.length; n++) {
         var k = idx[n], r = [o.u + c[k][0], o.v + c[k][1], o.u + c[k][0] + z.w, o.v + c[k][1] + z.h], a = 0;
@@ -211,7 +218,7 @@
         if (a < bestA) { bestA = a; best = { dx: c[k][0], dy: c[k][1], r: r, k: k }; }
         if (!a) break;
       }
-      if (best && (bestA === 0 || must)) { o.lab = best; placed.push(best.r); side[o.p.key] = best.k; return true; }
+      if (best && (bestA === 0 || must)) { o.lab = best; placed.push(best.r); if (!(narrow && o.p.own)) side[o.p.key] = best.k; return true; }
       return false;
     }
     own.forEach(function (o) { if (!place(o, o.p.kind !== 'stop')) o.lab = null; });
@@ -249,11 +256,14 @@
     var GH = mode && mode.ghost || [];
     GH.forEach(function (g) { x0 = Math.min(x0, g[0]); x1 = Math.max(x1, g[0]); y0 = Math.min(y0, g[1]); y1 = Math.max(y1, g[1]); });
     s = Math.max(lo, Math.min(FIT_MAX, (aw - 20) / Math.max(x1 - x0, .01), (ah - 20) / Math.max(y1 - y0, .01)));
-    var bb;
+    var bb, s0 = s;
+    narrow = false;
     for (;;) {
       R = layout(s, F); bb = R.bb.slice();
       GH.forEach(function (g) { bb[0] = Math.min(bb[0], g[0] * s); bb[1] = Math.min(bb[1], g[1] * s); bb[2] = Math.max(bb[2], g[0] * s); bb[3] = Math.max(bb[3], g[1] * s); });
-      if ((bb[2] - bb[0] <= aw && bb[3] - bb[1] <= ah) || s <= lo + 1e-6) break;
+      var fits = bb[2] - bb[0] <= aw && bb[3] - bb[1] <= ah;
+      if (fits) break;
+      if (s <= lo + 1e-6) { if (narrow) break; narrow = true; s = s0; continue; }   // nothing fits beside: try again with names under their pins
       s = Math.max(lo, s * .94);
     }
     // The middle of what is drawn sits in the middle of the room left of the controls
@@ -329,7 +339,7 @@
     namesEl.innerHTML = L.names.map(function (n) { return '<span class="v1-tm-nm is-' + n.n[5] + '" style="left:' + (n.u - n.w / 2).toFixed(1) + 'px;top:' + (n.v - n.h / 2).toFixed(1) + 'px">' + esc(n.n[0]) + '</span>'; }).join('');
     // The route between: from the nearer place they stay to each ground (or the fan zone)
     var shown = L.it.filter(function (o) { return !o.hide; }), stays = shown.filter(function (o) { return o.p.kind === 'stay'; }), lines = '';
-    if (mode) { routesEl.innerHTML = dayRoute(shown, stays); moreEl.hidden = true; return; }
+    if (mode && !mode.all) { routesEl.innerHTML = dayRoute(shown, stays); moreEl.hidden = true; return; }
     shown.forEach(function (o) {
       if (!o.p.going || !stays.length) return;
       var lit = state.lit && state.lit === o.p.lit;
@@ -823,12 +833,12 @@
     show: function (host, d, bare) {
       if (!host || full || busy) return;
       if (!mode) { lentH = slot.offsetHeight; if (lentH) slot.style.height = lentH + 'px'; }
-      var moved = box.parentNode !== host; mode = { d: d, bare: !!bare };
-      if (moved) { host.appendChild(box); box.classList.add('is-day'); fullBtn.hidden = true; box.setAttribute('aria-label', 'Map of ' + K.dayLabel(d)); cam = null; userMoved = false; state.lit = ''; }
+      var moved = box.parentNode !== host; mode = { d: d, bare: !!bare, all: d === 'all' };
+      if (moved) { host.appendChild(box); box.classList.add('is-day'); fullBtn.hidden = true; box.setAttribute('aria-label', 'Map of ' + (d === 'all' ? 'your whole trip' : K.dayLabel(d))); cam = null; userMoved = false; state.lit = ''; }
       draw();
     },
     // Another day: the map glides to it, its stops numbered and joined
-    day: function (d, bare, label) { if (!mode || (mode.d === d && mode.bare === !!bare)) return; mode.d = d; mode.bare = !!bare; state.lit = ''; userMoved = false; box.setAttribute('aria-label', 'Map of ' + (label || K.dayLabel(d))); draw(); },
+    day: function (d, bare, label) { if (!mode || (mode.d === d && mode.bare === !!bare)) return; mode = { d: d, bare: !!bare, all: d === 'all' }; state.lit = ''; userMoved = false; box.setAttribute('aria-label', 'Map of ' + (label || K.dayLabel(d))); draw(); },
     stops: function () { return mode ? { stops: mode.stops || [], far: mode.far || [] } : null; },
     // Back to the page, framed as it was before
     hide: function () {
