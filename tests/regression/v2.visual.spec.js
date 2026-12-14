@@ -52,7 +52,8 @@ for (const theme of ['hifi']) {   // low fidelity was removed on 29 Nov 2026
           await expect(page.locator('#tp-phone')).toBeVisible();
           await settle(page);
           await run(page);
-          await expect(page).toHaveScreenshot(`v2-${theme}-${width}-${state}.png`);
+          // The play section's demo plays itself, so the frame it is caught on varies: mask it (as in the Phase 2 specs).
+          await expect(page).toHaveScreenshot(`v2-${theme}-${width}-${state}.png`, { mask: [page.locator('iframe[title^="Drop goal playing itself"]')] });
         });
       }
     });
