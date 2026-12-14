@@ -13,11 +13,14 @@ import { URL, PHONE, toPlan } from './experimental-helpers.js';
 const SIZES = { phone: PHONE, desktop: { width: 1440, height: 900 } };
 // Drop goal playing itself on Home (how to play) is never at the same moment twice, so it is covered in every shot
 const shot = (page) => ({ mask: [page.locator('iframe[title^="Drop goal playing itself"]')] });
-// With the plan or a sheet open, the plan page's idea photos behind it land a few pixels apart from run to run (14 Dec 2026:
-// the desktop share and plan-map shots failed on photos behind the dark area only), so they are hidden for the shot (a mask
-// would draw over the sheet too); the sheet is what these shots check
-// (14 Dec 2026, PR 882: the stadium pictures behind the desktop share sheet shifted too, so every picture in the page behind goes)
-const behind = (page) => ({ ...shot(page), style: '#tp-phone > .cn-body img, #tp-phone .v1-ic-img { visibility: hidden !important; }' });
+// With the plan or a sheet open, two things behind it change from run to run, so they are hidden for these shots (a mask
+// would draw over the sheet too); the sheet is what these shots check. The plan page's idea photos land a few pixels apart
+// (14 Dec 2026: the desktop share and plan-map shots failed on photos behind the dark area only), and the floating
+// Home / Plan / Play bar is at full size or shrunk depending on which way the last scroll on the way there went (14 Dec
+// 2026: the phone plan-map shot failed on the bar alone). Added to the page rather than passed as the shot's `style`,
+// which the config's stylePath overrides (the photos had not been hidden at all). PR 882: the stadium pictures behind the
+// desktop share sheet shifted too, so every picture in the page behind goes
+const hideBehind = (page) => page.addStyleTag({ content: '#tp-phone > .cn-body img, #tp-phone .v1-ic-img, #tp-phone .tp-cap-wrap, #tp-phone .tp-cap-wrap * { visibility: hidden !important; transition: none !important; }' });
 
 // The questions, one step at a time (Wales, 13 to 20 Oct, Sydney CBD), as toPlan walks them
 const ask = async (page) => { await page.goto(URL); await settle(page); await page.getByText('Plan your 3rd half', { exact: true }).first().click(); await settle(page); };
@@ -76,7 +79,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     for (const [state, run] of Object.entries(SCREENS)) {
       test(state, async ({ page }) => {
         await run(page);
-        await expect(page).toHaveScreenshot(`p2-${size}-${state}.png`, state.startsWith('q-') ? shot(page) : behind(page));
+        if (!state.startsWith('q-')) await hideBehind(page);
+        await expect(page).toHaveScreenshot(`p2-${size}-${state}.png`, shot(page));
       });
     }
 
