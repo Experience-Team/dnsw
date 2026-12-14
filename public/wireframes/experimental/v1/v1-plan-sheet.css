@@ -181,7 +181,9 @@
 .rb-map-days::-webkit-scrollbar { display: none; }
 .rb-mc { appearance: none; flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 52px; margin: 0; padding: 0; border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); font: inherit; color: var(--c-ink); cursor: pointer; }
 .rb-mc-w { font-size: var(--fs-xs); line-height: 1.2; color: var(--c-ink-2); }
-.rb-mc-n { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.2; }
+.rb-mc-n { font-size: var(--fs-base); font-weight: var(--fw-bold); line-height: 1.2; }   /* the calendar's date style (.v1-pc-n), so a date looks one way in the sheet */
+.rb-mc--all { width: auto; padding: 0 var(--space-3); }
+.rb-mc-a { font-size: var(--fs-xs); font-weight: var(--fw-bold); line-height: 1.2; text-align: center; width: min-content; }
 .rb-mc[aria-pressed="true"] { border-color: var(--c-ink); background: var(--c-ink); color: var(--c-surface); }
 .rb-mc[aria-pressed="true"] .rb-mc-w { color: inherit; opacity: .8; }
 /* A run of free days: slim, dashed and unfilled, like the hollow marks in List */
@@ -209,6 +211,9 @@
 .rb-map-b { display: flex; flex-direction: column; min-width: 0; padding-top: 1px; }
 .rb-map-t { appearance: none; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .rb-map-k { font-size: var(--fs-xs); line-height: 1.35; color: var(--c-ink-2); }
+.rb-map-all { list-style: none; margin: 0; padding: 0; }
+.rb-map-all li { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) 0; border-top: 1px solid var(--c-line-soft, var(--c-line)); }
+.rb-map-all li:last-child { border-bottom: 1px solid var(--c-line-soft, var(--c-line)); }
 .rb-map-far, .rb-map-none { margin: var(--space-3) 0 0; font-size: var(--fs-sm); line-height: 1.4; }
 .rb-map-ol + .rb-map-far { margin-top: var(--space-4); }
 .rb-map-h + .rb-map-none { margin-top: 0; }

@@ -697,6 +697,10 @@
      where those days fall, "2 free" (or "1 free"). Tapped, the map shows only where they stay, and a small card lists those
      days, each with Find ideas for this day. Previous and next under the map, and a swipe across the day's stops, go from
      one planned day straight to the next. */
+  /* Whole trip first (round 2 testing, 14 Dec 2026, asked for: a tester wanted the whole trip on one map). The view opens on
+     All days, the page's own trip map lent as it is, and the day chips after it filter it to one day; under it, each planned
+     day in a line, tapping one shows it. The chips take the calendar's date style, so the sheet has one look for a date. */
+  var ALL = 'all';
   var mapD = null, mapChips = '', mapFree = false;
   function tlUp() { var t = document.getElementById('tp-tl'); return !!t && t.classList.contains('is-open'); }
   function mapGive() { if (tp.tripMapDay) tp.tripMapDay.hide(); }
@@ -716,9 +720,9 @@
   function drawMap(M) {
     if (!M.range) { mapGive(); return; }
     var U = mapU = mapUnits(M);
-    if (mapD === null || mapD < M.range.a || mapD > M.range.z) { var f0 = U.filter(function (u) { return !u.free; })[0] || U[0]; mapD = f0.a; }
-    var cu = unitAt(U, mapD); mapD = cu.a; mapFree = cu.free;
-    var h = U.map(function (u) {
+    if (mapD === null || (mapD !== ALL && (mapD < M.range.a || mapD > M.range.z))) mapD = ALL;
+    var cu = mapD === ALL ? null : unitAt(U, mapD); if (cu) { mapD = cu.a; mapFree = cu.free; } else mapFree = false;
+    var h = '<button type="button" class="rb-mc rb-mc--all" data-rb-mday="all" aria-pressed="' + (mapD === ALL) + '"><span class="rb-mc-a">All days</span></button>' + U.map(function (u) {
       if (u.free) return '<button type="button" class="rb-mc rb-mc--free" data-rb-mday="' + u.a + '" aria-pressed="' + (u === cu) + '" aria-label="' + esc(freeLabel(u)) + '"><span class="rb-mc-f">' + (u.z - u.a + 1) + ' free</span></button>';
       var p = dayLabel(u.a).split(' ');
       return '<button type="button" class="rb-mc" data-rb-mday="' + u.a + '" aria-pressed="' + (u === cu) + '" aria-label="' + esc(dayLabel(u.a)) + '"><span class="rb-mc-w">' + p[0] + '</span><span class="rb-mc-n">' + p[1] + '</span></button>';
@@ -727,15 +731,18 @@
     if (h !== mapChips) { row.innerHTML = h; mapChips = h; }
     if (!tlUp() || !tp.tripMapDay) return;
     tp.tripMapDay.show(mapEl.querySelector('.rb-map-box'), mapD, mapFree);
-    tp.tripMapDay.day(mapD, mapFree, mapFree ? freeLabel(cu) : '');
+    tp.tripMapDay.day(mapD, mapFree, mapD === ALL ? 'your whole trip' : mapFree ? freeLabel(cu) : '');
     mapSum();
   }
   // The planned days either side of what is showing: previous and next skip the free runs
   function mapStep(dir) {
-    var cu = unitAt(mapU, mapD), P = mapU.filter(function (u) { return !u.free; });
+    var P = mapU.filter(function (u) { return !u.free; });
+    if (mapD === ALL) return dir > 0 ? P[0] || null : null;
+    var cu = unitAt(mapU, mapD);
     return dir < 0 ? P.filter(function (u) { return u.z < cu.a; }).pop() || null : P.filter(function (u) { return u.a > cu.z; })[0] || null;
   }
   function mapSum() {
+    if (mapD === ALL) { allSum(); return; }
     var cu = unitAt(mapU, mapD), h = '', prev = mapStep(-1), next = mapStep(1), P = mapU.filter(function (u) { return !u.free; });
     // Previous and next, named for where they go, gone at either end
     h += '<div class="rb-map-step">' + (prev ? '<button type="button" class="rb-map-sb" data-rb-mstep="' + prev.a + '"><span aria-hidden="true">\u2190 </span>' + esc(dayLabel(prev.a)) + '<span class="visually-hidden">, previous planned day</span></button>' : '<span></span>') +
@@ -757,20 +764,33 @@
     var sum = mapEl.querySelector('.rb-map-sum');
     sum.innerHTML = h + '<div class="rb-map-body">' + body + '</div>';
   }
+  // All days: each planned day in a line with what it holds; tapping the day shows it on the map
+  function allSum() {
+    var P = mapU.filter(function (u) { return !u.free; }), F = mapU.filter(function (u) { return u.free; }).reduce(function (n, u) { return n + u.z - u.a + 1; }, 0);
+    var rows = P.map(function (u) {
+      var DS = tp.tripMapDay.dayStops(u.a), what = DS.stops.map(function (o) { return o.label; }).concat(DS.far.map(function (f) { return f.label; }));
+      return '<li><button type="button" class="rb-map-t" data-rb-mgo="' + u.a + '">' + esc(dayLabel(u.a)) + '</button>' + (what.length ? '<span class="rb-map-k">' + esc(what.join(' \u00b7 ')) + '</span>' : '') + '</li>';
+    }).join('');
+    var body = '<h3 class="rb-map-h">Your whole trip</h3>' + (rows ? '<ul class="rb-map-all">' + rows + '</ul>' : '<p class="rb-map-none">Nothing planned yet.</p>') +
+      (F ? '<p class="rb-map-none">' + (F === 1 ? '1 free day' : F + ' free days') + ' with nothing planned yet.</p>' : '');
+    mapEl.querySelector('.rb-map-sum').innerHTML = '<div class="rb-map-body">' + body + '</div>';
+  }
   // Going to another chip: the chip is marked, the map glides, the day's stops slide in from the side they come from
   function mapGo(d, from) {
-    var was = mapD, U = mapU, nu = unitAt(U, d); if (!nu || nu.a === was) return;
+    var was = mapD, U = mapU, all = d === ALL, nu = all ? { a: ALL, free: false } : unitAt(U, d); if (!nu || nu.a === was) return;
     mapD = nu.a; mapFree = nu.free;
-    mapEl.querySelectorAll('[data-rb-mday]').forEach(function (x) { x.setAttribute('aria-pressed', String(+x.dataset.rbMday === nu.a)); });
+    mapEl.querySelectorAll('.rb-map-days [data-rb-mday]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.rbMday === String(nu.a))); });
     mapChips = mapEl.querySelector('.rb-map-days').innerHTML;
-    var chip = mapEl.querySelector('[data-rb-mday="' + nu.a + '"]');
+    var chip = mapEl.querySelector('.rb-map-days [data-rb-mday="' + nu.a + '"]');
     if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
-    tp.tripMapDay.day(nu.a, nu.free, nu.free ? freeLabel(nu) : '');
+    tp.tripMapDay.day(nu.a, nu.free, all ? 'your whole trip' : nu.free ? freeLabel(nu) : '');
     mapSum();
-    var bd = mapEl.querySelector('.rb-map-body');
-    if (bd && !reduce.matches && bd.animate) bd.animate([{ opacity: 0, transform: 'translateX(' + (nu.a > was ? 32 : -32) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, 0, 0, 1)' });
+    var bd = mapEl.querySelector('.rb-map-body'), fwd = all ? false : was === ALL || nu.a > was;
+    if (bd && !reduce.matches && bd.animate) bd.animate([{ opacity: 0, transform: 'translateX(' + (fwd ? 32 : -32) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, 0, 0, 1)' });
+    if (all) { tp.say('Your whole trip.'); if (from === 'list') { var c0 = mapEl.querySelector('.rb-map-days [data-rb-mday="all"]'); if (c0) c0.focus({ preventScroll: true }); } return; }
     var P = U.filter(function (u) { return !u.free; }), k = P.indexOf(nu), n = nu.free ? 0 : tp.tripMapDay.dayStops(nu.a).stops.length;
     tp.say(nu.free ? freeLabel(nu) + '.' : dayLabel(nu.a) + ', ' + (n ? n + (n === 1 ? ' stop' : ' stops') : 'away') + ', planned day ' + (k + 1) + ' of ' + P.length + '.');
+    if (from === 'list') { var cf = mapEl.querySelector('.rb-map-days [data-rb-mday="' + nu.a + '"]'); if (cf) cf.focus({ preventScroll: true }); }
     if (from === 'step') { var f = mapEl.querySelector('[data-rb-mstep="' + (mapStep(nu.a > was ? 1 : -1) || {}).a + '"]') || mapEl.querySelector('.rb-map-sb'); if (f) f.focus({ preventScroll: true }); }
   }
   // A swipe across the day's stops goes to the planned day before or after (the map itself pans, so it is not swiped)
@@ -821,7 +841,7 @@
     outNote = at && at.note || ''; openDays = {}; openIts = {};
     if (at && at.day != null) { M0 = M0 || model(); openDays[listUnit(Math.max(0, Math.min(NDAYS - 1, at.day)))[0]] = true; }   // See your match day: that day comes open
     sel = at && at.day != null ? Math.max(0, Math.min(NDAYS - 1, at.day)) : null;
-    if (at && at.day != null) mapD = sel;
+    mapD = at && at.day != null ? sel : ALL;   // the Map view opens on the whole trip, or on the day asked for
     render(); if (view === 'map') requestAnimationFrame(render);   // the map is lent once the sheet is up
     if (!M0 || !M0.n) return;
     outEl.innerHTML = outNote ? '<p class="tp-dc-out">' + esc(outNote) + '</p>' : '';
@@ -856,9 +876,10 @@
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
     var ds = b.dataset;
-    if (ds.rbView) { if (view !== ds.rbView) { view = ds.rbView; sel = null; render(); root.querySelector('[data-rb-view="' + view + '"]').focus({ preventScroll: true }); tp.say(view === 'list' ? 'Your days as a list.' : view === 'map' ? 'Your days on a map, ' + dayLabel(mapD) + '.' : 'Your days as a calendar.'); } return; }
+    if (ds.rbView) { if (view !== ds.rbView) { view = ds.rbView; sel = null; render(); root.querySelector('[data-rb-view="' + view + '"]').focus({ preventScroll: true }); tp.say(view === 'list' ? 'Your days as a list.' : view === 'map' ? 'Your days on a map, ' + (mapD === ALL ? 'your whole trip' : dayLabel(mapD)) + '.' : 'Your days as a calendar.'); } return; }
     // Map: a day chip shows that day; a day with nothing planned opens its sheet, where its ideas are
-    if (ds.rbMday !== undefined) { mapGo(+ds.rbMday); return; }
+    if (ds.rbMday !== undefined) { mapGo(ds.rbMday === ALL ? ALL : +ds.rbMday); return; }
+    if (ds.rbMgo !== undefined) { mapGo(+ds.rbMgo, 'list'); return; }
     if (ds.rbMstep !== undefined) { mapGo(+ds.rbMstep, 'step'); return; }
     if (ds.rbMideas !== undefined) { openDay(+ds.rbMideas, b); return; }
     // A day on the calendar opens its sheet over the plan, or on desktop its sidebar beside it. With the sidebar up,
