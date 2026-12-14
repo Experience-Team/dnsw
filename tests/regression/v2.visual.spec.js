@@ -21,8 +21,9 @@ const STATES = {
   home: async () => {},
   'home-play': async (page) => { await page.locator('#tp-home-kick').scrollIntoViewIfNeeded(); await settle(page); },
   // The team screen, on the pitch (no team is picked on a first visit)
-  'team-screen': async (page) => { await page.emulateMedia({ reducedMotion: 'reduce' }); await page.locator('#tp-home-kick button.tp-home-cta').click(); await settle(page); },
-  kick: async (page) => { await play(page); },
+  // (since 3 Dec 2026 the how-to-play picture is the way in, and a team is compulsory, so every kick below has one)
+  'team-screen': async (page) => { await page.emulateMedia({ reducedMotion: 'reduce' }); await page.locator('#v2-demo-hit').click(); await settle(page); },
+  kick: async (page) => { await play(page, 'Australia'); },
   // A picked team: its kit and ball, and its row on the nation table
   'kick-team': async (page) => { await play(page, 'Wales'); },
   settings: async (page) => { await page.locator('#tp-dev-set').click(); await settle(page); },
@@ -37,7 +38,7 @@ const STATES = {
   },
   places: async (page) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await play(page); await page.frameLocator('#v2-game').locator('#dg-see').click(); await settle(page);
+    await play(page, 'Australia'); await page.frame({ url: /drop-goal\/index\.html(?!\?demo)/ }).evaluate(() => document.getElementById('dg-see').click()); await settle(page);
   },
 };
 
