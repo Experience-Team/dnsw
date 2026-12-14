@@ -85,6 +85,12 @@
   .cn-tl-done, .tp-tl-pick, .tp-tl-exp, .tp-tl-share, .tp-go-btn, .tp-util-btn, .tp-skip, .tc-next, .tp-map-skip, .tp-foot-btn,
   .cn-save, .cn-pill, .tp-pm-ticket, .tp-dc-ideas) { border-radius: var(--radius-btn); }
 
-/* Text links that take you somewhere are blue, as Figma's Find out more (14 Dec 2026). --c-link is Figma Blue darkened to
-   pass AA (tokens.css). Buttons, quiet action links (Remove, Move, Clear) and the plan's editable words stay ink */
-:root[data-theme="hifi"] .cn-phone :is(.tp-out, .tp-ss-route a, .tp-ss-ln a, .tp-soc-visit .tp-soc-btn, .cn-legal-link) { color: var(--c-link); }
+/* Links are blue, actions are ink (14 Dec 2026, Mopo: "go with your recommendations"). Blue (--c-link, Figma Blue darkened to
+   pass AA, tokens.css) marks a text link that takes you somewhere or opens more detail: a page or site, a sheet, a place, a
+   match, a day, the map. Text buttons that act in place (Remove, Move, Change, Clear, Undo, More ideas, Add team) stay ink.
+   Both keep their underline, so colour is never the only cue */
+:root[data-theme="hifi"] .cn-phone :is(
+  a.tp-link, .tp-out, .tp-ss-route a, .tp-ss-ln a, .tp-soc-visit .tp-soc-btn, .cn-legal-link,
+  .tp-link[data-open]:not([data-open^="move:"]), .tp-link:is([data-nar-onmap], [data-pm-onmap], [data-at-plan], [data-mgo], [data-v1-stadium]),
+  .tp-rugby-link, .tp-map-arrow, .tp-map-aslist, .tp-map-jump-list,
+  .rb-ci-more, .rb-nm--b, .rb-map-t, button.v1-ir-t) { color: var(--c-link); }

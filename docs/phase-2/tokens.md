@@ -49,8 +49,9 @@ Switched on 14 Dec 2026 (the PR after PR 871), with these calls:
   heights are in layer 1 but not yet read by the components.
 - Black `#282926`; `--c-btn-hover` now a lighter mix of it (it was `#2b2b2b`, next to `#111`).
 - Blue: Figma's `#0088FF` is 3.3:1 on Off White, below AA for text, so text links read `--c-link` `#0068c9` (5.1:1).
-  It is applied to links that take you somewhere outside the plan (`.tp-out`, Share's map and calendar links, Sydney on
-  social's Visit, the legal link). The general `.tp-link` (about 80 uses, actions and links mixed) stays ink until agreed.
+  Rule (agreed 14 Dec 2026): links are blue, actions are ink. A text link that takes you somewhere or opens more detail
+  (a site, a sheet, a place, a match, a day, the map) is blue; a text button that acts in place (Remove, Move, Change,
+  Clear, Undo, More ideas) stays ink. Both keep their underline. The selector list is in `hifi.css`.
 - Buttons: `--radius-btn` is 0 in `tokens.css`. The top navigation's rounded segmented control is not a button and is
   unchanged.
 
