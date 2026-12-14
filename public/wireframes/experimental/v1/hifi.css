@@ -111,3 +111,35 @@
   border-color: var(--btn-off-bg); background: var(--btn-off-bg); color: var(--btn-off-ink); opacity: 1; }
 :root[data-theme="hifi"] .cn-phone :is(.tp-home-cta--line, .cn-pill--outline):is(:disabled, [aria-disabled="true"]) {
   border-color: var(--btn-off-line); background: transparent; color: var(--btn-off-ink); opacity: 1; }
+
+/* Cards, as the Figma Cards page (526:5554) and the Home layouts (phone 414:268, desktop 136:8567), 14 Dec 2026 (Mopo chose
+   Figma's layout). Editorial cards: the article grid (Home and More to read) is one column on a phone, edge to edge, and three
+   columns on desktop, with 2px Black rules between the cards and between the columns; no picture corners; picture 353:400;
+   eyebrow 14 Bold, title 30 Bold, sell 16/22, read time 16/22 Grey. Takeover cards: the three At a glance cards' text panels
+   are Yellow with Black text, title 40 Bold, the link a bold capitalised line with a chevron (Figma's "READ MORE >"). */
+:root[data-theme="hifi"] .cn-phone .tp-reads { columns: 1; column-gap: 0; margin-inline: calc(var(--space-5) * -1); clip-path: inset(3px 0 0 0); margin-top: calc(var(--space-4) - 3px); }
+:root[data-theme="hifi"] .cn-phone .tp-read { margin: 0; padding: var(--card-pad); border-top: var(--card-rule); }
+/* A tile with no picture keeps the same rule and padding (the copied articles styles give it a 1px rule by id) */
+:root[data-theme="hifi"] #tp-phone .tp-read--text { padding-top: var(--card-pad); border-top: var(--card-rule); }
+:root[data-theme="hifi"] .cn-phone .tp-read-a { gap: 6px; }
+:root[data-theme="hifi"] .cn-phone .tp-read-img { aspect-ratio: var(--card-img-ratio) !important; margin-bottom: 8px; border-radius: 0; }
+:root[data-theme="hifi"] .cn-phone .tp-read-img--none { border-radius: 0; }
+:root[data-theme="hifi"] .cn-phone .tp-read-cat { font-family: var(--font-body); font-size: var(--rwc-text-14); font-weight: var(--fw-bold); letter-spacing: 0; color: var(--rwc-black); }
+:root[data-theme="hifi"] .cn-phone .tp-read-t { font-size: var(--rwc-text-30); font-weight: var(--fw-bold); line-height: 1.2; }
+:root[data-theme="hifi"] .cn-phone .tp-read-s { margin-top: 0; font-size: var(--rwc-text-16); line-height: 22px; color: var(--rwc-black); }
+:root[data-theme="hifi"] .cn-phone .tp-read-m { font-size: var(--rwc-text-16); line-height: 22px; color: var(--c-ink-3); }
+@media (min-width: 1024px) {
+  :root[data-theme="hifi"].pv-device .cn-phone .tp-reads { columns: 3; column-rule: var(--card-rule); margin-inline: 0; border-inline: var(--card-rule); }
+  :root[data-theme="hifi"].pv-device #tp-phone .tp-read { padding: var(--card-pad-lg); }
+}
+:root[data-theme="hifi"] .cn-phone .tp-gl-card { border-radius: 0; }
+:root[data-theme="hifi"] .cn-phone .tp-gl-card .tp-gl-body { gap: var(--space-5); padding: var(--card-pad-lg) var(--card-pad-lg) var(--card-pad-lg); background: var(--takeover-bg); color: var(--takeover-ink); box-shadow: none; }
+:root[data-theme="hifi"] .cn-phone .tp-gl-h { font-size: var(--rwc-text-40); line-height: 1.1; letter-spacing: 0; }
+:root[data-theme="hifi"] .cn-phone .tp-gl-p { font-size: var(--rwc-text-16); line-height: 22px; }
+:root[data-theme="hifi"] .cn-phone .tp-gl-link { padding: 0; margin-top: 0; color: inherit; font-size: var(--rwc-text-20); font-weight: var(--fw-bold); line-height: 28px; letter-spacing: 0; text-decoration: none; }
+:root[data-theme="hifi"] .cn-phone .tp-gl-link .tp-gl-arr { width: 14px; height: 14px; stroke-width: 2.4; }
+@media (hover: hover) { :root[data-theme="hifi"] .cn-phone .tp-gl-link:hover { text-decoration: underline; text-underline-offset: 4px; } }
+@media (min-width: 1024px) {
+  :root[data-theme="hifi"].pv-device .cn-phone .tp-gl-body { padding: 60px; }
+  :root[data-theme="hifi"].pv-device .cn-phone .tp-gl-h { font-size: var(--rwc-text-40); }
+}

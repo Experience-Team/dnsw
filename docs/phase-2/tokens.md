@@ -54,6 +54,11 @@ Switched on 14 Dec 2026 (the PR after PR 871), with these calls:
   Clear, Undo, More ideas) stays ink. Both keep their underline. The selector list is in `hifi.css`.
 - Buttons: `--radius-btn` is 0 in `tokens.css`. The top navigation's rounded segmented control is not a button and is
   unchanged.
+- Cards (14 Dec 2026, Mopo chose Figma's layout): the article grid uses Figma's editorial card (`--card-*` in
+  `tokens.css`): one column edge to edge on a phone, three columns on desktop, 2px Black rules between cards and columns,
+  square pictures at 353:400, title 30 Bold, sell and read time 16/22. The At a glance cards' text panels are Figma's
+  takeover card (`--takeover-*`): Yellow, Black text, title 40 Bold, 40px padding on a phone and 60px on desktop. Not in
+  Figma, so unchanged: highlights, match day precincts, Go beyond, the team grid, match cards, plan cards.
 
 1. **Spacing matches Figma**: 4, 12, 16, 20, 28, 52, 100, in place of today's 4px scale (4, 8, 12, 16, 24, 32, 48, 64, 96).
    CLAUDE.md principle 4 (24 inside a family, 48 between families) needs rewording to the new steps when it lands.
