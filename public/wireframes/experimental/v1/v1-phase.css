@@ -26,13 +26,23 @@
 #tp-phone .v1-p-t-f .tp-fl { display: block; width: 25px; height: 16px; }
 #tp-phone .v1-p-t-n { grid-column: 1 / -1; min-width: 0; font-weight: var(--fw-semi); line-height: 1.15; overflow-wrap: break-word; hyphens: manual; }
 #tp-phone .v1-p-t:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
-#tp-phone .v1-p-changing { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); }
+/* The Done row (14 Dec 2026): Clear teams on the left, Done on the right, pinned above the plan bar while the grid is in view,
+   then resting under the grid. A faint top rule, as everything pinned to the bottom has (check 6) */
+#tp-phone .v1-p-done { position: sticky; bottom: var(--v1-done-b, 0px); transition: bottom .3s var(--ease-out, ease-out); z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: var(--space-4) calc(var(--space-5) * -1) 0; padding: var(--space-3) var(--space-5); background: var(--c-surface, var(--c-paper)); border-top: 1px solid var(--c-line-soft); font-size: var(--fs-sm, .875rem); }
+#tp-phone .v1-p-done > .tp-link { white-space: nowrap; }
+#tp-phone .v1-p-done-b { width: auto; margin: 0 0 0 auto; }
 
 /* Following: under the grid and Clear teams, the teams, then their matches plainly */
 #tp-phone .v1-p-follow { margin-top: var(--space-5); }
 #tp-phone .v1-p-who { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); font-size: 1.25rem; font-weight: var(--fw-bold); line-height: 1.2; }
 #tp-phone .v1-p-who-i { display: inline-flex; align-items: center; gap: var(--space-3); }   /* one per team followed (3 Dec 2026) */
 #tp-phone .v1-p-who-f .tp-fl { display: block; width: 32px; height: 20px; }
+/* The hand: the teams followed, with Change teams beside them once Done has folded the grid; the counts under it */
+#tp-phone .v1-p-hand { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }
+#tp-phone .v1-p-change { font-size: var(--fs-sm, .875rem); }
+#tp-phone .v1-p-count { margin: var(--space-2) 0 0; font-variant-numeric: tabular-nums; }
+#tp-phone .v1-p-off { margin: var(--space-3) 0 0; }
+#tp-phone .v1-p-pick.is-folded .v1-p-follow { margin-top: 0; }
 #tp-phone .v1-p-h3 { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-base); font-weight: var(--fw-bold); }
 #tp-phone .v1-p-pms { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
 #tp-phone .v1-p-pm { display: grid; gap: 2px; padding-bottom: var(--space-3); border-bottom: 1px solid var(--c-line-soft); font-size: var(--fs-base); line-height: 1.35; }

@@ -186,10 +186,9 @@
     if (from === undefined) from = cards2 ? cards2[i] : null; // the card is singled out by the hand's own click handler
     // While the first pick's dots are in the air the bar has no count of theirs yet, so it says what is happening
     var before = ownKeys(), oldValue = own() ? tlValue.textContent : 'Adding matches\u2026', barWasOn = tlOn;
-    // Here for the rugby already covers every match in NSW, so it stands alone: picking it puts the team cards back in
-    // the hand, and picking a team puts it back. The cards that go drop in the same glide.
-    if (on && c.rugby && state.picked.length) { state.picked = []; note = ' Your team picks are cleared. Every NSW match includes their NSW matches.'; }
-    else if (on && !c.rugby && isPicked(RUGBY)) { state.picked = state.picked.filter(function (n) { return n !== RUGBY.name; }); note = ' Every NSW match is off.'; }
+    // Every NSW match sits alongside the teams (14 Dec 2026, round 2 testing: picking it cleared a Tonga fan's team and then
+    // showed no matches). With teams it lists the other NSW matches on their days to pick (stepOthers); with none, it is
+    // the no-team list. Picking either never takes the other off.
     if (on) state.picked.push(c.name); else state.picked = state.picked.filter(function (n) { return n !== c.name; });
     save();
     renderChosen();
@@ -756,11 +755,11 @@
     var mine = names.filter(function (n) { return isPicked(TEAMS[n]); });
     var rest = names.filter(function (n) { return !isPicked(TEAMS[n]); });
     var order = mine.concat(rest.filter(function (n) { return TEAMS[n].nsw; }), rest.filter(function (n) { return !TEAMS[n].nsw; }));
-    tsList.innerHTML = tsRow(RUGBY.name, FLAG[RUGBY.name], 'Every NSW match', 'No team needed: ' + countPhrase(nswPool.concat(nswKo), { short: true })) +
+    tsList.innerHTML = tsRow(RUGBY.name, FLAG[RUGBY.name], 'Every NSW match', teamsPicked().length ? 'Keeps your teams and lists the other NSW matches on your days to pick' : 'No team needed: ' + countPhrase(nswPool.concat(nswKo), { short: true })) +
       order.map(function (n) { var t = TEAMS[n]; return tsRow(n, FLAG[n], n, t.pool + ' · ' + nswLine(t)); }).join('');
   }
   function tsMatches() {
-    if (isPicked(RUGBY)) return nswPool.concat(nswKo).filter(inDates);
+    if (rOnly()) return nswPool.concat(nswKo).filter(inDates);
     var seen = {}, out = [];
     teamsPicked().forEach(function (n) { TEAMS[n].matches.filter(inDates).forEach(function (f) { var k = f.d + '|' + f.t; if (!seen[k]) { seen[k] = 1; out.push(f); } }); });
     return out;
@@ -806,25 +805,21 @@
     tsNone.textContent = shown ? '' : 'No team matches “' + tsFind.value.trim() + '”. Try the country’s name, for example New Zealand.';
     return shown;
   }
-  // Every NSW match on or off; on replaces the teams, with Undo
+  // Every NSW match on or off. With teams it keeps them and adds the other NSW matches on their days to pick (14 Dec 2026)
   function tsRugby(from) {
-    var on = !isPicked(RUGBY), prev = state.picked.slice(), swapped = on && teamsPicked().length > 0;
+    var on = !isPicked(RUGBY), withTeams = teamsPicked().length > 0;
     setRugby(on, from);
-    var lead = on ? 'Every NSW match is on' : 'Every NSW match is off', rest = on ? ': ' + countPhrase(nswPool.concat(nswKo), { short: true }) : '';
+    var lead = on ? 'Every NSW match is on' : 'Every NSW match is off';
+    var rest = on ? (withTeams ? ': your teams stay, and the other NSW matches on your days are listed in Your matches to pick' : ': ' + countPhrase(nswPool.concat(nswKo), { short: true })) : '';
     showCaption(lead, rest);
-    tsNote(lead + rest + '.' + (swapped ? ' Your teams are cleared.' : ''), swapped ? function () {
-      state.picked = prev; save(); sync2(true); renderChosen(); renderMatches();
-      tsNote('Your teams are back: ' + list(prev) + '.');
-      say('Undone. Your teams are back.');
-      tsFind.focus({ preventScroll: true });
-    } : null);
-    say(lead + rest + '.' + (swapped ? ' Your teams are cleared. Undo is available for a few seconds.' : ''));
+    tsNote(lead + rest + '.', null);
+    say(lead + rest + '.');
   }
   function tsTeam(n, from) {
-    var i = CARDS.indexOf(TEAMS[n]), wasR = isPicked(RUGBY), on = !isPicked(TEAMS[n]);
+    var i = CARDS.indexOf(TEAMS[n]);
     if (pos(i) < 0) setNsw(false);
     var msg = toggle(i, from);
-    tsNote(msg + '.' + (on && wasR ? ' Every NSW match is off.' : ''));
+    tsNote(msg + '.');
   }
   if (tsList) {
     tsList.addEventListener('click', function (e) {
@@ -988,7 +983,7 @@
      the live region. Picking a team while it is on takes it off. */
   function setRugby(on, from, keepTab) {
     var before = ownKeys(), oldValue = own() ? tlValue.textContent : 'Adding matches\u2026', barWasOn = tlOn;
-    if (on) state.picked = [RUGBY.name]; else state.picked = state.picked.filter(function (n) { return n !== RUGBY.name; });
+    if (on) { if (!isPicked(RUGBY)) state.picked.push(RUGBY.name); } else state.picked = state.picked.filter(function (n) { return n !== RUGBY.name; });
     save();
     sync2(true);
     renderChosen();
@@ -996,6 +991,9 @@
     pickFlights(from, before, oldValue, barWasOn, on, 0);
   }
   function teamsPicked() { return state.picked.filter(function (n) { return n !== RUGBY.name; }); }
+  // Every NSW match with no team (the no-team list): the only time it changes how matches count. With teams beside it,
+  // their matches count as a team's do and the other NSW matches on the days are offered to pick (stepOthers)
+  function rOnly() { return isPicked(RUGBY) && !teamsPicked().length; }
   rugbyLinks.forEach(function (a) {
     a.addEventListener('click', function () {
       var on = !isPicked(RUGBY), inTl = tlPanel.contains(a);
@@ -1459,22 +1457,32 @@
   }
   function stepMatches() {
     var t = state.trip; if (!t || !t.from || !t.to) return [];
-    var teams = tlTeams(), rugby = isPicked(RUGBY);
+    var teams = tlTeams(), rugby = rOnly();
     return TLM.filter(function (m) {
       var f = m.f; if (!f.t || isKoF(f) || !inDates(f)) return false;
       return rugby ? true : f.t.split(' v ').some(function (n) { return teams.indexOf(n) > -1; });
     });
   }
+  function ofTeams(f) { var t = tlTeams(); return !!f.t && f.t.split(' v ').some(function (n) { return t.indexOf(n) > -1; }); }
+  /* The other NSW matches on their days (14 Dec 2026, round 2 testing): a fan whose team has no NSW match inside the days got
+     nothing to pick on Your matches. With teams, the NSW pool matches of other teams inside the days are listed under their
+     own, unpicked, when Every NSW match is on or when none of their teams plays in NSW inside the days. A pick adds the match
+     on its own, as with no team. */
+  function stepOthers() {
+    var t = state.trip; if (!t || !t.from || !t.to || rOnly() || !tlTeams().length) return [];
+    if (!isPicked(RUGBY) && stepMatches().some(function (m) { return !m.f.a; })) return [];
+    return TLM.filter(function (m) { var f = m.f; return f.t && !isKoF(f) && !f.a && inDates(f) && !ofTeams(f); });
+  }
   function goingTo(m) {
     if (isKoF(m.f)) return isAddedMatch(m.f);
     var tk = !!m.tkey && state.tickets.indexOf(m.tkey) > -1;
-    if (isPicked(RUGBY)) return isAddedMatch(m.f) && (!m.f.a || tk);
+    if (rOnly() || !ofTeams(m.f)) return isAddedMatch(m.f) && (!m.f.a || tk);
     return m.f.a ? tk : !taken(m.f);
   }
   function koTitle(f) { return String(f.s || '').replace(/ \((\d)\)$/, ' (match $1)'); }
   function matchItem(m) { var f = m.f; return { id: 'm:' + m.key, kind: 'match', key: m.key, title: isKoF(f) ? koTitle(f) : f.t, kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p }; }
   function setGoing(m, on) {
-    var f = m.f, rugby = isPicked(RUGBY);
+    var f = m.f, rugby = rOnly() || !ofTeams(f);
     if (isKoF(f)) { if (on && !isAddedMatch(f)) addItem(matchItem(m), true); else if (!on && isAddedMatch(f)) removeItem('m:' + m.key); return; }
     if (on) state.notGoing = state.notGoing.filter(function (x) { return x !== m.key; }); // taken off the plan before: back on
     if (f.a) {
@@ -1493,7 +1501,7 @@
     if (isAddedMatch(f)) return true;
     // No team (9 Dec 2026, replacing 30 Nov's every NSW match): nothing is assumed. The matches they pick on the Your matches
     // question are added one by one (isAddedMatch above), so only those are theirs
-    if (isPicked(RUGBY)) return false;
+    if (rOnly()) return false;
     var t = tlTeams();
     // Nothing of their own yet: every match, as a preview of the tournament
     if (!t.length) return !state.added.some(function (it) { return it.kind === 'match'; });
@@ -1503,7 +1511,7 @@
      axis too, as the dashed marker, for watching in NSW. They are not part of the plan: not counted, not on the bar's
      strip, no clashes, not in Save & share (all of those read tlShown). Adding one on its own, or marking a ticket,
      makes it part of the plan as before. With teams the switch is hidden: their interstate matches already count. */
-  function interRelevant() { return isPicked(RUGBY); }
+  function interRelevant() { return rOnly(); }
   function tlExtra(f) { return !!f.a && state.interstate && interRelevant() && !tlShown(f); }
   function shortDate(d) { var p = d.split(' '); return p[1] + ' ' + p[2]; }
   function tlRange(a, b) {
@@ -1664,11 +1672,11 @@
     // by the page's one counting rule (as the tab, the summary and the Your teams sheet); your days are a small note under
     // the strip; clashes show on the strip (and are named in the open plan)
     var teams = tlTeams(), none = !state.picked.length;
-    var label = none ? 'Your plan' : isPicked(RUGBY) ? (window.tpFlowC && window.tpFlowC.step() && wide() && !phoneEl.classList.contains('is-home') ? 'Following all teams' : 'No team picked') : 'Your teams: ' + list(teams); // the questions (desktop rail): Following all teams (28 Nov 2026)
+    var label = none ? 'Your plan' : rOnly() ? (window.tpFlowC && window.tpFlowC.step() && wide() && !phoneEl.classList.contains('is-home') ? 'Following all teams' : 'No team picked') : 'Your teams: ' + list(teams); // the questions (desktop rail): Following all teams (28 Nov 2026)
     // Two or more teams: flags and codes, so the header fits and still shows what they chose (full names for screen readers)
     // The pill (Your plan (3)) shares this row: the line keeps clear of it
     var expEl = tl.querySelector('.tp-tl-exp'); if (expEl && expEl.offsetWidth) tl.style.setProperty('--tl-word-w', expEl.offsetWidth + 'px');
-    if (!none && !isPicked(RUGBY) && teams.length > 1) {
+    if (!none && !rOnly() && teams.length > 1) {
       // Up to four, then +N; fewer before +N where the row is too narrow to show four whole (21 Nov: the pill shares it)
       for (var nv = Math.min(4, teams.length); nv >= 1; nv--) {
         var vis = teams.slice(0, nv), more = teams.length - vis.length;
@@ -1995,7 +2003,7 @@
     // fill in, the ribbon and the days follow, with no share options. On a phone the bar stays collapsed
     var bld = false; // the building rail during the questions (28 Nov) is off: no rail until the plan opens (30 Nov 2026)
     if (bld !== tl.classList.contains('is-building')) { tl.classList.toggle('is-building', bld); tlPanel.inert = bld ? false : !tlOpen; railFollow(); tlFit(); }
-    if (isPicked(RUGBY)) { var wl = bld ? 'Following all teams' : 'No team picked'; /* nothing is assumed with no team, so the bar no longer says Every NSW match (9 Dec 2026, from testing) */ if (tlLabel.textContent !== wl) tlLabel.textContent = wl; } // the bar's words are drawn before the questions' step is known, so the step sets this too
+    if (rOnly()) { var wl = bld ? 'Following all teams' : 'No team picked'; /* nothing is assumed with no team, so the bar no longer says Every NSW match (9 Dec 2026, from testing) */ if (tlLabel.textContent !== wl) tlLabel.textContent = wl; } // the bar's words are drawn before the questions' step is known, so the step sets this too
     var pen = document.getElementById('tp-tl-editteams'); if (pen) pen.hidden = !(bld && window.tpFlowC.step() !== 'teams'); // the pencil to change the teams: from the dates step on
     if (skipEl) skipEl.hidden = !on || fcLock; // the skip link only points somewhere while the bar is up
     // On Home the bar takes a tap while the questions wait: it goes to the planner at the step reached (3 Dec 2026: a tester
@@ -2404,7 +2412,7 @@
   }
   // The days in NSW guessed from what they have picked: first to last NSW match. Nothing to go on without a pick.
   function inferTrip() {
-    if (!own() || isPicked(RUGBY)) return null; // no team: nothing to guess the days from
+    if (!own() || rOnly()) return null; // no team: nothing to guess the days from
     var ds = userMatchesAll().filter(function (m) { return !m.f.a; }).map(function (m) { return m.day; });
     if (!ds.length) return null;
     function iso(d) { return new Date(Date.UTC(2027, 9, 1 + d)).toISOString().slice(0, 10); }
@@ -2461,7 +2469,7 @@
 
   window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackSide: function () { sideNext = true; }, stackSetOpener: function (el) { if (stackEl && el) stackOpener = el; }, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, stepLater: stepLater, goingTo: goingTo, setGoing: setGoing, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
     flyToBar: flyToBar, tlLand: tlLand, tlSettle: tlSettle, say: say, allMatches: allMatches, inferTrip: inferTrip, closeTimeline: function () { if (tlOpen) tlSetOpen(false); }, openTimeline: function (focusSel) { tlSetOpen(true); var el = focusSel && tlPanel.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }, side: side, esc: esc, list: list, countPhrase: countPhrase, nswFig: nswFig, isoRange: isoRange, isoDay: isoDay, dayOf: dayOf, reduce: reduce, body: body,
-    rugby: function () { return isPicked(RUGBY); }, picked: function () { return state.picked.length > 0; }, own: own,
+    rugby: function () { return rOnly(); }, rugbyOn: function () { return isPicked(RUGBY); }, stepOthers: stepOthers, picked: function () { return state.picked.length > 0; }, own: own,
     // For the match page (concepts-third-half.js): the match by its key, whether a team is picked, picking a team
     // exactly as the fan does (from: null, as the page covers the fan and the bar), and a ticket mark
     match: function (key) { return TLM_BY[key] || null; }, isPicked: function (n) { return state.picked.indexOf(n) > -1; },

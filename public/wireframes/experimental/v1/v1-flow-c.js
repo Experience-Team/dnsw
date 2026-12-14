@@ -134,8 +134,8 @@
     return 'Which of ' + (t.length > 1 ? tp.list(t.slice(0, -1)) + ' and ' + poss(t[t.length - 1]) : poss(t[0])) + ' matches are you going to?';
   }
   function msNote() {
-    if (!tp.stepMatches().length && !(tp.stepLater && tp.stepLater().length)) return '';
-    return tp.rugby() ? 'Tap each match you’re going to.' : 'Tap each match you’re going to. Any you leave, we’ll find you somewhere in NSW to watch.';
+    if (!tp.stepMatches().length && !(tp.stepOthers && tp.stepOthers().length) && !(tp.stepLater && tp.stepLater().length)) return '';
+    return tp.rugby() || !tp.stepMatches().length ? 'Tap each match you’re going to.' : 'Tap each match you’re going to. Any you leave, we’ll find you somewhere in NSW to watch.';
   }
   function msDay(m) { var p = m.f.d.split(' '); return p[0] + ' ' + p[1] + ' ' + p[2]; }
   function msFlag(n) { var f = tp.flag ? tp.flag(n) : ''; return f ? '<span class="tp-ms-flag" aria-hidden="true">' + f + '</span>' : ''; }
@@ -162,26 +162,32 @@
   var msSt = { sig: '', inter: false };
   function msDraw(el, st, inSheet) {
     var all = tp.stepMatches(), later = tp.stepLater ? tp.stepLater() : [], rugby = tp.rugby(), msInter = st.inter;
+    var others = tp.stepOthers ? tp.stepOthers() : []; // other teams' NSW matches on their days (14 Dec 2026)
     var nsw = rugby ? all.filter(function (m) { return !m.f.a; }) : all, away = rugby ? all.filter(function (m) { return m.f.a; }) : [];
-    var shown = nsw.concat(msInter ? away : [], later), n = msPicked(all.concat(later));
-    var sig = [rugby, msInter, all.concat(later).map(function (m) { return m.key; }).join(','), n >= 2].join('|');
+    var shown = nsw.concat(msInter ? away : [], others, later), n = msPicked(all.concat(others, later));
+    var sig = [rugby, msInter, all.concat(others, later).map(function (m) { return m.key; }).join(','), n >= 2].join('|');
     if (sig === st.sig) { shown.forEach(function (m) { var b = el.querySelector('[data-ms="' + CSS.escape(m.key) + '"]'); if (b) b.setAttribute('aria-pressed', String(tp.goingTo(m))); }); return; }
     st.sig = sig;
     var a = document.activeElement, keepK = a && el.contains(a) ? (a.dataset.ms ? '[data-ms="' + CSS.escape(a.dataset.ms) + '"]' : a.dataset.msAct ? '[data-ms-act="' + a.dataset.msAct + '"]' : null) : null;
     var h = '', kh = inSheet ? 'tp-ms-kh2' : 'tp-ms-kh', ih = inSheet ? 'tp-ms-ih2' : 'tp-ms-ih';
+    var oh = inSheet ? 'tp-ms-oh2' : 'tp-ms-oh';
+    var othersH = others.length ? '<h4 class="tp-ms-h" id="' + oh + '">Other NSW matches on your days</h4><ul class="tp-ms-l" aria-labelledby="' + oh + '">' + others.map(msCard).join('') + '</ul>' : '';
     var laterH = later.length ? '<h4 class="tp-ms-h" id="' + kh + '">Later rounds</h4><p class="tp-ms-kn">Tickets are on sale, though the teams are still to be decided.</p><ul class="tp-ms-l" aria-labelledby="' + kh + '">' + later.map(msCard).join('') + '</ul>' : '';
     if (!all.length) {
       var t = teamNames();
       h = '<p class="tp-ms-none">' + (rugby || !t.length ? 'No ' + GM + ' are played inside your days.' : 'None of ' + esc(t.length > 1 ? tp.list(t.slice(0, -1)) + ' and ' + poss(t[t.length - 1]) : poss(t[0])) + ' ' + GM + ' fall inside your days.') +
         // With later rounds listed under it, the line no longer says there is nothing here (9 Dec 2026, from testing)
-        (later.length ? ' These later rounds do.' : inSheet ? ' Change your days to see more.' : ' You can go back and change your days, or carry on.') + '</p>' + laterH;
+        (others.length ? '' : later.length ? ' These later rounds do.' : inSheet ? ' Change your days to see more.' : ' You can go back and change your days, or carry on.') + '</p>' + othersH + laterH;
+      if (n >= 2) h += '<button type="button" class="tp-link tp-ms-clear" data-ms-act="clear">Clear all</button>';
     } else {
       h = (nsw.length ? '<ul class="tp-ms-l" aria-label="' + (rugby ? 'Matches in NSW' : 'Your matches') + '">' + nsw.map(msCard).join('') + '</ul>' : rugby ? '<p class="tp-ms-none">No ' + GM + ' are played in NSW inside your days.</p>' : '');
       if (rugby && away.length) {
-        if (msInter) h += '<h4 class="tp-ms-h" id="' + ih + '">Played interstate</h4><ul class="tp-ms-l" aria-labelledby="' + ih + '">' + away.map(msCard).join('') + '</ul>';
+        // The full draw is on the official site (14 Dec 2026, round 2 testing): NSW stays the focus here. Placeholder copy
+        if (msInter) h += '<h4 class="tp-ms-h" id="' + ih + '">Played interstate</h4><ul class="tp-ms-l" aria-labelledby="' + ih + '">' + away.map(msCard).join('') + '</ul>' +
+          '<p class="tp-ms-off"><a class="tp-out" href="https://rwc2027.rugbyworldcup.com/" target="_blank" rel="noopener">Full draw on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></p>';
         h += '<button type="button" class="tp-link tp-ms-more" data-ms-act="inter" aria-expanded="' + msInter + '">' + (msInter ? 'Hide interstate matches' : 'Show interstate matches (' + away.length + ')') + '</button>';
       }
-      h += laterH;
+      h += othersH + laterH;
       if (n >= 2) h += '<button type="button" class="tp-link tp-ms-clear" data-ms-act="clear">Clear all</button>';
     }
     el.innerHTML = h;
@@ -209,7 +215,7 @@
       }
       if (b.dataset.msAct === 'inter') { st.inter = !st.inter; msDraw(el, st, inSheet); return; }
       if (b.dataset.msAct === 'clear') {
-        tp.stepMatches().concat(tp.stepLater ? tp.stepLater() : []).forEach(function (m) { if (tp.goingTo(m)) tp.setGoing(m, false); });
+        tp.stepMatches().concat(tp.stepOthers ? tp.stepOthers() : [], tp.stepLater ? tp.stepLater() : []).forEach(function (m) { if (tp.goingTo(m)) tp.setGoing(m, false); });
         msDraw(el, st, inSheet);
         if (after) after('All matches cleared.'); else tp.say('All matches cleared.');
         var first = el.querySelector('.tp-ms-c'); if (first) first.focus({ preventScroll: true });
@@ -415,7 +421,7 @@
     slideIn(dir);
   }
   // What the answers are now, to name the latest change on the Save bar
-  function snap() { var t = state.trip || {}; return { picked: state.picked.slice(), from: t.from || '', to: t.to || '', base: t.base || '', base2: t.base2 || '', going: tp.stepMatches().concat(tp.stepLater ? tp.stepLater() : []).filter(tp.goingTo).map(function (m) { return m.key; }) }; }
+  function snap() { var t = state.trip || {}; return { picked: state.picked.slice(), from: t.from || '', to: t.to || '', base: t.base || '', base2: t.base2 || '', going: tp.stepMatches().concat(tp.stepOthers ? tp.stepOthers() : [], tp.stepLater ? tp.stepLater() : []).filter(tp.goingTo).map(function (m) { return m.key; }) }; }
   var lastSnap = null;
   function changeLine(a, b) {
     var added = b.picked.filter(function (n) { return a.picked.indexOf(n) < 0; }), gone = a.picked.filter(function (n) { return b.picked.indexOf(n) < 0; });

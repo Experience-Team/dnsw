@@ -21,14 +21,17 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
   }
   const rows = (page) => page.locator(`${$('-list')} > li.${id}-m`);
   const whose = (page, w) => page.locator(`${$('-filters')} [data-${id}-whose="${w}"]`);
-  const laterSw = (page) => page.locator(`[data-${id}-later]`);
-  // The count is short, as Later rounds sits beside it (3 Dec 2026)
+  // The later rounds are always listed, after the group matches (14 Dec 2026: the Later rounds switch is gone)
   const shown = (n) => `${n} of 17 matches in NSW`;
   const city = (page, c) => page.locator(`${$('-map')} [data-${id}-city="${c}"]`);
-  // Narrow to a city: a city button on the map, which moves only the map
-  const toCity = (page, c) => city(page, c).click();
-  // Back to every match: press the city that is on again
-  const toAll = async (page) => { const on = page.locator(`${$('-map')} [data-${id}-city][aria-pressed="true"]`); if (await on.count()) await on.click(); };
+  // The city buttons are on the full screen map only (14 Dec 2026): open it first
+  const fullBtn = (page) => page.locator(`${$('-map')} .${id}-full`);
+  const isFull = (page) => page.locator($('-map')).evaluate((m) => m.classList.contains('is-full'));
+  const openFull = async (page) => { if (!(await isFull(page))) { await fullBtn(page).click(); await expect(page.locator($('-map'))).not.toHaveClass(/is-grow/); await settled(page); } };
+  // Narrow to a city: a city button on the full screen map, which moves only the map
+  const toCity = async (page, c) => { await openFull(page); await city(page, c).click(); };
+  // Back to every match: press the city that is on again, and close the full screen map
+  const toAll = async (page) => { const on = page.locator(`${$('-map')} [data-${id}-city][aria-pressed="true"]`); if (await on.count()) await on.click(); if (await isFull(page)) { await fullBtn(page).click(); await expect(page.locator($('-map'))).not.toHaveClass(/is-full/); } };
   const pin = (page, v) => page.locator(`${$('-map')} [data-${id}-venue="${v}"]`);
   // The team, through the page's own picker (one team followed)
   const follow = (page, team) => page.evaluate(([g, t]) => { const tp = window[g]; tp.state.picked.slice().forEach((n) => tp.pickTeam(n)); if (t) tp.pickTeam(t); }, [p.picker, team]);
@@ -41,11 +44,14 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(page.locator($('-intro'))).toHaveText('Two host cities, three stadiums. Pins show where the matches are.');
       await expect(rows(page)).toHaveCount(17);
       await expect(page.locator($('-count'))).toHaveText(shown(17));
-      // With no team there is no whose-matches choice: only the Later rounds switch, on, and the city buttons on the map
+      // With no team there is no whose-matches choice and no Later rounds switch; the city buttons wait for the full screen map
       await expect(page.locator(`${$('-filters')} [data-${id}-whose]`)).toHaveCount(0);
-      await expect(laterSw(page)).toHaveText('Later rounds');
-      await expect(laterSw(page)).toHaveAttribute('aria-checked', 'true');
+      await expect(page.locator(`[data-${id}-later]`)).toHaveCount(0);
+      await expect(page.locator(`${$('-map')} .${id}-jump`)).toBeHidden();
+      await openFull(page);
       await expect(page.locator(`${$('-map')} [data-${id}-city]`)).toHaveText(['Sydney', 'Newcastle']);
+      await fullBtn(page).click();
+      await expect(page.locator(`${$('-map')} .${id}-jump`)).toBeHidden();
       await expect(rows(page).first()).toContainText('Sun 3 Oct');
       await expect(rows(page).first()).toContainText('Japan v Samoa');
       await expect(rows(page).first()).toContainText('Newcastle Stadium, Newcastle');
@@ -61,26 +67,45 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(rows(page).nth(9).locator(`.${id}-m-fl`)).toHaveCount(0);
     });
 
+    // WMOPEN (14 Dec 2026, asked for after round 2 of testing): in Phase 2 a tap on a card opens the match's sheet, where it can
+    // be added; Phase 1's cards open nothing
+    const OPENS = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.WMOPEN === 'true';
+    test(OPENS ? 'a tap on a match card opens its sheet, and Add puts it on the plan' : 'a match card opens nothing, only its Tickets link', async ({ page }) => {
+      await open(page);
+      const card = rows(page).first();
+      if (!OPENS) { await expect(card.locator(`.${id}-m-open`)).toHaveCount(0); return; }
+      await card.scrollIntoViewIfNeeded();
+      await card.locator(`.${id}-m-open`).click({ position: { x: 40, y: 30 } });
+      const pm = page.locator('#tp-pm');
+      await expect(pm.locator('#tp-pm-title')).toContainText('Japan v Samoa');
+      const add = pm.locator('.tp-pm-add');
+      await expect(add).toHaveAttribute('aria-pressed', 'false');
+      await add.click();
+      await expect(add).toHaveAttribute('aria-pressed', 'true');
+      await expect(pm).toContainText('Japan v Samoa added to your plan');
+      // The Tickets link on the card still goes to the official site, above the card's button
+      await page.keyboard.press('Escape'); await settled(page);
+      const tix = card.locator(`a.${id}-m-tix`), b = await tix.boundingBox();
+      expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.className || '', [b.x + 10, b.y + b.height / 2])).toContain(`${id}-m-tix`);
+    });
+
     test('a team: its own matches first, its chip, its flag on its rows, and back to every match when dropped', async ({ page }) => {
       await open(page);
       await follow(page, 'France');
       await expect(page.locator($('-intro'))).toHaveText('France in NSW: 1 match. Pins show where.');
       await expect(page.locator(`${$('-filters')} [aria-pressed="true"]`)).toHaveText('France’s matches');
-      await expect(laterSw(page)).toHaveAttribute('aria-checked', 'false');
-      await expect(rows(page)).toHaveCount(1);
+      // France's one NSW match, then the 8 later rounds (always listed, 14 Dec 2026)
+      await expect(rows(page)).toHaveCount(9);
+      await expect(rows(page).nth(1)).toContainText('Teams to be decided');
       await expect(rows(page).first()).toHaveClass(/is-yours/);
       await expect(rows(page).first().locator(`.${id}-m-fl img, .${id}-m-fl .tp-fl`).first()).toBeAttached();
-      await expect(page.locator(`${$('-map')} .${id}-pin:not(.is-off)`)).toHaveCount(1);
-      // All matches: every pool match, Later rounds still off until switched on; the count says what is showing
+      await expect(page.locator($('-count'))).toHaveText(shown(9));
+      // All matches: every match; the count says what is showing
       await whose(page, 'all').click();
       await expect(whose(page, 'all')).toHaveAttribute('aria-pressed', 'true');
       await expect(whose(page, 'all')).toBeFocused();
-      await expect(rows(page)).toHaveCount(9);
-      await expect(page.locator($('-count'))).toHaveText(shown(9));
-      await laterSw(page).click();
-      await expect(laterSw(page)).toHaveAttribute('aria-checked', 'true');
       await expect(rows(page)).toHaveCount(17);
-      // France's matches with Later rounds on: their match and the later rounds
+      await expect(page.locator($('-count'))).toHaveText(shown(17));
       await whose(page, 'team').click();
       await expect(rows(page)).toHaveCount(9);
       await whose(page, 'all').click();
@@ -101,31 +126,36 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(page.locator(`${$('-list')} li.is-yours`)).toHaveCount(0);
     });
 
-    test('the city buttons move only the map, and press again to go back; Later rounds shows and hides the later rounds', async ({ page }) => {
+    test('the city buttons, on the full screen map, move only the map; press again to go back, and closing fits the matches again', async ({ page }) => {
       await open(page);
       await page.locator($('-map')).scrollIntoViewIfNeeded();
       await settled(page);
+      const small = await page.evaluate((id) => document.querySelector(`#${id}-map .${id}-map-img`).getBoundingClientRect().width, id);
+      await openFull(page);
       const scale = () => page.evaluate((id) => document.querySelector(`#${id}-map .${id}-map-img`).getBoundingClientRect().width, id);
-      const wide = await scale(), y = () => page.locator($('-map')).evaluate((m) => Math.round(m.getBoundingClientRect().top));
+      const view = () => page.evaluate((id) => { const r = document.querySelector(`#${id}-map .${id}-map-img`).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }, id);
+      const wide = await scale(), all = await view(), y = () => page.locator($('-map')).evaluate((m) => Math.round(m.getBoundingClientRect().top));
       const top = await y();
       await city(page, 'Newcastle').click(); await settled(page);
       await expect(city(page, 'Newcastle')).toHaveAttribute('aria-pressed', 'true');
       await expect(city(page, 'Newcastle')).toBeFocused();
-      expect(await scale(), 'zoomed in to Newcastle').toBeGreaterThan(wide);
+      // On a tall phone the full screen map already takes in the ideas around both cities, so it moves to Newcastle more than it zooms
+      expect(await view(), 'moved to Newcastle').not.toEqual(all);
       await expect(rows(page)).toHaveCount(17);                       // the list is not narrowed
-      expect(await y(), 'the page did not move').toBe(top);
+      expect(await y(), 'the map did not move').toBe(top);
       await city(page, 'Sydney').click(); await settled(page);
       await expect(city(page, 'Sydney')).toHaveAttribute('aria-pressed', 'true');
       await expect(city(page, 'Newcastle')).toHaveAttribute('aria-pressed', 'false');
       await city(page, 'Sydney').click(); await settled(page);
       await expect(city(page, 'Sydney')).toHaveAttribute('aria-pressed', 'false');
       expect(await scale(), 'back to every stadium').toBeCloseTo(wide, 0);
-      await laterSw(page).click();
-      await expect(rows(page)).toHaveCount(9);
-      await expect(page.locator($('-count'))).toHaveText(shown(9));
-      await laterSw(page).click();
-      await expect(rows(page)).toHaveCount(17);
-      await expect(rows(page).nth(9)).toContainText('Teams to be decided');
+      // A city left on when the full screen map closes: the small map fits the matches again, with no city buttons
+      await city(page, 'Newcastle').click(); await settled(page);
+      await fullBtn(page).click(); await expect(page.locator($('-map'))).not.toHaveClass(/is-full/); await settled(page);
+      await expect(page.locator(`${$('-map')} .${id}-jump`)).toBeHidden();
+      expect(await scale(), 'the small map fits every stadium again').toBeCloseTo(small, 0);
+      await openFull(page);
+      await expect(city(page, 'Newcastle')).toHaveAttribute('aria-pressed', 'false');
     });
 
     // A stadium pin opens the stadium's details (3 Dec 2026; until then it narrowed the list): its matches in NSW by date, the team
@@ -148,7 +178,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(rows(page)).toHaveCount(before);                                   // the list is not narrowed
       // the team picked's matches are marked (France: one NSW match, so theirs is the one pin lit)
       await follow(page, 'France');
-      await expect(rows(page)).toHaveCount(1);                                        // the list follows France first
+      await expect(rows(page)).toHaveCount(9);                                        // the list follows France first, then the later rounds
       await settled(page);
       await pin(page, 'Sydney Football Stadium').locator(`.${id}-pin-n`).click();   // its name: zoomed out, Olympic Park's pin sits close by
       await expect(sh.locator(`.${id}-sh-ms .${id}-m.is-yours`)).toHaveCount(1);
@@ -158,23 +188,13 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(sh).toBeHidden();
     });
 
-    test('on a phone the whose-matches choice and Later rounds sit inside the margins, and nothing scrolls sideways', async ({ page }) => {
+    test('on a phone the whose-matches choice sits inside the margins, and nothing scrolls sideways', async ({ page }) => {
       await open(page);
       await follow(page, 'France');
       const g = await page.evaluate((s) => { const f = document.querySelector(s), sc = document.querySelector('#tp-phone .tp-body'), m = document.querySelector(s.replace('-filters', '-map')).getBoundingClientRect();
         const cs = [...f.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
         return { inside: cs.every((r) => r.left >= m.left - 1 && r.right <= m.right + 1), sideways: sc.scrollWidth - sc.clientWidth, rowScroll: f.scrollWidth - f.clientWidth }; }, $('-filters'));
       expect(g).toEqual({ inside: true, sideways: 0, rowScroll: 0 });
-    });
-
-    // 3 Dec 2026 (asked for): Later rounds sits to the right of the count, on one line with it, with a team and without
-    test('on a phone Later rounds sits on the count\'s line, at its right, inside the margins', async ({ page }) => {
-      await open(page);
-      const g = () => page.evaluate((id) => { const c = document.getElementById(id + '-count').getBoundingClientRect(), t = document.querySelector(`[data-${id}-later]`).getBoundingClientRect(), m = document.getElementById(id + '-map').getBoundingClientRect();
-        return { oneLine: c.height < 24, beside: t.left > c.left + 100, right: Math.round(m.right - t.right) <= 1, middle: Math.abs((t.top + t.bottom) / 2 - (c.top + c.bottom) / 2) <= 2 }; }, id);
-      expect(await g()).toEqual({ oneLine: true, beside: true, right: true, middle: true });
-      await follow(page, 'France');
-      expect(await g()).toEqual({ oneLine: true, beside: true, right: true, middle: true });
     });
 
     // 3 Dec 2026 (asked for): whose matches sits between the intro and the map, so the cards follow straight on from the map
@@ -205,7 +225,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       expect(await on()).toBe(0);
       await page.locator($('-list')).evaluate((l) => l.scrollBy({ left: (l.children[1].offsetLeft - l.children[0].offsetLeft) * 3 }));
       await expect.poll(on).toBe(3);
-      await laterSw(page).click(); await expect(pager).toHaveCount(9);
+      await follow(page, 'France'); await expect(pager).toHaveCount(9);
       await expect.poll(on).toBe(0);
       expect(await page.locator($('-list')).evaluate((l) => l.scrollLeft)).toBe(0);
     });
@@ -333,7 +353,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       const r3 = await map.boundingBox();
       await gesture([[r3.x + 150, r3.y + 120], [r3.x + 190, r3.y + 120]], [[r3.x + 60, r3.y + 120], [r3.x + 280, r3.y + 120]]);
       await expect(map).toHaveClass(/is-zoomed/);
-      await city(page, 'Sydney').tap();
+      await map.locator(`.${id}-full`).tap();
       await expect(map).not.toHaveClass(/is-zoomed/);
       await ctx.close();
     });
@@ -351,9 +371,9 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       const check = async (label) => {
         const r = await page.evaluate((id) => {
           const box = document.getElementById(id + '-map').getBoundingClientRect();
-          // With city buttons the other city's stadiums stay lit and sit beyond the frame: only the pins in view are checked
+          // With city buttons the other city's stadiums stay lit and can sit at or beyond the frame's edge: only the pins wholly in view are checked
           const ls = [...document.querySelectorAll(`#${id}-map .${id}-pin:not(.is-off)`)].map((p) => ({ l: p.querySelector(`.${id}-pin-l`).getBoundingClientRect(), d: p.querySelector(`.${id}-pin-i`).getBoundingClientRect() }))
-            .filter(({ d }) => (d.left + d.width / 2 > box.left && d.left + d.width / 2 < box.right && d.top + d.height / 2 > box.top && d.top + d.height / 2 < box.bottom));
+            .filter(({ d }) => (d.left >= box.left && d.right <= box.right && d.top >= box.top && d.bottom <= box.bottom));
           const inside = ls.every(({ l, d }) => l.left >= box.left - 1 && l.right <= box.right + 1 && l.top >= box.top - 1 && l.bottom <= box.bottom + 1 && d.left >= box.left && d.right <= box.right && d.top >= box.top && d.bottom <= box.bottom);
           let overlap = false;
           for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) {

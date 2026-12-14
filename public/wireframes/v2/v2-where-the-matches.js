@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:2c04447596f5 copy:776c9a8c015e */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:3611c56104e7 copy:4f01353b5553 */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -9,7 +9,7 @@
 
    What it draws, into its one placeholder on the page, <section class="tp-home-sec" id="v2-wm"></section>: the heading and a
    line that follows the team, a drawn map of the three NSW stadiums with a pin each (the count of matches in the list), filters
-   (all, the team's, Sydney, Newcastle, later rounds) and the NSW matches as a row of cards that scrolls sideways (date, teams,
+   (all or the team's; Sydney and Newcastle on the full screen map) and the NSW matches as a row of cards that scrolls sideways (date, teams,
    venue and city, kick-off in Sydney time, a quiet Tickets link), with a dot per card underneath (2 Dec 2026). A stadium pin opens the stadium's details in a sheet: its matches in NSW (3 Dec 2026,
    asked for; until then a pin narrowed the list to its stadium). The sheet is the layers add-on's, which every prototype has. The map fits the pins on
    show; labels sit on the side with room and stay inside; the base map's own names show only where the zoom and room allow.
@@ -90,7 +90,18 @@
       return '<span class="v2-wm-m-tm">' + (fl ? '<span class="v2-wm-m-fl" aria-hidden="true">' + fl + '</span>' : '') + esc(n) + '</span>';
     }).join(' v ');
   }
-  function card(f) { return matchRow(f).replace(/<\/li>$/, '<a class="v2-wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }
+  /* A tap on the card opens the match's sheet, where it can be added to the plan (14 Dec 2026, asked for after round 2 of
+     testing: the cards could not be added; WMOPEN, Phase 2 only). The button covers the card and the page's data-open opens
+     the match-sheet master; the key is the page's match key (date|teams, or date|round for a later round). The Tickets link
+     sits above it */
+  var OPEN = false;
+  function opener(f) {
+    if (!OPEN) return '';
+    var nm = isPool(f) ? sidesOf(f).join(' v ') : f.s;
+    return '<button type="button" class="v2-wm-m-open" data-open="match:' + esc(f.d + '|' + (f.t || f.s)) + '" aria-haspopup="dialog"><span class="visually-hidden">' + esc(nm) + ', ' + esc(f.d) + ': details and Add to your plan</span>' +
+      '<svg class="v2-wm-m-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>';
+  }
+  function card(f) { return matchRow(f).replace(/<\/li>$/, opener(f) + '<a class="v2-wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }
   function matchRow(f) {
     var later = !isPool(f), yours = plays(f, picks());
     return '<li class="v2-wm-m' + (yours ? ' is-yours' : '') + '"><span class="v2-wm-m-d">' + esc(f.d) + '</span>' +
@@ -104,28 +115,17 @@
   /* The filters split by what they mean (3 Dec 2026, asked for after testing: "All (17) / Uruguay (1) / Sydney / Newcastle /
      Later rounds" mixed a team, places and a stage in one row):
      - whose matches: "[Team]'s matches" or "All matches", shown only when the team picked has matches in NSW;
-     - Later rounds: a switch of its own, which shows or hides the knockout matches in either view (off when a team is
-       picked, on with none; reset when the team changes);
-     - Sydney and Newcastle: buttons on the map that move the map to that city's stadiums; pressed again, the map goes back to
-       fitting the matches showing. They move the map only; the list and its count stay as they are.
+     - Sydney and Newcastle: buttons on the full screen map only (14 Dec 2026, asked for after round 2 of testing), which move
+       the map to that city's stadiums; pressed again, the map goes back to fitting the matches showing. They move the map
+       only; the list and its count stay as they are, and closing the full screen map goes back to the view that fits.
+     The later rounds are always listed, after the group matches (14 Dec 2026, asked for after round 2 of testing: the Later
+     rounds switch is gone). They are by date, so they follow on.
      The stadium pins are rectangles and the idea pins pills from the same date, so a stadium is never read as a picked idea
      (the root's is-split class; the layers add-on's key follows). New labels are placeholders for the copywriter. */
-  var whose = 'all', later = true, city = '';
-  /* The Later rounds switch sits to the right of the count, a smaller switch beside a shorter count, so the
-     two share one line on a phone (3 Dec 2026, asked for). The filters row then holds only whose matches. */
-  var laterEl = null;
+  var whose = 'all', city = '';
   /* Whose matches sits above the map, under the intro (3 Dec 2026, asked for), so the match cards follow
      straight on from the map and its key: the choice reads as setting what the map and the cards both show */
   root.insertBefore(filtersEl, mapEl);
-  var countRow = document.createElement('div');
-  countRow.className = 'v2-wm-cr';
-  countEl.parentNode.insertBefore(countRow, countEl);
-  countRow.appendChild(countEl);
-  laterEl = document.createElement('button');
-  laterEl.type = 'button'; laterEl.className = 'v2-wm-tog'; laterEl.setAttribute('role', 'switch'); laterEl.setAttribute('data-v2-wm-later', '');
-  laterEl.innerHTML = '<span class="v2-wm-tog-t" aria-hidden="true"></span>Later rounds';
-  countRow.appendChild(laterEl);
-  laterEl.addEventListener('click', function () { later = !later; renderFilters(); renderList(true); own = null; fitMap(true); });
   root.classList.add('is-split');
   function teamsOf(n) { return n.indexOf(' and ') > -1 ? 'Your teams\u2019 matches' : n + (/s$/.test(n) ? '\u2019' : '\u2019s') + ' matches'; }
   /* One name per venue (3 Dec 2026, asked for): the page's venue-name lookup (window.cnVenue, concepts-fixtures.js), so a pin
@@ -147,7 +147,7 @@
   function visible() {
     var ts = picks();
     return NSW.filter(function (f) {
-      if (!isPool(f)) return later;
+      if (!isPool(f)) return true;
       return whose === 'team' && ts.length ? plays(f, ts) : true;
     });
   }
@@ -159,7 +159,6 @@
       return '<button type="button" class="v2-wm-chip" data-v2-wm-whose="' + c[0] + '" aria-pressed="' + (c[0] === whose) + '">' + esc(c[1]) + '</button>';
     }).join('') + '</div>' : '');
     filtersEl.hidden = !mine;
-    laterEl.setAttribute('aria-checked', String(later));
   }
   function renderList(animate) {
     var vs = visible(), ts = picks(), note = '';
@@ -218,6 +217,7 @@
   var jumpEl = null;
   function drawJump() {
     if (!jumpEl) return;
+    jumpEl.hidden = !full;   // on the full screen map only
     jumpEl.innerHTML = [['Sydney', 'Sydney'], ['Newcastle', 'Newcastle']].map(function (c) {
       return '<button type="button" class="v2-wm-jb" data-v2-wm-city="' + c[0] + '" aria-pressed="' + (c[0] === city) + '">' + c[1] + '</button>';
     }).join('');
@@ -285,7 +285,7 @@
       holder = document.createElement('div'); holder.className = 'v2-wm-map-hold'; holder.style.height = r0.height + 'px';
       mapEl.parentNode.insertBefore(holder, mapEl);
       behind = [].filter.call(phone.children, function (el) { return el !== mapEl && !/v2-wm-(sheet|scrim)/.test(el.className); }).map(function (el) { var was = el.inert; el.inert = true; return [el, was]; });
-      full = true; phone.appendChild(mapEl); mapEl.classList.add('is-full'); mapEl.setAttribute('aria-label', 'Map of the matches in NSW, full screen');
+      full = true; drawJump(); phone.appendChild(mapEl); mapEl.classList.add('is-full'); mapEl.setAttribute('aria-label', 'Map of the matches in NSW, full screen');
       fullBtn.innerHTML = I_X; fullBtn.setAttribute('aria-label', 'Close the full screen map');
       var W = mapEl.clientWidth, H = mapEl.clientHeight, from = inset(r0, pr);
       if (calm) { fitMap(false); done(); return; }
@@ -298,6 +298,7 @@
         mapEl.animate([{ clipPath: 'inset(' + from + ')' }, { clipPath: 'inset(0px 0px 0px 0px)' }], { duration: GROW, easing: 'cubic-bezier(.4, 0, .2, 1)' }).onfinish = done;
       });
     } else {
+      city = ''; full = false; drawJump(); full = true;   // the city buttons go with the full screen, and the map fits the matches again
       var hr = holder.getBoundingClientRect(), W2 = hr.width, H2 = hr.height, Wf = mapEl.clientWidth, Hf = mapEl.clientHeight;
       if (calm) { back(); return; }
       moving = true; mapEl.classList.add('is-grow');
@@ -547,7 +548,7 @@
   function render(animate) {
     var cur = key(), changed = shown !== cur;
     // A new team starts on its own matches when it has some in NSW
-    if (changed) { whose = nswAll(picks()).length ? 'team' : 'all'; later = whose !== 'team'; }
+    if (changed) whose = nswAll(picks()).length ? 'team' : 'all';
     shown = cur;
     renderIntro(); renderFilters(); renderList(animate && changed);
     // The map fits after the list has taken its place: the pins that stay lit are the ones in it
