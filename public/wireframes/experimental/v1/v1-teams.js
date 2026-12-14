@@ -386,7 +386,7 @@
     return { left: g.cx - g.w / 2, top: g.tops[row], w: g.w, h: g.h, ox: g.w / 2, oy: g.h / 2 + g.R, a: a, z: row * 10 + col };
   }
   /* The grid: the same cards, upright, four to a row in alphabetical order, each wide enough for the full name */
-  var G = { cols: 4, gap: 8, h: 106, x0: 16, y0: 8 }; // 106px: room for a three-line name (Hong Kong China in the system font)
+  var G = { cols: 4, gap: 8, h: 106, hg: 72, x0: 16, y0: 8 }; // 106px: room for a three-line name (Hong Kong China in the system font)
   // The question sequence on a phone (30 Nov 2026): the teams step always shows the grid; the saved Fan/Grid choice for Home is left as it is
   function fcGrid() { return !!phoneEl && phoneEl.classList.contains('fc-full') && phoneEl.getAttribute('data-fc') === 'teams'; }
   function grid() { return state.view === 'grid' || fcGrid(); }
@@ -394,7 +394,9 @@
      final width (Safari, on load) piled every card at the left edge, and nothing measured is needed now */
   /* In the game the grid has a margin either side (3 Dec 2026), so its cards are narrower and Hong Kong China takes three lines:
      there they are 16px taller, to keep the same room under the name as the others */
-  function gridH() { return fan2Wrap && fan2Wrap.closest('.sb-ob') ? G.h + 16 : G.h; }
+  /* Step 1's grouped grid has no team codes and shorter cards, 72px (14 Dec 2026, round 2 testing: Playing elsewhere comes
+     up above the fold); the game's grid keeps its codes */
+  function gridH() { return fan2Wrap && fan2Wrap.closest('.sb-ob') ? G.h + 16 : grouped() ? G.hg : G.h; }
   function slotGrid(k) {
     var gp = grouped() ? groupAt(k) : null, kk = gp ? gp.k : k, y = gp ? gp.y : G.y0;
     var row = Math.floor(kk / G.cols), col = kk % G.cols, w = '((100% - ' + (G.x0 * 2 + G.gap * (G.cols - 1)) + 'px) / ' + G.cols + ')';

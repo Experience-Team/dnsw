@@ -3316,10 +3316,12 @@
     if (tp.rugby()) return ''; // no team: nothing is inferred, and the matches inside the days are listed to add (Also on in NSW)
     var ms = tp.userMatchesAll(); if (!ms.length) return '';
     // A carousel (30 Nov 2026): one card a match, side by side, the next one peeking, so the list no longer pushes the calendar down a phone
+    // A match outside the days is dimmed, and says so to screen readers (14 Dec 2026, round 2 testing)
+    var t = trip() || {}, a = t.from && t.to ? tp.isoDay(t.from) : null, z = a !== null ? tp.isoDay(t.to) : null;
     var card = function (m) {
-      var f = m.f, nsw = !f.a;
-      return '<li class="v1-dm-card' + (nsw ? ' is-nsw' : '') + '"><span class="v1-dm-d">' + esc(dayLabel(m.day)) + '<span class="v1-dm-w"> · ' + esc(f.a ? 'in ' + f.a : CITY[cityOf(f.v)] || cityOf(f.v)) + '</span></span>' +
-        '<span class="v1-dm-n">' + esc(matchName(f)) + '</span></li>';   // the place is said in words above (Sydney, or in Brisbane): no In NSW tag (11 Dec 2026, gestalt review)
+      var f = m.f, nsw = !f.a, out = a !== null && (m.day < a || m.day > z);
+      return '<li class="v1-dm-card' + (nsw ? ' is-nsw' : '') + (out ? ' is-out' : '') + '"><span class="v1-dm-d">' + esc(dayLabel(m.day)) + '<span class="v1-dm-w"> · ' + esc(f.a ? 'in ' + f.a : CITY[cityOf(f.v)] || cityOf(f.v)) + '</span></span>' +
+        '<span class="v1-dm-n">' + esc(matchName(f)) + '</span>' + (out ? '<span class="visually-hidden">, outside your days</span>' : '') + '</li>';   // the place is said in words above (Sydney, or in Brisbane): no In NSW tag (11 Dec 2026, gestalt review)
     };
     return '<section class="v1-dm" aria-labelledby="v1-dm-h"><h4 class="v1-dm-h" id="v1-dm-h">Your matches</h4><ul class="v1-dm-c" tabindex="0" aria-labelledby="v1-dm-h">' + ms.map(card).join('') + '</ul></section>';
   }
@@ -3348,12 +3350,25 @@
   }
   // With a team: how many of their NSW matches fall inside the days; with no team: how many NSW matches do
   function matchCount(inN) { return tp.rugby() ? (inN ? inN + (inN === 1 ? ' NSW match' : ' NSW matches') : 'no NSW matches') : (inN ? inN + ' of your NSW matches' : 'none of your NSW matches'); }
+  // The line above the calendar (and in the days sheet's bar): the days, how many matches fall in them, and the knockout matches in
+  // NSW in them (14 Dec 2026: these replaced the grey line under each month; placeholder copy)
   function askSum(sel) {
     if (!sel) return 'Tap your first day, then your last.';
     if (sel.z === null) return 'First day: ' + dayLabel(sel.a) + '. Now tap your last day.';
-    var n = sel.z - sel.a + 1, ms = dMatches(), inN = 0;
+    var n = sel.z - sel.a + 1, ms = dMatches(), kd = koDays(), inN = 0, inK = 0;
     Object.keys(ms).forEach(function (d) { if (+d >= sel.a && +d <= sel.z) inN += ms[d].length; });
-    return tp.isoRange(isoOf(sel.a), isoOf(sel.z)) + ' · ' + n + (n === 1 ? ' day' : ' days') + (Object.keys(ms).length ? ', ' + matchCount(inN) : '');
+    Object.keys(kd).forEach(function (d) { if (+d >= sel.a && +d <= sel.z) inK += kd[d].length; });
+    var parts = [];
+    if (Object.keys(ms).length && (inN || !inK)) parts.push(matchCount(inN));
+    if (inK) parts.push(inK + (inK === 1 ? ' knockout match' : ' knockout matches') + ' in NSW');
+    return tp.isoRange(isoOf(sel.a), isoOf(sel.z)) + ' · ' + n + (n === 1 ? ' day' : ' days') + (parts.length ? ', ' + parts.join(', ') : '');
+  }
+  /* A tap once both days are set moves the nearer end there (14 Dec 2026, round 2 testing: a tap to stretch the days started
+     again from that day): outside the days it stretches them, inside it shortens them. A tie moves the last day */
+  function nearer(sel, d) {
+    if (d < sel.a) return { a: d, z: sel.z };
+    if (d > sel.z) return { a: sel.a, z: d };
+    return d - sel.a < sel.z - d ? { a: d, z: sel.z } : { a: sel.a, z: d };
   }
   /* What is on a marked day (26 Nov 2026): hover on a desktop, a long hold on a phone, and keyboard focus, show the matches on
      that day and where they are: the match, its stadium and precinct, and the kick-off in Sydney time. Only the days the
@@ -3462,22 +3477,16 @@
     var days = calDays(cal), nb = cal.querySelector('.tp-cal-d[data-' + attr + '="' + to + '"]') || (to < d ? days[0] : days[days.length - 1]);
     if (nb && nb !== b) { setStop(cal, nb); nb.focus({ preventScroll: false }); }
   });
-  /* No key (11 Dec 2026, gestalt review: a legend was a sign the marks were not self-evident). The calendar has one mark, the
-     orange dot under a day with one of their matches, which the Your matches cards above it name. The later rounds are one quiet
-     line under the month they are in, not a mark on each day. */
-  function koLineHtml(mo, kd) {
-    var ds = Object.keys(kd).map(Number).filter(function (d) { return new Date(Date.UTC(2027, 9, 1 + d)).getUTCMonth() === mo; }).sort(function (a, b) { return a - b; });
-    if (!ds.length) return '';
-    var ns = ds.map(function (d) { return new Date(Date.UTC(2027, 9, 1 + d)).getUTCDate(); });
-    return '<p class="tp-cal-ko">Later rounds in NSW on ' + (ns.length > 1 ? ns.slice(0, -1).join(', ') + ' and ' + ns[ns.length - 1] : ns[0]) + ' ' + (mo === 9 ? 'Oct' : 'Nov') + '</p>';
-  }
+  /* The later rounds (14 Dec 2026, round 2 testing): the grey line under each month went; the line above the calendar counts the
+     knockout matches in NSW inside the days, and one key under the calendar names the dot (placeholder copy) */
+  function calKey() { return '<p class="tp-cal-key"><span class="tp-cal-dot" aria-hidden="true"></span>' + (tp.rugby() ? 'Dot: a match in NSW that day' : 'Dot: one of your matches in NSW') + '</p>'; }
   function calMonth(y, mo, ms, sel, attr) {
     sel = sel === undefined ? dsel : sel; attr = attr || 'dday';
     var kd = koDays();
     // Monday-first weeks; days outside 29 Sep to 15 Nov are shown but cannot be picked
     var first = new Date(Date.UTC(y, mo, 1)), lead = (first.getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
     var name = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][mo];
-    var h = '<div class="tp-cal-m"><h4 class="tp-cal-h">' + name + ' ' + y + '</h4>' + koLineHtml(mo, kd) + '<div class="tp-cal-g" role="group" aria-label="' + name + ' ' + y + '">' +
+    var h = '<div class="tp-cal-m"><h4 class="tp-cal-h">' + name + ' ' + y + '</h4><div class="tp-cal-g" role="group" aria-label="' + name + ' ' + y + '">' +
       ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(function (d) { return '<span class="tp-cal-wd" aria-hidden="true">' + d + '</span>'; }).join('');
     var start = Math.round((first - Date.UTC(2027, 9, 1)) / 864e5) - lead, cells = Math.ceil((lead + days) / 7) * 7;
     cells = Math.min(cells, Math.ceil((RMAX - start + 1) / 7) * 7); // no weeks after 15 Nov
@@ -3505,12 +3514,9 @@
         '<div class="tp-days-acts"><button type="button" class="tp-pill" data-dclose>Done</button></div>';
       return h + '</div>';
     }
-    var n = dsel && dsel.z !== null ? dsel.z - dsel.a + 1 : 0, inN = 0;
-    if (n) Object.keys(ms).forEach(function (d) { if (+d >= dsel.a && +d <= dsel.z) inN += ms[d].length; });
-    var sum = !dsel ? 'Tap your first day, then your last.' : dsel.z === null ? 'First day: ' + dayLabel(dsel.a) + '. Now tap your last day.'
-      : tp.isoRange(isoOf(dsel.a), isoOf(dsel.z)) + ' · ' + n + (n === 1 ? ' day' : ' days') + (Object.keys(ms).length ? ', ' + matchCount(inN) : '');
+    var n = dsel && dsel.z !== null ? dsel.z - dsel.a + 1 : 0, sum = askSum(dsel);
     h += '<h2 class="cn-pp-title" id="tp-pm-title">Your days in NSW</h2><p class="tp-days-note">' + esc(WHY) + '</p>' +
-      '<div class="tp-cal">' + calMonth(2027, 9, ms) + calMonth(2027, 10, ms) + '</div>' +
+      '<div class="tp-cal">' + calMonth(2027, 9, ms) + calMonth(2027, 10, ms) + '</div>' + (Object.keys(ms).length ? calKey() : '') +
       // Fixed to the bottom of the sheet (16 Nov): the calendar runs below the fold, so what is picked and Use these
       // dates stay in view and it is clear the plan waits for that tap
       '<div class="tp-days-bar"><p class="tp-days-draft" hidden></p><p class="tp-days-sum" aria-live="polite">' + esc(sum) + '</p>' +
@@ -3552,11 +3558,9 @@
       b.classList.toggle('is-start', s0); b.classList.toggle('is-end', s1); b.classList.toggle('is-in', mid);
       b.setAttribute('aria-pressed', s0 || s1 || mid ? 'true' : 'false');
     });
-    var ms = dMatches(), n = dsel && dsel.z !== null ? dsel.z - dsel.a + 1 : 0, inN = 0;
-    if (n) Object.keys(ms).forEach(function (d) { if (+d >= dsel.a && +d <= dsel.z) inN += ms[d].length; });
+    var n = dsel && dsel.z !== null ? dsel.z - dsel.a + 1 : 0;
     var sum = pm.querySelector('.tp-days-sum');
-    if (sum) sum.textContent = !dsel ? 'Tap your first day, then your last.' : dsel.z === null ? 'First day: ' + dayLabel(dsel.a) + '. Now tap your last day.'
-      : tp.isoRange(isoOf(dsel.a), isoOf(dsel.z)) + ' \u00b7 ' + n + (n === 1 ? ' day' : ' days') + (Object.keys(ms).length ? ', ' + matchCount(inN) : '');
+    if (sum) sum.textContent = askSum(dsel);
     var use = pm.querySelector('[data-duse]'); if (use) use.disabled = !n;
     // The draft follows every change (check 4): kept while it differs from the confirmed days, named in the bar
     var conf = dRange(), unsaved = !dSame(dsel, conf), dl = pm.querySelector('.tp-days-draft');
@@ -3569,7 +3573,7 @@
     var t = trip() || {};
     if (b.dataset.dday !== undefined) {
       var d = +b.dataset.dday;
-      if (!dsel || dsel.z !== null || d < dsel.a) dsel = { a: d, z: null }; else dsel.z = d;
+      if (!dsel || (dsel.z === null && d < dsel.a)) dsel = { a: d, z: null }; else if (dsel.z === null) dsel.z = d; else dsel = nearer(dsel, d);
       daysPaint();
       tp.say(dsel.z === null ? 'First day ' + dayLabel(d) + '. Now pick your last day.' : 'Last day ' + dayLabel(d) + '. ' + tp.isoRange(isoOf(dsel.a), isoOf(dsel.z)) + '.');
       return;
@@ -4007,9 +4011,6 @@
       pickPlace(psPre, from, b.getAttribute('data-ps'));
     });
   }
-  // The bar's Or staying outside of NSW? (step 4) goes through the handler the pill uses: a button with data-out, put in the
-  // panel and clicked, so it does the same (a switch: on for outside NSW, off again on a second tap)
-  tp.stayOut = function () { var from = ask && ask.querySelector('.tp-refine-panel'); if (!from) return; var o = document.createElement('button'); o.type = 'button'; o.hidden = true; o.setAttribute('data-out', ''); from.appendChild(o); o.click(); if (o.isConnected) o.remove(); };
   // The select's pick goes through the handler a tapped suggestion uses (a button with data-[pre]base, put in the panel and clicked)
   function pickPlace(pre, from, v) {
     if (!v) return;
@@ -4027,6 +4028,9 @@
     h += nativePlaces() && !pre ? placeField(pre, lbl) : nativePlaces() ? placeSelect(pre, on.length ? lbl : 'Or choose a place in NSW')
       : '<label class="tp-place"><span>' + lbl + '</span><input type="search" id="tp-' + pre + 'place" autocomplete="off" placeholder="For example Parramatta" value="' + esc(o.q) + '" aria-controls="tp-' + pre + 'place-list" aria-expanded="' + !!o.q + '"></label>' +
         '<ul class="tp-place-list" id="tp-' + pre + 'place-list" aria-label="NSW places"' + (o.q ? '' : ' hidden') + '>' + placeList(pre, o.q) + '</ul>';
+    // Step 4: Staying outside of NSW sits under the search (14 Dec 2026, round 2 testing), a checkbox: ticked, it is the answer
+    // and See your plan turns on; a place picked unticks it. The foot keeps only See your plan
+    if (o.noOut) h += '<p class="tp-out-row"><button type="button" class="tp-fc-out" role="checkbox" data-' + pre + 'out aria-checked="' + out + '"><i aria-hidden="true"></i>Staying outside of NSW</button></p>';
     return h;
   }
   /* What a tap in the stay choices does, the same on step 3, Your answers and the sheet (pre '' or 's'): a patch to the
@@ -4042,7 +4046,7 @@
       var gone = has && !stayOptions().some(function (x) { return x[0] === v; });
       return { patch: set(next), focus: gone ? '#tp-' + pre + 'place, #tp-' + pre + 'place-sel, #tp-' + pre + 'place-btn' : '.tp-chip[data-' + pre + 'base="' + CSS.escape(v) + '"]', v: next.length ? v : '' };
     }
-    if (g('out') !== undefined) return t.base === 'outside' ? { patch: set([]), focus: '.tp-chip--out', v: '' } : { patch: { base: 'outside', base2: undefined }, focus: '.tp-chip--out', v: 'outside' };
+    if (g('out') !== undefined) return t.base === 'outside' ? { patch: set([]), focus: '[data-' + pre + 'out]', v: '' } : { patch: { base: 'outside', base2: undefined }, focus: '[data-' + pre + 'out]', v: 'outside' };
     return null;
   }
   function stayPatch(patch) {
@@ -4065,7 +4069,10 @@
         (step === 'days' ? stepMatchesHtml() : '') +
         // The summary of the dates sits above the calendar (28 Nov 2026), so on a phone it is seen without scrolling past two months
         '<p class="tp-days-sum v1-cal-sum" aria-live="polite">' + esc(askSum(asel)) + '</p>' +
+        // Where the days came from, while they are still the ones filled in (14 Dec 2026, round 2 testing; placeholder copy)
+        (step === 'days' && prefilled(t) ? '<p class="tp-days-pre">Filled in around your team’s matches</p>' : '') +
         '<div class="tp-cal v1-cal">' + calMonth(2027, 9, dMatches(), asel, 'cday') + calMonth(2027, 10, dMatches(), asel, 'cday') + '</div>' +
+        (Object.keys(dMatches()).length ? calKey() : '') +
         (askError ? '<p class="tp-ask-err" role="alert">' + esc(askError) + '</p>' : '') +
         ((askUndo.length || has || (askDraft && (askDraft.from || askDraft.to))) ? '<div class="tp-ask-acts tp-ask-acts--links">' +
           (askUndo.length ? '<button type="button" class="tp-link tp-ico-link" data-act="undo">' + I_UNDO + 'Undo</button>' : '') +
@@ -4209,12 +4216,15 @@
     if (!onPagePicker()) daysToast(!!(step.from && step.to), a, z);
   }
   function onPagePicker() { return (rRoot || ask) === ask; }
+  function prefilled(t) { var p = tp.daysFilled && tp.daysFilled(); return !!(p && t.from === p.from && t.to === p.to && !askDraft); }
   // The calendar on the page or the step: the first tap sets the first day (kept as a draft), the second the last, and
   // the days apply as they are set, with Undo and Reset. A second tap before the first moves the first day there.
   function cdayTap(d) {
     rRoot = ask;
     var iso = isoOf(d), cur = askDraft && askDraft.from && !askDraft.to ? askDraft.from : '';
     askHold();
+    var t = trip() || {};
+    if (!cur && t.from && t.to) { var nr = nearer({ a: tp.isoDay(t.from), z: tp.isoDay(t.to) }, d); applyDays(isoOf(nr.a), isoOf(nr.z), '[data-cday="' + d + '"]'); return; }
     if (!cur) { askDraft = { from: iso, to: '' }; askQuiet('[data-cday="' + d + '"]'); tp.say('First day ' + dayLabel(d) + '. Now tap your last day.'); return; }
     var a = cur, z = iso; if (z < a) { a = iso; z = cur; }
     applyDays(a, z, '[data-cday="' + d + '"]');

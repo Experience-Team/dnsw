@@ -10,7 +10,11 @@
 .tp-cal-d.is-end { border-radius: 0 18px 18px 0; }
 .tp-cal-d.is-start.is-end, .tp-cal-d.is-start:not(:has(~ .is-in, ~ .is-end)) { border-radius: 18px; }
 .tp-cal-d.is-start.is-match::after, .tp-cal-d.is-end.is-match::after { background: var(--c-accent); }
-.tp-cal-ko { margin: var(--space-1) 0 var(--space-2); font-size: var(--fs-xs); color: var(--c-ink-2); }
+.tp-cal-key { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: var(--fs-base); }   /* the dot's key, under the calendar (14 Dec 2026) */
+.tp-cal-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-accent); }
+.tp-days-pre { margin: calc(var(--space-2) * -1) 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }   /* Filled in around your team's matches */
+.v1-dm-card.is-out { opacity: .45; }   /* Your matches outside the days */
+.tp-out-row { margin: var(--space-3) 0 0; }   /* step 4: Staying outside of NSW under the search */
 .v1-cal { margin-top: var(--space-3); }
 /* The key to the calendar's marks, under it (26 Nov 2026): the swatches are drawn like the marks themselves */
 .v1-cal-sum { margin: var(--space-4) 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.4; }
@@ -109,6 +113,7 @@
 .tp-ms-flag { display: inline-flex; }
 .tp-ms-flag .tp-fl { width: 20px; height: 13px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
 .tp-ms-w { font-size: var(--fs-sm); color: var(--c-ink-2); line-height: 1.35; }
+.tp-ms-cb { margin-top: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.35; }   /* a later round a picked team could reach (14 Dec 2026) */
 .tp-ms-h { margin: var(--space-6) 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-bold); }
 .tp-ms-more, .tp-ms-clear { display: inline-flex; align-items: center; min-height: 36px; margin-top: var(--space-3); margin-right: var(--space-4); font-size: var(--fs-sm); font-weight: var(--fw-semi); }
 .tp-ms-off { margin: var(--space-3) 0 0; font-size: var(--fs-sm); }   /* Full draw on the official site, under the interstate matches */
