@@ -7,6 +7,10 @@ import { test, expect } from './helpers.js';
 const VIEWER = '/wireframes/prototype-pick-your-team.html';
 const tab = (page, n) => page.locator(`.sh-tab[data-version="${n}"]`);
 const frame = (page, n) => page.frameLocator(`#sh-f${n}`);
+// Since 14 Dec 2026 a wide window opens on desktop: the version's page with ?desktop in a frame (#pv-desk) beside the panel.
+// &review=phone shows the phone in the frame instead, as before
+const desk = (page, n) => frame(page, n).frameLocator('#pv-desk');
+const EX = /experimental\/frame\.html(?![^#]*\binner\b)/, V2F = /v2-frame\.html(?![^#]*\binner\b)/; // the version's page, not its desktop frame
 
 test.describe('Prototype viewer', () => {
   test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 1280, height: 900 }); });
@@ -25,7 +29,8 @@ test.describe('Prototype viewer', () => {
     await expect(tab(page, 3)).toContainText('Contains the full functionality of the trip planner');
     expect(await tab(page, 3).evaluate((e) => e.tagName)).toBe('A');
     await expect(page.locator('#sh-note')).toHaveText(/Simplified version that we could release sooner/);
-    await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
+    await expect(desk(page, 2).locator('#tp-phone')).toBeVisible();
+    await expect(frame(page, 2).locator('#tp-phone')).toBeHidden();             // desktop, not the phone
     // Phase 2 is not loaded until its tab is opened
     expect(await page.locator('#sh-f3').getAttribute('src')).toBeNull();
   });
@@ -33,9 +38,9 @@ test.describe('Prototype viewer', () => {
   test('?phase=2 opens Phase 2, the copy of the old Phase 2 in experimental/, which files its saves under its own prefix and shares no file with the others', async ({ page }) => {
     await page.goto(VIEWER + '?phase=2&reset');
     await expect(tab(page, 3)).toHaveAttribute('aria-current', 'page');
-    await expect(frame(page, 3).locator('#v1-p-team')).toBeVisible();          // Phase 2's Home, in its own folder
+    await expect(desk(page, 3).locator('#v1-p-team')).toBeVisible();           // Phase 2's Home, in its own folder
     expect(await page.locator('#sh-f2').getAttribute('src')).toBeNull();
-    await frame(page, 3).locator('#v1-p-pick button').first().click();
+    await desk(page, 3).locator('#v1-p-pick button').first().click();
     const keys = await page.evaluate(() => Object.keys(localStorage));
     expect(keys.some((k) => k.startsWith('exp:'))).toBe(true);
     expect(keys.some((k) => k.startsWith('flow-c:') || k.startsWith('v2:'))).toBe(false);
@@ -50,7 +55,7 @@ test.describe('Prototype viewer', () => {
     await expect(page).toHaveURL(/prototype-pick-your-team\.html\?phase=2$/);
     await expect(tab(page, 3)).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#sh-note')).toHaveText(/Contains the full functionality of the trip planner/);
-    await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
+    await expect(desk(page, 3).locator('#tp-phone')).toBeVisible();
     expect(await page.locator('#sh-f2').getAttribute('src')).toBeNull();
   });
 
@@ -60,7 +65,7 @@ test.describe('Prototype viewer', () => {
     for (const n of [2, 3]) {
       await page.goto(`${VIEWER}?phase=${({ 2: '1', 3: '2' })[n]}`);
       const f = frame(page, n);
-      await expect(f.locator('#tp-phone')).toBeVisible();
+      await expect(desk(page, n).locator('#tp-phone')).toBeVisible();
       await expect(f.locator('.sh-about')).toBeHidden();                       // annotations off: no description beside the panel
       await expect(page.locator('.sh-tab:visible')).toHaveCount(2);              // Phase 1, Phase 2
       await f.locator('#cn-notes-toggle').click();
@@ -80,7 +85,7 @@ test.describe('Prototype viewer', () => {
     await page.goto(`${VIEWER}?phase=1`);
     await expect(tab(page, 2)).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#sh-note')).toHaveText(/Simplified version that we could release sooner/);
-    await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
+    await expect(desk(page, 2).locator('#tp-phone')).toBeVisible();
     expect(await page.locator('#sh-f3').getAttribute('src')).toBeNull();
   });
 
@@ -126,26 +131,26 @@ test.describe('Prototype viewer', () => {
 
   test('tabbing keeps each version where it was, and the URL follows the tab', async ({ page }) => {
     await page.goto(`${VIEWER}?phase=2&theme=hifi`);
-    await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
-    await page.frame({ url: /experimental\/frame/ }).evaluate(() => { window.__mark = 'ex'; });
+    await expect(desk(page, 3).locator('#tp-phone')).toBeVisible();
+    await page.frame({ url: EX }).evaluate(() => { window.__mark = 'ex'; });
     await tab(page, 2).click();
     await expect(page).toHaveURL(/\?phase=1&theme=hifi$/);
     await expect(tab(page, 2)).toHaveAttribute('aria-current', 'page');
-    await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
+    await expect(desk(page, 2).locator('#tp-phone')).toBeVisible();
     await expect(page.locator('#sh-f3')).toHaveJSProperty('inert', true);
     await expect(page.locator('#sh-f2')).toHaveJSProperty('inert', false);
-    await page.frame({ url: /v2-frame/ }).evaluate(() => { window.__mark = 'v2'; });
+    await page.frame({ url: V2F }).evaluate(() => { window.__mark = 'v2'; });
     await tab(page, 3).click();
     await expect(page).toHaveURL(/\?phase=2&theme=hifi$/);
-    expect(await page.frame({ url: /experimental\/frame/ }).evaluate(() => window.__mark)).toBe('ex');
-    expect(await page.frame({ url: /v2-frame/ }).evaluate(() => window.__mark)).toBe('v2');
+    expect(await page.frame({ url: EX }).evaluate(() => window.__mark)).toBe('ex');
+    expect(await page.frame({ url: V2F }).evaluate(() => window.__mark)).toBe('v2');
     await expect(page.locator('#sh-note')).toHaveText(/Contains the full functionality of the trip planner/);
   });
 
   test('inside the viewer each version drops its own tabs and cross links', async ({ page }) => {
     await page.goto(`${VIEWER}?phase=2`);
     await tab(page, 2).click();
-    await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
+    await expect(desk(page, 2).locator('#tp-phone')).toBeVisible();
     await expect(frame(page, 3).locator('.pv-tabs')).toBeHidden();
     await expect(frame(page, 3).locator('.pv-v2link')).toBeHidden();
     await expect(frame(page, 2).locator('.pv-tabs')).toBeHidden();
@@ -153,12 +158,80 @@ test.describe('Prototype viewer', () => {
   });
 
   test('Open in desktop opens the viewer on the same tab, not the bare page', async ({ page }) => {
-    await page.goto(`${VIEWER}?phase=2&theme=hifi`);
+    await page.goto(`${VIEWER}?phase=2&theme=hifi&review=phone`);
     await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
     await expect(frame(page, 3).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?phase=2&phone/);
     await tab(page, 2).click();
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
     await expect(frame(page, 2).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?phase=1&phone$/);
+  });
+
+  // 14 Dec 2026 (Figma 643:728): desktop beside the panel by default; the phone and desktop buttons switch in place, the
+  // address follows (&review=phone for the phone), the tabs keep the view, and focus lands on the button that switches back
+  test('desktop and phone in the frame: the buttons switch in place, the address and the tabs follow', async ({ page }) => {
+    await page.goto(`${VIEWER}?phase=2&team=Japan`);
+    await expect(desk(page, 3).locator('#tp-phone')).toBeVisible();
+    // Phone and Reset sit top left of the desktop page, in that order, and there is no Settings menu
+    await expect(desk(page, 3).locator('.tp-dev-rev button')).toHaveCount(2);
+    expect(await desk(page, 3).locator('.tp-dev-rev button').evaluateAll((b) => b.map((e) => e.id))).toEqual(['tp-dev-phone', 'tp-reset']);
+    await expect(desk(page, 3).locator('#tp-dev-set')).toHaveCount(0);
+    await desk(page, 3).locator('#tp-dev-phone').click();
+    await expect(page).toHaveURL(/\?phase=2&team=Japan&review=phone$/);
+    await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
+    await expect(frame(page, 3).locator('#pv-desk')).toHaveCount(0);
+    await expect(frame(page, 3).locator('#pv-desktop')).toBeFocused();
+    await tab(page, 2).click();
+    await expect(page).toHaveURL(/\?phase=1&team=Japan&review=phone$/);
+    await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
+    await frame(page, 2).locator('#pv-desktop').click();
+    await expect(page).toHaveURL(/\?phase=1&team=Japan$/);
+    expect(page.context().pages()).toHaveLength(1);                            // in place, not a new tab
+    await expect(desk(page, 2).locator('#tp-phone')).toBeVisible();
+    await expect(desk(page, 2).locator('#tp-dev-phone')).toBeFocused();
+    await tab(page, 3).click();                                                 // Phase 2 opens again on desktop
+    await expect(desk(page, 3).locator('#tp-phone')).toBeVisible();
+  });
+
+  // Under 1024px of stage (a 1280 window less the 348 panel) the desktop page is laid out at 1024 and scaled to fit
+  test('desktop in the frame fills the stage, scaled down where the stage is narrower than the desktop layout', async ({ page }) => {
+    for (const [w, h, scaled] of [[1512, 772, false], [1280, 800, true]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(`${VIEWER}?phase=2`);
+      await expect(desk(page, 3).locator('#tp-phone')).toBeVisible();
+      const m = await page.frame({ url: EX }).evaluate(() => {
+        const box = document.querySelector('.pv-desk-box').getBoundingClientRect(), f = document.getElementById('pv-desk'), r = f.getBoundingClientRect();
+        return { left: box.left, w: Math.round(r.width), boxW: Math.round(box.width), h: Math.round(r.height), boxH: Math.round(box.height), inner: f.contentWindow.innerWidth };
+      });
+      expect(m.left).toBe(348);
+      expect(m.w).toBe(m.boxW);
+      expect(m.h).toBe(m.boxH);
+      if (scaled) expect(m.inner).toBe(1024); else expect(m.inner).toBe(m.boxW);
+    }
+  });
+
+  // The annotations in the panel point at the desktop page beside it
+  test('on desktop the annotations badge the desktop page', async ({ page }) => {
+    for (const n of [2, 3]) {
+      await page.goto(`${VIEWER}?phase=${({ 2: '1', 3: '2' })[n]}`);
+      await expect(desk(page, n).locator('#tp-phone')).toBeVisible();
+      await frame(page, n).locator('#cn-notes-toggle').click();
+      await expect(desk(page, n).locator('.cn-badge').first()).toBeVisible();
+      const [badges, notes] = await Promise.all([desk(page, n).locator('.cn-badge').count(), frame(page, n).locator('#cn-notes-list > li').count()]);
+      expect(badges).toBeGreaterThan(0);
+      expect(badges).toBe(notes);
+      await frame(page, n).locator('#cn-notes-toggle').click();
+      await expect(desk(page, n).locator('.cn-badge')).toHaveCount(0);
+    }
+  });
+
+  // The views without the frame: &phone and &desktop fill the window, with the Settings menu
+  test('&desktop is the desktop layout on its own, with the Settings menu', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${VIEWER}?phase=2&desktop`);
+    await expect(page.locator('.sh-bar')).toBeHidden();
+    await expect(frame(page, 3).locator('#tp-dev-set')).toBeVisible();
+    await expect(frame(page, 3).locator('#pv-desk')).toHaveCount(0);
+    expect(await page.frame({ url: EX }).evaluate(() => document.documentElement.classList.contains('pv-device'))).toBe(true);
   });
 
   test('on a phone the tabs, tags and line fit on 390 wide, with nothing scrolling sideways', async ({ page }) => {
@@ -211,9 +284,9 @@ test.describe('Prototype viewer', () => {
   });
 
   test('the bar stays put when the version is not filling the screen (a desktop window)', async ({ page }) => {
-    await page.goto(`${VIEWER}?phase=2&theme=hifi`);
+    await page.goto(`${VIEWER}?phase=2&theme=hifi&review=phone`);
     await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
-    await page.frame({ url: /experimental\/frame/ }).evaluate(() => { document.querySelector('.tp-body').scrollTop = 800; });
+    await page.frame({ url: EX }).evaluate(() => { document.querySelector('.tp-body').scrollTop = 800; });
     await page.waitForTimeout(600);
     expect((await page.evaluate(() => document.body.style.getPropertyValue('--sh-off'))) || '0px').toBe('0px');
   });
@@ -222,7 +295,7 @@ test.describe('Prototype viewer', () => {
   test('in a window that shows the viewer the bar sits over the left panel and the phone gets the whole height', async ({ page }) => {
     for (const [w, h, panel] of [[1518, 832, 348], [1280, 800, 348], [940, 700, 348]]) {
       await page.setViewportSize({ width: w, height: h });
-      await page.goto(`${VIEWER}?phase=2&theme=hifi`);
+      await page.goto(`${VIEWER}?phase=2&theme=hifi&review=phone`);
       await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
       const m = await page.evaluate(() => {
         const fr = document.getElementById('sh-f3'), f = fr.contentDocument, bar = document.querySelector('.sh-bar').getBoundingClientRect();
@@ -251,7 +324,7 @@ test.describe('Prototype viewer', () => {
     for (const version of [2, 3]) {
       for (const [w, h] of [[1518, 832], [1280, 800]]) {
         await page.setViewportSize({ width: w, height: h });
-        await page.goto(`${VIEWER}?theme=hifi&phase=${({ 2: '1', 3: '2' })[version]}`);
+        await page.goto(`${VIEWER}?theme=hifi&review=phone&phase=${({ 2: '1', 3: '2' })[version]}`);
         await expect(frame(page, version).locator('#tp-phone')).toBeVisible();
         const m = await page.evaluate(() => {
           const f = document.querySelector('.sh-frame:not([inert])').contentDocument, body = f.querySelector('.pv-phone'), c = getComputedStyle(body), scr = f.getElementById('tp-phone').getBoundingClientRect(), outer = body.getBoundingClientRect();
