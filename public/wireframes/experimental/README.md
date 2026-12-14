@@ -15,6 +15,7 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
 
 ## What it holds (30 Nov 2026)
 
+- **Tokens** (14 Dec 2026, `v1/tokens.css`, loaded just before `v1/hifi.css`): colour, type, space and shape in one file, with a first layer named after the hi-fi Figma file's variables (`--rwc-*`) and set to today's values. Switching to hi-fi changes those values. See `docs/phase-2/tokens.md`.
 - **Free time by part** (12 Dec 2026). Each day has three parts, Morning (`am`), Daytime (`pm`) and Night (`ev`); half
   day, full day and two days or more fill one, two or four of Morning and Daytime. Night takes only ideas made for it
   (`dur: 'Night'`, `nightOnly` in `v1/v1-third-half.js`; 12 made-up samples in `v1/v1-ideas-sample.js`), and the ideas list
