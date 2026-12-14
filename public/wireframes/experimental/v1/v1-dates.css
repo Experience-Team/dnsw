@@ -111,6 +111,7 @@
 .tp-ms-w { font-size: var(--fs-sm); color: var(--c-ink-2); line-height: 1.35; }
 .tp-ms-h { margin: var(--space-6) 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-bold); }
 .tp-ms-more, .tp-ms-clear { display: inline-flex; align-items: center; min-height: 36px; margin-top: var(--space-3); margin-right: var(--space-4); font-size: var(--fs-sm); font-weight: var(--fw-semi); }
+.tp-ms-off { margin: var(--space-3) 0 0; font-size: var(--fs-sm); }   /* Full draw on the official site, under the interstate matches */
 .tp-ms-none { margin: 0; font-size: var(--fs-base); color: var(--c-ink-2); }
 /* The step keeps room under its cards for the floating foot */
 #tp-phone[data-fc="matches"] .tp-ms { padding-bottom: calc(var(--fc-foot-h, 64px) + var(--space-5)); }

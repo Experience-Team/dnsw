@@ -182,7 +182,9 @@
     } else {
       h = (nsw.length ? '<ul class="tp-ms-l" aria-label="' + (rugby ? 'Matches in NSW' : 'Your matches') + '">' + nsw.map(msCard).join('') + '</ul>' : rugby ? '<p class="tp-ms-none">No ' + GM + ' are played in NSW inside your days.</p>' : '');
       if (rugby && away.length) {
-        if (msInter) h += '<h4 class="tp-ms-h" id="' + ih + '">Played interstate</h4><ul class="tp-ms-l" aria-labelledby="' + ih + '">' + away.map(msCard).join('') + '</ul>';
+        // The full draw is on the official site (14 Dec 2026, round 2 testing): NSW stays the focus here. Placeholder copy
+        if (msInter) h += '<h4 class="tp-ms-h" id="' + ih + '">Played interstate</h4><ul class="tp-ms-l" aria-labelledby="' + ih + '">' + away.map(msCard).join('') + '</ul>' +
+          '<p class="tp-ms-off"><a class="tp-out" href="https://rwc2027.rugbyworldcup.com/" target="_blank" rel="noopener">Full draw on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></p>';
         h += '<button type="button" class="tp-link tp-ms-more" data-ms-act="inter" aria-expanded="' + msInter + '">' + (msInter ? 'Hide interstate matches' : 'Show interstate matches (' + away.length + ')') + '</button>';
       }
       h += othersH + laterH;
