@@ -19,6 +19,12 @@
      Narrower panel (14 Dec 2026, Figma: Rugby World Cup LwBKfIftpu8erI6WGOi4W1, node 643:26): 348px at every desktop width
      (was 460px, and 360px under 960px). The Annotations switch sits alone under the prototype rows; View archive and View
      components are rows at the foot, above View on your phone, whose QR code and Copy link buttons sit under its heading. -->
+<!-- Views and their addresses (14 Dec 2026, Figma: Rugby World Cup LwBKfIftpu8erI6WGOi4W1, node 643:728). In a wide window
+     the reviewer frame opens on desktop: the panel, and the prototype's desktop layout beside it (?phase=1). &review=phone
+     shows the phone in the frame instead (what opened before). Without the frame: &phone is the phone on its own (the QR
+     code and Copy link), &desktop the desktop layout on its own (&phone in a wide window still shows it too). The Phase 1
+     and Phase 2 rows keep the view, and the phone and desktop buttons switch it in place (pvShellMode), keeping the rest of
+     the address. A real phone, or a window under 900px, always gets the phone. -->
 <!-- Phase 2 retired (4 Dec 2026): its tab, its frame (prototype-pick-your-team-v1-frame.html) and its folder (v1/) are gone.
      A copy is in the archive (archive/2026-12-04/phase-2/). Experimental, the copy of Phase 2 that is still worked on, is now
      the Phase 2 tab (4 Dec 2026, asked for): ?phase=2 opens it, and an old ?phase=experimental or ?version=1 link is rewritten
@@ -90,7 +96,7 @@
 </style>
 </head>
 <body class="sh-page sh-still">
-<script>document.body.classList.toggle('sh-device', /[?&]phone\b/.test(location.search) || matchMedia('(pointer: coarse) and (max-width: 500px)').matches); // as the version decides (pv-device.js)</script>
+<script>document.body.classList.toggle('sh-device', /[?&](phone|desktop)\b/.test(location.search) || matchMedia('(pointer: coarse) and (max-width: 500px)').matches); // as the version decides (pv-device.js)</script>
 <header class="sh-bar">
   <h1 class="sh-title">RWC Third Half Prototypes</h1>
   <nav class="sh-tabs" aria-label="Prototypes">
@@ -127,11 +133,18 @@
   var holdT = {};
   function hold(n) { frames[n].classList.add('sh-wait'); clearTimeout(holdT[n]); holdT[n] = setTimeout(function () { release(n); }, 3000); }
   function release(n) { clearTimeout(holdT[n]); requestAnimationFrame(function () { requestAnimationFrame(function () { frames[n].classList.remove('sh-wait'); }); }); }
-  function load(n) {
+  // Desktop or phone in the frame: &review=phone asks for the phone; desktop otherwise, where the frame is drawn (a wide
+  // window, not a phone view). The version is told with review=desktop, and opens its desktop layout beside the panel
+  var MODE = /[?&]review=phone\b/.test(location.search) ? 'phone' : 'desktop';
+  function deskRev() { return MODE === 'desktop' && !page.classList.contains('sh-device') && wide.matches; }
+  function flags() { return rest().filter(function (x) { return !/^review=/.test(x); }).concat(deskRev() ? ['review=desktop'] : []); }
+  var asDesk = {};
+  function load(n, again) {
     var f = frames[n];
-    if (f.getAttribute('src')) return;
+    if (f.getAttribute('src') && !again) return;
     hold(n);
-    f.setAttribute('src', f.getAttribute('data-src') + (rest().length ? '?' + rest().join('&') : '') + (n === first ? hash : ''));
+    asDesk[n] = deskRev();
+    f.setAttribute('src', f.getAttribute('data-src') + (flags().length ? '?' + flags().join('&') : '') + (n === first && !again ? hash : ''));
   }
   // On a phone (or ?phone) there is no bar (30 Nov 2026), so the bar no longer moves with the scrolling: the scroll-away code is gone
   var page = document.body, bar = document.querySelector('.sh-bar'), current = first;
@@ -143,6 +156,8 @@
   function syncRoom() { NS.forEach(function (n) { try { frames[n].contentDocument.documentElement.style.setProperty('--pv-shell-room', room() + 'px'); } catch (e) {} }); }
   function measure() { page.style.setProperty('--sh-bar', bar.offsetHeight + 'px'); syncRoom(); }
   wide.addEventListener('change', syncRoom);
+  // A window crossing 900px wide changes whether the frame can show desktop: the version showing loads again to match
+  wide.addEventListener('change', function () { if (frames[current].getAttribute('src') && asDesk[current] !== deskRev()) load(current, true); });
   // Each version's own panel, made to match this one (see the note at the top). Runs again whenever a frame loads
   // (Reset reloads it) and does nothing twice. A frame that cannot be reached just keeps its own panel
   var PANEL = [
@@ -253,6 +268,28 @@
     var cogOf = function () { try { return frames[n].contentDocument.getElementById('tp-dev-set'); } catch (e) { return null; } };
     var to = function () { var c = cogOf(); if (c) { frames[n].focus(); c.focus({ preventScroll: true }); } };
     if (cogOf() && frames[n].contentDocument.readyState === 'complete') to(); else frames[n].addEventListener('load', to, { once: true });
+  };
+  // The phone and desktop buttons in a version switch the view in place (14 Dec 2026): the address says which, every other
+  // flag stays, and each version loaded so far opens again in that view (its saved state is kept). Focus goes to the button
+  // that switches back, so the keyboard stays where it was
+  window.pvShellMode = function (m) {
+    if (m !== 'phone' && m !== 'desktop') return;
+    MODE = m;
+    var q = location.search.slice(1).split('&').filter(function (x) { return x && !/^review=/.test(x); });
+    if (m === 'phone') q.push('review=phone');
+    try { history.replaceState(history.state, '', location.pathname + '?' + q.join('&')); } catch (e) {}
+    NS.forEach(function (n) { if (frames[n].getAttribute('src')) { if (n === current) load(n, true); else { frames[n].removeAttribute('src'); } } });
+    var f = frames[current];
+    f.addEventListener('load', function () {
+      var d; try { d = f.contentDocument; } catch (e) { return; }
+      var to = function (doc, id) { var b = doc && doc.getElementById(id); if (b) b.focus({ preventScroll: true }); };
+      if (m === 'phone') { f.focus(); to(d, 'pv-desktop'); return; }
+      var inner = d && d.getElementById('pv-desk');
+      // The version's load waits for its desktop frame, so that is normally there already
+      var go = function () { f.focus(); inner.focus(); to(inner.contentDocument, 'tp-dev-phone'); };
+      if (inner && inner.contentDocument && inner.contentDocument.readyState === 'complete' && inner.contentDocument.getElementById('tp-dev-phone')) go();
+      else if (inner) inner.addEventListener('load', go, { once: true });
+    }, { once: true });
   };
   tabs.forEach(function (a) {
     a.addEventListener('click', function (e) {

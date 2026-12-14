@@ -276,11 +276,11 @@ for (const V of VERSIONS) {
     for (const [w, h] of [[1518, 832], [1280, 800]]) {
       test(`stories and a post stay inside the phone at ${w} wide`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: h });
-        await page.goto(`/wireframes/prototype-pick-your-team.html?theme=hifi&phase=${V.viewer.phase}`);
+        await page.goto(`/wireframes/prototype-pick-your-team.html?theme=hifi&review=phone&phase=${V.viewer.phase}`);
         const fr = page.frameLocator(`#${V.viewer.frame}`);
         await expect(fr.locator('#tp-phone')).toBeVisible();
         const inside = async (what) => {
-          const m = await page.frame({ url: (u) => u.href.includes(V.file) }).evaluate((pf) => {
+          const m = await page.frame({ url: (u) => u.href.includes(V.file) && !/\binner\b/.test(u.search) }).evaluate((pf) => {
             const ph = document.getElementById('tp-phone').getBoundingClientRect();
             return ['head', 'cap', 'x'].map((k) => document.querySelector(`.${pf}-soc-${k}, #${pf}-soc-${k}`)).filter(Boolean).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left - ph.left, r: ph.right - r.right, t: r.top - ph.top, b: ph.bottom - r.bottom }; });
           }, V.pf);

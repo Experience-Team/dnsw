@@ -88,7 +88,10 @@
      the first paint; see pv-device.js. ?reset starts this version as a first visit. -->
 <script>(function () {
   var d = document.documentElement, q = location.search;
-  if (/[?&]phone\b/.test(q) || matchMedia('(pointer: coarse) and (max-width: 500px)').matches) d.classList.add('pv-device');
+  // ?desktop (14 Dec 2026) is the desktop layout on its own: the same page as ?phone, which a wide window shows as desktop.
+  // ?review=desktop is the reviewer frame's desktop view: the panel stays, and the stage shows this page with ?desktop beside it
+  if (/[?&](phone|desktop)\b/.test(q) || matchMedia('(pointer: coarse) and (max-width: 500px)').matches) d.classList.add('pv-device');
+  else if (/[?&]review=desktop\b/.test(q)) d.classList.add('pv-deskrev');
   d.classList.add('pv-tools');
   d.setAttribute('data-flow', 'v2');
   d.setAttribute('data-theme', 'hifi'); // high fidelity only (low fidelity is no longer kept, 29 Nov 2026); ?theme= is ignored
@@ -382,7 +385,26 @@
     if (!document.documentElement.classList.contains('pv-device')) return;
     var reset = document.getElementById('tp-reset'), top = document.querySelector('#tp-phone .tp-top');
     if (!reset || !top) return;
-    var phoneQ = /[?&]phone\b/.test(location.search);
+    // The desktop view inside the reviewer frame (?inner, 14 Dec 2026, Figma 643:728): no Settings menu (the panel beside it
+    // switches prototype). Two faint buttons instead, where the icon sits: Phone, back to the phone in the frame, and Reset
+    if (/[?&]inner\b/.test(location.search)) {
+      var tools = document.createElement('div'), ph = document.createElement('button');
+      tools.className = 'tp-dev-rev'; tools.setAttribute('role', 'group'); tools.setAttribute('aria-label', 'Reviewer tools');
+      ph.type = 'button'; ph.className = 'tp-dev-rev-btn'; ph.id = 'tp-dev-phone'; ph.setAttribute('aria-label', 'Switch to phone'); ph.title = 'Switch to phone';
+      ph.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>';
+      ph.addEventListener('click', function () { try { window.top.pvShellMode('phone'); } catch (e) {} });
+      reset.className = 'tp-dev-rev-btn';
+      tools.appendChild(ph); tools.appendChild(reset); top.appendChild(tools);
+      var css = document.createElement('style');
+      css.textContent = '.tp-dev-rev { position: absolute; top: 2px; left: 2px; z-index: 5; display: flex; gap: 2px; }' +
+        '.tp-dev-rev-btn { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--c-ink-2, #5a5a5a); opacity: .45; cursor: pointer; transition: opacity .12s ease-out; }' +
+        '.tp-dev-rev-btn svg { width: 15px; height: 15px; }' +
+        '@media (hover: hover) { .tp-dev-rev-btn:hover { opacity: .85; } }' +
+        '.tp-dev-rev-btn:focus-visible { opacity: 1; outline: 2px solid var(--c-focus, #005EA2); outline-offset: 0; }';
+      document.head.appendChild(css);
+      return;
+    }
+    var phoneQ = (/[?&](phone|desktop)\b/.exec(location.search) || [])[1]; // a link keeps the view it is in
     var TICK = '<svg class="tp-dev-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true" focusable="false"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
     var btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'tp-dev-set'; btn.id = 'tp-dev-set';
@@ -393,7 +415,7 @@
     menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'Settings');
     var links = [].map.call(document.querySelectorAll('.pv-side .pv-tabs a.pv-tab'), function (a) { // links only: Iterations is a placeholder
       var href = a.getAttribute('href'), on = a.classList.contains('is-active');
-      if (phoneQ) href += (href.indexOf('?') > -1 ? '&' : '?') + 'phone';
+      if (phoneQ) href += (href.indexOf('?') > -1 ? '&' : '?') + phoneQ;
       return '<li><a class="tp-dev-item" href="' + href + '"' + (on ? ' aria-current="page"' : '') + '>' + a.textContent + (on ? TICK : '') + '</a></li>';
     }).join('');
     // Inside the viewer (30 Nov 2026) the viewer's own tabs are hidden on a phone, so the list here is the viewer's prototypes: picking
@@ -439,6 +461,47 @@
     });
     menu.addEventListener('focusout', function (e) { if (!menu.hidden && e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== btn) close(false); });
   })();</script>
+<!-- Desktop in the reviewer frame (14 Dec 2026, Figma: Rugby World Cup LwBKfIftpu8erI6WGOi4W1, node 643:728). With
+     ?review=desktop (the viewer's default in a wide window) the panel stays and the stage shows this same page with ?desktop
+     in a frame of its own, so its desktop layout is measured on the stage's own width. Under 1024px wide (where the desktop
+     layout starts) it is laid out at 1024 and scaled down to fit, so it always reads as desktop. The annotations in the panel
+     follow that page (see the annotations script). Beside the phone, Open in desktop switches the viewer to desktop in place. -->
+<script>(function () {
+  var root = document.documentElement, shell = null;
+  try { if (root.classList.contains('pv-framed') && parent.pvShellMode) shell = parent; } catch (e) {}
+  var desk = document.getElementById('pv-desktop');
+  if (desk && shell && !root.classList.contains('pv-device')) {
+    desk.removeAttribute('target'); desk.removeAttribute('rel');
+    desk.setAttribute('aria-label', 'Switch to desktop'); desk.title = 'Switch to desktop';
+    desk.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; // a new tab still opens the page on its own
+      e.preventDefault(); shell.pvShellMode('desktop');
+    });
+  }
+  if (!root.classList.contains('pv-deskrev')) return;
+  var css = document.createElement('style');
+  css.textContent = '.pv-deskrev .pv-stage { position: relative; display: block; min-width: 0; padding: 0; background: #faf7f0; }' +
+    '.pv-deskrev .pv-stage > .pv-phone { display: none; }' +
+    '.pv-desk-box { position: absolute; inset: 0; overflow: clip; }' +
+    '.pv-desk { display: block; border: 0; transform-origin: 0 0; background: #faf7f0; }';
+  document.head.appendChild(css);
+  var stage = document.getElementById('tp-stage'), box = document.createElement('div'), f = document.createElement('iframe');
+  box.className = 'pv-desk-box'; f.className = 'pv-desk'; f.id = 'pv-desk'; f.title = 'The prototype on desktop';
+  var keep = location.search.slice(1).split('&').filter(function (x) { return x && !/^(review|phone|desktop|inner)(=|$)/.test(x); });
+  f.src = location.pathname.slice(location.pathname.lastIndexOf('/') + 1) + '?' + keep.concat(['desktop', 'inner']).join('&') + location.hash;
+  box.appendChild(f); stage.appendChild(box);
+  var MIN = 1024, lastW = 0, lastH = 0;
+  function fit() {
+    var w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h || (w === lastW && h === lastH)) return;
+    lastW = w; lastH = h;
+    var s = Math.min(1, w / MIN);
+    f.style.width = (w / s) + 'px'; f.style.height = (h / s) + 'px';
+    f.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+  }
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(box);
+})();</script>
 <script>
 /* Pick your team: the countdown in the event line (320 days to go). Days to the opening match (hours, then minutes, on the day),
    then that the tournament is under way, then that it has finished. Updates on the minute, lined up to the clock, and
@@ -657,7 +720,15 @@
   try { on = localStorage.getItem('tp-annotations') === 'on'; } catch (e) {}
   var LEADS = /^(Data|Not built yet|Open question|Test|Try it|Design|Keyboard|Screen readers|Reduced motion|Empty state|Edge case|Phones|Desktop|Wording|Prototype only): /;
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // Desktop in the reviewer frame (14 Dec 2026): the page on show is the one in #pv-desk, so the badges go on its phone (the
+  // whole page there) and the list stays here in the panel. That page draws none (INNER) and passes its redraws up here
+  var INNER = /[?&]inner\b/.test(location.search), deskF = document.getElementById('pv-desk');
+  if (deskF) deskF.addEventListener('load', function () {
+    var p = null; try { p = deskF.contentDocument.getElementById('tp-phone'); } catch (e) {}
+    if (p) { phone = p; render(); }
+  });
   function render() {
+    if (INNER) { try { if (parent !== window && parent.v2Notes) parent.v2Notes(); } catch (e) {} return; }
     phone.querySelectorAll('.cn-badge').forEach(function (b) { b.remove(); });
     phone.querySelectorAll('.cn-badge-host').forEach(function (h) { h.classList.remove('cn-badge-host'); });
     toggle.setAttribute('aria-checked', on ? 'true' : 'false');
