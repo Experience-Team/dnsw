@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (ex-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:2c04447596f5 copy:6d078c3602f0 */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (ex-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:8c7ecca3d76f copy:6aaebe33fae3 */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -90,7 +90,18 @@
       return '<span class="ex-wm-m-tm">' + (fl ? '<span class="ex-wm-m-fl" aria-hidden="true">' + fl + '</span>' : '') + esc(n) + '</span>';
     }).join(' v ');
   }
-  function card(f) { return matchRow(f).replace(/<\/li>$/, '<a class="ex-wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }
+  /* A tap on the card opens the match's sheet, where it can be added to the plan (14 Dec 2026, asked for after round 2 of
+     testing: the cards could not be added; WMOPEN, Phase 2 only). The button covers the card and the page's data-open opens
+     the match-sheet master; the key is the page's match key (date|teams, or date|round for a later round). The Tickets link
+     sits above it */
+  var OPEN = true;
+  function opener(f) {
+    if (!OPEN) return '';
+    var nm = isPool(f) ? sidesOf(f).join(' v ') : f.s;
+    return '<button type="button" class="ex-wm-m-open" data-open="match:' + esc(f.d + '|' + (f.t || f.s)) + '" aria-haspopup="dialog"><span class="visually-hidden">' + esc(nm) + ', ' + esc(f.d) + ': details and Add to your plan</span>' +
+      '<svg class="ex-wm-m-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>';
+  }
+  function card(f) { return matchRow(f).replace(/<\/li>$/, opener(f) + '<a class="ex-wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }
   function matchRow(f) {
     var later = !isPool(f), yours = plays(f, picks());
     return '<li class="ex-wm-m' + (yours ? ' is-yours' : '') + '"><span class="ex-wm-m-d">' + esc(f.d) + '</span>' +

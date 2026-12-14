@@ -89,7 +89,18 @@
       return '<span class="__P__wm-m-tm">' + (fl ? '<span class="__P__wm-m-fl" aria-hidden="true">' + fl + '</span>' : '') + esc(n) + '</span>';
     }).join(' v ');
   }
-  function card(f) { return matchRow(f).replace(/<\/li>$/, '<a class="__P__wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }
+  /* A tap on the card opens the match's sheet, where it can be added to the plan (14 Dec 2026, asked for after round 2 of
+     testing: the cards could not be added; WMOPEN, Phase 2 only). The button covers the card and the page's data-open opens
+     the match-sheet master; the key is the page's match key (date|teams, or date|round for a later round). The Tickets link
+     sits above it */
+  var OPEN = __WMOPEN__;
+  function opener(f) {
+    if (!OPEN) return '';
+    var nm = isPool(f) ? sidesOf(f).join(' v ') : f.s;
+    return '<button type="button" class="__P__wm-m-open" data-open="match:' + esc(f.d + '|' + (f.t || f.s)) + '" aria-haspopup="dialog"><span class="visually-hidden">' + esc(nm) + ', ' + esc(f.d) + ': details and Add to your plan</span>' +
+      '<svg class="__P__wm-m-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>';
+  }
+  function card(f) { return matchRow(f).replace(/<\/li>$/, opener(f) + '<a class="__P__wm-m-tix tp-link" href="' + TICKETS + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></li>'); }
   function matchRow(f) {
     var later = !isPool(f), yours = plays(f, picks());
     return '<li class="__P__wm-m' + (yours ? ' is-yours' : '') + '"><span class="__P__wm-m-d">' + esc(f.d) + '</span>' +

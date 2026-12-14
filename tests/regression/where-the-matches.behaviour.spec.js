@@ -61,6 +61,28 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await expect(rows(page).nth(9).locator(`.${id}-m-fl`)).toHaveCount(0);
     });
 
+    // WMOPEN (14 Dec 2026, asked for after round 2 of testing): in Phase 2 a tap on a card opens the match's sheet, where it can
+    // be added; Phase 1's cards open nothing
+    const OPENS = ((CFG.components['where-the-matches'].settings || {})[key] || {}).tokens?.WMOPEN === 'true';
+    test(OPENS ? 'a tap on a match card opens its sheet, and Add puts it on the plan' : 'a match card opens nothing, only its Tickets link', async ({ page }) => {
+      await open(page);
+      const card = rows(page).first();
+      if (!OPENS) { await expect(card.locator(`.${id}-m-open`)).toHaveCount(0); return; }
+      await card.scrollIntoViewIfNeeded();
+      await card.locator(`.${id}-m-open`).click({ position: { x: 40, y: 30 } });
+      const pm = page.locator('#tp-pm');
+      await expect(pm.locator('#tp-pm-title')).toContainText('Japan v Samoa');
+      const add = pm.locator('.tp-pm-add');
+      await expect(add).toHaveAttribute('aria-pressed', 'false');
+      await add.click();
+      await expect(add).toHaveAttribute('aria-pressed', 'true');
+      await expect(pm).toContainText('Japan v Samoa added to your plan');
+      // The Tickets link on the card still goes to the official site, above the card's button
+      await page.keyboard.press('Escape'); await settled(page);
+      const tix = card.locator(`a.${id}-m-tix`), b = await tix.boundingBox();
+      expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.className || '', [b.x + 10, b.y + b.height / 2])).toContain(`${id}-m-tix`);
+    });
+
     test('a team: its own matches first, its chip, its flag on its rows, and back to every match when dropped', async ({ page }) => {
       await open(page);
       await follow(page, 'France');
