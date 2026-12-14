@@ -41,7 +41,18 @@ value as before, and all 70 screenshots in `experimental.visual.spec.js` and `ma
 
 ## Decided for the switch (Mopo, 14 Dec 2026)
 
-The switch PR sets layer 1 to these values; until then the page keeps today's.
+Switched on 14 Dec 2026 (the PR after PR 871), with these calls:
+
+- Spacing: each `--space-*` step moved to the nearest Figma step: 4, **8**, 12, 16, 20 (was 24), 28 (was 32), 52 (was 48),
+  **64**, 100 (was 96). Figma has no 8 or 64, so those stay. Raw pixel values in component styles are not touched yet.
+- Type: 13 → 14 (`--fs-2xs`, `--fs-xs`), 18 → 20 (`--fs-lg-2`), 28 → 30 (`--fs-2xl`), Bold 600 → 700. Figma's line
+  heights are in layer 1 but not yet read by the components.
+- Black `#282926`; `--c-btn-hover` now a lighter mix of it (it was `#2b2b2b`, next to `#111`).
+- Blue: Figma's `#0088FF` is 3.3:1 on Off White, below AA for text, so text links read `--c-link` `#0068c9` (5.1:1).
+  It is applied to links that take you somewhere outside the plan (`.tp-out`, Share's map and calendar links, Sydney on
+  social's Visit, the legal link). The general `.tp-link` (about 80 uses, actions and links mixed) stays ink until agreed.
+- Buttons: `--radius-btn` is 0 in `tokens.css`. The top navigation's rounded segmented control is not a button and is
+  unchanged.
 
 1. **Spacing matches Figma**: 4, 12, 16, 20, 28, 52, 100, in place of today's 4px scale (4, 8, 12, 16, 24, 32, 48, 64, 96).
    CLAUDE.md principle 4 (24 inside a family, 48 between families) needs rewording to the new steps when it lands.
