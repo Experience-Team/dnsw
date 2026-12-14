@@ -1,0 +1,62 @@
+# Phase 2 design tokens
+
+13 Dec 2026, groundwork for the high fidelity design. Phase 2's look is named in one file,
+`public/wireframes/experimental/v1/tokens.css`, laid out as Phase 1's `v2/tokens.css` is
+([docs/phase-1/tokens.md](../phase-1/tokens.md)). **The file is the source of truth for values**; this page explains the
+layers, maps each Figma variable to what it drives today, and lists what is still to decide.
+
+The file was moved out of `hifi.css` section 2 with no change to what the page shows: every role token computes to the same
+value as before, and all 70 screenshots in `experimental.visual.spec.js` and `masters.visual.spec.js` match pixel for pixel.
+
+## Three layers
+
+1. **`--rwc-*`, the high fidelity Figma file** "Rugby World Cup" (`eWdZgcDTH8jnRMbkj0ocMV`; desktop `136:8567`, mobile
+   `414:268`, Colour page `526:5614`), named as in Figma. Each is set to **today's value**, with the Figma value in its
+   comment. Switching to high fidelity is a PR that changes these values alone, checked screen by screen.
+2. **`--tth-*`, the earlier Landor draft** ("The Third Half design guidelines", file `LwBKfIftpu8erI6WGOi4W1`). The
+   component styles still read these, so they stay, each pointed at layer 1.
+3. **Role tokens** (`--c-*`, `--font-*`, `--fs-*`, `--fw-*`, `--radius-*`, ...): what components use, named for the job.
+
+## Figma variable to role
+
+| Figma variable | `--rwc-*` | Today | Figma | Drives today |
+| --- | --- | --- | --- | --- |
+| Off White | `--rwc-off-white` | `#faf7f0` | same | page and cards (`--c-surface`) |
+| Black | `--rwc-black` | `#111111` | `#282926` | text, primary button, hero, outlines (`--c-ink`, `--c-btn`, `--c-line-ink`, `--c-focus`) |
+| Black 70 | `--rwc-black-70` | `#2e2b27` | Black at 70% | secondary text (`--c-ink-2`) |
+| Grey | `--rwc-grey` | `#625d55` | `#606060` | tertiary text (`--c-ink-3`) |
+| Black 20% | `--rwc-black-20` | `#d6cfc1` | Black at 20% | dividers, soft fills (`--c-line`, `--c-fill-soft`) |
+| Black 5% | `--rwc-black-5` | `#f1ece1` | Black at 5% | hover and subtle fills (`--c-surface-2`) |
+| Yellow | `--rwc-yellow` | `#ecfe54` | same | tags, highlights (`--c-flash`) |
+| Orange | `--rwc-orange` | `#ff4802` | same | the colourway (`--c-accent`) |
+| Green, Purple, Taupe | `--rwc-green`, `--rwc-purple`, `--rwc-taupe` | same | same | other colourways |
+| White | `--rwc-white` | `#ffffff` | same | nothing yet |
+| Blue | `--rwc-blue` | `#0088ff` | same | nothing yet (Figma: Find out more links, the Plan your Third Half bar) |
+| ABC Social Condensed, Social Mono | `--rwc-font-condensed`, `--rwc-font-mono` | IBM Plex stand-ins | ABC Social (trial) | all text (`--font-*`) |
+| Bold | `--rwc-weight-bold` | 600 | 700 | headings and labels (`--fw-*`) |
+| 16, 20, 40 | `--rwc-text-16`, `-20`, `-40` | same sizes | same | body, 20 headings, hero (`--fs-*`) |
+| 14, 22, 30, 60, 70 | `--rwc-text-*` | Figma values | | nothing yet |
+| spacing-3XS to 4XL | `--rwc-spacing-*` | Figma values | 4, 12, 16, 20, 28, 52, 100 | nothing yet |
+| (no radius variables) | `--rwc-radius-none` | 0 | | square corners (`--radius-*`) |
+
+## Decided for the switch (Mopo, 14 Dec 2026)
+
+The switch PR sets layer 1 to these values; until then the page keeps today's.
+
+1. **Spacing matches Figma**: 4, 12, 16, 20, 28, 52, 100, in place of today's 4px scale (4, 8, 12, 16, 24, 32, 48, 64, 96).
+   CLAUDE.md principle 4 (24 inside a family, 48 between families) needs rewording to the new steps when it lands.
+2. **Type matches Figma**: 14, 16, 20, 22, 30, 40, 60 and 70, Bold 700, with Figma's line heights (100% for headings,
+   22 and 28 for 16 and 20 body). Today's 13, 18 and 28 go.
+3. **Black matches Figma**: `#282926` in place of `#111`. Black 70, 20% and 5% read as `#282926` through the Figma API,
+   so their opacity still needs confirming in the file.
+4. **Blue as Figma**: `#0088FF` for links (Find out more) and the Plan your Third Half bar.
+5. **Buttons are square**, as Figma (replaces the pill buttons agreed on 3 Dec 2026, `--radius-btn` in `hifi.css`).
+   Chips follow Figma's Pill component.
+
+Not taken: Figma's Who's in? and Duration questions. Phase 2's four questions stay.
+
+## Raw values still in the component styles
+
+Tokens only move what reads them. Phase 2's component styles still hold raw values, mostly in `shared.css` (the
+wireframe's base): about 690 colours there and 140 across the other files, about 440 font sizes and 170 radii. Each
+component restyle replaces its own raw values with tokens, so the switch reaches it.

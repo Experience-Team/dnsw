@@ -1,0 +1,149 @@
+/* ── Phase 2 design tokens (13 Dec 2026, groundwork for the high fidelity design) ──────────────────────────────────
+   The one place Phase 2's look is named, laid out as Phase 1's v2/tokens.css is. Moved here from hifi.css section 2, with
+   a new first layer, and loaded just before hifi.css, so nothing on the page changes. docs/phase-2/tokens.md lists every
+   token, what it reads today, its Figma value and what is still to decide.
+
+   Three layers:
+   - 1, --rwc-*: the variables of the high fidelity Figma file, "Rugby World Cup" (eWdZgcDTH8jnRMbkj0ocMV, desktop 136:8567,
+     mobile 414:268), named as in Figma. Each is set to the value the page shows TODAY, with its Figma value in the comment,
+     so switching to high fidelity is a change to these values alone, checked screen by screen by
+     tests/regression/experimental.visual.spec.js. A Figma variable nothing reads yet has its Figma value and says so.
+   - 2a, --tth-*: the variables of the earlier draft, "The Third Half design guidelines" (Landor, file LwBKfIftpu8erI6WGOi4W1),
+     kept because the component styles read them; each is now pointed at layer 1.
+   - 2b, the roles the components use (--c-*, --font-*, --fs-*, --fw-*, --radius-*, ...), pointed at layer 1 or 2a, or a
+     "derived" value where neither file has one.
+   Scoped to the phone (.cn-phone), as hifi.css is, so the prototype viewer around it keeps its own styles. */
+
+:root[data-theme="hifi"] .cn-phone {
+  /* ── 1. Figma variables (Rugby World Cup) ── */
+  /* Colour (Colour page, 526:5614) */
+  --rwc-off-white: #faf7f0;      /* Figma Off White #FAF7F0 (same) */
+  --rwc-black: #111111;          /* Figma Black #282926 */
+  --rwc-black-70: #2e2b27;       /* Figma Black 70 (Black at 70%; Figma reads #282926, its opacity to confirm) */
+  --rwc-grey: #625d55;           /* Figma Grey #606060 */
+  --rwc-black-20: #d6cfc1;       /* Figma Black 20% (Black at 20%) */
+  --rwc-black-5: #f1ece1;        /* Figma Black 5% (Black at 5%) */
+  --rwc-white: #ffffff;          /* Figma White #FFFFFF; nothing reads it yet (white is written as #fff in component styles) */
+  --rwc-yellow: #ecfe54;         /* Figma Yellow #ECFE54 (same) */
+  --rwc-orange: #ff4802;         /* Figma Orange #FF4802 (same) */
+  --rwc-green: #009953;          /* Figma Green #009953 (same) */
+  --rwc-purple: #ac54ff;         /* Figma Purple #AC54FF (same) */
+  --rwc-taupe: #a3726d;          /* Figma Taupe #A3726D (same) */
+  --rwc-blue: #0088ff;           /* Figma Blue #0088FF; nothing reads it yet (Figma: Find out more links, Plan your Third Half bar) */
+  /* Type: ABC Social Condensed and Social Mono in Figma; IBM Plex stands in until the fonts are licensed (hifi.css section 1) */
+  --rwc-font-condensed: 'Social Condensed', 'IBM Plex Sans Condensed', system-ui, sans-serif;   /* Figma ABC Social Condensed */
+  --rwc-font-mono: 'Social Mono', 'IBM Plex Mono', ui-monospace, monospace;                     /* Figma ABC Social Mono */
+  --rwc-weight-regular: 400;     /* Figma Regular 400 (same); nothing reads it yet */
+  --rwc-weight-bold: 600;        /* Figma Bold 700 */
+  --rwc-weight-black: 900;       /* Figma Black 900 (Mono headings); nothing reads it yet */
+  --rwc-text-14: .875rem;        /* Figma 14 Regular Condensed, line 100%; nothing reads it yet */
+  --rwc-text-16: 1rem;           /* Figma 16 Regular / Bold Condensed, line 22 (same size) */
+  --rwc-text-20: 1.25rem;        /* Figma 20 Regular Condensed, line 28 (same size) */
+  --rwc-text-22: 1.375rem;       /* Figma 22 Regular / Bold Condensed, line 100%; nothing reads it yet */
+  --rwc-text-30: 1.875rem;       /* Figma 30 Bold Condensed and 30 Bold Mono, line 100% / 36; nothing reads it yet */
+  --rwc-text-40: 2.5rem;         /* Figma 40 Bold Condensed, line 100% (same size) */
+  --rwc-text-60: 3.75rem;        /* Figma 60 Bold Condensed, line 100%, tracking -2; nothing reads it yet */
+  --rwc-text-70: 4.375rem;       /* Figma 70 Bold / Black Mono, line 100%; nothing reads it yet */
+  --rwc-leading-16: 1.375rem;    /* Figma line 22 for 16; nothing reads it yet */
+  --rwc-leading-20: 1.75rem;     /* Figma line 28 for 20; nothing reads it yet */
+  /* Space (Figma spacing/*). Only 4, 12 and 16 match today's 4px scale; nothing reads these yet. Today's --space-* stay
+     as they are until the scale is decided (docs/phase-2/tokens.md, Decisions) */
+  --rwc-spacing-3xs: .25rem;     /* Figma spacing-3XS 4 */
+  --rwc-spacing-xs: .75rem;      /* Figma spacing-XS 12 */
+  --rwc-spacing-s: 1rem;         /* Figma spacing-S 16 */
+  --rwc-spacing-m: 1.25rem;      /* Figma spacing-M 20 */
+  --rwc-spacing-l: 1.75rem;      /* Figma spacing-L 28 */
+  --rwc-spacing-2xl: 3.25rem;    /* Figma spacing-2XL 52 */
+  --rwc-spacing-4xl: 6.25rem;    /* Figma spacing-4XL 100 */
+  /* Shape: the Figma file has no radius variables. Its buttons are square, its Pill and team cards rounded */
+  --rwc-radius-none: 0;
+
+  /* ── 2a. Figma variables (TTH) ── */
+  --tth-color-chalk: var(--rwc-off-white);    /* page and card background */
+  --tth-color-clay: var(--rwc-taupe);     /* colourway */
+  --tth-color-violet: var(--rwc-purple);   /* colourway */
+  --tth-color-green: var(--rwc-green);    /* colourway */
+  --tth-color-orange: var(--rwc-orange);   /* colourway, default */
+  --tth-color-volt: var(--rwc-yellow);     /* accent: tags, highlights; never a page background */
+  --tth-color-ink: var(--rwc-black);      /* text, added for digital */
+  --tth-surface-page: var(--tth-color-chalk);
+  --tth-surface-inverse: var(--tth-color-ink);
+  --tth-surface-brand: var(--tth-color-orange);   /* the colourway (Theme mode) */
+  --tth-surface-accent: var(--tth-color-volt);
+  --tth-text-primary: var(--tth-color-ink);
+  --tth-text-on-brand: var(--tth-color-chalk);    /* large text (24px+, or 19px+ bold) on a colourway only */
+  --tth-text-on-brand-small: var(--tth-color-ink);
+  --tth-border-default: var(--tth-color-ink);
+  --tth-goal-line: var(--tth-surface-brand);
+  --tth-goal-line-on-image: var(--tth-color-chalk);
+  --tth-goal-hairline: 1px; --tth-goal-regular: 4px; --tth-goal-bold: 12px;
+  --tth-space-4: 4px; --tth-space-8: 8px; --tth-space-12: 12px; --tth-space-24: 24px;   /* not read by any style */
+  --tth-radius-none: var(--rwc-radius-none);
+  --tth-font-condensed: var(--rwc-font-condensed);
+  --tth-font-mono: var(--rwc-font-mono);
+
+  /* ── 2b. The prototype's tokens, pointed at TTH ──
+     "Derived" values are not in the guidelines (which have ink only): warm greys and tints chosen to sit on chalk,
+     each 4.5:1 or more where it carries text. Confirm with Landor. */
+  /* Text */
+  --c-ink: var(--tth-text-primary);
+  --c-ink-2: var(--rwc-black-70);            /* derived: about 13:1 on chalk. Darkened from #3d3a35 (10.6:1) on 9 Dec 2026, from testing: small secondary text ("2 min read", "Sydney time") was hard to read */
+  --c-ink-3: var(--rwc-grey);    /* derived: 6.1:1 on chalk, 5.0:1 on surface-3 */
+  --c-on-dark: var(--tth-color-chalk);
+  --c-on-dark-2: rgba(250,247,240,.85);
+  /* Surfaces and fills */
+  --c-surface: var(--tth-surface-page);
+  --c-surface-2: var(--rwc-black-5);   /* derived: hover and subtle fills */
+  --c-surface-3: #e7e0d2;        /* derived */
+  --c-btn: var(--tth-surface-inverse);   /* Button / Primary */
+  --c-btn-hover: #2b2b2b;
+  --c-hero: var(--tth-surface-inverse);
+  --c-scrim: rgba(17,17,17,.4);
+  --c-scrim-soft: rgba(17,17,17,.2);
+  --c-fill-strong: #6f695f;      /* derived: markers and tracks */
+  --c-fill-mid: #a39d92;
+  --c-fill-soft: var(--rwc-black-20);
+  /* Lines */
+  --c-line-ink: var(--tth-border-default);
+  --c-line-strong: var(--tth-border-default);   /* fields: an ink outline, like Button / Secondary */
+  --c-line: var(--rwc-black-20);  /* derived dividers */
+  --c-line-soft: #e7e0d2;
+  /* States */
+  --c-accent: var(--tth-surface-brand);
+  --c-accent-soft: color-mix(in srgb, var(--tth-surface-brand) 10%, transparent);
+  --c-accent-line: color-mix(in srgb, var(--tth-surface-brand) 50%, transparent);
+  --c-accent-ink: var(--tth-text-primary);       /* a colourway as small text fails AA on chalk (3.2:1) */
+  --c-on-accent: var(--tth-text-on-brand-small);  /* and chalk on a colourway fails below 24px */
+  --c-focus: var(--tth-text-primary);
+  --c-danger: #b42318;           /* not in the palette; clashes stay red (6.1:1 on chalk) */
+  --c-danger-soft: rgba(180,35,24,.14);
+  --c-flash: var(--tth-surface-accent);          /* volt: highlights */
+  /* Type: Condensed for body and headings, Mono for short caps labels (TTH Primary / Secondary / Tertiary) */
+  --font-body: var(--tth-font-condensed);
+  --font-display: var(--tth-font-condensed);
+  --font-label: var(--tth-font-mono);
+  --fs-2xs: .8125rem;   /* 13 Caption */
+  --fs-xs: .8125rem;    /* 13 Caption */
+  --fs-sm: var(--rwc-text-16);        /* 16: body copy is 16px at least (28 Nov 2026, sandbox); it was 14 */
+  --fs-md: var(--rwc-text-16);   /* 16 Body M (16px minimum for body in product) */
+  --fs-base: var(--rwc-text-16); /* 16 Body M */
+  --fs-lg: var(--rwc-text-16);   /* 16 */
+  --fs-lg-2: 1.125rem;  /* 18 Body L */
+  --fs-xl: var(--rwc-text-20);   /* 20 Secondary Condensed S */
+  --fs-2xl: 1.75rem;    /* 28 Secondary Condensed M */
+  --fs-hero: var(--rwc-text-40); /* 40 Secondary Condensed L */
+  --fw-semi: var(--rwc-weight-bold); --fw-bold: var(--rwc-weight-bold); --fw-heavy: var(--rwc-weight-bold);   /* SemiBold headings and labels */
+  /* Shape: square corners, like the posts; no pills, no shadows */
+  --radius-sm: var(--tth-radius-none); --radius-md: var(--tth-radius-none); --radius-lg: var(--tth-radius-none);
+  --radius-pill: var(--tth-radius-none); --radius-card: var(--tth-radius-none); --radius-face: var(--tth-radius-none);
+  --bw-1: 1px; --bw-2: 1px; --bw-3: 2px;   /* 1px default; 2px marks a selected state */
+  --shadow-1: none; --shadow-2: none;
+  --shadow-3: 0 -1px 0 var(--tth-border-default);   /* a sheet's top edge is an ink line, not a shadow */
+  --border-loose: solid;         /* the wireframe's rough dashed "not a team" lines */
+}
+
+/* Colourway modes (the Figma Theme collection): orange by default; set data-colourway on <html> for another.
+   One colourway per layout, always paired with chalk. */
+:root[data-theme="hifi"][data-colourway="green"] .cn-phone { --tth-surface-brand: var(--tth-color-green); }
+:root[data-theme="hifi"][data-colourway="violet"] .cn-phone { --tth-surface-brand: var(--tth-color-violet); }
+:root[data-theme="hifi"][data-colourway="clay"] .cn-phone { --tth-surface-brand: var(--tth-color-clay); }
