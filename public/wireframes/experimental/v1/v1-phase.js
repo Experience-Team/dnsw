@@ -60,6 +60,13 @@
   /* ---------- 3. Pick a team ---------- */
   var pick = $('v1-p-pick'), teamTitle = $('v1-p-team-title'), teamIntro = $('v1-p-team-intro');
   var shown = undefined;   // shown: the team the sections were last drawn for (null: none)
+  /* folded (14 Dec 2026, round 2 testing, asked for): Done folds the grid into the hand of picked flags. Teams already picked when
+     the page opens (a saved pick, a shared link) land folded; no team, the grid is open */
+  var folded = null;
+  var OFFICIAL = 'https://rwc2027.rugbyworldcup.com/';   // the official site; "Full draw on the official site" is placeholder copy
+  function officialHTML() {
+    return '<p class="v1-p-off"><a class="tp-out" href="' + OFFICIAL + '" target="_blank" rel="noopener">Full draw on the official site<span class="visually-hidden"> (opens in a new tab)</span></a></p>';
+  }
   function plainRow(f) {
     var teams = isPool(f) ? f.t : 'Teams to be decided';
     var where = f.a ? VN(f.v) + ', ' + f.a : VN(f.v) + ', ' + cityOf(f);
@@ -82,17 +89,28 @@
     return '<div class="v1-p-grps">' + list(NAMES.filter(function (n) { return tp.teams[n].nsw > 0; }), 'Playing in NSW', 'v1-p-g' + k + 'a') +
       list(NAMES.filter(function (n) { return !(tp.teams[n].nsw > 0); }), 'Playing elsewhere', 'v1-p-g' + k + 'b') + '</div>';
   }
+  /* The counts under the hand: matches in NSW, then interstate (placeholder copy). Done makes them tick up from 0 */
+  function countHTML(nsw, inter) {
+    function n(x) { return '<span class="v1-p-n" data-n="' + x + '">' + x + '</span>'; }
+    var parts = [];
+    if (nsw) parts.push(n(nsw) + ' ' + (nsw === 1 ? 'match' : 'matches') + ' in NSW');
+    if (inter) parts.push(n(inter) + (nsw ? ' interstate' : ' interstate ' + (inter === 1 ? 'match' : 'matches')));
+    return '<p class="v1-p-count">' + parts.join(' · ') + '</p>';
+  }
   function followHTML(ts) {
     var nsw = FX.filter(function (f) { return !f.a && plays(f, ts); }).sort(byDate), inter = FX.filter(function (f) { return f.a && plays(f, ts); }).sort(byDate), h = '';
-    h += '<div class="v1-p-follow" id="v1-p-follow"><p class="v1-p-who">' + ts.map(function (n) {
+    h += '<div class="v1-p-follow" id="v1-p-follow"><div class="v1-p-hand"><p class="v1-p-who">' + ts.map(function (n) {
       return '<span class="v1-p-who-i"><span class="v1-p-who-f" aria-hidden="true">' + flag(n) + '</span><span class="v1-p-who-n">' + esc(n) + '</span></span>';
-    }).join('') + '</p>';
+    }).join('') + '</p>' +
+      // Folded, the hand opens the grid again where it is (check 8)
+      (folded ? '<button type="button" class="tp-link v1-p-change" data-v1-change="1" aria-expanded="false" aria-controls="v1-p-pick">Change teams</button>' : '') + '</div>' +
+      countHTML(nsw.length, inter.length);
     if (nsw.length) {
       h += '<h4 class="v1-p-h3">In NSW</h4><ol class="v1-p-pms">' + nsw.map(plainRow).join('') + '</ol>';
-      if (inter.length) h += '<h4 class="v1-p-h3">Interstate</h4><ol class="v1-p-pms">' + inter.map(plainRow).join('') + '</ol>';
+      if (inter.length) h += '<h4 class="v1-p-h3">Interstate</h4><ol class="v1-p-pms">' + inter.map(plainRow).join('') + '</ol>' + officialHTML();
     } else {
       h += '<p class="v1-p-inter"><strong>' + esc(names(ts)) + ' play interstate.</strong> Watch with other fans in NSW.</p>' +
-        '<ol class="v1-p-pms">' + inter.map(plainRow).join('') + '</ol>' +
+        '<ol class="v1-p-pms">' + inter.map(plainRow).join('') + '</ol>' + officialHTML() +
         '<p class="v1-p-faqlink"><a class="tp-link" href="#tp-home-faq-title" data-v1-p-faq="fan">See the fan festivals FAQ</a></p>';
     }
     // Pick another team (3 Dec 2026, asked for): on a phone, where the grid is a long way back up, a second button opens the
@@ -102,44 +120,97 @@
     h += '<p class="v1-p-plan"><button type="button" class="tp-home-cta" data-v1-plan="1">Plan around your matches<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></p>';
     return h + '</div>';
   }
-  /* 3 Dec 2026 (asked for): the grid stays once a team is picked, with the teams picked marked; their matches and Plan around
-     your matches follow under it, after Clear teams. A tap on another team adds it; a tap on a team picked takes it off */
+  /* Several teams at once (14 Dec 2026, round 2 testing, asked for): a tap on a team adds it, or takes it off, and the page stays
+     put. Once one is picked, a Done row sits at the foot of the grid, pinned above the plan bar while the grid is in view; Done
+     folds the grid into the hand of picked flags, the counts tick up and the page glides down to the matches (its label says so).
+     Their matches follow under the grid as picks change. Folded, Change teams opens the grid again */
   function renderTeam(animate) {
     var ts = teams();
+    if (!ts.length) folded = false; else if (folded === null) folded = true;
     teamTitle.textContent = ts.length ? 'You’re following ' + names(ts) : 'Pick a team';
     teamIntro.hidden = !!ts.length;
     // Clear teams (CLAUDE.md check 3): one action to start again; it replaced Follow no team. Shown only once two or more teams are
-    // picked (3 Dec 2026, asked for): with one, a tap on that team takes it off
-    pick.innerHTML = gridHTML(ts) + (ts.length > 1 ? '<p class="v1-p-changing"><button type="button" class="tp-link" data-v1-clear="1">Clear teams</button></p>' : '') + (ts.length ? followHTML(ts) : '');
+    // picked (3 Dec 2026, asked for): with one, a tap on that team takes it off. It sits in the Done row
+    pick.classList.toggle('is-folded', !!folded);
+    pick.innerHTML = (folded ? '' : gridHTML(ts) + (ts.length ? '<div class="v1-p-done">' +
+        (ts.length > 1 ? '<button type="button" class="tp-link" data-v1-clear="1">Clear teams</button>' : '<span></span>') +
+        '<button type="button" class="tp-home-cta v1-p-done-b" data-v1-done="1">Done, see their matches<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg></button></div>' : '')) +
+      (ts.length ? followHTML(ts) : '');
+    doneFoot(); setTimeout(doneFoot, 450);   // again once the plan bar, which shows with the first pick, has risen
     var q = $('v1-p-quiet'); if (q) q.hidden = !!ts.length;   // "No team?" only means something before a team is picked
     if (!animate || still) return;   // a pick made in the sheet lands behind it, held still (no slide to throw the hold off)
     // A pick made here: the grid holds still and only what is new (the team's matches) comes in. From elsewhere: the whole section
     if (moment) { var f = $('v1-p-follow'); if (f) fade(f, { y: 12, ms: 420 }); }
     else fade(pick, { y: 12, ms: 420 });
   }
-  /* A team added on the page: the page glides down to the teams' matches, with Clear teams just above them in view
-     (3 Dec 2026, asked for). Focus stays on the tapped team. A pick made anywhere else (a shared link, a saved pick, the
-     sheet) has none of this. Reduced motion: the page jumps there */
   var still = false, moment = null, scroller = phone.querySelector('.cn-body');
-  function toMatches() {
-    var to = pick.querySelector('[data-v1-clear]') || $('v1-p-follow'); if (!to || !scroller) return;
-    var nav = phone.querySelector('.tp-cap-wrap'), top = nav ? nav.offsetHeight + 24 : 16;
-    var r = to.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
-    var y = (scroller === document.scrollingElement || getComputedStyle(scroller).overflowY === 'visible') ? null : scroller;
-    if (y) y.scrollTo({ top: y.scrollTop + r.top - sr.top - top, behavior: reduce.matches ? 'auto' : 'smooth' });
-    else window.scrollTo({ top: window.scrollY + r.top - top, behavior: reduce.matches ? 'auto' : 'smooth' });
+  // The scrolling box: the phone's body, or the window where the body doesn't scroll (desktop)
+  function box() { return scroller && getComputedStyle(scroller).overflowY !== 'visible' ? scroller : null; }
+  function scrollByY(d, smooth) {
+    var y = box(), b = smooth && !reduce.matches ? 'smooth' : 'auto';
+    if (y) y.scrollTo({ top: y.scrollTop + d, behavior: b }); else window.scrollTo({ top: window.scrollY + d, behavior: b });
+  }
+  function viewTop() { var y = box(); return y ? y.getBoundingClientRect().top : 0; }
+  // The Done row pins above the plan bar (check 6: it carries the bar's faint top rule)
+  function doneFoot() {
+    // what the plan bar covers of the scrolling box's foot (the bar's sheet sits below it, out of view)
+    var y = box(), bar = $('tp-tl-toggle'), h = 0, foot = y ? y.getBoundingClientRect().bottom : window.innerHeight;
+    if (bar && bar.offsetHeight) h = Math.max(0, Math.round(foot - bar.getBoundingClientRect().top));
+    // sticky measures from inside the box's bottom padding, so that comes off
+    if (y) h -= parseFloat(getComputedStyle(y).paddingBottom) || 0;
+    pick.style.setProperty('--v1-done-b', h + 'px');
+  }
+  window.addEventListener('resize', doneFoot);
+  function onScroll() { if (pick.querySelector('.v1-p-done')) doneFoot(); }
+  if (scroller) scroller.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  // The counts tick up from 0 (about 0.6 seconds); reduced motion shows them at once
+  function tick() {
+    var els = [].slice.call(pick.querySelectorAll('.v1-p-n')); if (reduce.matches || !els.length) return;
+    var t0 = performance.now(), D = 640;
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      els.forEach(function (el) { el.textContent = Math.round(e * +el.dataset.n); });
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  /* Done: the grid folds away above, the hand and counts take the Done row's place (the page holds still while the grid goes),
+     then the page glides so the title sits under the nav with the matches below it, while the counts tick up */
+  function done() {
+    var row = pick.querySelector('.v1-p-done'), at = row ? row.getBoundingClientRect().top : null;
+    folded = true; renderTeam(false);
+    var hand = pick.querySelector('.v1-p-follow'); if (!hand) return;
+    if (at != null) scrollByY(hand.getBoundingClientRect().top - at, false);
+    fade(hand.querySelector('.v1-p-hand'), { y: 8, ms: 320 });
+    pick.querySelectorAll('.v1-p-n').forEach(function (el) { if (!reduce.matches) el.textContent = '0'; });
+    var nav = phone.querySelector('.tp-cap-wrap'), gap = (nav ? nav.offsetHeight : 0) + 24;
+    teamTitle.focus({ preventScroll: true });
+    requestAnimationFrame(function () {
+      tick();
+      scrollByY(teamTitle.getBoundingClientRect().top - viewTop() - gap, true);
+    });
+  }
+  // Change teams: the grid opens again under the title, where the person is; focus goes to the first team picked
+  function change() {
+    folded = false; renderTeam(false);
+    var g = pick.querySelector('.v1-p-grps'); fade(g, { y: 8, ms: 320 });
+    var first = pick.querySelector('.v1-p-t.is-on'); if (first) first.focus({ preventScroll: true });
   }
   pick.addEventListener('click', function (e) {
     var t = e.target.closest('[data-v1-team]');
     if (t) {
-      var n = t.getAttribute('data-v1-team'), adding = teams().indexOf(n) < 0;
+      var n = t.getAttribute('data-v1-team'), adding = teams().indexOf(n) < 0, at = t.getBoundingClientRect().top;
       moment = adding;
       toggle(n);                        // the picker's state event redraws every section
       moment = null;
       var tile = pick.querySelector('[data-v1-team="' + n + '"]'); if (tile) tile.focus({ preventScroll: true });   // the grid was redrawn
-      if (adding) toMatches(); else if (!teams().length) clearToast();
+      // The page holds still (check 8): the intro line above the grid goes with the first pick and comes back with the last
+      if (tile) { var d = tile.getBoundingClientRect().top - at; if (Math.abs(d) > .5) scrollByY(d, false); }
+      if (!adding && !teams().length) clearToast();
       return;
     }
+    if (e.target.closest('[data-v1-done]')) { done(); return; }
+    if (e.target.closest('[data-v1-change]')) { change(); return; }
     if (e.target.closest('[data-v1-clear]')) { clearTeams(); focusTitle(); clearToast(); return; }
     if (e.target.closest('[data-v1-plan]')) return;   // concepts-home.js takes it to the planner
     var fq = e.target.closest('[data-v1-p-faq]');

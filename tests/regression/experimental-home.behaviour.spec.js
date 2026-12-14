@@ -212,12 +212,37 @@ test.describe('Phase 2: Your plan\'s bar on Home opens the planner', () => {
 // sheet where the person is; picks add or take off teams, with a Save bar, and the page holds still. Not on desktop
 test.describe('Phase 2: Pick another team', () => {
   const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
-  test('a tap on a team keeps the grid and glides to their matches; Pick another team opens the grid in a sheet', async ({ page }) => {
+  // 14 Dec 2026 (round 2 testing): a tap picks and the page stays put; Done folds the grid into the hand and glides to the matches
+  test('a tap on a team holds the page; Done folds the grid into the hand, the counts tick up and it glides to their matches; Change teams opens the grid again', async ({ page }) => {
     await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
     await tile(page, 'France').scrollIntoViewIfNeeded();
+    const y0 = await tile(page, 'France').evaluate((e) => e.getBoundingClientRect().top);
     await tile(page, 'France').click();
-    await expect(tile(page, 'France')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#v1-p-follow')).toBeInViewport();
+    await tile(page, 'Japan').click();
+    await expect(tile(page, 'Japan')).toHaveAttribute('aria-pressed', 'true');
+    await settled(page);
+    expect(Math.abs((await tile(page, 'France').evaluate((e) => e.getBoundingClientRect().top)) - y0)).toBeLessThanOrEqual(1);
+    // the Done row sits pinned above the plan bar, in view, with Clear teams beside it
+    const doneB = page.locator('[data-v1-done]');
+    await expect(doneB).toHaveText('Done, see their matches');
+    await expect(doneB).toBeInViewport();
+    const [rowBottom, barTop] = await page.evaluate(() => [document.querySelector('.v1-p-done').getBoundingClientRect().bottom, document.getElementById('tp-tl-toggle').getBoundingClientRect().top]);
+    expect(rowBottom).toBeLessThanOrEqual(barTop + 1);
+    await expect(page.locator('.v1-p-done [data-v1-clear]')).toBeVisible();
+    await doneB.click();
+    await expect(page.locator('#v1-p-pick .v1-p-grps')).toHaveCount(0);
+    await expect(page.locator('#v1-p-team-title')).toBeFocused();
+    await expect(page.locator('.v1-p-count')).toHaveText('2 matches in NSW · 3 interstate');
+    await settled(page);
+    await expect(page.locator('#v1-p-team-title')).toBeInViewport();
+    await expect(page.locator('#v1-p-follow .v1-p-pm').first()).toBeInViewport();
+    await expect(page.locator('.v1-p-off a')).toHaveText(/Full draw on the official site/);
+    await page.locator('[data-v1-change]').click();
+    await expect(tile(page, 'France')).toBeFocused();
+    await expect(page.locator('[data-v1-done]')).toBeVisible();
+    await page.locator('[data-v1-done]').click();
+    await page.locator('[data-v1-change]').click();
+    await tile(page, 'Japan').click();   // back to France alone
     const another = page.locator('#v1-p-pick [data-open="team"]');
     await another.scrollIntoViewIfNeeded();
     const at = await another.evaluate((e) => e.getBoundingClientRect().top);

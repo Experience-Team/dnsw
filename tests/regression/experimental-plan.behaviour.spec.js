@@ -1418,6 +1418,7 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     await more.click();
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('.tp-ms-c.is-away').first()).toBeVisible();
+    await expect(page.locator('#tp-fc .tp-ms-off a, .tp-ms-off a').first()).toHaveText(/Full draw on the official site/);   // 14 Dec 2026
     expect(await cards.count()).toBeGreaterThan(n);
     await more.click();
     await expect(cards).toHaveCount(n);
