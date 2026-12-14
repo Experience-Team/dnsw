@@ -143,8 +143,9 @@ list as set out in "Adding standing flags" above, and add it once the user has a
    the page rises and comes back as soon as the page goes down again, never a timed slide that starts after a
    threshold. What sits under it follows it, and when scrolling ends part way it settles fully shown or fully hidden.
    For example, the Version 1 / Version 2 bar slid out on a 240ms ease after a threshold, which read as a jump.
-2. **Choices behave like what they mean.** An "all", "any" or "none" option replaces specific picks, and picking a
-   specific item replaces it, so the two never mix.
+2. **Choices behave like what they mean.** An option that stands for "none" or "any" replaces specific picks, and
+   picking a specific item replaces it, so the two never mix. An option that adds to the picks (such as Every NSW match
+   beside your teams, agreed 14 Dec 2026) sits alongside them and never clears them.
 3. **Every multi-select can be cleared.** If people can pick several things, give them one action to clear them all
    and start again, shown only once two or more are picked; with one, unpicking it already starts again. For example,
    Clear teams on Home (agreed 3 Dec 2026).
