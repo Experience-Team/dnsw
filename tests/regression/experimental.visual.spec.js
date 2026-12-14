@@ -15,8 +15,10 @@ const SIZES = { phone: PHONE, desktop: { width: 1440, height: 900 } };
 const shot = (page) => ({ mask: [page.locator('iframe[title^="Drop goal playing itself"]')] });
 // With the plan or a sheet open, the plan page's idea photos behind it land a few pixels apart from run to run (14 Dec 2026:
 // the desktop share and plan-map shots failed on photos behind the dark area only), so they are hidden for the shot (a mask
-// would draw over the sheet too); the sheet is what these shots check
-const behind = (page) => ({ ...shot(page), style: '#tp-phone .v1-ic-img { visibility: hidden !important; }' });
+// would draw over the sheet too); the sheet is what these shots check. The floating Home / Plan / Play bar behind is hidden
+// too: whether it is at full size or shrunk depends on which way the last scroll on the way there went (14 Dec 2026: the
+// phone plan-map shot failed on the bar alone)
+const behind = (page) => ({ ...shot(page), style: '#tp-phone .v1-ic-img, #tp-phone .tp-cap-wrap { visibility: hidden !important; }' });
 
 // The questions, one step at a time (Wales, 13 to 20 Oct, Sydney CBD), as toPlan walks them
 const ask = async (page) => { await page.goto(URL); await settle(page); await page.getByText('Plan your 3rd half', { exact: true }).first().click(); await settle(page); };
