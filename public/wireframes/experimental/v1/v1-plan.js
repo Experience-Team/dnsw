@@ -66,6 +66,8 @@
       var its = items.filter(function (it) { return itemDay(it) === d; });
       var nights = items.filter(function (it) { var s = itemDay(it); return it.kind === 'trip' && it.nights > 0 && d > s && d <= s + it.nights; }).map(function (it) { return { it: it, n: d - itemDay(it) + 1 }; });
       var kos = koAll.filter(function (m) { return m.day === d; });
+      // A two-day idea's second day (14 Dec 2026, round 2 testing: it showed on its first day only): drawn there too
+      var also = items.filter(function (it) { return it.kind !== 'trip' && itemDay(it) !== d && (it.slots || []).some(function (q) { return q.d === d; }); });
       var kinds = [];
       if (range && range.a !== range.z && d === range.a) kinds.push('Arrival day');
       if (dm.length) kinds.push(!dm.every(function (m) { return m.f.a; }) ? 'Match day' : dm.some(function (m) { return K.hasTicket && K.hasTicket(m); }) ? 'Away day' : 'Watch day'); // interstate only: a free day in NSW, the match to watch (30 Nov 2026)
@@ -73,9 +75,9 @@
       if (kos.length && !dm.length) kinds.push('Later round');
       // A day with nothing on it has no kind: its blocks say Nothing planned yet (9 Dec 2026, from testing: FREE DAY read as
       // costs nothing, and still headed days that held a trip)
-      var has = !!(dm.length || its.length || nights.length || dx.length || kos.length);
+      var has = !!(dm.length || its.length || nights.length || dx.length || kos.length || also.length);
       if (!has && isAway(d)) kinds.push('Away');
-      return { d: d, ms: dm, kos: kos, extra: dx, its: its, nights: nights, kinds: kinds, has: has, away: !has && isAway(d), inTrip: !range || (d >= range.a && d <= range.z) };
+      return { d: d, ms: dm, kos: kos, extra: dx, its: its, nights: nights, also: also, kinds: kinds, has: has, away: !has && isAway(d), inTrip: !range || (d >= range.a && d <= range.z) };
     });
     var nsw = 0, planned = 0, spare = 0;
     out.forEach(function (x) { if (!x.inTrip) return; nsw += x.ms.filter(function (m) { return !m.f.a; }).length; planned += x.its.length; if (!x.has) spare++; });
@@ -152,7 +154,7 @@
     var part = kmin === null ? '' : kmin >= 1080 ? 'Night' : kmin >= 720 ? 'Daytime' : 'Morning';   // the part of the day it kicks off in
     if (x.k === 'tbd') return { k: 'tbd', name: x.name, ko: koSub(f), when: when, where: VN(f.v) + ', ' + f.p, dist: distData(tp.venueLL(f.v)), part: part };
     var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : x.key || '', op = sheet ? ['data-open', 'match:' + key] : ['data-dc-match', key];
-    if (x.go === 'no') return { k: 'not', name: x.name, open: op, when: when, place: f.a || f.p, far: !!x.far, part: part };   // part: it sits in its own time (11 Dec 2026)
+    if (x.go === 'no') return { k: 'not', name: x.name, open: op, when: when, place: f.a || f.p, far: !!x.far, part: part, flags: flags(f) };   // part: it sits in its own time (11 Dec 2026)
     return { k: 'match', name: x.name, open: op, ko: koSub(f), when: when, watch: x.k === 'watch', part: part, away: !!f.a, go: x.go === 'yes' ? 'yes' : '', flags: flags(f),
       where: f.a ? 'Played in ' + f.a : VN(f.v) + ', ' + f.p, dist: f.a ? null : distData(tp.venueLL(f.v)) };
   }
@@ -162,14 +164,21 @@
      morning and the afternoon, in the states the blocks have everywhere (tp.stayGrid: nothing planned, planned, a match, not
      available). One component with Choose a day, so its classes and styles are that calendar's (v1-ideas-list.css, v1-pc-). */
   var M0 = null, sel = null, calEl, listEl, outEl, viewEl, mapEl, view = 'cal';
+  function vIco(d) { return '<svg class="rb-view-i" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+  var VIEW_ICO = {
+    cal: vIco('M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3'),
+    list: vIco('M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01'),
+    map: vIco('M8 14s4.5-4.2 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.8 8 14 8 14zM8 8a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z')
+  };
   function build() {
-    root.innerHTML = '<div class="rb-out" id="rb-out"></div><div class="rb-nar"><p id="rb-nar-1"></p><p id="rb-nar-2"></p></div><div class="rb-view" id="rb-view" role="group" aria-label="Show your days as">' +
-      '<button type="button" class="rb-view-b" data-rb-view="cal">Calendar</button><button type="button" class="rb-view-b" data-rb-view="list">List</button><button type="button" class="rb-view-b" data-rb-view="map">Map</button></div>' +
+    /* Round 2 testing (14 Dec 2026): the trip's opening sentences are no longer repeated here (the plan page says them, and they
+       pushed the tabs down 73px), and the tabs are the sheet's clearest control: three equal thirds, 36px, each with a line icon at
+       text weight before its word, on a 1px rule */
+    root.innerHTML = '<div class="rb-out" id="rb-out"></div><div class="rb-view" id="rb-view" role="group" aria-label="Show your days as">' +
+      '<button type="button" class="rb-view-b" data-rb-view="cal">' + VIEW_ICO.cal + 'Calendar</button><button type="button" class="rb-view-b" data-rb-view="list">' + VIEW_ICO.list + 'List</button><button type="button" class="rb-view-b" data-rb-view="map">' + VIEW_ICO.map + 'Map</button></div>' +
       '<section class="pc" id="pc" aria-label="Your days, as a calendar"></section><ol class="rb-list" id="rb-list" aria-label="Your days, one by one"></ol>' +
       '<section class="rb-map" id="rb-map" aria-label="Your days on a map" hidden><div class="rb-map-days" role="group" aria-label="Day to show"></div><div class="rb-map-box"></div><div class="rb-map-sum"></div></section>';
     calEl = root.querySelector('#pc'); listEl = root.querySelector('#rb-list'); outEl = root.querySelector('#rb-out'); viewEl = root.querySelector('#rb-view'); mapEl = root.querySelector('#rb-map');
-    // The trip's opening sentences, quietly, above the calendar (9 Dec 2026, asked for): the same words and controls as the plan page's
-    L.register(root.querySelector('#rb-nar-1'), root.querySelector('#rb-nar-2'), 'rb-nar-');
   }
   /* What is on a day shows as small pictures under its date (9 Dec 2026, asked for; they replaced the morning and afternoon
      marks): a match as its two flags (a knockout round as a diamond, see below), anything planned as its
@@ -190,9 +199,10 @@
     (gm.length ? gm : day.ms).forEach(function (m) {
       if (K.isKo && K.isKo(m.f)) return;
       var t = m.f.t ? m.f.t.split(' v ') : [], fl = t.length === 2 && tp.flag(t[0]) && tp.flag(t[1]);
-      if (fl) out.push({ h: '<span class="pc-th pc-th--m">' + tp.flag(t[0]) + tp.flag(t[1]) + '</span>', n: mName(m.f) });
+      // A match they are going to sits in a ticket outline, as a knockout round they are going to does (14 Dec 2026, round 2 testing)
+      if (fl) out.push({ h: '<span class="pc-th pc-th--m' + (tp.goingTo(m) ? ' is-go' : '') + '">' + tp.flag(t[0]) + tp.flag(t[1]) + '</span>', n: mName(m.f) });
     });
-    day.its.concat(day.nights.map(function (x) { return x.it; })).forEach(function (it) {
+    day.its.concat(day.nights.map(function (x) { return x.it; }), day.also || []).forEach(function (it) {
       var k = day.d + ':' + it.id; used[k] = true;
       out.push({ h: '<span class="ph-img pc-th pc-th--p"' + tp.imgKey(it.title) + ' data-k="' + esc(k) + '"></span>', n: it.title });
     });
@@ -228,7 +238,7 @@
            it is under its longest stretch (11 Dec 2026, the gestalt review: it was a soft band, the loudest shape on the
            calendar and the same fill as a picked match); a tap on any of them opens the run */
         var fr = freeRun(r.d), wd = (q.x.getUTCDay() + 6) % 7, run = fr && fr[1] > fr[0] ? ' is-run' + (r.d === fr[0] || wd === 0 ? ' run-s' : '') + (r.d === fr[1] || wd === 6 ? ' run-e' : '') : '';
-        var say = dayLabel(r.d) + (day && day.kinds.length ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : '') + (t.go === 'no' ? ', not going' : ''); }).join('; ') : r.am.travel || r.pm.travel ? ': travel' : day && day.away ? '' : ': nothing planned yet');
+        var say = dayLabel(r.d) + (day && day.kinds.length ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : '') + (t.go === 'no' ? ', not going' : ''); }).join('; ') : r.am.travel || r.pm.travel ? ': travel' : day && (day.away || (day.also || []).length) ? '' : ': nothing planned yet');
         /* How a day's cell looks (11 Dec 2026, the gestalt review; it had an outline, a dashed outline, a fill and a plus
            by state): no frame, so what is on the day is the figure. Nothing on it, a quieter date; a clash, the warning
            colour; away, the word. The whole cell is the button, so there is no plus. */
@@ -236,7 +246,9 @@
         var clash = !!mc || !!(day && tp.tlClash && day.its.some(function (it) { return tp.tlClash(it.id); }));
         // Away (10 Dec 2026, asked for): a day marked away, or one whose match they are going to is interstate. The word sits at the cell's foot
         var gms = day ? day.ms.filter(function (m) { return tp.goingTo(m); }) : [], awayDay = !!day && !clash && (day.away || (gms.length > 0 && gms.every(function (m) { return !!m.f.a; })));
-        var look = awayDay ? ' is-away' : (!th.length && !clash ? ' is-empty' : '') + (clash ? ' is-clash' : '');
+        var al = day && day.also || [];
+        if (al.length) say += (th.length ? '; ' : ': ') + al.map(function (it) { return it.title + ', second day'; }).join('; ');
+        var look = awayDay ? ' is-away' : (!th.length && !al.length && !clash ? ' is-empty' : '') + (clash ? ' is-clash' : '');
         if (clash) say += '. Clash';
         if (run) say += '. ' + numWord(fr[1] - fr[0] + 1) + ' free days in a row, ' + spanLabel(fr[0], fr[1]);
         h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + look + run + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span>' + (clash ? WARN.replace('rb-cl-i', 'rb-cl-i pc-warn') : awayDay ? '<span class="pc-away" aria-hidden="true">Away</span>' : '')   /* a clash: the panel's own mark at the cell's foot, so the cell and the open day read as one (10 Dec 2026, asked for) */ + (run && r.d === runLabelAt(fr) ? '<span class="pc-run" aria-hidden="true">' + (fr[1] - fr[0] + 1) + ' free days</span>' : '') + '</button>';

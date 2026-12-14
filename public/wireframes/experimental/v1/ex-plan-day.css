@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-13 by npm run component:copy. Don't edit: change the master and copy again. master:013d6d74d46e copy:013d6d74d46e */
+/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:bb133b5180a4 copy:bb133b5180a4 */
 /* PLAN DAY (master, 10 Dec 2026): one day of the plan, the List view's row and the day's sheet (plan-day.js). Moved here
    from Phase 2's v1-plan-sheet.css and v1-ideas-list.css as they were, so nothing changed on the page. The page keeps what
    holds the days (the list, the sheet, the calendar) and the parts a day borrows from elsewhere on the page: Add (tp-add),
@@ -150,11 +150,15 @@
 .rb-c-f { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); line-height: 20px; color: var(--c-ink-2); white-space: nowrap; }
 .rb-c-h > .v1-bd-chev { grid-column: 3; grid-row: 1; width: 16px; height: 16px; color: var(--c-ink-2); }
 .rb-c-h[aria-expanded="true"] > .v1-bd-chev, .rb-ci-h[aria-expanded="true"] > .v1-bd-chev { transform: rotate(180deg); }
-.rb-c-m, .rb-c-cl { grid-column: 1 / 3; display: flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--fs-sm); line-height: 20px; }
-.rb-c-m > span:not(.tp-dc-flags) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-c-m, .rb-c-cl { grid-column: 1 / 3; display: flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--fs-sm); line-height: 1.4; }
+.rb-c-m--w { color: var(--c-ink-2); }   /* a match they are watching, not going to: quieter than one they are going to */
+.rb-c-m > span:not(.tp-dc-flags) { min-width: 0; }   /* the line wraps rather than cutting the kick-off off (14 Dec 2026) */
+.rb-c-m { align-items: flex-start; }
+.rb-c-m > .tp-dc-flags, .rb-c-m > .rb-c-ko { margin-top: calc((1.4em - 12px) / 2); }
 .rb-c-m > .tp-dc-flags, .rb-ci-h > .tp-dc-flags { flex: none; display: inline-flex; gap: 2px; }
 .rb-c-m .tp-fl, .rb-ci-h .tp-fl { display: block; width: 20px; height: auto; }
 .rb-c-x { flex: none; color: var(--c-ink-2); }
+.rb-c-ko { flex: none; width: 12px; height: 12px; color: var(--c-ink); }
 .rb-c-cl { color: var(--c-danger); font-weight: var(--fw-semi); }
 .rb-c-cl .rb-cl-i { width: 16px; height: 16px; }
 /* How full the day is: three short bars, in the order of the day */
@@ -177,6 +181,8 @@
 .rb-ci-d > .rb-it-b { gap: 2px; }
 .rb-ci-p { display: block; margin-top: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); line-height: 1.4; color: var(--c-ink); }
 .rb-ci-more { margin-top: var(--space-2); }
+.rb-ci-card .rb-acts { margin-top: var(--space-2); }
+.rb-acts > .rb-ci-more { margin-top: 0; }
 .rb-ci--m .rb-ci-d .rb-watch { margin-top: var(--space-2); }
 .rb-c-body .rb-r-free { color: var(--c-ink-2); }
 /* Days a two-day idea takes, one row (13 Dec 2026, asked for): each day's marks side by side; opened, the idea once under

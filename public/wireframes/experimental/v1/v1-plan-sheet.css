@@ -21,6 +21,13 @@
 .pc-th { display: block; flex: none; }
 .pc-th--m { display: flex; gap: 2px; }
 .pc-th--m .tp-fl { display: block; width: 19px; height: auto; }
+/* The ticket: a 1.5px outline with a notch cut from each end, the knockout ticket's shape */
+.pc-th--m.is-go { position: relative; padding: 3px 5px; border: 1.5px solid var(--c-ink); border-radius: 2px;
+  -webkit-mask: radial-gradient(circle 3.5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 3.5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 3.5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 3.5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
+.pc-th--m.is-go::before, .pc-th--m.is-go::after { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; box-sizing: border-box; border: 1.5px solid var(--c-ink); border-radius: 50%; }
+.pc-th--m.is-go::before { left: -5px; }
+.pc-th--m.is-go::after { right: -5px; }
 /* A knockout round (10 Dec 2026): the dates calendar's diamond, inside a ticket when they are going */
 .pc-ko { width: 12px; height: 12px; color: var(--c-ink); }
 .pc-ko--go { width: 30px; height: 18px; }
@@ -57,9 +64,13 @@
 
 /* Calendar or List (9 Dec 2026): two words side by side, the one showing in ink and underlined; no box, so it reads as a
    choice of view, not another control competing with the calendar */
-.rb-view { display: flex; gap: var(--space-4); margin: 0 0 var(--space-3); }
+/* The tabs (14 Dec 2026, round 2 testing: they were the quietest thing in the sheet): equal thirds on a 1px rule, 36px tall, an icon
+   at text weight before each word; the one showing is ink with a 2px rule under it, the others ink-2 */
+.rb-view { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 var(--space-4); border-bottom: var(--bw-1, 1px) solid var(--c-line); }
 .rb-view[hidden], .rb-list[hidden] { display: none; }
-.rb-view-b { appearance: none; min-height: 28px; margin: 0; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--c-ink-2); cursor: pointer; }
+.rb-view-b { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; margin: 0 0 -1px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--c-ink-2); cursor: pointer; }
+.rb-view-i { flex: none; width: 16px; height: 16px; }
+@media (hover: hover) { .rb-view-b:hover { color: var(--c-ink); } }
 .rb-view-b[aria-pressed="true"] { color: var(--c-ink); border-bottom-color: var(--c-ink); }
 .rb-view-b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .pc[hidden] + .rb-list, .rb-view:not([hidden]) ~ .rb-list { margin-top: 0; }
@@ -84,7 +95,7 @@
 .pc .v1-pc-d.is-run:not(.run-s)::after { left: calc(var(--space-1) * -1 - 2px); border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .pc .v1-pc-d.is-run:not(.run-e)::after { right: -1px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .pc .v1-pc-d.is-run.is-empty:not(.is-sel)::after { background: var(--c-ink); }
-.pc-run { position: absolute; left: 6px; bottom: 5px; font-size: .6875rem; font-weight: var(--fw-semi); line-height: 14px; white-space: nowrap; color: var(--c-ink); pointer-events: none; z-index: 1; }
+.pc-run { position: absolute; left: 6px; bottom: 5px; font-size: .75rem; font-weight: var(--fw-semi); line-height: 14px; white-space: nowrap; color: var(--c-ink); pointer-events: none; z-index: 1; }
 .v1-pc-d.is-sel .pc-run { color: inherit; }
 
 /* The day's sheet (9 Dec 2026): the way to the day before and after, the date, then the day in the list's own order */
@@ -122,11 +133,6 @@
 .pd-t + .pd-k--day { margin-top: var(--space-4); }
 .pd-set { align-items: center; }
 /* The opening sentences in the sheet: quiet, 16px, above the Calendar / List choice */
-.rb-nar { margin: 0 0 var(--space-4); }
-.rb-nar:has(p:empty:first-child) { display: none; }
-.rb-nar p { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--c-ink-2); }
-.rb-nar p + p { margin-top: var(--space-1, 4px); }
-#tp-phone .rb-nar .v1-nar-b { font-size: inherit; line-height: inherit; font-weight: var(--fw-semi); color: var(--c-ink-2); }
 
 /* The open plan does not name the teams twice (11 Dec 2026, gestalt review): the opening sentence just under says "to cheer
    on Wales and Australia" with its links, so the bar's flags go while the plan is open, and the calendar sits higher.
@@ -144,7 +150,7 @@
   .pv-device #tp-phone .tp-tl { width: calc(100% - var(--sbw, 0px) - 64px); }
   .pv-device #tp-phone .tp-tl-scrim { display: block; }
   /* The open plan's content keeps a reading width where it is text; the calendar takes the room */
-  .pv-device #tp-phone .tp-tl .rb-nar, .pv-device #tp-phone .tp-tl .tp-tl-device, .pv-device #tp-phone .tp-tl .rb-list { max-width: 48rem; }
+  .pv-device #tp-phone .tp-tl .tp-tl-device, .pv-device #tp-phone .tp-tl .rb-list { max-width: 48rem; }
   .pv-device #tp-phone .tp-tl-panel { padding-inline: var(--space-5); transition: padding-right .26s cubic-bezier(.2, .8, .2, 1); }
   .pv-device #tp-phone .tp-tl.has-side .tp-tl-panel { padding-right: calc(var(--side-w) + var(--space-5)); }
   .pv-device #tp-phone .tp-tl { --side-w: 440px; }
@@ -207,3 +213,13 @@
 .rb-map-ol + .rb-map-far { margin-top: var(--space-4); }
 .rb-map-h + .rb-map-none { margin-top: 0; }
 @media (min-width: 900px) { .pv-device #tp-phone .rb-map-box { height: 480px; } }
+
+/* One switch style (14 Dec 2026, round 2 testing: the plan drew switching five ways): Show interstate matches too takes the map's
+   tick-box look (v1-tm-swb) rather than a sliding toggle. It is still a switch to screen readers */
+#tp-phone #tp-inter { appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px 0 8px; border: var(--bw-1, 1px) solid var(--c-line); border-radius: var(--radius-pill, 999px); background: none; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); cursor: pointer; }
+#tp-phone #tp-inter .cn-switch-track { display: none; }
+#tp-phone #tp-inter::before { content: ""; flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1.5px solid var(--c-ink); border-radius: 2px; background: no-repeat center / 10px 10px; }
+#tp-phone #tp-inter[aria-checked="true"] { border-color: var(--c-ink); background: var(--v1-tint, rgba(0, 0, 0, .06)); }
+#tp-phone #tp-inter[aria-checked="true"]::before { background-color: var(--c-ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.8 5.2l2.2 2.2 4.2-4.6' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+@media (hover: hover) { #tp-phone #tp-inter:hover { background-color: var(--c-surface-2, #f1f1f1); } }
+#tp-phone .tp-tl-inter { margin-bottom: var(--space-5); }   /* room before the tabs */
