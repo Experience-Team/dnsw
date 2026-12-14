@@ -139,13 +139,22 @@
   }
   function msDay(m) { var p = m.f.d.split(' '); return p[0] + ' ' + p[1] + ' ' + p[2]; }
   function msFlag(n) { var f = tp.flag ? tp.flag(n) : ''; return f ? '<span class="tp-ms-flag" aria-hidden="true">' + f + '</span>' : ''; }
+  /* A later round a picked team could reach (14 Dec 2026, round 2 testing): "Japan could be here if 2nd in Group C", from the
+     pool each team plays in and the round's "2nd Group C v 2nd Group F". Placeholder copy */
+  function couldBe(f) {
+    var pools = {}, out = [], re = /(1st|2nd|Winner|Runner-up) (Pool|Group) ([A-F])/g, x;
+    (window.cnFixtures || []).forEach(function (g) { var p = /^Pool ([A-F])$/.exec(g.s || ''); if (p && g.t) g.t.split(' v ').forEach(function (n) { pools[n] = p[1]; }); });
+    while ((x = re.exec(f.t || ''))) (state.picked || []).forEach(function (n) { if (pools[n] === x[3]) out.push(n + ' could be here if ' + x[1] + ' in ' + x[2] + ' ' + x[3]); });
+    return out.join('. ');
+  }
   function msCard(m) {
     var f = m.f, on = tp.goingTo(m);
     if (!/^Pool /.test(f.s || '')) { // a later round: its name, no teams yet
-      var kn = tp.koName(f), kw = f.v + (f.p ? ', ' + f.p : '');
-      return '<li><button type="button" class="tp-ms-c is-ko" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(msDay(m) + ', ' + kn + (f.k ? ', ' + f.k + ' Sydney time' : '') + '. ' + kw + '. ' + tp.koLine(f) + '.') + '">' +
+      var kn = tp.koName(f), kw = f.v + (f.p ? ', ' + f.p : ''), cb = couldBe(f);
+      return '<li><button type="button" class="tp-ms-c is-ko" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(msDay(m) + ', ' + kn + (f.k ? ', ' + f.k + ' Sydney time' : '') + '. ' + kw + '. ' + tp.koLine(f) + '.' + (cb ? ' ' + cb + '.' : '')) + '">' +
         '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(f.k) + ' Sydney time' : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
-        '<span class="tp-ms-n">' + esc(kn) + '</span><span class="tp-ms-w">' + esc(kw) + '</span><span class="tp-ms-w">' + esc(tp.koLine(f)) + '</span></button></li>';
+        '<span class="tp-ms-n">' + esc(kn) + '</span><span class="tp-ms-w">' + esc(kw) + '</span><span class="tp-ms-w">' + esc(tp.koLine(f)) + '</span>' +
+        (cb ? '<span class="tp-ms-cb">' + esc(cb) + '</span>' : '') + '</button></li>';
     }
     var teams = f.t.split(' v ');
     var where = f.a ? 'Played in ' + f.a : f.v + (f.p ? ', ' + f.p : '');
@@ -334,9 +343,8 @@
     // Step 4: Staying outside of NSW is a centred checkbox above See your plan (12 Dec 2026), under the line saying why it is
     // off; ticked, it is the answer and See your plan turns on; a place picked unticks it, and a second tap takes it back
     if (s === 'stay') {
-      var outOn = !!(state.trip && state.trip.base === 'outside');
-      return '<div class="tp-fc-out-wrap">' + (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : '') +
-        '<button type="button" class="tp-fc-out" role="checkbox" data-fc-out aria-checked="' + outOn + '"><i aria-hidden="true"></i>Staying outside of NSW</button></div>' +
+      // Staying outside of NSW moved up under the search (14 Dec 2026, v1-third-half.js stayChoicesHtml)
+      return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : '') +
         '<div class="tp-fc-nav tp-fc-nav--one"><button type="button" class="tp-home-cta tp-fc-next" data-fc-go="1"' + (need ? ' aria-disabled="true" aria-describedby="tp-fc-why"' : '') + '>' + NEXT[s] + ARR + '</button></div>';
     }
     return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? You can pick from every NSW match after your dates.</p>' : '') +
@@ -348,7 +356,7 @@
   // Redrawn whenever the answers change; the control with focus is found again by what it does
   function focusKey(el) {
     if (!el || !el.dataset) return null;
-    var ks = ['fcDone', 'fcSkip', 'fcAll', 'fcOut'];
+    var ks = ['fcDone', 'fcSkip', 'fcAll'];
     for (var i = 0; i < ks.length; i++) if (el.dataset[ks[i]] !== undefined) return '[data-' + ks[i].replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + ']';
     if (el.dataset.fcGo) return '[data-fc-go="' + el.dataset.fcGo + '"]';
     if (el.dataset.fcCard) return '[data-fc-card="' + el.dataset.fcCard + '"]';
@@ -399,6 +407,7 @@
     });
   }
   // Your days starts from a day before their first NSW match to a day after their last, once, the first time the step opens with none set
+  tp.daysFilled = function () { return fc.pre || null; };   // the days filled in, for the line saying so (14 Dec 2026)
   function prefillDays() {
     if (fc.filled || (state.trip && state.trip.from) || tp.rugby()) return; // no team: nothing is inferred
     var r = tp.inferTrip(); if (!r) return;
@@ -486,7 +495,6 @@
     // Next on step 1 with nothing picked: it says why (the line is also its description) and stays where it is
     if (b.getAttribute('aria-disabled') === 'true') { tp.say(s === 'stay' ? 'Pick a place to see your plan.' : s === 'days' ? 'Tap a first day and a last day to carry on.' : 'Pick a team to carry on, or show every NSW match.'); return; }
     if (b.dataset.fcHome !== undefined) { if (window.tpView) window.tpView.go('event'); return; }
-    if (b.dataset.fcOut !== undefined) { if (tp.stayOut) tp.stayOut(); return; }
     if (b.dataset.fcAll !== undefined) { tp.addRugby(b); go('days', 1); return; }
     if (b.dataset.fcGo) { var d = +b.dataset.fcGo, j = i + d; if (s === 'teams' && d > 0 && !state.picked.length) tp.addRugby(b); // no team picked: every NSW match is assumed (27 Nov 2026)
       go(j >= STEPS.length ? 'done' : STEPS[Math.max(0, j)], d); return; }
