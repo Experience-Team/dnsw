@@ -162,6 +162,10 @@
   --card-pad: var(--space-5);                /* editorial card padding on a phone (Figma 20) */
   --card-pad-lg: 40px;                       /* editorial card padding on desktop and takeover padding on a phone (Figma 40) */
   --card-img-ratio: 353 / 400;               /* the editorial card's picture (Figma 353 x 400 on a phone) */
+  --acc-q: 1.125rem;                         /* accordion question on a phone (Figma Accordion 8:11: 18 Bold, line 1.4) */
+  --acc-rule: 1px solid var(--rwc-black-20); /* accordion item at rest: 1px Black 20% under it */
+  --acc-rule-on: 3px;                        /* accordion item open or hovered: Black rule, 3px on a phone, 4px on desktop */
+  --acc-rule-on-lg: 4px;
   --takeover-bg: var(--rwc-yellow);
   --takeover-ink: var(--rwc-black);
   --border-loose: solid;         /* the wireframe's rough dashed "not a team" lines */

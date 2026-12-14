@@ -59,6 +59,10 @@ Switched on 14 Dec 2026 (the PR after PR 871), with these calls:
   square pictures at 353:400, title 30 Bold, sell and read time 16/22. The At a glance cards' text panels are Figma's
   takeover card (`--takeover-*`): Yellow, Black text, title 40 Bold, 40px padding on a phone and 60px on desktop. Not in
   Figma, so unchanged: highlights, match day precincts, Go beyond, the team grid, match cards, plan cards.
+- Accordion (14 Dec 2026, Figma Accordion 8:11): the Home FAQs (`--acc-*` in `tokens.css`). A 1px Black 20% rule under
+  each question, Black and 3px (phone) or 4px (desktop) when open or hovered, drawn inside the item so nothing moves.
+  Phone: question 18 Bold (Figma's one 18), answer 16/22. Desktop: 876 wide, question 30 Bold, answer 20/28. The master
+  (`masters/faqs`) is unchanged; the styles are Phase 2's own, so Phase 1 keeps its FAQs as they were.
 
 1. **Spacing matches Figma**: 4, 12, 16, 20, 28, 52, 100, in place of today's 4px scale (4, 8, 12, 16, 24, 32, 48, 64, 96).
    CLAUDE.md principle 4 (24 inside a family, 48 between families) needs rewording to the new steps when it lands.

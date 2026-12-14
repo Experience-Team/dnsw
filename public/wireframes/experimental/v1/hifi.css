@@ -143,3 +143,28 @@
   :root[data-theme="hifi"].pv-device .cn-phone .tp-gl-body { padding: 60px; }
   :root[data-theme="hifi"].pv-device .cn-phone .tp-gl-h { font-size: var(--rwc-text-40); }
 }
+
+/* Accordion (Figma Accordion 8:11, 14 Dec 2026): the Home FAQs. Each question sits over a 1px Black 20% rule; open or
+   hovered, the rule turns Black and thick (3px phone, 4px desktop). The rule is drawn inside the item (an inset shadow),
+   so it thickens without moving anything. Phone: 18 Bold question, 16/22 answer, 20 between items, 16 from question to
+   answer, 28 under an open answer. Desktop: 876 wide, 30 Bold question, 20/28 answer, 34 under each item, 22 from question
+   to answer. */
+:root[data-theme="hifi"] #tp-phone .tp-faq { margin-top: 0; }
+:root[data-theme="hifi"] #tp-phone .tp-faq-i { border-bottom: 0; box-shadow: inset 0 -1px 0 var(--rwc-black-20); transition: box-shadow var(--dur-small) var(--ease-in-out); }
+:root[data-theme="hifi"] #tp-phone .tp-faq-i.is-open { box-shadow: inset 0 calc(var(--acc-rule-on) * -1) 0 var(--rwc-black); }
+@media (hover: hover) { :root[data-theme="hifi"] #tp-phone .tp-faq-i:hover { box-shadow: inset 0 calc(var(--acc-rule-on) * -1) 0 var(--rwc-black); } }
+:root[data-theme="hifi"] #tp-phone .tp-faq-q { align-items: flex-start; min-height: 0; padding: var(--space-5) 0; gap: var(--space-4); color: var(--rwc-black); font-family: var(--font-display); font-size: var(--acc-q); font-weight: var(--fw-bold); line-height: 1.4; transition: padding-bottom var(--dur-small) var(--ease-in-out); }
+:root[data-theme="hifi"] #tp-phone .tp-faq-i.is-open .tp-faq-q { padding-bottom: var(--space-4); }
+:root[data-theme="hifi"] #tp-phone .tp-faq-chev { width: 16px; height: 16px; margin-top: calc((1.4em - 16px) / 2); stroke-width: 2.4; }
+:root[data-theme="hifi"] #tp-phone .tp-faq-in p:last-child { padding-bottom: var(--space-6); } /* inside the clipped box, so a closed answer takes no room */
+:root[data-theme="hifi"] #tp-phone .tp-faq-in p { padding: 0; font-size: var(--rwc-text-16); line-height: 22px; color: var(--rwc-black); }
+:root[data-theme="hifi"] #tp-phone .tp-faq-in p + p { margin-top: var(--space-3); }
+@media (min-width: 1024px) {
+  :root[data-theme="hifi"].pv-device #tp-phone .tp-faq { max-width: 876px; }
+  :root[data-theme="hifi"].pv-device #tp-phone .tp-faq-i.is-open { box-shadow: inset 0 calc(var(--acc-rule-on-lg) * -1) 0 var(--rwc-black); }
+  :root[data-theme="hifi"].pv-device #tp-phone .tp-faq-i:hover { box-shadow: inset 0 calc(var(--acc-rule-on-lg) * -1) 0 var(--rwc-black); }
+  :root[data-theme="hifi"].pv-device #tp-phone .tp-faq-q { padding: var(--space-6) 0 34px; font-size: var(--rwc-text-30); line-height: 1.2; }
+  :root[data-theme="hifi"].pv-device #tp-phone .tp-faq-i.is-open .tp-faq-q { padding-bottom: 22px; }
+  :root[data-theme="hifi"].pv-device #tp-phone .tp-faq-in p:last-child { padding-bottom: 34px; }
+  :root[data-theme="hifi"].pv-device #tp-phone .tp-faq-in p { font-size: var(--rwc-text-20); line-height: 28px; }
+}
