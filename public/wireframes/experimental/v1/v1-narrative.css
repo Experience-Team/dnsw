@@ -6,7 +6,7 @@
 #tp-phone.v1-nar-on :is(#tp-results, #tp-watch, #tp-plan, .tp-hero, #tp-third-title, #tp-third-note, #tp-third-trip) { display: none !important; }
 
 .v1-nar { margin-top: var(--space-4); }
-.v1-nar-s { margin: 0 0 var(--space-3); font-size: 24px; line-height: 1.35; }
+.v1-nar-s { margin: 0 0 var(--space-3); font-size: 20px; line-height: 1.4; }   /* one size for the whole sentence (14 Dec 2026, round 2 testing; was 24 then 18) */
 .v1-nar-b { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-align: left;
   text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: currentColor; cursor: pointer; border-radius: 2px; }
 .v1-nar-b:focus-visible, .v1-nar-day:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
@@ -130,7 +130,7 @@ button.v1-nar-day { cursor: pointer; }
 
 /* The map picture (27 Nov 2026): one 2000 x 1000 image for every map, shown as it is. The trip map is half as tall again on desktop. */
 .tp-map-img { width: 2000px; height: 1000px; filter: none; }
-#v1-nar-s2 { margin-bottom: 24px; font-size: 18px; line-height: 1.5; } /* the map follows the sentences directly (27 Nov 2026) */
+#v1-nar-s2 { margin-bottom: 24px; } /* the map follows the sentences directly (27 Nov 2026) */
 
 .v1-sp-lead { margin-bottom: var(--space-4); }
 
@@ -186,6 +186,7 @@ button.v1-nar-day { cursor: pointer; }
 /* The map: a fixed height on the page; expanded it fills the screen. Drags belong to it (pan), so the page scrolls from outside it */
 .v1-tm-slot { height: 280px; }
 .v1-tm { --tm-water: #c9d9dc; --tm-land: var(--c-surface-2, #f1f1f1); --tm-coast: #a3babf; position: relative; height: 100%; overflow: hidden; box-sizing: border-box; border-radius: var(--radius-lg, 12px); border: 1px solid var(--c-line); background: var(--tm-water); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.v1-tm:not(.is-full):not(.is-day) { touch-action: pan-y; } /* the small map: one finger scrolls the page */
 .v1-tm.is-drag { cursor: grabbing; }
 .v1-tm.is-full { position: absolute; inset: 0; z-index: 120; height: auto; border: 0; border-radius: 0; }
 @media (min-width: 900px) { .pv-device #tp-phone .v1-tm-slot { height: 420px; } }
@@ -195,10 +196,10 @@ button.v1-nar-day { cursor: pointer; }
 .v1-tm-over { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .v1-tm-names, .v1-tm-pins { position: absolute; left: 0; top: 0; }
 /* The base map's own names: quiet, never tappable, only where no pin or pin name is */
-.v1-tm-nm { position: absolute; white-space: nowrap; pointer-events: none; font-size: .75rem; line-height: 14px; color: var(--c-ink-2); opacity: .8; }
-.v1-tm-nm.is-c { font-size: 12px; font-weight: var(--fw-semi); opacity: .9; }
-.v1-tm-nm.is-a { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; opacity: .65; }
-.v1-tm-nm.is-w { font-style: italic; color: #4a6870; opacity: 1; }
+.v1-tm-nm { position: absolute; white-space: nowrap; pointer-events: none; font-size: .75rem; line-height: 14px; color: var(--c-ink-2); } /* full strength, so 12px names pass AA on land and water (round 2 testing) */
+.v1-tm-nm.is-c { font-size: 12px; font-weight: var(--fw-semi); }
+.v1-tm-nm.is-a { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+.v1-tm-nm.is-w { font-style: italic; color: #3b5860; }
 /* Routes from where they stay */
 .v1-tm-route { fill: none; stroke: var(--c-ink); stroke-width: 2; stroke-dasharray: 5 4; opacity: .75; }
 .v1-tm-route.is-maybe { opacity: .35; }
@@ -303,3 +304,17 @@ button.v1-nar-day { cursor: pointer; }
 .v1-tm-farl { position: absolute; max-width: calc(100% - 16px); box-sizing: border-box; padding: 2px 6px; border: 1px solid var(--c-line-soft); border-radius: 4px; background: var(--c-surface); font-size: .75rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .v1-tm-farl b { font-weight: var(--fw-semi); }
 .v1-tm.is-day [data-tm-full] { display: none; }
+
+/* One left edge on a phone (round 2 testing, 14 Dec 2026: the date column at 16px and the content at 76px, a timeline, a panel and
+   boxed cards three deep, so idea titles wrapped in a narrow column). On a phone the day's body runs under its date from the page
+   margin, the timeline's dots sit on that margin, and the places near the stadium are rows with a hairline between, not boxes.
+   Desktop keeps the date column, where there is room for it. */
+@media (max-width: 899.98px) {
+  .v1-nar-blk > .tp-blk-body { padding-left: 0; }
+  .v1-tl { padding-left: var(--space-5); }
+  .v1-tl-dot { left: calc(-1 * var(--space-5)); }
+  .v1-tl-m:last-child::after { left: calc(-1 * var(--space-5) - 1px); }
+  .v1-nc-list { gap: 0; }
+  .v1-nc-list > .v1-ir { padding: var(--space-3) 0; border: 0; border-radius: 0; background: none; }
+  .v1-nc-list > .v1-ir + .v1-ir { border-top: var(--bw-1) solid var(--c-line-soft); }
+}

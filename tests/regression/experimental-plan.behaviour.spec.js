@@ -83,7 +83,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect(await later.evaluate((e) => getComputedStyle(e).fontSize)).toBe('14px');
     await card.locator('.tp-add').click();
     await expect(page.locator('.v1-ic:not(.v1-ic--trip)').first()).toHaveClass(/is-done/);
-    await expect(page.locator('#tp-tl-toggle')).toContainText('1 thing planned');   // the bar counts matches and things (9 Dec 2026)
+    await expect(page.locator('#tp-tl-toggle')).toContainText('2 of 8 days planned');   // the match day and the idea's day: the bar counts days planned (14 Dec 2026, round 2 testing)
   });
 
   // 9 Dec 2026, asked for: a two-days-or-more idea can run longer, set with a stepper in Choose a day
@@ -209,8 +209,8 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await page.evaluate(() => window.tpPicker.addItem({ id: 'i:syd-newtown', kind: 'place', idea: 'half', title: 'Newtown and King Street', kindLabel: 'Half day', day: 'Thu 14 Oct', slots: [{ d: 13, b: 'am' }], when: 'Thu 14 Oct morning', need: 'half', dur: 'Half day' }));
     await page.locator('#tp-tl-toggle').click();
     await settled(page);
-    // Three marks a day on the strip
-    expect(await page.locator('.v1-tl-day').first().locator('.v1-tl-b').count()).toBe(3);
+    // One square a day on the strip (14 Dec 2026, round 2 testing)
+    expect(await page.locator('.v1-tl-blocks .v1-tl-b').count()).toBe(8);
     await page.locator('#pc .v1-pc-d[data-z="13"]').click();
     await settled(page);
     const pd = page.locator('.pd');
@@ -345,7 +345,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect(await used()).toBe(1);
     await page.locator('[data-pc-ok]').click();
     expect(await used()).toBe(1);   // still one block used
-    await expect(page.locator('#tp-tl-toggle')).toContainText('3 things planned');
+    await expect(page.locator('#tp-tl-toggle')).toContainText(/\d of \d+ days planned/);
     await expect(page.locator('#tp-tl-badge')).toHaveCount(0);
   });
 
@@ -827,10 +827,10 @@ test.describe('Phase 2: second match on a day, and the match day timeline', () =
     await expect.poll(async () => (await states(page))['Uruguay v Portugal']).toBeUndefined();
   });
 
-  test('the timeline: one filled dot at kick-off, an evening reads tonight, a long walk is not walked home', async ({ page }) => {
+  test('the timeline: one filled dot at kick-off, the kick-off time, a long walk is not walked home', async ({ page }) => {
     await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct');
     const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
-    await expect(day.locator('.v1-tl-open')).toContainText('It’s France v Samoa tonight at Sydney Football Stadium');
+    await expect(day.locator('.v1-tl-open')).toContainText('It’s France v Samoa at Sydney Football Stadium, kick-off 7:45pm.');
     await expect(day.locator('.v1-tl-m--ko')).toHaveCount(1);
     await expect(day.locator('.v1-tl-when')).toHaveText(['12:15pm', 'Daytime', 'From 5pm', 'Kick-off 7:45pm', 'After the match']);
     await expect(day.locator('.v1-tl-m').last()).not.toContainText('Walk back');
@@ -852,10 +852,10 @@ test.describe('Phase 2: second match on a day, and the match day timeline', () =
     await expect(sa.locator('[data-nar-more]')).toHaveText('Show fewer');
   });
 
-  test('a kick-off before 3pm reads today, with the build-up first; staying beside the ground walks home', async ({ page }) => {
+  test('a kick-off before 3pm comes with the build-up first; staying beside the ground walks home', async ({ page }) => {
     await toPlanWith(page, ['Italy'], 'Sat 16 Oct', 'Mon 18 Oct', 'Newcastle');
     const day = page.locator('section.v1-nar-blk:has(.v1-tl)').first();
-    await expect(day.locator('.v1-tl-open')).toContainText('today at Newcastle Stadium');
+    await expect(day.locator('.v1-tl-open')).toContainText('at Newcastle Stadium, kick-off 12:15pm.');
     await expect(day.locator('.v1-tl-when')).toHaveText(['From 10am', 'Kick-off 12:15pm', 'After the match', 'Daytime and night']);
     await toPlanWith(page, ['France'], 'Sat 16 Oct', 'Wed 20 Oct', 'Moore Park');
     await expect(page.locator('section.v1-nar-blk:has(.v1-tl) .v1-tl-m').last()).toContainText('Walk back to where you’re staying');

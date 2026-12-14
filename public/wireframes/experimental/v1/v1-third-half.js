@@ -639,6 +639,12 @@
       var w = TRAVEL.venues[f.v].walk_mins;
       r = Object.assign({}, r, { from: from, fromDefault: false, mode: 'Walk', legs: [{ mode: 'walk', to: f.v, mins: w, gates: true }], mins: w, cross: false, far: false });
     }
+    /* One story for the journey (round 2 testing, 14 Dec 2026: the day said a walk, the sheet started at Central for a stay in the
+       Sydney CBD and called a light rail trip a train). The route starts at the place they named, and is called by the way most
+       of it is travelled */
+    if (r && r.fromDefault && from) r = Object.assign({}, r, { from: from });
+    if (r && r.mins) r = Object.assign({}, r, { mins: Math.max(5, Math.round(r.mins / 5) * 5) }); // "about 35 min", not "about 34 min"
+    if (r && r.mode === 'Train' && !r.legs.some(function (l) { return l.mode === 'train'; }) && r.legs.some(function (l) { return l.mode === 'light'; })) r = Object.assign({}, r, { mode: 'Light rail' });
     return r;
   }
   function ampm(t) { t = ((t % 1440) + 1440) % 1440; var hh = Math.floor(t / 60), mm = t % 60; return ((hh % 12) || 12) + (mm ? ':' + (mm < 10 ? '0' : '') + mm : '') + (hh < 12 ? 'am' : 'pm'); }
@@ -680,7 +686,9 @@
   }
   function pmRoute(id, x) {
     var r = x.r, f = x.m.f, k = kickMins(f.k), e = r.event_day, h = '';
-    var leave = k !== null && r.mins ? ampm(k - 45 - r.mins) : null, ft = k !== null ? k + 100 : null;
+    // Clock times to the quarter hour: they are estimates, and "4:14pm" reads as exact (round 2 testing)
+    var q = function (t, up) { return (up ? Math.ceil : Math.floor)(t / 15) * 15; };
+    var leave = k !== null && r.mins ? ampm(q(k - 45 - r.mins)) : null, ft = k !== null ? q(k + 100, true) : null;
     h += '<div class="plan-modal-body tp-pm-go">';
     h += '<p class="tp-pm-type">' + esc(f.d) + '</p>';
     h += '<h2 class="cn-pp-title" id="tp-pm-title">Getting there and back</h2>';
@@ -696,7 +704,7 @@
       (ft !== null ? '<div><dt>Full time</dt><dd><span class="provenance-gap">About ' + ampm(ft) + '</span></dd></div>' : '') +
       '<div><dt>Services</dt><dd><span class="provenance-gap">' + esc(e.extra_services) + '. ' + esc(e.return_note) + '</span></dd></div>' +
       '<div><dt>Last service</dt><dd><span class="provenance-gap">' + esc(e.last_service || TBC) + '</span></dd></div>' +
-      (ft !== null && r.mins ? '<div><dt>Back by</dt><dd><span class="provenance-gap">About ' + ampm(ft + 30 + r.mins) + ' in ' + esc(r.from) + '</span></dd></div>' : '') + '</dl>';
+      (ft !== null && r.mins ? '<div><dt>Back by</dt><dd><span class="provenance-gap">About ' + ampm(q(ft + 30 + r.mins, true)) + ' in ' + esc(r.from) + '</span></dd></div>' : '') + '</dl>';
     // A long way back after an evening match: say so plainly, and that staying closer that night is an option
     if ((r.cross || r.far) && (ft === null || ft + 30 + (r.mins || 0) >= 23 * 60)) h += '<p class="tp-go-p">That\u2019s a late, long trip back. Think about staying in ' + esc(CITY[cityOf(f.v)]) + ' the night of the match.</p>';
     h += '<h3 class="cn-pp-h">Accessibility</h3><p class="tp-go-p provenance-gap">' + esc(e.accessibility) + '</p>';
@@ -921,7 +929,7 @@
     }
     var key = 'i:' + i.id + '@' + d, tt = ideaTT(i);
     ITEMS[key] = c && c.slots ? ilItemFor(i, c) : { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(d) };
-    return irRow(i.img || i.title, 'idea:' + key, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), tt || i.area].filter(Boolean).join(' \u00b7 '), addBtn(key, i.title + ' on ' + dayLabel(d)), tightNote(i, d, c && c.slots ? slotDays(c).length : 0));
+    return irRow(i.img || i.title, 'idea:' + key, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), i.area !== 'City' ? i.area : '', tt].filter(Boolean).join(' \u00b7 '), addBtn(key, i.title + ' on ' + dayLabel(d)), tightNote(i, d, c && c.slots ? slotDays(c).length : 0));
   }
   // In the plan's ideas sheet (open) the card's main part is a button that shows the idea's details in the sheet
   function ideaCard(i, d, open, c) {
@@ -1846,6 +1854,10 @@
   }
   function ilCard(i, g) {
     var a = ilAct(i, g), tt = ideaTT(i);
+    // Where it is, before how far (14 Dec 2026, round 2 testing: "Where is Honeysuckle?"): the idea's area, except the city centre,
+    // which the distance already says
+    var where = i.area && i.area !== 'City' ? i.area : '';
+    if (where) tt = tt ? where + ' \u00b7 ' + tt : where;
     var done = added('i:' + i.id) ? ' is-done is-added' : ilLiked.indexOf(i.id) > -1 ? ' is-done is-wait' : '';   // waiting-list cards fold to a row; an added card stays as it was (9 Dec 2026)
     return '<li class="v1-ic' + (ilSeen[i.id] ? '' : ' is-pre') + done + '" data-ic="' + esc(i.id) + '"><button type="button" class="v1-ic-main" data-open="idea:' + esc(a.key) + '" aria-haspopup="dialog">' +
       '<span class="ph-img v1-ic-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
@@ -1902,10 +1914,18 @@
   /* The plan bar's one line (9 Dec 2026, from testing: "0 of 7½ free days planned · 1 match" did not add up). Two counts a
      person can check against what they did: every match they're going to, wherever it is played, and everything else they
      have put on the plan. The strip under it shows the free time. */
+  /* 14 Dec 2026 (round 2 testing): the matches, then how many of the days have something on them, which the squares under it show
+     ("1 match · 4 of 9 days planned"; placeholder copy) */
+  function dayState(r) {
+    var ps = [r.am.s, r.pm.s, r.ev.s];
+    if (ps.indexOf('match') > -1) return 'match';
+    if (ps.indexOf('used') > -1) return 'used';
+    return ps.every(function (x) { return x === 'off'; }) ? 'off' : 'free';
+  }
   function sbSummary(g) {
     var going = tp.userMatches().filter(function (m) { return !m.f.a || hasTicket(m); }).length;
-    var things = state.added.filter(function (x) { return x.kind !== 'match' && !x.unplaced; }).length;
-    return (going ? going + (going === 1 ? ' match' : ' matches') : 'No matches') + ' \u00b7 ' + (things ? things + (things === 1 ? ' thing planned' : ' things planned') : 'nothing planned yet');
+    var planned = g.rows.filter(function (r) { var st = dayState(r); return st === 'match' || st === 'used'; }).length;
+    return (going ? going + (going === 1 ? ' match' : ' matches') : 'No matches') + ' \u00b7 ' + planned + ' of ' + g.rows.length + ' days planned';
   }
   tp.stayBar = function (tl, setValue, swap) {
     sbTl = tl; sbSet = setValue;
@@ -1915,8 +1935,10 @@
     if (!box) { box = document.createElement('span'); box.className = 'v1-tl-blocks'; strip.appendChild(box); }
     strip.classList.add('v1-stay-on');
     var h = '', n = 0, cls = [];
-    // Three marks a day, morning, daytime and night (12 Dec 2026)
-    g.rows.forEach(function (r) { h += '<span class="v1-tl-day">' + ['am', 'pm', 'ev'].map(function (b) { cls.push(r[b].s); return '<i class="v1-tl-b is-' + r[b].s + '" style="--i:' + Math.min(n++, 14) + '"></i>'; }).join('') + '</span>'; });
+    // One square a day, 12px (14 Dec 2026, round 2 testing; it was three marks a day, morning, daytime and night): a match day,
+    // a day with something planned, a free day, or a day away or unavailable
+    g.rows.forEach(function (r) { var st = dayState(r); cls.push(st); h += '<i class="v1-tl-b is-' + st + '" style="--i:' + Math.min(n++, 14) + '"></i>'; });
+    tl.style.setProperty('--tl-n', n); // on a desktop the squares keep their size and the end date follows them
     if (box.innerHTML !== h) {
       box.innerHTML = h;
       sbNewIdx = []; cls.forEach(function (c, k) { if (c === 'used' && sbPrevCls[k] !== undefined && sbPrevCls[k] !== 'used') sbNewIdx.push(k); });
