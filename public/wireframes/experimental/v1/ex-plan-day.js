@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-13 by npm run component:copy. Don't edit: change the master and copy again. master:a4d35e8a3caa copy:97ab55ffea86 */
+/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:4d4df59d4251 copy:ce98907044e3 */
 /* PLAN DAY (master, 10 Dec 2026, asked for): one day of the plan, as the Your plan sheet's List view draws it in a row and
    the day's own sheet draws it under its date. It draws from plain data only: the page works out what is on the day and
    hands it over as a day (below); the component knows nothing of the plan, the fixtures or what was clicked. Every action
@@ -25,7 +25,7 @@
      things     [thing]: the matches and anything planned that the blocks don't hold
                 { k: 'match', name, open: [attr, value], when, where, ko, watch, away, go: 'yes' | '', flags: [html, html], dist,
                   part: 'Morning' | 'Daytime' | 'Night' | '' (the part it kicks off in) }
-                { k: 'not', name, open, when, place, far, part }: a match on the day they are not going to, listed quietly in
+                { k: 'not', name, open, when, place, far, part, flags }: a match on the day they are not going to, listed quietly in
                   the part it kicks off in, so time order holds (11 Dec 2026, gestalt review)
                 { k: 'tbd', name, ko, when, where, dist }: a later round they have not picked
                 { k: 'item', id, name, img, open, sub, time, dist, clash, move: { can }, flash, card }: Change day opens the
@@ -69,8 +69,10 @@
       var mv2 = x.move || {};
       return '<li class="rb-it rb-it--c' + (x.flash ? ' is-flash' : '') + '" data-id="' + esc(x.id) + '"><span class="v1-bd-card"><span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib">' +
         '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button>' +
-        '<span class="v1-bd-tt">' + esc([x.sub, x.time].filter(Boolean).join(' \u00b7 ')) + '</span>' + dist(x.dist) + (x.clash ? '<span class="rb-m2 rb-clash">' + esc(x.clash) + '</span>' : '') + '</span>' +
-        menuHtml('it-' + x.id, x.name, '', (mv2.can ? '<button type="button" ' + MI + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button>' : '') + '<button type="button" ' + MI + ' data-dc-remove="' + esc(x.id) + '">Remove</button>') + '</span></li>';
+        '<span class="v1-bd-tt">' + esc([x.sub, x.time].filter(Boolean).join(' \u00b7 ')) + '</span>' + dist(x.dist) + (x.clash ? '<span class="rb-m2 rb-clash">' + esc(x.clash) + '</span>' : '') +
+        // Change day in view, as on an idea's card (14 Dec 2026, round 2 testing); Remove stays in the menu
+        (mv2.can ? '<span class="rb-acts v1-bd-acts"><button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></span>' : '') + '</span>' +
+        menuHtml('it-' + x.id, x.name, '', '<button type="button" ' + MI + ' data-dc-remove="' + esc(x.id) + '">Remove</button>') + '</span></li>';
     }
     if (x.k === 'item') {
       var mv = x.move || {}, h = '<li class="rb-it' + (x.flash ? ' is-flash' : '') + '" data-id="' + esc(x.id) + '"><span class="ph-img rb-img"' + img(x.img) + ' aria-hidden="true"></span><div class="rb-it-b">' +
@@ -142,12 +144,14 @@
       '<button type="button" class="rb-act" data-bd-rm="' + esc(x.id) + '"><span>Remove</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></div></span>';
     /* In the day's sheet (12 Dec 2026, asked for, a gestalt review): one compact card, its handle a strip inside its left edge,
        then the picture, the name with its day and how far. The actions are one quiet button that opens a small menu: the other
-       times and dates it can go to (Move to), Change day and Remove, so nothing needs a drag (WCAG 2.5.7) and the actions
+       times and dates it can go to (Move to) and Remove, so nothing needs a drag (WCAG 2.5.7) and the actions
        don't look like the name. Arriving from Change day, it is lifted for a moment with a line saying so */
     var menu = menuHtml(x.at, x.name, x.to && x.to.length ? '<span class="v1-bd-menu-h" role="presentation">Move to</span>' + x.to.map(function (t) { return '<button type="button" ' + MI + ' data-bd-to="' + esc(x.id + '|' + t.key) + '"><span class="visually-hidden">Move to </span>' + esc(t.lab) + '</button>'; }).join('') + '<span class="v1-bd-menu-sep" role="separator"></span>' : '',
-      '<button type="button" ' + MI + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button>' + '<button type="button" ' + MI + ' data-bd-rm="' + esc(x.id) + '">Remove</button>');
+      '<button type="button" ' + MI + ' data-bd-rm="' + esc(x.id) + '">Remove</button>');
+    // Change day in view on the card (14 Dec 2026, round 2 testing: it was behind the menu, and Kenji couldn't find how to move his item)
+    var chg = '<span class="rb-acts v1-bd-acts"><button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></span>';
     return '<span class="v1-bd-card' + (x.drag ? ' has-hdl' : '') + '">' + (x.drag ? '<span class="v1-bd-hdl" data-bd-hdl aria-hidden="true">' + GRIP + '</span>' : '') + pic +
-      '<span class="v1-bd-ib">' + nmC + (x.lift ? '<span class="v1-bd-hint">Drag it by the handle, or use the menu, to move it to another time or day.</span>' : '') + '</span>' + menu + '</span>';
+      '<span class="v1-bd-ib">' + nmC + chg + (x.lift ? '<span class="v1-bd-hint">Drag it by the handle, or use the menu, to move it to another time or day.</span>' : '') + '</span>' + menu + '</span>';
   }
   function fill(f) {
     if (!f) return '';
@@ -288,6 +292,10 @@
       '<div class="rb-ci-d" id="' + id + '"' + (on ? '' : ' hidden') + '>' + detail + '</div></div>';
   }
   function flagsOf(x) { return x.flags && x.flags[0] && x.flags[1] ? '<span class="tp-dc-flags" aria-hidden="true">' + x.flags[0] + x.flags[1] + '</span>' : ''; }
+  /* A knockout round has no flags yet: the diamond the calendars give the later rounds sits beside its name instead (14 Dec 2026,
+     round 2 testing) */
+  var KO_D = '<svg class="rb-c-ko" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 1l5 5-5 5-5-5z" fill="currentColor"/></svg>';
+  function markOf(x) { return flagsOf(x) || (x.k === 'tbd' || x.ko ? KO_D : ''); }
   function kickOf(x) { return String(x.when || '').replace(/ Sydney time$/, ''); }
   function cMatch(v, e) {
     var x = e.m;
@@ -296,13 +304,15 @@
       '<div class="rb-it-b">' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + (x.away ? '' : dist(x.dist)) +
       '<button type="button" class="rb-act rb-ci-more" ' + open(x.open) + ' aria-haspopup="dialog">Match details<span class="visually-hidden">: ' + esc(x.name) + '</span></button></div>' + watchBox(e.w), 'rb-ci--m');
   }
+  function chgDay(x) { return '<button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button>'; }
   function cIdea(v, x) {
     var lines = [x.span, x.tt, x.price].filter(Boolean);
     return cIt(v, x.at, '<span class="rb-ci-n">' + esc(x.name) + '</span>',
       '<span class="v1-bd-card rb-ci-card"><span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib">' +
       (lines.length ? '<span class="v1-bd-tt">' + esc(lines.join(' · ')) + '</span>' : '') + (x.blurb ? '<span class="rb-ci-p">' + esc(x.blurb) + '</span>' : '') +
-      '<button type="button" class="rb-act rb-ci-more" ' + open(x.open) + ' aria-haspopup="dialog">Details<span class="visually-hidden">: ' + esc(x.name) + '</span></button></span>' +
-      menuHtml('c-' + x.at, x.name, '', '<button type="button" ' + MI + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button><button type="button" ' + MI + ' data-bd-rm="' + esc(x.id) + '">Remove</button>') + '</span>');
+      // Details and Change day in view (14 Dec 2026, round 2 testing); Remove in the menu
+      '<span class="rb-acts"><button type="button" class="rb-act rb-ci-more" ' + open(x.open) + ' aria-haspopup="dialog">Details<span class="visually-hidden">: ' + esc(x.name) + '</span></button>' + chgDay(x) + '</span></span>' +
+      menuHtml('c-' + x.at, x.name, '', '<button type="button" ' + MI + ' data-bd-rm="' + esc(x.id) + '">Remove</button>') + '</span>');
   }
   function cThing(v, x) {
     if (x.k === 'item') {
@@ -310,8 +320,8 @@
       return cIt(v, 'i-' + v.d + '-' + x.id, '<span class="rb-ci-n">' + esc(x.name) + '</span>',
         '<span class="v1-bd-card rb-ci-card"><span class="ph-img rb-img v1-bd-img"' + img(x.img) + ' aria-hidden="true"></span><span class="v1-bd-ib">' +
         '<span class="v1-bd-tt">' + esc([x.sub, x.time].filter(Boolean).join(' · ')) + '</span>' + dist(x.dist) + (x.clash ? '<span class="rb-m2 rb-clash">' + esc(x.clash) + '</span>' : '') +
-        '<button type="button" class="rb-act rb-ci-more" ' + open(x.open) + ' aria-haspopup="dialog">Details<span class="visually-hidden">: ' + esc(x.name) + '</span></button></span>' +
-        menuHtml('c-' + v.d + '-' + x.id, x.name, '', (mv.can ? '<button type="button" ' + MI + ' data-open="move:' + esc(x.id) + '" aria-haspopup="dialog">Change day</button>' : '') + '<button type="button" ' + MI + ' data-dc-remove="' + esc(x.id) + '">Remove</button>') + '</span>',
+        '<span class="rb-acts"><button type="button" class="rb-act rb-ci-more" ' + open(x.open) + ' aria-haspopup="dialog">Details<span class="visually-hidden">: ' + esc(x.name) + '</span></button>' + (mv.can ? chgDay(x) : '') + '</span></span>' +
+        menuHtml('c-' + v.d + '-' + x.id, x.name, '', '<button type="button" ' + MI + ' data-dc-remove="' + esc(x.id) + '">Remove</button>') + '</span>',
         x.clash ? 'is-clash' : '');
     }
     if (x.k === 'match' || x.k === 'tbd') return cMatch(v, { m: x });
@@ -343,18 +353,22 @@
      idea is said once under Both days, then each day under its date with what else it holds */
   function cRow(v) {
     var vs = v.days || [v], Ps = vs.map(parts), on = !!v.compact.open, id = 'rbc-d-' + v.d, many = vs.length > 1;
-    var ms = [], seen = {}, n = 0;
+    var ms = [], nots = [], seen = {}, n = 0;
     Ps.forEach(function (P) {
-      P.blocks.forEach(function (b) { (b.ms || (b.m ? [{ m: b.m }] : [])).forEach(function (e) { if (e.m.k === 'match') ms.push(e.m); }); });
-      P.things.forEach(function (x) { if (x.k === 'match') ms.push(x); });
+      P.blocks.forEach(function (b) { (b.ms || (b.m ? [{ m: b.m }] : [])).forEach(function (e) { if (e.m.k === 'match') ms.push(e.m); else if (e.m.k === 'not' || e.m.k === 'tbd') nots.push(e.m); }); });
+      P.things.forEach(function (x) { if (x.k === 'match') ms.push(x); else if (x.k === 'not' || x.k === 'tbd') nots.push(x); });
       P.blocks.forEach(function (b) { if (b.s === 'used' && b.idea && !seen[b.idea.id]) { seen[b.idea.id] = 1; n++; } });
       P.things.concat(P.after).forEach(function (x) { if ((x.k === 'item' || x.k === 'night') && !seen[x.id || x.name]) { seen[x.id || x.name] = 1; n++; } });
     });
     var P0 = Ps[0], off = P0.blocks.filter(function (b) { return b.s === 'off'; })[0];
-    var mt = ms.length ? '<span class="rb-c-m">' + flagsOf(ms[0]) + '<span>' + esc(ms[0].name) + (kickOf(ms[0]) ? ' · ' + esc(kickOf(ms[0])) : '') + '</span>' + (ms.length > 1 ? '<span class="rb-c-x">+' + (ms.length - 1) + '</span>' : '') + '</span>' : '';
-    var cnt = n ? n + (n === 1 ? ' thing planned' : ' things planned') : ms.length ? '' : !many && off && !P0.blocks.some(function (b) { return b.s === 'free'; }) ? off.text : 'Nothing planned yet';
+    var mt = ms.length ? '<span class="rb-c-m">' + markOf(ms[0]) + '<span>' + esc(ms[0].name) + (kickOf(ms[0]) ? ' · ' + esc(kickOf(ms[0])) : '') + '</span>' + (ms.length > 1 ? '<span class="rb-c-x">+' + (ms.length - 1) + '</span>' : '') + '</span>' : '';
+    /* Round 2 testing (14 Dec 2026): a day with a match they are watching, not going to, says so ("Match to watch", placeholder) rather
+       than Nothing planned yet; a day with nothing on it shows its date only, no marks and no line */
+    if (!ms.length && nots.length) mt = '<span class="rb-c-m rb-c-m--w">' + markOf(nots[0]) + '<span>Match to watch: ' + esc(nots[0].name) + (kickOf(nots[0]) ? ',\u00a0' + esc(kickOf(nots[0])) : '') + '</span>' + (nots.length > 1 ? '<span class="rb-c-x">+' + (nots.length - 1) + '</span>' : '') + '</span>';
+    var bare = !n && !ms.length && !nots.length && !v.clash && !(off && !P0.blocks.some(function (b) { return b.s === 'free'; }));
+    var cnt = n ? n + (n === 1 ? ' thing planned' : ' things planned') : ms.length || nots.length || bare ? '' : !many && off ? off.text : '';
     var cl = v.clash ? '<span class="rb-c-cl">' + WARN + '<span>' + esc(v.clash.title) + '</span></span>' : '';
-    var mk = vs.map(function (x, k) { return marker(marks(Ps[k].blocks), many ? x.date.label + ': ' : ''); }).join('');
+    var mk = bare && !many ? '' : vs.map(function (x, k) { return marker(marks(Ps[k].blocks), many ? x.date.label + ': ' : ''); }).join('');
     var head = '<button type="button" class="rb-c-h" id="rb-r-' + v.d + '" data-rbc-day="' + v.d + '" aria-expanded="' + on + '" aria-controls="' + id + '">' +
       '<span class="rb-c-date">' + esc(v.date.label) + '</span>' + mt + cl +
       // A run's dates and each day's marks fill the line, so its count has a line of its own under them

@@ -125,17 +125,16 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await pd.locator('[data-pd-add]').first().click();
     const row = pd.locator('.v1-bd-b.has-img');
     await expect(row.locator('.v1-bd-img')).toBeVisible();
-    // Its actions are in one quiet menu (12 Dec 2026, asked for, a gestalt review): Change day opens its calendar, and Remove.
-    // It opens with focus on its first item, Escape closes it and focus goes back to the button, as does a tap outside
+    // Change day is in view on the card (14 Dec 2026, round 2 testing); the other times and Remove are in one quiet menu (12 Dec
+    // 2026, a gestalt review). It opens with focus on its first item, Escape closes it and focus goes back to the button, as does a tap outside
+    await expect(row.locator('.rb-act[data-open^="move:"]')).toBeVisible();
+    await expect(row.locator('[role="menuitem"][data-open^="move:"]')).toHaveCount(0);
     const more = row.locator('[data-bd-more]');
     await expect(row.locator('[data-bd-rm]')).toBeHidden();
     await more.click();
     await expect(more).toHaveAttribute('aria-expanded', 'true');
-    await expect(row.locator('[role="menuitem"][data-open^="move:"]')).toBeVisible();
     await expect(row.locator('[role="menuitem"][data-bd-rm]')).toBeVisible();
     await expect(row.locator('[role="menuitem"]').first()).toBeFocused();
-    await page.keyboard.press('ArrowDown');
-    await expect(row.locator('[role="menuitem"]').nth(1)).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(row.locator('[role="menu"]')).toBeHidden();
     await expect(more).toBeFocused();
@@ -163,10 +162,9 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await page.locator('#pc .v1-pc-d[data-z="11"]').click();
     const pd = page.locator('.pd');
     await pd.locator('[data-pd-add]').first().click();
-    const mv = pd.locator('.v1-bd-b.has-img [role="menuitem"][data-open^="move:"]');
+    const mv = pd.locator('.v1-bd-b.has-img .rb-act[data-open^="move:"]');
     const name = await pd.locator('.v1-bd-b.has-img .rb-nm').first().innerText();
-    await expect(mv.first()).toHaveText('Change day');
-    await pd.locator('.v1-bd-b.has-img [data-bd-more]').first().click();
+    await expect(mv.first()).toHaveText(/^Change day/);
     await mv.first().click();
     await settled(page);
     await expect(page.locator('#tp-pm-kind')).toHaveText('Move');
@@ -718,9 +716,13 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-empty|is-clash/);
     expect(await cal.locator('.v1-pc-d[data-z="15"]').evaluate((e) => getComputedStyle(e).borderTopColor)).toBe('rgba(0, 0, 0, 0)');
     expect(await cal.locator('.v1-pc-d[data-z="16"] .v1-pc-n').evaluate((e) => getComputedStyle(e).fontWeight)).toBe('400');
-    // The opening sentences sit above the calendar, quietly, with their controls
-    await expect(page.locator('#rb-nar-1')).toHaveText(/^You’re here between .+ to cheer on Wales\.$/);
-    expect(await page.locator('#rb-nar-1').evaluate((e) => getComputedStyle(e).fontSize)).toBe('16px');
+    // The opening sentences are not repeated in the sheet (14 Dec 2026, round 2 testing): it starts with the tabs, equal thirds, 36px
+    await expect(page.locator('#rb-nar-1')).toHaveCount(0);
+    const tabs = page.locator('.rb-view-b');
+    await expect(tabs).toHaveText(['Calendar', 'List', 'Map']);
+    expect(await tabs.first().evaluate((e) => e.offsetHeight)).toBe(36);
+    const ws = await tabs.evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().width)));
+    expect(Math.max(...ws) - Math.min(...ws)).toBeLessThanOrEqual(1);
     // Calendar or List, one at a time: the list is not under the calendar (9 Dec 2026)
     await expect(page.locator('#rb-list')).toBeHidden();
     await expect(page.locator('#tp-tl-share')).toBeVisible();

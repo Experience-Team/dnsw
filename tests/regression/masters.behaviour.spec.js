@@ -160,7 +160,7 @@ test.describe('Plan day on the test bed', () => {
     await expect((await draw(p, 'day=clash')).locator('[data-cl-done]')).toHaveCount(0);
     await expect((await draw(p, 'day=clash&pick=1')).locator('[data-cl-pick][aria-pressed="true"]')).toHaveCount(1);
     await expect((await draw(p, 'ideas=1')).locator('.v1-bd-fl .v1-ir')).toHaveCount(2);
-    await expect((await draw(p, 'plan=half')).locator('.v1-bd-mi[data-open="move:i:x"]')).toHaveAttribute('aria-haspopup', 'dialog');   // Change day, in the idea's menu, opens the page's calendar
+    await expect((await draw(p, 'plan=half')).locator('.rb-act[data-open="move:i:x"]')).toHaveAttribute('aria-haspopup', 'dialog');   // Change day, in view on the card (14 Dec 2026), opens the page's calendar
     const last = await draw(p, 'last=1');
     await expect(last.locator('[data-bd-stay-open]')).toHaveAttribute('aria-expanded', 'false');   // Stay longer, beside Heading home
     await expect(last.locator('.v1-stp')).toHaveCount(0);
