@@ -347,8 +347,9 @@ even when not asked.
 3. **Accessibility target: WCAG 2.2 AA, not AAA.** Size controls to AA: at least 24px to tap (2.5.8), with
    36px as the usual button height, rather than the 44px AAA size. Don't pad tap areas out to 44px. For example,
    buttons in the Pick your team prototype were moved from 44px to 36px.
-4. **White space groups what belongs together.** Use one spacing rhythm on the 4px scale, so distance shows how things
-   relate: tight inside a component (4 to 16px), 24px between parts of one family, 48px between families and before
-   each section's rule, and the largest break after the hero. Pairs that belong together sit closer than their
+4. **White space groups what belongs together.** Use one spacing rhythm on Figma's scale (4, 12, 16, 20, 28, 52, 100,
+   plus 8 and 64 where Figma has no step; agreed 14 Dec 2026), so distance shows how things relate: tight inside a
+   component (4 to 16px), 20 to 28px between parts of one family, 52px between families and before each section's rule,
+   and the largest break after the hero. Pairs that belong together sit closer than their
    neighbours (a slogan and its event line). Prefer space to boxes and dividers for grouping. For example, the hand of
    cards, the map and the match cards read as one block until 48px separated them.
