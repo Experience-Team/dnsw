@@ -252,11 +252,11 @@ for (const key of Object.keys(CFG.components['drop-goal'].in)) {
   });
 }
 
-// Buttons are pills against the square cards (3 Dec 2026): the map's chips and toggles (master) and the page's own buttons are
-// round in every prototype, while tags and the cards around them stay square
+// Buttons read --radius-btn: pills against the square cards in Phase 1 (3 Dec 2026), square as the hi-fi Figma in Phase 2
+// (14 Dec 2026). The map's chips and toggles (master) and the page's own buttons follow it; the cards stay square
 for (const key of Object.keys(CFG.components['where-the-matches'].in)) {
   const p = settings('where-the-matches', key), P = p.prefix;
-  test(`Buttons are pills, in ${p.name}: the map's chips and toggles and the page's buttons, not its cards`, async ({ page }) => {
+  test(`Buttons follow --radius-btn, in ${p.name}: the map's chips and toggles and the page's buttons, square cards`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(`/wireframes/${p.page}?phone&reset`);
     // With no team the split filters (3 Dec 2026) have no chips: the city buttons on the map are the pills there
@@ -266,7 +266,8 @@ for (const key of Object.keys(CFG.components['where-the-matches'].in)) {
       const rad = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).borderTopLeftRadius : null; };
       return { chip: rad(chipSel), toggle: rad(`.${P}wm-swb`), full: rad(`.${P}wm-full`), cta: rad('.tp-home-cta'), card: rad(`.${P}wm-m`) };
     }, [P, chipSel]);
-    expect(r).toEqual({ chip: '999px', toggle: '999px', full: '999px', cta: '999px', card: '0px' });
+    const btn = p.page.includes('experimental') ? '0px' : '999px';
+    expect(r).toEqual({ chip: btn, toggle: btn, full: btn, cta: btn, card: '0px' });
   });
 }
 
