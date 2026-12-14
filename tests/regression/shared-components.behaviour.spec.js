@@ -405,8 +405,10 @@ for (const key of Object.keys(CFG.components.articles.in)) {
         await expect(tiles.nth(i)).toHaveClass(img ? /^tp-read$/ : /tp-read--text/);
         await expect(tiles.nth(i).locator('.tp-read-m')).toHaveText(/^\d+ min read$/);   // every article has its body (8 Dec 2026)
       }
-      // a text-only tile has a 1px rule above it and room under the rule
-      for (const st of await page.locator('#tp-reads .tp-read--text').evaluateAll((els) => els.map((e) => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderTopStyle, getComputedStyle(e).paddingTop]))) expect(st).toEqual(['1px', 'solid', '12px']);
+      // a text-only tile has a rule above it and room under the rule: 1px and 12px in Phase 1; in Phase 2 (Figma's editorial
+      // cards, 14 Dec 2026) every tile has the cards' 2px rule and 20px padding, text only or not
+      const rule = p.page.includes('experimental') ? ['2px', 'solid', '20px'] : ['1px', 'solid', '12px'];
+      for (const st of await page.locator('#tp-reads .tp-read--text').evaluateAll((els) => els.map((e) => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderTopStyle, getComputedStyle(e).paddingTop]))) expect(st).toEqual(rule);
       await tiles.first().locator('.tp-read-a').click();
       await expect(page.locator('#tp-article .tp-art-h')).toHaveText(shown[0]);
       await expect(page.locator('#tp-article .tp-art-tbc')).toHaveCount(0);

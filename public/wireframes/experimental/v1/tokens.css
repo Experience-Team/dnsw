@@ -157,6 +157,13 @@
   --btn-off-bg: color-mix(in srgb, var(--rwc-black) 10%, var(--rwc-white)); --btn-off-ink: color-mix(in srgb, var(--rwc-black) 28%, var(--rwc-white));
   --btn-off-line: color-mix(in srgb, var(--rwc-black) 25%, var(--rwc-white));
   --btn-h: 40px;   /* Figma md; sm 32, lg 48, xl 56 */
+  /* Cards, as the Figma Cards page (526:5554, 14 Dec 2026): editorial cards (the article grid) and takeover cards (At a glance) */
+  --card-rule: 2px solid var(--rwc-black);   /* the 2px Black rules between editorial cards */
+  --card-pad: var(--space-5);                /* editorial card padding on a phone (Figma 20) */
+  --card-pad-lg: 40px;                       /* editorial card padding on desktop and takeover padding on a phone (Figma 40) */
+  --card-img-ratio: 353 / 400;               /* the editorial card's picture (Figma 353 x 400 on a phone) */
+  --takeover-bg: var(--rwc-yellow);
+  --takeover-ink: var(--rwc-black);
   --border-loose: solid;         /* the wireframe's rough dashed "not a team" lines */
 }
 
