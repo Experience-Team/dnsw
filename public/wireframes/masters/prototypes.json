@@ -398,7 +398,7 @@
         }
       },
       "why": {
-        "all": "Share and export options (3 Dec 2026, asked for): the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, and the rule that Share (the phone's own share options) shows on phones only. From the old Phase 2's (agreed 3 Dec 2026), so Phase 1 takes its icons, the panel under a row, the toast and Send again. Each page keeps the sheet the options open in and what its plan holds (the text formats, table, calendar and maps lists, link), handed over as src.",
+        "all": "Share and export options (3 Dec 2026, asked for): the options in one list (Share, Copy link, Email, Copy plan, Download table, Copy for a spreadsheet; group headings dropped 14 Dec 2026), their panels, actions, ticks and toast, and the rule that Share (the phone's own share options) shows on phones only. From the old Phase 2's (agreed 3 Dec 2026), so Phase 1 takes its icons, the panel under a row, the toast and Send again. Each page keeps the sheet the options open in and what its plan holds (the text formats, table, calendar and maps lists, link), handed over as src.",
         "experimental": "Phase 2 keeps its tp-ss ids and classes and the v1- file name (from the old Phase 2), which its page, annotations and tests use."
       }
     },

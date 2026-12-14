@@ -530,11 +530,11 @@ async function openShare(page, key, size) {
 for (const key of Object.keys(CFG.components['share-options'].in)) {
   const p = settings('share-options', key), P = p.prefix + 'ss-';
   test.describe(`Share and export options, in ${p.name}`, () => {
-    test('the same groups and rows; Share only on a phone, Download table only on desktop', async ({ page }) => {
+    test('the same rows, in one list; Share only on a phone, Download table only on desktop', async ({ page }) => {
       for (const [size, phone] of [[PHONE, true], [{ width: 1440, height: 900 }, false]]) {
         await openShare(page, key, size);
         const opts = page.locator(`.${P}opts`);
-        await expect(opts.locator('.cn-sub')).toHaveText(['Share', 'Keep a copy', 'Open in your apps']);
+        await expect(opts.locator('.cn-sub')).toHaveCount(0);   // one list, no group headings (14 Dec 2026, round 2 testing)
         const names = await opts.locator(`.${P}row:visible .${P}row-name`).allTextContents();
         expect(names).toEqual([...(phone ? ['Share'] : []), 'Copy link', 'Email', 'Copy plan', ...(phone ? [] : ['Download table']), 'Copy for a spreadsheet']);   // a .csv is for a desktop (10 Dec 2026)
       }

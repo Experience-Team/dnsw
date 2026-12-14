@@ -21,7 +21,7 @@ own files) and a fix made once reaches every copy when it is copied. Phase 2 was
 | `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan |
 | `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes |
 | `section-links/` | Section links: a row of links to the page's sections, pinned to the top once the page is scrolled into, marking the section being read (`#__P__sl`; each page marks its sections with `data-__P__sl`) | yes | not yet |
-| `share-options/` | Share and export options: the options in three groups (Share, Keep a copy, Open in your apps), their panels, actions, ticks and toast, with Share on phones only (`__G__Share.create(src)`). From Phase 2's (3 Dec 2026) | yes, drilled down inside Your plan | yes (keeps `tp-ss`), stacked over the open plan |
+| `share-options/` | Share and export options: the options in one list (Share, Copy link, Email, Copy plan, Download table, Copy for a spreadsheet; group headings dropped 14 Dec 2026), their panels, actions, ticks and toast, with Share on phones only (`__G__Share.create(src)`). From Phase 2's (3 Dec 2026) | yes, drilled down inside Your plan | yes (keeps `tp-ss`), stacked over the open plan |
 | `plan-day/` | One day of the plan: the Your plan sheet's List view row (compact since 13 Dec 2026, `cRow`; a two-day idea's days are one row) and the day's own sheet, drawn from plain data (`window.__G__PlanDay`, 10 Dec 2026) | no (no days) | yes |
 | `match-sheet/` | A match's sheet: round, teams, where to watch it in NSW, facts, Add to my plan, Remove or Tickets, Add [team] to my teams, drawn from plain data (`window.__G__MatchSheet`, 14 Dec 2026). Opens from Home's match cards too (`where-the-matches`, `WMOPEN`) | no (cards open nothing) | yes |
 | `destinations/` | The free-day destinations (`concepts-destinations.js`, name kept; `window.cnDestinations`, data contract §19) | yes | yes (beside its page, `experimental/`) |
@@ -158,8 +158,9 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
 
 ## Share and export options
 
-- From Phase 2's Save & share (3 Dec 2026, asked for). The options in three groups: Share (Share, Copy link), Keep a copy (Email,
-  Copy plan) and Open in your apps (Download table, on desktop only since 10 Dec 2026, and Copy for a spreadsheet). Email and Copy plan open under their row, one at
+- From Phase 2's Save & share (3 Dec 2026, asked for). The options in one list (the group headings Share, Keep a copy and
+  Open in your apps were dropped on 14 Dec 2026, after round 2 of testing): Share, Copy link, Email, Copy plan, Download table
+  (on desktop only since 10 Dec 2026) and Copy for a spreadsheet. Email and Copy plan open under their row, one at
   a time; the same row closes it. Since 9 Dec 2026 (asked for) the calendar and map links are in Copy plan's full text, not in
   two options of their own: on screen each line that names a match or a thing has a quiet line of links under it (Calendar:
   Google, Outlook; Map: Google, Apple), found by the name the line uses, and anything no line names is listed after the text. The

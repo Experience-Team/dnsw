@@ -16,8 +16,9 @@ const DAY_HEAD = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+/;
 test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   test.use({ viewport: PHONE });
 
-  // 11 Dec 2026, asked for: Add on an idea's own sheet shows a small toast, only Go to the day
-  test('an idea\u2019s sheet: Add shows a toast that is only Go to the day, which opens the plan on that day', async ({ page }) => {
+  // 11 Dec 2026, asked for: Add on an idea's own sheet shows a small toast with Go to the day; since round 2 (14 Dec 2026) it
+  // says the sentence too, naming the day
+  test('an idea\u2019s sheet: Add shows a toast saying where it went, with Go to the day, which opens the plan on that day', async ({ page }) => {
     await toPlan(page);
     const card = page.locator('.v1-ic:not(.v1-ic--trip)').first();
     await card.locator('.v1-ic-main').click();
@@ -25,7 +26,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await page.locator('[data-pm-add]').click();
     const toast = page.locator('.tp-toast');
     await expect(toast.locator('.tp-toast-act')).toHaveText('Go to the day');
-    await expect(toast.locator('.tp-toast-txt')).toBeHidden();             // only the link: small and out of the way
+    await expect(toast.locator('.tp-toast-txt')).toHaveText(/ added to (Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ /);
     await toast.locator('.tp-toast-act').click();
     await settled(page);
     await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
@@ -297,7 +298,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#tp-pm-kind')).toHaveText('Choose a day');
     await page.locator('[data-pc-ok]').click();
     await expect(page.locator('#tp-pm-kind')).toHaveText(DAY_HEAD);
-    await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('Go to the day');   // 11 Dec 2026: only the link
+    await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('Go to the day');
     await settled(page);
     await expect(pd.locator('.pd-other .v1-ir-t', { hasText: name })).toHaveCount(0);
     await pd.locator('[data-pd-go="1"]').click();                       // the next day now holds it, with half the day free
@@ -1741,5 +1742,43 @@ test.describe('Phase 2: away days after round 2', () => {
     await expect(pm.locator('.v1-fo')).toContainText('Watch it at');
     await expect(pm.locator('.rb-nm--b', { hasText: 'Wales v Zimbabwe' })).toBeFocused();
     expect(errs).toEqual([]);
+  });
+});
+
+// 14 Dec 2026 (round 2 testing): Move keeps the part of the day where it can, never puts an idea over an hour away on a match
+// night, and says where it went; a two-day idea's toast names both days
+test.describe('Phase 2: Move after round 2', () => {
+  test.use({ viewport: PHONE });
+  test('a far night idea: match nights greyed with the reason, Moved to toast; a two-day idea names both days', async ({ page }) => {
+    await toPlanWith(page, ['Italy'], 'Sat 16 Oct', 'Wed 20 Oct', 'Newcastle');
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.locator('#pc .v1-pc-d[data-z="15"]').click();
+    await settled(page);
+    const pm = page.locator('#tp-pm');
+    const far = pm.locator('.pd-ideas li', { hasText: 'Dinner on the harbour at Circular Quay' });
+    await far.locator('[data-pd-add]').click();
+    await settled(page);
+    await pm.locator('[data-open^="move:"]').first().click();
+    await settled(page);
+    await expect(pm.locator('.v1-pc-far')).toContainText('Not on a match day');
+    await expect(pm.locator('[data-mv-day="16"]')).toBeDisabled();
+    await expect(pm.locator('[data-mv-day="16"]')).toHaveAttribute('aria-label', 'Sun 17 Oct, too far on a match day');
+    await pm.locator('[data-mv-day="17"]').click();
+    await pm.locator('[data-mv-ok]').click();
+    await settled(page);
+    await expect(page.locator('.tp-toast .tp-toast-txt')).toHaveText('Moved to Mon 18 Oct, night.');
+    // A two-day idea from its own sheet: the toast names both days
+    const two = pm.locator('.pd-ideas li', { hasText: 'Port Stephens' });
+    await two.locator('.v1-ir-t').click();
+    await settled(page);
+    await pm.locator('[data-pm-add]').click();
+    await expect(page.locator('.tp-toast .tp-toast-txt')).toHaveText(/^Port Stephens added to \w+ \d+ and \w+ \d+ Oct\.$/);
+    // and the copied plan lists it on both days
+    await page.locator('#tp-pm [data-pm-close]').click();
+    await settled(page);
+    await page.locator('#tp-tl-share').click();
+    await page.locator('#tp-ss-copy').click();
+    await expect(page.locator('#tp-ss-peek-text')).toContainText(/- \w+ \d+ and \w+ \d+ Oct: Port Stephens/);
   });
 });
