@@ -19,8 +19,8 @@ const shot = (page) => ({ mask: [page.locator('iframe[title^="Drop goal playing 
 // Home / Plan / Play bar is at full size or shrunk depending on which way the last scroll on the way there went (14 Dec
 // 2026: the phone plan-map shot failed on the bar alone). Added to the page rather than passed as the shot's `style`,
 // which the config's stylePath overrides (the photos had not been hidden at all). PR 882: the stadium pictures behind the
-// desktop share sheet shifted too, so every picture in the page behind goes
-const hideBehind = (page) => page.addStyleTag({ content: '#tp-phone > .cn-body img, #tp-phone .v1-ic-img, #tp-phone .tp-cap-wrap, #tp-phone .tp-cap-wrap * { visibility: hidden !important; transition: none !important; }' });
+// desktop share sheet shifted too, so every picture in the page behind goes; PR 884: the idea pictures drawn as backgrounds too
+const hideBehind = (page) => page.addStyleTag({ content: '#tp-phone > .cn-body img, #tp-phone > .cn-body .ph-img, #tp-phone .v1-ic-img, #tp-phone .tp-cap-wrap, #tp-phone .tp-cap-wrap * { visibility: hidden !important; transition: none !important; }' });
 
 // The questions, one step at a time (Wales, 13 to 20 Oct, Sydney CBD), as toPlan walks them
 const ask = async (page) => { await page.goto(URL); await settle(page); await page.getByText('Plan your 3rd half', { exact: true }).first().click(); await settle(page); };

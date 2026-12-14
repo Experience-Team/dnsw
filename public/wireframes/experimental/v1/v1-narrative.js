@@ -22,7 +22,7 @@
   sec.className = 'tp-sec v1-nar'; sec.id = 'v1-nar'; sec.tabIndex = -1; sec.setAttribute('aria-labelledby', 'v1-nar-title');
   var ICO = function (d) { return '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; };
   var I_EXP = ICO('M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9'), I_X = ICO('M3.5 3.5l9 9M12.5 3.5l-9 9'), I_PLUS = ICO('M8 3.5v9M3.5 8h9'), I_MINUS = ICO('M3.5 8h9'), I_DOWN = ICO('M8 3v10M4 9l4 4 4-4');
-  var SW = [['plan', 'My plan'], ['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']];
+  var SW = [['plan', 'My plan'], ['ideas', 'Ideas'], ['fans', 'Fan zones and screenings']];
   sec.innerHTML = '<h2 class="visually-hidden" id="v1-nar-title">Your trip</h2>' +
     '<p class="v1-nar-s" id="v1-nar-s1"></p><p class="v1-nar-s" id="v1-nar-s2"></p>' +
     '<div class="v1-tm-sw" role="group" aria-label="Show on the map">' + SW.map(function (x) { return '<button type="button" class="v1-tm-swb" data-tm-sw="' + x[0] + '" aria-pressed="' + (x[0] !== 'fans') + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('') + '</div>' +
@@ -59,7 +59,7 @@
   /* ---------- The trip map (27 Nov 2026): one map, the same closed or expanded ----------
      A drawn base map (ex-nsw-basemap.js) under named pins. It pans (drag), zooms (pinch, plus and minus) where it sits, and expanding
      it only makes it bigger and adds a close cross. Three switches above it add or remove pins: My plan (where they stay, each
-     ground or fan zone they are going to, anything they have added), Ideas (what the days below offer) and Fan zones and pubs
+     ground or fan zone they are going to, anything they have added), Ideas (what the days below offer) and Fan zones and screenings
      (v1-fanspots.js, sample). Every pin shown has its name beside it; a pin whose name has no clear place waits until they zoom in.
      A pin opens the page's own sheet for that place (see opens, below). */
   function px(ll) { return [(ll[1] - B.lon0) / (B.lon1 - B.lon0) * IW, (B.lat1 - ll[0]) / (B.lat1 - B.lat0) * IH]; }
@@ -67,7 +67,7 @@
      Newcastle readable, FIT_MAX stops two nearby places being over-zoomed when the map frames itself, S_MAX is as close as
      the drawing is worth looking at. Framed by itself, nothing sits closer than EDGE to the map's edge or under the controls. */
   var S_MIN = .3, S_MAX = 32, FIT_MAX = 10, EDGE = 24, CTL = 44, NEAR_KM = 40;
-  var X0 = px([0, 150.3])[0], X1 = px([0, 152.6])[0], Y0 = px([-32.45, 0])[1], Y1 = px([-34.75, 0])[1];
+  var X0 = px([0, 149.9])[0], X1 = px([0, 152.7])[0], Y0 = px([-32.3, 0])[1], Y1 = px([-34.75, 0])[1];
   var sw = { plan: true, ideas: true, fans: false }, cam = null, userMoved = false, full = false, busy = false;
   var back = null, ownSig = '', lastW = 0, lastH = 0, L = null, P0 = [], pinEls = {}, side = {};
   var SPOTS = window.v1FanSpots || [], KINDS = window.v1FanKinds || {};
@@ -506,6 +506,8 @@
   box.addEventListener('pointerdown', function (e) {
     if (busy || e.target.closest('.v1-tm-ctl, .v1-tm-back, .v1-tm-more, .v1-tm-sw')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // On a phone the small map lets one finger scroll the page past it (round 2 testing, 14 Dec 2026); a tap opens it full screen, where it pans and pinches (and so does the plan's Map view)
+    if (e.pointerType === 'touch' && !full && !mode) return;
     ptrs[e.pointerId] = local(e); nPtr = Object.keys(ptrs).length;
     cancelAnimationFrame(anim);
     if (nPtr === 1) drag = { at: ptrs[e.pointerId], cam: { x: cam.x, y: cam.y, s: cam.s }, moved: false, id: e.pointerId };
@@ -655,9 +657,12 @@
     // so they settle it here (11 Dec 2026, approved; it was a line of words only)
     var h = tp.clashPanel ? tp.clashPanel(b.day) : '';
     // 1. The opening sentence: the match, today or tonight, the ground, and how far from where they stay
-    var np = K.nearerPlace(venue), pp = np && G.places[np], tt = travelPhrase(pp && vv ? K.ttBetween(pp, vv) : ''), two = K.placesOf().length > 1;
-    h += '<p class="v1-md-s v1-tl-open">It’s ' + matchLink(m) + (ko === null ? '' : ko < 17 * 60 ? ' today' : ' tonight') + ' at ' + esc(VN(venue)) +
-      (tt ? ', ' + K.gap(tt) + ' from ' + (two && np ? esc(np) : 'where you’re staying') + '.' : '.') + '</p>';
+    /* Round 2 testing (14 Dec 2026): the kick-off time instead of "today" or "tonight" (a 5:15pm kick-off read as "tonight"), and the
+       journey the Getting there and back sheet gives, so the day and the sheet say the same thing */
+    var np = K.nearerPlace(venue), two = K.placesOf().length > 1, rt = K.goRoute(f);
+    var tt = rt && rt.mins ? (rt.mode === 'Walk' ? 'a ' + K.mins(rt.mins) + ' walk' : 'about ' + K.mins(rt.mins) + ' by ' + rt.mode.toLowerCase()) : '';
+    h += '<p class="v1-md-s v1-tl-open">It’s ' + matchLink(m) + ' at ' + esc(VN(venue)) + (ko === null ? '' : ', kick-off ' + esc(clock(ko))) +
+      (tt ? '. ' + K.gap(tt.charAt(0).toUpperCase() + tt.slice(1)) + ' from ' + (two && np ? esc(np) : rt.fromDefault && !K.placesOf().length ? esc(rt.from) : 'where you’re staying') + '.' : '.') + '</p>';
     // 2. The timeline
     var out = [];
     (tp.secondOn ? tp.secondOn(b.day) : []).filter(function (st) { return st.state === 'B'; }).forEach(function (st) { out.push(earlier(st)); });

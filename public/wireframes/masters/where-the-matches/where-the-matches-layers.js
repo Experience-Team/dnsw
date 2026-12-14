@@ -26,7 +26,7 @@
      where the map is looking: the map frames the stadiums on show and, while Ideas is on, their cities' ideas (3 Dec 2026), and an idea or fan spot inside that view gets a small
      pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
      first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
-  var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']], layer = { ideas: true, fans: false };
+  var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and screenings']], layer = { ideas: true, fans: false };
   // FANS: false in Phase 1, which has no fan zone or pub data yet (3 Dec 2026, asked for), so the layer is left out there
   if (!__FANS__) LAYERS = LAYERS.filter(function (x) { return x[0] !== 'fans'; });
   var GEO = window.cnGeo, GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.__SPOTG__FanSpots || [], SKIND = window.__SPOTG__FanKinds || {};
@@ -250,7 +250,7 @@
         var k = sw.getAttribute('data-__P__wm-layer'); layer[k] = !layer[k]; sw.setAttribute('aria-pressed', layer[k]);
         drawKey(); drawDots(); core.placeNames(true);
         if (k === 'ideas') core.refit();   // the view takes the ideas in, or goes back to the stadiums, gliding there
-        tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and pubs') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
+        tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and screenings') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
         return true;
       }
       var dot = e.target.closest('[data-__P__wm-dot]');

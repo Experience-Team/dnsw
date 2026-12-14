@@ -2103,14 +2103,16 @@
     notesOnly();
   }
   tlToggle.addEventListener('click', function () { if (tlDragged) { tlDragged = false; return; } tlSetOpen(!tlOpen); });
-  // Drag the sheet by its bar (the handle is on it): open, down past a third (or a flick) closes; collapsed, up opens.
-  // A tap still toggles; a move of 6px or more is a drag, and its click is ignored.
+  // Drag the sheet by its bar (the handle is on it): open, down past a third (or a flick) closes. Collapsed, only a tap opens it
+  // (round 2 testing, 14 Dec 2026: a swipe up to scroll the page that began on the bar opened the plan), and a swipe on it
+  // scrolls the page instead. A move of 6px or more is a drag, and its click is ignored.
   var tlDrag = null, tlDragged = false;
   function tlTravel() { return parseFloat(getComputedStyle(tl).getPropertyValue('--tl-p')) || 420; }
   tlToggle.addEventListener('pointerdown', function (e) {
     if (!tlOn || stackEl || wide() || (e.pointerType === 'mouse' && e.button !== 0)) return; // the desktop rail does not drag
     tlFit();
-    tlDrag = { y: e.clientY, t: e.timeStamp, dy: 0, open: tlOpen, id: e.pointerId, moved: false };
+    var sc = phoneEl.querySelector('.cn-body');
+    tlDrag = { y: e.clientY, t: e.timeStamp, dy: 0, open: tlOpen, id: e.pointerId, moved: false, sc: sc, top: sc ? sc.scrollTop : 0 };
     tlDragged = false;
     try { tlToggle.setPointerCapture(e.pointerId); } catch (err) {} // so a quick drag that leaves the bar still counts
   });
@@ -2120,8 +2122,9 @@
     if (!tlDrag.moved) {
       if (Math.abs(dy) < 6) return;
       tlDrag.moved = true;
-      tl.classList.add('is-dragging');
+      if (tlDrag.open) tl.classList.add('is-dragging');
     }
+    if (!tlDrag.open) { if (tlDrag.sc) tlDrag.sc.scrollTop = tlDrag.top - dy; return; }
     var P = tlTravel();
     tlDrag.dy = dy; tlDrag.t2 = e.timeStamp;
     tl.style.transform = 'translateY(' + Math.max(0, Math.min(P, (tlDrag.open ? 0 : P) + dy)) + 'px)';
@@ -2133,7 +2136,6 @@
     var P = tlTravel(), v = d.dy / Math.max(1, e.timeStamp - d.t);
     tl.classList.remove('is-dragging'); tl.style.transform = ''; // springs from where it was let go
     if (d.open && (d.dy > P / 3 || (v > .6 && d.dy > 24))) tlSetOpen(false);
-    else if (!d.open && (-d.dy > P / 3 || (v < -.6 && d.dy < -24))) tlSetOpen(true);
   }
   tlToggle.addEventListener('pointerup', tlLetGo); tlToggle.addEventListener('pointercancel', tlLetGo);
   // The close cross on the plan's title row (26 Nov 2026): closes the plan, drill levels and all, and returns focus to the bar

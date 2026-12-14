@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:660dcd7aaff9 copy:5e83a82c90a0 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:b43b666e031a copy:e37a4108fb41 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -27,7 +27,7 @@
      where the map is looking: the map frames the stadiums on show and, while Ideas is on, their cities' ideas (3 Dec 2026), and an idea or fan spot inside that view gets a small
      pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
      first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
-  var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and pubs']], layer = { ideas: true, fans: false };
+  var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and screenings']], layer = { ideas: true, fans: false };
   // FANS: false in Phase 1, which has no fan zone or pub data yet (3 Dec 2026, asked for), so the layer is left out there
   if (!(window.v2Fans === true)) LAYERS = LAYERS.filter(function (x) { return x[0] !== 'fans'; });
   var GEO = window.cnGeo, GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.v2FanSpots || [], SKIND = window.v2FanKinds || {};
@@ -251,7 +251,7 @@
         var k = sw.getAttribute('data-v2-wm-layer'); layer[k] = !layer[k]; sw.setAttribute('aria-pressed', layer[k]);
         drawKey(); drawDots(); core.placeNames(true);
         if (k === 'ideas') core.refit();   // the view takes the ideas in, or goes back to the stadiums, gliding there
-        tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and pubs') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
+        tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and screenings') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
         return true;
       }
       var dot = e.target.closest('[data-v2-wm-dot]');
