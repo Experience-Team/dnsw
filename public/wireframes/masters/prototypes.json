@@ -319,11 +319,10 @@
         "header.css"
       ],
       "in": {
-        "phase1": [],
-        "experimental": []
+        "phase1": []
       },
       "why": {
-        "all": "The site header: the host city lockup far left, The Third Half logo far right. From Phase 1's (2 Dec 2026, asked for): the old Phase 2 and this one had the logo on the left and a larger lockup line."
+        "all": "The site header: the host city lockup far left, The Third Half logo far right. From Phase 1's (2 Dec 2026, asked for): the old Phase 2 and this one had the logo on the left and a larger lockup line. Phase 2 left it on 15 Dec 2026 for Figma's colour-block bar (frame.html)."
       }
     },
     "play-section": {

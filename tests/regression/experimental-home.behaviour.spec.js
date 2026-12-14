@@ -269,17 +269,17 @@ test.describe('Phase 2: Pick another team', () => {
   });
 });
 
-// 3 Dec 2026 (asked for, Figma 591:3347): on Home the tabs float over the top of the hero picture, and the picture starts
-// straight under the header, on a phone and in the phone frame beside the viewer on a desktop
+// 15 Dec 2026 (Figma Navigation 526:711): on Home the picture starts straight under the bar, on a phone and in the phone frame
+// beside the viewer on a desktop (it replaced the tabs floating over the picture, 3 Dec 2026)
 test.describe('Phase 2: the hero meets the header', () => {
   for (const [size, q] of [[{ width: 390, height: 844 }, '?phone&theme=hifi&reset'], [{ width: 1440, height: 900 }, '?theme=hifi&reset']]) {
-    test(`the tabs sit over the picture, which butts up against the header (${size.width} wide)`, async ({ page }) => {
+    test(`the picture butts up against the bar (${size.width} wide)`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/wireframes/experimental/frame.html' + q);
       await expect(page.locator('#tp-phone .tp-home-hero')).toBeVisible();
-      const g = await page.evaluate(() => { const ph = document.getElementById('tp-phone'), n = ph.querySelector('.tp-cap-wrap').getBoundingClientRect(), h = ph.querySelector('.tp-home-hero').getBoundingClientRect(), t = ph.querySelector('.tp-top').getBoundingClientRect();
-        return { butts: Math.abs(h.top - t.bottom) <= 1, over: n.top > h.top && n.top < h.bottom }; });
-      expect(g).toEqual({ butts: true, over: true });
+      const g = await page.evaluate(() => { const ph = document.getElementById('tp-phone'), n = ph.querySelector('.tp-cap-wrap').getBoundingClientRect(), h = ph.querySelector('.tp-home-hero').getBoundingClientRect();
+        return { butts: Math.abs(h.top - n.bottom) <= 1 }; });
+      expect(g).toEqual({ butts: true });
     });
   }
 });
@@ -303,4 +303,33 @@ test.describe('Phase 2: Drop goal\'s team step (3 Dec 2026)', () => {
       if (g.grid) for (const s of g.sides) expect(s).toBeGreaterThanOrEqual(8);
     });
   }
+});
+
+// 15 Dec 2026 (Figma Navigation 526:711): the bar. The section showing is marked; the bar goes up with the page on a scroll
+// down, comes back on a scroll up, and settles fully shown or fully hidden
+test.describe('Phase 2: the bar', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test('marks the section showing, and moves with the scroll', async ({ page }) => {
+    await page.goto('/wireframes/experimental/frame.html?phone&reset');
+    const bar = page.locator('#tp-phone .tp-cap-wrap'), top = () => bar.evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
+    await expect(page.locator('#tp-cap [aria-current="page"]')).toHaveText('Home');
+    await expect(page.locator('#tp-cap .tp-cap-i[data-view="plan"]')).toHaveAccessibleName('3rd half');
+    expect(await top()).toBe(56);
+    await page.mouse.move(195, 400);
+    await page.mouse.wheel(0, 20); await settled(page);
+    expect(await top()).toBe(56);                          // a short scroll down from the top settles it back
+    await page.mouse.wheel(0, 600); await settled(page);
+    expect(await top()).toBe(0);                           // scrolled down: gone
+    await page.mouse.wheel(0, -20); await settled(page);
+    expect(await top()).toBe(56);                          // a little way up: back
+    await page.locator('#tp-cap .tp-cap-i[data-view="plan"]').click();
+    await expect(page.locator('#tp-cap [aria-current="page"]')).toHaveAttribute('data-view', 'plan');
+    await expect(page).toHaveTitle(/^Plan your 3rd half/);
+  });
+  test('the logo goes to Home (15 Dec 2026)', async ({ page }) => {
+    await toPlan(page);
+    await page.getByRole('button', { name: 'The Third Half, Home' }).click();
+    await expect(page.locator('#tp-cap [aria-current="page"]')).toHaveText('Home');
+    await expect(page.locator('#tp-home')).toBeVisible();
+  });
 });

@@ -63,6 +63,11 @@ Switched on 14 Dec 2026 (the PR after PR 871), with these calls:
   each question, Black and 3px (phone) or 4px (desktop) when open or hovered, drawn inside the item so nothing moves.
   Phone: question 18 Bold (Figma's one 18), answer 16/22. Desktop: 876 wide, question 30 Bold, answer 20/28. The master
   (`masters/faqs`) is unchanged; the styles are Phase 2's own, so Phase 1 keeps its FAQs as they were.
+- Navigation (15 Dec 2026, Mopo chose Figma's bar, Figma Navigation 526:711): one row of colour blocks replaces the header
+  (host city lockup and logo) and the dark capsule nav. Yellow logo block (stacked logo on a phone, wordmark on desktop),
+  then Home purple, Plan your 3rd half orange, Play green, 22 Bold white capitals; 56px on a phone, 65px on desktop. The
+  section showing has a 4px Black rule along its foot (Figma has none). It moves with the scroll and settles shown or
+  hidden. Phase 2 no longer uses `masters/header`; Phase 1 still does.
 
 1. **Spacing matches Figma**: 4, 12, 16, 20, 28, 52, 100, in place of today's 4px scale (4, 8, 12, 16, 24, 32, 48, 64, 96).
    CLAUDE.md principle 4 (24 inside a family, 48 between families) needs rewording to the new steps when it lands.

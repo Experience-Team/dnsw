@@ -69,15 +69,6 @@
 .tp-home-sub { margin: 0; font-size: var(--fs-lg); line-height: 1.45; color: var(--c-ink-2); max-width: 40rem; }
 @media (min-width: 1024px) { .pv-device #tp-phone .tp-home-h1 { font-size: var(--fs-hero); max-width: 24ch; } .pv-device #tp-phone .tp-home-sub { font-size: var(--fs-xl); line-height: 1.5; } }
 
-/* Home on a phone (27 Nov 2026): the hero picture starts straight under the header, no gap, and the tabs pill floats over
-   its top edge. The pill's own height and its top margin are taken off the space below it, so the picture moves up under it */
-@media (max-width: 1023px) {
-  #tp-phone.is-home .tp-cap-wrap { margin-bottom: calc(-1 * (var(--space-3) + 44px)); }
-}
-/* The phone frame beside the viewer is a phone at any window size (3 Dec 2026, Figma 591:3347): the window-width rule above
-   never reached it on a desktop, so there the tabs sat in a band of their own above the picture */
-html:not(.pv-device) #tp-phone.is-home .tp-cap-wrap { margin-bottom: calc(-1 * (var(--space-3) + 44px)); }
-
 /* Home on a desktop (29 Nov 2026): the FAQs, the updates sign-up and Going with friends? sit on the page's centre, the same
    centre as the section tabs: heading, intro and the block each centred, the questions themselves still read from the left */
 @media (min-width: 1024px) {

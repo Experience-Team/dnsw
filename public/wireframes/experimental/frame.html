@@ -118,7 +118,6 @@
 <link rel="stylesheet" href="v1/v1-phase.css" />
 <link rel="stylesheet" href="v1/ex-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v1/ex-where-the-matches.css" />
-<link rel="stylesheet" href="v1/ex-header.css" />
 <link rel="stylesheet" href="v1/sb-play-section.css" />
 <link rel="stylesheet" href="v1/ex-where-the-matches-layers.css" />
 <link rel="stylesheet" href="v1/ex-idea-sheet.css" />
@@ -230,25 +229,21 @@
       <!-- Skip link: the bar is last in the markup, so keyboard users get there from the first Tab (only while the bar is up) -->
       <a class="tp-skip" id="tp-skip" href="#tp-tl-toggle" hidden>Go to your plan</a>
       <div class="cn-body tp-body">
-        <!-- Hero, from Figma node 309:644 (Option A / Lockup in header): the logo and a reserved host city lockup slot,
-             the event strip, a picture, the headline, one line on what the page does, the countdown and the one note
+        <!-- Hero, from Figma node 309:644 (Option A): the event strip, a picture, the headline, one line on what the page does, the countdown and the one note
              that every kick-off on the page is Sydney time, Pick your teams (down to the hand), and a second picture.
              Wireframe: both pictures are full-width grey blocks with an image icon. High fidelity: 182 x 102, offset
              left then right, as in Figma. The dates are the tournament's (1 Oct to 13 Nov), not Figma's 11 Oct to 3 Nov.
              The countdown runs to Australia v Hong Kong China, Perth Stadium, Fri 1 Oct 2027, 8:45pm Sydney time (AEST,
              UTC+10: daylight saving starts on 3 Oct). Add ?tp-now=2027-10-05T12:00:00%2B11:00 to see another moment. -->
-        <header class="tp-top" id="ex-top"></header><!-- The site header, drawn by v1/ex-header.js (the master in masters/header/, 2 Dec 2026) -->
-        <script src="v1/ex-header.js"></script>
-        <!-- Capsule nav (Option B2, step 1): the page's three sections in a dark capsule under the header. Items are
-             36px tall in a 44px capsule, per the page's WCAG 2.2 AA sizing (the brief's 44px items, 52px capsule, were
-             changed with the user's go-ahead). The selected item is a light pill that glides to whichever is picked.
-             Home (19 Nov, Figma 385:649) is built and opens first; Drop goal (21 Nov, Stage 1) shows the Third Half kick game,
-             unchanged, in an iframe in place of the planner. Order as in Figma: Home, Plan your 3rd half, Drop goal. Each tab keeps its own scroll position. Script at the end of this file. -->
+        <!-- The bar (Figma Navigation 526:711, 15 Dec 2026; it replaced the header with the host city lockup and the dark
+             capsule nav): The Third Half logo on yellow (it goes to Home, 15 Dec 2026), then Home, Plan your 3rd half and Play, each in its own colour. The
+             section showing is marked along its foot. Sticks to the top; scrolling down takes it up with the page and
+             scrolling up brings it back. Script: "The bar" at the end of this file. -->
         <div class="tp-cap-wrap">
+          <header class="tp-top" id="ex-top"><button type="button" class="tp-logo" data-view="event" aria-label="The Third Half, Home"><img class="tp-logo-s" src="assets/images/tth-stacked.svg" alt="" width="45" height="38"><img class="tp-logo-w" src="assets/images/tth-wordmark.svg" alt="" width="240" height="23"></button></header>
           <nav class="tp-cap" id="tp-cap" aria-label="Sections">
-            <span class="tp-cap-pill" id="tp-cap-pill" aria-hidden="true"></span>
             <button type="button" class="tp-cap-i is-on" data-view="event" aria-current="page">Home</button>
-            <button type="button" class="tp-cap-i" data-view="plan">Plan your 3rd half</button>
+            <button type="button" class="tp-cap-i" data-view="plan"><span class="tp-cap-desk">Plan your </span>3rd half</button>
             <button type="button" class="tp-cap-i" data-view="kick"><span class="tp-cap-phone">Play</span><span class="tp-cap-desk">Play Drop Goal</span></button>
           </nav>
         </div>
@@ -935,24 +930,24 @@
      screen. A point that starts with one of the LEADS words and a colon gets that word in bold. */
   var ALL = [
     // The page frame: tabs, hero, photos, countdown
-    { sel: "#tp-cap", title: "Tabs: Home, Plan your 3rd half, Play", points: [
-      "Three tabs in a dark capsule under the header. The page opens on Home.",
-      "Play does not swap the page (27 Nov 2026): it opens Drop goal over the whole screen, and the tab showing stays picked.",
-      "Each tab swaps the content in place. The header, the plan bar and the footer stay.",
-      "The light pill glides to the tab picked and the labels slide to their new widths, so nothing jumps.",
-      "Each tab keeps its own scroll position. The planner always comes back where it was left. Home and Play open at their top until they have been scrolled.",
-      "Once the header scrolls away the capsule floats 8px from the top with a shadow. It shrinks to 80% while scrolling down and comes back to full size on scrolling up, a tap or keyboard focus.",
-      "Labels always stay on one line. On narrow phones the space either side shrinks first, then the text, never below 13px. If even that will not fit, the capsule scrolls sideways.",
+    { sel: "#tp-cap", title: "The bar: Home, Plan your 3rd half, Play", points: [
+      "Figma Navigation (15 Dec 2026): one row of colour blocks across the top. The Third Half logo on yellow, then Home on purple, Plan your 3rd half on orange and Play on green, in 22 Bold white capitals. It replaced the header with the host city lockup and the dark capsule nav.",
+      "The section showing has a 4px Black rule along its foot. Figma has no picked state, so this is ours.",
+      "The logo goes to Home too (15 Dec 2026, asked for).",
+      "Play does not swap the page (27 Nov 2026): it opens Drop goal over the whole screen, and the tab showing stays marked.",
+      "Each tab swaps the content in place. The bar, the plan bar and the footer stay.",
+      "Each tab keeps its own scroll position. The planner always comes back where it was left. Home opens at its top until it has been scrolled.",
+      "It sticks to the top. Scrolling down takes it up with the page; scrolling up brings it back by as much as the page comes down. When scrolling stops part way it settles fully shown or fully hidden, the way the page was going. Keyboard focus brings it back.",
+      "The day headings in the plan stick just under it and follow it as it goes and comes back.",
       "It sits under the plan bar and every sheet, and steps aside while the day-by-day map is open. Links that jump down the page land below it.",
-      "Phones: the third tab says Play (its heading says Play Drop Goal). Desktop: Play Drop Goal, in the header bar between the logo and the host city lockup.",
+      "Phones (56px): the stacked logo, and the plan tab says 3rd half. Desktop (65px): the wordmark, Plan your 3rd half and Play Drop Goal. Figma says Third half and Play; we kept the site's own wording.",
       "Remembered: a reload stays on the tab that was showing (for that browser tab only). A fresh visit or a shared link opens on Home.",
       "Try it: ?view=plan opens the planner and ?view=kick opens Play.",
       "Screen readers: the current tab is announced as the current page, and the browser’s page title names the tab showing.",
-      "Sizes: a 44px capsule with 36px tabs, to WCAG 2.2 AA.",
-      "Open question: tabs that switch views, or links that scroll to sections? Also the corner shape, and whether Play stays (the capsule works with two tabs)."
+      "Contrast: white on orange, green and purple passes AA for large text (22 Bold) only."
     ] },
     { sel: "#tp-hero-title", at: "r", title: "Hero", points: [
-      "Top to bottom: the header (The Third Half logo and the host city lockup, which scrolls away), the tabs, the photo row, the slogan, the event line and one line on what the page does.",
+      "Top to bottom: the bar (The Third Half logo and the tabs), the photo row, the slogan, the event line and one line on what the page does.",
       "There is no button. The hand of team cards peeks in just under the last line and is the way in.",
       "Slogan: The Third Half belongs in NSW. Each sentence stays on one line; the text shrinks slightly if a line would otherwise wrap.",
       "Event line: Men’s Rugby World Cup, then 1 Oct–13 Nov ’27 and the countdown. Screen readers hear the dates in full.",
@@ -1924,13 +1919,12 @@
   var count = col.querySelector('.tp-count');
   if (count && window.MutationObserver) new MutationObserver(fit).observe(count, { childList: true, characterData: true, subtree: true });
 });
-/* Capsule nav (Option B2, step 1). Picking an item moves the light pill to it with an even glide, and the other
-   items slide to their new places (FLIP), so nothing jumps. Home shows in place of the planner; Plan your 3rd half
-   brings the planner back at the scroll position it was left at. Play opens the game over the page (v1/sb-play.js). */
+/* The bar (15 Dec 2026, Figma Navigation 526:711). Home shows in place of the planner; Plan your 3rd half brings the
+   planner back at the scroll position it was left at. Play opens the game over the page (v1/sb-play.js). */
 (function () {
   var phone = document.getElementById('tp-phone'), cap = document.getElementById('tp-cap');
   if (!phone || !cap) return;
-  var body = phone.querySelector('.cn-body'), pill = document.getElementById('tp-cap-pill');
+  var body = phone.querySelector('.cn-body');
   var items = [].slice.call(cap.querySelectorAll('.tp-cap-i')), wrap = cap.parentNode;
   var baseTitle = document.title;
   var home = document.getElementById('tp-home');
@@ -1939,10 +1933,8 @@
      replaced the hand on Home). Drop goal's team screen, the Add team sheet and the questions borrow it by its id and
      put it back themselves, so lend() has nothing to do; it is kept because they call it. */
   function lend() {}
-  /* Scroll per section: the planner always comes back where it was left. Home and Drop goal open at their
-     top the first time, and keep a position of their own only once the person has scrolled them; until then they open
-     at their top again. "Top" is where the page starts under the capsule: if the capsule is floating, it stays put and
-     the page starts below it; nearer the top of the screen the scroll stays as it is, so nothing jumps under a finger. */
+  /* Scroll per section: the planner always comes back where it was left. Home opens at its top the first time, and keeps
+     a position of its own only once the person has scrolled it; until then it opens at its top again. */
   var qv = /[?&]view=(plan|kick|home)\b/.exec(location.search);
   /* A reload (the browser's button, or pulling down on a phone) stays on the tab that was showing (22 Nov), kept for this
      browser tab only (sessionStorage). A fresh visit or a shared link still opens on Home, and ?view= still wins */
@@ -1957,79 +1949,35 @@
   function keepView() { try { sessionStorage.setItem(VKEY, view); } catch (e) {} }
   keepView();
   Y[view] = 0; touched[view] = true;
+  // The tab's full label as written (Plan your 3rd half, not the phone's 3rd half; innerText would give the bar's capitals)
+  function label(b) { return [].filter.call(b.childNodes, function (n) { return !(n.classList && n.classList.contains('tp-cap-phone')); }).map(function (n) { return n.textContent; }).join('').trim(); }
   function showView() {
     phone.classList.toggle('is-home', view === 'event');
     home.hidden = view !== 'event';
-    // The browser's page title names the tab showing (21 Nov), from the capsule's own labels so it follows the wording
-    var tabOn = cap.querySelector('.tp-cap-i[data-view="' + view + '"]'); if (tabOn) document.title = (tabOn.innerText || tabOn.textContent).trim() + ' \u00b7 ' + baseTitle; // the label showing (Play on phones, Play Drop Goal on the desktop website)
+    // The browser's page title names the tab showing (21 Nov), from the bar's own labels so it follows the wording
+    var tabOn = cap.querySelector('.tp-cap-i[data-view="' + view + '"]'); if (tabOn) document.title = label(tabOn) + ' \u00b7 ' + baseTitle;
   }
-  items.forEach(function (b) { var on = b.dataset.view === view; b.classList.toggle('is-on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  function mark() { items.forEach(function (b) { var on = b.dataset.view === view; b.classList.toggle('is-on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
+  mark();
   showView();
   if (view !== 'plan') window.dispatchEvent(new Event('resize')); // the hand lays itself out again in its new place
-  var still = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
-  // Fit the three labels on one line, each in its bold picked state in turn (the worst case), so the type never changes
-  // size as the pill moves. Space gives way before type does (16 Nov): the padding either side of each label shrinks from
-  // 12px towards 5px first, and only then does the text shrink, never below 13px. A 390 phone keeps 16px labels; a
-  // 320 phone keeps them at 13px or more rather than the 11px they used to drop to
-  function fitCap() {
-    cap.style.fontSize = ''; cap.style.removeProperty('--cap-pad'); cap.style.removeProperty('--cap-small'); cap.classList.remove('is-tight');
-    var room = cap.clientWidth - 8 - 2 * (items.length - 1), text = 0, n2 = 2 * items.length;
-    var was = items.filter(function (b) { return b.classList.contains('is-on'); })[0];
-    items.forEach(function (on) {
-      var t = 0;
-      items.forEach(function (b) { b.classList.toggle('is-on', b === on); b.style.flex = 'none'; var cs = getComputedStyle(b); t += b.scrollWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); });
-      text = Math.max(text, t);
-    });
-    items.forEach(function (b) { b.style.flex = ''; b.classList.toggle('is-on', b === was); });
-    var pad = Math.max(5, Math.min(12, Math.floor((room - text) / n2)));
-    if (pad < 12) cap.style.setProperty('--cap-pad', pad + 'px');
-    var scale = (room - n2 * pad) / text;
-    if (scale < 1) {
-      var px = Math.max(13, 16 * scale * 0.98);
-      cap.style.fontSize = px.toFixed(2) + 'px';
-      // Still too wide at 13px (a very narrow screen or large text): the capsule scrolls sideways rather than clipping
-      if (px === 13) cap.classList.add('is-tight');
-    }
-    // Scrolling down shrinks the bar to 80%, but never so far that a label reads smaller than 12px
-    var size = parseFloat(getComputedStyle(cap).fontSize);
-    if (size * 0.8 < 12) cap.style.setProperty('--cap-small', (12 / size).toFixed(3));
-  }
-  function place(anim) {
-    var on = cap.querySelector('.tp-cap-i.is-on');
-    pill.style.transition = anim && !still() ? '' : 'none';
-    pill.style.width = on.offsetWidth + 'px';
-    pill.style.transform = 'translateX(' + on.offsetLeft + 'px)';
-    if (!anim) { void pill.offsetWidth; pill.style.transition = ''; }
-    // A capsule that scrolls (very narrow screens) keeps the picked tab in view
-    if (cap.classList.contains('is-tight')) cap.scrollTo({ left: Math.max(0, on.offsetLeft - (cap.clientWidth - on.offsetWidth) / 2), behavior: anim && !still() ? 'smooth' : 'auto' });
-  }
-  function pick(v, from) {
+  function pick(v) {
     if (v === view) return;
-    var before = items.map(function (b) { return b.getBoundingClientRect().left; });
-    items.forEach(function (b) { var on = b.dataset.view === v; b.classList.toggle('is-on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    // The buttons swap widths: slide each from where it was so the labels glide rather than jump
-    if (!still()) items.forEach(function (b, i) {
-      var dx = before[i] - b.getBoundingClientRect().left; if (!dx) return;
-      b.style.transition = 'none'; b.style.transform = 'translateX(' + dx + 'px)';
-      void b.offsetWidth; b.style.transition = ''; b.style.transform = '';
-    });
-    place(true);
-    var leaving = view; view = v; keepView();
+    var leaving = view; view = v; keepView(); mark();
     var was = body.scrollTop;
     Y[leaving] = was;
-    var dock = phone.querySelector('.tp-top').offsetHeight + parseFloat(getComputedStyle(wrap).marginTop) - 8;
     showView();
     // A question step always opens at its top (9 Dec 2026, from testing: it opened part way down the teams after Home was scrolled)
-    body.scrollTop = v === 'plan' && window.tpFlowC && window.tpFlowC.step() ? 0 : touched[v] ? Y[v] : Math.min(was, dock);
+    body.scrollTop = v === 'plan' && window.tpFlowC && window.tpFlowC.step() ? 0 : touched[v] ? Y[v] : 0;
     window.dispatchEvent(new Event('resize')); // anything sized while hidden (the map, the hand) measures again
-    // The page swap moved the scroll itself: that is not the person scrolling, so the bar stays full size until they do
-    grow();
+    // The page swap moved the scroll itself: that is not the person scrolling, so the bar shows until they do
+    show();
   }
   phone.addEventListener('click', function (e) {
     var b = e.target.closest('[data-view]'); if (!b || !phone.contains(b)) return;
     // Play (27 Nov 2026): the game opens over the whole screen, where the person is; the tab showing does not change
     if (b.dataset.view === 'kick') { if (window.sbPlay) window.sbPlay.open(b.matches('button, a') ? b : document.querySelector('#tp-home-kick button.tp-home-cta')); return; }
-    pick(b.dataset.view, b);
+    pick(b.dataset.view);
   });
   // For the page's own jumps and toast links: the tab a section is in is shown first
   window.tpView = {
@@ -2038,50 +1986,52 @@
     reveal: function (el) { var v = el && el.closest('#tp-home') ? 'event' : 'plan'; if (v !== view) pick(v); },
     lend: lend
   };
-  fitCap(); place(false);
-  // The header's height, for the desktop website, where the tabs sit in the header bar between the logos (19 Nov)
-  var topEl = phone.querySelector('.tp-top');
-  function topH() { if (topEl.offsetHeight) phone.style.setProperty('--top-h', topEl.offsetHeight + 'px'); }
-  topH();
-  if (window.ResizeObserver) new ResizeObserver(topH).observe(topEl);
-  var capW = cap.clientWidth;
-  if (window.ResizeObserver) new ResizeObserver(function () { if (cap.clientWidth !== capW) { capW = cap.clientWidth; fitCap(); } place(false); }).observe(cap);
 
-  /* Floating bar (step 2). Stuck once its top reaches 8px. Scrolling down shrinks it to 80%, scrolling up brings it back
-     to full size; small jitters (under 6px) are ignored so it never flickers. It goes back to full size when focus
-     moves into it, and steps out of the way while the guided map of your days is on screen. tpCapRoom() tells the
-     page's own jumps (Pick your teams, See where to watch, Find your team) how much room to leave under it. */
-  var lastY = body.scrollTop, small = false, mapEl = null;
-  function onScroll() {
-    var y = body.scrollTop, bTop = body.getBoundingClientRect().top;
-    var stuck = y > 0 && wrap.getBoundingClientRect().top - bTop <= 8.5;
-    if (!stuck) { small = false; lastY = y; }
-    else if (Math.abs(y - lastY) >= 6) { small = y > lastY; lastY = y; }
+  /* Moving with the scroll (CLAUDE.md check 1). The bar sticks to the top. Scrolling down takes it up by as much as the
+     page rises; scrolling up brings it back by as much as the page comes down; when scrolling stops part way it settles
+     fully shown or fully hidden, the way the page was going. It shows while keyboard focus is in it, and steps out of the way
+     while the guided map of your days is on screen. --bar-shown (how much of it shows) lets the day headings stick
+     under it. tpCapRoom() tells the page's own jumps how much room to leave under it. */
+  var lastY = body.scrollTop, off = 0, mapEl = null, settleT = 0, down = false;
+  function h() { return wrap.offsetHeight; }
+  function paint() {
+    wrap.style.transform = off ? 'translateY(' + (-off) + 'px)' : '';
+    phone.style.setProperty('--bar-shown', Math.max(0, h() - off) + 'px');
+  }
+  function keyFocus() { var a = document.activeElement; return !!(a && wrap.contains(a) && a.matches(':focus-visible')); }
+  function away() {
     mapEl = mapEl || document.getElementById('tp-map');
     var stage = mapEl && !mapEl.hidden && mapEl.querySelector('.tp-map-stage');
-    var away = !!(stage && phone.classList.contains('tp-map-on') && stage.getBoundingClientRect().top - bTop < 64);
-    if (away && keyFocus()) away = false;
-    wrap.classList.toggle('is-stuck', stuck);
-    wrap.classList.toggle('is-small', stuck && small && !keyFocus());
-    wrap.classList.toggle('is-away', away);
+    return !!(stage && phone.classList.contains('tp-map-on') && stage.getBoundingClientRect().top - body.getBoundingClientRect().top < 64) && !keyFocus();
   }
+  function onScroll() {
+    var y = body.scrollTop, dy = y - lastY; lastY = y; if (dy) down = dy > 0;
+    wrap.classList.remove('is-settling');
+    off = keyFocus() ? 0 : Math.max(0, Math.min(h(), off + dy, y));
+    if (away()) off = h();
+    wrap.classList.toggle('is-away', off >= h());
+    paint();
+    clearTimeout(settleT); settleT = setTimeout(settle, 140);
+  }
+  function settle() {
+    if (!off || off >= h()) return;
+    wrap.classList.add('is-settling');
+    off = down && body.scrollTop >= h() ? h() : 0;   // the way it was going: down hides it, up shows it
+    wrap.classList.toggle('is-away', off >= h());
+    paint();
+  }
+  function show() { off = 0; lastY = body.scrollTop; wrap.classList.remove('is-away'); paint(); }
   body.addEventListener('scroll', onScroll, { passive: true });
-  // A tap on the bar brings it back to full size (with the same glide), and the next scroll down shrinks it again.
-  // Keyboard focus keeps it full while focus is in it; a tap leaves the button focused, but that is not keyboard focus,
-  // so it no longer holds the bar open (it used to, and the bar stopped shrinking after a tap).
-  function keyFocus() { var a = document.activeElement; return !!(a && wrap.contains(a) && a.matches(':focus-visible')); }
-  function grow() { small = false; lastY = body.scrollTop; onScroll(); }
-  wrap.addEventListener('pointerdown', grow);
+  wrap.addEventListener('focusin', function () { if (keyFocus()) { wrap.classList.add('is-settling'); show(); } });
   // The person scrolled this section themselves (wheel, touch, keys or the scrollbar), so it keeps its own position
   function mine() { touched[view] = true; }
   body.addEventListener('wheel', mine, { passive: true });
   body.addEventListener('touchmove', mine, { passive: true });
   body.addEventListener('keydown', function (e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) mine(); });
   body.addEventListener('pointerdown', function (e) { if (e.target === body) mine(); });
-  wrap.addEventListener('focusin', function () { if (keyFocus()) grow(); });
-  window.tpCapRoom = function () { return wrap.classList.contains('is-away') ? 0 : wrap.offsetHeight + 16; };
-  onScroll();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitCap(); place(false); });
+  window.tpCapRoom = function () { return off >= h() ? 0 : h() + 16; };
+  if (window.ResizeObserver) new ResizeObserver(paint).observe(wrap);
+  paint();
 })();
 </script>
 <script>
