@@ -173,14 +173,25 @@
 .rb-map[hidden] { display: none; }
 .rb-map-days { display: flex; gap: var(--space-2); margin: 0 calc(-1 * var(--space-4)); padding: 2px var(--space-4) 4px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .rb-map-days::-webkit-scrollbar { display: none; }
-.rb-mc { appearance: none; flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 52px; margin: 0; padding: 0 0 4px; border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); font: inherit; color: var(--c-ink); cursor: pointer; }
+.rb-mc { appearance: none; flex: none; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 52px; margin: 0; padding: 0; border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); font: inherit; color: var(--c-ink); cursor: pointer; }
 .rb-mc-w { font-size: var(--fs-xs); line-height: 1.2; color: var(--c-ink-2); }
 .rb-mc-n { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.2; }
-.rb-mc i { position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: transparent; }
-.rb-mc.has i { background: var(--c-accent); }
 .rb-mc[aria-pressed="true"] { border-color: var(--c-ink); background: var(--c-ink); color: var(--c-surface); }
 .rb-mc[aria-pressed="true"] .rb-mc-w { color: inherit; opacity: .8; }
-.rb-mc[aria-pressed="true"].has i { background: var(--c-surface); }
+/* A run of free days: slim, dashed and unfilled, like the hollow marks in List */
+.rb-mc--free { width: 38px; border-style: dashed; border-color: var(--c-ink-3, #8a8a8a); background: transparent; color: var(--c-ink-2); }
+.rb-mc-f { font-size: var(--fs-xs); line-height: 1.2; text-align: center; white-space: normal; width: min-content; }
+.rb-mc--free[aria-pressed="true"] { border-style: dashed; border-color: var(--c-ink); background: transparent; color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-ink); }
+/* Previous and next planned day */
+.rb-map-step { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); min-height: 24px; }
+.rb-map-sb { appearance: none; margin: 0; padding: 4px 0; border: 0; background: none; font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rb-map-sb:last-child { margin-left: auto; }
+.rb-map-body { touch-action: pan-y; }
+.rb-map-fl { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+.rb-map-fl li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--c-line-soft, var(--c-line)); }
+.rb-map-fl li:last-child { border-bottom: 1px solid var(--c-line-soft, var(--c-line)); }
+.rb-map-fd { font-size: var(--fs-sm); font-weight: var(--fw-semi); }
+.rb-map-free .rb-map-none { margin-top: 0; }
 .rb-mc:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (hover: hover) { .rb-mc:not([aria-pressed="true"]):hover { background: var(--c-surface-2, #f1f1f1); } }
 .rb-map-box { height: 360px; margin-top: var(--space-3); }
@@ -195,5 +206,4 @@
 .rb-map-far, .rb-map-none { margin: var(--space-3) 0 0; font-size: var(--fs-sm); line-height: 1.4; }
 .rb-map-ol + .rb-map-far { margin-top: var(--space-4); }
 .rb-map-h + .rb-map-none { margin-top: 0; }
-.rb-map-ideas { margin-top: var(--space-3); }
 @media (min-width: 900px) { .pv-device #tp-phone .rb-map-box { height: 480px; } }

@@ -1564,7 +1564,7 @@ test.describe('Phase 2: full-day ideas on a daytime watch day', () => {
 test.describe('Phase 2: the plan sheet’s Map view', () => {
   test.use({ viewport: PHONE });
 
-  test('shows a day at a time, says where an away day goes, opens a pin over the plan, and gives the map back on close', async ({ page }) => {
+  test('shows a day at a time, folds free days, steps between planned days, says where an away day goes, opens a pin over the plan, and gives the map back on close', async ({ page }) => {
     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
     await toPlanWith(page, ['Wales', 'Australia'], 'Fri 1 Oct', 'Sun 17 Oct', 'Sydney CBD', async () => { await settled(page); await page.locator('.tp-ms-c', { hasText: 'Zimbabwe' }).click(); });
     await page.locator('#tp-tl-toggle').click();
@@ -1574,7 +1574,10 @@ test.describe('Phase 2: the plan sheet’s Map view', () => {
     await expect(page.locator('[data-rb-view="map"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#rb-map #v1-tm')).toBeVisible();                 // the page's map, lent to the sheet
     await expect(page.locator('#pc')).toBeHidden();
-    await expect(page.locator('#rb-map [data-rb-mday]')).toHaveCount(17);        // a chip for each day, 1 to 17 Oct
+    // Planned days in order, and each run of free days folded into one dashed chip where it falls
+    await expect(page.locator('#rb-map [data-rb-mday]')).toHaveCount(8);
+    await expect(page.locator('#rb-map .rb-mc--free')).toHaveText(['5 free', '6 free', '1 free']);
+    await expect(page.locator('[data-rb-mday="3"]')).toHaveAttribute('aria-label', 'Mon 4 to Fri 8 Oct, 5 free days');
     await expect(page.locator('#rb-map [data-tm-full]')).toBeHidden();          // no expand: it is already the plan's map
     // Sat 2 Oct, at Wales v Zimbabwe in Adelaide: off the map's edge, with how far
     await page.locator('[data-rb-mday="1"]').click();
@@ -1593,10 +1596,19 @@ test.describe('Phase 2: the plan sheet’s Map view', () => {
     await expect(page.locator('#tp-pm')).toHaveClass(/is-open/);
     await page.keyboard.press('Escape');
     await settled(page);
-    // A day with nothing planned says so, and opens the day's sheet for its ideas
-    await page.locator('[data-rb-mday="10"]').click();
+    // Previous and next skip the free days: Sat 9 Oct goes back to Sun 3 and on to Sat 16
+    await expect(page.locator('[data-rb-mstep]')).toHaveText(['← Sun 3 Oct, previous planned day', 'Sat 16 Oct, next planned day →']);
+    await page.locator('[data-rb-mstep="15"]').click();
     await settled(page);
-    await expect(page.locator('.rb-map-none')).toHaveText('Nothing planned on Mon 11 Oct yet.');
+    await expect(page.locator('[data-rb-mday="15"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-rb-mstep]')).toHaveCount(1);                 // the last planned day: no next
+    // A free run shows where they stay and lists its days, each with ideas
+    await page.locator('[data-rb-mday="9"]').click();
+    await settled(page);
+    await expect(page.locator('.rb-map-free .rb-map-h')).toHaveText('6 free days');
+    await expect(page.locator('.rb-map-fl li')).toHaveCount(6);
+    await expect(page.locator('#rb-map .v1-tm-pin.is-num')).toHaveCount(0);
+    await expect(page.locator('#rb-map .v1-tm-route.is-day')).toHaveCount(0);
     await page.locator('[data-rb-mideas="10"]').click();
     await settled(page);
     await expect(page.locator('#tp-pm .pd')).toBeVisible();
@@ -1609,7 +1621,7 @@ test.describe('Phase 2: the plan sheet’s Map view', () => {
     await page.locator('[data-rb-view="map"]').click();
     await settled(page);
     await expect(page.locator('#rb-map #v1-tm')).toBeVisible();
-    await expect(page.locator('[data-rb-mday="10"]')).toHaveAttribute('aria-pressed', 'true');   // the day it was on
+    await expect(page.locator('[data-rb-mday="9"]')).toHaveAttribute('aria-pressed', 'true');    // the chip it was on
     // Closing the plan gives it back too, and the page's map still expands
     await page.locator('#tp-tl-toggle').click();
     await settled(page);
