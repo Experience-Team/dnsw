@@ -89,6 +89,7 @@
     'articles': '<section class="tp-home-sec" id="tp-home-reads" aria-labelledby="tp-home-reads-title"><h2 class="tp-sec-title" id="tp-home-reads-title">Some Post-Match Highlights</h2><ul class="tp-reads" id="tp-reads"></ul></section>',
     'faqs': '<section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title"><h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2><div class="tp-faq" id="tp-faq"></div></section>',
     'plan-day': '<section class="tp-home-sec" id="mb-pd" style="padding: 16px"></section>',
+    'match-sheet': '<section class="tp-home-sec" id="mb-ms" style="padding: 16px"></section>',
     'sheet-frame': '<section class="tp-home-sec" id="mb-sf"><h2 class="tp-sec-title">A page under the sheet</h2><p class="tp-home-intro">The sheet frame on its own, with three sample levels: Open a sheet, follow its link to drill down, and mark a change to see the Save bar.</p><p style="margin-top: 16px"><button type="button" class="tp-pill tp-pill--dark" data-mb-open="one">Open a sheet</button></p></section>',
     // Section links: a page of sample sections, each marked with the label its link shows (as a page marks its own)
     'section-links': '<section class="tp-home-hero" style="height: 480px; background: var(--c-fill-soft)"></section>' + ['Highlights', 'Pick a team', 'Matches', 'Play Drop Goal', 'Go beyond', 'FAQs', 'At a glance', 'Get updates'].map(function (l, i) { return '<section class="tp-home-sec" id="mb-sl-' + i + '" data-v2-sl="' + l + '"><h2 class="tp-sec-title">' + l + '</h2><p class="tp-home-intro">A sample section. Scroll the page and the link for the section being read is marked; tap a link to go to its section.</p><div style="height: 520px; background: var(--c-fill-soft)"></div></section>'; }).join(''),
@@ -178,6 +179,34 @@
         var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'experimental/' + m[1]; head.appendChild(l);
       }
     });
+  }
+
+  /* A match's sheet (match-sheet), from sample data: every way a match can show, switched from the address as the components
+     page's switches set it. match: where it is and whether they go. added: on their plan. team: one of its teams picked.
+     clash: another of their matches at the same time. long: long names. */
+  function matchSheet() {
+    var MS = window.exMatchSheet, host = document.getElementById('mb-ms');
+    if (!MS || !host) return;
+    var kind = Q.get('match') || '', long = on('long'), team = on('team'), add = on('added');
+    function flag(n) { return '<img class="tp-fl" src="experimental/flags/' + n.toLowerCase().replace(/ /g, '') + '.svg" alt="" width="25" height="16" decoding="async">'; }
+    var A = long ? 'South Africa' : 'Japan', B = long ? 'New Zealand' : 'Samoa', away = kind === 'away' || kind === 'going' ? 'Perth' : '';
+    var m = { type: 'Pool E', place: '', away: away, watch: null, teams: [{ name: A, flag: flag(A) }, { name: B, flag: flag(B) }],
+      facts: { date: 'Sun 3 Oct', kick: '12:15pm Sydney time', venue: away ? 'Perth Stadium' : 'Newcastle Stadium', city: away ? 'Perth (interstate)' : 'Broadmeadow, NSW' } };
+    if (kind === 'ko') { m.type = 'Teams to be decided'; m.place = 'Quarter-final 1'; m.teams = []; m.facts.venue = 'Stadium Australia'; m.facts.city = 'Sydney Olympic Park, NSW'; }
+    var row = function (n, sub) { return '<li class="tp-wv-i"><button type="button" class="tp-wv-t"><span class="ph-img tp-pc-img tp-wv-img" aria-hidden="true"></span><span class="tp-wv-txt"><span class="tp-wv-name provenance-gap">' + esc(n) + '</span><span class="tp-wv-meta">' + esc(sub) + '</span></span></button>' +
+      '<button type="button" class="tp-add" aria-pressed="false"><span aria-hidden="true">' + window.tpIcons.add + '<span class="tp-add-t">Add</span></span><span class="visually-hidden">Add ' + esc(n) + '</span></button></li>'; };
+    if (kind === 'away' || kind === 'not') m.watch = { going: false, canGo: kind === 'not', rows: row(long ? 'Harbour Square Fan Zone and Riverside Big Screen' : 'Harbour Square Fan Zone', 'Fan zone · Sydney CBD') + row('The Rugby Club Hotel', 'Pub · Newcastle') };
+    if (kind === 'going') m.watch = { going: true };
+    m.clash = on('clash') ? 'At the same time as Australia v Chile in Brisbane.' : '';
+    var going = team && kind !== 'not' && kind !== 'ko';
+    m.onPlan = going ? 'On your plan: ' + A + ' is one of your teams' : '';
+    m.add = going ? null : { key: 'm1', on: add };
+    m.onMap = !away && (going || add) ? 'Newcastle Stadium' : '';
+    m.drop = going && !away ? { key: 'm1' } : null;
+    m.tickets = !going && !add ? 'https://www.rugbyworldcup.com/2027/en/tickets' : '';
+    m.picks = m.teams.map(function (t, i) { return { name: t.name, on: team && i === 0 }; });
+    m.said = '';
+    host.innerHTML = MS.body(m);
   }
 
   /* One day of the plan (plan-day), from sample data: every way a day can look, switched from the address as the components
@@ -336,6 +365,7 @@
       if (C === 'articles' && window.v2Articles) document.getElementById('tp-reads').innerHTML = window.v2Articles.grid().map(function (a) { return window.v2Articles.tile(a); }).join('');
       if (C === 'sheet-frame') sheetDemo();
       if (C === 'plan-day') planDay();
+      if (C === 'match-sheet') matchSheet();
       // Share and export options with a sample plan, as a page hands over what its plan holds
       if (C === 'share-options' && window.v2Share) {
         var SAMPLE = 'Your plan: Rugby World Cup 2027 in NSW (following Wales)\n\nMatches\n- Wales v Fiji: Sun 3 Oct, 3:15pm Sydney time \u00b7 Sydney Football Stadium, Sydney\n\nPlaces\n- The Rocks: a walk by the harbour';

@@ -76,6 +76,12 @@
 #tp-phone .__P__wm-m-s { display: block; font-weight: var(--fw-regular, 400); font-size: var(--fs-sm); color: var(--c-ink-2); }
 #tp-phone .__P__wm-m-w, #tp-phone .__P__wm-m-k { color: var(--c-ink-2); }
 #tp-phone .__P__wm-m-tix { margin-top: auto; padding-top: var(--space-3); font-size: var(--fs-sm); }
+/* The whole card opens the match's sheet (WMOPEN, Phase 2): a button over the card, the Tickets link above it */
+#tp-phone .__P__wm-m:has(.__P__wm-m-open) { position: relative; }
+#tp-phone .__P__wm-m-open { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+#tp-phone .__P__wm-m-open:hover { background: rgb(0 0 0 / .03); }
+#tp-phone .__P__wm-m-chev { position: absolute; top: var(--space-4); right: var(--space-4); width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+#tp-phone .__P__wm-m:has(.__P__wm-m-open) .__P__wm-m-tix { position: relative; z-index: 1; }
 #tp-phone .__P__wm-m-none { padding: var(--space-4) 0; color: var(--c-ink-2); }
 /* The dots: one per card, the card at the row's start marked. They show where you are and how many there are; Previous and
    Next beside them show only where there's a mouse and no swipe (desktop) */

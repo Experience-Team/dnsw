@@ -2543,67 +2543,40 @@
      ticket means they are going. Nothing here adds a team without its own button. */
   function matchId(key) { return 'm:' + key; }
   var TICKETS_URL = 'https://www.rugbyworldcup.com/2027/en/tickets'; // the official Rugby World Cup 2027 site's Tickets & Packages page (opened and checked 27 Nov 2026)
+  /* The sheet's contents are the match-sheet master's (masters/match-sheet, copied to ex-match-sheet.js, 14 Dec 2026): this
+     works out the match's state and hands it over as plain data */
   function pmMatch(key) {
     var m = tp.match(key); if (!m) return '';
-    var f = m.f, teams = f.t ? f.t.split(' v ') : [], h = '';
+    var f = m.f, teams = f.t ? f.t.split(' v ') : [];
     var by = teams.filter(function (n) { return tp.isPicked(n); }), rugby = tp.rugby() && !f.a, on = added(matchId(key));
-    var who = f.t ? teams.map(function (n) { return (tp.flag(n) ? '<span aria-hidden="true">' + tp.flag(n) + '</span> ' : '') + esc(n); }).join(' <span class="tp-pm-v">v</span> ') : esc(f.s);
-    h += '<div class="plan-modal-body tp-pm-match">';
-    h += '<p class="tp-pm-type">' + esc(f.t ? f.s.replace(/ \(\d+\)$/, '') : 'Teams to be decided') + '</p>';
-    h += '<h2 class="cn-pp-title" id="tp-pm-title">' + who + '</h2>';
-    h += (f.a ? '<span class="tp-tag tp-tag--away">Interstate: ' + esc(f.a) + '</span>' : '<span class="tp-tag">In NSW</span>');
+    var d = { type: f.t ? f.s.replace(/ \(\d+\)$/, '') : 'Teams to be decided', place: f.s, away: f.a || '', watch: null,
+      teams: teams.map(function (n) { return { name: n, flag: tp.flag(n) || '' }; }),
+      facts: { date: f.d, kick: f.k ? f.k + ' Sydney time' : TBC, venue: VN(f.v), city: f.p + (f.a ? ' (interstate)' : ', NSW') } };
     // An interstate match leads with where to watch it in NSW: the fan zone, the village and pubs screening it (gap data)
-    // Going to it, they will be there, not in NSW (19 Nov): the sheet says so, with one way to change their mind
     if (f.a || removedMatch(m)) {
-      var sps = spotsFor(m), away = hasTicket(m);
-      // One of their matches they are not going to (10 Dec 2026, asked for: nothing on its sheet said so, or let them say
-      // they are going after all). The other way round is Watching in NSW instead?, below. Placeholder copy
-      var canGo = !away && tp.stepMatches().indexOf(m) > -1 && !tp.goingTo(m);
-      h += '<section class="tp-pm-watch" aria-labelledby="tp-pm-watch-h">' +
-        // Either at the match or watching it in NSW, never both (9 Dec 2026, from testing: the venues listed under a picked
-        // away match put a fan zone and Perth on the same night). Watching in NSW instead? unpicks the match, and the sheet
-        // then lists where to watch it. The line says what they did: nobody was asked about a ticket.
-        (away ? '<h3 class="cn-pp-h" id="tp-pm-watch-h" tabindex="-1">You\u2019re in ' + esc(f.a) + ' for this one</h3><p class="tp-pm-note">You said you\u2019re going to this match, so it\u2019s a day away on your plan.</p>' +
-          '<button type="button" class="tp-link tp-pm-instead">Watching in NSW instead?</button>'
-          : (canGo ? '<p class="tp-pm-note tp-pm-not">You\u2019re not going to this match.</p><button type="button" class="tp-link tp-pm-going">Going to it after all?</button>' : '') +
-          '<h3 class="cn-pp-h" id="tp-pm-watch-h" tabindex="-1">Where to watch it in NSW</h3>' +
-        (sps.length ? '<ul class="tp-wv tp-pm-watch-list">' + sps.map(function (sp) {
+      var away = hasTicket(m);
+      d.watch = { going: away, canGo: !away && tp.stepMatches().indexOf(m) > -1 && !tp.goingTo(m),
+        rows: away ? '' : spotsFor(m).map(function (sp) {
           var id = spotItem(sp, m), open = ITEMS[id].note;
           return venueRow(id, sp.name, esc(SPOT_TYPE[sp.type] || 'Screening') + ' \u00b7 ' + esc(spPlace(sp)) + (open ? ' \u00b7 ' + esc(open) : ''),
             addBtn(id, sp.name + ', ' + matchName(f) + ' on ' + f.d).replace('class="tp-add"', 'class="tp-add" data-pm-spot="' + esc(id) + '"'));
-        }).join('') + '</ul>' : '<p class="tp-pm-note">No NSW screenings listed for this match yet.</p>')) + '</section>';
+        }).join('') };
     }
-    h += '<dl class="pl-option-facts cn-pp-facts tp-pm-summary">' +
-      '<div><dt>Date</dt><dd>' + esc(f.d) + '</dd></div>' +
-      '<div><dt>Kick-off</dt><dd>' + (f.k ? esc(f.k) + ' Sydney time' : TBC) + '</dd></div>' +
-      '<div><dt>Venue</dt><dd>' + esc(VN(f.v)) + '</dd></div>' +
-      '<div><dt>City</dt><dd>' + esc(f.p) + (f.a ? ' (interstate)' : ', NSW') + '</dd></div></dl>';
     // Another match of the picked teams kicks off at the same time (20 Nov, tp.clashWith in concepts-teams.js)
     var cw = tp.clashWith ? tp.clashWith(m) : [];
-    if (cw.length) h += '<p class="tp-pm-clash">' + esc(clashLine(cw)) + '</p>';
-    // On the plan already, through a team or Here for the rugby: say so instead of offering to add it
-    h += '<div class="tp-pm-acts tp-pm-acts--match">';
+    d.clash = cw.length ? clashLine(cw) : '';
     // No team: every NSW group match in their days is on the plan too (30 Nov 2026), and can be removed like a team's
     var t0 = trip() || {}, inDays = t0.from && t0.to && m.day >= tp.isoDay(t0.from) && m.day <= tp.isoDay(t0.to);
     var going = (by.length || (rugby && !!f.t && inDays)) && !tp.matchTaken(key);
-    if (going) h += '<p class="tp-pm-on">' + window.tpIcons.added + '<span>' + (by.length ? 'On your plan: ' + esc(tp.list(by)) + (by.length === 1 ? ' is one of your teams' : ' are your teams') : 'On your plan, with every NSW match inside your days') + '</span></p>';
-    else h += '<button type="button" class="tp-pill tp-pm-add" data-pm-match="' + esc(key) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden"> for ' + esc(matchName(f)) + ', ' + esc(f.d) + '</span></button>';
+    d.onPlan = going ? (by.length ? 'On your plan: ' + tp.list(by) + (by.length === 1 ? ' is one of your teams' : ' are your teams') : 'On your plan, with every NSW match inside your days') : '';
+    d.add = going ? null : { key: key, on: on };
     // 27 Nov 2026 (sandbox): Show on map and Remove for a match they are going to; a quiet link to official tickets for one they are not
-    var links = '';
-    if (!f.a && tp.narOn && tp.narOn() && (going || on)) links += '<button type="button" class="tp-link" data-pm-onmap="' + esc(f.v) + '">Show on map</button>';
-    if (going && !f.a) links += '<button type="button" class="tp-link" data-pm-mdrop="' + esc(key) + '">Remove<span class="visually-hidden"> ' + esc(matchName(f)) + ' from your plan</span></button>';
-    if (!going && !on) links += '<a class="tp-link tp-pm-tix" href="' + TICKETS_URL + '" target="_blank" rel="noopener">Tickets on the official site<span class="visually-hidden"> (opens in a new tab)</span></a>';
-    if (links) h += '<p class="tp-pm-links">' + links + '</p>';
-    h += '</div>';
-    if (teams.length) {
-      // The same toggle as Add to my plan: pressed reads Added, with a tick; pressing it again takes the team off
-      h += '<h3 class="cn-pp-h">Your teams</h3><div class="tp-pm-teams">' + teams.map(function (n) {
-        var on = tp.isPicked(n);
-        return '<button type="button" class="tp-pm-team" data-pm-team="' + esc(n) + '" aria-pressed="' + on + '">' + addLabel(on, on ? esc(n) + ' added to my teams' : 'Add ' + esc(n) + ' to my teams') + '</button>';
-      }).join('') + '</div><p class="tp-pm-note">Adding a team adds all its matches, as picking its card does. Press again to take it off.</p>';
-    }
-    h += '<p class="tp-pm-said" aria-hidden="true">' + esc(F.saidText) + '</p></div>';
-    return h;
+    d.onMap = !f.a && tp.narOn && tp.narOn() && (going || on) ? f.v : '';
+    d.drop = going && !f.a ? { key: key } : null;
+    d.tickets = !going && !on ? TICKETS_URL : '';
+    d.picks = teams.map(function (n) { return { name: n, on: tp.isPicked(n) }; });
+    d.said = F.saidText;
+    return window.exMatchSheet.body(d);
   }
   function pmRefresh(focusSel) {
     if (!F.open || F.open.id.indexOf('match:') !== 0) return;
