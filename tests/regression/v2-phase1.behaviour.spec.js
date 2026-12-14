@@ -67,10 +67,10 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(rows(page)).toHaveCount(17);
     await expect(page.locator('#v2-p1-regions > li')).toHaveCount(7);
     await expect(page.locator('#v2-wm-map .v2-wm-pin:not(.is-off)')).toHaveCount(3);
-    // With no team: only the Later rounds switch, on; the cities are buttons on the map (3 Dec 2026, after testing)
+    // With no team: no filters; the later rounds are always listed and the city buttons wait for the full screen map (14 Dec 2026)
     await expect(page.locator('#v2-wm-filters [data-v2-wm-whose]')).toHaveCount(0);
-    await expect(page.locator('[data-v2-wm-later]')).toHaveAttribute('aria-checked', 'true');
-    await expect(page.locator('#v2-wm-map [data-v2-wm-city]')).toHaveText(['Sydney', 'Newcastle']);
+    await expect(page.locator('[data-v2-wm-later]')).toHaveCount(0);
+    await expect(page.locator('#v2-wm-map .v2-wm-jump')).toBeHidden();
     // Each row: date, teams, venue and city, kick-off in Sydney time; the later rounds read teams to be decided
     await expect(rows(page).first()).toContainText('Sun 3 Oct');
     await expect(rows(page).first()).toContainText('Japan v Samoa');
@@ -107,8 +107,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-beyond-title .v2-p1-for')).toHaveCount(0);
     // The map and list follow: their match, their chip, and the picker's own state
     await expect(page.locator('#v2-wm-filters [aria-pressed="true"]')).toHaveText('France’s matches');
-    await expect(rows(page)).toHaveCount(1);
-    await expect(page.locator('#v2-wm-map .v2-wm-pin:not(.is-off)')).toHaveCount(1);
+    await expect(rows(page)).toHaveCount(9);   // their match, then the 8 later rounds (always listed, 14 Dec 2026)
+    await expect(rows(page).first()).toHaveClass(/is-yours/);
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual(['France']);
     // Their matches in one list by date, each tagged In NSW or Interstate (30 Nov 2026)
     expect(await page.locator('#v2-p1-pick .v2-p1-h3').allInnerTexts()).toEqual(['France’s matches']);
@@ -140,7 +140,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await pick(page, 'Japan').click();
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual(['Japan']);   // one team, the old pick replaced
-    await expect(rows(page)).toHaveCount(await page.evaluate(() => window.v2Picker.teams['Japan'].nsw));
+    await expect(rows(page)).toHaveCount(await page.evaluate(() => window.v2Picker.teams['Japan'].nsw) + 8);   // and the later rounds
     await page.locator('[data-v2-clear]').scrollIntoViewIfNeeded();
     const before = await bodyTop(page);
     await page.locator('[data-v2-clear]').click();
@@ -174,7 +174,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);   // the grid stays, the team marked (1 Dec 2026)
     await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
     expect(await bodyTop(page)).toBeLessThan(5);                                  // a link lands at the top: only a tap here goes to the card
-    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page)).toHaveCount(9);
     // The pick is kept: a reload without the link is still France
     await page.goto(url());
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following France');
