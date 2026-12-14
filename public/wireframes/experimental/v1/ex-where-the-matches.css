@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (ex-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:be484e92e5af copy:cc3be9adb7c8 */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 2 (ex-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:61e5f09265e1 copy:5068411f537a */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). ex- is the prototype's prefix and c its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -119,7 +119,7 @@
 #tp-phone .ex-wm-seg { display: inline-flex; gap: var(--space-2); }
 #tp-phone .ex-wm.is-split .ex-wm-filters[hidden] { display: none; }
 #tp-phone .ex-wm.is-split .ex-wm-filters { margin-top: var(--space-4); }   /* above the map, under the intro (3 Dec 2026) */
-#tp-phone .ex-wm.is-split .ex-wm-count { margin-top: var(--space-5); }   /* the count opens the cards, under the map's key */
+#tp-phone .ex-wm.is-split .ex-wm-count { margin-top: var(--space-5); line-height: 20px; }   /* the count opens the cards, under the map's key; a whole-pixel line so the page below keeps whole-pixel edges */
 #tp-phone .ex-wm-jump { position: absolute; right: var(--space-2); bottom: var(--space-2); z-index: 3; display: inline-flex; padding: 2px; border-radius: 999px; background: var(--c-surface); box-shadow: 0 1px 4px rgba(17, 17, 17, .18); }
 #tp-phone .ex-wm-jb { appearance: none; min-height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-btn, 999px); background: transparent; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out); }
 #tp-phone .ex-wm-jb[aria-pressed="true"] { background: var(--c-ink); color: var(--c-surface); }

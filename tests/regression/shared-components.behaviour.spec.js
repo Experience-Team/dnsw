@@ -259,9 +259,12 @@ for (const key of Object.keys(CFG.components['where-the-matches'].in)) {
   test(`Buttons follow --radius-btn, in ${p.name}: the map's chips and toggles and the page's buttons, square cards`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(`/wireframes/${p.page}?phone&reset`);
-    // With no team the split filters (3 Dec 2026) have no chips: the city buttons on the map are the pills there
+    // With no team the split filters (3 Dec 2026) have no chips: the city buttons are the pills there, on the full screen map
+    // only (14 Dec 2026), so it is opened to read them
     const chipSel = `.${P}wm-jb`;
-    await page.locator(chipSel).first().scrollIntoViewIfNeeded();
+    await page.locator(`.${P}wm-full`).scrollIntoViewIfNeeded();
+    await page.locator(`.${P}wm-full`).click();
+    await expect(page.locator(chipSel).first()).toBeVisible();
     const r = await page.evaluate(([P, chipSel]) => {
       const rad = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).borderTopLeftRadius : null; };
       return { chip: rad(chipSel), toggle: rad(`.${P}wm-swb`), full: rad(`.${P}wm-full`), cta: rad('.tp-home-cta'), card: rad(`.${P}wm-m`) };
