@@ -150,6 +150,13 @@
   --space-9: var(--rwc-spacing-4xl);   /* 100 (was 96) */
   /* Buttons are square, as in Figma (Mopo, 14 Dec 2026; replaces the 3 Dec pills in hifi.css) */
   --radius-btn: var(--rwc-radius-none);
+  /* Button colours and size (Figma Buttons page 1:67). White on Purple is 3.8:1: AA for the 20px labels, below it for 16px */
+  --btn-bg: var(--rwc-yellow); --btn-ink: var(--rwc-black);
+  --btn-hover-bg: var(--rwc-purple); --btn-hover-ink: var(--rwc-white);
+  --btn-line: var(--rwc-black); --btn-line-w: 2px;
+  --btn-off-bg: color-mix(in srgb, var(--rwc-black) 10%, var(--rwc-white)); --btn-off-ink: color-mix(in srgb, var(--rwc-black) 28%, var(--rwc-white));
+  --btn-off-line: color-mix(in srgb, var(--rwc-black) 25%, var(--rwc-white));
+  --btn-h: 40px;   /* Figma md; sm 32, lg 48, xl 56 */
   --border-loose: solid;         /* the wireframe's rough dashed "not a team" lines */
 }
 

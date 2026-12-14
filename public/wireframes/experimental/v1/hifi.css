@@ -51,10 +51,6 @@
 /* On a Where to watch picture the outline tag sits on chalk, so it reads over any photo */
 :root[data-theme="hifi"] .cn-phone .tp-ws-media .tp-tag--away { background: var(--tth-surface-page); }
 
-/* Share and export options: the main action at the plan's foot, in the button ink every main action uses, as the questions'
-   Next does (11 Dec 2026, from the gestalt review: it was the colourway, which in the planner means yours) */
-:root[data-theme="hifi"] .cn-phone #tp-tl-share { border-color: var(--c-btn, #111); background: var(--c-btn, #111); color: var(--c-on-dark, #fff); }
-@media (hover: hover) { :root[data-theme="hifi"] .cn-phone #tp-tl-share:hover { filter: brightness(1.25); } }
 
 /* Hero (Figma 309:644): chalk, ink, the logo, the lockup slot in the colourway's dashes, the headline in Tertiary
    Condensed Regular caps, and the two pictures at 182 x 102, offset left then right */
@@ -94,3 +90,24 @@
   .tp-link[data-open]:not([data-open^="move:"]), .tp-link:is([data-nar-onmap], [data-pm-onmap], [data-at-plan], [data-mgo], [data-v1-stadium]),
   .tp-rugby-link, .tp-map-arrow, .tp-map-aslist, .tp-map-jump-list,
   .rb-ci-more, .rb-nm--b, .rb-map-t, button.v1-ir-t) { color: var(--c-link); }
+
+/* Buttons, as the Figma Buttons page (1:67, 14 Dec 2026). Main actions are solid: Yellow with Black text, Purple with White on
+   hover, a grey wash when inactive. Second actions are outlined: a 2px Black line, Purple on hover. Bold condensed label,
+   Figma's md size (40px high) for 36 to 40px buttons. Selected toggles (chips, tabs, a picked day, Added) are not buttons and
+   keep the ink fill that means "chosen" */
+:root[data-theme="hifi"] .cn-phone :is(.tp-home-cta:not(.tp-home-cta--line), .tc-next, .tp-pill, .tp-skip, #tp-tl-share, .cn-save,
+  .cn-pill--dark, .v1-pc-ok, .rb-cl-done, .v1-bd-stay-go, .tp-plan-btn--primary, .cn-tl-done) {
+  min-height: var(--btn-h); border: var(--btn-line-w) solid var(--btn-bg); background: var(--btn-bg); color: var(--btn-ink);
+  font-weight: var(--rwc-weight-bold); }
+:root[data-theme="hifi"] .cn-phone :is(.tp-home-cta--line, .cn-pill--outline) {
+  min-height: var(--btn-h); border: var(--btn-line-w) solid var(--btn-line); background: transparent; color: var(--btn-line);
+  font-weight: var(--rwc-weight-bold); }
+@media (hover: hover) {
+  :root[data-theme="hifi"] .cn-phone :is(.tp-home-cta, .tc-next, .tp-pill, .tp-skip, #tp-tl-share, .cn-save, .cn-pill--dark,
+    .v1-pc-ok, .rb-cl-done, .v1-bd-stay-go, .tp-plan-btn--primary, .cn-tl-done, .tp-home-cta--line, .cn-pill--outline):not(:disabled, [aria-disabled="true"]):hover {
+    border-color: var(--btn-hover-bg); background: var(--btn-hover-bg); color: var(--btn-hover-ink); filter: none; }
+}
+:root[data-theme="hifi"] .cn-phone :is(.tp-home-cta:not(.tp-home-cta--line), .tc-next, .tp-pill, .tp-skip, .cn-save, .v1-pc-ok, .tp-plan-btn--primary):is(:disabled, [aria-disabled="true"]) {
+  border-color: var(--btn-off-bg); background: var(--btn-off-bg); color: var(--btn-off-ink); opacity: 1; }
+:root[data-theme="hifi"] .cn-phone :is(.tp-home-cta--line, .cn-pill--outline):is(:disabled, [aria-disabled="true"]) {
+  border-color: var(--btn-off-line); background: transparent; color: var(--btn-off-ink); opacity: 1; }
