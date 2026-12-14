@@ -1,6 +1,6 @@
 // Regression checks for the prototype (public/wireframes/prototype-pick-your-team.html).
 //   npm run test:regression   both suites
-//   npm run test:visual       screenshots only
+//   npm run test:visual       screenshots only (in CI once per session, .github/workflows/screenshots.yml)
 //   npm run test:behaviour    smoke tests only
 // Baselines are made only in the Playwright Docker image (see tests/regression/README.md), because the wireframe
 // theme uses the system font and fonts render differently on each machine.

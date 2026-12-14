@@ -120,10 +120,11 @@ Keep it short:
 
 When the user asks for a handoff or a handover, or says "wrap up", do this first:
 1. Run the full behaviour suite once and fix what it finds.
-2. Add tests for anything built this session that has none.
-3. Check reduced motion once across what changed (on hold, see above).
-4. Update the annotations and README.
-5. Remove unused styles and code left behind.
+2. Run the Screenshot check on main, and give the person the list of changed screens and its baseline PR to merge.
+3. Add tests for anything built this session that has none.
+4. Check reduced motion once across what changed (on hold, see above).
+5. Update the annotations and README.
+6. Remove unused styles and code left behind.
 
 Then write the handover, and list in it anything skipped that still isn't done, so the next session knows.
 

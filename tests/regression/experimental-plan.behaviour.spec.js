@@ -377,7 +377,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
 test.describe('Phase 2: Your plan sheet', () => {
   test.use({ viewport: PHONE });
 
-  test('the trip card preview and counts line are gone and Share is the main action in button ink', async ({ page }) => {
+  test('the trip card preview and counts line are gone and Share is the main action, a solid button', async ({ page }) => {
     await toPlan(page);
     await page.locator('.v1-ic:not(.v1-ic--trip) .tp-add').first().click();
     await page.locator('#tp-tl-toggle').click();
@@ -385,9 +385,9 @@ test.describe('Phase 2: Your plan sheet', () => {
     await expect(page.locator('.rb-card-wrap')).toBeHidden();
     const share = page.locator('#tp-tl-share');
     await expect(share).toBeVisible();
-    // Share and export options is the main action, in the button ink every main action uses (11 Dec 2026, the gestalt review:
-    // the accent means yours, so it is no longer the colourway)
-    const ink = await page.evaluate(() => getComputedStyle(document.getElementById('tp-phone')).getPropertyValue('--c-btn').trim());
+    // Share and export options is the main action, in the solid button colour every main action uses (--btn-bg: Figma's
+    // Yellow since 14 Dec 2026; it was the button ink from 11 Dec, and never the colourway, which means yours)
+    const ink = await page.evaluate(() => getComputedStyle(document.getElementById('tp-phone')).getPropertyValue('--btn-bg').trim());
     const probe = await page.evaluate((c) => { const i = document.createElement('i'); i.style.color = c; document.getElementById('tp-phone').appendChild(i); const v = getComputedStyle(i).color; i.remove(); return v; }, ink);
     expect(await share.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(probe);
   });
