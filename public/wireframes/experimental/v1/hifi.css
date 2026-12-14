@@ -47,9 +47,7 @@
 /* Tag: Solid (volt) for In NSW, the primary state; Outline (ink line) for Interstate. Mono caps; the label carries
    the meaning, not the colour */
 :root[data-theme="hifi"] .cn-phone .tp-tag { border-color: var(--tth-surface-accent); background: var(--tth-surface-accent); color: var(--tth-text-primary); font-size: .8125rem; font-weight: 700; }
-:root[data-theme="hifi"] .cn-phone .tp-tag--away { border-color: var(--tth-border-default); background: transparent; }
 /* On a Where to watch picture the outline tag sits on chalk, so it reads over any photo */
-:root[data-theme="hifi"] .cn-phone .tp-ws-media .tp-tag--away { background: var(--tth-surface-page); }
 
 
 /* Hero (Figma 309:644): chalk, ink, the logo, the lockup slot in the colourway's dashes, the headline in Tertiary

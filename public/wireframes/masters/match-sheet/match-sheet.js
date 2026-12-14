@@ -60,7 +60,8 @@
     var f = m.facts, h = '<div class="plan-modal-body tp-pm-match">';
     h += '<p class="tp-pm-type">' + esc(m.type) + '</p>';
     h += '<h2 class="cn-pp-title" id="tp-pm-title">' + title(m) + '</h2>';
-    h += m.away ? '<span class="tp-tag tp-tag--away">Interstate: ' + esc(m.away) + '</span>' : '<span class="tp-tag">In NSW</span>';
+    // Interstate said in plain words, not a dashed tag: the dash means an empty slot (round 2 testing, 14 Dec 2026)
+    h += m.away ? '<p class="tp-pm-where">Played in ' + esc(m.away) + '</p>' : '<span class="tp-tag">In NSW</span>';
     h += watch(m);
     h += '<dl class="pl-option-facts cn-pp-facts tp-pm-summary">' +
       '<div><dt>Date</dt><dd>' + esc(f.date) + '</dd></div>' +

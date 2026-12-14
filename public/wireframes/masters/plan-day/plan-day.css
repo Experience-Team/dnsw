@@ -191,3 +191,5 @@
 .rb-c-dh { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 20px; color: var(--c-ink); }
 .rb-c-date { white-space: nowrap; }
 .rb-c-n--l { grid-column: 1 / 3; font-size: var(--fs-sm); line-height: 20px; color: var(--c-ink-2); }
+/* Watching in NSW instead? under a match they're going to interstate (round 2 testing, 14 Dec 2026) */
+.rb-instead { align-self: flex-start; margin-top: var(--space-1); }

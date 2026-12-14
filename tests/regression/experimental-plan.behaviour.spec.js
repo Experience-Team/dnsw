@@ -508,7 +508,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     const part = det.locator('.v1-bd-b.is-match');
     await expect(part.locator('.v1-bd-l')).toHaveText('Daytime');   // Morning, Daytime and Night (12 Dec 2026)
     await part.locator('[data-rbc-it]').click();   // the match opens to when and where, and where to watch it
-    await expect(part).toContainText('12:45pm Sydney time · Played in Adelaide');
+    await expect(part).toContainText('12:15pm Adelaide time (12:45pm Sydney time) · Played in Adelaide');
     await expect(part.locator('.v1-fo')).toContainText('Watch it at');
     await expect(det.locator('.v1-bd-b').first().locator('.v1-bd-l')).toHaveText('Before the match');   // not All day
     await part.locator('.v1-fo .tp-add').click();
@@ -591,7 +591,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     // In time order (11 Dec 2026, gestalt review): the 4:10pm match they are not at sits quietly in the free part it kicks off
     // in, merged as Morning and daytime; the 7:45pm one they are going to is the Night (12 Dec 2026: Morning, Daytime and Night). No eyebrows: Not going is in its line
     await expect(ms.nth(0)).toHaveClass(/rb-it--not/);
-    await expect(ms.nth(0)).toContainText('Not going · 4:10pm');
+    await expect(ms.nth(0)).toContainText('Not going · 3:10pm Brisbane time (4:10pm Sydney time)');
     await expect(ms.nth(0)).toContainText('Australia v Chile');
     await expect(pd.locator('.v1-bd-b').first().locator('.v1-bd-l')).toHaveText('Morning and daytime');
     await expect(pd.locator('.v1-bd-b').first().locator('.rb-it--not')).toHaveCount(1);
@@ -1043,7 +1043,7 @@ test.describe('Phase 2: the compact List view (13 Dec 2026)', () => {
     // Closed: one line, no prices or travel times, nothing inside to tab to
     await expect(head).toHaveAttribute('aria-expanded', 'false');
     await expect(sat.locator('.rb-c-date')).toHaveText('Sat 9 Oct');
-    await expect(sat.locator('.rb-c-m')).toContainText(/ v .* · \d{1,2}:\d{2}(am|pm)$/);
+    await expect(sat.locator('.rb-c-m')).toContainText(/ v .* · \d{1,2}:\d{2}(am|pm)( \w+ time)?$/);
     await expect(sat.locator('.rb-c-mk i')).toHaveCount(3);
     await expect(sat.locator('.rb-c-n')).toHaveText('1 thing planned');
     const seen = (l) => l.evaluate((e) => e.innerText);   // what shows, not what waits hidden
@@ -1328,8 +1328,8 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     const cards = page.locator('.tp-ms-c');
     await expect(cards).toHaveCount(3);
     expect(await cards.evaluateAll((bs) => bs.map((b) => b.tagName + ' ' + b.getAttribute('aria-pressed') + ' ' + b.getAttribute('aria-label')))).toEqual([
-      'BUTTON false Sat 2 Oct, Wales v Zimbabwe, 12:45pm Sydney time. Played in Adelaide.',
-      'BUTTON false Fri 8 Oct, Wales v Tonga, 6:15pm Sydney time. Played in Melbourne.',
+      'BUTTON false Sat 2 Oct, Wales v Zimbabwe, 12:15pm Adelaide time (12:45pm Sydney time). Played in Adelaide.',
+      'BUTTON false Fri 8 Oct, Wales v Tonga, 6:15pm Melbourne and Sydney time. Played in Melbourne.',
       'BUTTON true Sat 16 Oct, England v Wales, 7:45pm Sydney time. Stadium Australia, Sydney Olympic Park.']);
     await expect(page.locator('.tp-ms-clear')).toHaveCount(0);   // one picked: unpicking it already starts again
     await cards.nth(0).click();
@@ -1707,5 +1707,39 @@ test.describe('Phase 2: the steps after round 2', () => {
     await expect(page.getByRole('button', { name: /See your plan/ })).not.toHaveAttribute('aria-disabled', 'true');
     await out.click();
     await expect(out).toHaveAttribute('aria-checked', 'false');
+  });
+});
+
+// 14 Dec 2026 (round 2 testing): an away day offers Watching in NSW instead?; an interstate kick-off says the local time with
+// Sydney's beside it; the match sheet says Played in Adelaide in words; the day sheet's date is the sheet title size
+test.describe('Phase 2: away days after round 2', () => {
+  test.use({ viewport: PHONE });
+  test('Watching in NSW instead? on the away day, local kick-off, Played in, title size', async ({ page }) => {
+    const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+    await toPlanWith(page, ['Wales', 'Australia'], 'Fri 1 Oct', 'Sun 17 Oct', 'Sydney CBD', async () => { await settled(page); await page.locator('.tp-ms-c', { hasText: 'Zimbabwe' }).click(); });
+    await expect(page.locator('.tp-blk--away').first()).toContainText('12:15pm Adelaide time (12:45pm Sydney time)');
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.locator('#pc .v1-pc-d[data-z="1"]').click();
+    await settled(page);
+    const pm = page.locator('#tp-pm');
+    await expect(pm.locator('.pd-k').first()).toHaveText('Away day');
+    expect(await pm.locator('.cn-bar-title').evaluate((e) => getComputedStyle(e).fontSize)).toBe(await page.evaluate(() => getComputedStyle(document.querySelector('#tp-pm .cn-pp-title')).fontSize));
+    // The match sheet: Played in Adelaide in words, the local kick-off
+    await pm.locator('.rb-nm--b', { hasText: 'Wales v Zimbabwe' }).click();
+    await settled(page);
+    await expect(pm.locator('.tp-pm-where')).toHaveText('Played in Adelaide');
+    await expect(pm.locator('.tp-tag--away')).toHaveCount(0);
+    await expect(pm.locator('.tp-pm-summary')).toContainText('12:15pm Adelaide time (12:45pm Sydney time)');
+    await page.keyboard.press('Escape');
+    await settled(page);
+    // Watching in NSW instead? on the day: it becomes a watch day with where to watch, focus on the match's name
+    await pm.locator('[data-instead]').click();
+    await settled(page);
+    await expect(pm.locator('.pd-k').first()).toHaveText('Watch day');
+    await expect(pm.locator('[data-instead]')).toHaveCount(0);
+    await expect(pm.locator('.v1-fo')).toContainText('Watch it at');
+    await expect(pm.locator('.rb-nm--b', { hasText: 'Wales v Zimbabwe' })).toBeFocused();
+    expect(errs).toEqual([]);
   });
 });

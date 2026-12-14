@@ -1,4 +1,4 @@
-/* COPY of masters/match-sheet/match-sheet.js for Phase 2 (ex-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:a32de215d203 copy:6b6da25f1665 */
+/* COPY of masters/match-sheet/match-sheet.js for Phase 2 (ex-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:8b1169ff7824 copy:61d60829863b */
 /* MATCH SHEET (master, 14 Dec 2026, asked for after round 2 of testing): what a match's sheet holds, wherever the match is
    tapped: its round, the two teams with their flags, where it is played, where to watch it in NSW when it is interstate or
    one they are not going to, the facts (date, kick-off, venue, city), a clash, Add to my plan (or the line saying it is on the
@@ -61,7 +61,8 @@
     var f = m.facts, h = '<div class="plan-modal-body tp-pm-match">';
     h += '<p class="tp-pm-type">' + esc(m.type) + '</p>';
     h += '<h2 class="cn-pp-title" id="tp-pm-title">' + title(m) + '</h2>';
-    h += m.away ? '<span class="tp-tag tp-tag--away">Interstate: ' + esc(m.away) + '</span>' : '<span class="tp-tag">In NSW</span>';
+    // Interstate said in plain words, not a dashed tag: the dash means an empty slot (round 2 testing, 14 Dec 2026)
+    h += m.away ? '<p class="tp-pm-where">Played in ' + esc(m.away) + '</p>' : '<span class="tp-tag">In NSW</span>';
     h += watch(m);
     h += '<dl class="pl-option-facts cn-pp-facts tp-pm-summary">' +
       '<div><dt>Date</dt><dd>' + esc(f.date) + '</dd></div>' +

@@ -151,16 +151,16 @@
     var f = m.f, on = tp.goingTo(m);
     if (!/^Pool /.test(f.s || '')) { // a later round: its name, no teams yet
       var kn = tp.koName(f), kw = f.v + (f.p ? ', ' + f.p : ''), cb = couldBe(f);
-      return '<li><button type="button" class="tp-ms-c is-ko" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(msDay(m) + ', ' + kn + (f.k ? ', ' + f.k + ' Sydney time' : '') + '. ' + kw + '. ' + tp.koLine(f) + '.' + (cb ? ' ' + cb + '.' : '')) + '">' +
-        '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(f.k) + ' Sydney time' : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
+      return '<li><button type="button" class="tp-ms-c is-ko" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(msDay(m) + ', ' + kn + (f.k ? ', ' + tp.kickAt(f) : '') + '. ' + kw + '. ' + tp.koLine(f) + '.' + (cb ? ' ' + cb + '.' : '')) + '">' +
+        '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(tp.kickAt(f)) : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
         '<span class="tp-ms-n">' + esc(kn) + '</span><span class="tp-ms-w">' + esc(kw) + '</span><span class="tp-ms-w">' + esc(tp.koLine(f)) + '</span>' +
         (cb ? '<span class="tp-ms-cb">' + esc(cb) + '</span>' : '') + '</button></li>';
     }
     var teams = f.t.split(' v ');
     var where = f.a ? 'Played in ' + f.a : f.v + (f.p ? ', ' + f.p : '');
-    var label = msDay(m) + ', ' + f.t + (f.k ? ', ' + f.k + ' Sydney time' : '') + '. ' + where + '.';
+    var label = msDay(m) + ', ' + f.t + (f.k ? ', ' + tp.kickAt(f) : '') + '. ' + where + '.';
     return '<li><button type="button" class="tp-ms-c' + (f.a ? ' is-away' : '') + '" data-ms="' + esc(m.key) + '" aria-pressed="' + on + '" aria-label="' + esc(label) + '">' +
-      '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(f.k) + ' Sydney time' : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
+      '<span class="tp-ms-top"><span class="tp-ms-d">' + esc(msDay(m)) + (f.k ? ' · ' + esc(tp.kickAt(f)) : '') + '</span><span class="tp-ms-tick" aria-hidden="true">' + TICKI + '</span></span>' +
       '<span class="tp-ms-n">' + msFlag(teams[0]) + esc(teams[0]) + ' <span class="tp-ms-v">v</span> ' + msFlag(teams[1]) + esc(teams[1]) + '</span>' +
       '<span class="tp-ms-w">' + esc(where) + '' + '</span></button></li>';
   }

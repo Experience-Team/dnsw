@@ -107,6 +107,8 @@
 .pd-go:focus-visible, .pd-away:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (hover: hover) { .pd-go:hover { color: var(--c-ink); } }
 .pd-t { margin: 0; }
+/* The date heads the day's sheet in its bar, at the size every sheet's title has (round 2 testing, 14 Dec 2026: it was 16px) */
+#tp-pm .cn-bar-title.is-date { font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.2; }
 .pd-t:focus { outline: none; }
 /* What kind of day it is, under the date: quiet, in sentence case (11 Dec 2026, the plan day clean-up: no capitals) */
 .pd .pd-k { margin: var(--space-1, 4px) 0 var(--space-5); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
