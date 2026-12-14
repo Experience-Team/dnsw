@@ -1,6 +1,6 @@
 # Prototype regression checks
 
-Checks that a change to Version 1 (`public/wireframes/prototype-pick-your-team.html`, was Option C; Options A and B are archived, see `docs/archive-options-a-b.md`) has not broken another theme or state. Two suites, run on every PR by `.github/workflows/regression.yml`:
+Checks that a change to Version 1 (`public/wireframes/prototype-pick-your-team.html`, was Option C; Options A and B are archived, see `docs/archive-options-a-b.md`) has not broken another theme or state. Two suites: the behaviour tests run on every PR (`.github/workflows/regression.yml`), the screenshots once at the end of a session (`.github/workflows/screenshots.yml`, see below):
 
 - **Visual** (`visual.spec.js`): the screenshots compared pixel for pixel with the baselines in `__screenshots__/`.
   Version 1 (`C-` in the file names), both themes (hifi, wireframe), 390 and 320 wide, in these states: Home, Plan tab with nothing
@@ -51,17 +51,14 @@ visual suite fails on fonts alone: baselines are only valid from the Playwright 
 docker run --rm --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.63.0-noble sh -c "npm ci && npx playwright test"
 ```
 
-## On every pull request (since 2 Dec 2026)
+## On every pull request: behaviour tests only (since 14 Dec 2026)
 
 The **Prototype regression** workflow (`.github/workflows/regression.yml`) runs the behaviour smoke tests on every pull
-request, and the screenshots too once approved baselines are on the branch (`__screenshots__/`). It was switched off from
-24 Nov to 2 Dec because every run failed on screenshots with no baseline: they had been approved on a branch that merged
-before the approval commit landed. Until baselines are approved again, the check is the behaviour tests alone.
+request (about 7 to 8 minutes). It does not compare screenshots: every PR that changed a screen on purpose needed
+its baselines remade (two more runs of about 8 minutes each), and two such PRs open at once conflicted on the images.
 
 - **A red check is fixed before merging.** The PR comment and the job summary name each failing test; the run's
   `regression-report` artifact has the trace and screenshots.
-- **To add the screenshot baselines**: add the `approve-baselines` label to a PR, wait for the checks to rerun green on
-  the commit CI adds, and only then merge. Merging before that commit lands loses the baselines again.
 
 ## Writing a test that stays steady (2 Dec 2026)
 
@@ -76,18 +73,28 @@ before the approval commit landed. Until baselines are approved again, the check
 - **A component shared between prototypes is tested once**, in a spec that reads `public/wireframes/masters/prototypes.json`
   (`where-the-matches`, `social`, `shared-components`), so every prototype with a copy runs it.
 
-## When a screenshot differs
+## The screenshot check, once at the end of a session (since 14 Dec 2026)
 
-**Merge only once the checks are green.** A PR merged while its screenshots have no baseline leaves main without them,
-and every later PR then fails with "No baseline yet" until another PR adds them with the label.
+Run **Screenshot check** (`.github/workflows/screenshots.yml`) on main once the session's PRs have merged: from the
+Actions tab (Run workflow), or
 
-The PR's comment and job summary list each state that changed. The run's `regression-report` artifact holds the
-expected, actual and diff image for each one. Then either:
+```bash
+gh api -X POST repos/Experience-Team/dnsw/actions/workflows/screenshots.yml/dispatches -f ref=main
+```
 
-- **fix the change** and push, or
-- **approve it**: add the `approve-baselines` label to the PR. CI remakes every screenshot in the same image, commits
-  them to the branch, removes the label and runs the checks again. Two PRs that both change baselines conflict on the
-  images; merge main into the later one and add the label again.
+It compares every screenshot with the approved baselines in `__screenshots__/`. The job summary lists each state that
+changed and the PRs merged since the baselines were last approved, so an unexpected change can be traced to its PR. The
+run's `screenshots-report` artifact holds the expected, actual and diff image for each one.
+
+If anything changed, the run remakes every baseline in the same Docker image and opens one draft PR with them (branch
+`screenshots/<date>`, its body the same summary), and starts the smoke tests on it. Then either:
+
+- **approve it**: every change was meant, so merge that PR; or
+- **fix it**: a change wasn't meant. Fix it in its own PR, close the screenshot PR and run the check again once the fix
+  has merged.
+
+Nothing in it runs on a PR or on main by itself, so it never turns a check red. A regression is caught at the end of the
+session rather than in its PR; the list of merged PRs is there to find which one.
 
 ## Keeping it steady
 

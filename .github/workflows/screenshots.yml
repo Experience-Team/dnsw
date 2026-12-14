@@ -1,0 +1,133 @@
+# The screenshot check, run once at the end of a session (agreed 14 Dec 2026), not on every PR.
+#
+# Start it from the Actions tab (Screenshot check, Run workflow, on main) or with
+#   gh api -X POST repos/Experience-Team/dnsw/actions/workflows/screenshots.yml/dispatches -f ref=main
+# It compares every screen in the visual specs with the approved baselines (tests/regression/__screenshots__) and writes
+# the result to the job summary: each screen that changed, and the PRs merged since the baselines were last approved,
+# to trace an unexpected change. The run's screenshots-report artifact has the expected, actual and diff image for each.
+#
+# When anything changed, it remakes every baseline in the same Docker image and opens one PR with them (branch
+# screenshots/<date>), with the same summary. Look through the report: if every change was meant, merge that PR; if
+# not, fix the change in its own PR, close the screenshot PR and run this again.
+#
+# Nothing here runs on a PR or on main by itself, so it can never turn a check red.
+name: Screenshot check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: screenshots
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: Compare and remake screenshots
+    runs-on: ubuntu-latest
+    # Baselines are only valid from this image (keep its version the same as @playwright/test in package.json): fonts
+    # and rendering differ on any other machine
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Compare every screen with its baseline
+        id: run
+        env:
+          CI: '1'
+          HOME: /root
+        run: npx playwright test --project=visual
+        continue-on-error: true
+      - name: Keep the report
+        id: report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            node tests/regression/summary.mjs "${{ steps.report.outputs.artifact-url }}" screenshots
+            echo
+            base=$(git log -1 --format=%H -- tests/regression/__screenshots__)
+            if [ -n "$base" ]; then
+              echo "#### Merged since the baselines were last approved ($(git log -1 --format=%cs "$base"))"
+              echo
+              git log --first-parent --format='- %s' "$base"..HEAD | head -60
+            fi
+          } > summary.md
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Remake every baseline
+        id: remake
+        if: steps.run.outcome == 'failure'
+        env:
+          CI: '1'
+          HOME: /root
+        run: |
+          rm -rf tests/regression/__screenshots__
+          npx playwright test --project=visual --update-snapshots=all
+      - name: Open a PR with the new baselines
+        if: steps.run.outcome == 'failure' && steps.remake.outcome == 'success'
+        id: push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tests/regression/__screenshots__
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          branch="screenshots/$(TZ=Australia/Sydney date +%Y-%m-%d-%H%M)"
+          git switch -c "$branch"
+          git commit -q -m "Approve screenshot baselines" -m "Remade by the Screenshot check run started by ${{ github.actor }}."
+          git push origin "$branch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+      - name: Open the PR and run the smoke tests on it
+        if: steps.push.outputs.changed == 'true'
+        uses: actions/github-script@v7
+        env:
+          BRANCH: ${{ steps.push.outputs.branch }}
+        with:
+          script: |
+            const fs = require('fs');
+            const { owner, repo } = context.repo;
+            const head = process.env.BRANCH;
+            const body = [
+              'New screenshot baselines from the end-of-session Screenshot check.',
+              '',
+              'Look through the report first. Merge this if every change below was meant; if any was not, fix it in its own PR, close this one and run the check again.',
+              '',
+              fs.readFileSync('summary.md', 'utf8'),
+            ].join('\n');
+            let pr;
+            try {
+              ({ data: pr } = await github.rest.pulls.create({ owner, repo, head, base: 'main', draft: true,
+                title: `Screenshot baselines, ${head.replace('screenshots/', '')}`, body }));
+              await core.summary.addRaw(`\n\nNew baselines are in [PR ${pr.number}](${pr.html_url}).\n`).write();
+            } catch (e) {
+              core.warning(`Could not open the PR (${e.message}). The new baselines are on the branch ${head}.`);
+              return;
+            }
+            // Pushes and PRs made with the workflow's own token start no runs, hence the dispatch
+            await github.rest.actions.createWorkflowDispatch({ owner, repo, workflow_id: 'regression.yml', ref: head,
+              inputs: { pr: String(pr.number) } }).catch((e) => core.notice(`Could not start the smoke tests (${e.message}).`));
+      - name: Fail if the screenshots could not be remade
+        if: steps.remake.outcome == 'failure'
+        run: exit 1
