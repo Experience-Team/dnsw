@@ -32,7 +32,8 @@
     // Who they are here for: their teams, as one control that opens Your teams. With no team, the rugby, which opens the same list
     var teams = tp.state.picked.filter(function (n) { return tp.teams[n]; });
     s1 = 'You\u2019re here between ' + ctl('data-nar-days aria-haspopup="dialog" id="' + p + 'd1"', esc(isoLabel(t.from)) + ' and ' + esc(isoLabel(t.to))) +
-      (teams.length ? ' to cheer on ' : ' for ') + ctl('data-nar-teams aria-haspopup="dialog" id="' + p + 't1"', teams.length ? esc(tp.list(teams)) : 'the rugby') + '.';
+      // A team with no NSW match inside the days is followed, not cheered on here (14 Dec 2026, round 2 testing)
+      (teams.length ? (teams.every(function (n) { return !tp.userMatches().some(function (m) { return !m.f.a && !!m.f.t && m.f.t.split(' v ').indexOf(n) > -1; }); }) ? ' to follow ' : ' to cheer on ') : ' for ') + ctl('data-nar-teams aria-haspopup="dialog" id="' + p + 't1"', teams.length ? esc(tp.list(teams)) : 'the rugby') + '.';
     // Their matches interstate that they're going to (the Your matches question): said after, as a trip out of NSW, in plain text
     var gone = K && K.hasTicket ? tp.userMatches().filter(function (m) { return m.f.a && K.hasTicket(m); }) : [];
     if (gone.length) s1 += ' You\u2019re off to ' + list(gone.map(function (m) { return esc(m.f.a) + ' to see ' + esc(m.f.t) + ' around ' + esc(day3(m.f.d)); })) + '.';

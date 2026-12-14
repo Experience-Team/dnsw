@@ -1349,6 +1349,32 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     await expect(page.locator('#tp-fc-h')).toHaveText('Where are you staying, or thinking of staying?');
   });
 
+  // 14 Dec 2026 (round 2 testing): a Tonga fan in Sydney for a weekend got nothing to pick; the other NSW matches on the days
+  // are listed under the line, unpicked, and a pick puts that match on the plan. The sentence follows Tonga, not cheers them on
+  test('a team with no NSW match on the days gets the other NSW matches to pick, and the sentence says follow', async ({ page }) => {
+    await toMatches(page, ['Tonga'], 'Sat 9 Oct', 'Sun 10 Oct');
+    await expect(page.locator('.tp-ms-none')).toContainText('None of Tonga’s');
+    await expect(page.locator('#tp-ms-oh')).toHaveText('Other NSW matches on your days');
+    const card = page.locator('.tp-ms-c', { hasText: 'New Zealand' });
+    await expect(card).toHaveAttribute('aria-pressed', 'false');
+    await card.click();
+    await expect(card).toHaveAttribute('aria-pressed', 'true');
+    await finish(page);
+    await expect(page.locator('#v1-nar-s1').first()).toContainText('to follow Tonga');
+    await expect(page.locator('#tp-tl-value, .tp-tl-value').first()).toContainText('1 match');
+  });
+
+  // 14 Dec 2026 (round 2 testing): Every NSW match sits alongside the teams; it never clears them, and a team never clears it
+  test('Every NSW match keeps the teams picked, and lists the other NSW matches on the days', async ({ page }) => {
+    await toMatches(page, ['Wales'], 'Fri 1 Oct', 'Sun 17 Oct');
+    await expect(page.locator('#tp-ms-oh')).toHaveCount(0);            // Wales play in NSW on these days: nothing extra
+    await page.evaluate(() => window.tpPicker.addRugby());
+    await settled(page);
+    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Wales', 'Every NSW match']);
+    expect(await page.evaluate(() => window.tpPicker.rugby())).toBe(false);
+    expect(await page.evaluate(() => window.tpPicker.stepOthers().length)).toBeGreaterThan(0);
+  });
+
   test('an interstate match picked is an Away day; an NSW match left gets somewhere to watch it', async ({ page }) => {
     await toMatches(page, ['Wales', 'Australia'], 'Fri 1 Oct', 'Sun 17 Oct');
     await expect(page.locator('#tp-fc-h')).toHaveText('Which of Wales and Australia’s matches are you going to?');
