@@ -28,8 +28,9 @@
 .sb-ob-h { margin: 0; font-family: var(--font-display, inherit); font-size: 1.5rem; line-height: 1.15; font-weight: 700; text-wrap: balance; outline: none; }
 .sb-ob-p { margin: var(--space-2) 0 0; font-size: .9375rem; line-height: 1.45; }
 .sb-ob-teams { margin: var(--space-4) calc(var(--space-5) * -1) 0; }
-/* Who are you kicking for?: the intro sits halfway between the heading and the cards, 32px from each (3 Dec 2026) */
-.sb-ob-panel--team .sb-ob-p { margin-top: var(--space-6, 32px); }
+/* Who are you kicking for?: the intro sits halfway between the heading and the cards, 32px from each (3 Dec 2026). Summed
+   from the same steps as the space under it (teams + grid + cards), so the two stay equal whatever the scale */
+.sb-ob-panel--team .sb-ob-p { margin-top: calc(var(--space-4) + var(--space-2) * 2); }
 /* "Kicking for [team]", for half a second after a tap, over the cards */
 .sb-ob-now { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 200; /* above the cards, which stack up to 24 and more when lifted */ margin: 0; padding: var(--space-4) var(--space-5); border-radius: 16px; background: rgba(0, 32, 16, .92); color: #fff; font-family: var(--font-display, inherit); font-size: 1.5rem; font-weight: 700; line-height: 1.15; text-align: center; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
 .sb-ob-now[hidden] { display: none; }

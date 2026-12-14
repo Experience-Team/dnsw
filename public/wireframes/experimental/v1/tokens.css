@@ -18,7 +18,7 @@
   /* ── 1. Figma variables (Rugby World Cup) ── */
   /* Colour (Colour page, 526:5614) */
   --rwc-off-white: #faf7f0;      /* Figma Off White #FAF7F0 (same) */
-  --rwc-black: #111111;          /* Figma Black #282926 */
+  --rwc-black: #282926;          /* Figma Black #282926 (switched 14 Dec 2026; was #111111) */
   --rwc-black-70: #2e2b27;       /* Figma Black 70 (Black at 70%; Figma reads #282926, its opacity to confirm) */
   --rwc-grey: #625d55;           /* Figma Grey #606060 */
   --rwc-black-20: #d6cfc1;       /* Figma Black 20% (Black at 20%) */
@@ -29,25 +29,25 @@
   --rwc-green: #009953;          /* Figma Green #009953 (same) */
   --rwc-purple: #ac54ff;         /* Figma Purple #AC54FF (same) */
   --rwc-taupe: #a3726d;          /* Figma Taupe #A3726D (same) */
-  --rwc-blue: #0088ff;           /* Figma Blue #0088FF; nothing reads it yet (Figma: Find out more links, Plan your Third Half bar) */
+  --rwc-blue: #0088ff;           /* Figma Blue #0088FF (Find out more links, Plan your Third Half bar). 3.3:1 on Off White, below AA for text, so
+                                    text links read --c-link, a darker step of it (2b) */
   /* Type: ABC Social Condensed and Social Mono in Figma; IBM Plex stands in until the fonts are licensed (hifi.css section 1) */
   --rwc-font-condensed: 'Social Condensed', 'IBM Plex Sans Condensed', system-ui, sans-serif;   /* Figma ABC Social Condensed */
   --rwc-font-mono: 'Social Mono', 'IBM Plex Mono', ui-monospace, monospace;                     /* Figma ABC Social Mono */
   --rwc-weight-regular: 400;     /* Figma Regular 400 (same); nothing reads it yet */
-  --rwc-weight-bold: 600;        /* Figma Bold 700 */
+  --rwc-weight-bold: 700;        /* Figma Bold 700 (switched 14 Dec 2026; was 600) */
   --rwc-weight-black: 900;       /* Figma Black 900 (Mono headings); nothing reads it yet */
-  --rwc-text-14: .875rem;        /* Figma 14 Regular Condensed, line 100%; nothing reads it yet */
+  --rwc-text-14: .875rem;        /* Figma 14 Regular Condensed, line 100% */
   --rwc-text-16: 1rem;           /* Figma 16 Regular / Bold Condensed, line 22 (same size) */
   --rwc-text-20: 1.25rem;        /* Figma 20 Regular Condensed, line 28 (same size) */
   --rwc-text-22: 1.375rem;       /* Figma 22 Regular / Bold Condensed, line 100%; nothing reads it yet */
-  --rwc-text-30: 1.875rem;       /* Figma 30 Bold Condensed and 30 Bold Mono, line 100% / 36; nothing reads it yet */
+  --rwc-text-30: 1.875rem;       /* Figma 30 Bold Condensed and 30 Bold Mono, line 100% / 36 */
   --rwc-text-40: 2.5rem;         /* Figma 40 Bold Condensed, line 100% (same size) */
   --rwc-text-60: 3.75rem;        /* Figma 60 Bold Condensed, line 100%, tracking -2; nothing reads it yet */
   --rwc-text-70: 4.375rem;       /* Figma 70 Bold / Black Mono, line 100%; nothing reads it yet */
   --rwc-leading-16: 1.375rem;    /* Figma line 22 for 16; nothing reads it yet */
   --rwc-leading-20: 1.75rem;     /* Figma line 28 for 20; nothing reads it yet */
-  /* Space (Figma spacing/*). Only 4, 12 and 16 match today's 4px scale; nothing reads these yet. Today's --space-* stay
-     as they are until the scale is decided (docs/phase-2/tokens.md, Decisions) */
+  /* Space (Figma spacing/*). The prototype's --space-* steps read these (2b, switched 14 Dec 2026); Figma has no 8, 64 */
   --rwc-spacing-3xs: .25rem;     /* Figma spacing-3XS 4 */
   --rwc-spacing-xs: .75rem;      /* Figma spacing-XS 12 */
   --rwc-spacing-s: 1rem;         /* Figma spacing-S 16 */
@@ -96,7 +96,7 @@
   --c-surface-2: var(--rwc-black-5);   /* derived: hover and subtle fills */
   --c-surface-3: #e7e0d2;        /* derived */
   --c-btn: var(--tth-surface-inverse);   /* Button / Primary */
-  --c-btn-hover: #2b2b2b;
+  --c-btn-hover: color-mix(in srgb, var(--rwc-black) 85%, var(--rwc-white));   /* was #2b2b2b, next to #111 */
   --c-hero: var(--tth-surface-inverse);
   --c-scrim: rgba(17,17,17,.4);
   --c-scrim-soft: rgba(17,17,17,.2);
@@ -115,6 +115,7 @@
   --c-accent-ink: var(--tth-text-primary);       /* a colourway as small text fails AA on chalk (3.2:1) */
   --c-on-accent: var(--tth-text-on-brand-small);  /* and chalk on a colourway fails below 24px */
   --c-focus: var(--tth-text-primary);
+  --c-link: #0068c9;             /* derived from Figma Blue: 5.1:1 on Off White, 4.7:1 on Black 5% (AA). Text links that take you somewhere */
   --c-danger: #b42318;           /* not in the palette; clashes stay red (6.1:1 on chalk) */
   --c-danger-soft: rgba(180,35,24,.14);
   --c-flash: var(--tth-surface-accent);          /* volt: highlights */
@@ -122,15 +123,15 @@
   --font-body: var(--tth-font-condensed);
   --font-display: var(--tth-font-condensed);
   --font-label: var(--tth-font-mono);
-  --fs-2xs: .8125rem;   /* 13 Caption */
-  --fs-xs: .8125rem;    /* 13 Caption */
+  --fs-2xs: var(--rwc-text-14);   /* 14 (was 13 Caption) */
+  --fs-xs: var(--rwc-text-14);    /* 14 (was 13 Caption) */
   --fs-sm: var(--rwc-text-16);        /* 16: body copy is 16px at least (28 Nov 2026, sandbox); it was 14 */
   --fs-md: var(--rwc-text-16);   /* 16 Body M (16px minimum for body in product) */
   --fs-base: var(--rwc-text-16); /* 16 Body M */
   --fs-lg: var(--rwc-text-16);   /* 16 */
-  --fs-lg-2: 1.125rem;  /* 18 Body L */
+  --fs-lg-2: var(--rwc-text-20);   /* 20 (was 18 Body L; Figma has no 18) */
   --fs-xl: var(--rwc-text-20);   /* 20 Secondary Condensed S */
-  --fs-2xl: 1.75rem;    /* 28 Secondary Condensed M */
+  --fs-2xl: var(--rwc-text-30);    /* 30 (was 28) */
   --fs-hero: var(--rwc-text-40); /* 40 Secondary Condensed L */
   --fw-semi: var(--rwc-weight-bold); --fw-bold: var(--rwc-weight-bold); --fw-heavy: var(--rwc-weight-bold);   /* SemiBold headings and labels */
   /* Shape: square corners, like the posts; no pills, no shadows */
@@ -139,6 +140,16 @@
   --bw-1: 1px; --bw-2: 1px; --bw-3: 2px;   /* 1px default; 2px marks a selected state */
   --shadow-1: none; --shadow-2: none;
   --shadow-3: 0 -1px 0 var(--tth-border-default);   /* a sheet's top edge is an ink line, not a shadow */
+  /* Space: today's 4px steps moved to the nearest Figma step (14 Dec 2026). 8 and 64 have no Figma step and stay */
+  --space-1: var(--rwc-spacing-3xs);   /* 4 */
+  --space-3: var(--rwc-spacing-xs);    /* 12 */
+  --space-4: var(--rwc-spacing-s);     /* 16 */
+  --space-5: var(--rwc-spacing-m);     /* 20 (was 24) */
+  --space-6: var(--rwc-spacing-l);     /* 28 (was 32) */
+  --space-7: var(--rwc-spacing-2xl);   /* 52 (was 48) */
+  --space-9: var(--rwc-spacing-4xl);   /* 100 (was 96) */
+  /* Buttons are square, as in Figma (Mopo, 14 Dec 2026; replaces the 3 Dec pills in hifi.css) */
+  --radius-btn: var(--rwc-radius-none);
   --border-loose: solid;         /* the wireframe's rough dashed "not a team" lines */
 }
 
