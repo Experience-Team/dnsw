@@ -166,6 +166,12 @@
   --acc-rule: 1px solid var(--rwc-black-20); /* accordion item at rest: 1px Black 20% under it */
   --acc-rule-on: 3px;                        /* accordion item open or hovered: Black rule, 3px on a phone, 4px on desktop */
   --acc-rule-on-lg: 4px;
+  --chip-h: 32px;                            /* chips and pills (Figma Pill 753:1805: rounded, 1px Black 20%, Regular); 32 = Figma's sm button, over the 24px AA minimum */
+  --chip-line: var(--rwc-black-20);
+  --tag-bg: var(--rwc-black-5);              /* tags (Figma Tag 664:9211): Black 5% fill, no rule, Regular */
+  --add-h: 32px;                             /* Add (no Figma part): the outline button at sm, 2px Black; Added fills Black */
+  --icon-btn: 36px;                          /* close, back and map controls: square, as every Figma button */
+  --check: 18px;                             /* checkbox box: square, 2px Black; ticked fills Black */
   --takeover-bg: var(--rwc-yellow);
   --takeover-ink: var(--rwc-black);
   --border-loose: solid;         /* the wireframe's rough dashed "not a team" lines */
