@@ -40,7 +40,7 @@
      which reads them from this page (pvShellPicks) and switches with pvShellShow, so the version fills the screen */
   body.sh-page.sh-device .sh-bar { display: none; }
   /* Short bar (a phone view, or a window under 900px): the prototypes as small buttons, and a line under them */
-  .sh-title { display: none; }
+  .sh-title, .sh-updated { display: none; }
   .sh-tabs { display: flex; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); }
   .sh-tab { flex: 1 1 0; max-width: 240px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1); min-height: 36px; padding: var(--space-2) var(--space-3); box-sizing: border-box; border: 1px solid #2666d9; border-radius: 12px; background: #fff; color: #2666d9; font-size: .875rem; line-height: 1.2; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
   .sh-tab.is-active { background: #2666d9; color: #fff; }
@@ -59,6 +59,13 @@
     body:not(.sh-device) { background: #232323; } /* charcoal behind the phone (30 Nov 2026) */
     body:not(.sh-device)::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 348px; background: #f5f2eb; } /* the panel's paper, behind the frame, so the panel is never charcoal while a version loads */
     body:not(.sh-device) .sh-title { display: block; margin: 0; padding: 32px 24px 24px; border-bottom: 1px solid rgba(28, 27, 25, .12); font: 600 26px/1.4 'IBM Plex Sans Condensed', system-ui, sans-serif; letter-spacing: -.3px; }
+    /* Last updated (14 Dec 2026): a quiet badge under the title, from the deploy (last-updated.json, written at build time).
+       Its row is kept while it loads so the panel below never shifts; with no date (the committed stand-in a local copy serves) the row goes */
+    body:not(.sh-device) .sh-title:has(+ .sh-updated:not(.is-none)) { padding-bottom: 8px; border-bottom: 0; }
+    body:not(.sh-device) .sh-updated { display: block; margin: 0; padding: 0 24px 24px; border-bottom: 1px solid rgba(28, 27, 25, .12); min-height: 22px; }
+    body:not(.sh-device) .sh-updated.is-none { display: none; }
+    body:not(.sh-device) .sh-updated-b { display: inline-block; padding: 2px 8px; border-radius: 4px; background: rgba(28, 27, 25, .06); color: rgba(28, 27, 25, .66); font: 400 13px/18px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.078px; opacity: 0; transition: opacity .3s cubic-bezier(.16, 1, .3, 1); }
+    body:not(.sh-device) .sh-updated-b:not(:empty) { opacity: 1; }
     body:not(.sh-device) .sh-tabs { flex-direction: column; gap: 0; padding: 0; }
     /* Each row is a grid of one row that folds to nothing (1fr to 0fr, no measuring) when Annotations opens, while it fades, so the
        panel below it rises with it. Fast and decelerating on the way in (the arrival), quicker on the way out. Rows that are folded
@@ -99,6 +106,7 @@
 <script>document.body.classList.toggle('sh-device', /[?&](phone|desktop)\b/.test(location.search) || matchMedia('(pointer: coarse) and (max-width: 500px)').matches); // as the version decides (pv-device.js)</script>
 <header class="sh-bar">
   <h1 class="sh-title">RWC Third Half Prototypes</h1>
+  <p class="sh-updated" id="sh-updated"><span class="sh-updated-b" id="sh-updated-b"></span></p>
   <nav class="sh-tabs" aria-label="Prototypes">
     <a class="sh-tab" href="?phase=1" data-version="2"><span class="sh-tab-clip"><span class="sh-tab-pad"><span class="sh-tab-t">Phase 1</span><span class="sh-tab-d">Simplified version that we could release sooner</span></span></span></a>
     <!-- Phase 2 (named Experimental from 30 Nov to 4 Dec 2026): a copy of the old Phase 2 in its own folder (experimental/) -->
@@ -111,6 +119,17 @@
   <iframe class="sh-frame" id="sh-f3" title="Phase 2: the full trip planner" data-src="experimental/frame.html"></iframe>
 </main>
 <script>(function () {
+  // Last updated: when the deploy's commit was made, in Sydney time (the team's), e.g. Updated 14 Dec 2026, 1:53 pm AEDT
+  var upd = document.getElementById('sh-updated'), updB = document.getElementById('sh-updated-b');
+  var none = function () { upd.classList.add('is-none'); };
+  if (window.fetch) fetch('last-updated.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    var d = j && j.updated && new Date(j.updated);
+    if (!d || isNaN(d)) return none();
+    var o = { timeZone: 'Australia/Sydney' }, part = function (x) { var f = {}; new Intl.DateTimeFormat('en-AU', Object.assign({}, o, x)).formatToParts(d).forEach(function (p) { f[p.type] = p.value; }); return f; };
+    var a = part({ day: 'numeric', month: 'short', year: 'numeric' }), t = part({ hour: 'numeric', minute: '2-digit', hour12: true, timeZoneName: 'short' });
+    updB.textContent = 'Updated ' + a.day + ' ' + a.month + ' ' + a.year + ', ' + t.hour + ':' + t.minute + ' ' + String(t.dayPeriod || '').toLowerCase() + ' ' + (t.timeZoneName || '');
+    updB.title = d.toString();
+  }).catch(none); else none();
   var NOTE = { 2: 'Simplified version that we could release sooner', 3: 'Contains the full functionality of the trip planner' };
   var tabs = [].slice.call(document.querySelectorAll('.sh-tab[data-version]')), note = document.getElementById('sh-note');
   var frames = { 2: document.getElementById('sh-f2'), 3: document.getElementById('sh-f3') }, NS = [2, 3];

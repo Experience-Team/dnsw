@@ -224,6 +224,20 @@ test.describe('Prototype viewer', () => {
     }
   });
 
+  // Last updated (14 Dec 2026): a badge under the title from last-updated.json (written at build time), in Sydney time;
+  // with no date (the committed stand-in a local copy serves) its row goes
+  test('the last updated badge under the title says when the deploy was made, in Sydney time', async ({ page }) => {
+    await page.route('**/wireframes/last-updated.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ updated: '2026-12-14T02:53:00Z' }) }));
+    await page.goto(`${VIEWER}?phase=2`);
+    await expect(page.locator('#sh-updated-b')).toHaveText('Updated 14 Dec 2026, 1:53 pm AEDT');
+    const [t, u] = await Promise.all([page.locator('.sh-title').boundingBox(), page.locator('#sh-updated').boundingBox()]);
+    expect(u.y).toBeGreaterThanOrEqual(t.y + t.height - 1);
+    await page.unroute('**/wireframes/last-updated.json');
+    await page.route('**/wireframes/last-updated.json', (r) => r.fulfill({ contentType: 'application/json', body: '{ "updated": null }' }));
+    await page.goto(`${VIEWER}?phase=2`);
+    await expect(page.locator('#sh-updated')).toBeHidden();
+  });
+
   // The views without the frame: &phone and &desktop fill the window, with the Settings menu
   test('&desktop is the desktop layout on its own, with the Settings menu', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
