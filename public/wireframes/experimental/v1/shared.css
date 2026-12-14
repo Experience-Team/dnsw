@@ -3660,53 +3660,48 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-reset { margin-left: auto; min-height: 36px; padding: 0; border: 0; background: none; color: var(--c-ink-2); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .tp-reset:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (hover: hover) { .tp-reset:hover { color: var(--c-ink); } }
-/* Header: the logo on the left, the host city lockup's reserved space (incl. clear space) on the right */
-.tp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-bottom: var(--bw-1) solid var(--c-line-ink); }
-.tp-logo { display: grid; place-items: center; flex: none; width: 72px; height: 54px; background: var(--color-placeholder); }
-.tp-logo::after { content: "Logo"; font-size: var(--fs-xs); color: var(--c-ink-2); }
-.tp-logo img { display: none; }
-.tp-lockup { flex: none; padding: var(--space-2); border: var(--bw-1) dashed var(--c-line-strong); }
-.tp-lockup-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 168px; height: 44px; padding: 0 var(--space-2); border: var(--bw-2) dashed var(--c-ink-3); text-align: center; white-space: nowrap; }
-.tp-lockup-t { font-family: var(--font-label); font-size: var(--fs-2xs); font-weight: var(--fw-bold); letter-spacing: .06em; line-height: 1.2; text-transform: uppercase; }
-.tp-lockup-s { font-size: .75rem; line-height: 1.3; color: var(--c-ink-2); }
-/* Capsule nav (Option B2): a dark capsule under the header, 44px with 36px items (WCAG 2.2 AA sizing, not the brief's
-   52/44). The light pill is one element that glides to the picked item; the items slide to their new widths (FLIP in
-   the page script). Unpicked items share the spare width on top of their own label width, so the longest label
-   always fits whichever item is picked, at 360px too. */
-/* Floating (B2 step 2, changed by the user 16 Nov): the capsule sticks 8px from the top once the header has scrolled
-   away, lifts with a shadow, shrinks to 80% while scrolling down and comes back to full size on scrolling up (36px
-   items become 28.8px, still over the 24px AA minimum). Scaling from the top centre leaves the layout alone, so the
-   page never moves. The body is its own stacking context, so the bar stays under the timeline bar, sheets and full
-   screen map. It steps up and out of the way while the guided map of your days fills the screen. */
+/* The bar (Figma Navigation 526:711, 15 Dec 2026; it replaced the header with the host city lockup and the dark capsule
+   nav): one row of colour blocks across the top. Yellow with The Third Half logo, then the three sections, each in its
+   own colour with 22 Bold white capitals: Home purple, Plan your 3rd half orange, Play green. 56px on a phone (the
+   stacked logo; the plan's label is 3rd half), 65px on desktop (the wordmark, the full labels). The logo block takes
+   the spare width. The section showing is marked with a 4px Black rule along its foot (Figma has no picked state).
+   Sticks to the top of the page; scrolling down takes it up with the page, scrolling up brings it straight back, and it
+   settles fully shown or fully hidden when scrolling stops (page script). The body is its own stacking context, so the
+   bar stays under the plan bar, sheets and the full screen map. */
 .tp-body { position: relative; z-index: 0; }
-.tp-cap-wrap { position: sticky; top: 8px; z-index: 40; margin: var(--space-3) var(--space-4) 44px; } /* 44px below (Figma 337:40429): the nav is its own thing, not the start of the photos */
-.tp-cap-wrap .tp-cap { transform-origin: 50% 0; transition: transform 280ms cubic-bezier(.4, 0, .2, 1), box-shadow 200ms ease, opacity 200ms ease, visibility 0s; }
-/* Floating: a soft drop shadow, plus a faint light hairline so the dark capsule keeps its edge over dark photos */
-.tp-cap-wrap.is-stuck .tp-cap { box-shadow: 0 6px 18px rgba(17, 17, 17, .22), 0 0 0 1px rgba(250, 247, 240, .35); }
-.tp-cap-wrap.is-small .tp-cap { transform: scale(var(--cap-small, .8)); } /* fitCap raises it on narrow phones so labels stay 12px or more */
-.tp-cap-wrap.is-away .tp-cap { transform: translateY(calc(-100% - 12px)); opacity: 0; visibility: hidden; pointer-events: none; transition: transform 280ms cubic-bezier(.4, 0, .2, 1), opacity 200ms ease, visibility 0s 280ms; }
-.tp-cap { position: relative; display: flex; align-items: center; gap: 2px; height: 44px; padding: 4px; border-radius: 22px; background: var(--c-btn); }
-.tp-cap-pill { position: absolute; top: 4px; left: 0; height: 36px; border-radius: 18px; background: var(--c-surface); transition: transform 360ms cubic-bezier(.4, 0, .2, 1), width 360ms cubic-bezier(.4, 0, .2, 1); pointer-events: none; }
-.tp-cap-i { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 var(--cap-pad, var(--space-3)); border: 0; border-radius: 18px; background: none; color: var(--c-on-dark); font: inherit; font-family: var(--font-body); font-size: 1em; font-weight: 400; line-height: 1.5; letter-spacing: -.0125em; white-space: nowrap; cursor: pointer; transition: transform 360ms cubic-bezier(.4, 0, .2, 1), color 200ms ease; }
-/* One line, always: outranks the phone-wide rule that lets button text wrap. The page script shrinks the capsule's
-   type (1em of the capsule's 16px) just enough when the labels would not fit, as with the wireframe's system font at
-   360px; this breaks the type scale on purpose. */
-.cn-phone .tp-cap-i { white-space: nowrap; text-wrap: nowrap; overflow: hidden; }
+.tp-cap-wrap { position: sticky; top: 0; z-index: 40; display: flex; height: 56px; margin: 0; }
+.tp-cap-wrap.is-settling { transition: transform var(--dur-small) var(--ease-in-out); }
+.tp-top { position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; padding: 0 var(--space-3); background: var(--rwc-yellow); }
+.tp-logo { display: block; flex: none; line-height: 0; }
+.tp-logo img { display: block; }
+.tp-logo-w { display: none !important; }
+.tp-cap { display: flex; flex: none; }
+.tp-cap-i { position: relative; flex: none; height: 100%; padding: 0 var(--space-3); border: 0; border-radius: 0; background: var(--rwc-purple); color: var(--rwc-white); font-family: var(--font-display); font-size: 1.375rem; font-weight: var(--fw-bold); line-height: 1; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+.tp-cap-i[data-view="plan"] { background: var(--rwc-orange); }
+.tp-cap-i[data-view="kick"] { background: var(--rwc-green); }
+.tp-cap-i.is-on { box-shadow: inset 0 -4px 0 var(--rwc-black); cursor: default; }
+.tp-cap-i:focus-visible { outline: none; box-shadow: inset 0 0 0 2px currentColor; }
+.tp-cap-i.is-on:focus-visible { box-shadow: inset 0 0 0 2px currentColor, inset 0 -4px 0 var(--rwc-black); }
+.tp-cap-i:not(.is-on):active { opacity: .85; }
+@media (hover: hover) { .tp-cap-i:not(.is-on):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-cap-wrap { height: 65px; }
+  .pv-device #tp-phone .tp-top { flex: 0 0 35%; padding: 0 var(--space-5); }
+  .pv-device #tp-phone .tp-logo-s { display: none !important; }
+  .pv-device #tp-phone .tp-logo-w { display: block !important; }
+  .pv-device #tp-phone .tp-cap { flex: 1 1 auto; }
+  .pv-device #tp-phone .tp-cap-i { padding: 0 var(--space-5); text-align: left; }
+  .pv-device #tp-phone .tp-cap-i[data-view="event"] { flex: 1 1 auto; }
+  .pv-device #tp-phone .tp-cap-i[data-view="plan"] { flex: 0 0 auto; min-width: 304px; }
+  .pv-device #tp-phone .tp-cap-i[data-view="kick"] { flex: 0 0 auto; min-width: 211px; }
+}
 /* The Play tab's label (21 Nov): Play on phones, Play Drop Goal on the desktop website, where the bar has room */
 .tp-cap-desk { display: none; }
 @media (min-width: 1024px) { .pv-device #tp-phone .tp-cap-desk { display: inline; } .pv-device #tp-phone .tp-cap-phone { display: none; } }
 /* The same swap for the kick game's two headings (22 Nov): Play on phones, Drop Goal on the desktop website */
 .tp-on-desk { display: none; }
 @media (min-width: 1024px) { .pv-device #tp-phone .tp-on-desk { display: inline; } .pv-device #tp-phone .tp-on-phone { display: none; } }
-.tp-cap { font-size: 1rem; }
-.tp-cap.is-tight { overflow-x: auto; scrollbar-width: none; } .tp-cap.is-tight::-webkit-scrollbar { display: none; } .tp-cap.is-tight .tp-cap-i { flex: none; min-width: auto; }
-.tp-cap-i.is-on { flex: 1 1 auto; padding: 0 var(--cap-pad, var(--space-3)); /* the same side padding as the other tabs, so the gaps between labels are even (16 Nov) */ color: var(--c-ink); font-weight: 600; cursor: default; }
-/* Focus: a ring inside the item in its own text colour (light on the dark capsule, ink on the light pill), so it never
-   rides the capsule's edge */
-.tp-cap-i:focus-visible { outline: none; box-shadow: inset 0 0 0 2px currentColor; }
-.tp-cap-i:not(.is-on):active { opacity: .72; }
-@media (hover: hover) { .tp-cap-i:not(.is-on):hover { text-decoration: underline; text-underline-offset: 3px; } }
-@media (prefers-reduced-motion: reduce) { .tp-cap-pill, .tp-cap-i, .tp-cap-wrap .tp-cap, .tp-cap-wrap.is-away .tp-cap, .tp-photo { transition: none; } .tp-photo:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tp-photo { transition: none; } .tp-photo:active { transform: none; } }
 /* ---------- Home (19 Nov, Figma 385:649, in this prototype's own styles) ----------
    The first tab. While it shows, everything else in the page body steps aside, as for the being-built page; the plan
    bar stays. Sections share the page rhythm: 64px between them (--sec-gap) with the hairline rule and 24px above each
@@ -5298,24 +5293,8 @@ span.tp-map-arrow { display: block; }
   .pv-device #tp-phone { --wide-pad: max(32px, calc((100vw - 1280px) / 2)); --rail-span: 0px; }
   .pv-device #tp-phone > .cn-body { padding: 0 calc(var(--wide-pad) + var(--rail-span)) var(--space-9) var(--wide-pad); scrollbar-gutter: stable; }
 
-  /* Header: logo and lockup at the content edges, the rule under it across the window */
-  .pv-device #tp-phone .tp-top { margin: 0 calc(-1 * (var(--wide-pad) + var(--rail-span))) 0 calc(-1 * var(--wide-pad)); padding: var(--space-5) calc(var(--wide-pad)) ; }
-
-  /* Section nav: the capsule at its natural width on the left, a row of its own under the header, sticky */
-  /* The tabs sit in the header bar, centred between the two logos (19 Nov): the wrap spans the header's width and is
-     pulled up into it (--top-h, the header's height, is set by the capsule script); 40px under the header to the page.
-     Scrolled, it sticks as before, centred on its own bar */
-  .pv-device #tp-phone .tp-cap-wrap { display: flex; justify-content: center; pointer-events: none;
-    margin: calc(-1 * (var(--top-h, 110px) / 2 + 22px)) calc(-1 * (var(--wide-pad) + var(--rail-span))) calc(var(--top-h, 110px) / 2 + 18px) calc(-1 * var(--wide-pad)); }
-  .pv-device #tp-phone .tp-cap-wrap .tp-cap { pointer-events: auto; }
-  /* Stuck under the top of the window it gets a band of the page colour behind it, across the window, so the page
-     scrolls under a bar rather than under a floating pill; it keeps its size (no shrinking on a big screen) */
-  .pv-device #tp-phone .tp-cap-wrap::before { content: ""; position: absolute; z-index: -1; top: -8px; bottom: -12px; left: 0; right: 0; background: var(--c-surface); border-bottom: var(--bw-1) solid var(--c-line-soft); opacity: 0; transition: opacity .2s ease; pointer-events: none; }
-  .pv-device #tp-phone .tp-cap-wrap.is-stuck::before { opacity: 1; }
-  .pv-device #tp-phone .tp-cap-wrap.is-stuck .tp-cap { box-shadow: none; }
-  .pv-device #tp-phone .tp-cap-wrap.is-small .tp-cap { transform: none; }
-  .pv-device #tp-phone .tp-cap-wrap .tp-cap { display: inline-flex; width: auto; transform-origin: 0 0; }
-  .pv-device #tp-phone .tp-cap-i { flex: none; }
+  /* The bar runs the window's full width, past the content's side margins */
+  .pv-device #tp-phone .tp-cap-wrap { margin: 0 calc(-1 * (var(--wide-pad) + var(--rail-span))) var(--space-6) calc(-1 * var(--wide-pad)); }
 
   /* Hero: the slogan and its lines on the left, the photos as a 2 x 2 grid on the right, across the full width */
   .pv-device #tp-phone .tp-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-7); margin-right: calc(-1 * var(--rail-span)); }
@@ -5412,8 +5391,9 @@ span.tp-map-arrow { display: block; }
 /* Settings in phone view and the desktop layout (23 Nov; was Reset alone): in the header's top left corner, 24px to tap
    (AA), a 14px icon, faint until hovered, focused or open. Its small menu drops from it: Switch prototype, then Reset
    prototype. A reviewer tool, not part of the design */
-.pv-device #tp-phone .tp-top { position: relative; }
-.pv-device #tp-phone .tp-top:has(.tp-dev-menu:not([hidden])) { z-index: 45; } /* the open menu sits over the capsule */
+/* In the bar, the reviewer tools sit at the logo block's right end, clear of the logo; the menu opens under the bar */
+#tp-phone .tp-top .tp-dev-set, #tp-phone .tp-top .tp-dev-rev { top: 50%; left: auto; right: var(--space-1); transform: translateY(-50%); color: var(--rwc-black); }
+#tp-phone .tp-top .tp-dev-menu { top: calc(100% + var(--space-1)); left: var(--space-1); }
 .tp-dev-set { position: absolute; top: 2px; left: 2px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--c-ink-2); opacity: .45; cursor: pointer; transition: opacity var(--dur-micro) var(--ease-out); }
 .tp-dev-set svg { width: 16px; height: 16px; }
 .tp-dev-set[aria-expanded="true"] { opacity: 1; }

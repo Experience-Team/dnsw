@@ -136,23 +136,18 @@ button.v1-nar-day { cursor: pointer; }
 
 /* Each day's heading sticks under the floating nav (28 Nov 2026): the whole heading on one line (tile, title, date), the page's own
    colour behind it, across the page, so cards scrolling under it never show through. It sticks inside its own day, so the next day's
-   heading arrives below it, pushes it up and replaces it: two never overlap. --nar-top is the nav's bottom edge and a gap */
-.v1-nar-dh { position: sticky; top: var(--nar-top, 60px); z-index: 30; isolation: isolate; margin: 0 0 var(--space-3); padding: var(--space-1) 0; background: var(--c-surface); }
+   heading arrives below it, pushes it up and replaces it: two never overlap. It sticks 4px under the bar's showing bottom edge
+   (--bar-shown, set by the bar's script as the bar slides away and back, 15 Dec 2026) */
+.v1-nar-dh { position: sticky; top: calc(var(--bar-shown, 56px) + var(--space-1)); z-index: 30; isolation: isolate; margin: 0 0 var(--space-3); padding: var(--space-1) 0; background: var(--c-surface); }
 .v1-nar-dh::before { content: ""; position: absolute; z-index: -1; top: -18px; bottom: 0; left: calc(-1 * var(--space-4)); right: calc(-1 * var(--space-4)); background: var(--c-surface); }
 /* Stuck under the nav (3 Dec 2026, Experimental): a faint rule under the day's header, across the screen, so the page
    reads as scrolling under it rather than being cut off by it (v1-narrative.js sets is-stuck) */
 .v1-nar-dh::after { content: ""; position: absolute; z-index: -1; bottom: -1px; left: calc(-1 * var(--space-4)); right: calc(-1 * var(--space-4)); border-bottom: var(--bw-1) solid var(--c-line-soft); opacity: 0; transition: opacity .15s ease-out; }
 .v1-nar-dh.is-stuck::after { opacity: 1; }
-/* Phone, on the plan (3 Dec 2026, Experimental): once the nav sticks, a band of the page colour sits behind it, from the
-   top of the screen down to where the day's header sticks (60px), so text no longer shows either side of the capsule.
-   Desktop already has its own band (shared.css). Home keeps its capsule floating over the photos */
-@media (max-width: 1023.98px) {
-  #tp-phone:not(.is-home):not(.is-kick) .tp-cap-wrap::before { content: ""; position: absolute; z-index: -1; top: -8px; height: 60px; left: calc(-1 * var(--space-4)); right: calc(-1 * var(--space-4)); background: var(--c-surface); opacity: 0; transition: opacity .15s ease-out; pointer-events: none; }
-  #tp-phone:not(.is-home):not(.is-kick) .tp-cap-wrap.is-stuck:not(.is-away)::before { opacity: 1; }
-}
+
 .v1-dk { flex-direction: row; align-items: baseline; flex-wrap: nowrap; gap: var(--space-2); }
 .v1-dk small, .v1-dk .tp-blk-when { white-space: nowrap; }
-@media (min-width: 1024px) { .pv-device #tp-phone { --nar-top: 76px; } .pv-device #tp-phone .v1-nar-dh::before, .pv-device #tp-phone .v1-nar-dh::after { left: calc(-1 * var(--space-5)); right: calc(-1 * var(--space-5)); } }
+@media (min-width: 1024px) { .pv-device #tp-phone .v1-nar-dh::before, .pv-device #tp-phone .v1-nar-dh::after { left: calc(-1 * var(--space-5)); right: calc(-1 * var(--space-5)); } }
 
 /* A stretch of free days is one block (28 Nov 2026) */
 .v1-sp-added { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }

@@ -83,7 +83,7 @@ test.describe('Phase 2: the question steps (30 Nov 2026)', () => {
 test.describe('Phase 2: the questions on desktop (30 Nov 2026)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('no rail during the questions; the answer column shares the tabs’ centre; the rail is back once the plan opens', async ({ page }) => {
+  test('no rail during the questions; the answer column shares the page’s centre; the rail is back once the plan opens', async ({ page }) => {
     await page.goto('/wireframes/experimental/frame.html?phone&flow=c&reset');
     await page.getByText('Plan your 3rd half', { exact: true }).first().click();
     await page.locator('.tp-card2:visible', { hasText: /Wales/ }).first().click();
@@ -92,7 +92,8 @@ test.describe('Phase 2: the questions on desktop (30 Nov 2026)', () => {
     await settled(page);   // the push between steps
     const c = (sel) => page.locator(sel + ':visible').first().evaluate((e) => { const r = e.getBoundingClientRect(); return Math.round(r.left + r.width / 2); });
     const pair = await page.evaluate(() => { const a = document.querySelector('#tp-pick > .tp-fc').getBoundingClientRect(), b = document.querySelector('#tp-ask').getBoundingClientRect(); return Math.round((a.left + b.right) / 2); });
-    const tabs = await c('#tp-cap'), foot = await c('.tp-fc-foot .tp-fc-nav');
+    // The page's centre (the bar runs the window's width since 15 Dec 2026, so it no longer marks the centre)
+    const tabs = await page.locator('#tp-phone > .cn-body').evaluate((e) => Math.round(e.getBoundingClientRect().left + e.clientWidth / 2)), foot = await c('.tp-fc-foot .tp-fc-nav');
     expect(Math.abs(pair - tabs)).toBeLessThanOrEqual(2);
     expect(Math.abs(foot - tabs)).toBeLessThanOrEqual(2);
     await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
