@@ -67,6 +67,20 @@
   function isKo(f) { return !/^Pool /.test(f.s || ''); }
   function koName(f) { return String(f.s || '').replace(/ \((\d)\)$/, ' (match $1)'); } // no comma inside the name (30 Nov 2026): in a list of matches it read as two items
   function matchName(f) { return isKo(f) ? koName(f) : (f.t || f.s); }
+  /* An interstate kick-off in the city's own time, with Sydney's beside it (round 2 testing, 14 Dec 2026: a fan flying to Perth
+     needs the local time too). The fixtures give Sydney time; daylight saving starts in NSW, Victoria and South Australia on
+     Sun 3 Oct 2027, and not in Queensland or Western Australia. Worked out here, to be checked against the official times */
+  var TZ = { Sydney: [10, 11], Melbourne: [10, 11], Adelaide: [9.5, 10.5], Brisbane: [10, 10], Townsville: [10, 10], Perth: [8, 8] };
+  function kickAt(f) {
+    if (!f || !f.k) return '';
+    var z = f.a && TZ[f.a], km = /^(\d+):(\d+)(am|pm)$/.exec(f.k), dm = /(\d+) (Oct|Nov)/.exec(f.d || '');
+    if (!z || !km || !dm) return f.k + ' Sydney time';
+    var dst = dm[2] === 'Nov' || +dm[1] >= 3, diff = (z[dst ? 1 : 0] - TZ.Sydney[dst ? 1 : 0]) * 60;
+    if (!diff) return f.k + ' ' + f.a + ' and Sydney time';
+    var m = ((+km[1] % 12) + (km[3] === 'pm' ? 12 : 0)) * 60 + +km[2] + diff, h = Math.floor(m / 60) % 24, mm = m % 60;
+    return ((h % 12) || 12) + ':' + (mm < 10 ? '0' : '') + mm + (h < 12 ? 'am' : 'pm') + ' ' + f.a + ' time (' + f.k + ' Sydney time)';
+  }
+  tp.kickAt = kickAt;
   // Who plays in a later round: the places in the draw where the fixtures give them ("2nd Pool C v 2nd Pool F"), else that the
   // teams are still to be decided. Always a quiet second line under the round's name, never the name itself (9 Dec 2026)
   function koLine(f) { return f.t || 'Teams to be decided'; }
@@ -287,7 +301,7 @@
         // it used to add the match itself, and the fan zone's own Add was only in Your plan)
         var f = m.f, o = fanOfferId(m), nm = matchName(f);
         if (o) ITEMS[o.id] = { id: o.id, kind: 'screening', title: o.sp.name, kindLabel: 'Fan zone', place: o.sp.suburb, note: '', day: f.d, matchName: nm, kick: f.k || '' };
-        return '<li><span class="v1-nonsw-m">' + esc(nm) + '<span>' + esc(f.d + ', ' + (f.k ? f.k + ' Sydney time' : TBC_L) + ' \u00b7 ' + f.a) + '</span></span>' + (o ? addBtn(o.id, 'watching ' + nm + ' at ' + o.sp.name + ' on ' + f.d) : '') + '</li>';
+        return '<li><span class="v1-nonsw-m">' + esc(nm) + '<span>' + esc(f.d + ', ' + (f.k ? kickAt(f) : TBC_L) + ' \u00b7 ' + f.a) + '</span></span>' + (o ? addBtn(o.id, 'watching ' + nm + ' at ' + o.sp.name + ' on ' + f.d) : '') + '</li>';
       }).join('') + '</ul></div>';
   };
   function koBody(b) {
@@ -428,7 +442,7 @@
   }
   function matchLine(m) {
     var f = m.f, who = f.t ? f.t.split(' v ').map(side).join(' <span class="tp-all-v">v</span> ') : esc(f.s);
-    var tag = f.a ? '<span class="tp-tag tp-tag--away">Interstate: ' + esc(f.a) + '</span>' : '<span class="tp-tag">In NSW</span>';
+    var tag = f.a ? '<span class="tp-wc-where">Played in ' + esc(f.a) + '</span>' : '<span class="tp-tag">In NSW</span>';   // plain words: a dashed tag reads as an empty slot (14 Dec 2026)
     return '<div class="tp-wc-m"><p class="tp-wc-when">' + esc(f.d) + ', ' + esc(f.k || TBC_L) + ' ' + tag + '</p><p class="tp-wc-teams">' + who + '</p></div>';
   }
   function renderWatch() {
@@ -2266,6 +2280,17 @@
     tp.openPlanDay(+w.dataset.wlPlan, w);
     setTimeout(function () { var h = document.getElementById('v1-bd-lh'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } }, 450);
   });
+  /* Watching in NSW instead? on an away day (round 2 testing, 14 Dec 2026: a tester opened the away day to drop Perth and found
+     nothing to change it). The match sheet's own switch: the match comes off their matches, the day becomes a watch day with
+     where to watch it, which shows in place, so no toast; focus goes to the match's name */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-instead]'); if (!b) return;
+    var m = tp.match(b.dataset.instead); if (!m) return;
+    var sel = '[data-open="match:' + m.key + '"], [data-dc-match="' + m.key + '"]';
+    tp.setGoing(m, false);
+    tp.say(matchName(m.f) + ' taken off your matches. You\u2019re watching it in NSW.');
+    requestAnimationFrame(function () { var f = (document.querySelector('#tp-pm.is-open') || document).querySelector(sel); if (f) f.focus({ preventScroll: true }); });
+  });
   function renderThird() {
     SUGG = {}; FREEINFO = []; LONGS = {};
     // With no team but their days set (T16), the days still lead: free stretches with day trips and longer trips
@@ -2308,7 +2333,7 @@
         if (b.kind === 'away') {
           var af = b.m.f;
           h += '<section class="tp-blk tp-blk--away v1-nar-blk" data-blk="' + b.key + '" id="v1-blk-' + b.key + '"><h4 class="v1-nar-dh"><span class="v1-nar-day">' + narDayHead(dayLabel(b.day) + ' · ' + matchName(af), 'match', 'Away day') + '</span></h4>' +
-            '<div class="tp-blk-body"><p class="v1-away-l">You\u2019re in ' + esc(af.a) + ' for the match, at ' + esc(VN(af.v)) + (af.k ? ', ' + esc(af.k) + ' Sydney time' : '') + '. <button type="button" class="tp-link" data-open="match:' + esc(b.m.key) + '" aria-haspopup="dialog">Match details<span class="visually-hidden">: ' + esc(matchName(af)) + '</span></button></p></div></section>';
+            '<div class="tp-blk-body"><p class="v1-away-l">You\u2019re in ' + esc(af.a) + ' for the match, at ' + esc(VN(af.v)) + (af.k ? ', ' + esc(kickAt(af)) : '') + '. <button type="button" class="tp-link" data-open="match:' + esc(b.m.key) + '" aria-haspopup="dialog">Match details<span class="visually-hidden">: ' + esc(matchName(af)) + '</span></button></p></div></section>';
           return;
         }
         // 30 Nov 2026 (Experimental): the per-day free-day and arrival or last day suggestion blocks are off the page; one Ideas for
@@ -2573,7 +2598,7 @@
     var by = teams.filter(function (n) { return tp.isPicked(n); }), rugby = tp.rugby() && !f.a, on = added(matchId(key));
     var d = { type: f.t ? f.s.replace(/ \(\d+\)$/, '') : 'Teams to be decided', place: f.s, away: f.a || '', watch: null,
       teams: teams.map(function (n) { return { name: n, flag: tp.flag(n) || '' }; }),
-      facts: { date: f.d, kick: f.k ? f.k + ' Sydney time' : TBC, venue: VN(f.v), city: f.p + (f.a ? ' (interstate)' : ', NSW') } };
+      facts: { date: f.d, kick: f.k ? kickAt(f) : TBC, venue: VN(f.v), city: f.p + (f.a ? ' (interstate)' : ', NSW') } };
     // An interstate match leads with where to watch it in NSW: the fan zone, the village and pubs screening it (gap data)
     if (f.a || removedMatch(m)) {
       var away = hasTicket(m);
@@ -3052,7 +3077,7 @@
       pmBody.innerHTML = isSt ? pmStadium(nm) : '<div class="plan-modal-body tp-pm-stay"><h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">' + esc(nm) + '</h2>' +
         '<p class="tp-go-p">You\u2019re staying here. Ideas start near it, and match days show your own way there and back.</p>' +
         '<p class="tp-pm-links"><button type="button" class="tp-link" data-go-stay>Change where you\u2019re staying</button></p></div>';
-      pmBody.scrollTop = 0; pmKind.textContent = isSt ? 'Stadium' : 'Your stay';
+      pmBody.scrollTop = 0; pmKind.classList.remove('is-date'); pmKind.textContent = isSt ? 'Stadium' : 'Your stay';
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
       if (stacked) F.showStacked(opener, isSt); else F.show(true, isSt);
@@ -3066,7 +3091,7 @@
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pickteam"><h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">Pick another team</h2>' +
         '<p class="tp-pm-note">Pick as many as you like.</p>' + window.exHomeTeam.grid() + '</div>';
-      pmBody.scrollTop = 0; pmKind.textContent = 'Your team';
+      pmBody.scrollTop = 0; pmKind.classList.remove('is-date'); pmKind.textContent = 'Your team';
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
       F.show(true, false); tp.say('Pick another team, opened.'); notesRefresh();
@@ -3082,7 +3107,7 @@
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-matches"><h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">' + esc(MS.title) + '</h2>' +
         (MS.note ? '<p class="tp-pm-note">' + esc(MS.note) + '</p>' : '') + '</div>';
       pmBody.firstChild.appendChild(MS.el);
-      pmBody.scrollTop = 0; pmKind.textContent = 'Your matches';
+      pmBody.scrollTop = 0; pmKind.classList.remove('is-date'); pmKind.textContent = 'Your matches';
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
       if (stacked) F.showStacked(opener, true); else F.show(true, true);
@@ -3096,7 +3121,7 @@
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       if (!moveSel || moveSel.id !== mit.id) moveSel = { id: mit.id, c: null };
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pick tp-pm-move">' + pmMove(mit) + '</div>';
-      pmBody.scrollTop = 0; pmKind.textContent = 'Move';
+      pmBody.scrollTop = 0; pmKind.classList.remove('is-date'); pmKind.textContent = 'Move';
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) { pmTall(); return true; }
       if (stacked) F.showStacked(opener, true); else F.show(true, true);
@@ -3110,7 +3135,7 @@
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); }
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-day">' + DV.html + '</div>';
-      pmBody.scrollTop = 0; pmKind.textContent = DV.title; // the date heads the sheet, in place of Your day (12 Dec 2026, asked for); it follows Previous and Next
+      pmBody.scrollTop = 0; pmKind.classList.remove('is-date'); pmKind.textContent = DV.title; pmKind.classList.add('is-date'); // the date heads the sheet, in place of Your day (12 Dec 2026, asked for); it follows Previous and Next
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
       if (stacked) F.showStacked(opener, true); else F.show(true, true);
@@ -3143,7 +3168,7 @@
     pmBody.innerHTML = isCity ? pmCity(id.slice(5)) : isPoi ? pmPoi(poiP) : isPick ? '<div class="plan-modal-body tp-pm-pick">' + pmPick(pickI) + '</div>' : isIdea ? '<div class="plan-modal-body tp-pm-idea">' + ideaDetail(ideaI, ideaD, true) + '</div>' : isIdeas ? '<div class="plan-modal-body tp-pm-ideas"></div>' : isKo ? pmKo(id.slice(3)) : isWt ? pmWt(id.slice(3)) : isDays ? pmDays() : isMatch ? pmMatch(id.slice(6)) : isItem ? pmItem(id.slice(5)) : x.type === 'product' ? pmProduct(id, x) : x.type === 'trip' ? pmTrip(id, x) : isRoute ? pmRoute(id, x) : x.type === 'fanspot' ? pmFanSpot(id, x) : pmSpot(id, x);
     if (isIdeas) { if (!swap) tlIdeasAdded = []; pmBody.firstChild.appendChild(tlIdeas); tlIdeas.hidden = false; tlIdeasDay = +id.slice(6); renderTlIdeas(); }
     pmBody.scrollTop = 0;
-    pmKind.textContent = isPick ? 'Choose a day' : isCity ? 'Host city' : isPoi ? (poiP.near === 'village' ? 'Near the fan village' : 'Near the stadium') : isIdea ? 'Idea for a free day' : isIdeas ? 'Ideas for a free day' : isKo ? LR_C + ' in NSW' : isWt ? 'Where to watch in NSW' : isDays ? (dStay ? 'Your trip' : 'Your days') : isMatch ? 'Match' : isItem ? 'On your plan' : x.type === 'product' ? thirdName() : x.type === 'trip' ? (x.t.kind === 'day' ? 'Day trip' : 'Longer trip') : isRoute ? 'Match day' : x.type === 'fanspot' ? 'Where to watch' : (SPOT_TYPE[x.sp.type] || 'Where to watch');
+    pmKind.classList.remove('is-date'); pmKind.textContent = isPick ? 'Choose a day' : isCity ? 'Host city' : isPoi ? (poiP.near === 'village' ? 'Near the fan village' : 'Near the stadium') : isIdea ? 'Idea for a free day' : isIdeas ? 'Ideas for a free day' : isKo ? LR_C + ' in NSW' : isWt ? 'Where to watch in NSW' : isDays ? (dStay ? 'Your trip' : 'Your days') : isMatch ? 'Match' : isItem ? 'On your plan' : x.type === 'product' ? thirdName() : x.type === 'trip' ? (x.t.kind === 'day' ? 'Day trip' : 'Longer trip') : isRoute ? 'Match day' : x.type === 'fanspot' ? 'Where to watch' : (SPOT_TYPE[x.sp.type] || 'Where to watch');
     F.open = { id: id, opener: opener && opener.dataset.open };
     if (swap) { if (isPick) pmTall(); return true; } // a sheet over a sheet (pmPush, pmPop): the sheet is already open, only its content changes
     if (stacked) {

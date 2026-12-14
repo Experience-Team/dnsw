@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:4d4df59d4251 copy:ce98907044e3 */
+/* COPY of masters/plan-day/plan-day.js for Phase 2 (ex-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:8be63e9fb044 copy:a6b6f075178f */
 /* PLAN DAY (master, 10 Dec 2026, asked for): one day of the plan, as the Your plan sheet's List view draws it in a row and
    the day's own sheet draws it under its date. It draws from plain data only: the page works out what is on the day and
    hands it over as a day (below); the component knows nothing of the plan, the fixtures or what was clicked. Every action
@@ -24,6 +24,7 @@
                 card { key, time, teams: [{ name, flag }] or [], name, where, on }
      things     [thing]: the matches and anything planned that the blocks don't hold
                 { k: 'match', name, open: [attr, value], when, where, ko, watch, away, go: 'yes' | '', flags: [html, html], dist,
+                  instead: the match's key when they are going to it interstate (Watching in NSW instead?, round 2, 14 Dec 2026),
                   part: 'Morning' | 'Daytime' | 'Night' | '' (the part it kicks off in) }
                 { k: 'not', name, open, when, place, far, part, flags }: a match on the day they are not going to, listed quietly in
                   the part it kicks off in, so time order holds (11 Dec 2026, gestalt review)
@@ -97,7 +98,9 @@
   function match(x) {
     var fl = x.flags && x.flags[0] && x.flags[1] ? '<span class="tp-dc-flags" aria-hidden="true">' + x.flags[0] + x.flags[1] + '</span>' : '';
     return (x.go === 'yes' ? '<span class="visually-hidden">You’re going: </span>' : '') + '<span class="rb-mt">' + fl + '<button type="button" class="rb-nm rb-nm--b" ' + open(x.open) + ' aria-haspopup="dialog">' + esc(x.name) + '</button></span>' +
-      '<div class="rb-it-b">' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + (x.away ? '' : dist(x.dist)) + '</div>';
+      '<div class="rb-it-b">' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + (x.away ? '' : dist(x.dist)) +
+      // At a match interstate: the day is away, and the match sheet's own way out is offered on the day (round 2 testing, 14 Dec 2026)
+      (x.instead ? '<button type="button" class="rb-act rb-instead" data-instead="' + esc(x.instead) + '">Watching in NSW instead?<span class="visually-hidden"> ' + esc(x.name) + '</span></button>' : '') + '</div>';
   }
 
   /* ---------- A clash: the matches as the Your matches cards, one chosen, saved by Done. One level deep (11 Dec 2026, gestalt
@@ -195,6 +198,14 @@
   var ORDER = { 'Morning': 0, 'Before the match': 0, 'All day': 0.5, 'Morning and daytime': 0.5, 'Daytime': 1, 'Night': 2 };
   function parts(v) {
     var bs = (v.blocks || []).map(function (b) { return Object.assign({}, b); }), left = [], w = v.watch, wUsed = false, wGot = [];
+    // A place already on the day (added from its own sheet or the map) is not offered again with Add (round 2 testing, 14 Dec 2026:
+    // the added fan zone showed as a card and, lower down, its "Watch it at" row still offered Add)
+    if (w) {
+      var got = (v.things || []).filter(function (x) { return x.k === 'item'; }).map(function (x) { return x.name; })
+        .concat(bs.filter(function (b) { return b.idea; }).map(function (b) { return b.idea.name; }));
+      var ow = w.offers.filter(function (o) { return o.on || got.indexOf(o.name) < 0; });
+      if (ow.length !== w.offers.length) w = ow.length ? Object.assign({}, w, { offers: ow }) : null;
+    }
     (v.things || []).forEach(function (x) {
       if (!(x.k === 'match' || x.k === 'tbd') || (x.away && x.go === 'yes')) { left.push(x); return; }   // at a match interstate, the day is away: it stays above
       var t = bs.filter(function (b) { return b.s === 'match' && !b.m; })[0];
@@ -296,7 +307,7 @@
      round 2 testing) */
   var KO_D = '<svg class="rb-c-ko" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 1l5 5-5 5-5-5z" fill="currentColor"/></svg>';
   function markOf(x) { return flagsOf(x) || (x.k === 'tbd' || x.ko ? KO_D : ''); }
-  function kickOf(x) { return String(x.when || '').replace(/ Sydney time$/, ''); }
+  function kickOf(x) { return String(x.when || '').replace(/ \([^)]*Sydney time\)$/, '').replace(/ Sydney time$/, ''); }   // compact: an interstate match keeps its local time only
   function cMatch(v, e) {
     var x = e.m;
     if (x.k === 'tbd') return cIt(v, 'm-' + v.d + '-' + x.name, '<span class="rb-ci-n">' + esc(x.name) + '</span>', '<div class="rb-it-b">' + ko(x.ko) + '<span class="rb-m2">' + esc(x.when) + ' · ' + esc(x.where) + '</span>' + dist(x.dist) + '</div>' + watchBox(e.w));

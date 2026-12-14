@@ -147,7 +147,7 @@
         clash: clash, flash: flashIds.indexOf(it.id) > -1,
         move: { can: it.kind !== 'screening' }, card: !!sheet };   // Change day opens the move:<id> calendar (v1-third-half.js, 11 Dec 2026); in the sheet, a card with the ideas' menu
     }
-    var f = x.f, when = f.k ? f.k + ' Sydney time' : TBC;
+    var f = x.f, when = f.k ? tp.kickAt(f) : TBC;
     // A later round they have not picked: its name, who could be in it, when and where. No Add here: going is changed in one
     // place, Your matches, and the row offers where to watch it (9 Dec 2026, from testing)
     var km = /^(\d+):(\d+)(am|pm)$/.exec(f.k || ''), kmin = km ? ((+km[1] % 12) + (km[3] === 'pm' ? 12 : 0)) * 60 + +km[2] : null;
@@ -156,7 +156,7 @@
     var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : x.key || '', op = sheet ? ['data-open', 'match:' + key] : ['data-dc-match', key];
     if (x.go === 'no') return { k: 'not', name: x.name, open: op, when: when, place: f.a || f.p, far: !!x.far, part: part, flags: flags(f) };   // part: it sits in its own time (11 Dec 2026)
     return { k: 'match', name: x.name, open: op, ko: koSub(f), when: when, watch: x.k === 'watch', part: part, away: !!f.a, go: x.go === 'yes' ? 'yes' : '', flags: flags(f),
-      where: f.a ? 'Played in ' + f.a : VN(f.v) + ', ' + f.p, dist: f.a ? null : distData(tp.venueLL(f.v)) };
+      where: f.a ? 'Played in ' + f.a : VN(f.v) + ', ' + f.p, dist: f.a ? null : distData(tp.venueLL(f.v)), instead: f.a && x.k === 'gone' && key ? key : '' };
   }
 
   /* ---------- The calendar ----------
