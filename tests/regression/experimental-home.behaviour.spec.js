@@ -326,4 +326,10 @@ test.describe('Phase 2: the bar', () => {
     await expect(page.locator('#tp-cap [aria-current="page"]')).toHaveAttribute('data-view', 'plan');
     await expect(page).toHaveTitle(/^Plan your 3rd half/);
   });
+  test('the logo goes to Home (15 Dec 2026)', async ({ page }) => {
+    await toPlan(page);
+    await page.getByRole('button', { name: 'The Third Half, Home' }).click();
+    await expect(page.locator('#tp-cap [aria-current="page"]')).toHaveText('Home');
+    await expect(page.locator('#tp-home')).toBeVisible();
+  });
 });

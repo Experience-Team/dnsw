@@ -236,11 +236,11 @@
              The countdown runs to Australia v Hong Kong China, Perth Stadium, Fri 1 Oct 2027, 8:45pm Sydney time (AEST,
              UTC+10: daylight saving starts on 3 Oct). Add ?tp-now=2027-10-05T12:00:00%2B11:00 to see another moment. -->
         <!-- The bar (Figma Navigation 526:711, 15 Dec 2026; it replaced the header with the host city lockup and the dark
-             capsule nav): The Third Half logo on yellow, then Home, Plan your 3rd half and Play, each in its own colour. The
+             capsule nav): The Third Half logo on yellow (it goes to Home, 15 Dec 2026), then Home, Plan your 3rd half and Play, each in its own colour. The
              section showing is marked along its foot. Sticks to the top; scrolling down takes it up with the page and
              scrolling up brings it back. Script: "The bar" at the end of this file. -->
         <div class="tp-cap-wrap">
-          <header class="tp-top" id="ex-top"><span class="tp-logo" role="img" aria-label="The Third Half"><img class="tp-logo-s" src="assets/images/tth-stacked.svg" alt="" width="45" height="38"><img class="tp-logo-w" src="assets/images/tth-wordmark.svg" alt="" width="240" height="23"></span></header>
+          <header class="tp-top" id="ex-top"><button type="button" class="tp-logo" data-view="event" aria-label="The Third Half, Home"><img class="tp-logo-s" src="assets/images/tth-stacked.svg" alt="" width="45" height="38"><img class="tp-logo-w" src="assets/images/tth-wordmark.svg" alt="" width="240" height="23"></button></header>
           <nav class="tp-cap" id="tp-cap" aria-label="Sections">
             <button type="button" class="tp-cap-i is-on" data-view="event" aria-current="page">Home</button>
             <button type="button" class="tp-cap-i" data-view="plan"><span class="tp-cap-desk">Plan your </span>3rd half</button>
@@ -933,6 +933,7 @@
     { sel: "#tp-cap", title: "The bar: Home, Plan your 3rd half, Play", points: [
       "Figma Navigation (15 Dec 2026): one row of colour blocks across the top. The Third Half logo on yellow, then Home on purple, Plan your 3rd half on orange and Play on green, in 22 Bold white capitals. It replaced the header with the host city lockup and the dark capsule nav.",
       "The section showing has a 4px Black rule along its foot. Figma has no picked state, so this is ours.",
+      "The logo goes to Home too (15 Dec 2026, asked for).",
       "Play does not swap the page (27 Nov 2026): it opens Drop goal over the whole screen, and the tab showing stays marked.",
       "Each tab swaps the content in place. The bar, the plan bar and the footer stay.",
       "Each tab keeps its own scroll position. The planner always comes back where it was left. Home opens at its top until it has been scrolled.",
