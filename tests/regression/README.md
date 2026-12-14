@@ -54,8 +54,8 @@ docker run --rm --ipc=host -v "$PWD":/work -w /work mcr.microsoft.com/playwright
 ## On every pull request: behaviour tests only (since 14 Dec 2026)
 
 The **Prototype regression** workflow (`.github/workflows/regression.yml`) runs the behaviour smoke tests on every pull
-request, in about 2 minutes. It does not compare screenshots: with them each run took 8 to 9 minutes, every PR that changed
-a screen on purpose needed its baselines remade, and two such PRs open at once conflicted on the images.
+request (about 7 to 8 minutes). It does not compare screenshots: every PR that changed a screen on purpose needed
+its baselines remade (two more runs of about 8 minutes each), and two such PRs open at once conflicted on the images.
 
 - **A red check is fixed before merging.** The PR comment and the job summary name each failing test; the run's
   `regression-report` artifact has the trace and screenshots.
