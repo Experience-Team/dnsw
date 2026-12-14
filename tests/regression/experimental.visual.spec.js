@@ -16,7 +16,8 @@ const shot = (page) => ({ mask: [page.locator('iframe[title^="Drop goal playing 
 // With the plan or a sheet open, the plan page's idea photos behind it land a few pixels apart from run to run (14 Dec 2026:
 // the desktop share and plan-map shots failed on photos behind the dark area only), so they are hidden for the shot (a mask
 // would draw over the sheet too); the sheet is what these shots check
-const behind = (page) => ({ ...shot(page), style: '#tp-phone .v1-ic-img { visibility: hidden !important; }' });
+// (14 Dec 2026, PR 882: the stadium pictures behind the desktop share sheet shifted too, so every picture in the page behind goes)
+const behind = (page) => ({ ...shot(page), style: '#tp-phone > .cn-body img, #tp-phone .v1-ic-img { visibility: hidden !important; }' });
 
 // The questions, one step at a time (Wales, 13 to 20 Oct, Sydney CBD), as toPlan walks them
 const ask = async (page) => { await page.goto(URL); await settle(page); await page.getByText('Plan your 3rd half', { exact: true }).first().click(); await settle(page); };
