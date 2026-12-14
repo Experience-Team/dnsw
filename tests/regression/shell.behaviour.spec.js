@@ -220,7 +220,7 @@ test.describe('Prototype viewer', () => {
   // The bar must never take height from the phone window: over the top of the version's left panel in a window that
   // shows the viewer, one short row above a phone view that fills its window
   test('in a window that shows the viewer the bar sits over the left panel and the phone gets the whole height', async ({ page }) => {
-    for (const [w, h, panel] of [[1518, 832, 460], [1280, 800, 460], [940, 700, 360]]) {
+    for (const [w, h, panel] of [[1518, 832, 348], [1280, 800, 348], [940, 700, 348]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(`${VIEWER}?phase=2&theme=hifi`);
       await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();

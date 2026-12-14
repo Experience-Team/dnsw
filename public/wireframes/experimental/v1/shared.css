@@ -4021,7 +4021,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
    links, Annotations switch and annotations) and a stage with the phone and a spare frame for another prototype. The
    page never scrolls; only the annotations and the phone scroll, each inside its own window. The phone keeps its
    390px width and fills the window height up to 844px. Short or narrow windows fall back to an ordinary page. */
-.pv-page { --topbar-h: 0px; height: 100vh; height: 100dvh; display: grid; grid-template-columns: 460px minmax(0, 1fr); overflow: hidden; background: #fff; color: #1a1a1a; }
+.pv-page { --topbar-h: 0px; height: 100vh; height: 100dvh; display: grid; grid-template-columns: 348px minmax(0, 1fr); /* the reviewer panel, Figma LwBKfIftpu8erI6WGOi4W1 643:26 (14 Dec 2026; was 460px) */ overflow: hidden; background: #fff; color: #1a1a1a; }
 .pv-side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #d1d1d1; overflow-y: auto; overscroll-behavior: contain; } /* the panel scrolls as a whole */
 .pv-side > * { flex-shrink: 0; } /* in a scrolling panel nothing is squeezed to fit: the tabs row kept its height */
 .pv-header { padding: var(--space-5) var(--space-6) 0; }
@@ -4062,7 +4062,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .pv-phone { min-height: 0; height: min(844px, 100%); }
 .pv-page .pv-phone > .cn-phone { height: min(844px, 100%); }
 .pv-page .cn-body { overscroll-behavior: contain; } /* reaching the end of the prototype never hands the scroll on */
-@media (max-width: 960px) { .pv-page { grid-template-columns: 360px minmax(0, 1fr); } .pv-header, .pv-tabs, .pv-concept { padding-inline: var(--space-4); } .pv-tabs { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--space-4)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--space-4)), transparent); } }
+@media (max-width: 960px) { .pv-header, .pv-tabs, .pv-concept { padding-inline: var(--space-4); } .pv-tabs { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--space-4)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--space-4)), transparent); } }
 /* Too short or too narrow for a fixed screen: an ordinary page, panel above, phone at full size */
 @media (max-height: 600px), (max-width: 800px) {
   .pv-page { display: block; height: auto; overflow: visible; }

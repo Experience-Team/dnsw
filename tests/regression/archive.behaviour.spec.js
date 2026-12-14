@@ -151,7 +151,7 @@ test.describe('Archive', () => {
     expect(await page.evaluate(() => localStorage['v2:tp-pick-v1'])).toBe(JSON.stringify({ picked: ['Japan'] })); // read by name: the browser's own key
   });
 
-  test('the viewer\'s left panel has one View archive link, beside the Annotations switch, in each version', async ({ page }) => {
+  test('the viewer\'s left panel has one View archive link, at the foot above View components and View on your phone, in each version', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     for (const n of [2, 3]) {
       await page.goto(`/wireframes/prototype-pick-your-team.html?phase=${({ 2: '1', 3: 'experimental' })[n]}`);
@@ -160,11 +160,13 @@ test.describe('Archive', () => {
       await expect(link).toHaveCount(1);
       await expect(link).toHaveText('View archive');
       await expect(link).toHaveAttribute('target', '_top');
-      // On the Annotations switch's row (29 Nov 2026), above View on your phone, and not in the tabs
-      const [sw, copy, a] = await Promise.all([f.locator('#cn-notes-toggle').boundingBox(), f.locator('#pv-qr-copy').boundingBox(), link.boundingBox()]);
-      expect(Math.abs((a.y + a.height / 2) - (sw.y + sw.height / 2))).toBeLessThan(6);
-      expect(a.x).toBeGreaterThan(sw.x + sw.width);
-      expect(a.y + a.height).toBeLessThan(copy.y);
+      // A row at the foot of the panel (14 Dec 2026, Figma 643:26): below the Annotations switch, then View components, then
+      // View on your phone, and not in the tabs
+      const [sw, cmp, copy, a] = await Promise.all([f.locator('#cn-notes-toggle').boundingBox(), f.locator('#sh-components').boundingBox(), f.locator('#pv-qr-copy').boundingBox(), link.boundingBox()]);
+      expect(a.y).toBeGreaterThan(sw.y + sw.height);
+      expect(Math.abs(a.x - cmp.x)).toBeLessThan(1);
+      expect(a.y + a.height).toBeLessThanOrEqual(cmp.y + 1);
+      expect(cmp.y + cmp.height).toBeLessThan(copy.y);
       await expect(page.locator('.sh-tabs a[href*="archive"]')).toHaveCount(0);
     }
     // It opens the archive over the whole viewer
