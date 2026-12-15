@@ -6,7 +6,7 @@
    Tokens: __P__ the class and id prefix (Experimental keeps tp-, the names its page and tests already use), __G__
    the global prefix.
 
-   What it holds: the options in three groups, the same on every device but one row. Share (the phone's own share options) is
+   What it holds: the options in one list (no group headings since 14 Dec 2026), the same on every device but one row. Share (the phone's own share options) is
    for phones only: on the desktop layout (html.pv-device, 1024px or wider, as the desktop styles use) it is left out by the
    stylesheet, so a window resized across the line follows it. The viewer's phone frame on a desktop screen is a phone, so
    keeps it.
@@ -73,10 +73,11 @@
     el.className = P + 'opts';
     el.innerHTML =
       '<div class="cn-note" role="status"><span class="cn-note-dot" aria-hidden="true"></span><span id="' + P + 'note"></span></div>' +
-      '<h4 class="cn-sub cn-sub--copy">Share</h4><ul class="' + P + 'list" id="' + P + 'share-list">' +
+      // One list, no group headings (round 2 testing, 14 Dec 2026: Copy plan, for sending to friends, sat under "Keep a copy",
+      // and the first heading "Share" read the same as the first row): five rows read as a list on their own
+      '<ul class="' + P + 'list" id="' + P + 'share-list">' +
         '<li class="' + P + 'li--phone">' + row('share', 'share', 'Share', 'Opens your phone&rsquo;s own share options.') + '</li>' +
-        '<li>' + row('link', 'link', 'Copy link', 'A link that opens this plan as it is now.') + '</li></ul>' +
-      '<h4 class="cn-sub cn-sub--copy">Keep a copy</h4><ul class="' + P + 'list" id="' + P + 'keep">' +
+        '<li>' + row('link', 'link', 'Copy link', 'A link that opens this plan as it is now.') + '</li>' +
         '<li>' + row('mailrow', 'mail', 'Email', 'Your plan comes as a PDF attachment.', true, 'mail') + '</li>' +
         '<li class="' + P + 'mail-li"><div class="' + P + 'mail" id="' + P + 'mail" hidden>' +
           '<label class="visually-hidden" for="' + P + 'email">Email address</label>' +
@@ -88,8 +89,7 @@
           '<p class="cn-legal">We will use your email only to send this plan. <a href="#" class="cn-legal-link">Privacy policy</a></p>' +
           '<label class="cn-check cn-check--optin"><input type="checkbox" id="' + P + 'news" /><span>Optional: also send me travel ideas and news from Destination NSW</span></label>' +
         '</div></li>' +
-        '<li>' + row('copy', 'copy', 'Copy plan', 'Your plan as text, with calendar and map links.', true, 'peek') + '</li></ul>' +
-      '<h4 class="cn-sub cn-sub--copy">Open in your apps</h4><ul class="' + P + 'list" id="' + P + 'apps">' +
+        '<li>' + row('copy', 'copy', 'Copy plan', 'Your plan as text, with calendar and map links.', true, 'peek') + '</li>' +
         '<li class="' + P + 'li--wide">' + row('csv', 'csv', 'Download table', 'A .csv for Excel, Sheets or Numbers') + '</li>' +
         '<li>' + row('sheet', 'sheet', 'Copy for a spreadsheet', 'Paste straight into cells') + '</li></ul>' +
       // The peek: one panel, moved under whichever row opened it

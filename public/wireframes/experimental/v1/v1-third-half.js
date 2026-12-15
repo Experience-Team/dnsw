@@ -1674,7 +1674,12 @@
       var need = itemNeed(it), cur = it.slots.map(function (x) { return x.d + x.b; }).join(), out = [];
       /* One choice a day (12 Dec 2026, asked for): Move here puts it in the day's first free part, Night included, and the
          day's sheet opens so it can be dragged to another part there. No Morning or Daytime question here */
-      if (need === 'half') g.rows.forEach(function (r) { halfParts(it, true).some(function (b) { if (r[b].s !== 'free' || (r.d + b) === cur) return false; out.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d), part: partOf(r[b], b) }); return true; }); });
+      /* Round 2 testing (14 Dec 2026): it keeps the part of the day it had where that part is free (a daytime walk landed in
+         Morning), and an idea far from where they stay never goes on the night of a match day (a dinner 2.5 hours away could go
+         on a Sydney match night) */
+      var order = halfParts(it, true), b0 = it.slots[0] && it.slots[0].b, far = moveFar(it);
+      if (b0 && order.indexOf(b0) > -1) order = [b0].concat(order.filter(function (b) { return b !== b0; }));
+      if (need === 'half') g.rows.forEach(function (r) { order.some(function (b) { if (r[b].s !== 'free' || (r.d + b) === cur) return false; if (far && b === 'ev' && matchDay(r)) return false; out.push({ d: r.d, slots: [{ d: r.d, b: b }], when: whenDay(r.d), part: partOf(r[b], b) }); return true; }); });
       else out = ilCands(need, g, slotDays(it).length);
       return out.filter(function (c) { return c.slots.map(function (x) { return x.d + x.b; }).join() !== cur; });
     }
@@ -1683,6 +1688,15 @@
     var now = tp.dayOf(it.day), st = stay(), a = st ? Math.max(0, st.a) : 0, z = st ? Math.min(43, st.z) : 43, o = [];
     for (var d = a; d <= z; d++) if (d !== now && openOn(it, d)) o.push({ d: d, when: dayLabel(d) });
     return o;
+  }
+  // A match day: one of their matches is on it, at the ground or watched in NSW
+  function matchDay(r) { return ['am', 'pm', 'ev'].some(function (b) { return r[b] && r[b].s === 'match'; }) || !!r.tvDay; }
+  // How far an added idea is from where they stay, when over an hour: { label, stay }, else null. Placeholder threshold
+  var FAR_MIN = 60;
+  function moveFar(it) {
+    var i = IDEAS.filter(function (q) { return 'i:' + q.id === it.id; })[0]; if (!i) return null;
+    var s = TT.soonest(placesOf(), i.times ? i : window.cnGeo && window.cnGeo.ideas[i.id]);
+    return s && s.mins > FAR_MIN ? s : null;
   }
   // The days it takes, from a start day: a two-day idea or a longer trip covers more than one
   function moveLen(it) { return it.slots ? slotDays(it).length : it.kind === 'trip' && it.nights ? it.nights + 1 : 1; }
@@ -1694,6 +1708,9 @@
     if (c) for (var k = 0; k < n; k++) span.push(c.d + k);
     var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(it.title) + '</h3><p class="v1-pc-p">On <b>' + esc(it.when || it.day) + '</b> now. ' +
       (ch.length ? (n > 1 ? 'Tap the first day it can start on.' : 'Tap a day it can go on.') : 'No other day has room for it. Remove it, or something else, to make space.') + '</p>';
+    // A far idea and match nights: say why those days are greyed (round 2 testing, 14 Dec 2026). Placeholder copy
+    var far = it.slots && itemNeed(it) === 'half' ? moveFar(it) : null, farDs = far ? g.rows.filter(function (r) { return matchDay(r) && r.ev.s === 'free'; }).map(function (r) { return r.d; }) : [];
+    if (farDs.length) h += '<p class="v1-pc-p v1-pc-far">Not on a match day: it\u2019s ' + esc(far.label) + ' from ' + esc(far.stay) + ', too far to get back for the night.</p>';
     h += '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-free"></i>Room for it</li><li><i class="v1-pc-sw is-now"></i>Where it is now</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
     var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>';
     var months = [], mm = null;
@@ -1703,7 +1720,7 @@
       for (var k2 = 0; k2 < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k2++) h += '<span></span>';
       m.rows.forEach(function (x) {
         var r = x.r, e = by[r.d], isNow = now.indexOf(r.d) > -1, st = e ? 'free' : isNow ? 'now' : 'off', on = span.indexOf(r.d) > -1;
-        var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (isNow ? 'where it is now' + (e ? ', and there is room' : '') : e ? 'room for it' : r.am.s === 'match' || r.pm.s === 'match' || r.ev.s === 'match' ? 'taken by the match' : 'no room');
+        var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (isNow ? 'where it is now' + (e ? ', and there is room' : '') : e ? 'room for it' : farDs.indexOf(r.d) > -1 ? 'too far on a match day' : r.am.s === 'match' || r.pm.s === 'match' || r.ev.s === 'match' ? 'taken by the match' : 'no room');
         h += '<button type="button" class="v1-pc-d is-' + st + (isNow && e ? ' is-now' : '') + (on ? ' is-sel' : '') + '" data-mv-day="' + r.d + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"' + (e ? '' : ' disabled') + '><span class="v1-pc-n">' + esc(x.q.n) + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i><i class="is-' + r.ev.s + '"></i></span></button>';
       });
       h += '</div>';
@@ -3221,6 +3238,9 @@
         if (tp0 && tp0.id.indexOf('day:') === 0) { pmPop(); window.tpPlan.showDay(c.d); }
         else openPm('day:' + c.d, null, false, true);
         tp.say(line + ' Drag it by its handle, or use its menu, to change the time or day.');
+        // One line saying where it went (round 2 testing, 14 Dec 2026: the day opened with nothing saying it had moved)
+        var moved = 'Moved to ' + c.when + (c.part ? ', ' + c.part : '') + '.';
+        setTimeout(function () { tp.toast(moved); }, 0);
         return;
       }
       // Back to where Move was pressed: the day's sheet or the item's sheet (its id can change with the day), or the plan
@@ -3924,8 +3944,9 @@
   function ideaToast(id, title) {
     var it = addedItem(id); if (!it || it.unplaced || !it.day) return;
     var d = null; try { d = tp.dayOf(it.day); } catch (e) { d = null; }
-    // Small and out of the way (11 Dec 2026, asked for): only the link, as the Added button and screen readers already say it
-    var sd = seeDayAct(d); if (sd) setTimeout(function () { tp.toast('', sd); }, 0);
+    // The sentence and the link (round 2 testing, 14 Dec 2026: "Go to the day" on its own left a tester asking which day)
+    var part = it.slots && it.slots.length === 1 && it.slots[0].b ? ', ' + BN[it.slots[0].b] : '';
+    var sd = seeDayAct(d); setTimeout(function () { tp.toast(title + ' added to ' + itemWhen(it) + part + '.', sd); }, 0);
   }
   function flash(sec) { sec.classList.remove('is-changed'); void sec.offsetWidth; sec.classList.add('is-changed'); }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
@@ -4367,6 +4388,9 @@
 
   /* ---------- Your plan so far: the end of the page ---------- */
   var planBody = document.getElementById('tp-plan-body'), copied = false;
+  // When an added thing is on, for the copied text: an idea of two days or more names every day it takes ("Sun 17 and Mon 18
+  // Oct"), not only its first (round 2 testing, 14 Dec 2026)
+  function itemWhen(it) { var ds = it.slots ? slotDays(it) : []; return ds.length > 1 ? whenSpan(ds[0], ds.length) : it.day; }
   function planText() {
     var t = trip(), lines = ['My Rugby World Cup 2027 plan (Plan your 3rd half)'];
     if (t && t.from && t.to) lines.push('In NSW ' + tp.isoRange(t.from, t.to));
@@ -4385,7 +4409,7 @@
       things.forEach(function (it) {
         // A longer trip is a span: "Tue 12 to Thu 14 Oct: Hunter Valley (2 nights)"
         if (it.kind === 'trip') { var c = tp.clashes()[it.id]; lines.push('- ' + (it.nights ? spanLabel(it.start, it.start + it.nights) : it.day) + ': ' + it.title + (it.nights ? ' (' + it.nights + (it.nights === 1 ? ' night' : ' nights') + ')' : ' (day trip)') + (c ? ' [clashes with ' + c.map(function (x) { return x.name + ', ' + x.day; }).join('; ') + ']' : '')); return; }
-        lines.push('- ' + it.day + ': ' + it.title + (itemPlace(it) ? ', ' + itemPlace(it) : '') + (it.matchName ? ' (for ' + it.matchName + ')' : ''));
+        lines.push('- ' + itemWhen(it) + ': ' + it.title + (itemPlace(it) ? ', ' + itemPlace(it) : '') + (it.matchName ? ' (for ' + it.matchName + ')' : ''));
       });
     }
     if (waiting.length) {
@@ -4593,7 +4617,7 @@
     state.added.forEach(function (it) {
       if (it.kind === 'match' || it.kind === 'kick' || it.unplaced) return;
       var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
-      var when = it.kind === 'trip' && it.nights ? spanLabel(it.start, it.start + it.nights) : it.day;
+      var when = it.kind === 'trip' && it.nights ? spanLabel(it.start, it.start + it.nights) : itemWhen(it);
       rows.push({ at: at, line: (it.kind === 'trip' ? '\uD83E\uDDF3 ' : '\uD83D\uDCA1 ') + when + ' \u00B7 ' + it.title });
     });
     rows.sort(function (a, b) { return a.at - b.at; });

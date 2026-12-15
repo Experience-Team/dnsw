@@ -88,7 +88,7 @@ test.describe('Version 2', () => {
     // an article alone: every option is there, and nothing in the plan has a link yet
     await homeWithPlan(page, { arts: 1 });
     await toShare();
-    expect(await sheet(page).locator('.cn-sub').allInnerTexts()).toEqual(['Share', 'Keep a copy', 'Open in your apps']);
+    await expect(sheet(page).locator('.cn-sub')).toHaveCount(0);   // one list, no group headings (14 Dec 2026)
     expect(await ids()).toEqual(['share', 'link', 'mailrow', 'copy', 'csv', 'sheet']);
     await sheet(page).locator('#v2-ss-copy').click();
     await expect(sheet(page).locator('#v2-ss-peek-text')).toBeVisible();
