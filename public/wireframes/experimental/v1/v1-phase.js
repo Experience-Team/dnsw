@@ -59,6 +59,7 @@
 
   /* ---------- 3. Pick a team ---------- */
   var pick = $('v1-p-pick'), teamTitle = $('v1-p-team-title'), teamIntro = $('v1-p-team-intro');
+  window.TeamFan.wire(pick);
   var shown = undefined;   // shown: the team the sections were last drawn for (null: none)
   /* folded (14 Dec 2026, round 2 testing, asked for): Done folds the grid into the hand of picked flags. Teams already picked when
      the page opens (a saved pick, a shared link) land folded; no team, the grid is open */
@@ -127,15 +128,17 @@
   function renderTeam(animate) {
     var ts = teams();
     if (!ts.length) folded = false; else if (folded === null) folded = true;
-    teamTitle.textContent = ts.length ? 'You’re following ' + names(ts) : 'Pick a team';
+    teamTitle.textContent = ts.length ? 'You’re following ' + names(ts) : 'Plan your third half';
     teamIntro.hidden = !!ts.length;
     // Clear teams (CLAUDE.md check 3): one action to start again; it replaced Follow no team. Shown only once two or more teams are
     // picked (3 Dec 2026, asked for): with one, a tap on that team takes it off. It sits in the Done row
     pick.classList.toggle('is-folded', !!folded);
-    pick.innerHTML = (folded ? '' : gridHTML(ts) + (ts.length ? '<div class="v1-p-done">' +
+    // The team fan (masters/team-fan, 16 Dec 2026, Figma 651:2432) with the Done row under it; the sheet keeps the grid
+    pick.innerHTML = (folded ? '' : window.TeamFan.html({ teams: NAMES, picked: ts, attr: 'data-v1-team', foot: ts.length ? '<div class="v1-p-done">' +
         (ts.length > 1 ? '<button type="button" class="tp-link" data-v1-clear="1">Clear teams</button>' : '<span></span>') +
-        '<button type="button" class="tp-home-cta v1-p-done-b" data-v1-done="1">Done, see their matches<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg></button></div>' : '')) +
+        '<button type="button" class="tp-home-cta v1-p-done-b" data-v1-done="1">Done, see their matches<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg></button></div>' : '' })) +
       (ts.length ? followHTML(ts) : '');
+    window.TeamFan.after(pick);
     doneFoot(); setTimeout(doneFoot, 450);   // again once the plan bar, which shows with the first pick, has risen
     var q = $('v1-p-quiet'); if (q) q.hidden = !!ts.length;   // "No team?" only means something before a team is picked
     if (!animate || still) return;   // a pick made in the sheet lands behind it, held still (no slide to throw the hold off)
@@ -193,19 +196,19 @@
   // Change teams: the grid opens again under the title, where the person is; focus goes to the first team picked
   function change() {
     folded = false; renderTeam(false);
-    var g = pick.querySelector('.v1-p-grps'); fade(g, { y: 8, ms: 320 });
-    var first = pick.querySelector('.v1-p-t.is-on'); if (first) first.focus({ preventScroll: true });
+    var g = pick.querySelector('.tf'); fade(g, { y: 8, ms: 320 });
+    var first = pick.querySelector('.tf-card.is-on'); if (first) first.focus({ preventScroll: true });
   }
   pick.addEventListener('click', function (e) {
     var t = e.target.closest('[data-v1-team]');
     if (t) {
-      var n = t.getAttribute('data-v1-team'), adding = teams().indexOf(n) < 0, at = t.getBoundingClientRect().top;
+      var n = t.getAttribute('data-v1-team'), adding = teams().indexOf(n) < 0, at = (t.parentElement || t).getBoundingClientRect().top;   // the card's place: a picked card lifts out of it
       moment = adding;
       toggle(n);                        // the picker's state event redraws every section
       moment = null;
       var tile = pick.querySelector('[data-v1-team="' + n + '"]'); if (tile) tile.focus({ preventScroll: true });   // the grid was redrawn
       // The page holds still (check 8): the intro line above the grid goes with the first pick and comes back with the last
-      if (tile) { var d = tile.getBoundingClientRect().top - at; if (Math.abs(d) > .5) scrollByY(d, false); }
+      if (tile) { var d = (tile.parentElement || tile).getBoundingClientRect().top - at; if (Math.abs(d) > .5) scrollByY(d, false); }
       if (!adding && !teams().length) clearToast();
       return;
     }

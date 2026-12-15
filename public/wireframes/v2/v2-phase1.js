@@ -67,25 +67,12 @@
 
   /* ---------- 3. Pick a team ---------- */
   var pick = $('v2-p1-pick'), teamTitle = $('v2-p1-team-title'), teamIntro = $('v2-p1-team-intro');
+  window.TeamFan.wire(pick);
   var shown = undefined;   // shown: the team the sections were last drawn for (null: none)
   function plainRow(f) {
     var teams = isPool(f) ? f.t : 'Teams to be decided';
     var where = f.a ? VN(f.v) + ', ' + f.a : VN(f.v) + ', ' + cityOf(f);
     return '<li class="v2-p1-pm"><span class="v2-p1-pm-d">' + esc(f.d) + '</span> <span class="v2-p1-pm-t">' + esc(teams) + '</span> <span class="v2-p1-pm-w">' + esc(where) + ', ' + esc(kick(f)) + '</span></li>';
-  }
-  /* The teams in two groups, Playing in NSW then Playing elsewhere, each a list named by its heading (11 Dec 2026, gestalt
-     review: an NSW tag on 15 of 24 teams marked the majority, so where a team sits now says it) */
-  function gridHTML(cur) {
-    function list(ns, lab, id) {
-      return '<p class="v2-p1-grp" id="' + id + '">' + lab + '</p><ul class="v2-p1-grid" aria-labelledby="' + id + '">' + ns.map(function (n) {
-        var on = n === cur;
-        return '<li><button type="button" class="v2-p1-t' + (on ? ' is-on' : '') + '" data-v2-team="' + esc(n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-          '<span class="v2-p1-t-f" aria-hidden="true">' + flag(n) + '</span>' +
-          '<span class="v2-p1-t-n">' + esc(n) + '</span></button></li>';
-      }).join('') + '</ul>';
-    }
-    return '<div class="v2-p1-grps">' + list(NAMES.filter(function (n) { return tp.teams[n].nsw > 0; }), 'Playing in NSW', 'v2-p1-ga') +
-      list(NAMES.filter(function (n) { return !(tp.teams[n].nsw > 0); }), 'Playing elsewhere', 'v2-p1-gb') + '</div>';
   }
   function flagSrc(n) { var m = /src="([^"]+)"/.exec(flag(n)); return m ? m[1] : ''; }
   /* Following (30 Nov 2026): the team's card is the moment the page turns to their side. It wears the colourway (the fan's own),
@@ -128,9 +115,11 @@
      no team. A tap on another team switches straight away, so there is no Change */
   function renderTeam(animate) {
     var cur = current();
-    teamTitle.textContent = cur ? 'You’re following ' + cur : 'Pick a team';
+    teamTitle.textContent = cur ? 'You’re following ' + cur : 'Plan your third half';
     teamIntro.hidden = !!cur;
-    pick.innerHTML = gridHTML(cur) + (cur ? '<p class="v2-p1-changing"><button type="button" class="tp-link" data-v2-clear="1">Follow no team</button></p>' + followHTML(cur) : '');
+    // The team fan (masters/team-fan, 16 Dec 2026, Figma 651:2432); one team at a time here, so no Done
+    pick.innerHTML = window.TeamFan.html({ teams: NAMES, picked: cur ? [cur] : [], attr: 'data-v2-team' }) + (cur ? '<p class="v2-p1-changing"><button type="button" class="tp-link" data-v2-clear="1">Follow no team</button></p>' + followHTML(cur) : '');
+    window.TeamFan.after(pick);
     var q = $('v2-p1-quiet'); if (q) q.hidden = !!cur;   // "No team?" only means something before a team is picked
     if (!animate) return;
     // A pick made here: the grid holds still and only what is new (the card and its matches) comes in. From elsewhere: the whole section

@@ -17,6 +17,7 @@ own files) and a fix made once reaches every copy when it is copied. Phase 2 was
 | `faqs/` | The Rugby World Cup 2027 FAQs | yes | yes |
 | `header/` | The site header: the host city lockup far left, the logo far right (`#__P__top`) | yes | yes |
 | `welcome/` | Welcome: the block under the hero, Yellow with Purple and Orange strips (`#tp-home-welcome`, Figma 571:5060, 15 Dec 2026) | yes | yes |
+| `team-fan/` | Team fan: Pick a team as a fan of the 24 team cards, the name big and faint behind, a quiet search (`#v1-p-pick`, `#v2-p1-pick`, Figma 651:2432, 16 Dec 2026) | yes | yes |
 | `ticker/` | Ticker: very big Mono capitals running sideways, last words in a colour (any `[data-tk]`, Figma Ticker, 15 Dec 2026) | yes | yes |
 | `glance/` | Rugby World Cup 2027 at a glance: three feature rows (Takeover card + picture) each with a Ticker, on Purple, above the FAQs (`#tp-home-glance`, Figma 332:4325, 15 Dec 2026) | yes | yes |
 | `play-section/` | Home's Play section: how to play (the game playing itself), which opens the game when tapped (`#tp-home-kick`) | yes | yes (`sb-`) |

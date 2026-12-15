@@ -120,6 +120,7 @@
 <link rel="stylesheet" href="v1/ex-welcome.css" /><!-- Welcome: a copy of masters/welcome (15 Dec 2026) -->
 <link rel="stylesheet" href="v1/ex-ticker.css" /><!-- Ticker: a copy of masters/ticker (15 Dec 2026) -->
 <link rel="stylesheet" href="v1/ex-glance.css" /><!-- At a glance: a copy of masters/glance (15 Dec 2026) -->
+<link rel="stylesheet" href="v1/ex-team-fan.css" /><!-- Team fan: a copy of masters/team-fan (16 Dec 2026) -->
 <link rel="stylesheet" href="v1/ex-where-the-matches.css" />
 <link rel="stylesheet" href="v1/sb-play-section.css" />
 <link rel="stylesheet" href="v1/ex-where-the-matches-layers.css" />
@@ -286,8 +287,8 @@
           <!-- Pick a team (Phase 2, 29 Nov 2026): all 24 teams in one grid, one tap picks, no confirm step. Once picked the section is "You're following [team]"
                with a Change link and their matches, and a way into the planner. Drawn and run by v1/v1-phase.js -->
           <section class="tp-home-sec v1-p-team" id="v1-p-team" aria-labelledby="v1-p-team-title">
-            <h3 class="tp-sec-title" id="v1-p-team-title" tabindex="-1">Pick a team</h3>
-            <p class="tp-home-intro" id="v1-p-team-intro">Tap your team and this page fits itself around them.</p>
+            <h3 class="tp-sec-title" id="v1-p-team-title" tabindex="-1">Plan your third half</h3>
+            <p class="tp-home-intro" id="v1-p-team-intro">Pick your teams, see their matches, and plan your NSW days around game time.</p>
             <div class="v1-p-pick" id="v1-p-pick"></div>
             <p class="v1-p-quiet" id="v1-p-quiet">No team? Everything below works without one.</p>
           </section>
@@ -892,6 +893,7 @@
 <script src="v1/ex-where-the-matches-layers.js"></script>
 <script src="v1/ex-where-the-matches.js"></script>
 <script src="v1/ex-go-beyond.js"></script>
+<script src="v1/ex-team-fan.js"></script><!-- Team fan: the shared Pick a team cards (masters/team-fan, 16 Dec 2026), this page's own copy, before the script that draws it -->
 <script src="v1/v1-phase.js"></script><!-- Phase 2 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, the planner) -->
 <script>
 /* Pick your team: annotation layer. Same switch, numbered badges and list as the itinerary prototype. Switch it on to
@@ -963,6 +965,7 @@
       "Open question: the link back reads Read before you go, the grid\u2019s old name; the grid is now Some Post-Match Highlights (Phase 1\u2019s link uses the new name)."
     ] },
     { sel: "#v1-p-team", title: "Home: Pick a team", points: [
+      "Since 16 Dec 2026 (Mopo asked; Figma 651:2432): Plan your third half, with the 24 teams as a fan of cards (the shared team-fan component, also in Phase 1). Pointing at a card lifts it and writes its name big and faint behind the fan; with one team picked its name stays there, with two or more it goes. Find a team fades the cards that don't match and Enter picks the first. The Done row sits under the fan. On a phone the cards are a row that scrolls sideways, and a search keeps only the matches. The fan follows Figma's order, so the Playing in NSW and Playing elsewhere groups are gone from the page (the Pick another team sheet keeps them). Team codes are back on the cards, as the design shows them.",
       "Since round 2 of testing (14 Dec 2026): a tap picks a team and the page holds still, so looking at a team no longer moves the page away. Once a team is picked, a Done row sticks above the plan bar; Done folds the grid into the hand of picked teams, the counts tick over and the page glides on to the matches. Change teams opens the grid again.",
       "Every NSW match sits beside the teams as a pick that adds to them, never clearing them (CLAUDE.md check 2, 14 Dec 2026).",
       "A team with no NSW match has Full draw on the official site under its matches (here and on step 3), as its later matches are decided by the draw. It opens in a new tab.",

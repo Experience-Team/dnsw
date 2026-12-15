@@ -336,6 +336,19 @@
         "all": "Welcome (15 Dec 2026, Mopo asked; Figma 571:5060): the block under the hero, the same in both phases. No differences."
       }
     },
+    "team-fan": {
+      "files": [
+        "team-fan.js",
+        "team-fan.css"
+      ],
+      "in": {
+        "phase1": [],
+        "experimental": []
+      },
+      "why": {
+        "all": "Team fan (16 Dec 2026, Mopo asked; Figma LwBKfIftpu8erI6WGOi4W1 651:2432): Pick a team as a fan of the 24 team cards with the name big and faint behind them and a quiet search. The same in both phases; each page keeps its own picking (one team in Phase 1, several with Done in Phase 2) through the attribute and foot it passes."
+      }
+    },
     "ticker": {
       "files": [
         "ticker.js",
