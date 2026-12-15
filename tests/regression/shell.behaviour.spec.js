@@ -76,8 +76,15 @@ test.describe('Prototype viewer', () => {
       }
       await expect(page.locator('.sh-tab:visible')).toHaveCount(1);
       await expect(tab(page, n)).toBeVisible();
+      // 15 Dec 2026: the annotations run to the foot of the panel, and the links below them step aside
+      await expect(f.locator('#sh-links')).toBeHidden();
+      await expect(f.locator('#pv-qr')).toBeHidden();
+      const [notesBox, sideBox] = await Promise.all([f.locator('#cn-notes').boundingBox(), f.locator('.pv-side').boundingBox()]);
+      expect(Math.abs(notesBox.y + notesBox.height - (sideBox.y + sideBox.height))).toBeLessThanOrEqual(1);
       await f.locator('#cn-notes-toggle').click();
       await expect(page.locator('.sh-tab:visible')).toHaveCount(2);
+      await expect(f.locator('#sh-links')).toBeVisible();
+      await expect(f.locator('#pv-qr')).toBeVisible();
     }
   });
 
