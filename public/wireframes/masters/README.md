@@ -98,7 +98,7 @@ Experimental's components use `ex-`; the rest of Experimental still uses `v1-`, 
   `team()`.
 - Needs from the page: the picker (`state.picked`, `teams`, `esc`, `flag`, `say`), `cnFixtures` and `cnVenueCity`,
   `cnGeo.venues`, and the base map (`__G__BaseMap`, from `nsw-basemap`).
-- **The layers add-on** (Phase 1 only from 1 Dec 2026; every prototype since 2 Dec 2026, with Add on a pin's sheet): the Ideas and Fan zones and pubs switches, their pins (an idea's name has a lightbulb before it, 2 Dec 2026) and a pin's
+- **The layers add-on** (Phase 1 only from 1 Dec 2026; every prototype since 2 Dec 2026, with Add on a pin's sheet): the Ideas and Fan zones and screenings switches, their pins (an idea's name has a lightbulb before it, 2 Dec 2026) and a pin's
   details sheet with Add. A key under the map names the marks for the layers on show (`__P__wm-key`, drawn by `drawKey()`;
   inside the map too while it is full screen), and a pin's name opens its sheet as its mark does (2 Dec 2026).
   A stadium pin opens a sheet too (3 Dec 2026; until then it narrowed the list): the stadium's picture

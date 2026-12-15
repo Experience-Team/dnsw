@@ -89,14 +89,6 @@
 .pc .v1-pc-d.is-clash:not(.is-sel) .v1-pc-n { color: var(--c-danger); }
 .pc-warn { position: absolute; left: 50%; bottom: 5px; width: 16px; height: 16px; margin-left: -8px; color: var(--c-danger); }
 .v1-pc-d.is-sel .pc-warn { color: inherit; }
-/* Free days in a row: one 2px line along the foot of their cells, bridged across the gap between cells and broken only at the
-   week's edge, with how many days it is under its longest stretch. Picked, the run is the picked colour. */
-.pc .v1-pc-d.is-run::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 22px; height: 2px; border-radius: 1px; background: currentColor; }
-.pc .v1-pc-d.is-run:not(.run-s)::after { left: calc(var(--space-1) * -1 - 2px); border-top-left-radius: 0; border-bottom-left-radius: 0; }
-.pc .v1-pc-d.is-run:not(.run-e)::after { right: -1px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.pc .v1-pc-d.is-run.is-empty:not(.is-sel)::after { background: var(--c-ink); }
-.pc-run { position: absolute; left: 6px; bottom: 5px; font-size: .75rem; font-weight: var(--fw-semi); line-height: 14px; white-space: nowrap; color: var(--c-ink); pointer-events: none; z-index: 1; }
-.v1-pc-d.is-sel .pc-run { color: inherit; }
 
 /* The day's sheet (9 Dec 2026): the way to the day before and after, the date, then the day in the list's own order */
 .tp-pm-day { touch-action: pan-y; overflow-x: clip; }

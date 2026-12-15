@@ -103,7 +103,7 @@ Retired parts are removed, not hidden (CLAUDE.md); what went and when is in `../
 What it has:
 - **The pick:** the team's card in the colourway (flag, a countdown to their next NSW match, their matches by date with In NSW
   or Interstate tags); For [team] tags on the headings of sections that change; the team's flag on its rows in the match list.
-- **The map:** switches for Ideas (on from the start) and Fan zones and pubs (sample, `v2-fanspots.js`); a pin opens a details
+- **The map:** switches for Ideas (on from the start) and Fan zones and screenings (sample, `v2-fanspots.js`); a pin opens a details
   sheet in Phase 2's layout with Add under the picture; Add puts the idea or fan spot in Your plan (kinds `v2idea`, `v2spot`). A stadium pin opens
   the stadium's sheet: its picture, host city and its matches with Tickets, the team picked's marked (3 Dec 2026).
 - **Your plan:** a pick puts the team's matches in it (see `v2-saved.js` below); the button bumps on a new pick and its badge
@@ -120,7 +120,7 @@ What it has:
 | --- | --- |
 | `v2-phase1.js` | Draws and runs Pick a team (all 24 teams in two groups, Playing in NSW and Playing elsewhere, one tap, no confirm; the grid stays once picked, with the team's card under it; a team with no NSW match), and the Share card. The map and match list, the regions (Go beyond the match) and the FAQs are shared components (below). The team is the picker's own (`v2Picker.state.picked`, one team here), so Drop goal and Your plan read the same pick. `window.v2P1` (`team`, `setTeam`, `shareUrl`, `shareText`). |
 | `v2-phase1.css` | Its styles (`v2-p1-`). |
-| `v2-fanspots.js` | Sample fan zones, fan villages and pubs for the map's Fan zones and pubs layer, a copy of `../masters/fan-spots/`. Every detail is sample. |
+| `v2-fanspots.js` | Sample fan zones, fan villages and pubs for the map's Fan zones and screenings layer, a copy of `../masters/fan-spots/`. Every detail is sample. |
 | `../prototype-pick-your-team-desktop.html` | Phase 1 at 1440 x 900, scaled to fit the window, so the desktop layout shows whatever the window size or zoom. |
 | `v2-nsw-basemap.js` | Phase 1's copy of `../masters/nsw-basemap/` (1 Dec 2026): the drawn NSW base map (the coast, harbour, lakes and place names as outlines, in a 2000 x 1000 space with its own `bounds`). Where the matches are draws it as an SVG, glides to fit the pins on show, and shows only the names the zoom allows. |
 | `pv-device.js`, `v2-device.css` | The viewer's phone: phone view, View on your phone and its QR code, the pictures painted into `[data-img]`, and the phone drawn round the screen. A copy of `../masters/phone-frame/` since 12 Dec 2026: change the master, then `npm run component:copy -- phone-frame phase1`. |
@@ -141,7 +141,7 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 | Component | Copy in this prototype | Copied from | Copied | Differs by |
 | --- | --- | --- | --- | --- |
 | Where the matches are (the map and match list) | `v2-where-the-matches.js`, `.css`, drawn into `#v2-wm` | `../masters/where-the-matches/`, made from this prototype's own section | 1 Dec 2026 | settings only (prefix `v2-`, heading `h2`); the split filters with Later rounds beside the count, and pinch to zoom, 3 Dec 2026; one team only (`WMMULTI` false) |
-| Its layers add-on (Ideas, Fan zones and pubs, a pin's sheet) | `v2-where-the-matches-layers.js`, `.css` | `../masters/where-the-matches/` | 1 Dec 2026 | Phase 1 only (agreed 1 Dec 2026) |
+| Its layers add-on (Ideas, Fan zones and screenings, a pin's sheet) | `v2-where-the-matches-layers.js`, `.css` | `../masters/where-the-matches/` | 1 Dec 2026 | Phase 1 only (agreed 1 Dec 2026) |
 | The drawn NSW base map | `v2-nsw-basemap.js` (`window.v2BaseMap`) | `../masters/nsw-basemap/` | 1 Dec 2026 | none |
 | Fan spots (sample fan zones, villages and pubs) | `v2-fanspots.js` | `../masters/fan-spots/` | 2 Dec 2026 | none |
 | The match fixtures and the data around them | `concepts-fixtures.js` (name kept) | `../masters/fixtures/` (from Phase 2's copy) | 2 Dec 2026 | none |

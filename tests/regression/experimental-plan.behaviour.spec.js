@@ -740,11 +740,10 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await pd.locator('[data-pd-go="1"]').click();
     await settled(page);
     await expect(pd.locator('[data-pd-go="-1"]')).toBeFocused();   // the last of the trip: next has gone, so focus is on previous
-    // Free days in a row are one band on the calendar and one sheet, whichever is tapped (11 Dec 2026: it was a stepper)
-    await expect(cal.locator('.v1-pc-d[data-z="16"]')).toHaveClass(/is-run/);
-    await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveClass(/is-run/);
-    await expect(cal.locator('.pc-run')).toHaveText(['3 free days', '4 free days']);   // one line under each run, saying how long it is (11 Dec 2026)
-    await expect(cal.locator('.v1-pc-d[data-z="17"] .pc-run')).toHaveCount(1);   // under its longest stretch in a week: Mon 18 to Wed 20
+    // Free days in a row are one sheet, whichever is tapped (11 Dec 2026: it was a stepper). No line or count on the calendar (15 Dec 2026, F-034)
+    await expect(cal.locator('.v1-pc-d[data-z="16"]')).toHaveAttribute('aria-label', /free days in a row/);
+    await expect(cal.locator('.v1-pc-d[data-z="15"]')).not.toHaveAttribute('aria-label', /free days in a row/);
+    await expect(cal.locator('.pc-run')).toHaveCount(0);
     await expect(pd.locator('.pd-t')).toHaveText('Sun 17 to Wed 20 Oct');
     await expect(pd.locator('.pd-k')).toHaveText('Four free days');
     await expect(page.locator('#tp-pm-kind')).toHaveText('Sun 17 to Wed 20 Oct');   // the header follows Next
