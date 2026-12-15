@@ -17,11 +17,11 @@
   var state = tp.state, esc = tp.esc, GAP = K.gap, G = window.cnGeo;
   var panel = document.getElementById('tp-tl-panel'), foot = document.getElementById('tp-tl-foot');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Oct', 'Nov'], MONTH = { 9: 'October', 10: 'November' }, WDN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = { 8: 'Sep', 9: 'Oct', 10: 'Nov' }, MONTH = { 8: 'September', 9: 'October', 10: 'November' }, WDN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
   var NDAYS = 44;
   var flashIds = [];
   function dateOf(d) { return new Date(Date.UTC(2027, 9, 1 + d)); }
-  function dayLabel(d) { var x = dateOf(d); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth() - 9]; }
+  function dayLabel(d) { var x = dateOf(d); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth()]; }
   // A match's name: the teams, or for a later round the round's own name, whoever could play in it (9 Dec 2026, from testing: a
   // picked "Round of 16 (match 1)" showed here as "2nd Pool C v 2nd Pool F", which read as a different game)
   function mName(f) { return K.matchName(f); }
@@ -217,12 +217,6 @@
   }
   var KO_MARK = '<svg class="pc-th pc-ko" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 1l5 5-5 5-5-5z" fill="currentColor"/></svg>';
   var KO_TICKET = '<svg class="pc-th pc-ko pc-ko--go" viewBox="0 0 30 18" aria-hidden="true" focusable="false"><path d="M3 1.75h24A1.25 1.25 0 0 1 28.25 3v3.2a2.8 2.8 0 0 0 0 5.6V15A1.25 1.25 0 0 1 27 16.25H3A1.25 1.25 0 0 1 1.75 15v-3.2a2.8 2.8 0 0 0 0-5.6V3A1.25 1.25 0 0 1 3 1.75z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 4.5L19.5 9 15 13.500 10.5 9z" fill="currentColor"/></svg>';
-  // Where a free run says how long it is (11 Dec 2026, the gestalt review): in the first cell of its longest stretch in a week
-  function runLabelAt(fr) {
-    var best = null, d = fr[0];
-    while (d <= fr[1]) { var wd = (dateOf(d).getUTCDay() + 6) % 7, e = Math.min(fr[1], d + 6 - wd); if (!best || e - d > best[1] - best[0]) best = [d, e]; d = e + 1; }
-    return best[0];
-  }
   function calHtml(M) {
     var g = M.range && tp.stayGrid ? tp.stayGrid() : null; if (!g) return '';
     var used = {}, h = '';
@@ -234,10 +228,10 @@
       for (var k = 0; k < (m.rows[0].x.getUTCDay() + 6) % 7; k++) h += '<span></span>';
       m.rows.forEach(function (q) {
         var r = q.r, day = M.byD[r.d], th = day ? thingsOf(day) : [], on = inSel(r.d);
-        /* Free days that run on together are one line under their cells, broken only at the week's edge, with how many days
-           it is under its longest stretch (11 Dec 2026, the gestalt review: it was a soft band, the loudest shape on the
-           calendar and the same fill as a picked match); a tap on any of them opens the run */
-        var fr = freeRun(r.d), wd = (q.x.getUTCDay() + 6) % 7, run = fr && fr[1] > fr[0] ? ' is-run' + (r.d === fr[0] || wd === 0 ? ' run-s' : '') + (r.d === fr[1] || wd === 6 ? ' run-e' : '') : '';
+        /* Free days that run on together open as one sheet, and screen readers hear the run. No line or count on the
+           calendar since 15 Dec 2026 (round 2 of testing, F-034: the runs skipped travel days and some weeks, and an empty
+           day already reads as empty) */
+        var fr = freeRun(r.d), run = !!(fr && fr[1] > fr[0]);
         var say = dayLabel(r.d) + (day && day.kinds.length ? ', ' + day.kinds.join(', ') : '') + (th.length ? ': ' + th.map(function (t) { return t.name + (t.time ? ' at ' + t.time : '') + (t.go === 'no' ? ', not going' : ''); }).join('; ') : r.am.travel || r.pm.travel ? ': travel' : day && (day.away || (day.also || []).length) ? '' : ': nothing planned yet');
         /* How a day's cell looks (11 Dec 2026, the gestalt review; it had an outline, a dashed outline, a fill and a plus
            by state): no frame, so what is on the day is the figure. Nothing on it, a quieter date; a clash, the warning
@@ -251,7 +245,7 @@
         var look = awayDay ? ' is-away' : (!th.length && !al.length && !clash ? ' is-empty' : '') + (clash ? ' is-clash' : '');
         if (clash) say += '. Clash';
         if (run) say += '. ' + numWord(fr[1] - fr[0] + 1) + ' free days in a row, ' + spanLabel(fr[0], fr[1]);
-        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + look + run + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span>' + (clash ? WARN.replace('rb-cl-i', 'rb-cl-i pc-warn') : awayDay ? '<span class="pc-away" aria-hidden="true">Away</span>' : '')   /* a clash: the panel's own mark at the cell's foot, so the cell and the open day read as one (10 Dec 2026, asked for) */ + (run && r.d === runLabelAt(fr) ? '<span class="pc-run" aria-hidden="true">' + (fr[1] - fr[0] + 1) + ' free days</span>' : '') + '</button>';
+        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + look + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span>' + (clash ? WARN.replace('rb-cl-i', 'rb-cl-i pc-warn') : awayDay ? '<span class="pc-away" aria-hidden="true">Away</span>' : '')   /* a clash: the panel's own mark at the cell's foot, so the cell and the open day read as one (10 Dec 2026, asked for) */ + '</button>';
       });
       h += '</div>';
     });
@@ -385,7 +379,7 @@
   function spanLabel(a, z) {
     if (a === z) return dayLabel(a);
     var x = dateOf(a), y = dateOf(z);
-    return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + (x.getUTCMonth() === y.getUTCMonth() ? '' : ' ' + MON[x.getUTCMonth() - 9]) + ' to ' + dayLabel(z);
+    return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + (x.getUTCMonth() === y.getUTCMonth() ? '' : ' ' + MON[x.getUTCMonth()]) + ' to ' + dayLabel(z);
   }
   function neighbour(dir) {
     var ds = tripDays(), u = unitOf(cur), t = null;

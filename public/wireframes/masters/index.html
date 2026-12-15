@@ -267,12 +267,12 @@
         { name: 'Where the matches are', src: 'where-the-matches/', what: 'The map and the match list, with filters. Draws the NSW base map and reads the match fixtures.',
           quiet: 'Also set per prototype, with nothing to see: the class prefix (v2- in Phase 1, ex- in Phase 2) and the heading level (h2 in Phase 1, h3 in Phase 2).',
           bed: { c: 'where-the-matches', sel: '#v2-wm', toggles: [
-            { k: 'layers', label: 'Map layers: Ideas, and Fan zones and pubs', where: 'Phase 1' },
+            { k: 'layers', label: 'Map layers: Ideas, and Fan zones and screenings', where: 'Phase 1' },
             { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'both, once a team is picked' }] } },
         { name: 'Homepage map', src: 'where-the-matches/', what: 'The map from Where the matches are, on its own: the drawn NSW map with a pin for each stadium, and its button to go full screen. The match list under it is in the card above.',
           quiet: 'Part of the Where the matches are master, so the same in both apart from Map layers (Phase 1). Also set per prototype, with nothing to see: the class prefix (v2- in Phase 1, ex- in Phase 2).',
           bed: { c: 'where-the-matches', sel: '#v2-wm .v2-wm-map', screen: function (st) { return !!st.full; }, toggles: [
-            { k: 'layers', label: 'Map layers: Ideas, and Fan zones and pubs', where: 'Phase 1' },
+            { k: 'layers', label: 'Map layers: Ideas, and Fan zones and screenings', where: 'Phase 1' },
             { k: 'team', v: 'Australia', label: 'A team picked: Australia', where: 'both, once a team is picked' },
             { k: 'full', label: 'Map full screen', where: 'both, after tapping the expand button' }] } },
         { name: 'Drop goal', src: 'drop-goal/', what: 'The game, in its own frame. With no team picked it opens on the team screen, Who are you kicking for?',
@@ -308,7 +308,7 @@
             { k: 'zoom', label: 'Zoomed in on Sydney', where: 'both, when the map shows a team\u2019s Sydney matches' }] } },
         { name: 'Match fixtures', src: 'fixtures/', what: 'The 52-match schedule and the data around it.', in: ALL, how: 'Data only: read by Where the matches are, Go beyond the match and Drop goal.' },
         { name: 'Free-day destinations', src: 'destinations/', what: 'Real destinations for the free-day ideas, from the town pages on sydney.com and visitnsw.com (data contract \u00a719, every field gap).', in: ALL, how: 'Data only: read by Go beyond the match, the map\u2019s Ideas layer, the idea sheets and Phase 2\u2019s planner.' },
-        { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL, how: 'Data only: shows on the map when Fan zones and pubs is on in Where the matches are (both since 2 Dec 2026), in the fan zones article, and in Phase 2\u2019s planner.' },
+        { name: 'Fan zones, fan villages, pubs and clubs', src: 'fan-spots/', what: 'Sample data.', in: ALL, how: 'Data only: shows on the map when Fan zones and screenings is on in Where the matches are (both since 2 Dec 2026), in the fan zones article, and in Phase 2\u2019s planner.' },
         { name: 'Some Post-Match Highlights', src: 'articles/', what: 'The article grid: each tile with its picture, title and sell. A tile with no picture yet is text only, with a rule above it. Also the fan zones article, opened from At a glance and kept out of the grid.',
           quiet: 'Phase 1 leaves out the fan zones article until there is data for it. Each page adds its own article page around the grid (Phase 1 adds Add). Also set per prototype, with nothing to see: the fan spots\u2019 global.',
           bed: { c: 'articles', sel: '#tp-home-reads', toggles: [] } },
@@ -378,7 +378,7 @@
       ] },
     { id: 'only', title: 'One prototype only', short: 'One prototype only', intro: 'Parts only Phase 1 has.', only: true,
       items: [
-        { name: 'Idea near the matches', who: 'phase1', src: 'where-the-matches/ (the layers add-on)', what: 'Sheet. A map pin’s details, with Add. Opens from an Ideas or Fan zones and pubs pin on the map.', sheet: { phase1: function (w) { if (!w.v2MatchesSheet) return false; w.v2MatchesSheet.open('idea:syd-manly-ferry', null); return true; } } },
+        { name: 'Idea near the matches', who: 'phase1', src: 'where-the-matches/ (the layers add-on)', what: 'Sheet. A map pin’s details, with Add. Opens from an Ideas or Fan zones and screenings pin on the map.', sheet: { phase1: function (w) { if (!w.v2MatchesSheet) return false; w.v2MatchesSheet.open('idea:syd-manly-ferry', null); return true; } } },
         { name: 'Section links', who: 'phase1', src: 'section-links/', what: 'A row of links to the page\u2019s sections, pinned to the top once the page is scrolled into. It comes down in step with the scroll, the link of the section being read is marked and kept in view as the page scrolls, and a link glides the page to its section. Kept as a master so Phase 2 can take a copy later.',
           quiet: 'Each page marks the sections to link, with the label each shows (data-v2-sl in Phase 1). Shown here on sample sections.',
           bed: { c: 'section-links', screen: true, toggles: [

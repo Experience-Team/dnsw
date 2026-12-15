@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-14 by npm run component:copy. Don't edit: change the master and copy again. master:b43b666e031a copy:e37a4108fb41 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:a9a526e5e7f5 copy:d028618a0f19 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -22,7 +22,7 @@
   function px(ll) { return core.px(ll); }
 
   /* ---------- The layers ----------
-     Two switches over the map: Ideas, on from the start, and Fan zones and pubs. Ideas are the destination pages' places
+     Two switches over the map: Ideas, on from the start, and Fan zones and screenings. Ideas are the destination pages' places
      (concepts-destinations.js, with their points in concepts-geo.js); fan zones and pubs are sample (window.v2FanSpots). They show
      where the map is looking: the map frames the stadiums on show and, while Ideas is on, their cities' ideas (3 Dec 2026), and an idea or fan spot inside that view gets a small
      pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
