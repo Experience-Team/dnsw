@@ -111,13 +111,6 @@ test.describe('Prototype viewer', () => {
     });
   }
 
-  test('each prototype\'s own links back to the viewer name its tab, Phase 2 included', async ({ page }) => {
-    for (const [phase, n] of [['1', 2], ['2', 3]]) {
-      await page.goto(`${VIEWER}?phase=${phase}&theme=hifi`);
-      await expect(frame(page, n).locator('#pv-desktop')).toHaveAttribute('href', new RegExp(`/wireframes/prototype-pick-your-team\\.html\\?phase=${phase}&phone`));
-    }
-  });
-
   // Old addresses: every flag and the #hash carry on; ?flow= is dropped (Version 1 is what was Option C)
   for (const [from, to] of [
     [`${VIEWER}`, '?phase=1'],
@@ -164,13 +157,14 @@ test.describe('Prototype viewer', () => {
     await expect(frame(page, 2).locator('.v2-v1link')).toHaveCount(0);   // Phase 1's Open Version 1 went with Phase 2 (4 Dec 2026)
   });
 
-  test('Open in desktop opens the viewer on the same tab, not the bare page', async ({ page }) => {
-    await page.goto(`${VIEWER}?phase=2&theme=hifi&review=phone`);
+  // 15 Dec 2026: Reset and Open in desktop beside the phone are gone from the viewer; the column has them
+  test('the phone in the viewer has no buttons of its own beside it', async ({ page }) => {
+    await page.goto(`${VIEWER}?phase=2&review=phone`);
     await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
-    await expect(frame(page, 3).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?phase=2&phone/);
+    await expect(frame(page, 3).locator('.pv-frame-tools')).toBeHidden();
     await tab(page, 2).click();
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
-    await expect(frame(page, 2).locator('#pv-desktop')).toHaveAttribute('href', /prototype-pick-your-team\.html\?phase=1&phone$/);
+    await expect(frame(page, 2).locator('.pv-frame-tools')).toBeHidden();
   });
 
   // 14 Dec 2026 (Figma 643:728): desktop beside the panel by default; the phone and desktop buttons switch in place, the
@@ -189,7 +183,7 @@ test.describe('Prototype viewer', () => {
     await tab(page, 2).click();
     await expect(page).toHaveURL(/\?phase=1&team=Japan&review=phone$/);
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
-    await frame(page, 2).locator('#pv-desktop').click();
+    await page.locator('#sh-rail-view').click();
     await expect(page).toHaveURL(/\?phase=1&team=Japan$/);
     expect(page.context().pages()).toHaveLength(1);                            // in place, not a new tab
     await expect(desk(page, 2).locator('#tp-phone')).toBeVisible();

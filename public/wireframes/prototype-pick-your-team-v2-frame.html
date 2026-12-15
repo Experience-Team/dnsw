@@ -420,19 +420,10 @@
      ?review=desktop (the viewer's default in a wide window) the panel stays and the stage shows this same page with ?desktop
      in a frame of its own, so its desktop layout is measured on the stage's own width. Under 1024px wide (where the desktop
      layout starts) it is laid out at 1024 and scaled down to fit, so it always reads as desktop. The annotations in the panel
-     follow that page (see the annotations script). Beside the phone, Open in desktop switches the viewer to desktop in place. -->
+     follow that page (see the annotations script). The viewer's column switches between phone and desktop. -->
 <script>(function () {
-  var root = document.documentElement, shell = null;
-  try { if (root.classList.contains('pv-framed') && parent.pvShellMode) shell = parent; } catch (e) {}
-  var desk = document.getElementById('pv-desktop');
-  if (desk && shell && !root.classList.contains('pv-device')) {
-    desk.removeAttribute('target'); desk.removeAttribute('rel');
-    desk.setAttribute('aria-label', 'Switch to desktop'); desk.title = 'Switch to desktop';
-    desk.addEventListener('click', function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; // a new tab still opens the page on its own
-      e.preventDefault(); shell.pvShellMode('desktop');
-    });
-  }
+  var root = document.documentElement;
+  // Inside the viewer, Open in desktop beside the phone is hidden: the viewer's column switches view (15 Dec 2026)
   if (!root.classList.contains('pv-deskrev')) return;
   var css = document.createElement('style');
   css.textContent = '.pv-deskrev .pv-stage { position: relative; display: block; min-width: 0; padding: 0; background: #faf7f0; }' +

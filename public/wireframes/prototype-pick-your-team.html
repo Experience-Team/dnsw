@@ -213,6 +213,9 @@
     '.pv-framed.sh-notes-open:not(.pv-device) .sh-links, .pv-framed.sh-notes-open:not(.pv-device) .pv-qr { display: none; }',
     // The panel folded into its 34px column (15 Dec 2026): the column is bare paper, the viewer draws its icons over it
     '.pv-framed.sh-anim:not(.pv-device) .pv-page { transition: grid-template-columns .32s cubic-bezier(.4, 0, .2, 1); }',
+    // Reset and Open in desktop beside the phone are the column's Reset and Desktop, so they step aside in the viewer
+    // (15 Dec 2026). #tp-reset stays in the page: the column's Reset presses it, and the page on its own still shows them
+    '.pv-framed:not(.pv-device) .pv-frame-tools { display: none; }',
     // The viewer's column sits over the frame's left edge, so the frame starts 34px in; folded, the panel takes no room
     '@media (min-width: 900px) { .pv-framed:not(.pv-device) .pv-page { box-sizing: border-box; padding-left: 34px; } .pv-framed.sh-collapsed:not(.pv-device) .pv-page { grid-template-columns: 0px minmax(0, 1fr); } .pv-framed.sh-collapsed:not(.pv-device) .pv-side { overflow: hidden; border-right: 0; } .pv-framed.sh-collapsed:not(.pv-device) .pv-side > * { display: none !important; } }',
     '.pv-framed:not(.pv-device) .pv-switches .cn-switch { color: #1c1b19; font: 500 15px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.2px; padding: 8px 0; gap: 8px; }',
@@ -319,7 +322,7 @@
   // The phone and desktop buttons in a version switch the view in place (14 Dec 2026): the address says which, every other
   // flag stays, and each version loaded so far opens again in that view (its saved state is kept). Focus goes to the button
   // that switches back, so the keyboard stays where it was
-  window.pvShellMode = function (m, fromRail) {
+  window.pvShellMode = function (m) {
     if (m !== 'phone' && m !== 'desktop') return;
     MODE = m;
     var q = location.search.slice(1).split('&').filter(function (x) { return x && !/^review=/.test(x); });
@@ -329,9 +332,7 @@
     railSync();
     var f = frames[current];
     f.addEventListener('load', function () {
-      var d; try { d = f.contentDocument; } catch (e) { return; }
-      // Back on the column's button (which now switches the other way), or on Open in desktop beside the phone
-      if (m === 'phone' && !fromRail) { var b = d && d.getElementById('pv-desktop'); f.focus(); if (b) b.focus({ preventScroll: true }); return; }
+      // Back on the column's button, which now switches the other way
       railView.focus({ preventScroll: true });
     }, { once: true });
   };
@@ -364,7 +365,7 @@
     if (b) b.click();
   });
   railView.addEventListener('click', function () {
-    window.pvShellMode(MODE === 'phone' ? 'desktop' : 'phone', true);
+    window.pvShellMode(MODE === 'phone' ? 'desktop' : 'phone');
   });
   railSync();
   tabs.forEach(function (a) {
