@@ -16,6 +16,11 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
 ## What it holds (30 Nov 2026)
 
 - **Tokens** (14 Dec 2026, `v1/tokens.css`, loaded just before `v1/hifi.css`): colour, type, space and shape in one file, with a first layer named after the hi-fi Figma file's variables (`--rwc-*`) and set to today's values. Switching to hi-fi changes those values. See `docs/phase-2/tokens.md`.
+- **Hi-fi components** (14 to 15 Dec 2026): the hi-fi Figma file's components are restyled one per PR, in `v1/hifi.css` (one
+  commented block each: buttons, cards, accordion, navigation bar, primitives, sheet frame/toast/Save bar, plan day, plan
+  bar and tabs, idea/match/stadium sheets). Parts Figma doesn't design follow its rules: square, Black at set opacities,
+  1px Black 20% rules, type on Figma's steps. Masters keep their own files, so Phase 1 is unchanged. Decisions and token
+  names in `docs/phase-2/tokens.md`.
 - **Free time by part** (12 Dec 2026). Each day has three parts, Morning (`am`), Daytime (`pm`) and Night (`ev`); half
   day, full day and two days or more fill one, two or four of Morning and Daytime. Night takes only ideas made for it
   (`dur: 'Night'`, `nightOnly` in `v1/v1-third-half.js`; 12 made-up samples in `v1/v1-ideas-sample.js`), and the ideas list
@@ -47,6 +52,8 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
 - **Questions on a phone** are full screen, with Back top left and the teams as a grid (`.fc-full` on `#tp-phone`).
 - **Fan zones** are an article page (`?a=fan-zones`) linked from Home.
 - **No toasts in the questions** (4 Dec 2026): `toast()` in `v1/v1-teams.js` shows nothing while a question step is on screen
+- **A toast raised in a sheet goes with it** (15 Dec 2026): `toastFollow()` in `v1/v1-teams.js` hides the toast when a
+  sheet that was open when it showed closes (CLAUDE.md check 11), as the sheet element is reused for the next sheet.
   (`tpFlowC.step()` and `#tp-fc` showing), and closes one raised on Home when the questions come up.
 - **Focus states show again** (12 Dec 2026): the project is approved, so `v1/no-focus-ring.css`, which hid them while videos
   were filmed (from 4 Dec 2026), is gone, with Drop goal's `FOCUSRING` token.
