@@ -73,6 +73,11 @@ Switched on 14 Dec 2026 (the PR after PR 871), with these calls:
   Regular 14 (chalk on an idea card's tinted panel). Add: outline button at 32px, 2px Black; Added fills Black. Close:
   square, Black 5%. Checkbox: square, 2px Black, ticked fills Black. Search field unchanged (its 1px Black edge keeps the
   3:1 a field needs). Tokens `--chip-*`, `--tag-bg`, `--add-h`, `--icon-btn`, `--check`. Phase 2 styles only.
+- Sheet frame, toast and Save bar (15 Dec 2026, no Figma part; drawn from Figma's rules). Sheets, stacked sheets and
+  desktop dialogs square; 1px Black 20% under the bar and over the Save bar (no shadow on the Save bar); grabber 40 x 4,
+  square, Black 20%; scrim Black at 40%. Toast Black at 90%, square, white 16, link Bold, no shadow. A toast raised in a
+  sheet now goes when that sheet closes (check 11). Tokens `--sheet-radius`, `--sheet-rule`, `--scrim`, `--toast-bg`.
+  The open plan's own rounded top goes with the plan bar.
 
 1. **Spacing matches Figma**: 4, 12, 16, 20, 28, 52, 100, in place of today's 4px scale (4, 8, 12, 16, 24, 32, 48, 64, 96).
    CLAUDE.md principle 4 (24 inside a family, 48 between families) needs rewording to the new steps when it lands.

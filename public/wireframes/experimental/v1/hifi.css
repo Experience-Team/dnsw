@@ -186,3 +186,23 @@
 :root[data-theme="hifi"] #tp-phone :is(.tp-fc-out, .v1-tm-swb) i { width: var(--check); height: var(--check); border: 2px solid var(--rwc-black); border-radius: 0; background-size: 12px 12px; }
 :root[data-theme="hifi"] #tp-phone .v1-tm-swb { padding: 0 var(--space-3) 0 var(--space-2); gap: 6px; font-size: var(--rwc-text-14); } /* the map's three switches stay on one row at 390 */
 :root[data-theme="hifi"] #tp-phone .v1-ic .v1-ic-tag { background: var(--c-surface); } /* on an idea card's own Black 5% panel, the tag takes the page's chalk so it still reads */
+
+/* Sheet frame, toast and Save bar (15 Dec 2026, trip planner order step 2). Figma has no sheet or toast, so they follow its
+   rules: square corners, Black at set opacities, 1px Black 20% rules, body type at 16. Phase 2 only (sheet-frame is a master,
+   so its own file is unchanged and Phase 1 keeps its rounded sheets). The open plan's own corners go with the plan bar (step 4). */
+:root[data-theme="hifi"] #tp-phone .tp-pm-scrim { background: var(--scrim); }
+:root[data-theme="hifi"] #tp-phone :is(.cn-pp.tp-pm.is-sheet, .cn-pp.tp-pm.is-stacked, .cn-pp.tp-pm.is-sheet .cn-bar, .cn-pp.tp-pm.is-stacked .cn-bar) { border-radius: var(--sheet-radius); }
+:root[data-theme="hifi"] #tp-phone .cn-pp.tp-pm .cn-bar { border-bottom: var(--sheet-rule); }
+:root[data-theme="hifi"] #tp-phone .cn-grabber { width: 40px; margin-left: -20px; border-radius: 0; background: var(--rwc-black-20); }
+@media (hover: hover) { :root[data-theme="hifi"] #tp-phone .cn-grabber:hover { background: var(--rwc-black); } }
+/* Save bar: a plain 1px rule over it, no shadow, the line at body size */
+:root[data-theme="hifi"] #tp-phone .tp-pm-save { border-top: var(--sheet-rule); box-shadow: none; }
+:root[data-theme="hifi"] #tp-phone .tp-pm-save-said { font-size: var(--rwc-text-16); line-height: 22px; }
+/* Toast: Black at 90%, square, white 16 on it, link Bold underlined; the close is a square too */
+:root[data-theme="hifi"] #tp-phone .tp-toast { border-radius: 0; background: var(--toast-bg); color: var(--rwc-white); font-size: var(--rwc-text-16); line-height: 22px; box-shadow: none; }
+:root[data-theme="hifi"] #tp-phone .tp-toast-act { font-weight: 700; }
+:root[data-theme="hifi"] #tp-phone .tp-toast-x { border-radius: 0; }
+@media (min-width: 1024px) {
+  :root[data-theme="hifi"].pv-device #tp-phone :is(.cn-pp.tp-pm, .tp-stack, .tp-ph),
+  :root[data-theme="hifi"].pv-device #tp-phone :is(.cn-pp.tp-pm.is-sheet, .cn-pp.tp-pm.is-stacked) .cn-bar { border-radius: var(--sheet-radius); }
+}

@@ -2548,7 +2548,11 @@
     clearInterval(toastWatch);
     if (on) toastWatch = setInterval(function () {
       if (toastEl.hidden) { clearInterval(toastWatch); return; }
-      if (toastOver().some(function (el) { return toastUnder.indexOf(el) < 0; })) { toastHide(); return; }
+      var over = toastOver();
+      if (over.some(function (el) { return toastUnder.indexOf(el) < 0; })) { toastHide(); return; }
+      // a toast raised in a sheet stays with that sheet: it goes when the sheet closes (15 Dec 2026; Go to the day from an
+      // idea's sheet stayed up over the next sheet, as the sheet element is reused)
+      if (toastUnder.some(function (el) { return over.indexOf(el) < 0; })) { toastHide(); return; }
       toastPlace();
     }, 100);
   }
