@@ -37,7 +37,7 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     expect(await page.evaluate(() => [...document.querySelectorAll('#tp-home > section[hidden]')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.id))).toEqual([]);
     // 100px after the hero, 52px between the sections that follow
     const gap = (a, b) => page.evaluate(([a, b]) => document.querySelector(b).getBoundingClientRect().top - document.querySelector(a).getBoundingClientRect().bottom, [a, b]);
-    expect(Math.round(await gap('.tp-home-hero', '#tp-home-welcome'))).toBe(100);   // the welcome block (30 Nov 2026) is the first section
+    expect(Math.round(await gap('.tp-home-hero', '#tp-home-welcome'))).toBe(0);   // the welcome block (masters/welcome, 15 Dec 2026) sits straight under the hero
     expect(Math.round(await gap('#tp-home-welcome', '#tp-home-reads'))).toBe(52);
     expect(Math.round(await gap('#tp-home-reads', '#v2-p1-team'))).toBe(52);
     expect(Math.round(await gap('#tp-home-kick', '#v2-p1-beyond'))).toBe(52);   // Make more of match day is hidden (30 Nov 2026)
