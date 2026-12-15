@@ -336,6 +336,54 @@
         "all": "Welcome (15 Dec 2026, Mopo asked; Figma 571:5060): the block under the hero, the same in both phases. No differences."
       }
     },
+    "ticker": {
+      "files": [
+        "ticker.js",
+        "ticker.css"
+      ],
+      "in": {
+        "phase1": [],
+        "experimental": []
+      },
+      "why": {
+        "all": "Ticker (15 Dec 2026, Mopo asked; Figma Ticker): a band of very big Mono capitals running sideways, Black with its last words in a colour. Any element with data-tk becomes one. The same in both phases; At a glance uses three."
+      }
+    },
+    "glance": {
+      "files": [
+        "glance.js",
+        "glance.css"
+      ],
+      "needs": [
+        "ticker"
+      ],
+      "in": {
+        "phase1": [],
+        "experimental": []
+      },
+      "settings": {
+        "phase1": {
+          "tokens": {
+            "WM": "v2-wm",
+            "H": "h2",
+            "FANS": "(window.v2Fans === true)",
+            "HC": "h3"
+          }
+        },
+        "experimental": {
+          "tokens": {
+            "WM": "ex-wm",
+            "H": "h3",
+            "FANS": "true",
+            "HC": "h4"
+          }
+        }
+      },
+      "why": {
+        "all": "Rugby World Cup 2027 at a glance (15 Dec 2026, Mopo asked; Figma 332:4325): three feature rows (a Takeover card beside a big picture), each with a Ticker under it, on Purple, above the FAQs.",
+        "tokens": "WM: the id of the page's Where the matches are. H and HC: the heading levels of the section and its cards. FANS: false in Phase 1 (no fan zone data yet), which leaves out the fan zones row and its Ticker; true in Phase 2."
+      }
+    },
     "play-section": {
       "files": [
         "play-section.js",

@@ -22,12 +22,12 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     await settled(page);
     const body = await rect(page, '.tp-body');
     const hero = await rect(page, '.tp-home-video');
-    expect(hero.x).toBeLessThanOrEqual(1);                                 // edge to edge, the only element that is
+    expect(hero.x).toBeLessThanOrEqual(1);                                 // edge to edge, as are the bands under it
     expect(Math.abs(hero.r - (body.x + (await home(page).evaluate((e) => e.clientWidth))))).toBeLessThanOrEqual(1);
     const reads = await rect(page, '#tp-home-reads'), plan = await rect(page, '#v2-p1-team'), glance = await rect(page, '#tp-home-glance');
     expect(reads.x).toBeGreaterThan(40);                                   // everything else is on the column
     expect(Math.abs(plan.x - reads.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(glance.x - reads.x)).toBeLessThanOrEqual(1);
+    expect(glance.x).toBeLessThanOrEqual(1);                               // At a glance runs edge to edge on Purple (15 Dec 2026)
     const faq = await rect(page, '#tp-home-faq'), news = await rect(page, '#tp-home-news'), share = await rect(page, '#tp-home-share');
     // The FAQ, then Take your plan with you, then the updates, each a band on the column (1 Dec 2026; Share and the updates used to sit beside the FAQ)
     for (const r of [share, news]) expect(Math.abs(r.x - faq.x)).toBeLessThanOrEqual(1);

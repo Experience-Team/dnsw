@@ -285,6 +285,12 @@
         { name: 'Welcome', src: 'welcome/', what: 'The block under the hero: Welcome to The Third Half in small capitals over the welcome in big Bold type, on Yellow with a Purple and an Orange strip at the sides (Figma 571:5060).',
           quiet: 'No settings. Figma has the desktop only; the phone is scaled down from it.',
           bed: { c: 'welcome', sel: '#tp-home-welcome', toggles: [] } },
+        { name: 'Ticker', src: 'ticker/', what: 'A band of very big Mono capitals running sideways without end, Black with its last words in Yellow or Orange (Figma Ticker). Any element with data-tk becomes one; At a glance has three.',
+          quiet: 'No settings. Shown here on Purple, as At a glance uses it. Figma has the desktop only (180px); the phone is ours (60px).',
+          bed: { c: 'ticker', sel: '#mb-ticker', toggles: [] } },
+        { name: 'Rugby World Cup 2027 at a glance', src: 'glance/', what: 'Three feature rows on Purple, each a Takeover card (logo, the fact, its link) beside a big picture with a Ticker under it, then See all FAQs (Figma 332:4325). The heading is for screen readers only.',
+          quiet: 'Set per prototype, with nothing to see here: the map it links to, the heading levels, and the fan zones row (left out of Phase 1 until it has fan zone data). Figma has the desktop only; on a phone each row stacks, picture then card.',
+          bed: { c: 'glance', sel: '#tp-home-glance', toggles: [] } },
         { name: 'Play section', src: 'play-section/', what: 'Home\u2019s section for Drop goal: the game playing itself once to show how, which is also the way in: a tap or click opens the game.',
           quiet: 'The picture opens the Drop goal master (its own card); here they do nothing. Also set per prototype, with nothing to see: the id and class prefix (v2- in Phase 1, sb- in Phase 2), the heading level, and the game page and layer it opens.',
           bed: { c: 'play-section', sel: '#tp-home-kick', toggles: [
@@ -327,7 +333,6 @@
         { name: 'Pick a team', what: 'Pick the team to follow. Phase 1 rewrites the page around it; Phase 2 also keeps its planner teams.', live: { phase1: '#v2-p1-team', experimental: '#v1-p-team' } },
         { name: 'Share card', what: 'Phase 1: Take your plan with you. Phase 2: Going with friends?', live: same('#tp-home-share') },
         { name: 'Get Rugby World Cup updates', what: 'The newsletter sign-up.', live: same('#tp-home-news') },
-        { name: 'Rugby World Cup 2027 at a glance', what: 'Three short facts: the dates and cities, fan zones and fan villages, and transport.', live: same('#tp-home-glance') },
         { name: 'Footer', what: 'Sydney.com’s links and the acknowledgement.', live: same('footer.tp-home-foot') },
         { name: 'Your plan', what: 'Sheet. What has been added (on desktop a rail). Phase 1’s has no days or place to stay; Phase 2’s is the planner’s day by day timeline. Opens from the Your plan bar.', sheet: { phase1: function (w) { if (!w.v2Saved) return false; w.v2Saved.open(); return true; }, experimental: yourPlan2 } },
         { name: 'Drop goal, opened', what: 'The game’s full-screen layer, from the Play section\u2019s picture. With no team picked it starts on the team screen, Who are you kicking for?', sheet: { phase1: kick('v2Play'), experimental: kick('sbPlay') } }
