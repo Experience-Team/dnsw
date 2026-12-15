@@ -284,6 +284,32 @@ test.describe('Phase 2: the hero meets the header', () => {
   }
 });
 
+// 15 Dec 2026 (Figma Home): the hero is a Yellow ticker that runs sideways, then the video edge to edge; the round button
+// pauses and plays the motion
+test.describe('Phase 2: the hero (Figma Home)', () => {
+  for (const [size, q, band] of [[{ width: 390, height: 844 }, '?phone&reset', 52], [{ width: 1440, height: 900 }, '?desktop&reset', 141]]) {
+    test(`the ticker runs and pauses, and the video is edge to edge (${size.width} wide)`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/wireframes/experimental/frame.html' + q);
+      await settled(page);
+      const x = () => page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('#tp-phone .tp-ticker-run')).transform).m41);
+      const g = await page.evaluate(() => { const t = document.querySelector('#tp-phone .tp-ticker').getBoundingClientRect(), v = document.querySelector('#tp-phone .tp-home-video').getBoundingClientRect();
+        return { band: Math.round(t.height), left: Math.round(v.left), under: Math.abs(v.top - t.bottom) <= 1, wide: v.width >= document.documentElement.clientWidth - 20 }; });
+      expect(g).toEqual({ band, left: 0, under: true, wide: true });
+      await expect(page.locator('#tp-phone .tp-ticker .tp-count').first()).toContainText('to go');
+      const a = await x(); await page.waitForTimeout(400); expect(await x()).toBeLessThan(a);   // time: it moves
+      const btn = page.locator('#tp-phone .tp-hero-motion');
+      await btn.click();
+      await expect(btn).toHaveAttribute('aria-label', 'Play motion');
+      await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('#tp-phone .tp-ticker-run')).animationPlayState)).toBe('paused');
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const p1 = await x(); await page.waitForTimeout(400); expect(Math.abs((await x()) - p1)).toBeLessThan(1);   // paused
+      await btn.click();
+      await expect(btn).toHaveAttribute('aria-label', 'Pause motion');
+    });
+  }
+});
+
 // 3 Dec 2026 (asked for): on Drop goal's team step the line under the heading sits as far from the heading as from the cards,
 // on a phone (the grid) and on desktop (the fan), and the grid keeps a margin either side of the cards
 test.describe('Phase 2: Drop goal\'s team step (3 Dec 2026)', () => {
