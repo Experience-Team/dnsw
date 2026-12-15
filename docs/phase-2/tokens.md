@@ -78,6 +78,10 @@ Switched on 14 Dec 2026 (the PR after PR 871), with these calls:
   square, Black 20%; scrim Black at 40%. Toast Black at 90%, square, white 16, link Bold, no shadow. A toast raised in a
   sheet now goes when that sheet closes (check 11). Tokens `--sheet-radius`, `--sheet-rule`, `--scrim`, `--toast-bg`.
   The open plan's own rounded top goes with the plan bar.
+- Plan day (15 Dec 2026, no Figma part; the List row and day sheet from the plan-day master). List row dates and the day
+  sheet's headings 20 Bold; Morning/Daytime/Night labels 14 (was 13); rows split by 1px Black 20%; the empty slot, added
+  things, pictures, fan zone panel (Black 5%), menu and day marks square; Show more ideas a chip (Figma Pill). Idea rows
+  inside a day go with the idea cards. Tokens `--pd-*`.
 
 1. **Spacing matches Figma**: 4, 12, 16, 20, 28, 52, 100, in place of today's 4px scale (4, 8, 12, 16, 24, 32, 48, 64, 96).
    CLAUDE.md principle 4 (24 inside a family, 48 between families) needs rewording to the new steps when it lands.

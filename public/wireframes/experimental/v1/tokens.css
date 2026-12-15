@@ -176,6 +176,10 @@
   --sheet-rule: 1px solid var(--rwc-black-20); /* under a sheet's bar and over its Save bar: the accordion's rest rule */
   --scrim: color-mix(in srgb, var(--rwc-black) 40%, transparent); /* behind a sheet: Figma Black at 40% (was pure black) */
   --toast-bg: color-mix(in srgb, var(--rwc-black) 90%, transparent); /* toast: Figma Black at 90% (CLAUDE.md check 11), square */
+  --pd-date: var(--rwc-text-20);             /* plan day (no Figma part): a List row's date and the day sheet's headings, Figma's 20 Bold */
+  --pd-label: var(--rwc-text-14);            /* plan day: Morning, Daytime, Night labels, Figma's smallest step (was 13) */
+  --pd-rule: 1px solid var(--rwc-black-20);  /* plan day: between List rows */
+  --pd-panel: var(--rwc-black-5);            /* plan day: the fan zone and match panels, square */
   --takeover-bg: var(--rwc-yellow);
   --takeover-ink: var(--rwc-black);
   --border-loose: solid;         /* the wireframe's rough dashed "not a team" lines */
