@@ -85,6 +85,8 @@ Switched on 14 Dec 2026 (the PR after PR 871), with these calls:
 - Plan bar and tabs (15 Dec 2026, no Figma part). Bar square, 1px Black 20% top rule, no shadow; Your plan the sm outline
   button. Calendar / List / Map one segmented control (2px Black, Bold 16, picked view filled Black), made more prominent
   as round 2 testing asked.
+- Idea cards and sheets (15 Dec 2026). Cards already took the tokens. Sheets' section headings (`.cn-pp-h`) 20 Bold; a
+  sheet's kind line (`.tp-pm-type`) is the Tag; the match sheet's team buttons the 2px Black outline, square.
 
 1. **Spacing matches Figma**: 4, 12, 16, 20, 28, 52, 100, in place of today's 4px scale (4, 8, 12, 16, 24, 32, 48, 64, 96).
    CLAUDE.md principle 4 (24 inside a family, 48 between families) needs rewording to the new steps when it lands.

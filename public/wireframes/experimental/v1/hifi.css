@@ -243,3 +243,11 @@
 @media (min-width: 1024px) {
   :root[data-theme="hifi"].pv-device #tp-phone .tp-tl { border-color: var(--rwc-black-20); border-radius: 0; }
 }
+
+/* Idea cards and the idea, match and stadium sheets (15 Dec 2026, trip planner order step 5). The cards already take the
+   tokens (square, Black 5% panel, 20 Bold name, Tag, outline Add), so this lines the sheets up with them: a sheet's section
+   headings (Practical details, Your teams, Getting there) at 20 Bold as the day sheet's; an idea sheet's kind is the card's
+   Tag; the match sheet's team buttons are the 2px Black outline button, square. Phase 2 only. */
+:root[data-theme="hifi"] #tp-phone .cn-pp-h { font-size: var(--pd-date); font-weight: 700; line-height: 28px; }
+:root[data-theme="hifi"] #tp-phone .tp-pm-type { display: inline-block; margin: 0; padding: 0 var(--space-2); background: var(--tag-bg); color: var(--rwc-black); font-size: var(--rwc-text-14); line-height: 24px; }
+:root[data-theme="hifi"] #tp-phone .tp-pm-team { min-height: 40px; border: 2px solid var(--rwc-black) !important; border-radius: 0; font-weight: 700; }
