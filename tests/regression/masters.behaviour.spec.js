@@ -144,6 +144,24 @@ test.describe('Plan day on the test bed', () => {
     await expect(pd.locator('.rb-c-body')).toBeVisible();
   });
 
+  // 15 Dec 2026, asked for: the bed's row in step with Phase 2's List view, a two-day idea's days merged into one row
+  test('a two-day idea\'s days are one row, as in the List view; the row can start closed, as the List view opens', async ({ page: p }) => {
+    const pd = await draw(p, 'plan=two&shut=1');
+    await expect(pd.locator('.rb-row')).toHaveCount(1);
+    await expect(pd.locator('.rb-c-date')).toHaveText('Sat 2 to Sun 3 Oct');
+    await expect(pd.locator('.rb-c-mk')).toHaveCount(2);
+    await expect(pd.locator('.rb-c-n')).toHaveText('1 thing planned');
+    await expect(pd.locator('.rb-c-h')).toHaveAttribute('aria-expanded', 'false');
+    await expect(pd.locator('.rb-c-body')).toBeHidden();
+    await pd.locator('.rb-c-h').click();
+    await expect(pd.locator('.rb-c-long .v1-bd-l')).toHaveText('Both days');
+    await expect(pd.locator('.rb-ci-h')).toHaveCount(1);
+    await expect(pd.locator('.rb-c-dh')).toHaveText(['Sat 2 Oct', 'Sun 3 Oct']);
+    await pd.locator('.rb-ci-h').click();
+    await expect(pd.locator('.rb-ci-d .v1-bd-tt')).toHaveText('Sat 2 to Sun 3 Oct · 1.5 hr to 2.5 hr away from Sydney CBD · From $20');
+    await expect(pd.locator('.rb-ci-p')).toContainText('Three Sisters');
+  });
+
   test('a Watch day reads as Phase 2 draws it: no eyebrow, the match in the part it kicks off in, the fan zone under it', async ({ page: p }) => {
     const pd = await draw(p, 'day=watch&arrive=1');
     await expect(pd.locator('.rb-r-k')).toHaveCount(0);    // the clean-up (11 Dec 2026): the sheet's title says the kind of day
@@ -225,7 +243,7 @@ test.describe('The components page', () => {
     const shown = () => card.locator('.col:not(.pre) .open a').first();
     await expect(shown()).toHaveAttribute('href', /bed\.html\?phone&c=plan-day$/);
     await expect(card.locator('select')).toHaveCount(3);
-    await expect(card.locator('input[role=switch]')).toHaveCount(9);   // Move to… open went with the pills (11 Dec 2026)
+    await expect(card.locator('input[role=switch]')).toHaveCount(10);   // Move to… open went with the pills (11 Dec 2026); The row closed added (15 Dec 2026)
     await card.locator('select').nth(1).selectOption('watch');
     await expect(shown()).toHaveAttribute('href', /c=plan-day&day=watch$/, { timeout: 20000 });
     await expect(card.locator('.col:not(.pre) iframe').first().contentFrame().locator('.v1-fo')).toBeVisible({ timeout: 15000 });
