@@ -228,3 +228,18 @@
 @media (hover: hover) { :root[data-theme="hifi"] #tp-phone .v1-bd-c .v1-bd-add:hover { border-color: var(--rwc-black); background: none; } }
 /* A thing's menu: square, as every Figma surface */
 :root[data-theme="hifi"] #tp-phone :is(.v1-bd-more, .v1-bd-menu, .v1-bd-mi) { border-radius: 0; }
+
+/* Plan bar and the plan's Calendar / List / Map tabs (15 Dec 2026, trip planner order step 4). No Figma part, so Figma's
+   rules. The bar: square, a 1px Black 20% top rule (check 6), no shadow; Your plan is the outline button at sm. The tabs
+   (round 2 testing: the quietest thing in the sheet) become one segmented control: a 2px Black outline, 40 high (Figma md),
+   Bold 16, the picked view filled Black with white. Phase 2 only. */
+:root[data-theme="hifi"] #tp-phone .tp-tl-bar { border-top: var(--sheet-rule); border-radius: var(--sheet-radius); box-shadow: none; }
+:root[data-theme="hifi"] #tp-phone .tp-tl-exp { height: var(--add-h); border: 2px solid var(--rwc-black); border-radius: 0; font-weight: 700; }
+:root[data-theme="hifi"] #tp-phone .rb-view { gap: 0; border: 2px solid var(--rwc-black); border-bottom-width: 2px; }
+:root[data-theme="hifi"] #tp-phone .rb-view-b { min-height: 36px; margin: 0; border: 0; color: var(--rwc-black); font-weight: 700; }
+:root[data-theme="hifi"] #tp-phone .rb-view-b + .rb-view-b { border-left: 2px solid var(--rwc-black); }
+:root[data-theme="hifi"] #tp-phone .rb-view-b[aria-pressed="true"] { background: var(--rwc-black); color: var(--rwc-white); }
+@media (hover: hover) { :root[data-theme="hifi"] #tp-phone .rb-view-b:not([aria-pressed="true"]):hover { background: var(--rwc-black-5); } }
+@media (min-width: 1024px) {
+  :root[data-theme="hifi"].pv-device #tp-phone .tp-tl { border-color: var(--rwc-black-20); border-radius: 0; }
+}
