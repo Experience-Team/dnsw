@@ -221,16 +221,21 @@
     var A = long ? 'South Africa' : 'England', B = long ? 'New Zealand' : 'Tonga', NAME = A + ' v ' + B;
     var IDEA = long ? 'Sydney Opera House, the Botanic Garden and Mrs Macquarie’s Chair' : 'Bondi to Coogee coastal walk';
     var v = { d: 1, date: { n: 2, wd: 'Sat', label: 'Sat 2 Oct' }, has: false, sel: on('sel'), sheet: sheet, kinds: [], things: [], blocks: [], stay: null, clash: null, watch: null };
-    function fill(lab) {
+    function fill(lab, dl) {
       if (sheet) return null;   // the day's sheet lists its ideas under the day instead
-      return { key: lab, open: false, when: 'Sat 2 Oct' + (lab === 'All day' ? '' : ', ' + lab.toLowerCase()), head: lab === 'All day' ? 'Ideas that fit Sat 2 Oct' : 'Half-day ideas, nearest to Sydney CBD first',
+      dl = dl || 'Sat 2 Oct';
+      return { key: (dl === 'Sat 2 Oct' ? '' : dl + ' ') + lab, open: false, when: dl + (lab === 'All day' ? '' : ', ' + lab.toLowerCase()), head: lab === 'All day' ? 'Ideas that fit ' + dl : 'Half-day ideas, nearest to Sydney CBD first',
         rows: ['The Rocks and Barangaroo Reserve', 'Newtown and King Street'].map(function (t) {
           return '<li class="v1-ir"><span class="ph-img v1-ir-img" data-img="' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '" aria-hidden="true"></span><span class="v1-ir-b"><button type="button" class="v1-ir-t">' + esc(t) + '</button><span class="v1-ir-k">Half day · 15 min walk from Sydney CBD</span></span>' +
             '<button type="button" class="tp-add" aria-pressed="false"><span aria-hidden="true">' + window.tpIcons.add + '<span class="tp-add-t">Add</span></span><span class="visually-hidden">Add ' + esc(t) + ' to your plan</span></button></li>';
         }).join('') };
     }
-    function free(lab, pre) { return { lab: lab, s: 'free', pre: !!pre, fill: fill(lab) }; }
-    function idea(part) { return { id: 'i:x', at: 'i:x@1', name: IDEA, img: 'bondi-to-coogee-coastal-walk', open: [sheet ? 'data-open' : 'data-bd-det', 'idea:i:x@1'], part: part || '', tt: '15 to 25 min away from Sydney CBD', card: !!sheet }; }
+    function free(lab, pre, dl) { return { lab: lab, s: 'free', pre: !!pre, fill: fill(lab, dl) }; }
+    // An idea as Phase 2 hands it over: its travel time, price and a line on what it is, shown when it is opened in the List view
+    function idea(part) { return { id: 'i:x', at: 'i:x@1', name: IDEA, img: 'bondi-to-coogee-coastal-walk', open: [sheet ? 'data-open' : 'data-bd-det', 'idea:i:x@1'], part: part || '', tt: '15 to 25 min away from Sydney CBD', price: 'Free', blurb: 'Six kilometres of cliff-top path past Tamarama, Bronte and Clovelly, with ocean pools to swim in.', card: !!sheet }; }
+    // A two-day idea, a longer trip: in the List view its days are one row (13 Dec 2026), so span says which days it takes
+    var TWO = long ? 'Blue Mountains from Katoomba, the Three Sisters and Wentworth Falls' : 'Blue Mountains from Katoomba';
+    function twoDay(part) { return Object.assign(idea(part), { id: 'i:bm', at: 'i:bm@1', name: TWO, img: 'blue-mountains-three-sisters', open: [sheet ? 'data-open' : 'data-bd-det', 'idea:i:bm@1'], span: sheet ? '' : 'Sat 2 to Sun 3 Oct', tt: '1.5 hr to 2.5 hr away from Sydney CBD', price: 'From $20', blurb: 'Echo Point, the Three Sisters and valley walks, with a night in the mountains.' }); }
     var dist = { gap: '30 to 45 min away', from: 'Sydney CBD' };
     // What is on the day
     var am = free('Morning'), pm = free('Daytime'), eve = null;
@@ -271,7 +276,8 @@
     // What is planned in it
     if (plan === 'half') { if (am.s === 'free') am = { lab: am.lab, s: 'used', pre: am.pre, idea: idea() }; else if (pm && pm.s === 'free') pm = { lab: 'Daytime', s: 'used', idea: idea() }; }
     if (plan === 'full' && am.s === 'free' && (!pm || pm.s === 'free')) { am = { lab: 'Morning', s: 'used', idea: idea() }; pm = { lab: 'Daytime', s: 'used', taken: true, text: 'Taken by ' + IDEA + ', full day' }; }
-    if (plan === 'two' && am.s === 'free' && (!pm || pm.s === 'free')) { am = { lab: 'All day', s: 'used', idea: idea('Day 1 of 2') }; pm = null; }
+    var run = plan === 'two' && am.s === 'free' && (!pm || pm.s === 'free');
+    if (run) { am = { lab: 'All day', s: 'used', idea: twoDay('Day 1 of 2') }; pm = null; }
     if (plan === 'place' || plan === 'night') {
       var it = plan === 'place' ? { k: 'item', id: 'p1', name: long ? 'The Grounds of Alexandria, Garden Bar and Potting Shed' : 'The Grounds of Alexandria', img: 'the-grounds-of-alexandria', open: [sheet ? 'data-open' : 'data-dc-open', sheet ? 'item:p1' : 'p1'],
         sub: 'Café · Alexandria', time: 'Open 7am to 4pm', dist: { gap: '20 min away', from: 'Sydney CBD' }, clash: on('iclash') ? 'Clashes with ' + IDEA + ', Sat 2 Oct. Nothing has been moved.' : '', flash: false,
@@ -289,12 +295,23 @@
     if (sheet) host.innerHTML = '<div class="pd"><h2 class="cn-pp-title pd-t">' + v.date.label + '</h2>' + (v.kinds.filter(function (k) { return k !== 'Away'; }).length ? '<p class="pd-k">' + esc(v.kinds.filter(function (k) { return k !== 'Away'; }).join(' · ')) + '</p>' : '') + '<div class="pd-day">' + PD.body(v) + '</div></div>';
     else {
       // The List view's compact row (13 Dec 2026, asked for: the test bed moved to it). It opens with the day and every thing
-      // in it open, so each state shows; its head and each thing open and close here as they do on the page
-      var cs = { open: true, its: {} };
-      var draw = function () { host.innerHTML = '<div class="tp-dc" id="tp-dc"><ol class="rb-list" id="rb-list">' + PD.cRow(Object.assign({}, v, { compact: cs })) + '</ol></div>'; };
-      draw();
-      host.querySelectorAll('[data-rbc-it]').forEach(function (b) { cs.its[b.dataset.rbcIt] = true; });
-      draw();
+      // in it open, so each state shows, or closed to its one line as the List view opens (shut); its head and each thing open
+      // and close here as they do on the page
+      var cs = { open: !on('shut'), its: {} };
+      /* A two-day idea's days are one row (13 Dec 2026), as Phase 2 draws them: v.days holds each day, v.z the last. The second
+         day is a plain one, the idea taking its morning and daytime and its night free */
+      var row = function () {
+        var a = Object.assign({}, v, { compact: cs });
+        if (!run) return a;
+        var b = { d: 2, date: { n: 3, wd: 'Sun', label: 'Sun 3 Oct' }, has: true, sel: false, sheet: false, kinds: [], things: [], clash: null, watch: null, stay: null, compact: cs,
+          blocks: [{ lab: 'All day', s: 'used', idea: twoDay('Day 2 of 2') }, free('Night', false, 'Sun 3 Oct')] };
+        return Object.assign({}, a, { z: 2, date: { label: 'Sat 2 to Sun 3 Oct' }, days: [a, b] });
+      };
+      // no top margin: in the List view the hidden calendar before it takes it away
+      var draw = function () { host.innerHTML = '<div class="tp-dc" id="tp-dc"><ol class="rb-list" id="rb-list" style="margin-top: 0">' + PD.cRow(row()) + '</ol></div>'; };
+      var open0 = cs.open; cs.open = true; draw();
+      host.querySelectorAll('[data-rbc-it]').forEach(function (b) { if (!on('shut')) cs.its[b.dataset.rbcIt] = true; });
+      cs.open = open0; draw();
       host.addEventListener('click', function (e) {
         var b = e.target.closest('[data-rbc-day], [data-rbc-it]'); if (!b) return;
         var k = b.dataset.rbcIt, sel = k ? '[data-rbc-it="' + k + '"]' : '[data-rbc-day]';
