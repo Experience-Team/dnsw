@@ -356,25 +356,9 @@
     if (!document.documentElement.classList.contains('pv-device')) return;
     var reset = document.getElementById('tp-reset'), top = document.querySelector('#tp-phone .tp-top');
     if (!reset || !top) return;
-    // The desktop view inside the reviewer frame (?inner, 14 Dec 2026, Figma 643:728): no Settings menu (the panel beside it
-    // switches prototype). Two faint buttons instead, where the icon sits: Phone, back to the phone in the frame, and Reset
-    if (/[?&]inner\b/.test(location.search)) {
-      var tools = document.createElement('div'), ph = document.createElement('button');
-      tools.className = 'tp-dev-rev'; tools.setAttribute('role', 'group'); tools.setAttribute('aria-label', 'Reviewer tools');
-      ph.type = 'button'; ph.className = 'tp-dev-rev-btn'; ph.id = 'tp-dev-phone'; ph.setAttribute('aria-label', 'Switch to phone'); ph.title = 'Switch to phone';
-      ph.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>';
-      ph.addEventListener('click', function () { try { window.top.pvShellMode('phone'); } catch (e) {} });
-      reset.className = 'tp-dev-rev-btn';
-      tools.appendChild(ph); tools.appendChild(reset); top.appendChild(tools);
-      var css = document.createElement('style');
-      css.textContent = '.tp-dev-rev { position: absolute; top: 2px; left: 2px; z-index: 5; display: flex; gap: 2px; }' +
-        '.tp-dev-rev-btn { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--c-ink-2, #5a5a5a); opacity: .45; cursor: pointer; transition: opacity .12s ease-out; }' +
-        '.tp-dev-rev-btn svg { width: 15px; height: 15px; }' +
-        '@media (hover: hover) { .tp-dev-rev-btn:hover { opacity: .85; } }' +
-        '.tp-dev-rev-btn:focus-visible { opacity: 1; outline: 2px solid var(--c-focus, #005EA2); outline-offset: 0; }';
-      document.head.appendChild(css);
-      return;
-    }
+    // The desktop view inside the reviewer frame (?inner): no Settings menu and no buttons of its own. The viewer's column
+    // beside the panel switches phone and desktop and resets (15 Dec 2026; Phone and Reset sat top left here before)
+    if (/[?&]inner\b/.test(location.search)) return;
     var phoneQ = (/[?&](phone|desktop)\b/.exec(location.search) || [])[1]; // a link keeps the view it is in
     var TICK = '<svg class="tp-dev-tick" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true" focusable="false"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
     var btn = document.createElement('button');
