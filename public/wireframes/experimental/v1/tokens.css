@@ -172,6 +172,10 @@
   --add-h: 32px;                             /* Add (no Figma part): the outline button at sm, 2px Black; Added fills Black */
   --icon-btn: 36px;                          /* close, back and map controls: square, as every Figma button */
   --check: 18px;                             /* checkbox box: square, 2px Black; ticked fills Black */
+  --sheet-radius: 0;                         /* sheets, stacked sheets and desktop dialogs (no Figma part): square, as every Figma card and button */
+  --sheet-rule: 1px solid var(--rwc-black-20); /* under a sheet's bar and over its Save bar: the accordion's rest rule */
+  --scrim: color-mix(in srgb, var(--rwc-black) 40%, transparent); /* behind a sheet: Figma Black at 40% (was pure black) */
+  --toast-bg: color-mix(in srgb, var(--rwc-black) 90%, transparent); /* toast: Figma Black at 90% (CLAUDE.md check 11), square */
   --takeover-bg: var(--rwc-yellow);
   --takeover-ink: var(--rwc-black);
   --border-loose: solid;         /* the wireframe's rough dashed "not a team" lines */
