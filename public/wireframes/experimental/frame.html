@@ -117,6 +117,7 @@
 <link rel="stylesheet" href="v1/v1-picker.css" />
 <link rel="stylesheet" href="v1/v1-phase.css" />
 <link rel="stylesheet" href="v1/ex-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
+<link rel="stylesheet" href="v1/ex-welcome.css" /><!-- Welcome: a copy of masters/welcome (15 Dec 2026) -->
 <link rel="stylesheet" href="v1/ex-where-the-matches.css" />
 <link rel="stylesheet" href="v1/sb-play-section.css" />
 <link rel="stylesheet" href="v1/ex-where-the-matches-layers.css" />
@@ -270,16 +271,14 @@
 
           <!-- Welcome (30 Nov 2026): the page's one visible H1 and a paragraph that introduces the articles, under the hero.
                Copy supplied by the user. The section heading below it is Some Post-Match Highlights -->
-          <section class="tp-home-sec tp-home-welcome" id="tp-home-welcome" aria-labelledby="tp-home-h1">
-            <h1 class="tp-home-h1" id="tp-home-h1">Welcome to The Third Half</h1>
-            <p class="tp-home-sub">In rugby, there&rsquo;s a name for what happens after the final whistle: The Third Half. It&rsquo;s when the score stops mattering and the good times start, and for Rugby World Cup 2027, NSW is where it&rsquo;s played. Beyond the stadiums in Sydney and Newcastle is a whole state of beaches, vineyards, mountains and country towns, ready to turn a match ticket into the trip of a lifetime. Two halves decide the game, but the third half is yours to explore.</p>
-          </section>
+          <section class="tp-home-sec tp-home-welcome" id="tp-home-welcome"></section>
+          <script src="v1/ex-welcome.js"></script><!-- Welcome: the shared component (masters/welcome, 15 Dec 2026, Figma 571:5060), this page's own copy -->
 
           <!-- Articles (19 Nov; pages 22 Nov): a masonry grid of dummy stories, the first section under the hero (23 Nov; it was under the team picker), built by
                concepts-home.js from concepts-articles.js. A card opens its article here (#tp-article), in place of Home's
                sections, and the address gains ?a=<slug>. -->
           <section class="tp-home-sec" id="tp-home-reads" aria-labelledby="tp-home-reads-title">
-            <h2 class="tp-sec-title" id="tp-home-reads-title">Some Post-Match Highlights</h2>
+            <h2 class="tp-sec-title" id="tp-home-reads-title">Some Post&#8209;Match Highlights</h2>
             <ul class="tp-reads" id="tp-reads"></ul>
           </section>
 

@@ -251,3 +251,13 @@
 :root[data-theme="hifi"] #tp-phone .cn-pp-h { font-size: var(--pd-date); font-weight: 700; line-height: 28px; }
 :root[data-theme="hifi"] #tp-phone .tp-pm-type { display: inline-block; margin: 0; padding: 0 var(--space-2); background: var(--tag-bg); color: var(--rwc-black); font-size: var(--rwc-text-14); line-height: 24px; }
 :root[data-theme="hifi"] #tp-phone .tp-pm-team { min-height: 40px; border: 2px solid var(--rwc-black) !important; border-radius: 0; font-weight: 700; }
+
+/* Section headings on Home, as Figma's Section Heading (Mobile/Section Heading 753:1503, 15 Dec 2026; the same in both
+   phases): every Home section title in 30 Bold Mono capitals on a 36px line, the line under it at 16/22 straight below.
+   The Welcome block has its own design (masters/welcome). Desktop: the same, at 40 (Figma's desktop file wasn't read for this; a guess). */
+:root[data-theme="hifi"] #tp-phone #tp-home .tp-sec-title { max-width: none; font-family: var(--rwc-font-mono); font-size: var(--rwc-text-30); font-weight: var(--fw-bold); line-height: 36px; letter-spacing: 0; text-transform: uppercase; text-wrap: balance; }
+:root[data-theme="hifi"] #tp-phone #tp-home .tp-home-intro { margin-top: 0; font-size: var(--rwc-text-16); line-height: 22px; color: var(--rwc-black); }
+@media (min-width: 1024px) {
+  :root[data-theme="hifi"].pv-device #tp-phone #tp-home .tp-sec-title { font-size: var(--rwc-text-40); line-height: 44px; }
+  :root[data-theme="hifi"].pv-device #tp-phone #tp-home .tp-home-intro { font-size: var(--rwc-text-20); line-height: 28px; }
+}

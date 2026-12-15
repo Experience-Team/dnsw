@@ -323,6 +323,19 @@
         "all": "No copies since 15 Dec 2026: both phases use Figma's colour-block bar (each page's own markup). Kept for the components page. The site header: the host city lockup far left, The Third Half logo far right. From Phase 1's (2 Dec 2026, asked for): the old Phase 2 and this one had the logo on the left and a larger lockup line. Phase 2 left it on 15 Dec 2026 for Figma's colour-block bar (frame.html)."
       }
     },
+    "welcome": {
+      "files": [
+        "welcome.js",
+        "welcome.css"
+      ],
+      "in": {
+        "phase1": [],
+        "experimental": []
+      },
+      "why": {
+        "all": "Welcome (15 Dec 2026, Mopo asked; Figma 571:5060): the block under the hero, the same in both phases. No differences."
+      }
+    },
     "play-section": {
       "files": [
         "play-section.js",
