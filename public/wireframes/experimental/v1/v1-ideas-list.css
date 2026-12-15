@@ -300,5 +300,3 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
   .pv-device #tp-phone .v1-il-list { align-items: stretch; }
   .pv-device #tp-phone .v1-ic > :last-child { margin-top: auto; }
 }
-/* The month under a date, on the trip's first day and each 1st, as the weeks run on with no break (15 Dec 2026) */
-.v1-pc-mo { display: block; font-size: .6875rem; font-weight: var(--fw-semi); line-height: 14px; letter-spacing: .02em; }

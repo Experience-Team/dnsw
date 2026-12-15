@@ -222,14 +222,9 @@
     var used = {}, h = '';
     var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>';
     var months = [], mm = null, tab = sel !== null && sel >= g.a && sel <= g.z ? sel : g.a;
-    /* The weeks run on with no break between months (15 Dec 2026, asked for: a trip from 29 Sep showed a near-empty
-       September block). One weekday row and one grid; the heading names the months, and the trip's first day and each
-       1st carry the month under the number */
-    mm = { rows: [], mos: [] }; months.push(mm);
-    g.rows.forEach(function (r) { var x = dateOf(r.d), mo = x.getUTCMonth(); if (mm.mos.indexOf(mo) < 0) mm.mos.push(mo); mm.rows.push({ r: r, x: x }); });
+    g.rows.forEach(function (r) { var x = dateOf(r.d), mo = x.getUTCMonth(); if (!mm || mm.mo !== mo) { mm = { mo: mo, rows: [] }; months.push(mm); } mm.rows.push({ r: r, x: x }); });
     months.forEach(function (m) {
-      var mName = m.mos.map(function (mo) { return MONTH[mo]; }).join(' and ');
-      h += '<p class="v1-pc-m">' + mName + '</p>' + wdRow + '<div class="v1-pc-g" role="group" aria-label="' + mName + '">';
+      h += '<p class="v1-pc-m">' + MONTH[m.mo] + '</p>' + wdRow + '<div class="v1-pc-g" role="group" aria-label="' + MONTH[m.mo] + '">';
       for (var k = 0; k < (m.rows[0].x.getUTCDay() + 6) % 7; k++) h += '<span></span>';
       m.rows.forEach(function (q) {
         var r = q.r, day = M.byD[r.d], th = day ? thingsOf(day) : [], on = inSel(r.d);
@@ -250,7 +245,7 @@
         var look = awayDay ? ' is-away' : (!th.length && !al.length && !clash ? ' is-empty' : '') + (clash ? ' is-clash' : '');
         if (clash) say += '. Clash';
         if (run) say += '. ' + numWord(fr[1] - fr[0] + 1) + ' free days in a row, ' + spanLabel(fr[0], fr[1]);
-        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + look + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + (q.r.d === g.a || q.x.getUTCDate() === 1 ? '<span class="v1-pc-mo">' + MON[q.x.getUTCMonth()] + '</span>' : '') + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span>' + (clash ? WARN.replace('rb-cl-i', 'rb-cl-i pc-warn') : awayDay ? '<span class="pc-away" aria-hidden="true">Away</span>' : '')   /* a clash: the panel's own mark at the cell's foot, so the cell and the open day read as one (10 Dec 2026, asked for) */ + '</button>';
+        h += '<button type="button" class="v1-pc-d is-free' + (on ? ' is-sel' : '') + look + '" aria-haspopup="dialog" data-z="' + r.d + '" tabindex="' + (r.d === tab ? 0 : -1) + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"><span class="v1-pc-n">' + q.x.getUTCDate() + '</span><span class="pc-ths" aria-hidden="true">' + thumbs(day, used) + '</span>' + (clash ? WARN.replace('rb-cl-i', 'rb-cl-i pc-warn') : awayDay ? '<span class="pc-away" aria-hidden="true">Away</span>' : '')   /* a clash: the panel's own mark at the cell's foot, so the cell and the open day read as one (10 Dec 2026, asked for) */ + '</button>';
       });
       h += '</div>';
     });

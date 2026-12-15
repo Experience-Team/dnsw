@@ -1618,12 +1618,6 @@
   /* Choose a day, as a calendar (30 Nov 2026): the stay's days in weeks, each with its morning and afternoon block, so what is free,
      busy or taken by a match reads at a glance. Tap a day to select it (a half day on a day with both blocks free then asks which),
      and Add on this day adds it there; a busy day is added as an option. */
-  // The trip's days as one run of weeks: one group, named by its months; the first day says its month (15 Dec 2026)
-  function weeksRun(g, months) {
-    var mm = { rows: [], mons: [] }; months.push(mm);
-    g.rows.forEach(function (r, i) { var q = dayParts(r.d); if (mm.mons.indexOf(q.mon) < 0) mm.mons.push(q.mon); mm.rows.push({ r: r, q: q, first: i === 0 }); });
-    mm.name = mm.mons.map(function (n) { return MONN[n] || n; }).join(' and ');
-  }
   var pickAddNext = false, pickMode = 'pick', pickSel = null, WDN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], MONN = { Oct: 'October', Nov: 'November', Sep: 'September', Dec: 'December' };
   function dayParts(d) { var q = dayLabel(d).split(' '); return { wd: q[0], n: q[1], mon: q[2] }; }
   function pmPick(i) {
@@ -1645,14 +1639,14 @@
     // The weekday row sits under each month's name, as on the page's calendars (30 Nov 2026: it sat above the first month)
     var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>';
     var months = [], mm = null;
-    weeksRun(g, months);   // one run of weeks, no break between months (15 Dec 2026, as the plan's calendar)
+    g.rows.forEach(function (r) { var q = dayParts(r.d); if (!mm || mm.mon !== q.mon) { mm = { mon: q.mon, rows: [] }; months.push(mm); } mm.rows.push({ r: r, q: q }); });
     months.forEach(function (m) {
-      h += '<p class="v1-pc-m">' + esc(m.name) + '</p>' + wdRow + '<div class="v1-pc-g" role="group" aria-label="' + esc(m.name) + '">';
+      h += '<p class="v1-pc-m">' + esc(MONN[m.mon] || m.mon) + '</p>' + wdRow + '<div class="v1-pc-g" role="group" aria-label="' + esc(MONN[m.mon] || m.mon) + '">';
       for (var k = 0; k < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k++) h += '<span></span>';
       m.rows.forEach(function (x) {
         var r = x.r, e = by[r.d], st = e && e.free.length ? 'free' : e && e.opt ? 'opt' : 'off', sel = span.indexOf(r.d) > -1;
         var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (st === 'free' ? (e.free.length > 1 ? listAnd(e.free.map(function (c) { return (c.part || BN[c.slots[0].b]).toLowerCase(); })) + ' free' : e.free[0].note.toLowerCase()) : st === 'opt' ? e.opt.note.toLowerCase() + ', add as an option' : (r.am.s === 'match' || r.pm.s === 'match' ? 'taken by the match' : 'not available'));
-        h += '<button type="button" class="v1-pc-d is-' + st + (sel ? ' is-sel' : '') + '" data-pc-day="' + r.d + '" aria-pressed="' + sel + '" aria-label="' + esc(say) + '"' + (st === 'off' ? ' disabled' : '') + '><span class="v1-pc-n">' + esc(x.q.n) + (x.first || x.q.n === '1' ? '<span class="v1-pc-mo">' + esc(x.q.mon) + '</span>' : '') + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i><i class="is-' + r.ev.s + '"></i></span></button>';
+        h += '<button type="button" class="v1-pc-d is-' + st + (sel ? ' is-sel' : '') + '" data-pc-day="' + r.d + '" aria-pressed="' + sel + '" aria-label="' + esc(say) + '"' + (st === 'off' ? ' disabled' : '') + '><span class="v1-pc-n">' + esc(x.q.n) + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i><i class="is-' + r.ev.s + '"></i></span></button>';
       });
       h += '</div>';
     });
@@ -1720,14 +1714,14 @@
     h += '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-free"></i>Room for it</li><li><i class="v1-pc-sw is-now"></i>Where it is now</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
     var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>';
     var months = [], mm = null;
-    weeksRun(g, months);   // one run of weeks, no break between months (15 Dec 2026, as the plan's calendar)
+    g.rows.forEach(function (r) { var q = dayParts(r.d); if (!mm || mm.mon !== q.mon) { mm = { mon: q.mon, rows: [] }; months.push(mm); } mm.rows.push({ r: r, q: q }); });
     months.forEach(function (m) {
-      h += '<p class="v1-pc-m">' + esc(m.name) + '</p>' + wdRow + '<div class="v1-pc-g" role="group" aria-label="' + esc(m.name) + '">';
+      h += '<p class="v1-pc-m">' + esc(MONN[m.mon] || m.mon) + '</p>' + wdRow + '<div class="v1-pc-g" role="group" aria-label="' + esc(MONN[m.mon] || m.mon) + '">';
       for (var k2 = 0; k2 < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k2++) h += '<span></span>';
       m.rows.forEach(function (x) {
         var r = x.r, e = by[r.d], isNow = now.indexOf(r.d) > -1, st = e ? 'free' : isNow ? 'now' : 'off', on = span.indexOf(r.d) > -1;
         var say = x.q.wd + ' ' + x.q.n + ' ' + x.q.mon + ', ' + (isNow ? 'where it is now' + (e ? ', and there is room' : '') : e ? 'room for it' : farDs.indexOf(r.d) > -1 ? 'too far on a match day' : r.am.s === 'match' || r.pm.s === 'match' || r.ev.s === 'match' ? 'taken by the match' : 'no room');
-        h += '<button type="button" class="v1-pc-d is-' + st + (isNow && e ? ' is-now' : '') + (on ? ' is-sel' : '') + '" data-mv-day="' + r.d + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"' + (e ? '' : ' disabled') + '><span class="v1-pc-n">' + esc(x.q.n) + (x.first || x.q.n === '1' ? '<span class="v1-pc-mo">' + esc(x.q.mon) + '</span>' : '') + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i><i class="is-' + r.ev.s + '"></i></span></button>';
+        h += '<button type="button" class="v1-pc-d is-' + st + (isNow && e ? ' is-now' : '') + (on ? ' is-sel' : '') + '" data-mv-day="' + r.d + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"' + (e ? '' : ' disabled') + '><span class="v1-pc-n">' + esc(x.q.n) + '</span><span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i><i class="is-' + r.ev.s + '"></i></span></button>';
       });
       h += '</div>';
     });
