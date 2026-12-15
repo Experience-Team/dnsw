@@ -9,13 +9,13 @@
    - Saves: the game writes its saves into the same saved state the team cards keep (tp-pick-v1, filed under v2:), so
      they are merged back into the page's copy as they happen and a later pick never drops them.
    window.v2View keeps the shape the copied scripts expect (get, go, reveal); window.v2CapRoom is the room their
-   jumps leave under the header's sticky slot. */
+   jumps leave under the bar. */
 (function () {
   'use strict';
   var phone = document.getElementById('tp-phone');
   if (!phone) return;
   var body = phone.querySelector('.cn-body'), home = document.getElementById('tp-home');
-  var wrap = document.getElementById('v2-menu-wrap');
+  var wrap = document.getElementById('v2-bar');
   var layer = document.getElementById('v2-play'), frame = document.getElementById('v2-game'), closeBtn = document.getElementById('v2-play-close');
   var tp = window.v2Picker;
   var still = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches; };
@@ -24,11 +24,6 @@
   try { history.scrollRestoration = 'manual'; } catch (e) {}
 
 
-  // The header's height, for the desktop website's layout (as the capsule script did)
-  var topEl = phone.querySelector('.tp-top');
-  function topH() { if (topEl && topEl.offsetHeight) phone.style.setProperty('--top-h', topEl.offsetHeight + 'px'); }
-  topH();
-  if (window.ResizeObserver && topEl) new ResizeObserver(topH).observe(topEl);
 
   /* ---------- Where things go ---------- */
   function jump(el, focusEl) {
@@ -38,6 +33,8 @@
   }
   function go(v, from) {
     if (v === 'kick' || v === 'play') openGame(from);
+    // The bar's Your plan tab (15 Dec 2026) opens the Your plan sheet where the person is; Home's own Plan buttons still go to Pick a team
+    else if (v === 'plan' && from && from.closest && from.closest('#tp-cap') && window.v2Saved) window.v2Saved.open(from);
     else {
       // From an open article: Home comes back first (it goes back through the article's history entry, which puts
       // Home's scroll where it was), and the jump follows once that has settled
@@ -48,7 +45,31 @@
     }
   }
   window.v2View = { get: function () { return 'event'; }, go: function (v) { go(v); }, reveal: function () {} };
-  window.v2CapRoom = function () { return wrap ? wrap.offsetHeight + 16 : 16; };
+  /* ---------- The bar (15 Dec 2026, as Phase 2's; CLAUDE.md check 1) ----------
+     It sticks to the top. Scrolling down takes it up by as much as the page rises; scrolling up brings it back by as much
+     as the page comes down; when scrolling stops part way it settles fully shown or fully hidden, the way the page was
+     going. It shows while keyboard focus is in it. window.v2CapRoom is the room the page's jumps leave under it. */
+  var off = 0, lastY = body.scrollTop, settleT = 0, down = false;
+  function barH() { return wrap ? wrap.offsetHeight : 0; }
+  function paint() { if (wrap) wrap.style.transform = off ? 'translateY(' + (-off) + 'px)' : ''; }
+  function keyFocus() { var a = document.activeElement; return !!(wrap && a && wrap.contains(a) && a.matches(':focus-visible')); }
+  function settle() {
+    if (!off || off >= barH()) return;
+    wrap.classList.add('is-settling');
+    off = down && body.scrollTop >= barH() ? barH() : 0;
+    paint();
+  }
+  if (wrap) {
+    body.addEventListener('scroll', function () {
+      var y = body.scrollTop, dy = y - lastY; lastY = y; if (dy) down = dy > 0;
+      wrap.classList.remove('is-settling');
+      off = keyFocus() ? 0 : Math.max(0, Math.min(barH(), off + dy, y));
+      paint();
+      clearTimeout(settleT); settleT = setTimeout(settle, 140);
+    }, { passive: true });
+    wrap.addEventListener('focusin', function () { if (keyFocus()) { wrap.classList.add('is-settling'); off = 0; paint(); } });
+  }
+  window.v2CapRoom = function () { return wrap && off < barH() ? barH() + 16 : 16; };
 
   /* ---------- Play: Drop goal over the whole screen ---------- */
   var GAME = 'v2/drop-goal/index.html';

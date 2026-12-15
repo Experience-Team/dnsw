@@ -159,15 +159,19 @@ test.describe('Version 2', () => {
   });
 
   for (const [name, size] of [['a phone', PHONE], ['desktop', WIDE]]) {
-    test(`Header on ${name}: the lockup sits far left, the logo far right on the same gutter, and there is no menu button`, async ({ page }) => {
+    test(`The bar on ${name} (15 Dec 2026, as Phase 2): logo, Home, Your plan, Play in one row; Home is marked; Your plan opens the sheet`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto(v2url('hifi'));
-      const box = (s) => page.locator(s).boundingBox();
-      const top = await box('#tp-phone .tp-top'), lockup = await box('#tp-phone .tp-top .tp-lockup'), logo = await box('#tp-phone .tp-top .tp-logo');
-      expect(lockup.x + lockup.width).toBeLessThanOrEqual(logo.x + 1);
-      // the logo's letters end about as far from the right edge as the lockup starts from the left: the page's own gutter
-      expect(Math.abs((top.x + top.width - (logo.x + logo.width)) - (lockup.x - top.x))).toBeLessThanOrEqual(14);
-      await expect(page.locator('#v2-menu-btn')).toHaveCount(0);
+      await settled(page);
+      const tabs = page.locator('#tp-cap .tp-cap-i');
+      await expect(tabs).toHaveText([/home/i, /your plan/i, /play/i]);
+      await expect(tabs.first()).toHaveAttribute('aria-current', 'page');
+      const logo = await page.locator('#v2-bar .tp-logo').boundingBox(), last = await tabs.last().boundingBox();
+      expect(logo.y + logo.height).toBeLessThanOrEqual((await page.locator("#v2-bar").boundingBox()).height);   // the logo sits in the bar
+      expect(Math.abs((last.y + last.height) - (await page.locator('#v2-bar').boundingBox()).height)).toBeLessThanOrEqual(1);   // one row
+      await expect(page.locator('.tp-lockup, #v2-sl, #v2-menu-btn')).toHaveCount(0);   // the header's lockup and the section links went
+      await tabs.nth(1).click();
+      await expect(page.locator('.v2-sv-empty')).toBeVisible();   // the Your plan sheet, empty
     });
   }
 

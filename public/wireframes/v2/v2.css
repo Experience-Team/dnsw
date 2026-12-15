@@ -7,13 +7,6 @@
    no hover */
 .pv-tab.v2-tab-soon { border-style: dashed; border-color: #9aa5b5; color: #5c6675; background: transparent; cursor: default; }
 
-/* Menu, in the capsule's place (to be refined). The wrapper keeps the capsule's height and margins (.tp-cap-wrap), so
-   the page lays out as it did; the button sits at its right */
-.v2-menu-wrap { display: flex; justify-content: flex-end; min-height: 44px; pointer-events: none; }
-.v2-menu-btn { pointer-events: auto; display: inline-flex; align-items: center; gap: var(--space-2); height: 44px; padding: 0 var(--space-4) 0 14px; border: 0; border-radius: 22px; background: var(--c-btn); color: var(--c-on-dark); font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 0 0 1px var(--c-btn-edge); transition: transform .12s ease-out; }
-.v2-menu-btn:active { transform: scale(.97); }
-.v2-menu-btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .v2-menu-btn { transition: none; } .v2-menu-btn:active { transform: none; } }
 
 /* Drop goal over the whole screen: above the page, its sheets and its toasts. The game draws its own margins */
 .v2-play { position: absolute; inset: 0; z-index: 400; background: var(--c-pitch); } /* the pitch's colour, for the moment before the game draws */
@@ -95,22 +88,6 @@ html:not(.pv-device) #tp-phone .tp-gl-body { flex: 1 1 auto; }
 html[data-flow="v2"] #tp-home-glance .tp-home-more { display: none; }
 @media (prefers-reduced-motion: reduce) { .v2-gl-dot::before { transition: none; } }
 
-/* ---------- Header (24 Nov; 30 Nov: no menu button, the logo far right): the host city lockup far left, the Third Half logo far right ----------
-   On phones and on desktop. The header's right-hand slot (#v2-menu-wrap) is pulled up into the header row (--top-h is the header's height, set
-   by v2-view.js) and still sticks to the top of the screen once the header has scrolled away */
-/* The header itself is the header master's (v2-header.css, 2 Dec 2026) */
-html[data-flow="v2"] #tp-phone .v2-menu-wrap { justify-content: flex-end; margin: calc(-1 * (var(--top-h, 87px) / 2 + 22px)) var(--space-5) calc(var(--top-h, 87px) / 2 - 22px); }
-/* The header's Your plan button shares .v2-menu-btn (v2-saved.js). Phones: the icon alone; its name is still read out */
-.v2-menu-btn { justify-content: center; }
-html:not(.pv-device) .v2-menu-btn, .pv-device .v2-menu-btn { width: 44px; padding: 0; }
-html:not(.pv-device) .v2-menu-btn span, .pv-device .v2-menu-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (min-width: 1024px) {
-  /* Desktop website: the header button keeps its word, at the right edge of the content */
-  .pv-device .v2-menu-btn { width: auto; padding: 0 var(--space-4) 0 14px; }
-  .pv-device .v2-menu-btn span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
-  html[data-flow="v2"] .pv-device #tp-phone .v2-menu-wrap, html[data-flow="v2"].pv-device #tp-phone .v2-menu-wrap { justify-content: flex-end; padding-right: var(--wide-pad);
-    margin: calc(-1 * (var(--top-h, 110px) / 2 + 22px)) calc(-1 * (var(--wide-pad) + var(--rail-span))) calc(var(--top-h, 110px) / 2 + 18px) calc(-1 * var(--wide-pad)); }
-}
 
 /* ---------- Your plan: the simple saved list (24 Nov, v2-saved.js) ---------- */
 /* The button: pinned bottom right on phones (Home and articles), in the header beside Menu on the desktop website.
@@ -121,14 +98,10 @@ html:not(.pv-device) .v2-menu-btn span, .pv-device .v2-menu-btn span { position:
 .v2-pb:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .v2-pb-n { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--c-accent); color: var(--c-on-accent); font-size: .75rem; font-weight: 700; line-height: 1; }
 .v2-pb-n:empty { display: none; }
-.v2-playing .v2-pb:not(.v2-pb--top) { display: none; }
-.v2-pb--top { position: static; display: none; margin-right: var(--space-2); box-shadow: 0 0 0 1px var(--c-btn-edge); pointer-events: auto; }
-html:not(.pv-device) .v2-pb--top, .pv-device .v2-pb--top { width: auto; padding: 0 var(--space-4) 0 14px; }
-html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
-/* Desktop (30 Nov 2026): Your plan floats at the bottom right, as on a phone, 24px in from the corner; it used to sit in the header,
-   over the logo. The header's own copy (.v2-pb--top) stays hidden */
+.v2-playing .v2-pb { display: none; }
+/* Desktop (30 Nov 2026): Your plan floats at the bottom right, as on a phone, 20px in from the corner. The header's copy went with the header (15 Dec 2026): the bar's Your plan tab opens the sheet */
 @media (min-width: 1024px) {
-  .pv-device .v2-pb:not(.v2-pb--top) { right: var(--space-5); bottom: var(--space-5); box-shadow: var(--shadow-float); }
+  .pv-device .v2-pb { right: var(--space-5); bottom: var(--space-5); box-shadow: var(--shadow-float); }
 }
 .v2-fly { z-index: 700; background: var(--c-accent); }
 /* Add on an article: quiet outline pill, filled once added */
@@ -224,16 +197,8 @@ html:not(.pv-device) .v2-pb--top span, .pv-device .v2-pb--top span { position: s
   html[data-flow="v2"].pv-device #tp-phone #tp-home > * { grid-column: 1 / -1; }
 
   /* The hero picture, edge to edge, short enough to leave the next heading peeking at 1440 x 900 */
-  html[data-flow="v2"].pv-device #tp-phone .tp-home-hero > .tp-home-video { margin-inline: calc(-1 * var(--wide-pad)); width: auto; aspect-ratio: auto; height: clamp(400px, 56vh, 600px); }
-  html[data-flow="v2"].pv-device #tp-phone .tp-home-hero .tp-home-video-tag { left: var(--wide-pad); }
 
-  /* Header and hero (26 Nov 2026): the hero picture sits straight under the header's rule (a 40px strip of paper between a
-     full-bleed picture and the rule read as a gap, not a band), and its line is set at a size that holds the first screen
-     with a picture 1,400px wide */
-  html[data-flow="v2"].pv-device #tp-phone .v2-menu-wrap { margin-bottom: calc(var(--top-h, 110px) / 2 - 22px); }
-  html[data-flow="v2"].pv-device #tp-phone .tp-home-hero .tp-event { font-size: 1.25rem; line-height: 1.25; letter-spacing: .08em; }
-
-  /* Page rhythm (Experience principles 4): 48px between families, the largest break (96px) after the hero */
+  /* Page rhythm (Experience principles 4): 52px between families, the largest break (100px) after the hero */
   html[data-flow="v2"].pv-device #tp-phone #tp-home { --sec-gap: var(--space-7); }
   html[data-flow="v2"].pv-device #tp-phone .tp-home-hero + .tp-home-sec { margin-top: var(--space-9); }
 
