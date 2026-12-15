@@ -18,7 +18,9 @@
 #tp-phone .tf-li { flex: none; scroll-snap-align: start; }
 #tp-phone .tf-card { position: relative; display: block; width: 96px; height: 154px; padding: 0; border: 0; border-radius: 15px; background: var(--rwc-black); cursor: pointer; transition: transform .22s cubic-bezier(.2, .7, .2, 1), opacity .2s ease; -webkit-tap-highlight-color: transparent; }
 #tp-phone .tf-art { position: absolute; inset: 0; border-radius: inherit; background-size: cover; background-position: center; }
-#tp-phone .tf-code { position: absolute; left: 0; top: 13%; padding: 0 3px; background: var(--rwc-purple); color: #fff; font-family: var(--rwc-font-condensed); font-size: 15px; font-weight: var(--rwc-weight-bold); line-height: 20px; }
+/* The team's name on a purple label at the card's left edge (Mopo, 16 Dec 2026: names in place of Figma's codes); a long name wraps, each line labelled */
+#tp-phone .tf-code { position: absolute; left: 0; top: 13%; max-width: calc(100% - 8px); text-align: left; color: #fff; font-family: var(--rwc-font-condensed); font-size: 14px; font-weight: var(--rwc-weight-bold); line-height: 18px; }
+#tp-phone .tf-code > span { padding: 1px 4px; background: var(--rwc-purple); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 #tp-phone .tf-tick { position: absolute; right: 6px; bottom: 6px; display: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--rwc-black); }
 #tp-phone .tf-tick svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.2; }
 #tp-phone .tf-card.is-on { transform: translateY(-12px); box-shadow: 0 0 0 3px var(--rwc-black); }
@@ -37,13 +39,20 @@
   .pv-device #tp-phone .tp-home-sec:has(.tf) > .tp-sec-title { font-size: var(--rwc-text-70); line-height: 1.2; }
   .pv-device #tp-phone .tp-home-sec:has(.tf) > .tp-home-intro { max-width: none; font-size: var(--rwc-text-22); }
   .pv-device #tp-phone .tf { align-items: center; margin-top: var(--space-6); }
-  .pv-device #tp-phone .tf-bg { top: 120px; --tf-bg-max: 374px; }
+  /* The name behind runs the window's width, high enough to show above the arc; the fan keeps its own width */
+  .pv-device #tp-phone .tf-bg { left: 50%; right: auto; width: 100vw; transform: translateX(-50%); top: -100px; --tf-bg-max: 520px; }
+  /* The name behind is wider than the column: the page itself never scrolls sideways */
+  .pv-device #tp-phone .tp-body:has(.tf) { overflow-x: hidden; }
   .pv-device #tp-phone .tf-find { align-self: center; }
+  /* "No team?" centred under the fan, like the heading over it */
+  .pv-device #tp-phone .tp-home-sec:has(.tf) .v1-p-quiet, .pv-device #tp-phone .tp-home-sec:has(.tf) .v2-p1-quiet { text-align: center; }
   .pv-device #tp-phone .tf-fan { display: block; width: 100%; max-width: 1300px; height: 520px; margin: var(--space-6) auto 0; padding: 0; overflow: visible; scroll-snap-type: none; }
   .pv-device #tp-phone .tf-li:has(> .is-out) { display: block; }
   .pv-device #tp-phone .tf-li { position: absolute; pointer-events: none; left: calc(50% - 74px); top: 48px; --tf-a: calc(-38deg + 76deg * var(--tf-i) / (var(--tf-n) - 1)); }
   .pv-device #tp-phone .tf-card { pointer-events: auto; width: 148px; height: 238px; border-radius: 23px; transform-origin: 50% calc(100% + 650px); transform: rotate(var(--tf-a)); }
-  .pv-device #tp-phone .tf-code { font-size: 23px; line-height: 28px; }
+  /* In the arc only each card's left strip shows, so the name runs up that edge, read bottom to top */
+  .pv-device #tp-phone .tf-code { top: auto; bottom: 20px; max-width: none; font-size: 20px; line-height: 26px; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .pv-device #tp-phone .tf-code > span { padding: 4px 1px; }
   .pv-device #tp-phone .tf-tick { right: 10px; bottom: 10px; width: 30px; height: 30px; }
   .pv-device #tp-phone .tf-card:hover, .pv-device #tp-phone .tf-card:focus-visible, .pv-device #tp-phone .tf-card.is-first { transform: rotate(var(--tf-a)) translateY(-24px); z-index: 2; }
   .pv-device #tp-phone .tf-card.is-on { transform: rotate(var(--tf-a)) translateY(-40px) scale(1.08); z-index: 3; }

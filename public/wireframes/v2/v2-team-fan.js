@@ -1,4 +1,4 @@
-/* COPY of masters/team-fan/team-fan.js for Phase 1 (v2-), made 2026-12-16 by npm run component:copy. Don't edit: change the master and copy again. master:e9acafdcf5d6 copy:e9acafdcf5d6 */
+/* COPY of masters/team-fan/team-fan.js for Phase 1 (v2-), made 2026-12-16 by npm run component:copy. Don't edit: change the master and copy again. master:4a2161b5c1b8 copy:4a2161b5c1b8 */
 /* Team fan (16 Dec 2026, Mopo asked; Figma LwBKfIftpu8erI6WGOi4W1 651:2432): Pick a team as a fan of the 24 team cards (each
    team's pattern with its code on a Purple badge), the team's name very big and faint behind them, and a quiet search.
    - Desktop: the cards fan out in an arc. Pointing at a card lifts it and writes its name behind the fan. A picked card stands
@@ -33,7 +33,7 @@
         var on = picked.indexOf(n) > -1;
         return '<li class="tf-li" style="--tf-i:' + i + '"><button type="button" class="tf-card' + (on ? ' is-on' : '') + '" ' + o.attr + '="' + esc(n) + '" data-tf-name="' + esc(n) + '" aria-pressed="' + on + '" aria-label="' + esc(n) + '">' +
           '<span class="tf-art" style="background-image:url(assets/images/team-card-' + code(n).toLowerCase() + '.webp)" aria-hidden="true"></span>' +
-          '<span class="tf-code" aria-hidden="true">' + code(n) + '</span>' +
+          '<span class="tf-code" aria-hidden="true"><span>' + esc(n) + '</span></span>' +
           '<span class="tf-tick" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M3.5 8.5l3 3 6-7"/></svg></span>' +
         '</button></li>';
       }).join('') + '</ul>' + (o.foot || '') + '</div>';
