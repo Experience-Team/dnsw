@@ -17,11 +17,11 @@
   var state = tp.state, esc = tp.esc, GAP = K.gap, G = window.cnGeo;
   var panel = document.getElementById('tp-tl-panel'), foot = document.getElementById('tp-tl-foot');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Oct', 'Nov'], MONTH = { 9: 'October', 10: 'November' }, WDN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = { 8: 'Sep', 9: 'Oct', 10: 'Nov' }, MONTH = { 8: 'September', 9: 'October', 10: 'November' }, WDN = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
   var NDAYS = 44;
   var flashIds = [];
   function dateOf(d) { return new Date(Date.UTC(2027, 9, 1 + d)); }
-  function dayLabel(d) { var x = dateOf(d); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth() - 9]; }
+  function dayLabel(d) { var x = dateOf(d); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth()]; }
   // A match's name: the teams, or for a later round the round's own name, whoever could play in it (9 Dec 2026, from testing: a
   // picked "Round of 16 (match 1)" showed here as "2nd Pool C v 2nd Pool F", which read as a different game)
   function mName(f) { return K.matchName(f); }
@@ -379,7 +379,7 @@
   function spanLabel(a, z) {
     if (a === z) return dayLabel(a);
     var x = dateOf(a), y = dateOf(z);
-    return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + (x.getUTCMonth() === y.getUTCMonth() ? '' : ' ' + MON[x.getUTCMonth() - 9]) + ' to ' + dayLabel(z);
+    return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + (x.getUTCMonth() === y.getUTCMonth() ? '' : ' ' + MON[x.getUTCMonth()]) + ' to ' + dayLabel(z);
   }
   function neighbour(dir) {
     var ds = tripDays(), u = unitOf(cur), t = null;

@@ -1827,7 +1827,7 @@
     tlDetail.classList.add('is-empty');
     tlDetail.innerHTML = ''; // the instruction sits above the axis now (Tap a match to ...), where people look first
   }
-  function dayLabel(d) { var x = new Date(Date.UTC(2027, 9, 1 + d)); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + ['Oct', 'Nov'][x.getUTCMonth() - 9]; }
+  function dayLabel(d) { var x = new Date(Date.UTC(2027, 9, 1 + d)); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + { 8: 'Sep', 9: 'Oct', 10: 'Nov' }[x.getUTCMonth()]; }
   function tlSelect(k, focus, itemId) {
     tlSel = itemId ? -1 : k; tlSelItem = itemId || null; tlSelFree = null;
     tlRenderDetail();
