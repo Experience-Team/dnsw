@@ -269,7 +269,7 @@ for (const key of Object.keys(CFG.components['where-the-matches'].in)) {
       const rad = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).borderTopLeftRadius : null; };
       return { chip: rad(chipSel), toggle: rad(`.${P}wm-swb`), full: rad(`.${P}wm-full`), cta: rad('.tp-home-cta'), card: rad(`.${P}wm-m`) };
     }, [P, chipSel]);
-    const btn = p.page.includes('experimental') ? '0px' : '999px';
+    const btn = '0px';   // square in both phases (Figma, 14 Dec 2026; Phase 1 caught up 15 Dec 2026)
     expect(r).toEqual({ chip: btn, toggle: btn, full: btn, cta: btn, card: '0px' });
   });
 }
@@ -407,7 +407,7 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       }
       // a text-only tile has a rule above it and room under the rule: 1px and 12px in Phase 1; in Phase 2 (Figma's editorial
       // cards, 14 Dec 2026) every tile has the cards' 2px rule and 20px padding, text only or not
-      const rule = p.page.includes('experimental') ? ['2px', 'solid', '20px'] : ['1px', 'solid', '12px'];
+      const rule = ['2px', 'solid', '20px'];   // both phases since the Phase 1 hi-fi catch-up (15 Dec 2026)
       for (const st of await page.locator('#tp-reads .tp-read--text').evaluateAll((els) => els.map((e) => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderTopStyle, getComputedStyle(e).paddingTop]))) expect(st).toEqual(rule);
       await tiles.first().locator('.tp-read-a').click();
       await expect(page.locator('#tp-article .tp-art-h')).toHaveText(shown[0]);

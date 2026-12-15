@@ -364,14 +364,14 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     }
   });
 
-  test('on desktop, Your plan floats at the bottom right, 24px in from the corner', async ({ page }) => {
+  test('on desktop, Your plan floats at the bottom right, 20px in from the corner', async ({ page }) => {
     await home(page, 'reset', { width: 1440, height: 900 });
     await page.locator('#tp-reads button:has-text("Add")').first().click();
     const b = page.locator('.v2-pb:not(.v2-pb--top)');
     await expect(b).toBeVisible();
     await expect(page.locator('.v2-pb--top')).toBeHidden();
     // the button rises 12px into place when it first shows, so measure once it has settled
-    await expect.poll(() => b.evaluate((e) => { const r = e.getBoundingClientRect(), p = document.getElementById('tp-phone').getBoundingClientRect(); return [Math.round(p.right - r.right), Math.round(p.bottom - r.bottom)]; })).toEqual([24, 24]);
+    await expect.poll(() => b.evaluate((e) => { const r = e.getBoundingClientRect(), p = document.getElementById('tp-phone').getBoundingClientRect(); return [Math.round(p.right - r.right), Math.round(p.bottom - r.bottom)]; })).toEqual([20, 20]);   // --space-5 is Figma's 20 (hi-fi catch-up, 15 Dec 2026)
   });
 
   test('Drop goal\'s team screen on desktop shows its rows of cards apart, each card full height', async ({ page }) => {
