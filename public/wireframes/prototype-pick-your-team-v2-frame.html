@@ -107,6 +107,8 @@
 <link rel="stylesheet" href="v2/v2-phase1.css" />
 <link rel="stylesheet" href="v2/v2-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v2/v2-welcome.css" /><!-- Welcome: a copy of masters/welcome (15 Dec 2026) -->
+<link rel="stylesheet" href="v2/v2-ticker.css" /><!-- Ticker: a copy of masters/ticker (15 Dec 2026) -->
+<link rel="stylesheet" href="v2/v2-glance.css" /><!-- At a glance: a copy of masters/glance (15 Dec 2026) -->
 <link rel="stylesheet" href="v2/v2-where-the-matches.css" />
 <link rel="stylesheet" href="v2/v2-play-section.css" />
 <link rel="stylesheet" href="v2/v2-where-the-matches-layers.css" />
@@ -239,48 +241,14 @@
             <ul class="v2-p1-regions" id="v2-p1-regions" aria-label="Regions and road trips"></ul>
           </section>
 
+          <!-- Rugby World Cup 2027 at a glance (15 Dec 2026, Figma 332:4325): drawn by the shared component (masters/glance, with
+               masters/ticker for its bands), this page's own copies. Above the FAQs, which its See all FAQs jumps to -->
+          <section class="tp-home-sec" id="tp-home-glance"></section>
+          <script src="v2/v2-ticker.js"></script>
+          <script src="v2/v2-glance.js"></script>
           <section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title">
             <h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2>
             <div class="tp-faq" id="tp-faq"></div>
-          </section>
-          <!-- At a glance: three cards of high-level facts. Version 2 (24 Nov): moved from under the team cards to just
-               above the FAQs (the map now follows the team cards), and a carousel on phones: one card at a time with the
-               next one peeking, and dots under it (v2/v2.css, v2/v2-view.js). See all FAQs is hidden here, as the FAQs
-               are the next thing on the page -->
-          <section class="tp-home-sec" id="tp-home-glance" aria-labelledby="tp-home-glance-title">
-            <h2 class="tp-sec-title" id="tp-home-glance-title">Rugby World Cup 2027 at a glance</h2>
-            <!-- At a glance as three cards (Figma 388:6855, 19 Nov), in the prototype's own colours: chalk, the colourway,
-                 ink. Stacked on a phone, each led by a big picture; landscape on the desktop website, picture left, text
-                 right. Pictures are stand-ins (pv-device.js IMG_ALIAS) until the right ones are supplied -->
-            <ul class="tp-gl">
-              <li class="tp-gl-card tp-gl-card--1">
-                <span class="ph-img tp-gl-img" data-img="glance-cities" aria-hidden="true"></span>
-                <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
-                  <h3 class="tp-gl-h">Six weeks. Two host cities.</h3>
-                  <p class="tp-gl-p">Matches run from 1 October to 13 November 2027 in Sydney and Newcastle, with <span id="tp-glance-n">9 pool matches</span> and <span id="tp-glance-ko">the knockouts</span> in NSW.</p>
-                  <a class="tp-gl-link" href="#v2-wm-title" data-home-jump="v2-wm">See where the matches are<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
-                </div>
-              </li>
-              <li class="tp-gl-card tp-gl-card--2" data-v2-fans>
-                <span class="ph-img tp-gl-img" data-img="fan-zone" aria-hidden="true"></span>
-                <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
-                  <h3 class="tp-gl-h">Fan zones and fan villages.</h3>
-                  <p class="tp-gl-p">Watch the matches with a crowd, whichever team you follow. See every fan zone and fan village in Sydney and Newcastle, how to get there and when they are open.</p>
-                  <a class="tp-gl-link" href="?a=fan-zones" data-read="fan-zones">See the fan zones<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
-                </div>
-              </li>
-              <li class="tp-gl-card tp-gl-card--3">
-                <span class="ph-img tp-gl-img" data-img="glance-transport" aria-hidden="true"></span>
-                <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
-                  <h3 class="tp-gl-h">Leave the car at home.</h3>
-                  <p class="tp-gl-p">Trains run from Central to Olympic Park in about 30 minutes, and Moore Park is a walk from Central through Surry Hills. Sydney to Newcastle is just under three hours by train.</p>
-                  <a class="tp-gl-link" href="?a=match-day-sydney" data-read="match-day-sydney">Read the match day guide<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
-                </div>
-              </li>
-            </ul>
-            <script>if (!window.v2Fans) [].forEach.call(document.querySelectorAll('#tp-home-glance [data-v2-fans]'), function (e) { e.remove(); });</script>
-            <div class="v2-gl-dots" id="v2-gl-dots" role="group" aria-label="At a glance cards"></div>
-            <a class="tp-link tp-home-more" href="#tp-home-faq-title" data-home-jump="tp-home-faq">See all FAQs<svg class="tp-home-arr tp-home-arr--down" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
           </section>
           <!-- FAQs: the six questions from Figma, with the answers the user supplied on 22 Nov (concepts-home.js) -->
           <!-- Sydney on social (25 Nov 2026): stories and posts from our Sydney, and a way to visit the accounts. Gap fields, invented

@@ -131,31 +131,20 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /\?demo&team=Japan$/);
   });
 
-  test('Home runs hero, welcome, reads, Pick a team, map, Play, regions, questions, At a glance, social, then share and updates above the footer (2 Dec 2026); on a phone At a glance is a carousel with a dot per card', async ({ page }) => {
+  test('Home runs hero, welcome, reads, Pick a team, map, Play, regions, At a glance, questions, social, then share and updates above the footer (15 Dec 2026); At a glance is rows on Purple, each with a Ticker, and no fan zones row while Phase 1 has no fan zone data', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-welcome', '#tp-home-reads', '#v2-p1-team', '#v2-wm', '#tp-home-kick', '#v2-p1-beyond', '#tp-home-faq', '#tp-home-glance', '#v2-soc', '#tp-home-share', '#tp-home-news', '.tp-home-foot']
+    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-welcome', '#tp-home-reads', '#v2-p1-team', '#v2-wm', '#tp-home-kick', '#v2-p1-beyond', '#tp-home-glance', '#tp-home-faq', '#v2-soc', '#tp-home-share', '#tp-home-news', '.tp-home-foot']
       .map((s) => Math.round(document.querySelector('#tp-home ' + s).getBoundingClientRect().top)));
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     expect(new Set(tops).size).toBe(tops.length);
-    // the row scrolls sideways, and nothing else does
-    const row = page.locator('#tp-home-glance .tp-gl'), dots = page.locator('#v2-gl-dots .v2-gl-dot');
-    await row.scrollIntoViewIfNeeded();
-    const cards = await row.locator('.tp-gl-card').count();
-    expect(cards).toBeGreaterThan(1);
-    expect(await row.evaluate((e) => [['auto', 'scroll'].includes(getComputedStyle(e).overflowX), e.scrollWidth > e.clientWidth + 1])).toEqual([true, true]);
-    await expect(dots).toHaveCount(cards);
-    await expect(page.locator('#v2-gl-dots [aria-current="true"]')).toHaveCount(1);
-    await expect(dots.first()).toHaveAttribute('aria-current', 'true');
-    // a dot takes the row to its card, and the current dot follows (two cards in Phase 1 while the fan zones card is hidden,
-    // 3 Dec 2026)
-    await dots.last().click();
-    await expect(dots.last()).toHaveAttribute('aria-current', 'true');
-    await expect(page.locator('#v2-gl-dots [aria-current="true"]')).toHaveCount(1);
-    expect(await row.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
-    await dots.first().click();
-    await expect(dots.first()).toHaveAttribute('aria-current', 'true');
-    await expect(row).not.toContainText(/fan zone|village/i);
+    const sec = page.locator('#tp-home-glance');
+    await expect(sec.locator('.tp-fr')).toHaveCount(2);
+    await expect(sec.locator('.tp-tk')).toHaveCount(2);
+    await expect(sec).not.toContainText(/fan zone|village/i);
+    await expect(page.getByRole('heading', { name: 'Rugby World Cup 2027 at a glance' })).toHaveCount(1);
+    // nothing scrolls sideways, though the bands run past the screen
+    expect(await page.evaluate(() => { const b = document.querySelector('#tp-phone .cn-body'); return b.scrollWidth - b.clientWidth; })).toBeLessThanOrEqual(0);
   });
 
   for (const [name, size] of [['a phone', PHONE], ['desktop', WIDE]]) {

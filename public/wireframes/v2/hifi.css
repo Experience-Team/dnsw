@@ -129,17 +129,6 @@
   :root[data-theme="hifi"].pv-device .cn-phone .tp-reads { columns: 3; column-rule: var(--card-rule); margin-inline: 0; border-inline: var(--card-rule); }
   :root[data-theme="hifi"].pv-device #tp-phone .tp-read { padding: var(--card-pad-lg); }
 }
-:root[data-theme="hifi"] .cn-phone .tp-gl-card { border-radius: 0; }
-:root[data-theme="hifi"] .cn-phone .tp-gl-card .tp-gl-body { gap: var(--space-5); padding: var(--card-pad-lg) var(--card-pad-lg) var(--card-pad-lg); background: var(--takeover-bg); color: var(--takeover-ink); box-shadow: none; }
-:root[data-theme="hifi"] .cn-phone .tp-gl-h { font-size: var(--rwc-text-40); line-height: 1.1; letter-spacing: 0; }
-:root[data-theme="hifi"] .cn-phone .tp-gl-p { font-size: var(--rwc-text-16); line-height: 22px; }
-:root[data-theme="hifi"] .cn-phone .tp-gl-link { padding: 0; margin-top: 0; color: inherit; font-size: var(--rwc-text-20); font-weight: var(--fw-bold); line-height: 28px; letter-spacing: 0; text-decoration: none; }
-:root[data-theme="hifi"] .cn-phone .tp-gl-link .tp-gl-arr { width: 14px; height: 14px; stroke-width: 2.4; }
-@media (hover: hover) { :root[data-theme="hifi"] .cn-phone .tp-gl-link:hover { text-decoration: underline; text-underline-offset: 4px; } }
-@media (min-width: 1024px) {
-  :root[data-theme="hifi"].pv-device .cn-phone .tp-gl-body { padding: 60px; }
-  :root[data-theme="hifi"].pv-device .cn-phone .tp-gl-h { font-size: var(--rwc-text-40); }
-}
 
 /* Accordion (Figma Accordion 8:11, 14 Dec 2026): the Home FAQs. Each question sits over a 1px Black 20% rule; open or
    hovered, the rule turns Black and thick (3px phone, 4px desktop). The rule is drawn inside the item (an inset shadow),

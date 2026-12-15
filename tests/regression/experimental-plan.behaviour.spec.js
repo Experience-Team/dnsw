@@ -888,7 +888,7 @@ test.describe('Phase 2: one current stay and one set of days', () => {
       const R = new RegExp(src), hits = [];
       // Not the stay or the days: Surry Hills as an idea on Home's map, in the getting-around note and in the list of places to
       // stay; and 13 Oct as a plain date in a calendar or as a day on the plan's calendar
-      const fine = (el, v) => el.closest('.ex-wm-dot, .tp-gl-p, .tp-place-opt') || (el.closest('.tp-cal-d, .v1-pc-d') && /^\w{3} 13 Oct(, outside your days)?$/.test(v));
+      const fine = (el, v) => el.closest('.ex-wm-dot, .tp-fr-p, .tp-place-opt') || (el.closest('.tp-cal-d, .v1-pc-d') && /^\w{3} 13 Oct(, outside your days)?$/.test(v));
       const walk = (n) => {
         if (n.nodeType === 3) { if (R.test(n.data) && n.parentElement.checkVisibility() && !fine(n.parentElement, n.data.trim())) hits.push('text: ' + n.data.trim()); return; }
         if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE)$/.test(n.tagName)) return;

@@ -1,0 +1,11 @@
+/* Ticker (masters/ticker, 15 Dec 2026; Figma Ticker): very big Mono capitals running sideways without end, on whatever
+   sits behind it. Phone 60px (ours, Figma has the desktop only), desktop 180px as Figma. */
+#tp-phone .tp-tk { overflow: hidden; color: var(--rwc-black); }
+#tp-phone .tp-tk-run { display: flex; width: max-content; margin: 0; font-family: var(--rwc-font-mono); font-size: var(--rwc-text-60); font-weight: var(--rwc-weight-bold); line-height: .75; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; animation: tp-tk-run var(--tk-d, 40s) linear infinite; }
+#tp-phone .tp-tk-i { display: block; padding-right: .6em; }
+#tp-phone .tp-tk--yellow .tp-tk-em { color: var(--rwc-yellow); }
+#tp-phone .tp-tk--orange .tp-tk-em { color: var(--rwc-orange); }
+@keyframes tp-tk-run { to { transform: translateX(-50%); } }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-tk-run { font-size: 180px; --tk-d: 60s; }
+}

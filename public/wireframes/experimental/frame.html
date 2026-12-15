@@ -118,6 +118,8 @@
 <link rel="stylesheet" href="v1/v1-phase.css" />
 <link rel="stylesheet" href="v1/ex-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v1/ex-welcome.css" /><!-- Welcome: a copy of masters/welcome (15 Dec 2026) -->
+<link rel="stylesheet" href="v1/ex-ticker.css" /><!-- Ticker: a copy of masters/ticker (15 Dec 2026) -->
+<link rel="stylesheet" href="v1/ex-glance.css" /><!-- At a glance: a copy of masters/glance (15 Dec 2026) -->
 <link rel="stylesheet" href="v1/ex-where-the-matches.css" />
 <link rel="stylesheet" href="v1/sb-play-section.css" />
 <link rel="stylesheet" href="v1/ex-where-the-matches-layers.css" />
@@ -313,43 +315,14 @@
             <ul class="v1-p-regions" id="v1-p-regions"></ul>
           </section>
 
+          <!-- Rugby World Cup 2027 at a glance (15 Dec 2026, Figma 332:4325): drawn by the shared component (masters/glance, with
+               masters/ticker for its bands), this page's own copies. Above the FAQs, which its See all FAQs jumps to -->
+          <section class="tp-home-sec" id="tp-home-glance"></section>
+          <script src="v1/ex-ticker.js"></script>
+          <script src="v1/ex-glance.js"></script>
           <section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title">
             <h3 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h3>
             <div class="tp-faq" id="tp-faq"></div>
-          </section>
-          <!-- At a glance: three cards of high-level facts; See all FAQs jumps to the FAQs on this page -->
-          <section class="tp-home-sec" id="tp-home-glance" aria-labelledby="tp-home-glance-title">
-            <h3 class="tp-sec-title" id="tp-home-glance-title">Rugby World Cup 2027 at a glance</h3>
-            <!-- At a glance as three cards (Figma 388:6855, 19 Nov), in the prototype's own colours: chalk, the colourway,
-                 ink. Stacked on a phone, each led by a big picture; landscape on the desktop website, picture left, text
-                 right. Pictures are stand-ins (pv-device.js IMG_ALIAS) until the right ones are supplied -->
-            <ul class="tp-gl">
-              <li class="tp-gl-card tp-gl-card--1">
-                <span class="ph-img tp-gl-img" data-img="glance-cities" aria-hidden="true"></span>
-                <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
-                  <h4 class="tp-gl-h">Six weeks. Two host cities.</h4>
-                  <p class="tp-gl-p">Matches run from 1 October to 13 November 2027 in Sydney and Newcastle, with <span id="tp-glance-n">9 pool matches</span> and <span id="tp-glance-ko">the knockouts</span> in NSW.</p>
-                  <a class="tp-gl-link" href="#ex-wm-title" data-home-jump="ex-wm">See where the matches are<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
-                </div>
-              </li>
-              <li class="tp-gl-card tp-gl-card--2">
-                <span class="ph-img tp-gl-img" data-img="fan-zone" aria-hidden="true"></span>
-                <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
-                  <h4 class="tp-gl-h">Fan zones and fan villages.</h4>
-                  <p class="tp-gl-p">Watch the matches with a crowd, whichever team you follow. See every fan zone and fan village in Sydney and Newcastle, how to get there and when they are open.</p>
-                  <a class="tp-gl-link" href="?a=fan-zones" data-read="fan-zones">See the fan zones<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
-                </div>
-              </li>
-              <li class="tp-gl-card tp-gl-card--3">
-                <span class="ph-img tp-gl-img" data-img="glance-transport" aria-hidden="true"></span>
-                <div class="tp-gl-body"><span class="tp-gl-lock" aria-hidden="true">The<br>third<br>half</span>
-                  <h4 class="tp-gl-h">Leave the car at home.</h4>
-                  <p class="tp-gl-p">Trains run from Central to Olympic Park in about 30 minutes, and Moore Park is a walk from Central through Surry Hills. Sydney to Newcastle is just under three hours by train.</p>
-                  <a class="tp-gl-link" href="?a=match-day-sydney" data-read="match-day-sydney">Read the match day guide<svg class="tp-gl-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>
-                </div>
-              </li>
-            </ul>
-            <a class="tp-link tp-home-more" href="#tp-home-faq-title" data-home-jump="tp-home-faq">See all FAQs<svg class="tp-home-arr tp-home-arr--down" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
           </section>
           <!-- FAQs: the six questions from Figma, with the answers the user supplied on 22 Nov (concepts-home.js) -->
           <!-- Sydney on social (25 Nov 2026): stories and posts from our Sydney, and a way to visit the accounts. Gap fields, invented
@@ -1054,12 +1027,13 @@
       "The card holds the team, their next NSW match and the last place Drop goal landed on, so what is sent says something specific rather than a bare link.",
       "Share opens the phone\u2019s own share sheet. A shared link opens this page with that team already picked."
     ] },
-    { sel: "#tp-home-glance-title", title: "Home: At a glance", points: [
-      "Three cards. Six weeks. Two host cities. links to the map further down Home. Fan zones and fan villages. opens the fan zones article (it replaced Tickets come first on 30 Nov 2026; back returns to the link). Leave the car at home. opens the match day guide article (back returns to the link).",
-      "Phones: stacked, each led by a large picture. Desktop: wide cards, picture on the left, text on the right.",
-      "The pool match count comes from the fixtures.",
-      "Not built yet: the ticket link has no address yet, so it only shows with Annotations on. Pictures are stand-ins.",
-      "Design: Figma 388:6855."
+    { sel: "#tp-home-glance", title: "Home: Rugby World Cup 2027 at a glance", points: [
+      "Three feature rows on Purple, above the FAQs: a card (Six weeks. Two host cities., Fan zones and fan villages., Leave the car at home.) beside a big picture, and a Ticker band under each. The section heading is for screen readers only (Mopo, 15 Dec 2026).",
+      "Six weeks. Two host cities. links to the map further down Home; the fan zones card opens the fan zones article; Leave the car at home. opens the match day guide (back returns to the link). See all FAQs jumps to the FAQs just below.",
+      "Phones: each row stacks, picture then card (ours: Figma has the desktop only). Desktop: card and picture side by side, the card swapping sides on the middle row.",
+      "Shared components: masters/glance (the rows) and masters/ticker (the bands), the same in Phase 1, which leaves out the fan zones row until it has fan zone data.",
+      "The pool match count comes from the fixtures. Pictures are Figma's, at the small size Figma gives them out at.",
+      "Design: Figma 332:4325."
     ] },
     { sel: "#tp-soc", title: "Sydney & NSW on social", points: [
       "Sydney & NSW on social (25 Nov 2026; renamed from Sydney on social 3 Dec 2026): a section between At a glance and Going with friends? with stories and posts from our Sydney and NSW, and a way to visit the accounts. It sits after the practical content, so what helps someone decide comes first.",

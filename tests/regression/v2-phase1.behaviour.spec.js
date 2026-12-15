@@ -17,7 +17,7 @@ const rows = (page) => page.locator('#v2-wm-list > li.v2-wm-m');
 const bodyTop = (page) => page.evaluate(() => document.querySelector('.tp-body').scrollTop);
 // The sections that actually render on Home, in order, and the order agreed for Phase 1 (1 Dec 2026)
 const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0).map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
-const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-wm', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-faq', 'tp-home-glance', 'v2-soc', 'tp-home-share', 'tp-home-news', 'footer'];
+const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-wm', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-glance', 'tp-home-faq', 'v2-soc', 'tp-home-share', 'tp-home-news', 'footer'];
 
 test.describe('Version 2, Phase 1: one page that rewrites itself around the team', () => {
   test('the sections run in order, and the retired ones are gone from the page', async ({ page }) => {
@@ -193,7 +193,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await pick(page, 'Italy').click();
     expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Italy');
-    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.tp-ticker'))).length), { timeout: 5000 }).toBe(0);   // the first change has settled (the hero's ticker runs on, 15 Dec 2026)
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.tp-ticker, .tp-tk'))).length), { timeout: 5000 }).toBe(0);   // the first change has settled (the hero's ticker and At a glance's bands run on, 15 Dec 2026)
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => window.v2P1.setTeam('Japan'));
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');
@@ -425,7 +425,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
       await home(page);
       const shown = on && !empty;
       expect(await page.evaluate(() => window.v2Fans === true)).toBe(shown);
-      await expect(page.locator('#tp-home-glance [data-v2-fans]')).toHaveCount(shown ? 1 : 0);
+      await expect(page.locator('#tp-home-glance .tp-fr--orange')).toHaveCount(shown ? 1 : 0);
       await expect(page.locator('[data-v2-wm-layer="fans"]')).toHaveCount(shown ? 1 : 0);
       expect(await page.evaluate(() => window.TP_ARTICLES.some((a) => a.slug === 'fan-zones'))).toBe(shown);
       await expect(page.locator('#tp-faq').getByText('Will there be fan festivals?')).toHaveCount(shown ? 1 : 0);
