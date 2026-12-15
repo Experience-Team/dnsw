@@ -206,3 +206,25 @@
   :root[data-theme="hifi"].pv-device #tp-phone :is(.cn-pp.tp-pm, .tp-stack, .tp-ph),
   :root[data-theme="hifi"].pv-device #tp-phone :is(.cn-pp.tp-pm.is-sheet, .cn-pp.tp-pm.is-stacked) .cn-bar { border-radius: var(--sheet-radius); }
 }
+
+/* Plan day (15 Dec 2026, trip planner order step 3): the List view's row and the day sheet, both from the plan-day master.
+   No Figma part, so Figma's rules: square, Black 20% rules, Black 5% panels, type on Figma's steps (20 Bold dates and
+   headings, 14 labels). Phase 2 only (the master's own file is unchanged). Idea rows inside a day go with the idea cards
+   (step 5); the plan page's own day headings are not the master. */
+:root[data-theme="hifi"] #tp-phone .rb-row { border-top: var(--pd-rule); }
+:root[data-theme="hifi"] #tp-phone .rb-row:first-child { border-top: 0; }
+:root[data-theme="hifi"] #tp-phone .rb-c-date { font-size: var(--pd-date); line-height: 28px; }
+:root[data-theme="hifi"] #tp-phone .rb-c-h:focus-visible, :root[data-theme="hifi"] #tp-phone .rb-ci-h:focus-visible { border-radius: 0; }
+:root[data-theme="hifi"] #tp-phone .rb-c-mk i { border-radius: 0; }   /* how full the day is: three square bars */
+:root[data-theme="hifi"] #tp-phone .v1-bd-l { font-size: var(--pd-label); line-height: 18px; color: var(--c-ink-2); }
+:root[data-theme="hifi"] #tp-phone .pd-h { font-size: var(--pd-date); line-height: 28px; }
+:root[data-theme="hifi"] #tp-phone .pd .v1-bd-free { border-radius: 0; }   /* keeps its stronger dashed rule: an empty slot must read as one
+:root[data-theme="hifi"] #tp-phone .v1-bd-card { border-color: var(--rwc-black-20); border-radius: 0; }
+:root[data-theme="hifi"] #tp-phone :is(.v1-bd-fl .v1-ir-img, .rb-img, .v1-bd-img, .v1-bd-ghost, .v1-bd-ghost .v1-bd-ghost-i) { border-radius: 0; }
+:root[data-theme="hifi"] #tp-phone .rb-watch .v1-fo { border-radius: 0; background: var(--pd-panel); }
+/* Show more ideas: a chip (Figma Pill: rounded, 1px Black 20%, Regular 16), as the ideas filters */
+:root[data-theme="hifi"] #tp-phone .v1-bd-c .v1-bd-add { min-height: var(--chip-h); border: 1px solid var(--chip-line); border-radius: 999px; background: none; font-weight: 400; }
+:root[data-theme="hifi"] #tp-phone .v1-bd-c .v1-bd-add[aria-expanded="true"] { border-color: var(--rwc-black); }
+@media (hover: hover) { :root[data-theme="hifi"] #tp-phone .v1-bd-c .v1-bd-add:hover { border-color: var(--rwc-black); background: none; } }
+/* A thing's menu: square, as every Figma surface */
+:root[data-theme="hifi"] #tp-phone :is(.v1-bd-more, .v1-bd-menu, .v1-bd-mi) { border-radius: 0; }
