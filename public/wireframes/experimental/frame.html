@@ -256,15 +256,14 @@
         <div class="tp-home" id="tp-home" hidden>
           <section class="tp-home-hero" aria-label="Rugby World Cup 2027">
             <!-- Hero (15 Dec 2026, Figma Home: mobile 414:289 + 414:291, desktop 311:3650 + 839:1623). A Yellow ticker with the
-                 event line and countdown running sideways, then the brand video edge to edge. The video is a placeholder:
-                 Figma's video can't be exported, so its first frame (Bondi) stands in as the poster. To add the video, put
-                 the file in assets/video/ and add <source src="assets/video/hero.mp4" type="video/mp4"> inside the video
-                 element; it plays muted on a loop. The round button pauses and plays the motion (ticker and video). -->
+                 event line and countdown running sideways, then the brand video edge to edge. The video (supplied by Mopo
+                 15 Dec 2026, The Third Half pitch cut) is assets/video/hero.mp4: no sound, 1280 wide, muted on a loop. Figma's
+                 first frame (Bondi) shows behind it until it starts. The round button pauses and plays the motion (ticker and video). -->
             <div class="tp-ticker" id="tp-ticker">
               <p class="tp-event tp-ticker-run"><span class="tp-ticker-i"><span aria-hidden="true">Men&rsquo;s Rugby World Cup &bull; 1 Oct&ndash;13 Nov &bull; </span><span class="visually-hidden">Men&rsquo;s Rugby World Cup, 1 October to 13 November 2027, </span><span class="tp-count" role="timer" aria-live="off" data-start="2027-10-01T20:45:00+10:00" data-end="2027-11-13T23:59:59+11:00">Counting down</span><span class="tp-sep" aria-hidden="true"> &bull; </span></span><span class="tp-ticker-i" aria-hidden="true">Men&rsquo;s Rugby World Cup &bull; 1 Oct&ndash;13 Nov &bull; <span class="tp-count">Counting down</span> &bull; </span></p>
             </div>
-            <div class="tp-home-video" role="img" aria-label="Video still: surf rolling in at Bondi Beach">
-              <video class="tp-home-video-v" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
+            <div class="tp-home-video" role="img" aria-label="Video: friends at NSW beaches, in the surf and at a mountain lookout">
+              <video class="tp-home-video-v" muted loop playsinline autoplay preload="auto" aria-hidden="true"><source src="assets/video/hero.mp4" type="video/mp4"></video>
               <button type="button" class="tp-hero-motion" aria-label="Pause motion"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.25"/><circle cx="12" cy="6.6" r="1.5" fill="currentColor"/><path d="M6.5 9.2 12 10l5.5-.8M12 10v4.2m0 0-2.6 5m2.6-5 2.6 5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
           </section>
