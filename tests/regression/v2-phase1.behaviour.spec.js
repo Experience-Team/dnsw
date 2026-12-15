@@ -193,7 +193,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await pick(page, 'Italy').click();
     expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Italy');
-    await expect.poll(() => page.evaluate(() => document.getAnimations().length), { timeout: 5000 }).toBe(0);   // the first change has settled
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.tp-ticker'))).length), { timeout: 5000 }).toBe(0);   // the first change has settled (the hero's ticker runs on, 15 Dec 2026)
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => window.v2P1.setTeam('Japan'));
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');

@@ -6,8 +6,8 @@
    - The matches come from the team, not from a stored list: they are drawn from the pick every time, first and by date,
      so switching team swaps them and Follow no team takes them out. A match outside NSW has an Interstate tag by its
      name and, in place of where it is played, "(Fan Zones and Villages TBA)". They have no Remove, and Clear all leaves them.
-   - The button: pinned to the bottom of the phone on Home and in an article, with a badge that counts the saves; on
-     the desktop website it sits in the header beside Menu. It appears with the first save and goes when the list is
+   - The button: pinned to the bottom of the phone on Home and in an article, with a badge that counts the saves; the
+     same at the bottom right on desktop; the bar's Your plan tab opens the sheet too, empty or not. It appears with the first save and goes when the list is
      empty. Inside the game it is not shown: the game shows "[n] saved · Your plan" on its card and list instead, and
      that opens this same sheet over the game.
    - The sheet: one row per save (picture or poster, name, one line, Remove). Remove takes the row out at once and
@@ -111,7 +111,7 @@
   function summary() { var m = matchRows().length, a = addedN(); return m && !a ? plural(m, 'match') : (m ? plural(m, 'match') + ', ' : '') + a + ' added'; }
   function commit() { tp.save(); phone.dispatchEvent(new CustomEvent('tp:state')); }
 
-  /* ---------- the button: bottom of the phone, or in the header on the desktop website ---------- */
+  /* ---------- the button: bottom right, on a phone and on desktop (the bar's Your plan tab opens the same sheet, 15 Dec 2026) ---------- */
   function mkBtn(cls) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = cls; b.hidden = true; b.setAttribute('aria-haspopup', 'dialog');
@@ -119,14 +119,12 @@
     b.addEventListener('click', function () { open(b); });
     return b;
   }
-  var btn = mkBtn('v2-pb'), top = mkBtn('v2-menu-btn v2-pb v2-pb--top');
+  var btn = mkBtn('v2-pb');
   phone.appendChild(btn);
-  var mwrap = document.getElementById('v2-menu-wrap');
-  if (mwrap) mwrap.appendChild(top);
-  function shownBtn() { return [top, btn].filter(function (b) { return !b.hidden && b.offsetParent; })[0] || null; }
+  function shownBtn() { return !btn.hidden && btn.offsetParent ? btn : null; }
   var held = null;   // while a dot is flying in, the badge keeps its old number
   function paintBtn(n) {
-    [btn, top].forEach(function (b) {
+    [btn].forEach(function (b) {
       var was = b.hidden; b.hidden = !n;
       b.querySelector('.v2-pb-n').textContent = n || '';
       b.setAttribute('aria-label', 'Your plan, ' + summary());
@@ -185,7 +183,7 @@
     if (on) state.added.push(Object.assign({ id: a.id, title: a.title, day: '', unplaced: true }, a.rec));
     if (on) {
       // the button shows before the dot sets off (the first save brings it in), holding the old number until it lands
-      held = before; commit(); paintBtn(before || 1); if (!before) [btn, top].forEach(function (x) { x.querySelector('.v2-pb-n').textContent = ''; });
+      held = before; commit(); paintBtn(before || 1); if (!before) [btn].forEach(function (x) { x.querySelector('.v2-pb-n').textContent = ''; });
       fly(b, count());
     } else commit();
     tp.say(on ? a.title + ' added to your plan.' : a.title + ' removed from your plan.');
