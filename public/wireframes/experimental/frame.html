@@ -253,12 +253,18 @@
              matches are (a cut-down map and the three NSW stadiums, each opening its host city sheet), Drop goal, FAQs,
              updates, share and the footer. Script: "Home" at the end of this file. -->
         <div class="tp-home" id="tp-home" hidden>
-          <section class="tp-home-hero">
-            <!-- Video placeholder: grey with a video icon in low fidelity, a still in high fidelity. No controls yet, so
-                 nothing that looks playable does nothing -->
-            <div class="ph-img tp-home-video" data-img="hero-stadium" role="img" aria-label="Video placeholder: the hero video is to come"><span class="tp-home-video-tag" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 7l4-2.5v7l-4-2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Video</span></div>
-            <div class="tp-home-hero-copy">
-              <p class="tp-event"><span class="tp-event-l">Men&rsquo;s Rugby World Cup</span><span class="visually-hidden">, </span><span class="tp-event-l"><span class="tp-nowrap"><span aria-hidden="true">1 Oct&ndash;13 Nov &rsquo;27</span><span class="visually-hidden">1 October to 13 November 2027</span></span><span class="tp-sep" aria-hidden="true"> &bull; </span><span class="visually-hidden">, </span><span class="tp-nowrap tp-count" role="timer" aria-live="off" data-start="2027-10-01T20:45:00+10:00" data-end="2027-11-13T23:59:59+11:00">Counting down</span></span></p>
+          <section class="tp-home-hero" aria-label="Rugby World Cup 2027">
+            <!-- Hero (15 Dec 2026, Figma Home: mobile 414:289 + 414:291, desktop 311:3650 + 839:1623). A Yellow ticker with the
+                 event line and countdown running sideways, then the brand video edge to edge. The video is a placeholder:
+                 Figma's video can't be exported, so its first frame (Bondi) stands in as the poster. To add the video, put
+                 the file in assets/video/ and add <source src="assets/video/hero.mp4" type="video/mp4"> inside the video
+                 element; it plays muted on a loop. The round button pauses and plays the motion (ticker and video). -->
+            <div class="tp-ticker" id="tp-ticker">
+              <p class="tp-event tp-ticker-run"><span class="tp-ticker-i"><span aria-hidden="true">Men&rsquo;s Rugby World Cup &bull; 1 Oct&ndash;13 Nov &bull; </span><span class="visually-hidden">Men&rsquo;s Rugby World Cup, 1 October to 13 November 2027, </span><span class="tp-count" role="timer" aria-live="off" data-start="2027-10-01T20:45:00+10:00" data-end="2027-11-13T23:59:59+11:00">Counting down</span><span class="tp-sep" aria-hidden="true"> &bull; </span></span><span class="tp-ticker-i" aria-hidden="true">Men&rsquo;s Rugby World Cup &bull; 1 Oct&ndash;13 Nov &bull; <span class="tp-count">Counting down</span> &bull; </span></p>
+            </div>
+            <div class="tp-home-video" role="img" aria-label="Video still: surf rolling in at Bondi Beach">
+              <video class="tp-home-video-v" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
+              <button type="button" class="tp-hero-motion" aria-label="Pause motion"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.25"/><circle cx="12" cy="6.6" r="1.5" fill="currentColor"/><path d="M6.5 9.2 12 10l5.5-.8M12 10v4.2m0 0-2.6 5m2.6-5 2.6 5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
           </section>
 
@@ -879,6 +885,33 @@
   }
   document.addEventListener('visibilitychange', function () { clearTimeout(timer); if (!document.hidden) tick(); });
   tick();
+})();
+</script>
+<script>
+/* Home's hero (15 Dec 2026, Figma Home). The ticker runs at a steady speed whatever its length: the line is there twice, and
+   the strip slides by exactly one copy before starting again, so the join never shows. The round button on the video
+   pauses and plays all the hero's motion (the ticker and, once there is one, the video). */
+(function () {
+  var run = document.querySelector('#tp-phone .tp-ticker-run'), btn = document.querySelector('#tp-phone .tp-hero-motion');
+  var vid = document.querySelector('#tp-phone .tp-home-video-v'), hero = run && run.closest('.tp-home-hero');
+  if (!run || !hero) return;
+  var lastW = 0;
+  function pace() {
+    var one = run.firstElementChild.getBoundingClientRect().width;
+    if (!one || one === lastW) return; // hidden (another tab is showing), or no change
+    lastW = one;
+    var speed = window.matchMedia('(min-width: 1024px)').matches ? 90 : 45; // px a second
+    run.style.setProperty('--tick-d', (one / speed).toFixed(2) + 's');
+  }
+  pace();
+  if (window.ResizeObserver) new ResizeObserver(pace).observe(run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastW = 0; pace(); });
+  if (btn) btn.addEventListener('click', function () {
+    var paused = !hero.classList.contains('is-paused');
+    btn.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion');
+    hero.classList.toggle('is-paused', paused);
+    if (vid && vid.currentSrc) { if (paused) vid.pause(); else vid.play().catch(function () {}); }
+  });
 })();
 </script>
 <script src="concepts-destinations.js"></script>
@@ -1898,8 +1931,8 @@
    column, so it holds at 360px, at 320px, and with whatever system font the wireframe falls back to. This breaks the
    type scale on purpose. Runs again when the width changes, whenever a font finishes loading, and when the countdown's
    text changes (Under way, final Sat 13 Nov is longer than 319 days to go). */
-// The planner's hero and Home's event line (19 Nov) each fit their own column
-[].forEach.call(document.querySelectorAll('#tp-phone .tp-hero-copy, #tp-phone .tp-home-hero-copy'), function (col) {
+// The planner's hero fits its own column (Home's event line runs in the ticker since 15 Dec 2026, so it is not fitted)
+[].forEach.call(document.querySelectorAll('#tp-phone .tp-hero-copy'), function (col) {
   var SETS = [['#tp-hero-title', '.tp-slogan-1, .tp-slogan-2'], ['.tp-event', '.tp-event-l']];
   var stale = false; // a fit was asked for while the column was hidden: do it when the column shows again
   function fit() {

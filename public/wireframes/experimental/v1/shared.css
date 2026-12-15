@@ -3711,12 +3711,21 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 #tp-phone.is-home .tp-body > :not(.tp-top):not(.tp-cap-wrap):not(.tp-home) { display: none !important; }
 .tp-home[hidden] { display: none; }
 .tp-home { padding-bottom: var(--space-2); }
-.tp-home-hero { display: flex; flex-direction: column; gap: var(--space-5); }
-.tp-home-video { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; background-color: var(--c-hero); background-size: cover; background-position: center; }
-.tp-home-video::after { content: none; }
-.tp-home-video-tag { position: absolute; left: var(--space-5); bottom: var(--space-4); display: inline-flex; align-items: center; gap: var(--space-2); padding: 4px 10px; border-radius: var(--radius-pill); background: rgba(17, 17, 17, .72); color: var(--c-on-dark); font-size: var(--fs-xs); font-weight: var(--fw-semi); }
-.tp-home-hero-copy { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-5); padding: 0 var(--space-5); }
-.tp-home-hero-copy > .tp-event { align-self: flex-start; }
+/* Home's hero (15 Dec 2026, Figma Home mobile 414:289 + 414:291, desktop 311:3650 + 839:1623): a Yellow ticker under the bar,
+   then the brand video edge to edge. Phone: ticker 22 Condensed in a 52px band, video 393 x 550. Desktop: ticker 70 Bold
+   Mono in a 141px band, video 1728 x 800 (scaled to the window). The poster is Figma's first frame until the video comes. */
+.tp-home-hero { display: flex; flex-direction: column; }
+.tp-ticker { overflow: hidden; padding: var(--space-3) 0; background: var(--rwc-yellow); color: var(--rwc-black); }
+.tp-ticker .tp-ticker-run { display: flex; width: max-content; margin: 0; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-22); font-weight: var(--rwc-weight-bold); letter-spacing: 0; line-height: 28px; text-transform: uppercase; white-space: nowrap; animation: tp-tick var(--tick-d, 30s) linear infinite; }
+.tp-ticker-i { display: block; padding-right: .3em; }
+.tp-ticker .tp-count { font-variant-numeric: tabular-nums; }
+.tp-home-hero.is-paused .tp-ticker-run { animation-play-state: paused; }
+@keyframes tp-tick { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .tp-ticker .tp-ticker-run { animation: none; } }
+.tp-home-video { position: relative; width: 100%; aspect-ratio: 393 / 550; background: var(--rwc-black) url(../assets/images/hero-bondi-portrait.webp) center / cover no-repeat; }
+.tp-home-video-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tp-hero-motion { position: absolute; right: var(--space-5); bottom: var(--space-5); display: grid; place-items: center; width: 29px; height: 29px; padding: 0; border: 0; border-radius: 50%; background: rgba(40, 41, 38, .2); -webkit-backdrop-filter: blur(25px); backdrop-filter: blur(25px); color: var(--rwc-off-white); cursor: pointer; }
+.tp-hero-motion:hover { background: rgba(40, 41, 38, .4); }
 /* The page's one strong button, full width: dark fill, 40px, a right arrow when it takes you somewhere */
 .tp-home-cta { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: 40px; padding: 0 var(--space-4); border: var(--bw-1) solid var(--c-btn); border-radius: var(--radius-pill); background: var(--c-btn); color: var(--c-on-dark); font: inherit; font-size: var(--fs-lg); font-weight: var(--fw-bold); text-decoration: none; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
 .tp-home-cta[hidden] { display: none; }
@@ -5341,7 +5350,12 @@ span.tp-map-arrow { display: block; }
 
 /* Home on the desktop website (19 Nov): a wide frame for the hero video, so it fits the window */
 @media (min-width: 1024px) {
-  .pv-device #tp-phone.is-home .tp-home-video { aspect-ratio: 16 / 7; }
+  .pv-device #tp-phone.is-home .tp-cap-wrap { margin-bottom: 0; } /* the ticker starts straight under the bar */
+  .pv-device #tp-phone .tp-home-hero { margin-inline: calc(-1 * var(--wide-pad)) calc(-1 * (var(--wide-pad) + var(--rail-span))); }
+  .pv-device #tp-phone .tp-ticker { padding: var(--space-6) 0; }
+  .pv-device #tp-phone .tp-ticker .tp-ticker-run { font-family: var(--rwc-font-mono); font-size: var(--rwc-text-70); line-height: 85px; }
+  .pv-device #tp-phone .tp-home-video { aspect-ratio: 1728 / 800; background-image: url(../assets/images/hero-bondi-wide.webp); }
+  .pv-device #tp-phone .tp-hero-motion { right: 44px; bottom: 44px; }
 }
 
 /* Narrower desktops (1024 to 1279px): the team picker's intro sits above the hand, not beside it */
@@ -5497,7 +5511,6 @@ span.tp-map-arrow { display: block; }
    itself on the right. Buttons size to their label instead of stretching 1,200px; forms and FAQs keep a readable width. */
 @media (min-width: 1024px) {
   .pv-device #tp-phone .tp-home-sec { margin-inline: 0; }
-  .pv-device #tp-phone .tp-home-hero-copy { padding-inline: 0; }
   .pv-device #tp-phone .tp-home-intro { max-width: 40rem; font-size: var(--fs-lg); line-height: 1.5; }
   .pv-device #tp-phone .tp-home-cta { width: auto; min-width: 220px; padding-inline: var(--space-5); justify-self: start; align-self: flex-start; }
   .pv-device #tp-phone .tp-home-foot { margin-inline: calc(-1 * var(--wide-pad)); }
@@ -5510,7 +5523,6 @@ span.tp-map-arrow { display: block; }
   /* Readable widths for reading and typing */
   .pv-device #tp-phone .tp-faq { max-width: 48rem; }
   .pv-device #tp-phone .tp-news { max-width: 30rem; }
-  .pv-device #tp-phone .tp-home-video { border-radius: var(--radius-md); }
 }
 
 /* Low fidelity prototype tab (19 Nov): the desktop website only, in the low fidelity theme only (high fidelity would make
