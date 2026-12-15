@@ -51,6 +51,32 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
 - **Focus states show again** (12 Dec 2026): the project is approved, so `v1/no-focus-ring.css`, which hid them while videos
   were filmed (from 4 Dec 2026), is gone, with Drop goal's `FOCUSRING` token.
 
+### Round 2 of testing (built 14 to 15 Dec 2026, PRs 877 to 892)
+
+The directions given on the round 2 stickies (FigJam Feedback page), one PR each. Copy is placeholder for approval.
+
+- **Home** (`v1/v1-phase.js`, `v1/v1-teams.js`): a tap picks a team and holds the page; a sticky Done row above the plan bar
+  folds the grid into the hand and glides to the matches; Change teams reopens it. Every NSW match sits beside the teams and
+  never clears them. Match cards open the match sheet (`masters/match-sheet`). An interstate-only team gets Full draw on the
+  official site (Home and step 3). Sydney and Newcastle buttons are on the full-screen map only; the Later rounds switch is gone.
+- **The questions** (`v1/v1-flow-c.js`): step 1 tiles have no codes and are 72px; step 2 explains its prefill, a tap moves the
+  nearer end (Reset starts over), the sum line counts later rounds, a dot key, out-of-range cards dimmed; step 3 lists other
+  NSW matches on their days and says who could be in a later round; step 4's outside-NSW choice is a tick box under the search.
+- **Plan bar and page** (`v1/v1-third-half.js`, `v1/v1-narrative.js`): one 12px square a day and "1 match · 4 of 9 days
+  planned"; the collapsed bar opens on a tap only. The small map ignores touch panning on a phone (tap opens it full screen);
+  labels go under or over a pin when they can't sit beside it. A match day opens with one sentence that opens Getting there.
+  The map layer is Fan zones and screenings.
+- **Your plan** (`v1/v1-plan.js`, `masters/plan-day`): three equal tabs with icons; two-day ideas on both days; a ticket
+  outline round the flags of a group match they're going to; List says Match to watch: and shows Change day. Map opens on
+  All days (`mapD = 'all'`), the whole trip with a list under it; the day chips filter it.
+- **Away days**: Watching in NSW instead? (`instead` in the plan-day master, `[data-instead]` in `v1/v1-third-half.js`);
+  `tp.kickAt(f)` gives an interstate kick-off in local time with Sydney time (worked out, to be checked against the official
+  schedule); Played in [city] replaces the dashed Interstate tag.
+- **Move and share**: Change day keeps the part of the day; ideas over an hour from the stay (`FAR_MIN`, `moveFar`) stay off
+  match-day nights; Moved to … and idea Add toasts name the day; the share-options master is one list with no headings (both
+  phases); copied text lists two-day items on both days (`itemWhen`).
+- Tests: mostly in `tests/regression/experimental*.behaviour.spec.js` (the describe blocks named "… after round 2" and tests beside the parts they changed).
+
 ### The plan and the questions
 
 - **One ideas engine** (`v1/v1-third-half.js`: `ilAssign`, `ideasForDay`, `ilAllCands`). The page list and the Your plan

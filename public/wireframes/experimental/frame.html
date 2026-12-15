@@ -984,6 +984,9 @@
       "Open question: the link back reads Read before you go, the grid\u2019s old name; the grid is now Some Post-Match Highlights (Phase 1\u2019s link uses the new name)."
     ] },
     { sel: "#v1-p-team", title: "Home: Pick a team", points: [
+      "Since round 2 of testing (14 Dec 2026): a tap picks a team and the page holds still, so looking at a team no longer moves the page away. Once a team is picked, a Done row sticks above the plan bar; Done folds the grid into the hand of picked teams, the counts tick over and the page glides on to the matches. Change teams opens the grid again.",
+      "Every NSW match sits beside the teams as a pick that adds to them, never clearing them (CLAUDE.md check 2, 14 Dec 2026).",
+      "A team with no NSW match has Full draw on the official site under its matches (here and on step 3), as its later matches are decided by the draw. It opens in a new tab.",
       "The page works without a team, as a visitor with no team is still planning a trip. Everything below shows everything until one is picked, and the quiet line under the section says so.",
       "One tap picks a team and nothing asks for a confirmation, because a pick costs nothing to change and the page answers straight away.",
       "All 24 teams in two groups, Playing in NSW (15) and then Playing elsewhere (9), A to Z in each, so a fan sees at once whether their team is coming here by where it sits, not by a tag on most of the cards (11 Dec 2026, gestalt review). The same groups in the Pick another team sheet.",
@@ -994,7 +997,8 @@
       "Design: the team followed is the first of the planner\u2019s picks. Choosing a team here changes that one and leaves any other teams picked in the planner, which takes several."
     ] },
     { sel: "#ex-wm", title: "Home: The map and match list", points: [
-      "The map is the drawn NSW base map, the one the Plan tab\u2019s trip map uses. It pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium. The map opens full screen from the icon in its corner, growing from where it sits; the cross, Escape or the icon close it, back into its place (2 Dec 2026). Layers (2 Dec 2026, as in Phase 1): Ideas, on from the start, and Fan zones and pubs (sample), each pin opening its details in a sheet, with the plan\u2019s own Add (3 Dec 2026): what is added is saved to the plan and, once days are set, goes into a free day.",
+      "Since round 2 of testing (14 Dec 2026): a match card opens the match sheet (the match-sheet master), the same sheet a match opens in the plan, so it can be added from Home. The Later rounds switch is gone: later rounds are always listed.",
+      "The map is the drawn NSW base map, the one the Plan tab\u2019s trip map uses. It pins the person\u2019s matches, or every NSW match with no team, and fits itself to the pins on show so they are always readable. Its labels stay inside it and clear of each other. A pin shows how many matches are in the list at that stadium. The map opens full screen from the icon in its corner, growing from where it sits; the cross, Escape or the icon close it, back into its place (2 Dec 2026). Layers (2 Dec 2026, as in Phase 1): Ideas, on from the start, and Fan zones and screenings (sample), each pin opening its details in a sheet, with the plan\u2019s own Add (3 Dec 2026): what is added is saved to the plan and, once days are set, goes into a free day.",
       "The list answers when and where: date, teams, venue, city and kick-off in Sydney time. The team\u2019s own matches carry its flag. Later rounds read teams to be decided, because the teams are not drawn yet. On a phone the matches are a row of cards that scrolls sideways to the screen\u2019s edge, the next card peeking, with a dot per card underneath so people can see how many there are and where they are; on desktop Previous and Next sit beside the dots (2 Dec 2026).",
       "Filters (3 Dec 2026, tester feedback): whose matches (all, or the team picked), and Sydney and Newcastle buttons that move only the map, never the list; since 14 Dec 2026 (round 2 of testing) they show on the full screen map only, and the later rounds are always listed after the group matches (the Later rounds switch is gone). Stadium pins are rectangles and idea pins are pills, so the two read apart; the key shows both. A tap on a stadium pin opens its details in a sheet: its picture, the stadium and host city, and its matches in NSW by date, each with the teams, kick-off in Sydney time and Tickets on the official site, the team picked\u2019s marked Your team. The list stays as it was (3 Dec 2026; until then a pin narrowed the list). Whose matches sits between the intro and the map (3 Dec 2026, asked for), so the cards follow straight on from the map and its key; Later rounds sits on the count’s line above the cards, and the city buttons sit on the map. The switch is small and the count short (17 of 17 matches in NSW), so the two share one line on a phone. Pinch zooms the map, and once zoomed in a drag moves it (3 Dec 2026, asked for).",
       "A quiet Tickets on the official site link on every match opens in a new tab, as tickets are only sold there.",
@@ -1062,6 +1066,7 @@
       "Fan zones, addresses, routes and places to stay are sample data, marked in pink with Annotations on."
     ] },
     { sel: ".v1-md-s", at: "tl", title: "Why: A match day is one block", points: [
+      "Since round 2 of testing (14 Dec 2026) the block opens with one sentence: at Newcastle Stadium, kick-off 7:45pm. About 35 min by train from where you’re staying. It opens the Getting there sheet: the route from the named stay (light rail named), journeys to the nearest 5 minutes, clock times to the nearest 15. On a phone the day’s body sits under the date on one left edge, and places near the ground are rows. Times are sample.",
       "Each match day is one block that fits one phone screen, so the user reads the day without scrolling through it.",
       "The block opens with the match and where it is played, as that is why the user is in NSW.",
       "Distance and time are measured from the nearer place they stay, so with two places the figure is the one they will use. Distance is shown as a time, not km (30 Nov 2026): “25 min walk” when walking from the stay is under 40 minutes, otherwise a range from the faster to the slower of public transport and car, “40 min – 1.5 hr away”. Under an hour rounds to 5 minutes, an hour or more to half hours, and one value shows when both round the same. On the ideas list the nearer stay is named (“from Surry Hills”).",
@@ -1088,10 +1093,11 @@
       "The day-by-day ideas stay below it, so the sentence leads without replacing the choices."
     ] },
     { sel: "#v1-tm", at: "tl", title: "Why: One simple, interactive trip map", points: [
+      "Since round 2 of testing (14 Dec 2026): on a phone the small map ignores touch for panning, so one finger scrolls the page past it and a tap opens it full screen, where it pans and pinches. Place names are at full strength, and a name that can't sit beside its pin goes under or over it. It can pan far enough west to show the Blue Mountains.",
       "One map of the trip, the same closed or expanded: expanding only makes it bigger and adds a close cross. The full-screen day-by-day map, its legend and its numbered pins are gone, as they were a third copy of the plan.",
       "It frames the person\u2019s own places (where they stay, each ground or fan zone they are going to, anything added) with nothing closer than 24px to an edge. The other city appears when it is part of the plan or asked for with Show route on map.",
       "Every pin has its name beside it, with no numbers, legend or clusters. A pin whose name would touch another waits for a closer zoom, and Zoom in for more shows while any are waiting.",
-      "Three switches add or remove pins: My plan and Ideas (both on from the start, 9 Dec 2026), Fan zones and pubs. Closed, they sit above the map; expanded, inside it at the top left.",
+      "Three switches add or remove pins: My plan and Ideas (both on from the start, 9 Dec 2026), Fan zones and screenings. Closed, they sit above the map; expanded, inside it at the top left.",
       "Drag to pan, pinch to zoom, plus and minus. A one-finger drag pans the map, so on a phone the page scrolls from outside it. A plain mouse wheel scrolls the page.",
       "A pin opens the same sheet its card or row opens elsewhere, so a place looks the same wherever it is tapped. A ground opens its match; where they stay opens Where you\u2019re staying; a fan zone or pub opens a place sheet, its details marked in pink with Annotations on.",
       "Show on map goes up to the map, rings the pin and leaves a Back to [day] link on it.",
@@ -1178,6 +1184,7 @@
       "Never suggests leaving their own match early, and never a same-day trip to Newcastle or anywhere outside Sydney."
     ] },
     { sel: "#v1-ideas", title: "Ideas for your free time (30 Nov 2026)", points: [
+      "Adding an idea confirms with one sentence naming its day or days (Port Stephens added to Mon 18 and Tue 19 Oct.), with Go to the day (15 Dec 2026, round 2 of testing).",
       "One list, ordered by travel time from where you stay. Each card shows its length, travel time, a one-line description, the suggested day and Add, with the line You can change this later.",
       "The suggested day is a link. It opens Choose a day, a calendar of the stay: each day shows its Morning, Daytime and Night parts as in the plan strip. Free days are solid, busy days are dashed and add the idea as an option, and match days carry the match mark.",
       "An option sits on a day beside what is there. It takes no block, so the strip does not change, and Your free time is full still works as before.",
@@ -1256,6 +1263,7 @@
       "Kick-off times are shown in Sydney time, as that is the time the user will be living on."
     ] },
     { sel: "#pc", title: "Your plan: a calendar of your days (9 Dec 2026)", points: [
+      "Round 2 of testing (14 Dec 2026): Calendar, List and Map are three equal tabs with an icon each; the sentence repeated over the calendar is gone; a two-day idea shows on both its days (second day); a group match they are going to has a ticket outline round its flags, as the later rounds’ diamond does. In List a match they are not going to reads Match to watch:, its flags and diamond sit beside its name, Change day shows on the card (Remove stays in the ⋯ menu), and Outside NSW is a tick box like the map’s.",
       "Replaced the zoomable timeline after the first round of testing: its zoom jumped between ten days and the whole tournament, and nobody could see their trip at once. The timeline, its zoom, the day summary under it and the whole-tournament level are removed.",
       "Your days in weeks under a weekday row, a month at a time, in tall cells. Under each date, small pictures of what is on that day: a match as its two flags and anything planned as its photo. A knockout round is a diamond (10 Dec 2026, asked for; the dates calendar names its later rounds in a line under the month since 11 Dec 2026): on its own when it is on in their days and they are not going, inside a ticket outline when they are. Two fit and more are counted (+1). An empty day shows nothing. Something just planned pops in when the calendar is back in view. No key: the pictures say what they are. Photos are the prototype’s placeholders.",
       "A cell has no frame or fill, so what is on the day (flags, photos) is what the eye lands on (11 Dec 2026, from the gestalt review; until then each state had its own outline, fill or plus). A day with nothing on it has a quieter date; a clash (two matches at once or in two cities, or a planned thing that clashes) keeps a red outline, date and warning mark, and Clash is read out; away says Away at the cell’s foot and its date steps back. Away is a day marked away, or one whose match they are going to is interstate. The whole cell is the button, so there is no plus.",
@@ -1268,6 +1276,7 @@
       "Data: nothing new is invented. A day marked away is kept on this device with the plan."
     ] },
     { sel: "#pc", at: "bl", title: "How a day reads (11 Dec 2026, the clean-up)", points: [
+      "Change day, round 2 of testing (15 Dec 2026): a move keeps the part of the day the idea was in where that part is free. An idea more than an hour from where they stay cannot go on the night of a match day: the calendar greys those days with the reason (it’s 2.5 hr to 3 hr away from Newcastle, too far to get back for the night). After the move one toast says Moved to Mon 18 Oct, night. The one-hour limit and the wording are placeholders.",
       "The day’s sheet and an opened day in the List view share the plan-day master’s parts. In the List view a day is a compact row (13 Dec 2026, see the List point above) and its things are names that open; the day’s sheet shows every card in full. Days are set apart by space and one soft rule, and a day with nothing on it has a greyer date.",
       "No eyebrow over the day: the parts say what kind of day it is, and the day’s sheet keeps the kind of day under its date, now in sentence case.",
       "Each part (Morning, Daytime, Night, Before the match, All day) is a quiet grey label over what is in it. A day has three parts since 12 Dec 2026 (asked for): Morning and Daytime take ideas of a half day or more, Night only ideas made for the night, and a kick-off at 6pm or later is the Night.",
@@ -1283,6 +1292,7 @@
     ] },
 
     { sel: "#rb-map", title: "Your plan on a map (13 Dec 2026, asked for)", points: [
+      "Since 15 Dec 2026 (round 2 of testing) Map opens on All days: the whole trip on one map, with only the plan’s own pins and an arrow off the edge to each interstate city, and Your whole trip listed under it, a row a day. The day chips, styled like the calendar’s dates, filter it to one day. Opened from a day, it opens on that day.",
       "Who it serves: a fan here for the matches, often from interstate or overseas, staying in one place such as Sydney or Newcastle. Their goal is to see the best of NSW around the matches without losing days to travel or missing a kick-off. Map answers the question the other views can’t: does my plan work on the ground?",
       "How it differs. The trip map on the page is for finding things: what is out there, ideas, fan zones and pubs. Calendar shows when things happen and which days are free, and List what each day holds. Map shows where a day takes them: is it sensible, or does it zigzag, and how far is everything from where they stay and from the ground?",
       "One day at a time, from the day chips along the top: a chip for each day with something planned, in date order. Each run of days with nothing planned folds into one slim dashed chip where those days fall, labelled 2 free (or 1 free), unfilled like the hollow marks in List (13 Dec 2026, asked for: the planned days read in sequence without empty days breaking them up, and the empty days still show, with no other tab or toggle). It opens on the first planned day and remembers the chip it was on. On the map: where they stay and the grounds they are going to, every day, as fixed markers; that day’s planned things numbered in the order of the day (Morning, Daytime, Night), joined from where they stay, with the way back fainter. Nothing to browse: no ideas, no switches, no expand.",
@@ -1303,6 +1313,7 @@
       "Data: the stadium travel times (the route from where they stay, or from the city centre) and event-day services are sample data, not real journey times (Mopo, 11 Dec 2026: fine for approval). Copy is placeholder for approval."
     ] },
     { sel: "#pc", at: "br", title: "The day’s sheet (9 Dec 2026)", points: [
+      "Round 2 of testing (15 Dec 2026): a day away at an interstate match has Watching in NSW instead? under the match, which makes it a match to watch (it was a toggle that made a clash). An interstate kick-off reads in local time with Sydney time beside it (12:15pm Adelaide time (12:45pm Sydney time)); daylight saving starts Sun 3 Oct 2027 in NSW, Victoria and SA, not in Queensland or WA. These times are worked out, not taken from the official schedule, so need checking. A place already on the day is not offered again under Watch it at. The date in the sheet’s bar is 20px.",
       "A day on the calendar opens a sheet over the plan with everything on that day, in the list’s order: the match, where to watch it, what is planned, then each open Morning, Daytime and Night. A name drills down to its details and back.",
       "Previous and next sit above the date and name the day they go to; a swipe sideways does the same. The day slides in from the side it comes from, and screen readers hear the date and its place in the trip. Closing puts focus on that day in the calendar.",
       "Something that runs over several days (a two-day idea, a longer trip) is one sheet for all its days.",
@@ -1341,7 +1352,7 @@
     { sel: ".tp-gl-card--2", at: "tl", title: "Why: Fan zones and where to watch", points: [
       "Every fan zone and fan village is listed whatever team the user follows, as fans go for the atmosphere regardless of who is playing.",
       "The button reads “Find the fan zones” with a pin, as “Watch in NSW” with a TV was read as watching on television.",
-      "Pubs and fan zones are a switch on the trip map (Fan zones and pubs), named by venue, as a second map on the page was one map too many. The list of fan zones is on its own article page.",
+      "Pubs and fan zones are a switch on the trip map (Fan zones and screenings), named by venue, as a second map on the page was one map too many. The list of fan zones is on its own article page.",
       "Screenings are offered only for matches the user isn’t at, as offering a pub for a match they are attending contradicts the plan.",
       "On a match day the nearest fan zone appears as somewhere to go before and after, as testers expected match day to cover more than the fixture.",
       "Where a day offers ideas to add, up to two watch zones near where the user stays show a match between teams they are not following, as a free evening is a reason to watch rugby somewhere. The fan village is left out, as it is open for every match on every day."
@@ -1349,6 +1360,7 @@
 
     // Once teams are picked: Your matches
     { sel: "#tp-fc", title: "Version 1: the questions up front", points: [
+      "Round 2 of testing (14 Dec 2026). Step 1: no team codes on the tiles, and tiles 72px tall so Playing elsewhere starts above the fold. Step 2: a note says the days were filled in from their matches; a tap moves the nearer end of the range (Reset starts over); the sum line counts the later rounds; a dot key under the calendar; matches outside the days are dimmed. Step 3: the other NSW matches on their days are listed under their own, not picked; a later-round slot says who could be there (Italy could be here if 2nd in Group C); with none of their matches in NSW, the NSW matches on their days are offered under the empty line. Step 4: Or staying outside of NSW? is a tick box under the search.",
       "On a wide desktop (1280px and up) every question has the same shape: the step count, bar, title and note (and Find and Grid on the first) in a left column, and the answer (the hand of cards, the calendar, the stay choices) in a right column. The question is always read first, and the answer sits on the screen’s centre, with the section tabs and the Back and Next buttons, the plan rail narrowing to make room.",
       "Built from team feedback (the Option C test, now Version 1): the Plan tab asks first. Options A and B were archived on 25 Nov (commit c7f5ce3, docs/archive-options-a-b.md); their addresses open this page.",
       "The Plan tab asks four things in turn (9 Dec 2026): your teams, your days in NSW, which of the matches inside those days you’re going to, and where you’re staying. Who’s coming is not asked (27 Nov 2026).",
@@ -1405,8 +1417,8 @@
       "Used on your teams’ rows, in the match sheet, in Where to watch, on the plan’s day cards and on the map’s route cards.",
       "Interstate matches never carry it."
     ] },
-    { sel: ".tp-tag--away", only: "results", title: "Interstate matches", points: [
-      "A match outside NSW (Perth, Brisbane and so on) stays on the team’s card so its pool is complete, with a dashed Interstate tag naming the city.",
+    { sel: ".tp-wc-where", only: "results", title: "Interstate matches", points: [
+      "A match outside NSW (Perth, Brisbane and so on) stays on the team’s card so its pool is complete, with a plain line, Played in Perth (14 Dec 2026, round 2 of testing: the dashed tag read as an empty slot).",
       "It is left out of the in NSW count, and offers where to watch it in NSW instead."
     ] },
     { sel: "#tp-deck", at: "tl", title: "Why: Matches and what’s on", points: [
@@ -1440,7 +1452,7 @@
 
     { sel: "#tp-pm", title: "Match sheet", points: [
       "Opened from a match on a team card or in the plan. It slides up over a dimmed page.",
-      "Shows the date, Sydney kick-off, venue, city, and In NSW or Interstate.",
+      "Shows the date, kick-off, venue and city. An interstate match says Played in [city] in plain words and gives its kick-off in local time with Sydney time beside it (15 Dec 2026, round 2 of testing).",
       "Add adds that one match, even if neither team is picked (for example, a match your team is not in).",
       "Add [team] to my teams does exactly what picking its card does. It is a toggle: pressed it reads ✓ Wales added to my teams, and pressing again takes the team off. Tapping the match row itself never adds a team.",
       "An interstate match leads with Where to watch it in NSW: fan zones, the village and pubs screening it, each with Add. With none listed: No NSW screenings listed for this match yet.",
@@ -1542,6 +1554,7 @@
       "Pointer users never see it."
     ] },
     { sel: "#tp-tl-toggle", at: "tc", title: "Plan bar", points: [
+      "Since round 2 of testing (14 Dec 2026) the bar is one 12px square a day, filled when that day has something planned, over one line: 1 match · 4 of 9 days planned. On desktop the squares keep their size. The collapsed bar opens on a tap only; a swipe on it scrolls the page. Older points below about the strip, dots and team codes describe the bar before then.",
       "Pinned to the foot of the screen: 96px tall on a phone, so the end dates on its bottom row clear a phone’s rounded corners, and 88px in the desktop layout (3 Dec 2026). In the planner it rises into view shortly after the page loads, even when empty (Your plan, No matches yet), so the plan is seen before anything is in it. On Home it shows once something is picked; on Play it steps aside.",
       "Top row: your teams (flags and codes for two or more, up to four then +N; full names for screen readers), or No team picked (it said Every NSW match, though nothing is assumed with no team; 9 Dec 2026). Under it one line of two counts a person can check: every match they’re going to, interstate ones too, and everything else on the plan (2 matches · 3 things planned, or nothing planned yet). It replaced 0 of 7½ free days planned · 1 match, which did not add up in testing. On the right, a pill reading Your plan, or Your plan (3) with the count of things added.",
       "Second row: the total by the page’s one counting rule (3 group matches · 1 in NSW). With days set, the NSW figure counts only matches inside them, or says none in your days.",
@@ -1652,6 +1665,7 @@
       "Reduced motion: no slide or scale."
     ] },
     { sel: "#tp-ss .tp-ss-list", title: "Share and export options", points: [
+      "One list since 15 Dec 2026 (round 2 of testing): the Share, Keep a copy and Open in your apps headings are gone, as the rows say what they do. A two-day idea is listed on both its days in the copied text (Mon 18 and Tue 19 Oct: Port Stephens). This is the share-options master, so Phase 1 changed too.",
       "Share (26 Nov 2026) opens the phone’s own share sheet with the plan as text. Where the browser has none, the plan is copied instead. The export choices below are unchanged.",
       "Copy link (27 Nov 2026): a link that opens this plan as it is now, in any browser. The plan travels in the link itself; nothing is stored on a server, so later changes need a new link. Opening one replaces any plan already in that browser.",
       "Everything in the plan, in date order: matches (interstate marked), days in NSW and what was added.",

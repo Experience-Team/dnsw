@@ -21,7 +21,7 @@
   function px(ll) { return core.px(ll); }
 
   /* ---------- The layers ----------
-     Two switches over the map: Ideas, on from the start, and Fan zones and pubs. Ideas are the destination pages' places
+     Two switches over the map: Ideas, on from the start, and Fan zones and screenings. Ideas are the destination pages' places
      (concepts-destinations.js, with their points in concepts-geo.js); fan zones and pubs are sample (window.__G__FanSpots). They show
      where the map is looking: the map frames the stadiums on show and, while Ideas is on, their cities' ideas (3 Dec 2026), and an idea or fan spot inside that view gets a small
      pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
