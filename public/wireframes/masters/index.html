@@ -285,6 +285,9 @@
         { name: 'Welcome', src: 'welcome/', what: 'The block under the hero: Welcome to The Third Half in small capitals over the welcome in big Bold type, on Yellow with a Purple and an Orange strip at the sides (Figma 571:5060).',
           quiet: 'No settings. Figma has the desktop only; the phone is scaled down from it.',
           bed: { c: 'welcome', sel: '#tp-home-welcome', toggles: [] } },
+        { name: 'Team fan', src: 'team-fan/', what: 'Pick a team as a fan of the 24 team cards (Figma 651:2432): the name big and faint behind them while pointing at a card, or the one team picked (gone with two or more), a quiet Find a team search, and whatever the page puts under it (Phase 2: Clear teams and Done).',
+          quiet: 'Here a tap picks or unpicks, as on the pages. Phone (ours, Figma has desktop only): a row that scrolls sideways. Each page keeps its own picking: one team in Phase 1, several with Done in Phase 2.',
+          bed: { c: 'team-fan', sel: '#mb-team-fan', toggles: [] } },
         { name: 'Ticker', src: 'ticker/', what: 'A band of very big Mono capitals running sideways without end, Black with its last words in Yellow or Orange (Figma Ticker). Any element with data-tk becomes one; At a glance has three.',
           quiet: 'No settings. Shown here on Purple, as At a glance uses it. Figma has the desktop only (180px); the phone is ours (60px).',
           bed: { c: 'ticker', sel: '#mb-ticker', toggles: [] } },
@@ -330,7 +333,7 @@
       items: [
         { name: 'Hero', what: 'The picture and headline at the top of Home.', live: same('.tp-home-hero') },
         { name: 'Welcome', what: 'Welcome to The Third Half and its intro.', live: same('#tp-home-welcome') },
-        { name: 'Pick a team', what: 'Pick the team to follow. Phase 1 rewrites the page around it; Phase 2 also keeps its planner teams.', live: { phase1: '#v2-p1-team', experimental: '#v1-p-team' } },
+        { name: 'Pick a team', what: 'The section around the team fan: Phase 1 follows one team and rewrites the page around it; Phase 2 picks several, with Done, and keeps its planner teams.', live: { phase1: '#v2-p1-team', experimental: '#v1-p-team' } },
         { name: 'Share card', what: 'Phase 1: Take your plan with you. Phase 2: Going with friends?', live: same('#tp-home-share') },
         { name: 'Get Rugby World Cup updates', what: 'The newsletter sign-up.', live: same('#tp-home-news') },
         { name: 'Footer', what: 'Sydney.com’s links and the acknowledgement.', live: same('footer.tp-home-foot') },

@@ -1,7 +1,7 @@
 // Experimental (public/wireframes/experimental/frame.html), Home: the agreed sections in order, and finding a place in a sheet. Split from experimental.behaviour.spec.js on 2 Dec 2026;
 // every test keeps its name. Self-contained: it does not use helpers.js's page set-up, which targets Version 1.
 import { test, expect } from '@playwright/test';
-import { settled } from './helpers.js';
+import { settled, fanClick } from './helpers.js';
 import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 
 // 1 Dec 2026: the sections that render on Home, in order, on a phone and on desktop. The retired sections (the first planner
@@ -141,7 +141,7 @@ test.describe('Phase 2: the team picked, and the precincts for it', () => {
     await tile(page, 'Wales').click();
     await expect(page.locator('[data-v1-clear]')).toHaveCount(0);
     await tile(page, 'Scotland').click();
-    await expect(page.locator('#v1-p-team-title')).toHaveText('Pick a team');
+    await expect(page.locator('#v1-p-team-title')).toHaveText('Plan your third half');
     await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'false');
     await expect(tile(page, 'Scotland')).toBeFocused();
     await expect(page.locator('[data-v1-clear]')).toHaveCount(0);
@@ -198,7 +198,7 @@ test.describe('Phase 2: Your plan\'s bar on Home opens the planner', () => {
     test(`with a team picked and the questions not yet answered (${size.width} wide)`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
-      await page.locator('#v1-p-pick [data-v1-team="Uruguay"]').click();
+      await fanClick(page, page.locator('#v1-p-pick [data-v1-team="Uruguay"]'));
       const bar = page.locator('#tp-tl-toggle');
       await expect(bar).toBeVisible();
       await bar.click();
@@ -216,12 +216,12 @@ test.describe('Phase 2: Pick another team', () => {
   test('a tap on a team holds the page; Done folds the grid into the hand, the counts tick up and it glides to their matches; Change teams opens the grid again', async ({ page }) => {
     await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
     await tile(page, 'France').scrollIntoViewIfNeeded();
-    const y0 = await tile(page, 'France').evaluate((e) => e.getBoundingClientRect().top);
+    const y0 = await tile(page, 'France').evaluate((e) => e.parentElement.getBoundingClientRect().top);   // the card's place (a picked card lifts)
     await tile(page, 'France').click();
     await tile(page, 'Japan').click();
     await expect(tile(page, 'Japan')).toHaveAttribute('aria-pressed', 'true');
     await settled(page);
-    expect(Math.abs((await tile(page, 'France').evaluate((e) => e.getBoundingClientRect().top)) - y0)).toBeLessThanOrEqual(1);
+    expect(Math.abs((await tile(page, 'France').evaluate((e) => e.parentElement.getBoundingClientRect().top)) - y0)).toBeLessThanOrEqual(1);
     // the Done row sits pinned above the plan bar, in view, with Clear teams beside it
     const doneB = page.locator('[data-v1-done]');
     await expect(doneB).toHaveText('Done, see their matches');
@@ -264,7 +264,7 @@ test.describe('Phase 2: Pick another team', () => {
   });
   test('not on desktop', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
-    await tile(page, 'France').click();
+    await fanClick(page, tile(page, 'France'));
     await expect(page.locator('#v1-p-pick [data-open="team"]')).toBeHidden();
   });
 });

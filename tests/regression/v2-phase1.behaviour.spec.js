@@ -58,11 +58,9 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   test('with no team every section still works and shows everything', async ({ page }) => {
     await home(page);
     await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);
-    // grouped, not tagged (11 Dec 2026, gestalt review): 15 teams under Playing in NSW, 9 under Playing elsewhere
-    await expect(page.locator('#v2-p1-pick .v2-p1-grp')).toHaveText(['Playing in NSW', 'Playing elsewhere']);
-    await expect(page.locator('#v2-p1-pick .v2-p1-grid').nth(0).locator('.v2-p1-t')).toHaveCount(15);
-    await expect(page.locator('#v2-p1-pick .v2-p1-grid').nth(1).locator('.v2-p1-t')).toHaveCount(9);
-    await expect(page.locator('#v2-p1-pick .v2-p1-t-nsw')).toHaveCount(0);
+    // the team fan (16 Dec 2026, Figma 651:2432): one card per team, each with its code, and a search
+    await expect(page.locator('#v2-p1-pick .tf-card .tf-code')).toHaveCount(24);
+    await expect(page.locator('#v2-p1-pick .tf-find-in')).toHaveAttribute('placeholder', 'Find a team');
     await expect(page.locator('#v2-p1-quiet')).toHaveText('No team? Everything below works without one.');
     await expect(rows(page)).toHaveCount(17);
     await expect(page.locator('#v2-p1-regions > li')).toHaveCount(7);
@@ -94,7 +92,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);
     await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#v2-p1-change')).toHaveCount(0);                    // no Change: a tap on another team switches
-    expect(await page.evaluate(() => document.getElementById('v2-p1-card').getBoundingClientRect().top > document.querySelector('#v2-p1-pick .v2-p1-grid').getBoundingClientRect().bottom)).toBe(true);
+    expect(await page.evaluate(() => document.getElementById('v2-p1-card').getBoundingClientRect().top > document.querySelector('#v2-p1-pick .tf-fan').getBoundingClientRect().bottom)).toBe(true);
     await expect(pick(page, 'France')).toBeFocused();
     await expect.poll(() => page.evaluate(() => Math.round(document.getElementById('v2-p1-card').getBoundingClientRect().top - document.querySelector('.tp-body').getBoundingClientRect().top))).toBeLessThan(140);
     await expect(page.locator('#v2-p1-pick .v2-p1-pms').first()).toContainText('France v Samoa');
@@ -125,7 +123,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('[data-v2-clear]')).toHaveText('Follow no team');
     await pick(page, 'Scotland').scrollIntoViewIfNeeded();
     await pick(page, 'Scotland').click();
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('Pick a team');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
     await expect(pick(page, 'Scotland')).toHaveAttribute('aria-pressed', 'false');
     await expect(pick(page, 'Scotland')).toBeFocused();
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual([]);
@@ -144,7 +142,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await page.locator('[data-v2-clear]').scrollIntoViewIfNeeded();
     const before = await bodyTop(page);
     await page.locator('[data-v2-clear]').click();
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('Pick a team');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
     expect(Math.abs((await bodyTop(page)) - before)).toBeLessThanOrEqual(2);
     await expect(rows(page)).toHaveCount(17);
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual([]);
@@ -184,7 +182,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');
     await home(page);
     await page.goto(url('team=Atlantis'));
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('Pick a team');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
   });
 
   test('picking animates the change, and with reduced motion it switches without animation', async ({ page }) => {
@@ -355,13 +353,26 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('.tp-foot-promo')).toHaveCount(0);
   });
 
-  test('the team grid\'s cards are one height in each group, on a phone and on desktop', async ({ page }) => {
-    for (const size of [PHONE, { width: 1440, height: 900 }]) {
-      await home(page, 'reset', size);
-      // Two groups since 11 Dec 2026 (gestalt review): each grid's rows take its tallest card
-      const hs = await page.locator('#v2-p1-pick .v2-p1-grid').evaluateAll((gs) => gs.map((g) => new Set([...g.querySelectorAll('.v2-p1-t')].map((e) => Math.round(e.getBoundingClientRect().height))).size));
-      expect(hs).toEqual([1, 1]);
-    }
+  test('the team fan: the name behind follows the card pointed at, stays for one team picked and goes with none; the search keeps only matches on a phone', async ({ page }) => {
+    await home(page, 'reset', { width: 1440, height: 900 });
+    const bg = page.locator('#v2-p1-pick .tf-bg-t');
+    await expect(bg).toHaveText('');
+    const wal = pick(page, 'Wales');
+    await wal.scrollIntoViewIfNeeded();
+    const pt = await wal.evaluate((el) => { const r = el.getBoundingClientRect(); for (let y = r.top + 6; y < r.bottom; y += 6) for (let x = r.left + 6; x < r.right; x += 6) { const a = document.elementFromPoint(x, y); if (a && a.closest('.tf-card') === el) return { x, y }; } return null; });
+    await page.mouse.move(pt.x, pt.y, { steps: 4 });
+    await expect(bg).toHaveText('Wales');
+    await page.mouse.click(pt.x, pt.y);
+    await page.mouse.move(5, 5);
+    await expect(bg).toHaveText('Wales');                // one team picked: its name stays
+    await home(page, 'reset', PHONE);
+    await page.locator('#v2-p1-pick .tf-find-in').fill('new');
+    await expect(page.locator('#v2-p1-pick .tf-li:visible')).toHaveCount(1);
+    await expect(page.locator('#v2-p1-pick .tf-bg-t')).toHaveText('New Zealand');
+    await page.locator('#v2-p1-pick .tf-find-in').press('Enter');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following New Zealand');
+    await expect(page.locator('#v2-p1-pick .tf-find-in')).toHaveValue('');
+    expect(await page.evaluate(() => { const b = document.querySelector('#tp-phone .cn-body'); return b.scrollWidth - b.clientWidth; })).toBeLessThanOrEqual(0);
   });
 
   test('on desktop, Your plan floats at the bottom right, 20px in from the corner', async ({ page }) => {
@@ -386,9 +397,9 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await page.setViewportSize({ width: 900, height: 800 });
     await page.goto('/wireframes/prototype-pick-your-team-desktop.html?reset');
     const fr = page.frameLocator('#dk-frame');
-    await expect(fr.locator('#v2-p1-pick .v2-p1-t').first()).toBeVisible();
+    await expect(fr.locator('#v2-p1-pick .tf-card').first()).toBeVisible();
     const f = page.frames().find((x) => /v2-frame/.test(x.url()));
-    expect(await f.evaluate(() => [innerWidth, getComputedStyle(document.querySelector('.v2-p1-grid')).gridTemplateColumns.split(' ').length])).toEqual([1440, 6]);
+    expect(await f.evaluate(() => [innerWidth, getComputedStyle(document.querySelector('.tf-li')).position])).toEqual([1440, 'absolute']);   // the desktop fan
   });
 
   // 1 Dec 2026: the sections that render, in order, on a phone and on desktop, with no team and with one

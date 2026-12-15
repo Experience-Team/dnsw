@@ -83,6 +83,7 @@
     'play-section': '<section class="tp-home-sec" id="tp-home-kick"></section>',
     'welcome': '<section class="tp-home-sec tp-home-welcome" id="tp-home-welcome"></section>',
     'ticker': '<section class="tp-home-sec" id="mb-ticker" style="margin-inline:0;padding:52px 0;background:var(--rwc-purple)"><div data-tk="Adventure|starts here" data-tk-tone="orange"></div></section>',
+    'team-fan': '<section class="tp-home-sec" id="mb-team-fan"><h3 class="tp-sec-title">Plan your third half</h3><p class="tp-home-intro">Pick your teams, see their matches, and plan your NSW days around game time.</p><div id="mb-team-fan-in"></div></section>',
     'glance': '<section class="tp-home-sec" id="tp-home-glance"></section><section class="tp-home-sec" id="tp-home-faq"><h3 class="tp-sec-title" id="tp-home-faq-title">Rugby World Cup 2027 FAQs</h3></section>',
     'nsw-basemap': '<section class="tp-home-sec" id="v2-bm"><div class="v2-wm-map v2-bm-map"><div class="v2-wm-map-in"></div><div class="v2-wm-names"></div></div></section>',
     'header': '<header class="tp-top" id="v2-top"></header>',
@@ -386,6 +387,13 @@
       if (C === 'sheet-frame') sheetDemo();
       if (C === 'plan-day') planDay();
       if (C === 'match-sheet') matchSheet();
+      // The team fan with no page behind it: a tap picks or unpicks, as the pages do, and the fan is drawn again
+      if (C === 'team-fan' && window.TeamFan) {
+        var tfEl = document.getElementById('mb-team-fan-in'), tfPicked = [];
+        var tfDraw = function () { tfEl.innerHTML = window.TeamFan.html({ teams: ['Argentina', 'France', 'Italy', 'Scotland', 'Georgia', 'Samoa', 'Canada', 'Romania', 'Tonga', 'Spain', 'New Zealand', 'Australia', 'Fiji', 'Ireland', 'South Africa', 'Japan', 'Chile', 'Portugal', 'Hong Kong China', 'Uruguay', 'USA', 'Wales', 'England', 'Zimbabwe'], picked: tfPicked, attr: 'data-mb-team' }); window.TeamFan.after(tfEl); };
+        window.TeamFan.wire(tfEl); tfDraw();
+        tfEl.addEventListener('click', function (e) { var t = e.target.closest('[data-mb-team]'); if (!t) return; var n = t.getAttribute('data-mb-team'), i = tfPicked.indexOf(n); if (i > -1) tfPicked.splice(i, 1); else tfPicked.push(n); tfDraw(); });
+      }
       // Share and export options with a sample plan, as a page hands over what its plan holds
       if (C === 'share-options' && window.v2Share) {
         var SAMPLE = 'Your plan: Rugby World Cup 2027 in NSW (following Wales)\n\nMatches\n- Wales v Fiji: Sun 3 Oct, 3:15pm Sydney time \u00b7 Sydney Football Stadium, Sydney\n\nPlaces\n- The Rocks: a walk by the harbour';

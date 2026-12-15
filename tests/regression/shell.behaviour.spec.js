@@ -40,7 +40,9 @@ test.describe('Prototype viewer', () => {
     await expect(tab(page, 3)).toHaveAttribute('aria-current', 'page');
     await expect(desk(page, 3).locator('#v1-p-team')).toBeVisible();           // Phase 2's Home, in its own folder
     expect(await page.locator('#sh-f2').getAttribute('src')).toBeNull();
-    await desk(page, 3).locator('#v1-p-pick button').first().click();
+    await desk(page, 3).locator('#v1-p-pick button').first().press('Enter'); // the next card in the fan covers most of it
+    await expect(desk(page, 3).locator('#v1-p-pick button').first()).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('exp:')))).toBe(true);
     const keys = await page.evaluate(() => Object.keys(localStorage));
     expect(keys.some((k) => k.startsWith('exp:'))).toBe(true);
     expect(keys.some((k) => k.startsWith('flow-c:') || k.startsWith('v2:'))).toBe(false);

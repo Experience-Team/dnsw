@@ -114,3 +114,19 @@ export async function picked(page) {
   // the card's label adds ", plays in NSW" for a team with a match in NSW (always, since 26 Nov 2026): the name is what is asked
   return page.locator('#tp-phone .tp-card2[aria-pressed="true"]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label').replace(/, plays in NSW$/, '')));
 }
+
+// The team fan (masters/team-fan, 16 Dec 2026): on desktop the cards overlap, so a person clicks the part of a card that shows.
+// This finds a point on the card that is not covered and clicks there, as the mouse would.
+export async function fanClick(page, loc) {
+  await loc.scrollIntoViewIfNeeded();
+  const pt = await loc.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    for (let y = r.top + 6; y < r.bottom; y += 6) for (let x = r.left + 6; x < r.right; x += 6) {
+      const at = document.elementFromPoint(x, y); if (at && at.closest('.tf-card') === el) return { x, y };
+    }
+    return null;
+  });
+  if (!pt) throw new Error('no visible part of the card to click');
+  await page.mouse.move(pt.x, pt.y, { steps: 4 });
+  await page.mouse.click(pt.x, pt.y);
+}

@@ -57,18 +57,18 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     }
   });
 
-  test('Pick a team is a grid of all 24 teams: six to a row on a desktop and three on a phone', async ({ page }) => {
+  test('Pick a team is a fan of all 24 teams on a desktop and a row that scrolls sideways on a phone (16 Dec 2026, Figma 651:2432)', async ({ page }) => {
     await page.setViewportSize(WIDE);
     await page.goto(v2url());
     await expect(phone(page)).toBeVisible();
     await toSection(page, 'v2-p1-team');
-    const rowsOf = () => page.locator('#v2-p1-pick .v2-p1-t').evaluateAll((els) => { const ys = els.map((e) => Math.round(e.getBoundingClientRect().top)); return { n: els.length, perRow: ys.filter((y) => y === ys[0]).length }; });
-    expect(await rowsOf()).toEqual({ n: 24, perRow: 6 });
+    const shape = () => page.locator('#v2-p1-pick .tf-card').evaluateAll((els) => ({ n: els.length, turned: els.filter((e) => getComputedStyle(e).transform !== 'none').length, scrolls: getComputedStyle(els[0].closest('.tf-fan')).overflowX }));
+    expect(await shape()).toEqual({ n: 24, turned: 24, scrolls: 'visible' });
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.reload();
     await expect(phone(page)).toBeVisible();
     await toSection(page, 'v2-p1-team');
-    expect(await rowsOf()).toEqual({ n: 24, perRow: 3 });
+    expect(await shape()).toEqual({ n: 24, turned: 0, scrolls: 'auto' });
   });
 
 });

@@ -1,0 +1,64 @@
+/* COPY of masters/team-fan/team-fan.css for Phase 1 (v2-), made 2026-12-16 by npm run component:copy. Don't edit: change the master and copy again. master:b86b667787ad copy:b86b667787ad */
+/* Team fan (masters/team-fan, 16 Dec 2026; Figma 651:2432): see team-fan.js. Reads the page's Figma tokens (--rwc-*).
+   Phone: the cards in a row that scrolls sideways to the screen's edge, 96 by 154. Desktop: Figma's arc of 24 cards, 148 by 238,
+   from -38 to 38 degrees (Figma's 44 ran past the column) round a point 650px below them; a card pointed at lifts 24px along its own line, a picked one 40px with a
+   tick. The name behind is Mono Black at Figma's 5% Black, up to 374px (desktop) and fitted to the width. */
+#tp-phone .tf { position: relative; display: flex; flex-direction: column; align-items: stretch; margin-top: var(--space-5); }
+#tp-phone .tf-bg { position: absolute; left: 0; right: 0; top: 64px; z-index: 0; margin: 0; overflow: hidden; pointer-events: none; text-align: center; --tf-bg-max: 120px; }
+#tp-phone .tf-bg-t { display: block; font-family: var(--rwc-font-mono); font-size: var(--tf-bg, 120px); font-weight: 900; line-height: 1; letter-spacing: -.07em; text-transform: uppercase; white-space: nowrap; color: rgba(40, 41, 38, .05); }
+#tp-phone .tf[data-tf-n] .tf-bg-t:empty { display: none; }
+#tp-phone .tf-find { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--space-2, 8px); align-self: flex-start; width: min(100%, 240px); border-bottom: 1px solid rgba(40, 41, 38, .2); color: var(--rwc-black); }
+#tp-phone .tf-find:focus-within { border-bottom-color: var(--rwc-black); }
+#tp-phone .tf-find-i { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: .6; }
+#tp-phone .tf-find-in { flex: 1; min-width: 0; height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--rwc-text-16); color: inherit; outline: none; -webkit-appearance: none; appearance: none; }
+#tp-phone .tf-find-in::placeholder { color: rgba(40, 41, 38, .55); }
+#tp-phone .tf-find-in::-webkit-search-cancel-button { -webkit-appearance: none; }
+/* Phone: a row that scrolls sideways, edge to edge, the first card on the margin */
+#tp-phone .tf-fan { position: relative; z-index: 1; display: flex; gap: var(--space-2, 8px); margin: var(--space-3) calc(-1 * var(--space-5)) 0; padding: 20px var(--space-5) var(--space-3); list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-5); scrollbar-width: none; }
+#tp-phone .tf-fan::-webkit-scrollbar { display: none; }
+#tp-phone .tf-li { flex: none; scroll-snap-align: start; }
+#tp-phone .tf-card { position: relative; display: block; width: 96px; height: 154px; padding: 0; border: 0; border-radius: 15px; background: var(--rwc-black); cursor: pointer; transition: transform .22s cubic-bezier(.2, .7, .2, 1), opacity .2s ease; -webkit-tap-highlight-color: transparent; }
+#tp-phone .tf-art { position: absolute; inset: 0; border-radius: inherit; background-size: cover; background-position: center; }
+/* The team's name on a purple label at the card's left edge (Mopo, 16 Dec 2026: names in place of Figma's codes); a long name wraps, each line labelled */
+#tp-phone .tf-code { position: absolute; left: 0; top: 13%; max-width: calc(100% - 8px); text-align: left; color: #fff; font-family: var(--rwc-font-condensed); font-size: 14px; font-weight: var(--rwc-weight-bold); line-height: 18px; }
+#tp-phone .tf-code > span { padding: 1px 4px; background: var(--rwc-purple); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+#tp-phone .tf-tick { position: absolute; right: 6px; bottom: 6px; display: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--rwc-black); }
+#tp-phone .tf-tick svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.2; }
+#tp-phone .tf-card.is-on { transform: translateY(-12px); box-shadow: 0 0 0 3px var(--rwc-black); }
+#tp-phone .tf-card.is-on .tf-tick { display: grid; }
+#tp-phone .tf-card.is-out { opacity: .15; pointer-events: none; }
+/* On a phone a search keeps only the teams that match, so they come to the front of the row */
+#tp-phone .tf-li:has(> .is-out) { display: none; }
+#tp-phone .tf-card.is-first { box-shadow: 0 0 0 3px var(--rwc-purple); }
+#tp-phone .tf-card:focus-visible { outline: 3px solid var(--rwc-black); outline-offset: 3px; }
+#tp-phone .tf-card:active { transform: scale(.97); }
+#tp-phone .tf-card.is-on:active { transform: translateY(-12px) scale(.97); }
+/* Desktop: Figma's fan */
+@media (min-width: 1024px) {
+  /* The section's heading and intro centred over the fan, as Figma (the heading at Figma's 70) */
+  .pv-device #tp-phone .tp-home-sec:has(.tf) > .tp-sec-title, .pv-device #tp-phone .tp-home-sec:has(.tf) > .tp-home-intro { text-align: center; }
+  .pv-device #tp-phone .tp-home-sec:has(.tf) > .tp-sec-title { font-size: var(--rwc-text-70); line-height: 1.2; }
+  .pv-device #tp-phone .tp-home-sec:has(.tf) > .tp-home-intro { max-width: none; font-size: var(--rwc-text-22); }
+  .pv-device #tp-phone .tf { align-items: center; margin-top: var(--space-6); }
+  /* The name behind runs the window's width, high enough to show above the arc; the fan keeps its own width */
+  .pv-device #tp-phone .tf-bg { left: 50%; right: auto; width: 100vw; transform: translateX(-50%); top: -100px; --tf-bg-max: 520px; }
+  /* The name behind is wider than the column: the page itself never scrolls sideways */
+  .pv-device #tp-phone .tp-body:has(.tf) { overflow-x: hidden; }
+  .pv-device #tp-phone .tf-find { align-self: center; }
+  /* "No team?" centred under the fan, like the heading over it */
+  .pv-device #tp-phone .tp-home-sec:has(.tf) .v1-p-quiet, .pv-device #tp-phone .tp-home-sec:has(.tf) .v2-p1-quiet { text-align: center; }
+  .pv-device #tp-phone .tf-fan { display: block; width: 100%; max-width: 1300px; height: 520px; margin: var(--space-6) auto 0; padding: 0; overflow: visible; scroll-snap-type: none; }
+  .pv-device #tp-phone .tf-li:has(> .is-out) { display: block; }
+  .pv-device #tp-phone .tf-li { position: absolute; pointer-events: none; left: calc(50% - 74px); top: 48px; --tf-a: calc(-38deg + 76deg * var(--tf-i) / (var(--tf-n) - 1)); }
+  .pv-device #tp-phone .tf-card { pointer-events: auto; width: 148px; height: 238px; border-radius: 23px; transform-origin: 50% calc(100% + 650px); transform: rotate(var(--tf-a)); }
+  /* In the arc only each card's left strip shows, so the name runs up that edge, read bottom to top */
+  .pv-device #tp-phone .tf-code { top: auto; bottom: 20px; max-width: none; font-size: 20px; line-height: 26px; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .pv-device #tp-phone .tf-code > span { padding: 4px 1px; }
+  .pv-device #tp-phone .tf-tick { right: 10px; bottom: 10px; width: 30px; height: 30px; }
+  .pv-device #tp-phone .tf-card:hover, .pv-device #tp-phone .tf-card:focus-visible, .pv-device #tp-phone .tf-card.is-first { transform: rotate(var(--tf-a)) translateY(-24px); z-index: 2; }
+  .pv-device #tp-phone .tf-card.is-on { transform: rotate(var(--tf-a)) translateY(-40px) scale(1.08); z-index: 3; }
+  .pv-device #tp-phone .tf-card.is-on:hover { transform: rotate(var(--tf-a)) translateY(-48px) scale(1.08); }
+  .pv-device #tp-phone .tf-card:active { transform: rotate(var(--tf-a)) translateY(-20px) scale(.98); }
+  .pv-device #tp-phone .tf-li:has(.tf-card:hover), .pv-device #tp-phone .tf-li:has(.tf-card:focus-visible) { z-index: 30; }
+  .pv-device #tp-phone .tf-li:has(.tf-card.is-on) { z-index: 20; }
+}

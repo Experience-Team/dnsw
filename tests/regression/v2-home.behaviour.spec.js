@@ -192,10 +192,10 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-play')).toBeHidden();
   });
 
-  test('Pick a team reads Tap your team before anyone has picked, with the quiet line, and nothing to clear', async ({ page }) => {
+  test('Pick a team reads Pick your team before anyone has picked, with the quiet line, and nothing to clear', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    await expect(page.locator('#v2-p1-team-intro')).toContainText('Tap your team');
+    await expect(page.locator('#v2-p1-team-intro')).toContainText('Pick your team');
     await expect(page.locator('#v2-p1-quiet')).toHaveText('No team? Everything below works without one.');
     await expect(page.locator('[data-v2-clear]')).toHaveCount(0);   // nothing to clear yet
   });

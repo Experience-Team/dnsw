@@ -109,6 +109,7 @@
 <link rel="stylesheet" href="v2/v2-welcome.css" /><!-- Welcome: a copy of masters/welcome (15 Dec 2026) -->
 <link rel="stylesheet" href="v2/v2-ticker.css" /><!-- Ticker: a copy of masters/ticker (15 Dec 2026) -->
 <link rel="stylesheet" href="v2/v2-glance.css" /><!-- At a glance: a copy of masters/glance (15 Dec 2026) -->
+<link rel="stylesheet" href="v2/v2-team-fan.css" /><!-- Team fan: a copy of masters/team-fan (16 Dec 2026) -->
 <link rel="stylesheet" href="v2/v2-where-the-matches.css" />
 <link rel="stylesheet" href="v2/v2-play-section.css" />
 <link rel="stylesheet" href="v2/v2-where-the-matches-layers.css" />
@@ -218,8 +219,8 @@
           <!-- Pick a team (Phase 1, 29 Nov 2026): all 24 teams in two groups by where they play (11 Dec 2026), one tap picks, no confirm step. Once picked the
                section is "You're following [team]" with a Change link and their matches. Drawn and run by v2/v2-phase1.js -->
           <section class="tp-home-sec v2-p1-team" id="v2-p1-team" aria-labelledby="v2-p1-team-title">
-            <h2 class="tp-sec-title" id="v2-p1-team-title" tabindex="-1">Pick a team</h2>
-            <p class="tp-home-intro" id="v2-p1-team-intro">Tap your team and this page fits itself around them.</p>
+            <h2 class="tp-sec-title" id="v2-p1-team-title" tabindex="-1">Plan your third half</h2>
+            <p class="tp-home-intro" id="v2-p1-team-intro">Pick your team and see their matches, in NSW and beyond.</p>
             <div class="v2-p1-pick" id="v2-p1-pick"></div>
             <p class="v2-p1-quiet" id="v2-p1-quiet">No team? Everything below works without one.</p>
           </section>
@@ -504,6 +505,7 @@
 <script src="v2/v2-where-the-matches-layers.js"></script>
 <script src="v2/v2-where-the-matches.js"></script>
 <script src="v2/v2-go-beyond.js"></script>
+<script src="v2/v2-team-fan.js"></script><!-- Team fan: the shared Pick a team cards (masters/team-fan, 16 Dec 2026), this page's own copy, before the script that draws it -->
 <script src="v2/v2-phase1.js"></script><!-- Phase 1 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, Your plan) -->
 <script>
 /* Reset prototype and ?reset: clear every key this version saved (v2:, in both stores), leaving the viewer's own
