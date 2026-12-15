@@ -193,11 +193,10 @@ test.describe('Version 2', () => {
       'Sat 9 Oct, 7:45pm Sydney time · Brisbane',
       'Sun 17 Oct, 7:45pm Sydney time \u00b7 Sydney Football Stadium, Sydney',
     ]);
-    // the two interstate matches carry the dashed Interstate tag by the name; the NSW one doesn't
+    // the two interstate matches carry the Interstate tag by the name (a Black 5% tag since the hi-fi catch-up, 15 Dec 2026); the NSW one doesn't
     const tags = sv.locator('.v2-sv-row--match .tp-tag--away');
     await expect(tags).toHaveText(['Interstate', 'Interstate']);
-    expect(await tags.first().evaluate((e) => getComputedStyle(e).borderTopStyle)).toBe('dashed');
-    await expect(rows.nth(2).locator('.tp-tag')).toHaveCount(0);
+        await expect(rows.nth(2).locator('.tp-tag')).toHaveCount(0);
     await expect(sv.locator('.v2-sv-row--match .v2-sv-rm')).toHaveCount(0);
     // Clear all clears only what was added, and says the matches stay
     await sv.locator('#v2-sv-clear').click();
