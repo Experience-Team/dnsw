@@ -901,7 +901,7 @@
     if (!one || one === lastW) return; // hidden (another tab is showing), or no change
     lastW = one;
     var speed = window.matchMedia('(min-width: 1024px)').matches ? 90 : 45; // px a second
-    run.style.setProperty('--tick-d', (one / speed).toFixed(2) + 's');
+    run.parentNode.style.setProperty('--tick-d', (one / speed).toFixed(2) + 's'); // on the band, which holds still (the strip itself moves)
   }
   pace();
   if (window.ResizeObserver) new ResizeObserver(pace).observe(run);

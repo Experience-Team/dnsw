@@ -301,7 +301,9 @@ test.describe('Phase 2: the hero (Figma Home)', () => {
       const btn = page.locator('#tp-phone .tp-hero-motion');
       await btn.click();
       await expect(btn).toHaveAttribute('aria-label', 'Play motion');
-      const p1 = await x(); await page.waitForTimeout(400); expect(await x()).toBe(p1);           // paused
+      await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('#tp-phone .tp-ticker-run')).animationPlayState)).toBe('paused');
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const p1 = await x(); await page.waitForTimeout(400); expect(Math.abs((await x()) - p1)).toBeLessThan(1);   // paused
       await btn.click();
       await expect(btn).toHaveAttribute('aria-label', 'Pause motion');
     });
