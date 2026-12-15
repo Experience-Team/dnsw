@@ -9,3 +9,6 @@
    so its pixels changed from run to run with nothing on the page changing. Drawn without smoothing it comes from the
    full-size photo every time; the pins look a little grainy in the screenshots, and are still compared. */
 .tp-ov-pimg { image-rendering: pixelated !important; }
+
+/* Home hero video (15 Dec 2026): screenshots show its still poster, not whichever frame is playing */
+.tp-home-video-v { visibility: hidden !important; }
