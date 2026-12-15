@@ -40,7 +40,7 @@
      which reads them from this page (pvShellPicks) and switches with pvShellShow, so the version fills the screen */
   body.sh-page.sh-device .sh-bar { display: none; }
   /* Short bar (a phone view, or a window under 900px): the prototypes as small buttons, and a line under them */
-  .sh-title, .sh-updated { display: none; }
+  .sh-title, .sh-updated, .sh-rail { display: none; }
   .sh-tabs { display: flex; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); }
   .sh-tab { flex: 1 1 0; max-width: 240px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1); min-height: 36px; padding: var(--space-2) var(--space-3); box-sizing: border-box; border: 1px solid #2666d9; border-radius: 12px; background: #fff; color: #2666d9; font-size: .875rem; line-height: 1.2; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
   .sh-tab.is-active { background: #2666d9; color: #fff; }
@@ -85,6 +85,21 @@
     body:not(.sh-device).sh-notes-on .sh-tab:not(.is-active), body:not(.sh-device).sh-notes-on .sh-tab--soon { grid-template-rows: 0fr; opacity: 0; border-bottom-width: 0; visibility: hidden; pointer-events: none; transition: grid-template-rows .32s cubic-bezier(.4, 0, .2, 1), opacity .16s cubic-bezier(.4, 0, .2, 1), border-bottom-width .32s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .32s; }
     /* First paint, and a version that opens with its annotations already on, show their state without moving into it */
     body.sh-still .sh-tab, body.sh-still .sh-tab * { transition: none !important; }
+    /* Collapse (15 Dec 2026): a sidebar icon in the panel's top right corner folds the panel into a 34px column holding
+       Expand, Reset and Phone (Desktop when the phone is showing), as icons. The version's own part of the panel folds with
+       it (sh-collapsed on the frame, see PANEL below), and the stage takes the room. Remembered in this browser */
+    body:not(.sh-device) .sh-rail { position: absolute; top: 8px; right: 5px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    body:not(.sh-device) .sh-rail-btn { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; color: #1c1b19; opacity: .55; cursor: pointer; transition: opacity .12s ease-out, background-color .12s ease-out; }
+    body:not(.sh-device) .sh-rail-btn svg { display: block; width: 16px; height: 16px; }
+    @media (hover: hover) { body:not(.sh-device) .sh-rail-btn:hover { opacity: 1; background: rgba(28, 27, 25, .06); } }
+    body:not(.sh-device) .sh-rail-btn:focus-visible { opacity: 1; outline: 2px solid #1c1b19; outline-offset: 0; }
+    body:not(.sh-device) .sh-rail-more { display: none; }
+    body:not(.sh-device).sh-collapsed .sh-rail-more { display: grid; }
+    body:not(.sh-device) .sh-bar, body:not(.sh-device)::before { transition: width .32s cubic-bezier(.4, 0, .2, 1); }
+    body:not(.sh-device).sh-collapsed .sh-bar, body:not(.sh-device).sh-collapsed::before { width: 34px; }
+    body:not(.sh-device).sh-collapsed .sh-bar { height: 100%; overflow: hidden; }
+    body:not(.sh-device).sh-collapsed .sh-title, body:not(.sh-device).sh-collapsed .sh-updated, body:not(.sh-device).sh-collapsed .sh-tabs { display: none; }
+    body.sh-still .sh-bar, body.sh-still::before { transition: none !important; }
     @media (prefers-reduced-motion: reduce) {
       /* No travel: the rows swap, and the colours and fades that say what changed stay short */
       body:not(.sh-device) .sh-tab, body:not(.sh-device) .sh-tab--soon { transition: opacity .15s linear, background-color .15s linear, color .15s linear, grid-template-rows 0s, border-bottom-width 0s, visibility 0s; }
@@ -105,6 +120,11 @@
 <body class="sh-page sh-still">
 <script>document.body.classList.toggle('sh-device', /[?&](phone|desktop)\b/.test(location.search) || matchMedia('(pointer: coarse) and (max-width: 500px)').matches); // as the version decides (pv-device.js)</script>
 <header class="sh-bar">
+  <div class="sh-rail" role="group" aria-label="Panel">
+    <button type="button" class="sh-rail-btn" id="sh-collapse" aria-expanded="true" aria-label="Collapse panel" title="Collapse panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg></button>
+    <button type="button" class="sh-rail-btn sh-rail-more" id="sh-rail-reset" aria-label="Reset prototype" title="Reset prototype"><svg viewBox="0 0 16 15" fill="none" aria-hidden="true" focusable="false"><path d="M13.7188 8.53125C14.125 8.65625 14.3438 9.0625 14.2188 9.46875C13.3438 12.4375 10.5938 14.5 7.5 14.5C5.03125 14.5 2.75 13.1562 1.5 11.0625V14.25C1.5 14.6875 1.1875 15 0.75 15C0.34375 15 0 14.6875 0 14.25V9.25C0 8.84375 0.34375 8.5 0.75 8.5H5.75C6.1875 8.5 6.5 8.84375 6.5 9.25C6.5 9.6875 6.15625 10 5.75 10H2.59375C3.53125 11.8125 5.40625 13 7.5 13C9.9375 13 12.125 11.375 12.7812 9.03125C12.9062 8.625 13.3125 8.40625 13.7188 8.53125ZM14.2812 0C14.6875 0 15.0312 0.34375 15.0312 0.75V5.75C15.0312 6.1875 14.6875 6.5 14.2812 6.5H9.28125C8.84375 6.5 8.53125 6.1875 8.53125 5.75C8.53125 5.34375 8.84375 5 9.28125 5H12.4062C11.4688 3.21875 9.59375 2 7.53125 2C5.09375 2 2.90625 3.65625 2.21875 5.96875C2.125 6.375 1.71875 6.59375 1.3125 6.46875C0.90625 6.375 0.6875 5.9375 0.78125 5.5625C1.65625 2.59375 4.4375 0.5 7.53125 0.5C10 0.5 12.2812 1.875 13.5312 3.96875V0.75C13.5312 0.34375 13.8438 0 14.2812 0Z" fill="currentColor"/></svg></button>
+    <button type="button" class="sh-rail-btn sh-rail-more" id="sh-rail-view"></button>
+  </div>
   <h1 class="sh-title">RWC Third Half Prototypes</h1>
   <p class="sh-updated" id="sh-updated"><span class="sh-updated-b" id="sh-updated-b"></span></p>
   <nav class="sh-tabs" aria-label="Prototypes">
@@ -192,6 +212,9 @@
     // With Annotations on, the annotations run to the foot of the screen: View archive, View components and View on your
     // phone step aside until they are turned off again (15 Dec 2026)
     '.pv-framed.sh-notes-open:not(.pv-device) .sh-links, .pv-framed.sh-notes-open:not(.pv-device) .pv-qr { display: none; }',
+    // The panel folded into its 34px column (15 Dec 2026): the column is bare paper, the viewer draws its icons over it
+    '.pv-framed.sh-anim:not(.pv-device) .pv-page { transition: grid-template-columns .32s cubic-bezier(.4, 0, .2, 1); }',
+    '@media (min-width: 900px) { .pv-framed.sh-collapsed:not(.pv-device) .pv-page { grid-template-columns: 34px minmax(0, 1fr); } .pv-framed.sh-collapsed:not(.pv-device) .pv-side { overflow: hidden; } .pv-framed.sh-collapsed:not(.pv-device) .pv-side > * { display: none !important; } }',
     '.pv-framed:not(.pv-device) .pv-switches .cn-switch { color: #1c1b19; font: 500 15px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.2px; padding: 8px 0; gap: 8px; }',
     '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track { box-sizing: border-box; background: transparent; border: 1px solid rgba(28, 27, 25, .5); }',
     '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track::after { top: 1px; left: 1px; background: #1c1b19; }',
@@ -228,6 +251,7 @@
     '@media (prefers-reduced-motion: reduce) { .pv-framed:not(.pv-device) .pv-qr-pop { transform: none !important; transition-duration: 1ms !important; } .pv-framed:not(.pv-device) .pv-notes.cn-notes, .pv-framed:not(.pv-device) .pv-notes.cn-notes[hidden] { transform: none; transition: opacity .15s linear, visibility 0s linear .15s; } .pv-framed:not(.pv-device) .pv-qr-btn:active { transform: none; } }'
   ].join('\n');
   var notesOn = { 2: false, 3: false };
+  var collapsed = false; try { collapsed = localStorage.getItem('sh:panel') === 'collapsed'; } catch (e) {}
   function applyNotes() { page.classList.toggle('sh-notes-on', !!notesOn[current]); }
   function prep(n) {
     var d; try { d = frames[n].contentDocument; } catch (e) { return; }
@@ -253,6 +277,7 @@
       var cmp = d.createElement('a'); cmp.id = 'sh-components'; cmp.className = 'sh-archive'; cmp.target = '_top'; cmp.textContent = 'View components';
       cmp.href = new URL('masters/', location.href).href; links.appendChild(cmp);
     }
+    d.documentElement.classList.toggle('sh-collapsed', collapsed);
     // Which rows show above the panel depends on whether its annotations are on
     var tg = d.getElementById('cn-notes-toggle');
     if (tg) {
@@ -313,6 +338,41 @@
       else if (inner) inner.addEventListener('load', go, { once: true });
     }, { once: true });
   };
+  // Collapse and expand the panel (15 Dec 2026). The frames glide with the bar only when asked, never as they load
+  var colBtn = document.getElementById('sh-collapse'), railReset = document.getElementById('sh-rail-reset'), railView = document.getElementById('sh-rail-view');
+  var ICON_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>';
+  var ICON_DESK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
+  function railSync() {
+    page.classList.toggle('sh-collapsed', collapsed);
+    colBtn.setAttribute('aria-expanded', String(!collapsed));
+    colBtn.setAttribute('aria-label', collapsed ? 'Expand panel' : 'Collapse panel'); colBtn.title = colBtn.getAttribute('aria-label');
+    var to = MODE === 'phone' ? 'desktop' : 'phone';
+    railView.innerHTML = to === 'phone' ? ICON_PHONE : ICON_DESK;
+    railView.setAttribute('aria-label', 'Switch to ' + to); railView.title = 'Switch to ' + to;
+  }
+  var animT;
+  function setCollapsed(v) {
+    collapsed = v;
+    try { localStorage.setItem('sh:panel', v ? 'collapsed' : 'open'); } catch (e) {}
+    NS.forEach(function (n) { try { var r = frames[n].contentDocument.documentElement; r.classList.add('sh-anim'); r.classList.toggle('sh-collapsed', v); } catch (e) {} });
+    clearTimeout(animT); animT = setTimeout(function () { NS.forEach(function (n) { try { frames[n].contentDocument.documentElement.classList.remove('sh-anim'); } catch (e) {} }); }, 400);
+    railSync();
+  }
+  colBtn.addEventListener('click', function () { setCollapsed(!collapsed); });
+  // Reset acts on what is showing: the desktop page in the frame, or the phone
+  railReset.addEventListener('click', function () {
+    var d; try { d = frames[current].contentDocument; } catch (e) { return; }
+    var inner = d && d.getElementById('pv-desk'), id = inner && inner.contentDocument;
+    var b = (id && id.getElementById('tp-reset')) || (d && d.getElementById('tp-reset'));
+    if (b) b.click();
+  });
+  railView.addEventListener('click', function () {
+    var to = MODE === 'phone' ? 'desktop' : 'phone';
+    window.pvShellMode(to); railSync();
+    // The frame takes focus as it loads again: bring it back to this button, which now switches the other way
+    frames[current].addEventListener('load', function () { setTimeout(function () { railView.focus({ preventScroll: true }); }, 0); }, { once: true });
+  });
+  railSync();
   tabs.forEach(function (a) {
     a.addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; // open in a new tab as usual

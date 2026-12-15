@@ -216,6 +216,34 @@ test.describe('Prototype viewer', () => {
     }
   });
 
+  // 15 Dec 2026: the panel folds into a 34px column of icons (Expand, Reset, Phone or Desktop), remembered on reload
+  test('the panel collapses into a 34px column and opens again', async ({ page }) => {
+    for (const n of [2, 3]) {
+      await page.goto(`${VIEWER}?phase=${({ 2: '1', 3: '2' })[n]}`);
+      await page.evaluate(() => localStorage.removeItem('sh:panel'));
+      await page.reload();
+      const f = frame(page, n), side = f.locator('.pv-side');
+      await expect(desk(page, n).locator('#tp-phone')).toBeVisible();
+      await expect(page.locator('#sh-rail-reset')).toBeHidden();
+      await page.locator('#sh-collapse').click();
+      await expect(page.locator('#sh-collapse')).toHaveAttribute('aria-expanded', 'false');
+      await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(34);
+      await expect(f.locator('#cn-notes-toggle')).toBeHidden();
+      await expect(page.locator('#sh-rail-reset')).toBeVisible();
+      await expect(page.locator('#sh-rail-view')).toHaveAttribute('aria-label', 'Switch to phone');
+      await page.reload();
+      await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(34);
+      await page.locator('#sh-rail-view').click();
+      await expect(page).toHaveURL(/review=phone/);
+      await expect(page.locator('#sh-rail-view')).toHaveAttribute('aria-label', 'Switch to desktop');
+      await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(34);
+      await page.locator('#sh-collapse').click();
+      await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(348);
+      await expect(f.locator('#cn-notes-toggle')).toBeVisible();
+      await page.evaluate(() => localStorage.removeItem('sh:panel'));
+    }
+  });
+
   // The annotations in the panel point at the desktop page beside it
   test('on desktop the annotations badge the desktop page', async ({ page }) => {
     for (const n of [2, 3]) {
