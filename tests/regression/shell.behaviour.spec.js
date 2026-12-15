@@ -178,15 +178,14 @@ test.describe('Prototype viewer', () => {
   test('desktop and phone in the frame: the buttons switch in place, the address and the tabs follow', async ({ page }) => {
     await page.goto(`${VIEWER}?phase=2&team=Japan`);
     await expect(desk(page, 3).locator('#tp-phone')).toBeVisible();
-    // Phone and Reset sit top left of the desktop page, in that order, and there is no Settings menu
-    await expect(desk(page, 3).locator('.tp-dev-rev button')).toHaveCount(2);
-    expect(await desk(page, 3).locator('.tp-dev-rev button').evaluateAll((b) => b.map((e) => e.id))).toEqual(['tp-dev-phone', 'tp-reset']);
+    // The desktop page has no buttons of its own (15 Dec 2026): Phone and Reset are in the viewer's column, and no Settings menu
+    await expect(desk(page, 3).locator('.tp-dev-rev')).toHaveCount(0);
     await expect(desk(page, 3).locator('#tp-dev-set')).toHaveCount(0);
-    await desk(page, 3).locator('#tp-dev-phone').click();
+    await page.locator('#sh-rail-view').click();
     await expect(page).toHaveURL(/\?phase=2&team=Japan&review=phone$/);
     await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();
     await expect(frame(page, 3).locator('#pv-desk')).toHaveCount(0);
-    await expect(frame(page, 3).locator('#pv-desktop')).toBeFocused();
+    await expect(page.locator('#sh-rail-view')).toBeFocused();
     await tab(page, 2).click();
     await expect(page).toHaveURL(/\?phase=1&team=Japan&review=phone$/);
     await expect(frame(page, 2).locator('#tp-phone')).toBeVisible();
@@ -194,7 +193,7 @@ test.describe('Prototype viewer', () => {
     await expect(page).toHaveURL(/\?phase=1&team=Japan$/);
     expect(page.context().pages()).toHaveLength(1);                            // in place, not a new tab
     await expect(desk(page, 2).locator('#tp-phone')).toBeVisible();
-    await expect(desk(page, 2).locator('#tp-dev-phone')).toBeFocused();
+    await expect(page.locator('#sh-rail-view')).toBeFocused();
     await tab(page, 3).click();                                                 // Phase 2 opens again on desktop
     await expect(desk(page, 3).locator('#tp-phone')).toBeVisible();
   });
@@ -209,7 +208,7 @@ test.describe('Prototype viewer', () => {
         const box = document.querySelector('.pv-desk-box').getBoundingClientRect(), f = document.getElementById('pv-desk'), r = f.getBoundingClientRect();
         return { left: box.left, w: Math.round(r.width), boxW: Math.round(box.width), h: Math.round(r.height), boxH: Math.round(box.height), inner: f.contentWindow.innerWidth };
       });
-      expect(m.left).toBe(348);
+      expect(m.left).toBe(382);                                           // the 34px column, then the panel
       expect(m.w).toBe(m.boxW);
       expect(m.h).toBe(m.boxH);
       if (scaled) expect(m.inner).toBe(1024); else expect(m.inner).toBe(m.boxW);
@@ -224,19 +223,21 @@ test.describe('Prototype viewer', () => {
       await page.reload();
       const f = frame(page, n), side = f.locator('.pv-side');
       await expect(desk(page, n).locator('#tp-phone')).toBeVisible();
-      await expect(page.locator('#sh-rail-reset')).toBeHidden();
+      await expect(page.locator('#sh-rail-reset')).toBeVisible();                // the column shows whether the panel is open or not
+      expect(Math.round((await page.locator('.sh-rail').boundingBox()).width)).toBe(34);
+      expect(Math.round((await side.boundingBox()).x)).toBe(34);
       await page.locator('#sh-collapse').click();
       await expect(page.locator('#sh-collapse')).toHaveAttribute('aria-expanded', 'false');
-      await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(34);
+      await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(0);
       await expect(f.locator('#cn-notes-toggle')).toBeHidden();
       await expect(page.locator('#sh-rail-reset')).toBeVisible();
       await expect(page.locator('#sh-rail-view')).toHaveAttribute('aria-label', 'Switch to phone');
       await page.reload();
-      await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(34);
+      await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(0);
       await page.locator('#sh-rail-view').click();
       await expect(page).toHaveURL(/review=phone/);
       await expect(page.locator('#sh-rail-view')).toHaveAttribute('aria-label', 'Switch to desktop');
-      await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(34);
+      await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(0);
       await page.locator('#sh-collapse').click();
       await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(348);
       await expect(f.locator('#cn-notes-toggle')).toBeVisible();

@@ -57,7 +57,7 @@
     body:not(.sh-device) .sh-bar ::selection { background: rgba(28, 27, 25, .14); }
     body:not(.sh-device) .sh-frame { top: 0; height: 100%; background: #232323; }
     body:not(.sh-device) { background: #232323; } /* charcoal behind the phone (30 Nov 2026) */
-    body:not(.sh-device)::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 348px; background: #f5f2eb; } /* the panel's paper, behind the frame, so the panel is never charcoal while a version loads */
+    body:not(.sh-device)::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 382px; background: #f5f2eb; } /* the panel's paper, behind the frame, so the panel is never charcoal while a version loads */
     body:not(.sh-device) .sh-title { display: block; margin: 0; padding: 32px 24px 24px; border-bottom: 1px solid rgba(28, 27, 25, .12); font: 600 26px/1.4 'IBM Plex Sans Condensed', system-ui, sans-serif; letter-spacing: -.3px; }
     /* Last updated (14 Dec 2026): a quiet badge under the title, from the deploy (last-updated.json, written at build time).
        Its row is kept while it loads so the panel below never shifts; with no date (the committed stand-in a local copy serves) the row goes */
@@ -85,19 +85,18 @@
     body:not(.sh-device).sh-notes-on .sh-tab:not(.is-active), body:not(.sh-device).sh-notes-on .sh-tab--soon { grid-template-rows: 0fr; opacity: 0; border-bottom-width: 0; visibility: hidden; pointer-events: none; transition: grid-template-rows .32s cubic-bezier(.4, 0, .2, 1), opacity .16s cubic-bezier(.4, 0, .2, 1), border-bottom-width .32s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .32s; }
     /* First paint, and a version that opens with its annotations already on, show their state without moving into it */
     body.sh-still .sh-tab, body.sh-still .sh-tab * { transition: none !important; }
-    /* Collapse (15 Dec 2026): a sidebar icon in the panel's top right corner folds the panel into a 34px column holding
-       Expand, Reset and Phone (Desktop when the phone is showing), as icons. The version's own part of the panel folds with
-       it (sh-collapsed on the frame, see PANEL below), and the stage takes the room. Remembered in this browser */
-    body:not(.sh-device) .sh-rail { position: absolute; top: 8px; right: 5px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    /* The column (15 Dec 2026): a 34px strip down the left edge, always there, with icons for Collapse or Expand, Reset, and
+       Phone (Desktop when the phone is showing). The panel sits beside it and folds away into it; the version's own part of
+       the panel folds with it (sh-collapsed on the frame, see PANEL below), and the stage takes the room. Remembered in this browser */
+    body:not(.sh-device) .sh-rail { position: absolute; top: 0; bottom: 0; left: 0; z-index: 3; width: 34px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px; background: #f5f2eb; border-right: 1px solid rgba(28, 27, 25, .12); }
     body:not(.sh-device) .sh-rail-btn { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; color: #1c1b19; opacity: .55; cursor: pointer; transition: opacity .12s ease-out, background-color .12s ease-out; }
     body:not(.sh-device) .sh-rail-btn svg { display: block; width: 16px; height: 16px; }
     @media (hover: hover) { body:not(.sh-device) .sh-rail-btn:hover { opacity: 1; background: rgba(28, 27, 25, .06); } }
     body:not(.sh-device) .sh-rail-btn:focus-visible { opacity: 1; outline: 2px solid #1c1b19; outline-offset: 0; }
-    body:not(.sh-device) .sh-rail-more { display: none; }
-    body:not(.sh-device).sh-collapsed .sh-rail-more { display: grid; }
+    body:not(.sh-device) .sh-bar { left: 34px; overflow: hidden; }
     body:not(.sh-device) .sh-bar, body:not(.sh-device)::before { transition: width .32s cubic-bezier(.4, 0, .2, 1); }
-    body:not(.sh-device).sh-collapsed .sh-bar, body:not(.sh-device).sh-collapsed::before { width: 34px; }
-    body:not(.sh-device).sh-collapsed .sh-bar { height: 100%; overflow: hidden; }
+    body:not(.sh-device).sh-collapsed .sh-bar { width: 0; }
+    body:not(.sh-device).sh-collapsed::before { width: 34px; }
     body:not(.sh-device).sh-collapsed .sh-title, body:not(.sh-device).sh-collapsed .sh-updated, body:not(.sh-device).sh-collapsed .sh-tabs { display: none; }
     body.sh-still .sh-bar, body.sh-still::before { transition: none !important; }
     @media (prefers-reduced-motion: reduce) {
@@ -119,12 +118,12 @@
 </head>
 <body class="sh-page sh-still">
 <script>document.body.classList.toggle('sh-device', /[?&](phone|desktop)\b/.test(location.search) || matchMedia('(pointer: coarse) and (max-width: 500px)').matches); // as the version decides (pv-device.js)</script>
-<header class="sh-bar">
-  <div class="sh-rail" role="group" aria-label="Panel">
+  <div class="sh-rail" role="group" aria-label="Viewer tools">
     <button type="button" class="sh-rail-btn" id="sh-collapse" aria-expanded="true" aria-label="Collapse panel" title="Collapse panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg></button>
-    <button type="button" class="sh-rail-btn sh-rail-more" id="sh-rail-reset" aria-label="Reset prototype" title="Reset prototype"><svg viewBox="0 0 16 15" fill="none" aria-hidden="true" focusable="false"><path d="M13.7188 8.53125C14.125 8.65625 14.3438 9.0625 14.2188 9.46875C13.3438 12.4375 10.5938 14.5 7.5 14.5C5.03125 14.5 2.75 13.1562 1.5 11.0625V14.25C1.5 14.6875 1.1875 15 0.75 15C0.34375 15 0 14.6875 0 14.25V9.25C0 8.84375 0.34375 8.5 0.75 8.5H5.75C6.1875 8.5 6.5 8.84375 6.5 9.25C6.5 9.6875 6.15625 10 5.75 10H2.59375C3.53125 11.8125 5.40625 13 7.5 13C9.9375 13 12.125 11.375 12.7812 9.03125C12.9062 8.625 13.3125 8.40625 13.7188 8.53125ZM14.2812 0C14.6875 0 15.0312 0.34375 15.0312 0.75V5.75C15.0312 6.1875 14.6875 6.5 14.2812 6.5H9.28125C8.84375 6.5 8.53125 6.1875 8.53125 5.75C8.53125 5.34375 8.84375 5 9.28125 5H12.4062C11.4688 3.21875 9.59375 2 7.53125 2C5.09375 2 2.90625 3.65625 2.21875 5.96875C2.125 6.375 1.71875 6.59375 1.3125 6.46875C0.90625 6.375 0.6875 5.9375 0.78125 5.5625C1.65625 2.59375 4.4375 0.5 7.53125 0.5C10 0.5 12.2812 1.875 13.5312 3.96875V0.75C13.5312 0.34375 13.8438 0 14.2812 0Z" fill="currentColor"/></svg></button>
-    <button type="button" class="sh-rail-btn sh-rail-more" id="sh-rail-view"></button>
+    <button type="button" class="sh-rail-btn" id="sh-rail-reset" aria-label="Reset prototype" title="Reset prototype"><svg viewBox="0 0 16 15" fill="none" aria-hidden="true" focusable="false"><path d="M13.7188 8.53125C14.125 8.65625 14.3438 9.0625 14.2188 9.46875C13.3438 12.4375 10.5938 14.5 7.5 14.5C5.03125 14.5 2.75 13.1562 1.5 11.0625V14.25C1.5 14.6875 1.1875 15 0.75 15C0.34375 15 0 14.6875 0 14.25V9.25C0 8.84375 0.34375 8.5 0.75 8.5H5.75C6.1875 8.5 6.5 8.84375 6.5 9.25C6.5 9.6875 6.15625 10 5.75 10H2.59375C3.53125 11.8125 5.40625 13 7.5 13C9.9375 13 12.125 11.375 12.7812 9.03125C12.9062 8.625 13.3125 8.40625 13.7188 8.53125ZM14.2812 0C14.6875 0 15.0312 0.34375 15.0312 0.75V5.75C15.0312 6.1875 14.6875 6.5 14.2812 6.5H9.28125C8.84375 6.5 8.53125 6.1875 8.53125 5.75C8.53125 5.34375 8.84375 5 9.28125 5H12.4062C11.4688 3.21875 9.59375 2 7.53125 2C5.09375 2 2.90625 3.65625 2.21875 5.96875C2.125 6.375 1.71875 6.59375 1.3125 6.46875C0.90625 6.375 0.6875 5.9375 0.78125 5.5625C1.65625 2.59375 4.4375 0.5 7.53125 0.5C10 0.5 12.2812 1.875 13.5312 3.96875V0.75C13.5312 0.34375 13.8438 0 14.2812 0Z" fill="currentColor"/></svg></button>
+    <button type="button" class="sh-rail-btn" id="sh-rail-view"></button>
   </div>
+<header class="sh-bar">
   <h1 class="sh-title">RWC Third Half Prototypes</h1>
   <p class="sh-updated" id="sh-updated"><span class="sh-updated-b" id="sh-updated-b"></span></p>
   <nav class="sh-tabs" aria-label="Prototypes">
@@ -214,7 +213,8 @@
     '.pv-framed.sh-notes-open:not(.pv-device) .sh-links, .pv-framed.sh-notes-open:not(.pv-device) .pv-qr { display: none; }',
     // The panel folded into its 34px column (15 Dec 2026): the column is bare paper, the viewer draws its icons over it
     '.pv-framed.sh-anim:not(.pv-device) .pv-page { transition: grid-template-columns .32s cubic-bezier(.4, 0, .2, 1); }',
-    '@media (min-width: 900px) { .pv-framed.sh-collapsed:not(.pv-device) .pv-page { grid-template-columns: 34px minmax(0, 1fr); } .pv-framed.sh-collapsed:not(.pv-device) .pv-side { overflow: hidden; } .pv-framed.sh-collapsed:not(.pv-device) .pv-side > * { display: none !important; } }',
+    // The viewer's column sits over the frame's left edge, so the frame starts 34px in; folded, the panel takes no room
+    '@media (min-width: 900px) { .pv-framed:not(.pv-device) .pv-page { box-sizing: border-box; padding-left: 34px; } .pv-framed.sh-collapsed:not(.pv-device) .pv-page { grid-template-columns: 0px minmax(0, 1fr); } .pv-framed.sh-collapsed:not(.pv-device) .pv-side { overflow: hidden; border-right: 0; } .pv-framed.sh-collapsed:not(.pv-device) .pv-side > * { display: none !important; } }',
     '.pv-framed:not(.pv-device) .pv-switches .cn-switch { color: #1c1b19; font: 500 15px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.2px; padding: 8px 0; gap: 8px; }',
     '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track { box-sizing: border-box; background: transparent; border: 1px solid rgba(28, 27, 25, .5); }',
     '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track::after { top: 1px; left: 1px; background: #1c1b19; }',
@@ -319,23 +319,20 @@
   // The phone and desktop buttons in a version switch the view in place (14 Dec 2026): the address says which, every other
   // flag stays, and each version loaded so far opens again in that view (its saved state is kept). Focus goes to the button
   // that switches back, so the keyboard stays where it was
-  window.pvShellMode = function (m) {
+  window.pvShellMode = function (m, fromRail) {
     if (m !== 'phone' && m !== 'desktop') return;
     MODE = m;
     var q = location.search.slice(1).split('&').filter(function (x) { return x && !/^review=/.test(x); });
     if (m === 'phone') q.push('review=phone');
     try { history.replaceState(history.state, '', location.pathname + '?' + q.join('&')); } catch (e) {}
     NS.forEach(function (n) { if (frames[n].getAttribute('src')) { if (n === current) load(n, true); else { frames[n].removeAttribute('src'); } } });
+    railSync();
     var f = frames[current];
     f.addEventListener('load', function () {
       var d; try { d = f.contentDocument; } catch (e) { return; }
-      var to = function (doc, id) { var b = doc && doc.getElementById(id); if (b) b.focus({ preventScroll: true }); };
-      if (m === 'phone') { f.focus(); to(d, 'pv-desktop'); return; }
-      var inner = d && d.getElementById('pv-desk');
-      // The version's load waits for its desktop frame, so that is normally there already
-      var go = function () { f.focus(); inner.focus(); to(inner.contentDocument, 'tp-dev-phone'); };
-      if (inner && inner.contentDocument && inner.contentDocument.readyState === 'complete' && inner.contentDocument.getElementById('tp-dev-phone')) go();
-      else if (inner) inner.addEventListener('load', go, { once: true });
+      // Back on the column's button (which now switches the other way), or on Open in desktop beside the phone
+      if (m === 'phone' && !fromRail) { var b = d && d.getElementById('pv-desktop'); f.focus(); if (b) b.focus({ preventScroll: true }); return; }
+      railView.focus({ preventScroll: true });
     }, { once: true });
   };
   // Collapse and expand the panel (15 Dec 2026). The frames glide with the bar only when asked, never as they load
@@ -367,10 +364,7 @@
     if (b) b.click();
   });
   railView.addEventListener('click', function () {
-    var to = MODE === 'phone' ? 'desktop' : 'phone';
-    window.pvShellMode(to); railSync();
-    // The frame takes focus as it loads again: bring it back to this button, which now switches the other way
-    frames[current].addEventListener('load', function () { setTimeout(function () { railView.focus({ preventScroll: true }); }, 0); }, { once: true });
+    window.pvShellMode(MODE === 'phone' ? 'desktop' : 'phone', true);
   });
   railSync();
   tabs.forEach(function (a) {
