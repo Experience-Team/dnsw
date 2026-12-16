@@ -32,7 +32,7 @@
         var on = picked.indexOf(n) > -1;
         return '<li class="tf-li" style="--tf-i:' + i + '"><button type="button" class="tf-card' + (on ? ' is-on' : '') + '" ' + o.attr + '="' + esc(n) + '" data-tf-name="' + esc(n) + '" aria-pressed="' + on + '" aria-label="' + esc(n) + '">' +
           '<span class="tf-art" style="background-image:url(assets/images/team-card-' + code(n).toLowerCase() + '.webp)" aria-hidden="true"></span>' +
-          '<span class="tf-code" aria-hidden="true"><span>' + esc(n) + '</span></span>' +
+          '<span class="tf-code" aria-hidden="true">' + code(n) + '</span>' +
           '<span class="tf-tick" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M3.5 8.5l3 3 6-7"/></svg></span>' +
         '</button></li>';
       }).join('') + '</ul>' + (o.foot || '') + '</div>';

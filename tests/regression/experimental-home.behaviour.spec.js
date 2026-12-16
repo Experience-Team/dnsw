@@ -255,6 +255,7 @@ test.describe('Phase 2: Pick another team', () => {
     await expect(page.locator('#tp-pm')).toBeHidden();
     await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following France and Wales');
     await expect(another).toBeFocused();
+    await settled(page);   // the section redraws under the closing sheet; measure once the page has settled
     expect(Math.abs((await another.evaluate((e) => e.getBoundingClientRect().top)) - at)).toBeLessThanOrEqual(2);
     // the map and the precincts follow both teams; Clear teams clears them
     await expect(page.locator('#ex-wm-filters [aria-pressed="true"]')).toHaveText('Your teams’ matches');
