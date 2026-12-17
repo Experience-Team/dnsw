@@ -747,8 +747,8 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
   // which opens the idea without its day. Its id lost its last letter, so nothing opened; now it opens at its day in the plan.
   test('trip map: an idea already in the plan opens its details from its pin', async ({ page }) => {
     await toPlanWith(page, ['Australia'], 'Sat 9 Oct', 'Sun 17 Oct');
-    // Add the Opera House evening show from its details
-    await page.evaluate(() => { const b = document.createElement('button'); b.type = 'button'; b.dataset.open = 'idea:i:syd-night-opera-show@12'; document.querySelector('#v1-tm').parentNode.appendChild(b); b.click(); b.remove(); });
+    // Add the Opera House evening show from its details on a day (opened from a page control it would go to the pile, 17 Dec 2026)
+    await page.evaluate(() => { const w = document.createElement('div'); w.className = 'pd'; const b = document.createElement('button'); b.type = 'button'; b.dataset.open = 'idea:i:syd-night-opera-show@12'; w.appendChild(b); document.querySelector('#v1-tm').parentNode.appendChild(w); b.click(); w.remove(); });
     await settled(page);
     await page.locator('#tp-pm [data-pm-add]').first().click();
     await settled(page);

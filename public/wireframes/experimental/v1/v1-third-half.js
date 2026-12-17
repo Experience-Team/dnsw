@@ -1679,6 +1679,18 @@
     var top = pmBody.scrollTop; pmBody.innerHTML = '<div class="plan-modal-body tp-pm-pick tp-pm-move">' + pmMove(it) + '</div>'; pmBody.scrollTop = top;
     var f = focusSel && pmBody.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
   }
+  /* An idea by its id: one of the ideas, or a place from the home page map's Ideas layer (window.cnDestinations, towns such as
+     Katoomba), which can go in the pile since 17 Dec 2026 (Mopo: ideas from anywhere, maps included). A map place reads as an
+     idea of its length: half a day, or a full day */
+  var DEST_IDEAS = {};
+  function ideaOf(id) {
+    var i = IDEAS.filter(function (x) { return x.id === id; })[0]; if (i) return i;
+    if (DEST_IDEAS[id]) return DEST_IDEAS[id];
+    var d = (window.cnDestinations || []).filter(function (x) { return x.id === id; })[0]; if (!d) return null;
+    var ll = window.cnGeo && window.cnGeo.ideas && window.cnGeo.ideas[id];
+    return (DEST_IDEAS[id] = { id: d.id, title: d.title, area: d.place || d.title, kind: d.kind === 'half' ? 'half' : 'day', dur: d.kind === 'half' ? 'Half day' : 'Full day', city: d.city,
+      img: d.img || d.title, ll: ll, dest: { summary: d.summary, travel: d.travel, getting: d.getting, place: d.place }, how: { mode: '', from: '', mins: null }, party: d.party, fromMap: true });
+  }
   function ilNeed(i) { return i.dur === 'Two days or more' ? 'two' : i.dur === 'Full day' ? 'full' : 'half'; }
   /* A full-day idea (or one of two days or more) offered on a day they are watching one of their matches in the daytime
      (13 Dec 2026, asked for: offer it, but say so). The note names the match and its kick-off; '' when the days are clear.
@@ -1785,7 +1797,7 @@
       var d0 = tp.dayOf(it.day), inside = d0 >= g.a && d0 <= g.z;
       var ok = it.slots ? it.slots.every(function (x) { var r = rowOf[x.d]; return r && r[x.b] && r[x.b].s === 'free'; }) : inside;
       if (ok) return;
-      var iid = it.id.slice(2), idea = IDEAS.filter(function (x) { return x.id === iid; })[0];
+      var iid = it.id.slice(2), idea = ideaOf(iid);
       var c = idea ? ilFit(idea, g, slotDays(it).length) : null;
       if (c && !c.reason) { it.day = dayLabel(c.d); it.slots = c.slots; it.when = c.when; delete it.opt; it.kindLabel = durL(idea.dur) || it.kindLabel.replace(/ · option$/, ''); }
       else { it.day = ''; it.unplaced = true; delete it.slots; delete it.when; delete it.opt; }
@@ -1797,7 +1809,7 @@
   var ilLiked = ilLoad(), ilMoving = false;
   // An idea that has gone on a day leaves the pile (the board and the plan's pile row both read it)
   function ilPrune() {
-    var keep = ilLiked.filter(function (id) { return !added('i:' + id) && IDEAS.some(function (x) { return x.id === id; }); });
+    var keep = ilLiked.filter(function (id) { return !added('i:' + id) && !!ideaOf(id); });
     if (keep.length !== ilLiked.length) { ilLiked = keep; ilSave(); }
   }
   /* ---------- The board (17 Dec 2026) ----------
@@ -2000,7 +2012,7 @@
     /* An idea in a day (9 Dec 2026, asked for) reads like anything else planned there: its picture, its name opening its
        details, and Move to… and Remove in view, not behind a tap on the name. In the day's sheet the details drill down
        (check 10); in the list they open as a sheet over the plan. Drawn by the plan's day component (masters/plan-day). */
-    var idea = IDEAS.filter(function (x) { return 'i:' + x.id === id; })[0], det = idea ? 'idea:' + id + '@' + day : 'item:' + id;
+    var idea = ideaOf(String(id).slice(2)), det = idea ? 'idea:' + id + '@' + day : 'item:' + id;
     return { id: id, at: at, day: day, name: it.title, img: imgSlug((idea && idea.img) || it.title), open: [sheet ? 'data-open' : 'data-bd-det', det], part: part,
       tt: idea ? ideaTT(idea) : '',   // the same time the idea's card shows; its Move opens move:<id>
       // For the compact List view (13 Dec 2026): the price cue, what it is and a two-day idea's days (span), said only once
@@ -2191,8 +2203,20 @@
      Ideas added with + on the board wait in the pile until they are sorted into a day. The open plan shows one row at its top,
      "N ideas to sort", with Sort now, which opens the deck (openPm 'sort'). Nothing lands on a day without a tap. */
   var sortSel = null, sortDone = 0, sortBusy = false;
-  window.v1Deck = { pileN: function () { return stayGrid() ? pileIdeas().length : 0; } };
-  function pileIdeas() { ilPrune(); return ilLiked.map(function (id) { return IDEAS.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean); }
+  window.v1Deck = { pileN: function () { return stayGrid() ? pileIdeas().length : 0; }, piled: function () { return ilLiked.length; } };
+  /* Every idea added from outside a day goes to the pile (17 Dec 2026, Mopo: "It should work when adding an idea from anywhere
+     including maps and homepage"): the board's +, an idea's sheet, a map pin. Only a day's own lists (its sheet, its List row)
+     still put an idea on that day, as the person chose the day there. Returns true when it went in */
+  function pileToggle(id) {
+    var i = ideaOf(id); if (!i) return null;
+    var on = ilLiked.indexOf(id) < 0;
+    ilLiked = on ? ilLiked.concat(id) : ilLiked.filter(function (x) { return x !== id; }); ilSave();
+    boRedraw(null, ''); renderBlk(); notesRefresh();   // the maps' pins and the badge follow
+    tp.say(i.title + (on ? ' added to your pile.' : ' taken out of your pile.'));
+    return on;
+  }
+  tp.inPile = function (id) { return ilLiked.indexOf(id) > -1; };
+  function pileIdeas() { ilPrune(); return ilLiked.map(function (id) { return ideaOf(id); }).filter(Boolean); }
   function pileHtml() {
     var list = pileIdeas(); if (!list.length) return '';
     var n = list.length, pics = list.slice(0, 3).map(function (i) { return '<span class="ph-img v1-pile-img"' + imgKey(i.img || i.title) + '></span>'; }).join('');
@@ -2874,7 +2898,7 @@
       var fs = window.v1FanByName && window.v1FanByName(it.title);
       if (fs) { out.push(fs.suburb + ': ' + fs.transport); out.push(fs.opens); }
     } else if (String(it.id || '').indexOf('i:') === 0) {
-      var iid = it.id.slice(2).replace(/@.*$/, ''), idea = IDEAS.filter(function (x) { return x.id === iid; })[0];
+      var iid = it.id.slice(2).replace(/@.*$/, ''), idea = ideaOf(iid);
       if (idea) out.push(howLine(idea));
     }
     if (!out.length && it.place) out.push(it.place);
@@ -2883,7 +2907,7 @@
   /* Where an added item is, as a line: an idea's travel time from where they stay now (an added idea keeps no copy of it,
      v1-teams.js bare(), 3 Dec 2026), anything else its own place (a suburb, a stadium, a fan zone) */
   function itemPlace(it) {
-    if (it && String(it.id || '').indexOf('i:') === 0) { var iid = it.id.slice(2).replace(/@.*$/, ''), idea = IDEAS.filter(function (x) { return x.id === iid; })[0]; if (idea) return howLine(idea); }
+    if (it && String(it.id || '').indexOf('i:') === 0) { var iid = it.id.slice(2).replace(/@.*$/, ''), idea = ideaOf(iid); if (idea) return howLine(idea); }
     return it && it.place || '';
   }
   tp.itemPlace = itemPlace;
@@ -2948,13 +2972,17 @@
     var sp = MAP_SPOTS.filter(function (x) { return x.id === ref; })[0]; if (!sp) return null;
     return { id: 'fs:' + ref, kind: 'place', title: sp.name, kindLabel: MAP_KINDS[sp.kind] || 'Fan zone', place: sp.suburb, ll: sp.ll, day: '', unplaced: true };
   }
+  // An idea from a map pin goes to the pile (17 Dec 2026), unless it is already on a day
+  function mapPile(k, ref) { return k === 'idea' && !added(mapKey(k, ref)) && !!ideaOf(ref); }
+  function mapOn(k, ref) { return added(mapKey(k, ref)) || (mapPile(k, ref) && ilLiked.indexOf(ref) > -1); }
   function mapBtnInner(k, ref) {
-    var it = mapItem(k, ref), on = added(mapKey(k, ref)), t = it ? it.title : '';
+    var it = mapItem(k, ref), on = mapOn(k, ref), t = it ? it.title : '', pile = mapPile(k, ref);
+    if (pile) return '<span aria-hidden="true">' + addLabel(on, on ? 'In your pile' : 'Add to your pile') + '</span><span class="visually-hidden">' + (on ? 'In your pile: ' : 'Add ') + esc(t) + (on ? '. Press to take it out' : ' to your pile') + '</span>';
     return '<span aria-hidden="true">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden">' + (on ? 'Added: ' : 'Add ') + esc(t) + (on ? '. Press to remove' : ' to your plan') + '</span>';
   }
   window.exMapAdd = {
-    has: function (k, ref) { return added(mapKey(k, ref)); },
-    html: function (k, ref) { return '<button type="button" class="tp-add" data-map-add="' + esc(k + ':' + ref) + '" aria-pressed="' + added(mapKey(k, ref)) + '">' + mapBtnInner(k, ref) + '</button>'; }
+    has: function (k, ref) { return mapOn(k, ref); },
+    html: function (k, ref) { return '<button type="button" class="tp-add" data-map-add="' + esc(k + ':' + ref) + '" aria-pressed="' + mapOn(k, ref) + '">' + mapBtnInner(k, ref) + '</button>'; }
   };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-map-add]'); if (!b) return;
@@ -2962,9 +2990,10 @@
     if (!it) return;
     /* No toast from the map: the pill confirms it where the person tapped, and a toast would sit behind the sheet (check 11). On an
        article page there is no sheet, so the plan's own rule applies: the first save, with the plan bar out of sight, is confirmed */
-    if (added(id)) tp.removeItem(id);
+    if (mapPile(k, ref)) pileToggle(ref);
+    else if (added(id)) tp.removeItem(id);
     else { tp.addItem(it, k !== 'art'); if (stay()) tp.slotSaved(); }
-    var on = added(id); b.setAttribute('aria-pressed', on); b.innerHTML = mapBtnInner(k, ref);
+    var on = mapOn(k, ref); b.setAttribute('aria-pressed', on); b.innerHTML = mapBtnInner(k, ref);
   });
   /* Kick destinations (Drop goal, Stage 2, 21 Nov): places added from the game's card. They wait in Saved, not placed yet
      like the map's saves but are never slotted onto a day: a stop can be 1,150 km away, has no opening hours, and is a
@@ -3246,13 +3275,13 @@
     var isMatch = id.indexOf('match:') === 0, isItem = id.indexOf('item:') === 0, isDays = id === 'days' || id === 'days:stay';
     var isKo = id.indexOf('ko:') === 0, isWt = id.indexOf('wt:') === 0, isIdeas = id.indexOf('ideas:') === 0;
     var isPoi = id.indexOf('poi:') === 0, isIdea = id.indexOf('idea:') === 0, isCity = id.indexOf('city:') === 0, isPick = id.indexOf('ideaday:') === 0;
-    var pickI = isPick ? IDEAS.filter(function (q) { return q.id === id.slice(8); })[0] : null; if (isPick && !pickI) return false;
+    var pickI = isPick ? ideaOf(id.slice(8)) : null; if (isPick && !pickI) return false;
     if (isCity && !HOSTS[id.slice(5)]) return false;
     var poiP = isPoi && POI ? POI.pois.filter(function (q) { return q.id === id.slice(4); })[0] : null;
     // An idea's key is idea:i:<id>@<day>; one in the plan can come without its day (its pin on the trip map), and then opens at
     // its first day in the plan (13 Dec 2026: without the @, the id lost its last letter, so nothing opened)
     var ideaK = isIdea ? id.slice(5) : '', ideaAt = ideaK.lastIndexOf('@'); if (ideaAt < 0) ideaAt = ideaK.length;
-    var ideaI = isIdea ? IDEAS.filter(function (q) { return q.id === ideaK.slice(2, ideaAt); })[0] : null;
+    var ideaI = isIdea ? ideaOf(ideaK.slice(2, ideaAt)) : null;
     var ideaD = ideaAt < ideaK.length ? +ideaK.slice(ideaAt + 1) : isIdea ? slotDays(addedItem(ideaK.slice(0, ideaAt)))[0] : null;
     if ((isPoi && !poiP) || (isIdea && (!ideaI || !(ideaD >= 0)))) return false;
     if (!swap) pmClearHistory();
@@ -3266,7 +3295,7 @@
     var isRoute = x.type === 'route', asSheet = isCity || isMatch || isRoute || isDays || isKo || isWt || isIdeas || x.type === 'product' || x.type === 'trip' || x.type === 'spot' || x.type === 'fanspot' || isPoi || isIdea || isPick || isItem;
     F.openerEl = null;
     if (isPick) pickSel = null;
-    pmBody.innerHTML = isCity ? pmCity(id.slice(5)) : isPoi ? pmPoi(poiP) : isPick ? '<div class="plan-modal-body tp-pm-pick">' + pmPick(pickI) + '</div>' : isIdea ? '<div class="plan-modal-body tp-pm-idea">' + ideaDetail(ideaI, ideaD, true, !!(opener && opener.closest && opener.closest('#v1-board'))) + '</div>' : isIdeas ? '<div class="plan-modal-body tp-pm-ideas"></div>' : isKo ? pmKo(id.slice(3)) : isWt ? pmWt(id.slice(3)) : isDays ? pmDays() : isMatch ? pmMatch(id.slice(6)) : isItem ? pmItem(id.slice(5)) : x.type === 'product' ? pmProduct(id, x) : x.type === 'trip' ? pmTrip(id, x) : isRoute ? pmRoute(id, x) : x.type === 'fanspot' ? pmFanSpot(id, x) : pmSpot(id, x);
+    pmBody.innerHTML = isCity ? pmCity(id.slice(5)) : isPoi ? pmPoi(poiP) : isPick ? '<div class="plan-modal-body tp-pm-pick">' + pmPick(pickI) + '</div>' : isIdea ? '<div class="plan-modal-body tp-pm-idea">' + ideaDetail(ideaI, ideaD, true, !!(opener && opener.closest && !opener.closest('.pd, .rb-list, #tp-dc'))) + '</div>' : isIdeas ? '<div class="plan-modal-body tp-pm-ideas"></div>' : isKo ? pmKo(id.slice(3)) : isWt ? pmWt(id.slice(3)) : isDays ? pmDays() : isMatch ? pmMatch(id.slice(6)) : isItem ? pmItem(id.slice(5)) : x.type === 'product' ? pmProduct(id, x) : x.type === 'trip' ? pmTrip(id, x) : isRoute ? pmRoute(id, x) : x.type === 'fanspot' ? pmFanSpot(id, x) : pmSpot(id, x);
     if (isIdeas) { if (!swap) tlIdeasAdded = []; pmBody.firstChild.appendChild(tlIdeas); tlIdeas.hidden = false; tlIdeasDay = +id.slice(6); renderTlIdeas(); }
     pmBody.scrollTop = 0;
     pmKind.classList.remove('is-date'); pmKind.textContent = isPick ? 'Choose a day' : isCity ? 'Host city' : isPoi ? (poiP.near === 'village' ? 'Near the fan village' : 'Near the stadium') : isIdea ? 'Idea for a free day' : isIdeas ? 'Ideas for a free day' : isKo ? LR_C + ' in NSW' : isWt ? 'Where to watch in NSW' : isDays ? (dStay ? 'Your trip' : 'Your days') : isMatch ? 'Match' : isItem ? 'On your plan' : x.type === 'product' ? thirdName() : x.type === 'trip' ? (x.t.kind === 'day' ? 'Day trip' : 'Longer trip') : isRoute ? 'Match day' : x.type === 'fanspot' ? 'Where to watch' : (SPOT_TYPE[x.sp.type] || 'Where to watch');
@@ -3351,7 +3380,7 @@
   pmBody.addEventListener('click', function (e) {
     if (!F.open || F.open.id !== 'sort' || sortBusy) return;
     var card = pmBody.querySelector('.v1-so-card'), g = stayGrid(); if (!card || !g) return;
-    var i = IDEAS.filter(function (x) { return x.id === card.dataset.so; })[0]; if (!i) return;
+    var i = ideaOf(card.dataset.so); if (!i) return;
     var stp = e.target.closest('[data-so-step]'), day = e.target.closest('[data-so-day]'), putB = e.target.closest('[data-so-put]'), later = e.target.closest('[data-so-later]'), rm = e.target.closest('[data-so-rm]');
     var days = sortDays(i, g), cur = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : sortBest(i, g, days), n0 = sortN(i, g);
     if (stp) {
@@ -3392,7 +3421,7 @@
   // Choose a day: tap a day to select it, a part of the day if there is a choice, and Add on this day to add it there
   pmBody.addEventListener('click', function (e) {
     if (!F.open || F.open.id.indexOf('ideaday:') !== 0) return;
-    var iid = F.open.id.slice(8), i = IDEAS.filter(function (q) { return q.id === iid; })[0], g = stayGrid(); if (!i || !g) return;
+    var iid = F.open.id.slice(8), i = ideaOf(iid), g = stayGrid(); if (!i || !g) return;
     var dBtn = e.target.closest('[data-pc-day]'), ok = e.target.closest('[data-pc-ok]'), stp = e.target.closest('[data-pc-step]');
     var pn = (pickSel && pickSel.iid === iid && pickSel.n) || 2;
     if (stp) {
@@ -3936,12 +3965,9 @@
     // Add to your pile, on an idea opened from the board: the button says it at once and the board's + follows behind the sheet
     var pb = e.target.closest('[data-pm-pile]');
     if (pb) {
-      var pid = pb.dataset.pmPile, pi2 = IDEAS.filter(function (x) { return x.id === pid; })[0], pon = ilLiked.indexOf(pid) < 0; if (!pi2) return;
-      ilLiked = pon ? ilLiked.concat(pid) : ilLiked.filter(function (x) { return x !== pid; }); ilSave();
+      var pon = pileToggle(pb.dataset.pmPile); if (pon === null) return;
       pb.setAttribute('aria-pressed', pon ? 'true' : 'false');
       pb.querySelector('.tp-pm-add-l').innerHTML = addLabel(pon, pon ? 'In your pile' : 'Add to your pile');
-      boRedraw(null, ''); renderBlk();
-      tp.say(pi2.title + (pon ? ' added to your pile.' : ' taken out of your pile.'));
       return;
     }
     var b = e.target.closest('[data-pm-add]'); if (!b) return;

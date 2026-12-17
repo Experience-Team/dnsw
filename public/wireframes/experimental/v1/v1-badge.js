@@ -45,7 +45,7 @@
   phone.addEventListener('click', function (e) {
     if (!phone.classList.contains('is-home') || (tl && tl.classList.contains('is-open'))) return;
     if (e.target.closest('.tp-pm-sort, .v1-nb, #tp-tl')) return;   // the deck's own Put, and the badge itself
-    var before = ids(), btn = e.target.closest('button, a') || e.target;
+    var before = ids(), pile0 = window.v1Deck ? window.v1Deck.piled() : 0, btn = e.target.closest('button, a') || e.target;
     // Where it starts is taken now: the page often draws the button again as it handles the tap
     var dlg = btn.closest('.tp-pm, .cn-pp, .ex-wm-sheet'), pic = dlg && [].filter.call(dlg.querySelectorAll('.ph-img, .ex-wm-sh-img, .ex-wm-sh-pic img'), shown)[0];
     var src = { rect: rectIn(pic || btn), btn: rectIn(btn), pic: !pic ? '' : pic.tagName === 'IMG' ? 'url("' + pic.currentSrc + '")' : getComputedStyle(pic).backgroundImage, ok: shown(btn) };
@@ -53,7 +53,8 @@
     setTimeout(function () {
       held--;
       var after = ids(), inc = after.filter(function (id) { return before.indexOf(id) < 0; });
-      if (!inc.length) { paint(); return; }
+      // An idea into the pile (17 Dec 2026: ideas from anywhere go there) flies in too; the pile is counted by the badge already
+      if (!inc.length) { if (window.v1Deck && window.v1Deck.piled() > pile0) fly(src, null, count()); else paint(); return; }
       inc.forEach(function (id) { if (news.indexOf(id) < 0) news.push(id); });
       keep();
       var it = tp.state.added.filter(function (x) { return x.id === inc[inc.length - 1]; })[0];
