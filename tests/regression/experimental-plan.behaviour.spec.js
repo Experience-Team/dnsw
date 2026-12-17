@@ -153,25 +153,30 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(sheet.getByText('Nothing planned yet')).toHaveCount(0);
   });
 
-  // 9 Dec 2026, asked for: a two-days-or-more idea can run longer, set with a stepper in Choose a day
-  test('Choose a day: a two-days-or-more idea has a stepper for how many days, and is added for that long', async ({ page }) => {
+  // 17 Dec 2026 (Mopo: the stepper was confusing, and there was no day trip): how long a two-days-or-more idea runs is one choice
+  // of Day trip, 1 night or 2 nights in Choose a day, and it is added for that long
+  test('Choose a day: a two-days-or-more idea is a day trip, 1 night or 2 nights, and is added for that long', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Thu 7 Oct', 'Sun 31 Oct');
     await chooseDay(page, 'syd-blue-mountains');
     const sheet = page.locator('.tp-pm-pick');
     await expect(sheet).toBeVisible();
-    const fewer = sheet.locator('[data-pc-step="-1"]'), more = sheet.locator('[data-pc-step="1"]'), n = sheet.locator('.v1-pc-stp output');
-    await expect(n).toHaveText('2 days');
-    await expect(fewer).toBeDisabled();                       // never under two days
+    const len = (n) => sheet.locator(`[data-pc-len="${n}"]`);
+    await expect(sheet.locator('.v1-len-b')).toHaveText(['Day trip', '1 night', '2 nights']);
+    await expect(len(2)).toHaveAttribute('aria-pressed', 'true');   // 1 night to start: these places are 1.5 hours or more away
     await expect(sheet.locator('.v1-pc-d.is-sel')).toHaveCount(2);
-    await more.click();
-    await expect(n).toHaveText('3 days');
+    await len(3).click();
+    await expect(len(3)).toHaveAttribute('aria-pressed', 'true');
     await expect(sheet.locator('.v1-pc-p')).toContainText('It takes three free days in a row.');
     await expect(sheet.locator('.v1-pc-d.is-sel')).toHaveCount(3);
     await sheet.locator('[data-pc-day="24"]').click();        // Mon 25 Oct: the days follow the start
     await expect(page.locator('#v1-pc-sum')).toHaveText('Goes on Mon 25 to Wed 27 Oct');
-    await fewer.click();
+    await len(1).click();
+    await expect(page.locator('#v1-pc-sum')).toHaveText('Goes on Mon 25 Oct');
+    await expect(sheet.locator('.v1-pc-d.is-sel')).toHaveCount(1);
+    await expect(page.locator('[data-pc-ok]')).toHaveText('Add on this day');
+    await len(2).click();
     await expect(page.locator('#v1-pc-sum')).toHaveText('Goes on Mon 25 and Tue 26 Oct');
-    await more.click();
+    await len(3).click();
     await page.locator('[data-pc-ok]').click();
     await expect(sheet).toBeHidden();
     const it = await page.evaluate(() => window.tpPicker.state.added.filter((x) => x.id === 'i:syd-blue-mountains')[0]);
@@ -437,24 +442,51 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
   });
 
-  // 17 Dec 2026 (Mopo: Kiama, an overnight trip, offered only one day): an idea of two days or more is sorted as a run, two days
-  // to start, longer with the stepper; the calendar marks every day of it and Put names them all
-  test('Sort your ideas puts a two-days-or-more idea on a run of days', async ({ page }) => {
+  // 17 Dec 2026 (Mopo: Kiama, an overnight trip, offered only one day): an idea of two days or more is sorted as a run, 1 night
+  // to start; 2 nights is a run of three, and a day trip one whole day with a note that it is a long one. The calendar marks every
+  // day of it and Put names them all
+  test('Sort your ideas puts a two-days-or-more idea on a run of days, or makes it a day trip', async ({ page }) => {
     await toPlan(page);
-    await page.evaluate(() => ['tp-liked-v1', 'exp:tp-liked-v1', 'exp:flow-c:tp-liked-v1'].forEach((k) => localStorage.setItem(k, JSON.stringify(['syd-kiama-south-coast']))));
+    await page.evaluate(() => ['tp-liked-v1', 'exp:tp-liked-v1', 'exp:flow-c:tp-liked-v1'].forEach((k) => localStorage.setItem(k, JSON.stringify(['syd-kiama-south-coast', 'syd-byron-bay']))));
     await page.goto('/wireframes/experimental/frame.html?phone');
     await page.getByText('Plan your 3rd half', { exact: true }).first().click();
     await page.locator('#tp-tl-toggle').click(); await settled(page);
     await page.locator('#v1-bd [data-open="sort"]').click(); await settled(page);
     await expect(page.locator('[data-so-put]')).toHaveText(/^Put on \w{3} \d+ and \w{3} \d+ Oct$/);
+    await expect(page.locator('[data-so-len="2"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.v1-so-why')).toHaveText(/^Two whole days free in a row, so you can stay over\./);
+    await expect(page.locator('#v1-so-oh')).toHaveText('Or start on a different day');
     await expect(page.locator('.v1-so-cal .v1-so-day[aria-pressed="true"]')).toHaveCount(2);
-    await page.locator('[data-so-step="1"]').click(); await settled(page);
-    await expect(page.locator('.v1-stp-v')).toHaveText('3 days');
+    await page.locator('[data-so-len="1"]').click(); await settled(page);
+    await expect(page.locator('[data-so-put]')).toHaveText(/^Put on \w{3} \d+ Oct$/);
+    await expect(page.locator('.v1-so-why')).toContainText('so it\u2019s a long day. A night there is easier.');
+    await expect(page.locator('#v1-so-oh')).toHaveText('Or pick a different day');
+    await expect(page.locator('.v1-so-cal .v1-so-day[aria-pressed="true"]')).toHaveCount(1);
+    await page.locator('[data-so-len="3"]').click(); await settled(page);
     await expect(page.locator('.v1-so-cal .v1-so-day[aria-pressed="true"]')).toHaveCount(3);
     await expect(page.locator('[data-so-put]')).toHaveText(/^Put on \w{3} \d+ to \w{3} \d+ Oct$/);
     await page.locator('[data-so-put]').click(); await settled(page);
     expect(await page.evaluate(() => window.tpPicker.state.added.filter((x) => x.id === 'i:syd-kiama-south-coast').map((x) => new Set(x.slots.map((q) => q.d)).size))).toEqual([3]);
+    // Byron Bay is too far for a day trip: no Day trip to choose
+    await expect(page.locator('.v1-so-n')).toHaveText('Byron Bay and Cape Byron');
+    await expect(page.locator('[data-so-len="1"]')).toHaveCount(0);
+    await expect(page.locator('[data-so-len="2"]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  // A day trip goes into the plan as one whole day, labelled Day trip
+  test('Sort your ideas: a day trip is added as one whole day', async ({ page }) => {
+    await toPlan(page);
+    await page.evaluate(() => ['tp-liked-v1', 'exp:tp-liked-v1', 'exp:flow-c:tp-liked-v1'].forEach((k) => localStorage.setItem(k, JSON.stringify(['syd-blue-mountains']))));
+    await page.goto('/wireframes/experimental/frame.html?phone');
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await page.locator('#tp-tl-toggle').click(); await settled(page);
+    await page.locator('#v1-bd [data-open="sort"]').click(); await settled(page);
+    await page.locator('[data-so-len="1"]').click(); await settled(page);
+    await page.locator('[data-so-put]').click(); await settled(page);
+    const it = await page.evaluate(() => window.tpPicker.state.added.filter((x) => x.id === 'i:syd-blue-mountains')[0]);
+    expect(it.kindLabel).toBe('Day trip');
+    expect(it.need).toBe('full');
+    expect(new Set(it.slots.map((q) => q.d)).size).toBe(1);
   });
 
   // An idea opened from the board adds to the pile, as its + does, never straight onto a day

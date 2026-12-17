@@ -71,6 +71,7 @@
 .v1-so-img { display: block; width: 100%; height: 168px; }
 .v1-so-n { margin-top: var(--space-3); font-size: 20px; font-weight: var(--fw-bold); line-height: 1.2; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .v1-so-m { margin-top: var(--space-1); font-size: var(--fs-sm, 14px); color: var(--c-ink-2); }
+.v1-so-card .v1-len { margin-top: var(--space-4); }   /* Day trip, 1 night, 2 nights (17 Dec 2026) */
 .v1-so-fit { margin-top: var(--space-4); padding: var(--space-3); background: color-mix(in srgb, var(--rwc-black, #000) 5%, transparent); }
 .v1-so-fh { margin: 0; font-weight: var(--fw-bold); }
 .v1-so-why { margin: var(--space-1) 0 0; font-size: var(--fs-sm, 14px); line-height: 1.4; }

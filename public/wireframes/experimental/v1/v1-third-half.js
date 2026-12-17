@@ -1584,18 +1584,16 @@
   function pmPick(i) {
     var g = stayGrid(); if (!g) return '<p class="tp-empty">Set your days to choose.</p>';
     var need = ilNeed(i), by = {};
-    if (!pickSel || pickSel.iid !== i.id) { var n0 = need === 'two' ? Math.max(2, slotDays(addedItem('i:' + i.id)).length) : 1; pickSel = { iid: i.id, n: n0, c: ilFit(i, g, n0) }; }
-    var n = need === 'two' ? Math.max(2, pickSel.n || 2) : 1, room = need === 'two' ? Math.max(2, longestRun(g)) : 1, ch = ilChoices(i, g, n, true);
+    if (!pickSel || pickSel.iid !== i.id) { var n0 = need === 'two' ? lenPick(i, g, slotDays(addedItem('i:' + i.id)).length || 2) : 1; pickSel = { iid: i.id, n: n0, c: ilFit(asLen(i, n0), g, n0) }; }
+    var n = need === 'two' ? lenPick(i, g, pickSel.n) : 1, ch = ilChoices(asLen(i, n), g, n, true);
     ch.free.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).free.push(c); });
     ch.opts.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).opt = c; });
     var cur = pickSel.c && !pickSel.c.reason ? pickSel.c : null;
     var span = []; if (cur) for (var sd = 0; sd < n; sd++) span.push(cur.d + sd);
-    var intro = need === 'two' ? 'It takes ' + numWord(n) + ' free days in a row.' : need === 'full' ? 'It takes a whole free day.' : nightOnly(i) ? 'It fits any day with room for an evening.' : '';
+    var intro = need === 'two' ? (n > 1 ? 'It takes ' + numWord(n) + ' free days in a row.' : 'As a day trip it takes a whole free day, and a long one.') : need === 'full' ? 'It takes a whole free day.' : nightOnly(i) ? 'It fits any day with room for an evening.' : '';
     var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(i.title) + '</h3><p class="v1-pc-p">' + esc(durL(i.dur) || 'Half day') + '.' + (intro ? ' ' + intro : '') + '</p>';
-    // How long a two-days-or-more idea runs (9 Dec 2026, asked for): from two days up to the longest run of free days
-    if (room > 2) h += '<div class="v1-stp v1-pc-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-pc-step="-1" aria-label="One day fewer"' + (n > 2 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
-      '<output class="v1-stp-v" aria-live="polite">' + n + ' days</output>' +
-      '<button type="button" class="v1-stp-b" data-pc-step="1" aria-label="One more day"' + (n < room ? '' : ' disabled') + '>' + window.tpIcons.add + '</button></div>';
+    // How long a two-days-or-more idea runs: Day trip, 1 night or 2 nights (17 Dec 2026, replacing the stepper)
+    h += lenHtml(i, g, n, 'pc');
     h += '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-free"></i>Free</li><li><i class="v1-pc-sw is-opt"></i>Busy: add as an option</li><li><i class="v1-pc-sw is-idea"></i>Ideas</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
     // The weekday row sits under each month's name, as on the page's calendars (30 Nov 2026: it sat above the first month)
     var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>';
@@ -1613,7 +1611,7 @@
     });
     h += '<div class="v1-pc-foot">';
     var tn = cur && !cur.opt ? tightNote(i, cur.d, n, g) : '';   // a day they watch a match in the daytime (13 Dec 2026)
-    h += '<p class="v1-pc-sum" id="v1-pc-sum">' + (cur ? 'Goes on <b>' + esc(cur.when) + '</b>' + (cur.opt ? ' as an option' : '') : 'Tap a day') + (tn ? '<span class="v1-pc-tight">' + esc(tn) + '</span>' : '') + '</p><button type="button" class="v1-pc-ok" data-pc-ok' + (cur ? '' : ' disabled') + '>' + (need === 'two' ? 'Add on these days' : 'Add on this day') + '</button></div>';
+    h += '<p class="v1-pc-sum" id="v1-pc-sum">' + (cur ? 'Goes on <b>' + esc(cur.when) + '</b>' + (cur.opt ? ' as an option' : '') : 'Tap a day') + (tn ? '<span class="v1-pc-tight">' + esc(tn) + '</span>' : '') + '</p><button type="button" class="v1-pc-ok" data-pc-ok' + (cur ? '' : ' disabled') + '>' + (n > 1 ? 'Add on these days' : 'Add on this day') + '</button></div>';
     return h;
   }
   function pmPickDraw(focusSel) {
@@ -1741,6 +1739,29 @@
   function slotDays(it) { var o = []; ((it && it.slots) || []).forEach(function (x) { if (o.indexOf(x.d) < 0) o.push(x.d); }); return o.sort(function (a, b) { return a - b; }); }
   // The longest run of whole free days in the stay: as long as a two-days-or-more idea can be made
   function longestRun(g) { var best = 0, run = 0; g.rows.forEach(function (r) { run = r.am.s === 'free' && r.pm.s === 'free' ? run + 1 : 0; if (run > best) best = run; }); return best; }
+  /* How long a trip of two days or more runs (17 Dec 2026, Mopo: the stepper read as confusing, and there was no way to make it a
+     day trip). One choice of Day trip, 1 night or 2 nights; 1 night is the default, as these places are 1.5 hours or more away.
+     Day trip is offered only when the place is within DAYTRIP_MAX of where they stay (Byron Bay is not), and 2 nights only when
+     three whole days in a row are free. Placeholder copy */
+  var DAYTRIP_MAX = 180;
+  function dayTripOk(i) {
+    var m = ilFastest(i);
+    if (m >= 1e9) { var t = i.times || {}; Object.keys(t).forEach(function (k) { Object.keys(t[k]).forEach(function (q) { if (typeof t[k][q] === 'number') m = Math.min(m, t[k][q]); }); }); }
+    return m <= DAYTRIP_MAX;
+  }
+  function lenOpts(i, g) { if (ilNeed(i) !== 'two') return [1]; var o = dayTripOk(i) ? [1] : []; o.push(2); if (g && longestRun(g) >= 3) o.push(3); return o; }
+  // What they chose, else 1 night, or a day trip when no two days in a row are free
+  function lenPick(i, g, want) { var o = lenOpts(i, g); return o.indexOf(want) > -1 ? want : o[0] === 1 && g && longestRun(g) < 2 ? 1 : o.indexOf(2) > -1 ? 2 : o[0]; }
+  function lenName(n) { return n === 1 ? 'Day trip' : (n - 1) + (n === 2 ? ' night' : ' nights'); }
+  // The idea as the length chosen: a day trip is a full day everywhere it shows (plan, day fullness, Move)
+  function asLen(i, n) { return n === 1 && ilNeed(i) === 'two' ? Object.assign({}, i, { dur: 'Full day', dayTrip: true }) : i; }
+  function lenItem(i, n, c) { var ii = asLen(i, n), it = ilItemFor(ii, c); if (ii.dayTrip) it.kindLabel = 'Day trip' + (c.opt ? ' \u00b7 option' : ''); return it; }
+  function lenHtml(i, g, n, k) {
+    var o = lenOpts(i, g); if (o.length < 2) return '';
+    return '<div class="v1-len" role="group" aria-label="How long">' + o.map(function (m) {
+      return '<button type="button" class="v1-len-b" data-' + k + '-len="' + m + '" aria-pressed="' + (m === n) + '">' + lenName(m) + '</button>';
+    }).join('') + '</div>';
+  }
   // Every place a duration could go: one per day (the first free block for a half day), or per start day for two days or more
   function ilCands(need, g, n, ev) {
     n = Math.max(2, n || 2);
@@ -2248,10 +2269,10 @@
   }
   // Every day of the stay, with the place the idea would take on it: free parts first, busy days as options only when no day is free
   /* An idea of two days or more is a run (17 Dec 2026, Mopo: Kiama read as one day): it starts on the day picked and runs for
-     sortN days, two to the longest run of whole free days, set with the stepper */
-  function sortN(i, g) { return ilNeed(i) !== 'two' ? 1 : Math.max(2, Math.min(Math.max(2, longestRun(g)), (sortSel && sortSel.iid === i.id && sortSel.n) || 2)); }
+     sortN days. How long is chosen as Day trip, 1 night or 2 nights (lenHtml), 1 night by default */
+  function sortN(i, g) { return lenPick(i, g, sortSel && sortSel.iid === i.id ? sortSel.n : 0); }
   function sortDays(i, g) {
-    var n = sortN(i, g), free = n > 1 ? ilCands('two', g, n) : ilAllCands(i, g), opts = free.length ? [] : ilChoices(i, g, n).opts;
+    var n = sortN(i, g), ii = asLen(i, n), free = n > 1 ? ilCands('two', g, n) : ilAllCands(ii, g), opts = free.length ? [] : ilChoices(ii, g, n).opts;
     return g.rows.map(function (r) {
       var on = free.filter(function (x) { return x.d === r.d; });
       return { d: r.d, cs: on.length ? on : opts.filter(function (x) { return x.d === r.d; }) };
@@ -2259,18 +2280,19 @@
   }
   // Why this day: what is free there, anything near it already that day, and how far it is from where they're staying
   function sortWhy(i, c, g) {
-    var row = g.rows.filter(function (r) { return r.d === c.d; })[0], need = ilNeed(i), why;
+    var row = g.rows.filter(function (r) { return r.d === c.d; })[0], need = ilNeed(i), why, tt = ideaTT(i);
+    // Made a day trip: say gently that it is a long day there and back
+    if (need === 'two' && !c.opt && c.slots && !c.slots[2]) return 'The whole day is free' + (tt ? '. ' + capFirst(tt.replace(' away from ', ' each way from ')) + ', so it\u2019s a long day. A night there is easier.' : '.');
     if (c.opt) why = (row ? busyNote(row) : 'A busy day') + ', so it goes in as an option';
     else if (need === 'half') { var b = c.slots[0].b; why = row && row[b].pre ? 'Free before kick-off' : roomLine(row); }
     else why = need === 'two' ? capFirst(numWord(slotDays(c).length || 2)) + ' whole days free in a row, so you can stay over' : 'The whole day is free';
     var near = '';
     if (row && i.area && !c.opt) ['am', 'pm', 'ev'].forEach(function (b) { var x = row[b], it = x && x.s === 'used' ? addedItem(x.id) : null; if (!near && it && x.area === i.area) near = it.title; });
     if (near) why += ', and it\u2019s near ' + near;
-    var tt = ideaTT(i);
     return why + '.' + (tt ? ' ' + capFirst(tt) + '.' : '');
   }
   function sortBest(i, g, days) {
-    var fit = sortN(i, g) > 2 ? null : ilFitFor(i, g);
+    var n = sortN(i, g), fit = ilNeed(i) === 'two' && n !== 2 ? null : ilFitFor(i, g);
     if (fit && (fit.slots || fit.opt)) return fit;
     var d = days.filter(function (x) { return x.cs.length; })[0];
     return d ? d.cs[0] : null;
@@ -2327,23 +2349,21 @@
     if (!g) return h + '<div class="v1-so-done"><p class="v1-so-dh">' + (list.length === 1 ? '1 idea' : list.length + ' ideas') + ' on your shortlist</p>' +
       '<p class="tp-pm-note">Set your days and each one gets the day it fits best.</p><p><button type="button" class="tp-pill tp-pill--dark" data-so-days>' + window.tpIcons.cal + 'Set your days</button></p></div>';
     var i = list[0], days = sortDays(i, g), best = sortBest(i, g, days);
-    var c = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : best, isBest = !!c && sameChoice(c, best);
-    var n = sortN(i, g), room = Math.max(2, longestRun(g)), span = c ? (c.slots ? slotDays(c) : [c.d]) : [];
+    var n = sortN(i, g), c = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : best, isBest = !!c && sameChoice(c, best) && (ilNeed(i) !== 'two' || n === 2);
+    var span = c ? (c.slots ? slotDays(c) : [c.d]) : [];
     h += '<p class="v1-so-count" id="v1-so-count">' + (list.length === 1 ? 'Last one' : list.length + ' left') + (sortDone ? ' \u00b7 ' + sortDone + ' sorted' : '') + '</p>';
     h += '<div class="v1-so-deck">' + (list.length > 1 ? '<span class="v1-so-under" aria-hidden="true"></span>' : '') + '<div class="v1-so-card" data-so="' + esc(i.id) + '">';
     // A place (an article's, a fan zone, a pub) has no idea sheet: its card is not a link
     h += (i.place ? '<div class="v1-so-main">' : '<button type="button" class="v1-so-main" data-open="idea:i:' + esc(i.id) + '@' + (c ? c.d : g.a) + '" aria-haspopup="dialog">') + '<span class="ph-img v1-so-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
       '<span class="v1-so-n">' + esc(i.title) + '</span><span class="v1-so-m">' + esc([i.place ? i.kindName : durL(i.dur), i.area && i.area !== 'City' ? i.area : ''].filter(Boolean).join(' \u00b7 ')) + '</span>' + (i.place ? '</div>' : '</button>');
+    h += lenHtml(i, g, n, 'so');
     if (c) h += '<div class="v1-so-fit"><p class="v1-so-fh">' + (isBest ? 'Best fit: ' : '') + esc(c.when) + (c.opt ? ' as an option' : '') + '</p><p class="v1-so-why">' + esc(sortWhy(i, c, g)) + '</p></div>' +
       '<button type="button" class="v1-pc-ok v1-so-put" data-so-put>Put on ' + esc(n > 1 ? c.when : dayLabel(c.d)) + '</button>';
     else h += '<div class="v1-so-fit"><p class="v1-so-fh">Nothing fits yet</p><p class="v1-so-why">' + esc(ilReason(ilNeed(i), g, nightOnly(i))) + '. Make room in Your plan, or leave it for later.</p></div>';
     // Or choose another day: a calendar of only the days they're here (17 Dec 2026, Mopo: the chips read as a date picker), drawn as
     // Choose a day's calendar is, each day with its morning, daytime and night; a day with no room is greyed
     if (days.some(function (x) { return x.cs.length; })) {
-      h += '<p class="v1-so-oh" id="v1-so-oh">' + (n > 1 ? 'Or choose another first day' : 'Or choose another day') + '</p>';
-      if (n > 1 && room > 2) h += '<div class="v1-stp v1-pc-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-so-step="-1" aria-label="One day fewer"' + (n > 2 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
-        '<output class="v1-stp-v" aria-live="polite">' + n + ' days</output>' +
-        '<button type="button" class="v1-stp-b" data-so-step="1" aria-label="One more day"' + (n < room ? '' : ' disabled') + '>' + window.tpIcons.add + '</button></div>';
+      h += '<p class="v1-so-oh" id="v1-so-oh">' + (n > 1 ? 'Or start on a different day' : 'Or pick a different day') + '</p>';
       var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>', months = [], mm = null;
       days.forEach(function (x) { var q = dayParts(x.d); if (!mm || mm.mon !== q.mon) { mm = { mon: q.mon, rows: [] }; months.push(mm); } mm.rows.push({ x: x, q: q }); });
       months.forEach(function (m) {
@@ -3411,17 +3431,17 @@
     if (e.target.closest('[data-so-days]')) { var back = F.openerEl || phone.querySelector('#tp-cap [data-view="plan"]'); openDays(false, back); return; }
     var card = pmBody.querySelector('.v1-so-card'), g = stayGrid(); if (!card || !g) return;
     var i = ideaOf(card.dataset.so); if (!i) return;
-    var stp = e.target.closest('[data-so-step]'), day = e.target.closest('[data-so-day]'), putB = e.target.closest('[data-so-put]'), later = e.target.closest('[data-so-later]'), rm = e.target.closest('[data-so-rm]');
+    var stp = e.target.closest('[data-so-len]'), day = e.target.closest('[data-so-day]'), putB = e.target.closest('[data-so-put]'), later = e.target.closest('[data-so-later]'), rm = e.target.closest('[data-so-rm]');
     var days = sortDays(i, g), cur = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : sortBest(i, g, days), n0 = sortN(i, g);
     if (stp) {
       // The first day stays if the new length still fits from it; otherwise the nearest first day that does
-      sortSel = { iid: i.id, n: n0 + +stp.dataset.soStep }; var starts = [];
+      if (+stp.dataset.soLen === n0) return;
+      sortSel = { iid: i.id, n: +stp.dataset.soLen }; var starts = [];
       sortDays(i, g).forEach(function (x) { x.cs.forEach(function (cc) { starts.push(cc); }); });
       var at0 = cur ? cur.d : 0;
       sortSel.c = (cur && starts.filter(function (cc) { return cc.d === cur.d; })[0]) || starts.slice().sort(function (a, b) { return Math.abs(a.d - at0) - Math.abs(b.d - at0); })[0] || null;
-      sortDraw('[data-so-step="' + stp.dataset.soStep + '"]');
-      var sb = pmBody.querySelector('[data-so-step="' + stp.dataset.soStep + '"]'); if (sb && sb.disabled) { var ob = pmBody.querySelector('[data-so-step="' + (-stp.dataset.soStep) + '"]'); if (ob) ob.focus({ preventScroll: true }); }
-      tp.say(sortN(i, g) + ' days' + (sortSel.c ? ', ' + sortSel.c.when : '') + '.');
+      sortDraw('[data-so-len="' + stp.dataset.soLen + '"]');
+      tp.say(lenName(sortN(i, g)) + (sortSel.c ? ', ' + sortSel.c.when : '') + '.');
       return;
     }
     if (day) {
@@ -3434,7 +3454,7 @@
       return;
     }
     if (putB && cur) {
-      var nu = ilItemFor(i, cur), line = i.title + ' put on ' + cur.when + (cur.opt ? ' as an option' : '') + '.';
+      var nu = lenItem(i, n0, cur), line = i.title + ' put on ' + cur.when + (cur.opt ? ' as an option' : '') + '.';
       sortSel = null; sortDone++; tp.addItem(nu); ilPrune(); render(true); renderBlk(); boRedraw(null, '');
       said(line); tp.say(line);
       sortDraw(null, true); return;
@@ -3452,21 +3472,21 @@
   pmBody.addEventListener('click', function (e) {
     if (!F.open || F.open.id.indexOf('ideaday:') !== 0) return;
     var iid = F.open.id.slice(8), i = ideaOf(iid), g = stayGrid(); if (!i || !g) return;
-    var dBtn = e.target.closest('[data-pc-day]'), ok = e.target.closest('[data-pc-ok]'), stp = e.target.closest('[data-pc-step]');
-    var pn = (pickSel && pickSel.iid === iid && pickSel.n) || 2;
+    var dBtn = e.target.closest('[data-pc-day]'), ok = e.target.closest('[data-pc-ok]'), stp = e.target.closest('[data-pc-len]');
+    var pn = ilNeed(i) === 'two' ? lenPick(i, g, pickSel && pickSel.iid === iid ? pickSel.n : 0) : 1;
     if (stp) {
       // The start day stays where it is if the new length fits there; otherwise it moves to the nearest run that fits
-      var n2 = Math.max(2, Math.min(Math.max(2, longestRun(g)), pn + +stp.dataset.pcStep)), was = pickSel && pickSel.c, ch2 = ilChoices(i, g, n2, true);
+      var n2 = +stp.dataset.pcLen; if (n2 === pn) return;
+      var was = pickSel && pickSel.c, ch2 = ilChoices(asLen(i, n2), g, n2, true);
       var at = was ? ch2.free.filter(function (c) { return c.d === was.d; })[0] || (was.opt && ch2.opts.filter(function (c) { return c.d === was.d; })[0]) : null;
       var near = was ? ch2.free.slice().sort(function (x, y) { return Math.abs(x.d - was.d) - Math.abs(y.d - was.d); })[0] : ch2.free[0];
       pickSel = { iid: iid, n: n2, c: at || near || (was && ch2.opts.filter(function (c) { return c.d === was.d; })[0]) || ch2.opts[0] || null };
-      pmPickDraw('[data-pc-step="' + stp.dataset.pcStep + '"]');
-      var sb = pmBody.querySelector('[data-pc-step="' + stp.dataset.pcStep + '"]'); if (sb && sb.disabled) pmBody.querySelector('[data-pc-step="' + (-stp.dataset.pcStep) + '"]').focus({ preventScroll: true });
-      tp.say(pickSel.c ? 'Goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') + '.' : '');
+      pmPickDraw('[data-pc-len="' + n2 + '"]');
+      tp.say(lenName(n2) + (pickSel.c ? ', goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') : '') + '.');
       return;
     }
     if (dBtn) {
-      var d = +dBtn.dataset.pcDay, ch = ilChoices(i, g, pn, true), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
+      var d = +dBtn.dataset.pcDay, ch = ilChoices(asLen(i, pn), g, pn, true), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
       var keep = pickSel && pickSel.c && fr.filter(function (c) { return sameChoice(c, pickSel.c); })[0];
       pickSel = { iid: iid, n: pn, c: keep || fr[0] || op || null };
       pmPickDraw('[data-pc-day="' + d + '"]'); tp.say(pickSel.c ? 'Goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') + '.' : '');
@@ -3476,7 +3496,7 @@
       var pc = pickSel.c; pickSel = null;
       // The button adds the idea on the day chosen, wherever the calendar was opened from (9 Dec 2026, from testing: on an
       // idea's card Use this day only changed the suggested day, and people thought they had added it)
-      var nu = ilItemFor(i, pc), line = i.title + ' added to your plan on ' + pc.when + (pc.opt ? ' as an option' : '') + '.';
+      var nu = lenItem(i, pn, pc), line = i.title + ' added to your plan on ' + pc.when + (pc.opt ? ' as an option' : '') + '.';
       var inDay = /^day:/.test(F.root || '');   // from a day's sheet in Your plan: it lands on another day, out of view, so a toast says where (check 11)
       tp.addItem(nu); tp.say(line + ' ' + state.added.length + ' added.');
       closePm();
