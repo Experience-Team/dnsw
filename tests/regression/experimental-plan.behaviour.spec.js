@@ -596,9 +596,9 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
   // one they have tickets for. A day belongs to the match they are going to; a clash is two they picked
   test('a day with a match they are going to and one they are not: no clash, You’re going first; Going to it after all? makes the clash, settled on the day', async ({ page }) => {
     await toPlanWith(page, ['Wales', 'Australia'], 'Thu 7 Oct', 'Sun 31 Oct');
-    await expect(page.locator('#tp-tl-toggle .tp-tl-lteams')).toBeVisible();   // the closed bar names the teams
+    await expect(page.locator('#tp-tl-toggle .tp-tl-lteams')).toHaveCount(0);   // no teams on the bar once the days are set (17 Dec 2026)
     await page.locator('#tp-tl-toggle').click();
-    await expect(page.locator('#tp-tl-toggle .tp-tl-lteams')).toBeHidden();    // open, the sentence names them, not the bar too (11 Dec 2026)
+    await expect(page.locator('#tp-tl-label')).toHaveText('Your plan');
     const cell = page.locator('#pc .v1-pc-d[data-z="15"]');             // Sat 16 Oct: England v Wales in Sydney, Australia v Chile in Brisbane
     await expect(cell).not.toHaveClass(/is-clash/);
     await expect(cell.locator('.pc-th--m')).toHaveCount(1);             // only the flags of the match they are going to
@@ -1187,18 +1187,38 @@ test.describe('Phase 2: the plan bar on desktop (3 Dec 2026)', () => {
   });
 });
 
-// 3 Dec 2026 (asked for): on a phone the bar is 96px, so its end dates clear the rounded corners of a real phone; the desktop
-// layout keeps 88px. The open panel still starts 66px below the bar's top on both.
-test.describe('Phase 2: room under the plan bar\'s end dates (3 Dec 2026)', () => {
-  for (const [name, size, h] of [['a phone', PHONE, 96], ['desktop', { width: 1440, height: 900 }, 88]]) {
-    test(`on ${name} the bar is ${h}px, the end dates sit clear of its foot, and the panel starts where it did`, async ({ page }) => {
+// The progress bar (17 Dec 2026, Mopo): once the days are set the closed bar is a box a day, the days and how many are planned,
+// and Organise and share your plan. A phone's bar is 124px, so the button clears a phone's rounded corners; desktop keeps 88px on
+// one row. The boxes stop at 40px wide for a short stay and shrink to fit the whole tournament; nothing runs off the bar. Open,
+// the panel still starts 66px below the bar's top
+test.describe('Phase 2: the progress plan bar (17 Dec 2026)', () => {
+  for (const [name, size, h] of [['a phone', PHONE, 124], ['desktop', { width: 1440, height: 900 }, 88]]) {
+    test(`on ${name} the bar is ${h}px, from a one-day stay to the whole tournament`, async ({ page }) => {
       await page.setViewportSize(size);
-      await toPlan(page);
+      const measure = () => page.locator('#tp-tl').evaluate((tl) => {
+        const b = tl.querySelector('.tp-tl-bar').getBoundingClientRect(), r = (sel) => tl.querySelector(sel).getBoundingClientRect();
+        const boxes = [...tl.querySelectorAll('.v1-tl-b')].map((e) => e.getBoundingClientRect()), cta = r('.v1-prog-cta'), n = r('.v1-prog-n');
+        return { h: Math.round(b.height), n: boxes.length, w: Math.round(boxes[0].width), right: Math.round(boxes[boxes.length - 1].right), barR: Math.round(b.right), ctaGap: Math.round(b.bottom - cta.bottom), ctaL: Math.round(cta.left - b.left), ctaR: Math.round(b.right - cta.right), line: tl.querySelector('.v1-prog-n').textContent, fits: tl.querySelector('.v1-prog-n').scrollWidth <= Math.ceil(n.width) + 1, teams: !!tl.querySelector('.tp-tl-lteams') };
+      });
+      await toPlanWith(page, ['Wales'], 'Sat 16 Oct', 'Sat 16 Oct');
       await settled(page);
-      const g = await page.locator('#tp-tl').evaluate((tl) => { const b = tl.querySelector('.tp-tl-bar').getBoundingClientRect();
-        return { h: Math.round(b.height), gaps: [...tl.querySelectorAll('.tp-tl-end')].filter((e) => e.offsetParent).map((e) => Math.round(b.bottom - e.getBoundingClientRect().bottom)) }; });
-      expect(g.h).toBe(h);
-      for (const gap of g.gaps) expect(gap).toBeGreaterThanOrEqual(h === 96 ? 16 : 8);
+      let m = await measure();
+      expect(m.h).toBe(h);
+      expect(m.n).toBe(1);
+      expect(m.w).toBe(40);
+      expect(m.line).toBe('16 Oct \u00b7 1 of 1 day planned');
+      expect(m.ctaGap).toBeGreaterThanOrEqual(16);
+      if (h === 124) { expect(m.ctaL).toBe(16); expect(m.ctaR).toBe(16); }   // full width on a phone
+      await expect(page.locator('#tp-tl-toggle')).toHaveAttribute('aria-label', 'Your plan: 1 match \u00b7 1 of 1 day planned. Organise and share your plan');
+      await toPlanWith(page, ['Wales', 'Fiji', 'Italy', 'France', 'Australia', 'England'], 'Fri 1 Oct', 'Sat 13 Nov');
+      await settled(page);
+      m = await measure();
+      expect(m.n).toBe(44);
+      expect(m.right).toBeLessThanOrEqual(m.barR - 16);
+      expect(m.fits).toBe(true);
+      expect(m.teams).toBe(false);
+      await expect(page.locator('.v1-tl-b.is-match').first()).toBeVisible();
+      expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBe(size.width);
       await page.locator('#tp-tl-toggle').click();
       await settled(page);
       const off = await page.locator('#tp-tl').evaluate((tl) => Math.round(tl.querySelector('.tp-tl-panel').getBoundingClientRect().top - tl.querySelector('.tp-tl-bar').getBoundingClientRect().top));

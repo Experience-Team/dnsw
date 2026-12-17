@@ -11,21 +11,33 @@
 
 .v1-lk-n { font-weight: var(--fw-semi); }
 
-/* The collapsed Your plan card, once dates are set: one segment per block of the stay. Absolute inside the strip's 8px: the card keeps its height. */
+/* The progress bar (17 Dec 2026, Mopo): once the days are set the closed bar is a box a day (the match black, ideas orange,
+   free days an empty box, a day away hatched), the days planned under it with the stay's end dates, and one full-width
+   button, Organise and share your plan. Teams are gone from it. Open, the plan's head shows Your plan and the count as before */
 .tp-tl-strip.v1-stay-on > :not(.v1-tl-blocks) { display: none; }
-.v1-tl-blocks { position: absolute; left: 0; right: 0; top: 50%; height: 12px; margin-top: -6px; display: flex; justify-content: space-between; gap: 2px; }
-/* One 12px square a day (14 Dec 2026); a long stay shrinks them to fit */
-.v1-tl-b { flex: 0 1 12px; min-width: 0; height: 12px; border-radius: 1px; background: var(--c-surface); box-shadow: inset 0 0 0 1px var(--c-fill-strong); transition: background-color var(--dur-small) var(--ease-out), box-shadow var(--dur-small) var(--ease-out); }
-.v1-tl-b.is-used { background: var(--c-ink); box-shadow: none; }
-/* On a desktop the bar is wide: the squares keep 6px apart and the end date follows the last one, rather than spreading over 1,300px */
+.v1-tl-blocks { position: absolute; inset: 0; display: flex; gap: 2px; }
+.v1-tl-b { flex: 1 1 0; min-width: 0; max-width: 40px; height: 100%; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-ink); transition: background-color var(--dur-small) var(--ease-out), box-shadow var(--dur-small) var(--ease-out); }
+.v1-tl-b.is-match { background: var(--c-ink); box-shadow: none; }
+.v1-tl-b.is-used { background: var(--rwc-orange, #ff5a00); box-shadow: none; }
+.v1-tl-b.is-off { background: transparent; box-shadow: inset 0 0 0 1px var(--c-fill-strong); background-image: repeating-linear-gradient(135deg, var(--c-fill-strong) 0 1px, transparent 1px 4px); }
+.v1-prog-n, .v1-prog-cta { display: none; }
+#tp-phone:has(.tp-tl.v1-prog) { --tl-bar: 124px; }
+.tp-tl.v1-prog:not(.is-open) :is(.tp-tl-sum, .tp-tl-exp) { display: none; }
+.tp-tl.v1-prog:not(.is-open) { --bo-row: min(calc(100% - 32px), calc(var(--tl-n, 8) * 42px - 2px)); }   /* a short stay's boxes stop at 40px */
+.tp-tl.v1-prog:not(.is-open) .tp-tl-strip { left: 16px; right: auto; width: var(--bo-row); top: 20px; height: 16px; }
+.tp-tl.v1-prog:not(.is-open) .tp-tl-end { display: none; }
+.tp-tl.v1-prog:not(.is-open) .v1-prog-n { display: block; position: absolute; top: 44px; left: 16px; right: 16px; font-size: var(--fs-xs); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-tl.v1-prog:not(.is-open) .v1-prog-cta { display: flex; align-items: center; justify-content: center; position: absolute; left: 16px; right: 16px; top: 64px; height: var(--btn-h, 40px);
+  border: var(--btn-line-w, 2px) solid var(--btn-line, var(--c-ink)); background: var(--btn-bg, var(--c-btn)); color: var(--btn-ink, var(--c-on-dark)); font-size: var(--fs-base); font-weight: var(--fw-bold); white-space: nowrap; }
+@media (hover: hover) { .tp-tl.v1-prog:not(.is-open) .tp-tl-bar:hover .v1-prog-cta { background: var(--btn-hover-bg, var(--c-ink)); color: var(--btn-hover-ink, var(--c-on-dark)); } }
+/* On a desktop the bar is one row: the boxes and their dates on the left, the button on the right */
 @media (min-width: 900px) {
-  .tp-tl:has(.v1-stay-on) .tp-tl-strip { right: auto; width: calc(var(--tl-n, 8) * 18px - 6px); }
-  .v1-tl-blocks { justify-content: flex-start; gap: 6px; }
-  .v1-tl-b { flex: none; width: 12px; }
-  .tp-tl:has(.v1-stay-on) .tp-tl-end--end { right: auto; left: calc(58px + var(--tl-n, 8) * 18px + 6px); }
+  #tp-phone:has(.tp-tl.v1-prog) { --tl-bar: 88px; }
+  .tp-tl.v1-prog:not(.is-open) { --bo-row: min(calc(100% - 392px), calc(var(--tl-n, 8) * 42px - 2px)); }
+  .tp-tl.v1-prog:not(.is-open) .tp-tl-strip { top: 20px; height: 20px; }
+  .tp-tl.v1-prog:not(.is-open) .v1-prog-n { top: 50px; right: 360px; }
+  .tp-tl.v1-prog:not(.is-open) .v1-prog-cta { left: auto; right: 16px; top: 50%; width: 320px; transform: translateY(-50%); }
 }
-.v1-tl-b.is-match { background: var(--c-accent); box-shadow: none; }
-.v1-tl-b.is-off { background: transparent; box-shadow: none; opacity: .35; background-image: repeating-linear-gradient(135deg, var(--c-fill-strong) 0 1px, transparent 1px 3px); }
 @media (prefers-reduced-motion: reduce) { .v1-tl-b { transition: none; } }
 
 /* Open Your plan sheet: Free time, day by day, and Liked, not placed yet (added under the day cards) */
