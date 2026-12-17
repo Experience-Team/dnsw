@@ -167,10 +167,17 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(when('ev-rocks-markets')).toHaveText(/^Weekends · /);
     await expect(when('ev-domain-cinema')).toHaveText(/^Thursdays to Sundays, 7 Oct to 7 Nov · /);
     await expect(when('ev-opera-choir')).toHaveText(/^Sun 10, Sun 17 and Tue 19 Oct · /);
+    // The tile: one date in their days says it, more than one says how many (18 Dec 2026, Mopo)
+    const tile = (id) => page.locator('.v1-bo-e', { has: page.locator(`[data-bo-ev="${id}"]`) }).locator('.v1-bo-ed');
+    await expect(tile('ev-harbour-jazz')).toHaveText(/Fri\s*15\s*Oct/i);
+    await expect(tile('ev-parramatta-lanes')).toHaveText(/On\s*3\s*dates/i);
+    await expect(tile('ev-opera-choir')).toHaveText(/On\s*2\s*dates/i);   // Sun 10 is before their days
     await page.locator('[data-bo-ev="ev-parramatta-lanes"]').click();
     await settled(page);
     // Added, it keeps its dates and times, and says which date is on the plan (18 Dec 2026, Mopo)
     await expect(when('ev-parramatta-lanes')).toHaveText(/^Thu 14 Oct to Sat 16 Oct · 5pm to 10pm\s*On your plan, Thu 14 Oct$/);
+    await expect(tile('ev-parramatta-lanes')).toHaveText(/Thu\s*14\s*Oct/i);
+    await expect(tile('ev-parramatta-lanes')).toHaveClass(/is-plan/);
     await page.getByRole('button', { name: /Organise and share/ }).first().click();
     await settled(page);
     await page.locator('.v1-pc-d[data-z="13"]:visible').click();   // Thu 14 Oct

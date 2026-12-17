@@ -46,6 +46,7 @@
 .v1-bo-e.is-off { opacity: .55; }
 .v1-bo-ed { display: grid; place-items: center; align-content: center; height: 88px; background: var(--rwc-yellow, #ffe600); color: var(--rwc-black, #282926); font-size: var(--fs-xs); line-height: 1.1; text-transform: uppercase; }
 .v1-bo-ed b { font-size: 28px; line-height: 1; }
+.v1-bo-ed.is-plan { background: var(--rwc-black, #282926); color: #fff; }   /* a multi-date event on the plan: the tile shows its day */
 .v1-bo-eimg { display: block; width: 88px; height: 88px; }
 .v1-bo-et .v1-bo-n { margin-top: 0; padding-right: 0; }
 .v1-bo-b { display: block; margin-top: var(--space-1); font-size: var(--fs-xs); line-height: 1.35; }

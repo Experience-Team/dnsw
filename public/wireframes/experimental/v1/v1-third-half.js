@@ -1901,7 +1901,11 @@
     var when = (ds.length || on ? GAP(esc(evWhen(e) + ' \u00b7 ' + e.times)) : 'Not on during your days') +
       (on && evAll(e).length > 1 ? '<span class="v1-bo-on">On your plan, ' + esc(it.day) + '</span>' : '');
     var plus = !ds.length && !on ? '' : boPlus(e.id, on, on ? 'Take ' + e.name + ' off ' + it.day : 'Add ' + e.name + ' to ' + dayLabel(ds[0]), 'data-bo-ev="' + esc(e.id) + '"');
-    return '<li class="v1-bo-e' + (ds.length || on ? '' : ' is-off') + '"><span class="v1-bo-ed" aria-hidden="true">' + (ds.length || on ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getUTCDay()] + '<b>' + dt.getUTCDate() + '</b>Oct' : '<b>\u2013</b>') + '</span>' +
+    /* The tile (18 Dec 2026, Mopo): one date in their days says it; more than one says how many ("On 3 dates"), as the dates line
+       beside it spells them out. Once one of those is on the plan, the tile turns black and shows that day */
+    var dayTile = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getUTCDay()] + '<b>' + dt.getUTCDate() + '</b>' + (dt.getUTCMonth() === 9 ? 'Oct' : 'Nov');
+    var many = ds.length > 1, tile = !ds.length && !on ? '<b>\u2013</b>' : on || !many ? dayTile : 'On<b>' + ds.length + '</b>dates';
+    return '<li class="v1-bo-e' + (ds.length || on ? '' : ' is-off') + '"><span class="v1-bo-ed' + (on && many ? ' is-plan' : '') + '" aria-hidden="true">' + tile + '</span>' +
       '<span class="ph-img v1-bo-eimg" data-img="' + esc(e.img) + '" aria-hidden="true"></span>' +
       '<span class="v1-bo-et"><span class="v1-bo-n">' + esc(e.name) + '</span><span class="v1-bo-m">' + when + '</span><span class="v1-bo-b">' + GAP(esc(e.blurb)) + '</span></span>' + plus + '</li>';
   }
