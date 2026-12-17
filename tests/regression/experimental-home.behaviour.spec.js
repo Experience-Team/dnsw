@@ -244,7 +244,9 @@ test.describe('Phase 2: Pick another team', () => {
     await page.locator('[data-v1-change]').click();
     await tile(page, 'Japan').click();   // back to France alone
     const another = page.locator('#v1-p-pick [data-open="team"]');
-    await another.scrollIntoViewIfNeeded();
+    // into the middle of the screen, clear of the plan bar: "if needed" can leave it under the bar, and the click then scrolls the page
+    await another.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await settled(page);
     const at = await another.evaluate((e) => e.getBoundingClientRect().top);
     await another.click();
     await expect(page.locator('#tp-pm-title')).toHaveText('Pick another team');
@@ -255,6 +257,7 @@ test.describe('Phase 2: Pick another team', () => {
     await expect(page.locator('#tp-pm')).toBeHidden();
     await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following France and Wales');
     await expect(another).toBeFocused();
+    await settled(page);   // the section redraws under the closing sheet; measure once the page has settled
     expect(Math.abs((await another.evaluate((e) => e.getBoundingClientRect().top)) - at)).toBeLessThanOrEqual(2);
     // the map and the precincts follow both teams; Clear teams clears them
     await expect(page.locator('#ex-wm-filters [aria-pressed="true"]')).toHaveText('Your teams’ matches');
