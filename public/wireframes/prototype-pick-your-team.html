@@ -142,7 +142,9 @@
   // no time (17 Dec 2026)
   var upd = document.getElementById('sh-updated'), updB = document.getElementById('sh-updated-b');
   var none = function () { upd.classList.add('is-none'); };
-  if (window.fetch) fetch('last-updated.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+  // Switched off (Mopo, 18 Dec 2026), to come back next year: set SHOW_UPDATED to true and the badge returns as before
+  var SHOW_UPDATED = false;
+  if (!SHOW_UPDATED) none(); else if (window.fetch) fetch('last-updated.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     var d = j && j.updated && new Date(j.updated);
     if (!d || isNaN(d)) return none();
     var o = { timeZone: 'Australia/Sydney' }, part = function (x) { var f = {}; new Intl.DateTimeFormat('en-AU', Object.assign({}, o, x)).formatToParts(d).forEach(function (p) { f[p.type] = p.value; }); return f; };
