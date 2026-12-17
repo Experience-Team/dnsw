@@ -206,6 +206,10 @@ if (!flag('--no-index')) {
       <a class="open" href="${which}/${VIEWER}?phase=${PH}">Open</a>
     </li>
 `;
-  writeFileSync(idx, html.slice(0, at) + li + html.slice(at));
+  // Entries sit under a heading for their date, newest first: a new date gets its own heading and list (17 Dec 2026, when
+  // the second Phase 2 snapshot landed under the 4 Dec heading)
+  const h2 = html.indexOf('  <h2>');
+  if (h2 > -1 && !html.startsWith(`  <h2>${HUMAN}</h2>`, h2)) writeFileSync(idx, html.slice(0, h2) + `  <h2>${HUMAN}</h2>\n  <ul class="list">\n${li}  </ul>\n\n` + html.slice(h2));
+  else writeFileSync(idx, html.slice(0, at) + li + html.slice(at));
 }
 console.log(`Written to public/wireframes/archive/${which}. Next: check it opens (the archive page, desktop and phone), then commit and open a PR.`);

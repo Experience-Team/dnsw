@@ -1,0 +1,126 @@
+/* Version 1's dates (26 Nov 2026): the one range calendar (the read-only strip above it was removed the same day). Version 1 only; nothing here is in a shared file. Built by v1/v1-third-half.js (calMonth). */
+
+/* One mark and one band (11 Dec 2026, gestalt review: seven encodings needed a legend). Their match is the orange dot under the
+   day, bold, with no ring or tint; the days they are here are one soft band with rounded ends, the first and last days bold,
+   with no black discs; the later rounds are a quiet line under the month (.tp-cal-ko), not a diamond on each day. */
+.tp-cal-d.is-match:not(.is-start):not(.is-end) { background-image: none; }
+.tp-cal-d.is-start, .tp-cal-d.is-end { color: var(--c-ink); background: var(--c-fill-soft); }
+.tp-cal-d.is-start::before, .tp-cal-d.is-end::before { content: none; }
+.tp-cal-d.is-start { border-radius: 18px 0 0 18px; }
+.tp-cal-d.is-end { border-radius: 0 18px 18px 0; }
+.tp-cal-d.is-start.is-end, .tp-cal-d.is-start:not(:has(~ .is-in, ~ .is-end)) { border-radius: 18px; }
+.tp-cal-d.is-start.is-match::after, .tp-cal-d.is-end.is-match::after { background: var(--c-accent); }
+.tp-cal-key { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: var(--fs-base); }   /* the dot's key, under the calendar (14 Dec 2026) */
+.tp-cal-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-accent); }
+.tp-days-pre { margin: calc(var(--space-2) * -1) 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }   /* Filled in around your team's matches */
+.v1-dm-card.is-out { opacity: .45; }   /* Your matches outside the days */
+.tp-out-row { margin: var(--space-3) 0 0; }   /* step 4: Staying outside of NSW under the search */
+.v1-cal { margin-top: var(--space-3); }
+/* The key to the calendar's marks, under it (26 Nov 2026): the swatches are drawn like the marks themselves */
+.v1-cal-sum { margin: var(--space-4) 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.4; }
+
+/* The matches they picked, on the step */
+.v1-dm { margin: var(--space-3) 0 var(--space-2); }
+.v1-dm-h { margin: 0 0 var(--space-2); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.v1-dm-l { list-style: none; margin: 0; padding: 0; }
+.v1-dm-l li { display: grid; grid-template-columns: 5.25rem 1fr; column-gap: var(--space-3); padding: 6px 0; border-top: var(--bw-1) solid var(--c-line-soft); font-size: var(--fs-sm); line-height: 1.35; }
+.v1-dm-d { font-weight: var(--fw-bold); }
+/* NSW matches picked out: a bolder name and the In NSW tag (the soft tint in the accent went, 11 Dec 2026: the accent means yours) */
+.v1-dm-l li.is-nsw { margin: 0 calc(var(--space-2) * -1); padding-inline: var(--space-2); border-radius: var(--radius-sm); }
+.v1-dm-l li.is-nsw .v1-dm-n { font-weight: var(--fw-bold); }
+.v1-dm-l li.is-nsw { align-items: center; }
+.v1-dm-w { color: var(--c-ink-2); white-space: nowrap; }
+.v1-dm-all { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semi); }
+.v1-dm-more { margin-top: 0; }
+.v1-dm-more summary { min-height: 36px; display: flex; align-items: center; font-size: var(--fs-sm); font-weight: var(--fw-semi); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.v1-dm-more[open] summary { margin-top: var(--space-1); }
+
+/* Also on in NSW: the other matches inside their days, and the Newcastle card */
+
+/* What is on a marked day, on hover or a long hold (26 Nov 2026). The marked days are not selectable text, so a hold does not start a selection */
+.tp-cal { position: relative; }
+.tp-cal-d.is-match, .tp-cal-d.is-ko { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.v1-caltip { position: absolute; z-index: 60; box-sizing: border-box; width: max-content; max-width: min(260px, 100%); padding: 8px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-btn) 94%, transparent); color: var(--c-on-dark); font-size: var(--fs-xs); line-height: 1.4; pointer-events: none; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); animation: v1-tip-in .12s ease-out; }
+.v1-caltip::after { content: ""; position: absolute; top: 100%; left: var(--arrow-x, 50%); width: 8px; height: 8px; margin: -4px 0 0 -4px; background: inherit; transform: rotate(45deg); }
+.v1-caltip.is-below::after { top: 0; margin-top: -4px; }
+.v1-caltip p { margin: 0; }
+.v1-caltip-d { font-weight: var(--fw-bold); }
+.v1-caltip-m { display: grid; margin-top: 6px !important; }
+.v1-caltip-m b { font-weight: var(--fw-bold); }
+.v1-caltip-m span { opacity: .86; }
+.v1-caltip-d + .v1-caltip-m { margin-top: 4px !important; }
+@keyframes v1-tip-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .v1-caltip { animation: none; } }
+
+/* Staying outside NSW among the stay pills (9 Dec 2026): an outline, not a filled pill, so it reads as a different kind of
+   answer from the places beside it. Picked, it fills like any other. */
+#tp-phone .tp-quick .tp-chip--out[aria-pressed="false"] { border: 1px solid var(--c-ink-2); background: none; }
+@media (hover: hover) { #tp-phone .tp-quick .tp-chip--out[aria-pressed="false"]:hover { background: var(--v1-tint); } }
+
+/* The nearest fan zone on a match day (27 Nov 2026), sample data */
+.v1-fan-near { margin: var(--space-3) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.v1-fan-k { font-weight: var(--fw-semi); color: var(--c-ink); }
+.v1p-fz { margin-top: var(--space-2); }
+.v1p-fz .v1-fan-near { margin: 0; }
+.v1p-ko-n { text-decoration: none; display: block; cursor: default; }
+
+/* A team with no NSW match inside the days (27 Nov 2026) */
+.v1-nonsw, .v1-nonsw-none { margin: var(--space-4) 0 0; padding: 0 var(--space-4) var(--space-4); }
+.v1-nonsw-none { font-size: var(--fs-sm); color: var(--c-ink-2); }
+.v1-nonsw-h { margin: 0; font-size: var(--fs-base); }
+.v1-nonsw .v1-fan-near { margin-top: var(--space-2); }
+.v1-nonsw-l { list-style: none; margin: var(--space-3) 0 0; padding: 0; }
+.v1-nonsw-l li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--c-line-soft, var(--c-line)); }
+.v1-nonsw-m { display: flex; flex-direction: column; font-weight: var(--fw-semi); }
+.v1-nonsw-m span { font-weight: var(--fw-regular, 400); font-size: var(--fs-sm); color: var(--c-ink-2); }
+
+/* Also on in NSW on the dates step sits 64px under the calendar (27 Nov 2026): the room the pinned bar needs moves from under the
+   step to under this module, so the gap is the section gap and nothing hides behind the bar */
+
+/* Where you're staying asks one thing (28 Nov 2026): the other matches and the Newcastle suggestion belong to the dates step and the plan, not here */
+
+/* The other matches (28 Nov 2026) belong to the dates step alone, where they are centred: not under the team question, not under the stay question */
+
+/* The step 2 screen on a phone (30 Nov 2026): the matches are a carousel and the key shares the month's line, so the calendar comes up the page */
+.v1-dm-c { display: flex; gap: var(--space-3); list-style: none; margin: 0 calc(var(--space-4) * -1); padding: 2px var(--space-4) var(--space-2); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-4); scrollbar-width: none; }
+.v1-dm-c::-webkit-scrollbar { display: none; }
+.v1-dm-c:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+.v1-dm-card { flex: none; width: 236px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface); font-size: var(--fs-sm); line-height: 1.35; }
+.v1-dm-card .v1-dm-n { font-weight: var(--fw-semi); }
+.v1-dm-card.is-nsw .v1-dm-n { font-weight: var(--fw-bold); }
+/* On the desktop website the carousel starts on its column's left edge and runs on to the window's right edge (3 Dec 2026,
+   Experimental, check 6: it had stopped at the column); --dm-br is measured in v1-third-half.js */
+@media (min-width: 1024px) { .pv-device #tp-phone .v1-dm-c { margin: 0 calc(-1 * var(--dm-br, 0px)) 0 0; padding: 2px var(--dm-br, 0px) var(--space-2) 0; scroll-padding-inline: 0; } }
+
+/* Your matches (9 Dec 2026, v1-flow-c.js): "Which of [teams]' matches are you going to?" Each match is one card, and the
+   whole card is a toggle button. Picked: a heavier edge and a filled tick in the accent, which means yours (the tinted fill
+   went on 11 Dec 2026, from the gestalt review: one signal, not three); not picked: an empty ring.
+   The edge thickens by an inset shadow, so a pick never shifts the text. */
+.tp-ms { margin: var(--space-6) 0 0; }
+.tp-ms-l { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.tp-ms-c { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; padding: var(--space-3) var(--space-4); text-align: left;
+  font: inherit; color: var(--c-ink); background: var(--c-surface); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md);
+  cursor: pointer; transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.tp-ms-c:hover { border-color: var(--c-ink-2); }
+.tp-ms-c[aria-pressed="true"] { border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
+.tp-ms-c:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.tp-ms-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tp-ms-d { font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink-2); }
+.tp-ms-tick { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--c-line); color: transparent; background: var(--c-surface); transition: background-color .16s ease, border-color .16s ease, color .16s ease; }
+.tp-ms-c[aria-pressed="true"] .tp-ms-tick { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent, #fff); }
+.tp-ms-n { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1.3; }
+.tp-ms-v { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
+.tp-ms-flag { display: inline-flex; }
+.tp-ms-flag .tp-fl { width: 20px; height: 13px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+.tp-ms-w { font-size: var(--fs-sm); color: var(--c-ink-2); line-height: 1.35; }
+.tp-ms-cb { margin-top: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.35; }   /* a later round a picked team could reach (14 Dec 2026) */
+.tp-ms-h { margin: var(--space-6) 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.tp-ms-more, .tp-ms-clear { display: inline-flex; align-items: center; min-height: 36px; margin-top: var(--space-3); margin-right: var(--space-4); font-size: var(--fs-sm); font-weight: var(--fw-semi); }
+.tp-ms-off { margin: var(--space-3) 0 0; font-size: var(--fs-sm); }   /* Full draw on the official site, under the interstate matches */
+.tp-ms-none { margin: 0; font-size: var(--fs-base); color: var(--c-ink-2); }
+/* The step keeps room under its cards for the floating foot */
+#tp-phone[data-fc="matches"] .tp-ms { padding-bottom: calc(var(--fc-foot-h, 64px) + var(--space-5)); }
+/* In the Your answers card */
+.tp-fc-body .tp-ms { margin-top: var(--space-2); }
+.v1-away-l { margin: 0; font-size: var(--fs-base); line-height: 1.5; }
+.tp-ms-kn { margin: calc(var(--space-2) * -1) 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }

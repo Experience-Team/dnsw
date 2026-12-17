@@ -1,0 +1,18 @@
+/* COPY of masters/welcome/welcome.css for Phase 2 (ex-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:6f57bbef0406 copy:6f57bbef0406 */
+/* Welcome (15 Dec 2026, Figma 571:5060): see welcome.js. Reads the page's Figma tokens (--rwc-*, tokens.css). Desktop as Figma
+   (a 1728 frame: 20px strips, 180px above and below, a 22 Bold capital line 12px over 60 Bold); the phone is scaled down from
+   it (8px strips, 52px above and below, 14 over 30). Runs edge to edge (Home's sections keep their margins; this one has none) and sits straight under
+   the hero. */
+#tp-phone .tp-home-welcome { margin: 0; padding: 0; border: 0; background: var(--rwc-yellow); box-shadow: inset 8px 0 0 var(--rwc-purple), inset -8px 0 0 var(--rwc-orange); }
+#tp-phone .tp-home-hero + #tp-home-welcome { margin-top: 0; }   /* straight under the hero (ids, over each page's hero gap) */
+#tp-phone .tp-home-welcome + .tp-home-sec { border-top: 0; }
+#tp-phone .tp-wel-in { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-8) calc(var(--space-5) + 8px); }
+#tp-phone .tp-wel-h { margin: 0; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-14); font-weight: var(--rwc-weight-bold); line-height: 20px; letter-spacing: 0; text-transform: uppercase; color: var(--rwc-black); }
+#tp-phone .tp-wel-p { margin: 0; max-width: 1300px; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-30); font-weight: var(--rwc-weight-bold); line-height: 36px; letter-spacing: 0; color: var(--rwc-black); text-wrap: pretty; }
+#tp-phone .tp-wel-em { color: var(--rwc-purple); white-space: nowrap; }   /* the name holds on one line */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-home-welcome { margin-inline: calc(-1 * var(--wide-pad)) calc(-1 * (var(--wide-pad) + var(--rail-span, 0px))); box-shadow: inset 20px 0 0 var(--rwc-purple), inset -20px 0 0 var(--rwc-orange); }
+  .pv-device #tp-phone .tp-wel-in { padding: 180px var(--wide-pad); }
+  .pv-device #tp-phone .tp-wel-h { font-size: var(--rwc-text-22); line-height: 28px; }
+  .pv-device #tp-phone .tp-wel-p { font-size: var(--rwc-text-60); line-height: 1.2; }
+}
