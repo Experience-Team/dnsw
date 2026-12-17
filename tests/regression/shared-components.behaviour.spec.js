@@ -357,7 +357,8 @@ for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
       expect(g.below).toBeGreaterThanOrEqual(0);
       await expect(sheet.locator('.tp-pm-type')).toHaveCount(T.KIND === 'true' ? 1 : 0);
       await expect(sheet.locator('.tp-pm-why')).toHaveCount(T.FIT === 'true' ? 1 : 0);
-      if (T.FIT === 'true') await expect(sheet.locator('.tp-pm-why')).toHaveText(/^Fits /);
+      // Opened from outside a day, Phase 2's idea goes to the pile, so its line says how long it takes (17 Dec 2026); on a day, which day it fits
+      if (T.FIT === 'true') await expect(sheet.locator('.tp-pm-why')).toHaveText(/^(Fits |Half day|Full day|Quick|Two days)/);
       // STACK (Phase 1, 3 Dec 2026): the name sits in the row, level with Add, and Getting there sits above its text; ISFOOT is the
       // room under the sheet's last line
       const L = await sheet.evaluate((s, P) => {
