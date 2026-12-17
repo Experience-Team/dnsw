@@ -66,7 +66,7 @@
 .v1-so-count { margin: var(--space-1) 0 var(--space-4); font-size: var(--fs-sm, 14px); color: var(--c-ink-2); }
 .v1-so-deck { position: relative; align-self: stretch; padding-bottom: 8px; }
 .v1-so-under { position: absolute; left: 8px; right: 8px; bottom: 0; height: 24px; background: var(--c-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rwc-black, #000) 20%, transparent); }
-.v1-so-card { position: relative; display: flex; flex-direction: column; padding: var(--space-3) var(--space-3) var(--space-4); background: var(--c-surface, #fff); box-shadow: 0 0 0 1px color-mix(in srgb, var(--rwc-black, #000) 20%, transparent), 0 6px 16px rgba(0, 0, 0, .08); }
+.v1-so-card { touch-action: pan-y; user-select: none; -webkit-user-select: none; position: relative; display: flex; flex-direction: column; padding: var(--space-3) var(--space-3) var(--space-4); background: var(--c-surface, #fff); box-shadow: 0 0 0 1px color-mix(in srgb, var(--rwc-black, #000) 20%, transparent), 0 6px 16px rgba(0, 0, 0, .08); }
 .v1-so-main { display: flex; flex-direction: column; align-items: flex-start; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; }
 .v1-so-img { display: block; width: 100%; height: 168px; }
 .v1-so-n { margin-top: var(--space-3); font-size: 20px; font-weight: var(--fw-bold); line-height: 1.2; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -75,7 +75,14 @@
 .v1-so-fit { margin-top: var(--space-4); padding: var(--space-3); background: color-mix(in srgb, var(--rwc-black, #000) 5%, transparent); }
 .v1-so-fh { margin: 0; font-weight: var(--fw-bold); }
 .v1-so-why { margin: var(--space-1) 0 0; font-size: var(--fs-sm, 14px); line-height: 1.4; }
-.v1-so-put { width: 100%; margin-top: var(--space-3); }
+/* The foot (17 Dec 2026, Mopo): the main action and Done pinned to the bottom of the sheet, the latest change named above them.
+   It stays put while the cards slide; it bleeds to the sheet's sides and sits on the body's bottom edge (past its padding) */
+.v1-so-foot { align-self: stretch; position: sticky; bottom: calc(-1 * var(--space-6)); z-index: 3; margin: var(--space-6) calc(-1 * var(--so-px, 16px)) calc(-1 * var(--space-6)); padding: var(--space-3) var(--so-px, 16px) var(--space-4); background: var(--c-surface); border-top: var(--bw-1) solid var(--c-line-soft); }
+.v1-so-said { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; }
+.v1-so-foot-b { display: flex; gap: var(--space-3); }
+#tp-phone .v1-so-foot .v1-so-done { flex: none; width: auto; height: auto; padding: 0 var(--space-5); }
+.v1-so-foot-b > * { min-height: var(--btn-h, 40px); }
+.v1-so-put { flex: 1; min-width: 0; }
 .v1-so-oh { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-sm, 14px); color: var(--c-ink-2); }
 .v1-so-acts { display: flex; gap: var(--space-6, 28px); margin: var(--space-4) 0 0; }
 .v1-so-done { padding: var(--space-4) 0; }
@@ -83,3 +90,6 @@
 .v1-so-main:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (min-width: 900px) { .pv-device .v1-so-img { height: 200px; } }
 div.v1-so-main { cursor: default; }   /* a place's card in the sorter opens nothing (17 Dec 2026) */
+
+.v1-so-head { margin-bottom: var(--space-4); }
+.v1-so-head + .v1-so-count { margin-top: calc(-1 * var(--space-3)); }

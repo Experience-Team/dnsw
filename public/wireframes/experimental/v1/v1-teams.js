@@ -2176,12 +2176,26 @@
   function liveOpener(el) { return el && !el.isConnected ? (window.tpPlan && window.tpPlan.same(el)) || (el.id && document.getElementById(el.id)) || el : el; }
   var stackScrim = document.getElementById('tp-stack-scrim'), stackEl = null, stackOpener = null, fwdT;
   var BACK_LIFT = 10, STACK_GAP = 16;
-  function stackHide(sh) { sh.classList.remove('is-open', 'is-dragging'); sh.style.transform = ''; sh.inert = true; tl.classList.remove('has-side'); } // a sidebar keeps is-side while it fades where it was
+  function stackHide(sh) {
+    if (sh.classList.contains('is-take') && sh.classList.contains('is-open') && !reduce.matches && sh.animate) sh.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(48px)', opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4, 0, 1, 1)' });   // is-take stays until the next open, so it doesn't slide down as a sheet after
+    sh.classList.remove('is-open', 'is-dragging'); sh.style.transform = ''; sh.inert = true; tl.classList.remove('has-side'); } // a sidebar keeps is-side while it fades where it was
   /* A day's sheet beside the calendar (desktop, 12 Dec 2026, asked for): with the plan almost the window's width, a tap on a
      day opens its details in a sidebar on the plan's right, not a second sheet over it. The plan stays usable beside it (a
      panel beside the page, check 10): another day swaps what the sidebar shows, and the calendar narrows to make room.
      The cross, Escape or closing the plan close it. tp.stackSide() asks for it, for the next sheet only. */
-  var sideNext = false;
+  var sideNext = false, takeNext = false;
+  /* Over the whole plan (17 Dec 2026, Mopo: Sort your ideas as a sheet over the plan read as a confusing double modal): the next
+     sheet takes over the plan's own box, as a level inside it. It slides in from the right over the plan, which stays where it is
+     (no stepping back, no second dark area), has Back at its top left instead of a cross, and slides back out to the right.
+     tp.stackTake() asks for it, for the next sheet only */
+  function takePlace() {
+    var sh = stackEl && stackEl.classList.contains('is-take') ? stackEl : null; if (!sh) return;
+    var pr = tl.offsetParent && tl.offsetParent.getBoundingClientRect(); if (!pr) return;
+    var r = tl.getBoundingClientRect();
+    sh.style.setProperty('--take-top', (r.top - pr.top) + 'px'); sh.style.setProperty('--take-left', (r.left - pr.left) + 'px');
+    sh.style.setProperty('--take-w', r.width + 'px'); sh.style.setProperty('--take-h', r.height + 'px');
+  }
+  window.addEventListener('resize', takePlace);
   function sidePlace() {
     var sh = stackEl && stackEl.classList.contains('is-side') ? stackEl : null; if (!sh) return;
     var pr = tl.offsetParent && tl.offsetParent.getBoundingClientRect(); if (!pr) return;
@@ -2213,12 +2227,23 @@
     acts.querySelector('[data-stack-close]').textContent = 'Save';
   });
   function stackOpen(sheet, opener) {
-    var side = sideNext && wide(); sideNext = false;
+    var side = sideNext && wide(), take = takeNext; sideNext = false; takeNext = false;
     if (!tlOpen || stackEl === sheet) return;
+    if (take) {
+      if (stackEl) stackHide(stackEl); else stackOpener = opener || document.activeElement;
+      stackEl = sheet; sheet.scrollTop = 0; sheet.inert = false;
+      sheet.classList.remove('is-side'); sheet.classList.add('is-take', 'is-open');
+      takePlace();
+      tl.inert = true;
+      if (!reduce.matches && sheet.animate) sheet.animate([{ opacity: 0, transform: 'translateX(48px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      sheet.focus({ preventScroll: true });
+      notesOnly();
+      return;
+    }
     if (side) {
       if (stackEl) stackHide(stackEl); else stackOpener = opener || document.activeElement;
       stackEl = sheet; sheet.scrollTop = 0; sheet.inert = false;
-      sheet.classList.add('is-side', 'is-open'); tl.classList.add('has-side');
+      sheet.classList.remove('is-take'); sheet.classList.add('is-side', 'is-open'); tl.classList.add('has-side');
       sidePlace();
       if (!reduce.matches && sheet.animate) sheet.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' });
       sheet.focus({ preventScroll: true });
@@ -2227,7 +2252,7 @@
     }
     if (stackEl) stackHide(stackEl); // replace, never a third level
     else stackOpener = opener || document.activeElement;
-    sheet.classList.remove('is-side');
+    sheet.classList.remove('is-side', 'is-take');
     stackEl = sheet; teamBarReset(sheet);
     sheet.style.setProperty('--stack-top', (tl.offsetTop - BACK_LIFT + STACK_GAP) + 'px');
     sheet.scrollTop = 0;
@@ -2475,7 +2500,7 @@
     say('Prototype reset. No teams picked.');
   });
 
-  window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackSide: function () { sideNext = true; }, stackSetOpener: function (el) { if (stackEl && el) stackOpener = el; }, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, stepLater: stepLater, goingTo: goingTo, setGoing: setGoing, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
+  window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackSide: function () { sideNext = true; }, stackTake: function () { takeNext = true; }, stackSetOpener: function (el) { if (stackEl && el) stackOpener = el; }, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, stepLater: stepLater, goingTo: goingTo, setGoing: setGoing, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
     flyToBar: flyToBar, tlLand: tlLand, tlSettle: tlSettle, say: say, allMatches: allMatches, inferTrip: inferTrip, closeTimeline: function () { if (tlOpen) tlSetOpen(false); }, openTimeline: function (focusSel) { tlSetOpen(true); var el = focusSel && tlPanel.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }, side: side, esc: esc, list: list, countPhrase: countPhrase, nswFig: nswFig, isoRange: isoRange, isoDay: isoDay, dayOf: dayOf, reduce: reduce, body: body,
     rugby: function () { return rOnly(); }, rugbyOn: function () { return isPicked(RUGBY); }, stepOthers: stepOthers, picked: function () { return state.picked.length > 0; }, own: own,
     // For the match page (concepts-third-half.js): the match by its key, whether a team is picked, picking a team
@@ -2506,7 +2531,7 @@
      row, a sheet's own bottom row (Done, Use these dates, the photo's buttons), the day by day map's card, the
      keyboard. Only one that is actually on top counts (a bar under an open sheet does not), and only while its foot
      is at the screen's foot. Checked while the toast is up, so it moves with the bar appearing or a sheet opening. */
-  var PINNED = '.tp-tl-bar, .tp-tl-foot, .tp-days-bar, .tp-pm-save, .tp-ts-acts, .tp-cc-acts, .tp-ph-acts, .tp-mapfs:not([hidden]) .tp-map-card, .tp-kbd';
+  var PINNED = '.tp-tl-bar, .tp-tl-foot, .tp-days-bar, .tp-pm-save, .v1-so-foot, .tp-ts-acts, .tp-cc-acts, .tp-ph-acts, .tp-mapfs:not([hidden]) .tp-map-card, .tp-kbd';
   var toastWatch = 0;
   function onTop(el, r) {
     var x = r.left + r.width / 2, y = r.top + Math.min(6, r.height / 2);

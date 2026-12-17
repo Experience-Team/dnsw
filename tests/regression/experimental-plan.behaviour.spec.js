@@ -408,15 +408,33 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     const pileY = (await page.locator('#v1-bd').boundingBox()).y, tabsY = (await page.locator('[data-rb-view="cal"]').boundingBox()).y;
     expect(pileY).toBeLessThan(tabsY);
     await page.locator('#v1-bd [data-open="sort"]').click(); await settled(page);
-    await expect(page.locator('#tp-pm-title')).toHaveText('Sort your ideas');
-    await expect(page.locator('#v1-so-count')).toHaveText('3 left');
+    // It takes over the plan (Back, no cross); the bar names the idea on top and the heading says how many are left
+    await expect(page.locator('#tp-pm')).toHaveClass(/is-take/);
+    await expect(page.locator('#tp-pm [data-pm-back]')).toHaveAttribute('aria-label', 'Back to Your plan');
+    await expect(page.locator('#tp-pm [data-pm-close]')).toBeHidden();
+    await expect(page.locator('#tp-pm-kind')).toHaveText(/^Sort .*Opera House/);
+    await expect(page.locator('#tp-pm-title')).toHaveText('3 left to sort');
     await expect(page.locator('.v1-so-cal .v1-so-day')).toHaveCount(8);   // a calendar of only their days, 13 to 20 Oct
     await expect(page.locator('.v1-so-n')).toHaveText(/Opera House/);
     await expect(page.locator('.v1-so-fh')).toHaveText(/^Best fit: \w{3} \d+ Oct/);
     await expect(page.locator('.v1-so-why')).toHaveText(/^(Room for|Free before kick-off|The whole day is free)/);   // how much room, not which part (17 Dec 2026)
-    // Later: to the back of the pile
+    // Sort later: to the back of the pile; a swipe to the right brings it back on top, a swipe to the left sends it back again
+    await expect(page.locator('[data-so-later]')).toHaveText('Sort later');
     await page.locator('[data-so-later]').click(); await settled(page);
     await expect(page.locator('.v1-so-n')).not.toHaveText(/Opera House/);
+    const swipe = async (dx) => {
+      const b = await page.locator('.v1-so-img').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+      await page.mouse.move(x, y); await page.mouse.down();
+      for (let k = 1; k <= 8; k++) await page.mouse.move(x + (dx * k) / 8, y, { steps: 2 });
+      await page.mouse.up(); await settled(page);
+    };
+    await swipe(160);
+    await expect(page.locator('.v1-so-n')).toHaveText(/Opera House/);
+    await swipe(-160);
+    await expect(page.locator('.v1-so-n')).not.toHaveText(/Opera House/);
+    await swipe(30);   // a short drag springs back
+    await expect(page.locator('.v1-so-n')).not.toHaveText(/Opera House/);
+    await expect(page.locator('#tp-pm')).toHaveClass(/is-open/);   // and opened nothing
     // Another day from the chips: the line drops Best fit and Put names that day
     const free = page.locator('.v1-so-day:not(:disabled)');
     const d = await free.nth(1).getAttribute('data-so-day');
@@ -427,17 +445,20 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     const t1 = (await page.locator('.v1-so-n').innerText()).trim();
     await page.locator('[data-so-put]').click(); await settled(page);
     expect(await page.evaluate((t) => window.tpPicker.state.added.filter((x) => x.title === t).map((x) => x.day), t1)).toEqual([put]);
-    await expect(page.locator('#v1-so-count')).toHaveText('2 left \u00b7 1 sorted');
-    await expect(page.locator('#tp-pm [data-pm-save]').first()).toBeVisible();   // the Save bar names it (check 10)
+    await expect(page.locator('#v1-so-count')).toHaveText('2 left to sort');
+    await expect(page.locator('.v1-so-head + .v1-so-count')).toHaveText('1 sorted');
+    // The foot names it, beside Done and the next Put on (check 10)
+    await expect(page.locator('.v1-so-said')).toContainText(t1);
+    await expect(page.locator('.v1-so-foot .v1-so-done')).toHaveText('Done');
     // Remove from shortlist
     const t2 = (await page.locator('.v1-so-n').innerText()).trim();
     await page.locator('[data-so-rm]').click(); await settled(page);
-    await expect(page.locator('#v1-so-count')).toHaveText('Last one \u00b7 1 sorted');
+    await expect(page.locator('#v1-so-count')).toHaveText('Last one to sort');
     await expect(page.locator('[data-so-later]')).toHaveCount(0);
     expect(await page.evaluate((t) => window.tpPicker.state.added.some((x) => x.title === t), t2)).toBe(false);
     await page.locator('[data-so-put]').click(); await settled(page);
-    await expect(page.locator('.v1-so-dh')).toHaveText('All sorted');
-    await page.keyboard.press('Escape'); await settled(page);
+    await expect(page.locator('#tp-pm-title')).toHaveText('All sorted');
+    await page.locator('[data-pm-back]').click(); await settled(page);   // Back returns to the plan
     await expect(page.locator('#v1-bd')).toBeHidden();
     await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
   });
