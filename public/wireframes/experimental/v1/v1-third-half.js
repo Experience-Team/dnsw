@@ -1896,7 +1896,10 @@
   function boEvent(e) {
     var ds = evDays(e), id = 'e:' + e.id, on = added(id), it = on ? state.added.filter(function (x) { return x.id === id; })[0] : null;
     var d0 = it ? tp.dayOf(it.day) : ds[0], dt = new Date(isoOf(d0 === undefined || d0 < 0 ? 0 : d0) + 'T00:00:00Z');
-    var when = on ? 'On ' + it.day : ds.length ? GAP(esc(evWhen(e) + ' \u00b7 ' + e.times)) : 'Not on during your days';
+    /* Its dates and times always show, added or not (18 Dec 2026, Mopo: once added, the line became "On Sun 10 Oct" and lost the
+       other dates and the times). An event on more than one date says which one is in the plan, under them; the tick says the rest */
+    var when = (ds.length || on ? GAP(esc(evWhen(e) + ' \u00b7 ' + e.times)) : 'Not on during your days') +
+      (on && evAll(e).length > 1 ? '<span class="v1-bo-on">On your plan, ' + esc(it.day) + '</span>' : '');
     var plus = !ds.length && !on ? '' : boPlus(e.id, on, on ? 'Take ' + e.name + ' off ' + it.day : 'Add ' + e.name + ' to ' + dayLabel(ds[0]), 'data-bo-ev="' + esc(e.id) + '"');
     return '<li class="v1-bo-e' + (ds.length || on ? '' : ' is-off') + '"><span class="v1-bo-ed" aria-hidden="true">' + (ds.length || on ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getUTCDay()] + '<b>' + dt.getUTCDate() + '</b>Oct' : '<b>\u2013</b>') + '</span>' +
       '<span class="ph-img v1-bo-eimg" data-img="' + esc(e.img) + '" aria-hidden="true"></span>' +

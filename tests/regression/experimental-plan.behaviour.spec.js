@@ -169,6 +169,8 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(when('ev-opera-choir')).toHaveText(/^Sun 10, Sun 17 and Tue 19 Oct · /);
     await page.locator('[data-bo-ev="ev-parramatta-lanes"]').click();
     await settled(page);
+    // Added, it keeps its dates and times, and says which date is on the plan (18 Dec 2026, Mopo)
+    await expect(when('ev-parramatta-lanes')).toHaveText(/^Thu 14 Oct to Sat 16 Oct · 5pm to 10pm\s*On your plan, Thu 14 Oct$/);
     await page.getByRole('button', { name: /Organise and share/ }).first().click();
     await settled(page);
     await page.locator('.v1-pc-d[data-z="13"]:visible').click();   // Thu 14 Oct

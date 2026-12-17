@@ -23,6 +23,7 @@
 @media (min-width: 1024px) { .pv-device .v1-bo-img { height: calc(var(--h, 130px) * 1.35); } }
 .v1-bo-n { display: block; margin-top: var(--space-1); padding-right: 40px; font-size: var(--fs-sm); line-height: 1.25; font-weight: var(--fw-bold); }
 .v1-bo-m { display: block; margin-top: 2px; font-size: var(--fs-xs); line-height: 1.3; color: var(--c-ink-2); }
+.v1-bo-on { display: block; margin-top: 4px; font-weight: 600; color: var(--c-ink); }   /* which of its dates is in the plan */
 .v1-bo-main:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (hover: hover) { .v1-bo-main:hover .v1-bo-n { text-decoration: underline; } }
 
