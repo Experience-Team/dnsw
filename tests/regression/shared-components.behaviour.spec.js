@@ -357,7 +357,8 @@ for (const key of Object.keys(CFG.components['idea-sheet'].in)) {
       expect(g.below).toBeGreaterThanOrEqual(0);
       await expect(sheet.locator('.tp-pm-type')).toHaveCount(T.KIND === 'true' ? 1 : 0);
       await expect(sheet.locator('.tp-pm-why')).toHaveCount(T.FIT === 'true' ? 1 : 0);
-      if (T.FIT === 'true') await expect(sheet.locator('.tp-pm-why')).toHaveText(/^Fits /);
+      // Opened from outside a day, Phase 2's idea goes to the pile, so its line says how long it takes (17 Dec 2026); on a day, which day it fits
+      if (T.FIT === 'true') await expect(sheet.locator('.tp-pm-why')).toHaveText(/^(Fits |Half day|Full day|Quick|Two days)/);
       // STACK (Phase 1, 3 Dec 2026): the name sits in the row, level with Add, and Getting there sits above its text; ISFOOT is the
       // room under the sheet's last line
       const L = await sheet.evaluate((s, P) => {
@@ -438,8 +439,9 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       await expect(add).toHaveAttribute('aria-pressed', 'false');
       await add.click();
       await expect(add).toHaveAttribute('aria-pressed', 'true');
-      await expect(add).toContainText('Added');
-      expect(await inPlan()).toEqual([arts[0][1][0]]);
+      // Phase 2 (17 Dec 2026, Mopo): a place from an article goes into the pile to sort, not straight onto a day
+      if (key === 'experimental') { await expect(add).toContainText('In your pile'); expect(await inPlan()).toEqual([]); }
+      else { await expect(add).toContainText('Added'); expect(await inPlan()).toEqual([arts[0][1][0]]); }
       await settled(page);
       await add.click();
       await expect(add).toHaveAttribute('aria-pressed', 'false');

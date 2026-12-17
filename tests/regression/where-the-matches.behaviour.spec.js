@@ -471,13 +471,14 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         await page.keyboard.press('Escape');
         await expect(page.locator(`[data-${id}-dot="${key}"]`)).toBeFocused();
         await expect(page.locator(`[data-${id}-dot="${key}"]`)).toHaveClass(/is-added/);
-        // and it is in the plan: a press again takes it back out
+        // and it is in the pile (17 Dec 2026, Mopo: an idea from anywhere goes to the pile), not on a day: a press again takes it back out
         if (p.prefix === 'ex-') {
-          expect(await page.evaluate((k) => window.tpPicker.state.added.some((x) => x.id === 'i:' + k.slice(5)), key)).toBe(true);
+          expect(await page.evaluate((k) => window.tpPicker.inPile(k.slice(5)) && !window.tpPicker.state.added.some((x) => x.id === 'i:' + k.slice(5)), key)).toBe(true);
           await page.locator(`[data-${id}-dot="${key}"] i`).click();
+          await expect(add).toContainText('In your pile');
           await add.click();
           await expect(add).toHaveAttribute('aria-pressed', 'false');
-          expect(await page.evaluate((k) => window.tpPicker.state.added.some((x) => x.id === 'i:' + k.slice(5)), key)).toBe(false);
+          expect(await page.evaluate((k) => window.tpPicker.inPile(k.slice(5)), key)).toBe(false);
         }
       });
 

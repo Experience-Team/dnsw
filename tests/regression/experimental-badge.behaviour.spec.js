@@ -37,10 +37,20 @@ test("What's new: what was added on Home comes first, already on its day, then t
   await expect(badge.locator('.v1-nb-n')).toHaveText('1');
   await addArticlePlace(page);
   await expect(badge.locator('.v1-nb-n')).toHaveText('2');
+  // An article place goes into the pile too (17 Dec 2026, Mopo), so What's new is Sort your ideas with both
   await badge.click(); await settled(page);
-  await expect(page.locator('[data-nw]')).toBeVisible();
-  await expect(page.locator('.v1-nw-card .v1-so-fh')).toContainText(/^Already on|^Saved/);
-  await page.locator('[data-nw-ok]').click(); await settled(page);
-  await expect(page.locator('.v1-so-n')).toHaveText(idea);   // Sort your ideas takes over
+  await expect(page.locator('[data-nw]')).toHaveCount(0);
+  await expect(page.locator('.v1-so-n')).toHaveText(idea);
+  await expect(page.locator('#v1-so-count')).toContainText('2');
+});
+
+test('Before days are set, the pile still fills; Sort your ideas asks for days', async ({ page }) => {
+  await page.goto(URL); await settled(page);
+  await addArticlePlace(page);
+  const badge = page.locator('#tp-cap .v1-nb');
   await expect(badge.locator('.v1-nb-n')).toHaveText('1');
+  await badge.click(); await settled(page);
+  await expect(page.locator('.v1-so-dh')).toHaveText('1 idea in your pile');
+  await page.locator('[data-so-days]').click(); await settled(page);
+  await expect(page.locator('#tp-pm-title')).toBeVisible();
 });
