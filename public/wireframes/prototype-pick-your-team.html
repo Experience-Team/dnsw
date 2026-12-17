@@ -138,16 +138,16 @@
   <iframe class="sh-frame" id="sh-f3" title="Phase 2: the full trip planner" data-src="experimental/frame.html"></iframe>
 </main>
 <script>(function () {
-  // Last updated: when the deploy's commit was made, in Sydney time (the team's), e.g. Updated 14 Dec 2026, 1:53 pm AEDT
+  // Last updated: the day the deploy's commit was made, in Sydney time (the team's), e.g. Updated 14 Dec 2026. Date only,
+  // no time (17 Dec 2026)
   var upd = document.getElementById('sh-updated'), updB = document.getElementById('sh-updated-b');
   var none = function () { upd.classList.add('is-none'); };
   if (window.fetch) fetch('last-updated.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     var d = j && j.updated && new Date(j.updated);
     if (!d || isNaN(d)) return none();
     var o = { timeZone: 'Australia/Sydney' }, part = function (x) { var f = {}; new Intl.DateTimeFormat('en-AU', Object.assign({}, o, x)).formatToParts(d).forEach(function (p) { f[p.type] = p.value; }); return f; };
-    var a = part({ day: 'numeric', month: 'short', year: 'numeric' }), t = part({ hour: 'numeric', minute: '2-digit', hour12: true, timeZoneName: 'short' });
-    updB.textContent = 'Updated ' + a.day + ' ' + a.month + ' ' + a.year + ', ' + t.hour + ':' + t.minute + ' ' + String(t.dayPeriod || '').toLowerCase() + ' ' + (t.timeZoneName || '');
-    updB.title = d.toString();
+    var a = part({ day: 'numeric', month: 'short', year: 'numeric' });
+    updB.textContent = 'Updated ' + a.day + ' ' + a.month + ' ' + a.year;
   }).catch(none); else none();
   var NOTE = { 2: 'Simplified version that we could release sooner', 3: 'Contains the full functionality of the trip planner' };
   var tabs = [].slice.call(document.querySelectorAll('.sh-tab[data-version]')), note = document.getElementById('sh-note');

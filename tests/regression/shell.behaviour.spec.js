@@ -256,12 +256,12 @@ test.describe('Prototype viewer', () => {
     }
   });
 
-  // Last updated (14 Dec 2026): a badge under the title from last-updated.json (written at build time), in Sydney time;
-  // with no date (the committed stand-in a local copy serves) its row goes
-  test('the last updated badge under the title says when the deploy was made, in Sydney time', async ({ page }) => {
-    await page.route('**/wireframes/last-updated.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ updated: '2026-12-14T02:53:00Z' }) }));
+  // Last updated (14 Dec 2026): a badge under the title from last-updated.json (written at build time), the day in Sydney
+  // time, with no time of day (17 Dec 2026); 2:53 pm UTC on 13 Dec is already 14 Dec in Sydney. With no date (the committed stand-in a local copy serves) its row goes
+  test('the last updated badge under the title says the day the deploy was made, in Sydney time, without the time', async ({ page }) => {
+    await page.route('**/wireframes/last-updated.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ updated: '2026-12-13T14:53:00Z' }) }));
     await page.goto(`${VIEWER}?phase=2`);
-    await expect(page.locator('#sh-updated-b')).toHaveText('Updated 14 Dec 2026, 1:53 pm AEDT');
+    await expect(page.locator('#sh-updated-b')).toHaveText('Updated 14 Dec 2026');
     const [t, u] = await Promise.all([page.locator('.sh-title').boundingBox(), page.locator('#sh-updated').boundingBox()]);
     expect(u.y).toBeGreaterThanOrEqual(t.y + t.height - 1);
     await page.unroute('**/wireframes/last-updated.json');
