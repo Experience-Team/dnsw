@@ -125,13 +125,17 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await page.keyboard.press('Escape'); await settled(page);
     await page.locator(`[data-bo-plus="${id}"]`).click();
     await expect(page.locator(`[data-bo-plus="${id}"]`)).toHaveAttribute('aria-pressed', 'false');
-    // Events: Art After Hours is on Wednesdays, so + puts it on Wed 13 Oct
+    // Events (18 Dec 2026, Mopo): one on a single day of theirs goes on it; one on several goes on the shortlist
     await page.locator('[data-bo-mood="Events"]').click();
-    await page.locator('[data-bo-ev="ev-art-after-hours"]').click();
-    await expect(page.locator('.tp-toast .tp-toast-txt')).toHaveText('Art After Hours added to your plan, Wed 13 Oct.');
-    expect(await page.evaluate(() => window.tpPicker.state.added.find((x) => x.id === 'e:ev-art-after-hours').day)).toBe('Wed 13 Oct');
+    await page.locator('[data-bo-ev="ev-harbour-jazz"]').click();
+    await expect(page.locator('.tp-toast .tp-toast-txt')).toHaveText('Jazz on the harbour added to your plan, Fri 15 Oct.');
+    expect(await page.evaluate(() => window.tpPicker.state.added.find((x) => x.id === 'e:ev-harbour-jazz').day)).toBe('Fri 15 Oct');
+    await expect(page.locator('[data-bo-ev="ev-harbour-jazz"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-bo-ev="ev-harbour-jazz"]')).toBeFocused();
+    await page.locator('[data-bo-ev="ev-art-after-hours"]').click();   // Wednesdays: 13 and 20 Oct
+    await expect(page.locator('.tp-toast .tp-toast-txt')).toHaveText('Art After Hours added to your shortlist.');
+    expect(await page.evaluate(() => window.tpPicker.state.added.some((x) => x.id === 'e:ev-art-after-hours'))).toBe(false);
     await expect(page.locator('[data-bo-ev="ev-art-after-hours"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-bo-ev="ev-art-after-hours"]')).toBeFocused();
     expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBe(390);
   });
 
@@ -151,6 +155,61 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(sheet.getByRole('button', { name: 'Jazz on the harbour', exact: true })).toHaveCount(1);
     await expect(sheet.locator('.v1-bd-free')).toHaveText('Room for half a day or more');
     await expect(sheet.getByText('Nothing planned yet')).toHaveCount(0);
+    // 18 Dec 2026 (Mopo): an event on one day of the stay can't change day
+    await expect(sheet.locator('[data-open="move:e:ev-harbour-jazz"]')).toHaveCount(0);
+  });
+
+  // 18 Dec 2026 (Mopo): events follow every date pattern ATDW gives (one date, a run of days, a season, weekly, set sessions);
+  // one on more than one day of the stay can change day, to its own dates only, and keeps its id
+  test('events: the board says each date pattern, and a multi-day event changes day to its own dates only', async ({ page }) => {
+    await toPlan(page);   // 13 to 20 Oct
+    await page.locator('[data-bo-mood="Events"]').click();
+    const when = (id) => page.locator('.v1-bo-e', { has: page.locator(`[data-bo-ev="${id}"]`) }).locator('.v1-bo-m');
+    await expect(when('ev-harbour-jazz')).toHaveText(/^Fri 15 Oct · /);
+    await expect(when('ev-parramatta-lanes')).toHaveText(/^Thu 14 Oct to Sat 16 Oct · /);
+    await expect(when('ev-art-after-hours')).toHaveText(/^Wednesdays · /);
+    await expect(when('ev-rocks-markets')).toHaveText(/^Weekends · /);
+    await expect(when('ev-domain-cinema')).toHaveText(/^Thursdays to Sundays, 7 Oct to 7 Nov · /);
+    await expect(when('ev-opera-choir')).toHaveText(/^Sun 10, Sun 17 and Tue 19 Oct · /);
+    // The tile: one date in their days says it, more than one says how many (18 Dec 2026, Mopo)
+    const tile = (id) => page.locator('.v1-bo-e', { has: page.locator(`[data-bo-ev="${id}"]`) }).locator('.v1-bo-ed');
+    await expect(tile('ev-harbour-jazz')).toHaveText(/Fri\s*15\s*Oct/i);
+    await expect(tile('ev-parramatta-lanes')).toHaveText(/On\s*3\s*dates/i);
+    await expect(tile('ev-opera-choir')).toHaveText(/On\s*2\s*dates/i);   // Sun 10 is before their days
+    // On several of their days, + puts it on the shortlist (18 Dec 2026, Mopo), and sorting offers only its own dates
+    await page.locator('[data-bo-ev="ev-parramatta-lanes"]').click();
+    await settled(page);
+    await expect(page.locator('.tp-toast .tp-toast-txt')).toHaveText('Parramatta Lanes added to your shortlist.');
+    await expect(when('ev-parramatta-lanes')).toHaveText(/^Thu 14 Oct to Sat 16 Oct · 5pm to 10pm\s*On your shortlist$/);
+    await page.locator('.tp-toast .tp-toast-act').click();
+    await settled(page);
+    await page.locator('#v1-bd .v1-pile-go').click();
+    await settled(page);
+    const deck = page.locator('.tp-pm-sort');
+    await expect(deck.locator('.v1-so-n')).toHaveText('Parramatta Lanes');
+    await expect(deck.locator('.v1-so-fh')).toHaveText('Best fit: Thu 14 Oct');
+    expect(await deck.locator('[data-so-day]:not([disabled])').evaluateAll((es) => es.map((e) => e.dataset.soDay))).toEqual(['13', '14', '15']);
+    await deck.locator('[data-so-day="14"]').click();
+    await deck.locator('[data-so-put]').click();
+    await settled(page);
+    expect(await page.evaluate(() => window.tpPicker.state.added.find((x) => x.id === 'e:ev-parramatta-lanes').day)).toBe('Fri 15 Oct');
+    await page.keyboard.press('Escape'); await settled(page);
+    await page.keyboard.press('Escape'); await settled(page);
+    // Added, it keeps its dates and times, and says which date is on the plan (18 Dec 2026, Mopo)
+    await expect(when('ev-parramatta-lanes')).toHaveText(/^Thu 14 Oct to Sat 16 Oct · 5pm to 10pm\s*On your plan, Fri 15 Oct$/);
+    await expect(tile('ev-parramatta-lanes')).toHaveText(/Fri\s*15\s*Oct/i);
+    await expect(tile('ev-parramatta-lanes')).toHaveClass(/is-plan/);
+    await page.getByRole('button', { name: /Organise and share/ }).first().click();
+    await settled(page);
+    await page.locator('.v1-pc-d[data-z="14"]:visible').click();   // Fri 15 Oct
+    await settled(page);
+    await page.locator('[data-open="move:e:ev-parramatta-lanes"]:visible').click();
+    await settled(page);
+    expect(await page.locator('[data-mv-day]:not([disabled])').evaluateAll((es) => es.map((e) => e.dataset.mvDay))).toEqual(['13', '15']);
+    await page.locator('[data-mv-day="15"]').click();
+    await page.locator('[data-mv-ok]').click();
+    await settled(page);
+    expect(await page.evaluate(() => window.tpPicker.state.added.find((x) => x.id === 'e:ev-parramatta-lanes').day)).toBe('Sat 16 Oct');
   });
 
   // 9 Dec 2026, asked for: a two-days-or-more idea can run longer, set with a stepper in Choose a day

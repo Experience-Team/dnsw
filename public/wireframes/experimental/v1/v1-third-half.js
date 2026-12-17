@@ -601,6 +601,8 @@
   // joined by hyphens). Only the high fidelity theme loads them (pv-device.js); the wireframe keeps the grey block.
   function imgSlug(title) { return String(title || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function imgKey(title) { return ' data-img="' + esc(imgSlug(title)) + '"'; }
+  // A shortlisted idea's picture: an event names its picture file as it is
+  function pileImg(i) { return i.ev ? ' data-img="' + esc(i.ev.img) + '"' : imgKey(i.img || i.title); }
   // Match day groups, as before: Before the match, After the final whistle, Near the stadium
   function productCard(p, why, id, f, tag) {
     return '<article class="tp-pc" data-id="' + esc(id) + '">' +
@@ -1573,7 +1575,7 @@
     });
     return { free: free, opts: opts };
   }
-  function sameChoice(a, b) { return !!a && !!b && a.d === b.d && !!a.opt === !!b.opt && (a.opt || (a.slots && b.slots && a.slots[0].b === b.slots[0].b)); }
+  function sameChoice(a, b) { return !!a && !!b && a.d === b.d && !!a.opt === !!b.opt && (a.opt || a.ev || (a.slots && b.slots && a.slots[0].b === b.slots[0].b)); }
   function ilOptItem(i, c) { return { id: i.itemId || 'i:' + i.id, kind: 'place', ll: i.itemId ? i.ll : undefined, idea: i.kind, title: i.title, kindLabel: (i.dur || 'Idea') + ' · option', place: howLine(i), day: dayLabel(c.d), area: i.area, when: c.when + ' as an option', need: ilNeed(i), dur: i.dur, opt: true }; }
   function ilItemFor(i, c) { return c.opt ? ilOptItem(i, c) : ilItem(i, c); }
   /* Choose a day, as a calendar (30 Nov 2026): the stay's days in weeks, each with its morning and afternoon block, so what is free,
@@ -1700,6 +1702,12 @@
   function ideaOf(id) {
     var i = IDEAS.filter(function (x) { return x.id === id; })[0]; if (i) return i;
     if (DEST_IDEAS[id]) return DEST_IDEAS[id];
+    /* An event on more than one of their days (18 Dec 2026, Mopo: a once-only event goes on the plan, one on several dates goes on
+       the shortlist): its shortlist id is its plan id ('e:<event>'), and it sorts onto one of its own dates only */
+    if (/^e:/.test(id)) {
+      var ev = ((window.cnBoard || {}).events || []).filter(function (x) { return x.id === id.slice(2); })[0]; if (!ev) return null;
+      return (DEST_IDEAS[id] = { id: id, itemId: id, title: ev.name, area: ev.area, kind: 'half', dur: 'Half day', kindName: 'Event', place: true, ev: ev });
+    }
     /* A place from an article or the map's fan zones and pubs (17 Dec 2026, Mopo: they go to the shortlist too): its shortlist id is its plan
        id ('ap:<article>/<place>', 'fs:<spot>'), and it sorts as half a day */
     if (/^(ap|fs):/.test(id)) {
@@ -1846,18 +1854,36 @@
     return all.filter(function (i) { return ids.indexOf(i.id) > -1; });
   }
   // The days of the stay an event is on: a date range, or weekdays through the tournament
-  function evDays(e) {
-    var st = stay(); if (!st) return [];
-    var out = [];
-    for (var d = st.a; d <= st.z; d++) {
-      var iso = isoOf(d), wd = new Date(iso + 'T00:00:00Z').getUTCDay();
-      if (e.days ? e.days.indexOf(wd) > -1 : iso >= e.from && iso <= e.to) out.push(d);
-    }
+  /* An event's dates, from the contract's availability block (18 Dec 2026, Mopo: every date pattern ATDW gives). Sessions,
+     where it has them, are its dates; otherwise every day from event_dates.start to .end that its recurrence allows
+     (FREQ=DAILY, or FREQ=WEEKLY;BYDAY=WE,SA). Days are the planner's numbers (0 is Fri 1 Oct) */
+  var BYDAY = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+  function evAll(e) {
+    if (e.sessions && e.sessions.length) return e.sessions.map(function (x) { return tp.isoDay(x.datetime.slice(0, 10)); }).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort(function (x, y) { return x - y; });
+    var by = /BYDAY=([A-Z,]+)/.exec(e.recurrence || ''), wds = by ? by[1].split(',').map(function (k) { return BYDAY[k]; }) : null, out = [];
+    for (var d = tp.isoDay(e.event_dates.start), z = tp.isoDay(e.event_dates.end); d <= z; d++) if (!wds || wds.indexOf(new Date(isoOf(d) + 'T00:00:00Z').getUTCDay()) > -1) out.push(d);
     return out;
   }
+  // The dates it is on inside their stay
+  function evDays(e) {
+    var st = stay(); if (!st) return [];
+    return evAll(e).filter(function (d) { return d >= st.a && d <= st.z; });
+  }
+  function evOf(it) { var m = /^e:(.+)$/.exec(it && it.id || ''); return m ? BO.events.filter(function (e) { return e.id === m[1]; })[0] || null : null; }
+  // An event on one day of their stay stays on it: no Change day (18 Dec 2026, Mopo). One on more can move, to its other dates only
+  tp.evFixed = function (it) { var e = evOf(it); return !!e && evDays(e).length < 2; };
+  var WDS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
   function evWhen(e) {
-    if (e.days) { var W = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays']; return e.days.map(function (x) { return W[x]; }).join(' and ').replace(/^(\w+) and (\w+)$/, function (m, a, b) { return a === 'Saturdays' && b === 'Sundays' ? 'Weekends' : m; }); }
-    var a = tp.isoDay(e.from), z = tp.isoDay(e.to);
+    var all = evAll(e), md = function (d) { var x = new Date(isoOf(d) + 'T00:00:00Z'); return x.getUTCDate() + ' ' + (x.getUTCMonth() === 9 ? 'Oct' : 'Nov'); };
+    if (e.sessions && e.sessions.length) return listAnd(all.map(dayLabel)).replace(/ (Oct|Nov)(?=,| and)/g, '');   // Sun 10, Sun 17 and Tue 19 Oct
+    var by = /BYDAY=([A-Z,]+)/.exec(e.recurrence || '');
+    if (by) {
+      var ks = by[1].split(','), days = ks.join() === 'SA,SU' ? 'Weekends' : ks.length > 2 ? WDS[BYDAY[ks[0]]] + ' to ' + WDS[BYDAY[ks[ks.length - 1]]] : listAnd(ks.map(function (k) { return WDS[BYDAY[k]]; }));
+      // Through the whole tournament it needs no dates; a shorter season says them
+      var whole = e.event_dates.start <= '2027-10-01' && e.event_dates.end >= '2027-11-13';
+      return whole ? days : days + ', ' + md(tp.isoDay(e.event_dates.start)) + ' to ' + md(tp.isoDay(e.event_dates.end));
+    }
+    var a = all[0], z = all[all.length - 1];
     return a === z ? dayLabel(a) : dayLabel(a) + ' to ' + dayLabel(z);
   }
   function evItem(e, d) { return { id: 'e:' + e.id, kind: 'place', title: e.name, kindLabel: 'Event', place: e.area, note: e.times, day: dayLabel(d) }; }
@@ -1876,11 +1902,20 @@
       '<span class="v1-bo-n">' + esc(i.title) + '</span><span class="v1-bo-m">' + esc(meta) + '</span></button>' + plus + '</li>';
   }
   function boEvent(e) {
-    var ds = evDays(e), id = 'e:' + e.id, on = added(id), it = on ? state.added.filter(function (x) { return x.id === id; })[0] : null;
+    var ds = evDays(e), id = 'e:' + e.id, on = added(id), it = on ? state.added.filter(function (x) { return x.id === id; })[0] : null, pil = !on && ilLiked.indexOf(id) > -1;
     var d0 = it ? tp.dayOf(it.day) : ds[0], dt = new Date(isoOf(d0 === undefined || d0 < 0 ? 0 : d0) + 'T00:00:00Z');
-    var when = on ? 'On ' + it.day : ds.length ? GAP(esc(evWhen(e) + ' \u00b7 ' + e.times)) : 'Not on during your days';
-    var plus = !ds.length && !on ? '' : boPlus(e.id, on, on ? 'Take ' + e.name + ' off ' + it.day : 'Add ' + e.name + ' to ' + dayLabel(ds[0]), 'data-bo-ev="' + esc(e.id) + '"');
-    return '<li class="v1-bo-e' + (ds.length || on ? '' : ' is-off') + '"><span class="v1-bo-ed" aria-hidden="true">' + (ds.length || on ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getUTCDay()] + '<b>' + dt.getUTCDate() + '</b>Oct' : '<b>\u2013</b>') + '</span>' +
+    /* Its dates and times always show, added or not (18 Dec 2026, Mopo: once added, the line became "On Sun 10 Oct" and lost the
+       other dates and the times). An event on more than one date says which one is in the plan, under them; the tick says the rest */
+    var when = (ds.length || on ? GAP(esc(evWhen(e) + ' \u00b7 ' + e.times)) : 'Not on during your days') +
+      (on && evAll(e).length > 1 ? '<span class="v1-bo-on">On your plan, ' + esc(it.day) + '</span>' : pil ? '<span class="v1-bo-on">On your shortlist</span>' : '');
+    /* + on an event (18 Dec 2026, Mopo): one date in their days puts it straight on that day; more than one puts it on the shortlist,
+       where it is sorted onto one of its dates */
+    var plus = !ds.length && !on ? '' : boPlus(e.id, on || pil, on ? 'Take ' + e.name + ' off ' + it.day : pil ? 'Take ' + e.name + ' off your shortlist' : ds.length > 1 ? 'Add ' + e.name + ' to your shortlist' : 'Add ' + e.name + ' to ' + dayLabel(ds[0]), 'data-bo-ev="' + esc(e.id) + '"');
+    /* The tile (18 Dec 2026, Mopo): one date in their days says it; more than one says how many ("On 3 dates"), as the dates line
+       beside it spells them out. Once one of those is on the plan, the tile turns black and shows that day */
+    var dayTile = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getUTCDay()] + '<b>' + dt.getUTCDate() + '</b>' + (dt.getUTCMonth() === 9 ? 'Oct' : 'Nov');
+    var many = ds.length > 1, tile = !ds.length && !on ? '<b>\u2013</b>' : on || !many ? dayTile : 'On<b>' + ds.length + '</b>dates';
+    return '<li class="v1-bo-e' + (ds.length || on ? '' : ' is-off') + '"><span class="v1-bo-ed' + (on && many ? ' is-plan' : '') + '" aria-hidden="true">' + tile + '</span>' +
       '<span class="ph-img v1-bo-eimg" data-img="' + esc(e.img) + '" aria-hidden="true"></span>' +
       '<span class="v1-bo-et"><span class="v1-bo-n">' + esc(e.name) + '</span><span class="v1-bo-m">' + when + '</span><span class="v1-bo-b">' + GAP(esc(e.blurb)) + '</span></span>' + plus + '</li>';
   }
@@ -1894,7 +1929,7 @@
       }).join('') + '</div>';
     if (boMood === 'Events') {
       var evs = BO.events.slice().sort(function (a, b) { var x = evDays(a), y = evDays(b); return (x.length ? x[0] : 1e3) - (y.length ? y[0] : 1e3) || a.name.localeCompare(b.name); });
-      h += '<p class="v1-bo-note">Events have a date, so + puts them straight on that day.</p><ul class="v1-bo-evs">' + evs.map(boEvent).join('') + '</ul>';
+      h += '<p class="v1-bo-note">An event on one of your days goes straight on it. One on several goes on your shortlist, to pick the day.</p><ul class="v1-bo-evs">' + evs.map(boEvent).join('') + '</ul>';
     } else {
       var list = boIdeas();
       h += list.length ? '<ul class="v1-bo-grid">' + list.map(boCard).join('') + '</ul>' : '<p class="tp-empty">Nothing here yet.</p>';
@@ -2241,7 +2276,7 @@
   function pileIdeas() { ilPrune(); return ilLiked.map(function (id) { return ideaOf(id); }).filter(Boolean); }
   function pileHtml() {
     var list = pileIdeas(); if (!list.length) return '';
-    var n = list.length, pics = list.slice(0, 3).map(function (i) { return '<span class="ph-img v1-pile-img"' + imgKey(i.img || i.title) + '></span>'; }).join('');
+    var n = list.length, pics = list.slice(0, 3).map(function (i) { return '<span class="ph-img v1-pile-img"' + pileImg(i) + '></span>'; }).join('');
     return '<div class="v1-pile"><span class="v1-pile-pics" aria-hidden="true">' + pics + '</span>' +
       '<p class="v1-pile-t" id="v1-pile-h"><b>' + n + (n === 1 ? ' idea' : ' ideas') + '</b> on your shortlist to sort</p>' +
       '<button type="button" class="v1-pc-ok v1-pile-go" data-open="sort" aria-haspopup="dialog">Sort now</button></div>';
@@ -2251,6 +2286,8 @@
      sortN days, two to the longest run of whole free days, set with the stepper */
   function sortN(i, g) { return ilNeed(i) !== 'two' ? 1 : Math.max(2, Math.min(Math.max(2, longestRun(g)), (sortSel && sortSel.iid === i.id && sortSel.n) || 2)); }
   function sortDays(i, g) {
+    // An event sorts onto its own dates in their days, whatever else is on them (it is only on then)
+    if (i.ev) { var eds = evDays(i.ev); return g.rows.map(function (r) { return { d: r.d, cs: eds.indexOf(r.d) > -1 ? [{ d: r.d, when: dayLabel(r.d), ev: true }] : [] }; }); }
     var n = sortN(i, g), free = n > 1 ? ilCands('two', g, n) : ilAllCands(i, g), opts = free.length ? [] : ilChoices(i, g, n).opts;
     return g.rows.map(function (r) {
       var on = free.filter(function (x) { return x.d === r.d; });
@@ -2260,6 +2297,10 @@
   // Why this day: what is free there, anything near it already that day, and how far it is from where they're staying
   function sortWhy(i, c, g) {
     var row = g.rows.filter(function (r) { return r.d === c.d; })[0], need = ilNeed(i), why;
+    if (i.ev) {
+      var n = evDays(i.ev).length, pt = evPart(i.ev.times), p = row && pt ? row[pt] : null;
+      return (!row ? 'A busy day' : !p || p.s === 'free' ? roomLine(row) : busyNote(row)) + '. It\u2019s on ' + numWord(n) + ' of your days, ' + i.ev.times + '.';
+    }
     if (c.opt) why = (row ? busyNote(row) : 'A busy day') + ', so it goes in as an option';
     else if (need === 'half') { var b = c.slots[0].b; why = row && row[b].pre ? 'Free before kick-off' : roomLine(row); }
     else why = need === 'two' ? capFirst(numWord(slotDays(c).length || 2)) + ' whole days free in a row, so you can stay over' : 'The whole day is free';
@@ -2270,6 +2311,10 @@
     return why + '.' + (tt ? ' ' + capFirst(tt) + '.' : '');
   }
   function sortBest(i, g, days) {
+    // An event: the first of its dates with its part of the day free, else its first date
+    if (i.ev) { var on = days.filter(function (x) { return x.cs.length; }), pt = evPart(i.ev.times);
+      var fr = on.filter(function (x) { var r = g.rows.filter(function (z) { return z.d === x.d; })[0]; return r && (!pt || r[pt].s === 'free'); })[0];
+      return (fr || on[0] || { cs: [null] }).cs[0]; }
     var fit = sortN(i, g) > 2 ? null : ilFitFor(i, g);
     if (fit && (fit.slots || fit.opt)) return fit;
     var d = days.filter(function (x) { return x.cs.length; })[0];
@@ -2332,10 +2377,11 @@
     h += '<p class="v1-so-count" id="v1-so-count">' + (list.length === 1 ? 'Last one' : list.length + ' left') + (sortDone ? ' \u00b7 ' + sortDone + ' sorted' : '') + '</p>';
     h += '<div class="v1-so-deck">' + (list.length > 1 ? '<span class="v1-so-under" aria-hidden="true"></span>' : '') + '<div class="v1-so-card" data-so="' + esc(i.id) + '">';
     // A place (an article's, a fan zone, a pub) has no idea sheet: its card is not a link
-    h += (i.place ? '<div class="v1-so-main">' : '<button type="button" class="v1-so-main" data-open="idea:i:' + esc(i.id) + '@' + (c ? c.d : g.a) + '" aria-haspopup="dialog">') + '<span class="ph-img v1-so-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
+    h += (i.place ? '<div class="v1-so-main">' : '<button type="button" class="v1-so-main" data-open="idea:i:' + esc(i.id) + '@' + (c ? c.d : g.a) + '" aria-haspopup="dialog">') + '<span class="ph-img v1-so-img"' + pileImg(i) + ' aria-hidden="true"></span>' +
       '<span class="v1-so-n">' + esc(i.title) + '</span><span class="v1-so-m">' + esc([i.place ? i.kindName : durL(i.dur), i.area && i.area !== 'City' ? i.area : ''].filter(Boolean).join(' \u00b7 ')) + '</span>' + (i.place ? '</div>' : '</button>');
     if (c) h += '<div class="v1-so-fit"><p class="v1-so-fh">' + (isBest ? 'Best fit: ' : '') + esc(c.when) + (c.opt ? ' as an option' : '') + '</p><p class="v1-so-why">' + esc(sortWhy(i, c, g)) + '</p></div>' +
       '<button type="button" class="v1-pc-ok v1-so-put" data-so-put>Put on ' + esc(n > 1 ? c.when : dayLabel(c.d)) + '</button>';
+    else if (i.ev) h += '<div class="v1-so-fit"><p class="v1-so-fh">Not on during your days</p><p class="v1-so-why">It isn\u2019t on any of the days you\u2019re here now. Remove it, or change your days.</p></div>';
     else h += '<div class="v1-so-fit"><p class="v1-so-fh">Nothing fits yet</p><p class="v1-so-why">' + esc(ilReason(ilNeed(i), g, nightOnly(i))) + '. Make room in Your plan, or leave it for later.</p></div>';
     // Or choose another day: a calendar of only the days they're here (17 Dec 2026, Mopo: the chips read as a date picker), drawn as
     // Choose a day's calendar is, each day with its morning, daytime and night; a day with no room is greyed
@@ -2507,6 +2553,12 @@
       var ev = BO.events.filter(function (x) { return x.id === be.dataset.boEv; })[0]; if (!ev) return;
       var eid = 'e:' + ev.id;
       if (added(eid)) { tp.removeItem(eid); tp.say(ev.name + ' taken off your plan.'); }
+      else if (ilLiked.indexOf(eid) > -1) { ilLiked = ilLiked.filter(function (x) { return x !== eid; }); ilSave(); renderBlk(); notesRefresh(); tp.say(ev.name + ' taken off your shortlist.'); }
+      else if (evDays(ev).length > 1) {
+        // On several of their days: the shortlist, sorted onto one of them in Your plan, out of view, so a toast (check 11)
+        ilLiked.push(eid); ilSave(); renderBlk(); notesRefresh();
+        if (tp.toast) tp.toast(ev.name + ' added to your shortlist.', { label: 'Open your plan', fn: boOpenPile });
+      }
       else {
         var eds = evDays(ev); if (!eds.length) return;
         tp.addItem(evItem(ev, eds[0]));
@@ -2797,6 +2849,7 @@
   function openOn(it, d) {
     if (it.kind === 'poi') { var pp = poiOf(it); return !pp || pp.open.indexOf(weekdayOf(d)) > -1; }
     if (it.kind === 'product') { var p = productOf(it); return !p || !p.availability || p.availability.kind !== 'opening_hours' ? true : !!hoursOn(p, weekdayOf(d)); }
+    var ev = evOf(it); if (ev) return evDays(ev).indexOf(d) > -1;   // an event, on its own dates only
     if (it.kind === 'place') { var sp = spotOf(it); return !sp || !sp.open_from ? true : d >= tp.isoDay(sp.open_from) && d <= tp.isoDay(sp.open_to); }
     return true;
   }
@@ -3089,7 +3142,7 @@
     }
     if (cur.kind === 'trip') { moveTrip(id, d); return id; }
     // A place saved from the map keeps its id (poi:...), so the map still shows it as saved
-    var nid = cur.kind === 'poi' ? cur.id : cur.kind === 'product' ? 'p:' + cur.id.split(':')[1] + ':' + dayLabel(d) : 'w:' + cur.id.split(':')[1] + ':moved:' + dayLabel(d);
+    var nid = cur.kind === 'poi' || evOf(cur) ? cur.id : cur.kind === 'product' ? 'p:' + cur.id.split(':')[1] + ':' + dayLabel(d) : 'w:' + cur.id.split(':')[1] + ':moved:' + dayLabel(d);
     var nu = Object.assign({}, cur, { id: nid, day: dayLabel(d) });
     delete nu.matchName; // it was suggested for a match on its old day
     tp.removeItem(id); tp.addItem(nu);
@@ -3110,6 +3163,7 @@
       h += '<p class="tp-tl-d-clash">' + (who.length ? 'Clashes with ' + esc(tp.list(who.map(function (c) { return c.name + ', ' + c.day; }))) + '. ' : '') + (shut ? '<span class="provenance-gap">It is closed that day (opening hours).</span> ' : '') + 'Nothing has been moved.</p>';
     }
     if (it.kind === 'screening') h += '<p class="tp-pm-note">A screening is for one match, so it stays on that match’s day. Remove it if your plans change.</p>';
+    else if (tp.evFixed(it)) h += '<p class="tp-pm-note">It\u2019s on this day only during your stay. Remove it if your plans change.</p>';
     else if (!mv.length) h += '<p class="tp-pm-note">No other days fit it now. Remove it, or change your days.</p>';
     // Move to another day opens the calendar as the next level (11 Dec 2026; it was a row of day pills)
     h += '<div class="tp-pm-acts">' + (it.kind !== 'screening' && mv.length ? '<button type="button" class="tp-link" data-open="move:' + esc(id) + '" aria-haspopup="dialog"><span class="tp-u">Move to another day</span></button>' : '') +
@@ -3434,7 +3488,7 @@
       return;
     }
     if (putB && cur) {
-      var nu = ilItemFor(i, cur), line = i.title + ' put on ' + cur.when + (cur.opt ? ' as an option' : '') + '.';
+      var nu = i.ev ? evItem(i.ev, cur.d) : ilItemFor(i, cur), line = i.title + ' put on ' + cur.when + (cur.opt ? ' as an option' : '') + '.';
       sortSel = null; sortDone++; tp.addItem(nu); ilPrune(); render(true); renderBlk(); boRedraw(null, '');
       said(line); tp.say(line);
       sortDraw(null, true); return;
