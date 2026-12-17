@@ -150,7 +150,7 @@
   function ttStay(to) { return TT.soonest(placesOf(), to); }   // { stay, label } for the nearer of their places, or null
   function ttLine(to) { var s = ttStay(to); return s && s.label ? s.label + ' from ' + s.stay : ''; }
   function byMode(r) { return !r ? '' : r.mode === 'Walk' ? 'on foot' : r.mode === 'Train' ? 'by train' : 'by train and coach'; }
-  function ideaTT(i) { return placesOf().length ? ttLine(i.times ? i : window.cnGeo && window.cnGeo.ideas[i.id]) : ''; }
+  function ideaTT(i) { return placesOf().length ? ttLine(i.times ? i : (window.cnGeo && window.cnGeo.ideas[i.id]) || i.ll) : ''; }
   function ideaKm(i) { return kmFrom(window.cnGeo && window.cnGeo.ideas[i.id]); }
   function prodTT(p) { return placesOf().length ? ttLine(window.cnGeo && window.cnGeo.products[p.id]) : ''; }
   function prodKm(p) { return kmFrom(window.cnGeo && window.cnGeo.products[p.id]); }
@@ -1560,7 +1560,7 @@
     return { free: free, opts: opts };
   }
   function sameChoice(a, b) { return !!a && !!b && a.d === b.d && !!a.opt === !!b.opt && (a.opt || (a.slots && b.slots && a.slots[0].b === b.slots[0].b)); }
-  function ilOptItem(i, c) { return { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: (i.dur || 'Idea') + ' · option', place: howLine(i), day: dayLabel(c.d), area: i.area, when: c.when + ' as an option', need: ilNeed(i), dur: i.dur, opt: true }; }
+  function ilOptItem(i, c) { return { id: i.itemId || 'i:' + i.id, kind: 'place', ll: i.itemId ? i.ll : undefined, idea: i.kind, title: i.title, kindLabel: (i.dur || 'Idea') + ' · option', place: howLine(i), day: dayLabel(c.d), area: i.area, when: c.when + ' as an option', need: ilNeed(i), dur: i.dur, opt: true }; }
   function ilItemFor(i, c) { return c.opt ? ilOptItem(i, c) : ilItem(i, c); }
   /* Choose a day, as a calendar (30 Nov 2026): the stay's days in weeks, each with its morning and afternoon block, so what is free,
      busy or taken by a match reads at a glance. Tap a day to select it (a half day on a day with both blocks free then asks which),
@@ -1686,6 +1686,12 @@
   function ideaOf(id) {
     var i = IDEAS.filter(function (x) { return x.id === id; })[0]; if (i) return i;
     if (DEST_IDEAS[id]) return DEST_IDEAS[id];
+    /* A place from an article or the map's fan zones and pubs (17 Dec 2026, Mopo: they go to the pile too): its pile id is its plan
+       id ('ap:<article>/<place>', 'fs:<spot>'), and it sorts as half a day */
+    if (/^(ap|fs):/.test(id)) {
+      var mi = mapItem(id.slice(0, 2) === 'ap' ? 'art' : 'fs', id.slice(3)); if (!mi) return null;
+      return (DEST_IDEAS[id] = { id: id, itemId: id, title: mi.title, area: mi.place, kind: 'half', dur: 'Half day', kindName: mi.kindLabel, img: mi.title, ll: mi.ll, place: true });
+    }
     var d = (window.cnDestinations || []).filter(function (x) { return x.id === id; })[0]; if (!d) return null;
     var ll = window.cnGeo && window.cnGeo.ideas && window.cnGeo.ideas[id];
     return (DEST_IDEAS[id] = { id: d.id, title: d.title, area: d.place || d.title, kind: d.kind === 'half' ? 'half' : 'day', dur: d.kind === 'half' ? 'Half day' : 'Full day', city: d.city,
@@ -1783,7 +1789,7 @@
   }
   tp.ideasForDay = ideasForDay;
   function itemNeed(it) { return ilNeed({ dur: it.dur || it.kindLabel }); }
-  function ilItem(i, c) { return { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: durL(i.dur) || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(c.d), slots: c.slots, area: i.area, when: c.when, need: ilNeed(i), dur: i.dur }; }
+  function ilItem(i, c) { return { id: i.itemId || 'i:' + i.id, kind: 'place', ll: i.itemId ? i.ll : undefined, idea: i.kind, title: i.title, kindLabel: durL(i.dur) || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(c.d), slots: c.slots, area: i.area, when: c.when, need: ilNeed(i), dur: i.dur }; }
   /* When the days change (3 Dec 2026, asked for: a tester moved their arrival day and an idea stayed on the old one, "outside
      your days"): every added idea whose morning or afternoon is no longer free inside the new days is placed again by the same
      engine, on the first free day that fits (one in the same area first), or goes to Saved, not placed yet when none does. An
@@ -1809,7 +1815,7 @@
   var ilLiked = ilLoad(), ilMoving = false;
   // An idea that has gone on a day leaves the pile (the board and the plan's pile row both read it)
   function ilPrune() {
-    var keep = ilLiked.filter(function (id) { return !added('i:' + id) && !!ideaOf(id); });
+    var keep = ilLiked.filter(function (id) { var i = ideaOf(id); return !!i && !added(i.itemId || 'i:' + id); });
     if (keep.length !== ilLiked.length) { ilLiked = keep; ilSave(); }
   }
   /* ---------- The board (17 Dec 2026) ----------
@@ -2203,7 +2209,7 @@
      Ideas added with + on the board wait in the pile until they are sorted into a day. The open plan shows one row at its top,
      "N ideas to sort", with Sort now, which opens the deck (openPm 'sort'). Nothing lands on a day without a tap. */
   var sortSel = null, sortDone = 0, sortBusy = false;
-  window.v1Deck = { pileN: function () { return stayGrid() ? pileIdeas().length : 0; }, piled: function () { return ilLiked.length; } };
+  window.v1Deck = { pileN: function () { return pileIdeas().length; }, piled: function () { return ilLiked.length; } };
   /* Every idea added from outside a day goes to the pile (17 Dec 2026, Mopo: "It should work when adding an idea from anywhere
      including maps and homepage"): the board's +, an idea's sheet, a map pin. Only a day's own lists (its sheet, its List row)
      still put an idea on that day, as the person chose the day there. Returns true when it went in */
@@ -2283,11 +2289,11 @@
   function nwDraw(leaving) {
     var host = pmBody.querySelector('.tp-pm-new'); if (!host) return;
     function put() {
-      if (!newsList().length && stayGrid() && pileIdeas().length) {
+      if (!newsList().length && pileIdeas().length) {
         host.classList.remove('tp-pm-new'); F.open.id = 'sort'; F.root = 'sort'; sortSel = null; sortDone = 0; pmKind.textContent = 'Your pile';
         host.innerHTML = sortHtml();
       } else host.innerHTML = newsList().length ? newHtml() : newDone();
-      var f = host.querySelector('[data-nw-ok], [data-so-put], [data-nw-plan], #tp-pm-title'); if (f) f.focus({ preventScroll: true });
+      var f = host.querySelector('[data-nw-ok], [data-so-put], [data-so-days], [data-nw-plan], #tp-pm-title'); if (f) f.focus({ preventScroll: true });
       var card = host.querySelector('.v1-so-card, .v1-so-done');
       if (leaving && card && !reduce.matches && card.animate) card.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, 0, 0, 1)' });
     }
@@ -2301,13 +2307,17 @@
     var h = '<h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">Sort your ideas</h2>';
     if (!list.length) return h + '<div class="v1-so-done"><p class="v1-so-dh">All sorted</p><p class="tp-pm-note">' +
       (sortDone ? 'Everything in your pile has a day.' : 'Your pile is empty. Tap + on an idea in Plan your 3rd half to add it.') + '</p></div>';
+    /* No days yet (17 Dec 2026): the pile still fills from anywhere, but a best fit needs days, so the deck asks for them */
+    if (!g) return h + '<div class="v1-so-done"><p class="v1-so-dh">' + (list.length === 1 ? '1 idea' : list.length + ' ideas') + ' in your pile</p>' +
+      '<p class="tp-pm-note">Set your days and each one gets the day it fits best.</p><p><button type="button" class="tp-pill tp-pill--dark" data-so-days>' + window.tpIcons.cal + 'Set your days</button></p></div>';
     var i = list[0], days = sortDays(i, g), best = sortBest(i, g, days);
     var c = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : best, isBest = !!c && sameChoice(c, best);
     var n = sortN(i, g), room = Math.max(2, longestRun(g)), span = c ? (c.slots ? slotDays(c) : [c.d]) : [];
     h += '<p class="v1-so-count" id="v1-so-count">' + (list.length === 1 ? 'Last one' : list.length + ' left') + (sortDone ? ' \u00b7 ' + sortDone + ' sorted' : '') + '</p>';
     h += '<div class="v1-so-deck">' + (list.length > 1 ? '<span class="v1-so-under" aria-hidden="true"></span>' : '') + '<div class="v1-so-card" data-so="' + esc(i.id) + '">';
-    h += '<button type="button" class="v1-so-main" data-open="idea:i:' + esc(i.id) + '@' + (c ? c.d : g.a) + '" aria-haspopup="dialog"><span class="ph-img v1-so-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
-      '<span class="v1-so-n">' + esc(i.title) + '</span><span class="v1-so-m">' + esc([durL(i.dur), i.area && i.area !== 'City' ? i.area : ''].filter(Boolean).join(' \u00b7 ')) + '</span></button>';
+    // A place (an article's, a fan zone, a pub) has no idea sheet: its card is not a link
+    h += (i.place ? '<div class="v1-so-main">' : '<button type="button" class="v1-so-main" data-open="idea:i:' + esc(i.id) + '@' + (c ? c.d : g.a) + '" aria-haspopup="dialog">') + '<span class="ph-img v1-so-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
+      '<span class="v1-so-n">' + esc(i.title) + '</span><span class="v1-so-m">' + esc([i.place ? i.kindName : durL(i.dur), i.area && i.area !== 'City' ? i.area : ''].filter(Boolean).join(' \u00b7 ')) + '</span>' + (i.place ? '</div>' : '</button>');
     if (c) h += '<div class="v1-so-fit"><p class="v1-so-fh">' + (isBest ? 'Best fit: ' : '') + esc(c.when) + (c.opt ? ' as an option' : '') + '</p><p class="v1-so-why">' + esc(sortWhy(i, c, g)) + '</p></div>' +
       '<button type="button" class="v1-pc-ok v1-so-put" data-so-put>Put on ' + esc(n > 1 ? c.when : dayLabel(c.d)) + '</button>';
     else h += '<div class="v1-so-fit"><p class="v1-so-fh">Nothing fits yet</p><p class="v1-so-why">' + esc(ilReason(ilNeed(i), g, nightOnly(i))) + '. Make room in Your plan, or leave it for later.</p></div>';
@@ -2973,8 +2983,11 @@
     return { id: 'fs:' + ref, kind: 'place', title: sp.name, kindLabel: MAP_KINDS[sp.kind] || 'Fan zone', place: sp.suburb, ll: sp.ll, day: '', unplaced: true };
   }
   // An idea from a map pin goes to the pile (17 Dec 2026), unless it is already on a day
-  function mapPile(k, ref) { return k === 'idea' && !added(mapKey(k, ref)) && !!ideaOf(ref); }
-  function mapOn(k, ref) { return added(mapKey(k, ref)) || (mapPile(k, ref) && ilLiked.indexOf(ref) > -1); }
+  /* Everything added from a map or an article goes to the pile (17 Dec 2026, Mopo): an idea, a fan zone or pub, an article's place,
+     unless it is already on a day. Its pile id is the idea's id, or the place's plan id */
+  function pileId(k, ref) { return k === 'idea' ? ref : mapKey(k, ref); }
+  function mapPile(k, ref) { return !added(mapKey(k, ref)) && !!ideaOf(pileId(k, ref)); }
+  function mapOn(k, ref) { return added(mapKey(k, ref)) || (mapPile(k, ref) && ilLiked.indexOf(pileId(k, ref)) > -1); }
   function mapBtnInner(k, ref) {
     var it = mapItem(k, ref), on = mapOn(k, ref), t = it ? it.title : '', pile = mapPile(k, ref);
     if (pile) return '<span aria-hidden="true">' + addLabel(on, on ? 'In your pile' : 'Add to your pile') + '</span><span class="visually-hidden">' + (on ? 'In your pile: ' : 'Add ') + esc(t) + (on ? '. Press to take it out' : ' to your pile') + '</span>';
@@ -2990,7 +3003,7 @@
     if (!it) return;
     /* No toast from the map: the pill confirms it where the person tapped, and a toast would sit behind the sheet (check 11). On an
        article page there is no sheet, so the plan's own rule applies: the first save, with the plan bar out of sight, is confirmed */
-    if (mapPile(k, ref)) pileToggle(ref);
+    if (mapPile(k, ref)) pileToggle(pileId(k, ref));
     else if (added(id)) tp.removeItem(id);
     else { tp.addItem(it, k !== 'art'); if (stay()) tp.slotSaved(); }
     var on = mapOn(k, ref); b.setAttribute('aria-pressed', on); b.innerHTML = mapBtnInner(k, ref);
@@ -3191,7 +3204,7 @@
        already on its day (a match or event has a date; an idea went on a day with room), with Got it; then the pile's ideas to
        sort, as Sort your ideas. With nothing new from Home it is Sort your ideas. Opened from Home, so it is a sheet over the page */
     if (id === 'new') {
-      if (!newsList().length) return stayGrid() && pileIdeas().length ? openPm('sort', opener, stacked, swap) : false;
+      if (!newsList().length) return pileIdeas().length ? openPm('sort', opener, stacked, swap) : false;
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); nwSeen = 0; }
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-sort tp-pm-new">' + newHtml() + '</div>';
@@ -3203,7 +3216,7 @@
       return true;
     }
     if (id === 'sort') {
-      if (!stayGrid()) return false;
+      if (!stayGrid() && !pileIdeas().length) return false;
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); sortSel = null; sortDone = 0; }
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-sort">' + sortHtml() + '</div>';
@@ -3379,6 +3392,7 @@
   // Sort your ideas: a day chip picks where it goes, Put adds it there, Later sends it to the back, Remove takes it out
   pmBody.addEventListener('click', function (e) {
     if (!F.open || F.open.id !== 'sort' || sortBusy) return;
+    if (e.target.closest('[data-so-days]')) { var back = F.openerEl || phone.querySelector('#tp-cap [data-view="plan"]'); openDays(false, back); return; }
     var card = pmBody.querySelector('.v1-so-card'), g = stayGrid(); if (!card || !g) return;
     var i = ideaOf(card.dataset.so); if (!i) return;
     var stp = e.target.closest('[data-so-step]'), day = e.target.closest('[data-so-day]'), putB = e.target.closest('[data-so-put]'), later = e.target.closest('[data-so-later]'), rm = e.target.closest('[data-so-rm]');

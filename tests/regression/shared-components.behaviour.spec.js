@@ -439,8 +439,9 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       await expect(add).toHaveAttribute('aria-pressed', 'false');
       await add.click();
       await expect(add).toHaveAttribute('aria-pressed', 'true');
-      await expect(add).toContainText('Added');
-      expect(await inPlan()).toEqual([arts[0][1][0]]);
+      // Phase 2 (17 Dec 2026, Mopo): a place from an article goes into the pile to sort, not straight onto a day
+      if (key === 'experimental') { await expect(add).toContainText('In your pile'); expect(await inPlan()).toEqual([]); }
+      else { await expect(add).toContainText('Added'); expect(await inPlan()).toEqual([arts[0][1][0]]); }
       await settled(page);
       await add.click();
       await expect(add).toHaveAttribute('aria-pressed', 'false');
