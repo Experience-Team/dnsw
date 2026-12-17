@@ -20,13 +20,15 @@
 .tp-tl.v1-prog:not(.is-open) .v1-prog-cta { display: flex; align-items: center; justify-content: center; position: absolute; left: 16px; right: 16px; top: 64px; height: var(--btn-h, 40px);
   border: var(--btn-line-w, 2px) solid var(--btn-line, var(--c-ink)); background: var(--btn-bg, var(--c-btn)); color: var(--btn-ink, var(--c-on-dark)); font-size: var(--fs-base); font-weight: var(--fw-bold); white-space: nowrap; }
 @media (hover: hover) { .tp-tl.v1-prog:not(.is-open) .tp-tl-bar:hover .v1-prog-cta { background: var(--btn-hover-bg, var(--c-ink)); color: var(--btn-hover-ink, var(--c-on-dark)); } }
-/* On a desktop the bar is one row: the boxes and their dates on the left, the button on the right */
+/* On a desktop the bar is one row: the boxes and their dates on the left, the button on the right. Only on the desktop page
+   (.pv-device): the phone in the prototype viewer sits in a wide window, where the width alone matched and the bar lost its
+   boxes (17 Dec 2026, Mopo) */
 @media (min-width: 900px) {
-  #tp-phone:has(.tp-tl.v1-prog) { --tl-bar: 88px; }
-  .tp-tl.v1-prog:not(.is-open) { --bo-row: min(calc(100% - 392px), calc(var(--tl-n, 8) * 42px - 2px)); }
-  .tp-tl.v1-prog:not(.is-open) .tp-tl-strip { top: 20px; height: 20px; }
-  .tp-tl.v1-prog:not(.is-open) .v1-prog-n { top: 50px; right: 360px; }
-  .tp-tl.v1-prog:not(.is-open) .v1-prog-cta { left: auto; right: 16px; top: 50%; width: 320px; transform: translateY(-50%); }
+  .pv-device #tp-phone:has(.tp-tl.v1-prog) { --tl-bar: 88px; }
+  .pv-device .tp-tl.v1-prog:not(.is-open) { --bo-row: min(calc(100% - 392px), calc(var(--tl-n, 8) * 42px - 2px)); }
+  .pv-device .tp-tl.v1-prog:not(.is-open) .tp-tl-strip { top: 20px; height: 20px; }
+  .pv-device .tp-tl.v1-prog:not(.is-open) .v1-prog-n { top: 50px; right: 360px; }
+  .pv-device .tp-tl.v1-prog:not(.is-open) .v1-prog-cta { left: auto; right: 16px; top: 50%; width: 320px; transform: translateY(-50%); }
 }
 @media (prefers-reduced-motion: reduce) { .v1-tl-b { transition: none; } }
 
