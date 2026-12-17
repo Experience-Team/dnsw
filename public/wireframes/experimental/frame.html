@@ -128,7 +128,7 @@
 <link rel="stylesheet" href="v1/ex-articles.css" /><!-- the article grid: a copy of masters/articles --><!-- an idea's details sheet: a copy of masters/idea-sheet -->
 <link rel="stylesheet" href="v1/v1-narrative.css" />
 <link rel="stylesheet" href="v1/v1-ideas-list.css?v=17dec-f" /><!-- the plan's idea rows, Choose a day and Move -->
-<link rel="stylesheet" href="v1/v1-board.css?v=17dec-f" /><!-- the board on the 3rd half tab, the pile row and Sort your ideas (17 Dec 2026) -->
+<link rel="stylesheet" href="v1/v1-board.css?v=17dec-f" /><!-- the board on the 3rd half tab, the shortlist row and Sort your ideas (17 Dec 2026) -->
 <link rel="stylesheet" href="v1/v1-badge.css?v=17dec-a" /><!-- Home's badge on the 3rd half tab, the arc into it and What's new (17 Dec 2026) -->
 <link rel="stylesheet" href="v1/ex-plan-day.css" /><!-- one day of the plan: a copy of masters/plan-day (10 Dec 2026) -->
 <link rel="stylesheet" href="v1/sb-play.css" /><!-- Drop goal from Version 2 (27 Nov 2026) -->
@@ -541,8 +541,8 @@
           <div class="tp-tl-scroll" id="tp-tl-scroll" hidden><div class="tp-tl-canvas" id="tp-tl-canvas" role="group" aria-label="Matches by date. Arrow keys move between matches."></div></div>
           <!-- Saved from the map before your days were set: waiting for a free day (concepts-teams.js, tlUpdate) -->
           <section class="tp-tl-wait" id="tp-tl-wait" aria-labelledby="tp-tl-wait-h" hidden></section>
-          <!-- The pile (17 Dec 2026): ideas added with + on the board, waiting to be sorted into a day; Sort now opens the deck (v1-third-half.js, pileHtml) -->
-          <section class="v1-bd" id="v1-bd" aria-label="Your pile" hidden></section>
+          <!-- The shortlist (17 Dec 2026): ideas added with + on the board, waiting to be sorted into a day; Sort now opens the deck (v1-third-half.js, pileHtml) -->
+          <section class="v1-bd" id="v1-bd" aria-label="Your shortlist" hidden></section>
           <!-- Your plan, day by day (16 Nov, concepts-plan.js): a strip of your days as an index, then one card per day with
                names, times and pictures, stacked. -->
           <section class="tp-dc" id="tp-dc" aria-label="Your plan, day by day"></section>
@@ -887,7 +887,7 @@
 <script src="v1/v1-trip-lines.js"></script><!-- the two opening sentences, one component for the plan page and the Your plan sheet (28 Nov 2026) -->
 <script src="v1/v1-plan.js"></script>
 <script src="v1/v1-plan-motion.js"></script><!-- things in the open plan travel when they change place (12 Dec 2026) -->
-<script src="v1/v1-badge.js?v=17dec-b"></script><!-- Home has no plan bar: adds fly into a badge on the 3rd half tab (17 Dec 2026) -->
+<script src="v1/v1-badge.js?v=17dec-c"></script><!-- Home has no plan bar: adds fly into a badge on the 3rd half tab (17 Dec 2026) -->
 <script src="v1/concepts-articles.js"></script><script src="v1/ex-articles.js"></script><!-- the article grid and the fan zones article: copies of masters/articles -->
 <script src="v1/ex-nsw-basemap.js"></script><!-- the drawn base map (a copy of masters/nsw-basemap): the trip map and Where the matches are -->
 <script src="v1/ex-faqs.js"></script><!-- The FAQs: the shared component (masters/faqs, 2 Dec 2026), this page's own copy -->
@@ -919,7 +919,7 @@
   var ALL = [
     // The page frame: tabs, hero, photos, countdown
     { sel: "#tp-cap", title: "The bar: Home, Plan your 3rd half, Play", points: [
-      "Home has no plan bar (17 Dec 2026, Mopo). Something added on Home flies up on an arc into the 3rd half tab: the bar dips as it catches it (dropping in first if it had scrolled away, then tucking away again; over a sheet the tab lights up above the backdrop), and a badge on the tab counts what is new. The badge opens What’s new: Home’s adds first, each already on its day, then the pile to sort. It hides on the 3rd half tab, which keeps its plan bar. Mock-up: claude.ai/artifact/46keA4ehJw8UutHP2qhGKN.",
+      "Home has no plan bar (17 Dec 2026, Mopo). Something added on Home flies up on an arc into the 3rd half tab: the bar dips as it catches it (dropping in first if it had scrolled away, then tucking away again; over a sheet the tab lights up above the backdrop), and a badge on the tab counts what is new. The badge opens What’s new: Home’s adds first, each already on its day, then the shortlist to sort. It hides on the 3rd half tab, which keeps its plan bar. Mock-up: claude.ai/artifact/46keA4ehJw8UutHP2qhGKN.",
       "Figma Navigation (15 Dec 2026): one row of colour blocks across the top. The Third Half logo on yellow, then Home on purple, Plan your 3rd half on orange and Play on green, in 22 Bold white capitals. It replaced the header with the host city lockup and the dark capsule nav.",
       "The section showing has a 4px Black rule along its foot. Figma has no picked state, so this is ours.",
       "The logo goes to Home too (15 Dec 2026, asked for).",
@@ -1144,9 +1144,9 @@
     { sel: "#v1-board", title: "The board: ideas for your 3rd half (17 Dec 2026)", points: [
       "Mopo, 17 Dec 2026: the 3rd half tab is a board of ideas with no dates. It replaces the day-by-day match blocks and the Ideas for your free time list; the days are organised in Your plan only.",
       "Moods along the top: Must see (the most popular places), Events, All, Harbour and beaches, Pubs and late nights, Out of the city, Around the stadium. One row that scrolls sideways on a phone. Moods, Must see and the events are sample data (pink with Annotations on); must_see is a gap field.",
-      "A grid of pictures, two columns on a phone and up to four on desktop. The picture opens the idea's details. The square + puts the idea in the pile (for now the plan's waiting list) and a toast says so, with Open your plan; pressed again it comes out. An idea already on a day shows a tick.",
+      "A grid of pictures, two columns on a phone and up to four on desktop. The picture opens the idea's details. The square + puts the idea in the shortlist (for now the plan's waiting list) and a toast says so, with Open your plan; pressed again it comes out. An idea already on a day shows a tick.",
       "Events have dates, so their + puts them straight on their first day inside the stay, with a toast naming the day. One not on during the stay is greyed with no +.",
-      "Still to come (one PR each): the plan bar as a progress bar, the plan full screen on a phone, sorting the pile with a best-fit day, and day fullness in place of Morning, Daytime and Night. Until the sorter, an idea's details still Add it straight to its best day."
+      "Still to come (one PR each): the plan bar as a progress bar, the plan full screen on a phone, sorting the shortlist with a best-fit day, and day fullness in place of Morning, Daytime and Night. Until the sorter, an idea's details still Add it straight to its best day."
     ] },
     { sel: "#v1-bd", title: "Waiting list (30 Nov 2026)", points: [
       "Ideas that did not fit, kept with Add it anyway. Each row shows the suggested day (it opens Your plan at this list), Add, and Remove.",

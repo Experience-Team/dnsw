@@ -945,11 +945,11 @@
      description. Since 22 Nov 2026 the ideas are real towns (concepts-destinations.js, §19): the description is the
      town page's summary and a town has no hours or price rows. Sydney Opera House, the one idea with no row, keeps
      bracketed placeholders, pink with Annotations on. Add to your plan and View full page (not linked yet). */
-  /* pile: opened from the board (17 Dec 2026), where nothing lands on a day: its button puts the idea in the pile, as the card's +
+  /* pile: opened from the board (17 Dec 2026), where nothing lands on a day: its button puts the idea in the shortlist, as the card's +
      does, and the line under it says how long it takes rather than which day it fits */
   function pileBtn(i) {
     var on = ilLiked.indexOf(i.id) > -1;
-    return '<button type="button" class="tp-pill tp-pm-add" data-pm-pile="' + esc(i.id) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'In your pile' : 'Add to your pile') + '</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>';
+    return '<button type="button" class="tp-pill tp-pm-add" data-pm-pile="' + esc(i.id) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'On your shortlist' : 'Add to your shortlist') + '</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>';
   }
   function ideaDetail(i, d, noBack, pile) {
     var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), tt = ideaTT(i);
@@ -1680,13 +1680,13 @@
     var f = focusSel && pmBody.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
   }
   /* An idea by its id: one of the ideas, or a place from the home page map's Ideas layer (window.cnDestinations, towns such as
-     Katoomba), which can go in the pile since 17 Dec 2026 (Mopo: ideas from anywhere, maps included). A map place reads as an
+     Katoomba), which can go in the shortlist since 17 Dec 2026 (Mopo: ideas from anywhere, maps included). A map place reads as an
      idea of its length: half a day, or a full day */
   var DEST_IDEAS = {};
   function ideaOf(id) {
     var i = IDEAS.filter(function (x) { return x.id === id; })[0]; if (i) return i;
     if (DEST_IDEAS[id]) return DEST_IDEAS[id];
-    /* A place from an article or the map's fan zones and pubs (17 Dec 2026, Mopo: they go to the pile too): its pile id is its plan
+    /* A place from an article or the map's fan zones and pubs (17 Dec 2026, Mopo: they go to the shortlist too): its shortlist id is its plan
        id ('ap:<article>/<place>', 'fs:<spot>'), and it sorts as half a day */
     if (/^(ap|fs):/.test(id)) {
       var mi = mapItem(id.slice(0, 2) === 'ap' ? 'art' : 'fs', id.slice(3)); if (!mi) return null;
@@ -1813,14 +1813,14 @@
   function ilLoad() { try { var a = JSON.parse(localStorage.getItem('tp-liked-v1') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
   function ilSave() { try { localStorage.setItem('tp-liked-v1', JSON.stringify(ilLiked)); } catch (e) {} }
   var ilLiked = ilLoad(), ilMoving = false;
-  // An idea that has gone on a day leaves the pile (the board and the plan's pile row both read it)
+  // An idea that has gone on a day leaves the shortlist (the board and the plan's shortlist row both read it)
   function ilPrune() {
     var keep = ilLiked.filter(function (id) { var i = ideaOf(id); return !!i && !added(i.itemId || 'i:' + id); });
     if (keep.length !== ilLiked.length) { ilLiked = keep; ilSave(); }
   }
   /* ---------- The board (17 Dec 2026) ----------
      The 3rd half tab, once the questions are answered: a board of ideas with no dates (Mopo, 17 Dec 2026). Moods along the top
-     (Must see first), a grid of pictures, and a square + on each. + puts an idea in the pile, shown at the top of the open plan, where it is
+     (Must see first), a grid of pictures, and a square + on each. + puts an idea in the shortlist, shown at the top of the open plan, where it is
      sorted into a day; nothing lands on a day from here. Events have a date, so + puts an event straight on its first day inside
      the stay. Moods, Must see and events are sample data (v1-board-sample.js), pink with Annotations on. */
   var BO = window.cnBoard || { moods: ['All'], mustSee: [], mood: {}, events: [] }, boMood = BO.moods[0], BO_H = [150, 112, 132, 100, 142, 120];
@@ -1852,11 +1852,11 @@
   }
   function boCard(i, n) {
     var inPile = ilLiked.indexOf(i.id) > -1, onDay = added('i:' + i.id), tt = ideaTT(i), where = i.area && i.area !== 'City' ? i.area : '';
-    // Its details open with Add to your pile (ideaDetail, pile); one already on a day opens at that day, with Added
+    // Its details open with Add to your shortlist (ideaDetail, pile); one already on a day opens at that day, with Added
     var g = stayGrid(), it = addedItem('i:' + i.id), d = it ? tp.dayOf(it.day) : g ? g.a : 0, key = 'i:' + i.id + '@' + d;
     var meta = [durL(i.dur), where || tt].filter(Boolean).join(' \u00b7 ');
     var plus = onDay ? '<span class="v1-bo-plus is-in" aria-hidden="true">\u2713</span><span class="visually-hidden">' + esc(i.title) + ' is in your plan</span>'
-      : boPlus(i.id, inPile, inPile ? 'Take ' + i.title + ' out of your pile' : 'Add ' + i.title + ' to your pile', 'data-bo-plus="' + esc(i.id) + '"');
+      : boPlus(i.id, inPile, inPile ? 'Take ' + i.title + ' off your shortlist' : 'Add ' + i.title + ' to your shortlist', 'data-bo-plus="' + esc(i.id) + '"');
     return '<li class="v1-bo-c" data-bo="' + esc(i.id) + '"><button type="button" class="v1-bo-main" data-open="idea:' + esc(key) + '" aria-haspopup="dialog">' +
       '<span class="ph-img v1-bo-img"' + imgKey(i.img || i.title) + ' style="--h:' + BO_H[n % BO_H.length] + 'px" aria-hidden="true"></span>' +
       '<span class="v1-bo-n">' + esc(i.title) + '</span><span class="v1-bo-m">' + esc(meta) + '</span></button>' + plus + '</li>';
@@ -1873,7 +1873,7 @@
   function boInner() {
     ilPrune();
     var h = '<h3 class="v1-bo-h" id="v1-bo-h" tabindex="-1">Ideas for your 3rd half</h3>' +
-      '<p class="v1-bo-sub">Tap + to add an idea to your pile. Sort it into your days in Your plan.</p>' +
+      '<p class="v1-bo-sub">Tap + to add an idea to your shortlist. Sort it into your days in Your plan.</p>' +
       '<div class="v1-bo-chips" role="group" aria-label="Moods">' + BO.moods.map(function (m) {
         var g = m === 'Must see' || m === 'Events';
         return '<button type="button" class="tp-chip v1-bo-chip" data-bo-mood="' + esc(m) + '" aria-pressed="' + (m === boMood) + '">' + (g ? GAP(esc(m)) : esc(m)) + '</button>';
@@ -1895,7 +1895,7 @@
     var f = focusSel && sec.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
     var live = sec.querySelector('#v1-bo-live'); if (live && say) live.textContent = say;
   }
-  // Open your plan, from the + toast: the plan opens with the pile row at its top and focus on Sort now
+  // Open your plan, from the + toast: the plan opens with the shortlist row at its top and focus on Sort now
   function boOpenPile() { tp.openTimeline(); setTimeout(function () { var w = document.querySelector('#v1-bd .v1-pile-go'); if (w) { w.scrollIntoView({ block: 'center' }); w.focus({ preventScroll: true }); } }, 450); }
   /* The collapsed Your plan card, once dates are set (30 Nov 2026): the strip is one segment per block of the stay (filled when used,
      the match marked), the line says how much free time is planned, and each add swaps the line for "Added to Sun morning" for a
@@ -2006,7 +2006,7 @@
 
   /* ---------- Free time in the open Your plan sheet (30 Nov 2026) ----------
      Added under the sheet's own day cards, nothing there replaced: Free time, day by day (each day's morning and afternoon, with
-     what is placed, the match and what is unavailable; tap an idea for Move to and Remove) and, at the top, the pile row
+     what is placed, the match and what is unavailable; tap an idea for Move to and Remove) and, at the top, the shortlist row
      (17 Dec 2026, replaced the Waiting list). Move and Remove are the same actions the day cards use, so the strip, the summary
      and the ideas list follow. */
   var bdEl = document.getElementById('v1-bd'), bdFill = '';
@@ -2205,12 +2205,12 @@
   tp.dayBlocks = function (d, sheet) { var x = tp.dayBlockData(d, sheet); return x ? window.exPlanDay.blocks(x.blocks) + window.exPlanDay.stay(x.stay) : ''; };
   tp.stayGrid = function () { return IDEAS.length ? stayGrid() : null; }; // the plan's calendar draws the same blocks (9 Dec 2026)
   tp.freeLine = function () { var g = IDEAS.length ? stayGrid() : null; return g ? sbSummary(g) : null; };
-  /* ---------- The pile (17 Dec 2026, Mopo's pile with a best fit) ----------
-     Ideas added with + on the board wait in the pile until they are sorted into a day. The open plan shows one row at its top,
+  /* ---------- The shortlist (17 Dec 2026, Mopo's shortlist with a best fit) ----------
+     Ideas added with + on the board wait in the shortlist until they are sorted into a day. The open plan shows one row at its top,
      "N ideas to sort", with Sort now, which opens the deck (openPm 'sort'). Nothing lands on a day without a tap. */
   var sortSel = null, sortDone = 0, sortBusy = false;
   window.v1Deck = { pileN: function () { return pileIdeas().length; }, piled: function () { return ilLiked.length; } };
-  /* Every idea added from outside a day goes to the pile (17 Dec 2026, Mopo: "It should work when adding an idea from anywhere
+  /* Every idea added from outside a day goes to the shortlist (17 Dec 2026, Mopo: "It should work when adding an idea from anywhere
      including maps and homepage"): the board's +, an idea's sheet, a map pin. Only a day's own lists (its sheet, its List row)
      still put an idea on that day, as the person chose the day there. Returns true when it went in */
   function pileToggle(id) {
@@ -2218,7 +2218,7 @@
     var on = ilLiked.indexOf(id) < 0;
     ilLiked = on ? ilLiked.concat(id) : ilLiked.filter(function (x) { return x !== id; }); ilSave();
     boRedraw(null, ''); renderBlk(); notesRefresh();   // the maps' pins and the badge follow
-    tp.say(i.title + (on ? ' added to your pile.' : ' taken out of your pile.'));
+    tp.say(i.title + (on ? ' added to your shortlist.' : ' taken off your shortlist.'));
     return on;
   }
   tp.inPile = function (id) { return ilLiked.indexOf(id) > -1; };
@@ -2227,7 +2227,7 @@
     var list = pileIdeas(); if (!list.length) return '';
     var n = list.length, pics = list.slice(0, 3).map(function (i) { return '<span class="ph-img v1-pile-img"' + imgKey(i.img || i.title) + '></span>'; }).join('');
     return '<div class="v1-pile"><span class="v1-pile-pics" aria-hidden="true">' + pics + '</span>' +
-      '<p class="v1-pile-t" id="v1-pile-h"><b>' + n + (n === 1 ? ' idea' : ' ideas') + '</b> in your pile to sort</p>' +
+      '<p class="v1-pile-t" id="v1-pile-h"><b>' + n + (n === 1 ? ' idea' : ' ideas') + '</b> on your shortlist to sort</p>' +
       '<button type="button" class="v1-pc-ok v1-pile-go" data-open="sort" aria-haspopup="dialog">Sort now</button></div>';
   }
   // Every day of the stay, with the place the idea would take on it: free parts first, busy days as options only when no day is free
@@ -2259,7 +2259,7 @@
     var d = days.filter(function (x) { return x.cs.length; })[0];
     return d ? d.cs[0] : null;
   }
-  /* What's new (17 Dec 2026): what was added on Home and not looked at yet (v1-badge.js keeps the list), then the pile */
+  /* What's new (17 Dec 2026): what was added on Home and not looked at yet (v1-badge.js keeps the list), then the shortlist */
   var nwSeen = 0;
   function newsList() { var B = window.v1Badge; return B ? B.news().map(addedItem).filter(Boolean) : []; }
   function newTotal() { return newsList().length + (stayGrid() ? pileIdeas().length : 0); }
@@ -2285,12 +2285,12 @@
     return '<h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">What\u2019s new</h2><div class="v1-so-done"><p class="v1-so-dh">All caught up</p><p class="tp-pm-note">Everything you added is in Your plan.</p>' +
       '<p><button type="button" class="v1-pc-ok" data-nw-plan>Open your plan</button></p></div>';
   }
-  // The next card: another new one, the pile (Sort your ideas takes over the sheet), or all caught up
+  // The next card: another new one, the shortlist (Sort your ideas takes over the sheet), or all caught up
   function nwDraw(leaving) {
     var host = pmBody.querySelector('.tp-pm-new'); if (!host) return;
     function put() {
       if (!newsList().length && pileIdeas().length) {
-        host.classList.remove('tp-pm-new'); F.open.id = 'sort'; F.root = 'sort'; sortSel = null; sortDone = 0; pmKind.textContent = 'Your pile';
+        host.classList.remove('tp-pm-new'); F.open.id = 'sort'; F.root = 'sort'; sortSel = null; sortDone = 0; pmKind.textContent = 'Your shortlist';
         host.innerHTML = sortHtml();
       } else host.innerHTML = newsList().length ? newHtml() : newDone();
       var f = host.querySelector('[data-nw-ok], [data-so-put], [data-so-days], [data-nw-plan], #tp-pm-title'); if (f) f.focus({ preventScroll: true });
@@ -2306,9 +2306,9 @@
     var g = stayGrid(), list = pileIdeas();
     var h = '<h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">Sort your ideas</h2>';
     if (!list.length) return h + '<div class="v1-so-done"><p class="v1-so-dh">All sorted</p><p class="tp-pm-note">' +
-      (sortDone ? 'Everything in your pile has a day.' : 'Your pile is empty. Tap + on an idea in Plan your 3rd half to add it.') + '</p></div>';
-    /* No days yet (17 Dec 2026): the pile still fills from anywhere, but a best fit needs days, so the deck asks for them */
-    if (!g) return h + '<div class="v1-so-done"><p class="v1-so-dh">' + (list.length === 1 ? '1 idea' : list.length + ' ideas') + ' in your pile</p>' +
+      (sortDone ? 'Everything on your shortlist has a day.' : 'Your shortlist is empty. Tap + on an idea in Plan your 3rd half to add it.') + '</p></div>';
+    /* No days yet (17 Dec 2026): the shortlist still fills from anywhere, but a best fit needs days, so the deck asks for them */
+    if (!g) return h + '<div class="v1-so-done"><p class="v1-so-dh">' + (list.length === 1 ? '1 idea' : list.length + ' ideas') + ' on your shortlist</p>' +
       '<p class="tp-pm-note">Set your days and each one gets the day it fits best.</p><p><button type="button" class="tp-pill tp-pill--dark" data-so-days>' + window.tpIcons.cal + 'Set your days</button></p></div>';
     var i = list[0], days = sortDays(i, g), best = sortBest(i, g, days);
     var c = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : best, isBest = !!c && sameChoice(c, best);
@@ -2342,7 +2342,7 @@
         h += '</div>';
       });
     }
-    h += '</div></div><p class="v1-so-acts">' + (list.length > 1 ? '<button type="button" class="tp-link" data-so-later>Later</button>' : '') + '<button type="button" class="tp-link" data-so-rm>Remove from pile</button></p>';
+    h += '</div></div><p class="v1-so-acts">' + (list.length > 1 ? '<button type="button" class="tp-link" data-so-later>Later</button>' : '') + '<button type="button" class="tp-link" data-so-rm>Remove from shortlist</button></p>';
     return h;
   }
   /* Draw the deck again. A card that leaves (put on a day, later, removed) slides out to the left and the next comes in from the
@@ -2480,9 +2480,9 @@
       var pid = bp.dataset.boPlus, pit = IDEAS.filter(function (x) { return x.id === pid; })[0], inP = ilLiked.indexOf(pid) > -1;
       if (inP) ilLiked = ilLiked.filter(function (x) { return x !== pid; }); else ilLiked.push(pid);
       ilSave(); renderBlk();
-      var msg = pit ? pit.title + (inP ? ' taken out of your pile.' : ' added to your pile.') : '';
+      var msg = pit ? pit.title + (inP ? ' taken off your shortlist.' : ' added to your shortlist.') : '';
       boRedraw('[data-bo-plus="' + CSS.escape(pid) + '"]', msg);
-      // The pile is in Your plan, out of view, so a toast says it landed (check 11)
+      // The shortlist is in Your plan, out of view, so a toast says it landed (check 11)
       if (!inP && tp.toast && pit) tp.toast(msg, { label: 'Open your plan', fn: boOpenPile });
       return;
     }
@@ -2982,15 +2982,15 @@
     var sp = MAP_SPOTS.filter(function (x) { return x.id === ref; })[0]; if (!sp) return null;
     return { id: 'fs:' + ref, kind: 'place', title: sp.name, kindLabel: MAP_KINDS[sp.kind] || 'Fan zone', place: sp.suburb, ll: sp.ll, day: '', unplaced: true };
   }
-  // An idea from a map pin goes to the pile (17 Dec 2026), unless it is already on a day
-  /* Everything added from a map or an article goes to the pile (17 Dec 2026, Mopo): an idea, a fan zone or pub, an article's place,
-     unless it is already on a day. Its pile id is the idea's id, or the place's plan id */
+  // An idea from a map pin goes to the shortlist (17 Dec 2026), unless it is already on a day
+  /* Everything added from a map or an article goes to the shortlist (17 Dec 2026, Mopo): an idea, a fan zone or pub, an article's place,
+     unless it is already on a day. Its shortlist id is the idea's id, or the place's plan id */
   function pileId(k, ref) { return k === 'idea' ? ref : mapKey(k, ref); }
   function mapPile(k, ref) { return !added(mapKey(k, ref)) && !!ideaOf(pileId(k, ref)); }
   function mapOn(k, ref) { return added(mapKey(k, ref)) || (mapPile(k, ref) && ilLiked.indexOf(pileId(k, ref)) > -1); }
   function mapBtnInner(k, ref) {
     var it = mapItem(k, ref), on = mapOn(k, ref), t = it ? it.title : '', pile = mapPile(k, ref);
-    if (pile) return '<span aria-hidden="true">' + addLabel(on, on ? 'In your pile' : 'Add to your pile') + '</span><span class="visually-hidden">' + (on ? 'In your pile: ' : 'Add ') + esc(t) + (on ? '. Press to take it out' : ' to your pile') + '</span>';
+    if (pile) return '<span aria-hidden="true">' + addLabel(on, on ? 'On your shortlist' : 'Add to your shortlist') + '</span><span class="visually-hidden">' + (on ? 'On your shortlist: ' : 'Add ') + esc(t) + (on ? '. Press to take it out' : ' to your shortlist') + '</span>';
     return '<span aria-hidden="true">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden">' + (on ? 'Added: ' : 'Add ') + esc(t) + (on ? '. Press to remove' : ' to your plan') + '</span>';
   }
   window.exMapAdd = {
@@ -3197,11 +3197,11 @@
       tp.say((isSt ? VN(nm) : nm) + ', details opened.'); notesRefresh();
       return true;
     }
-    /* Sort your ideas (17 Dec 2026, Mopo's pile with a best fit): the pile as a deck, one idea at a time. Each card says the day
+    /* Sort your ideas (17 Dec 2026, Mopo's shortlist with a best fit): the shortlist as a deck, one idea at a time. Each card says the day
        it fits best and why, puts it there in one tap, or takes another day from the chips; Later sends it to the back and Remove
-       takes it out of the pile. Opened from the pile row at the top of the open plan, so it stacks over the plan (check 10) */
+       takes it out of the shortlist. Opened from the shortlist row at the top of the open plan, so it stacks over the plan (check 10) */
     /* What's new (17 Dec 2026, Mopo): the badge on the 3rd half tab opens it. What was added on Home comes first, one card each,
-       already on its day (a match or event has a date; an idea went on a day with room), with Got it; then the pile's ideas to
+       already on its day (a match or event has a date; an idea went on a day with room), with Got it; then the shortlist's ideas to
        sort, as Sort your ideas. With nothing new from Home it is Sort your ideas. Opened from Home, so it is a sheet over the page */
     if (id === 'new') {
       if (!newsList().length) return pileIdeas().length ? openPm('sort', opener, stacked, swap) : false;
@@ -3220,7 +3220,7 @@
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); sortSel = null; sortDone = 0; }
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-sort">' + sortHtml() + '</div>';
-      pmBody.scrollTop = 0; pmKind.classList.remove('is-date'); pmKind.textContent = 'Your pile';
+      pmBody.scrollTop = 0; pmKind.classList.remove('is-date'); pmKind.textContent = 'Your shortlist';
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
       if (stacked) F.showStacked(opener, true); else F.show(true, true);
@@ -3425,11 +3425,11 @@
     }
     if (later) {
       sortSel = null; ilLiked = ilLiked.filter(function (x) { return x !== i.id; }).concat(i.id); ilSave();
-      tp.say(i.title + ' moved to the back of your pile.'); sortDraw(null, true); return;
+      tp.say(i.title + ' moved to the back of your shortlist.'); sortDraw(null, true); return;
     }
     if (rm) {
       sortSel = null; ilLiked = ilLiked.filter(function (x) { return x !== i.id; }); ilSave(); renderBlk(); boRedraw(null, '');
-      said(i.title + ' taken out of your pile.'); tp.say(i.title + ' taken out of your pile.'); sortDraw(null, true);
+      said(i.title + ' taken off your shortlist.'); tp.say(i.title + ' taken off your shortlist.'); sortDraw(null, true);
     }
   });
   // Choose a day: tap a day to select it, a part of the day if there is a choice, and Add on this day to add it there
@@ -3976,12 +3976,12 @@
       said('You\u2019re going to ' + matchName(gm.f) + '.'); tp.say('You\u2019re going to ' + matchName(gm.f) + ', ' + gm.f.d + '.');
       pmRefresh('.tp-pm-instead'); return;
     }
-    // Add to your pile, on an idea opened from the board: the button says it at once and the board's + follows behind the sheet
+    // Add to your shortlist, on an idea opened from the board: the button says it at once and the board's + follows behind the sheet
     var pb = e.target.closest('[data-pm-pile]');
     if (pb) {
       var pon = pileToggle(pb.dataset.pmPile); if (pon === null) return;
       pb.setAttribute('aria-pressed', pon ? 'true' : 'false');
-      pb.querySelector('.tp-pm-add-l').innerHTML = addLabel(pon, pon ? 'In your pile' : 'Add to your pile');
+      pb.querySelector('.tp-pm-add-l').innerHTML = addLabel(pon, pon ? 'On your shortlist' : 'Add to your shortlist');
       return;
     }
     var b = e.target.closest('[data-pm-add]'); if (!b) return;

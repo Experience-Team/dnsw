@@ -475,7 +475,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         if (p.prefix === 'ex-') {
           expect(await page.evaluate((k) => window.tpPicker.inPile(k.slice(5)) && !window.tpPicker.state.added.some((x) => x.id === 'i:' + k.slice(5)), key)).toBe(true);
           await page.locator(`[data-${id}-dot="${key}"] i`).click();
-          await expect(add).toContainText('In your pile');
+          await expect(add).toContainText('On your shortlist');
           await add.click();
           await expect(add).toHaveAttribute('aria-pressed', 'false');
           expect(await page.evaluate((k) => window.tpPicker.inPile(k.slice(5)), key)).toBe(false);
