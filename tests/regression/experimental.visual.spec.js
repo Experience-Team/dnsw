@@ -40,7 +40,12 @@ const stay = async (page) => {
   await settle(page);
 };
 // The plan with one idea added, so the calendar, the list and the map each have something planned on them
-const plan = async (page) => { await toPlan(page); await page.locator('[data-bo-mood="All"]').click(); await page.locator('.v1-bo-main').first().click(); await settle(page); await page.locator('[data-pm-add]').click(); await page.keyboard.press('Escape'); await settle(page); };   // one idea added from its details (the board, 17 Dec 2026)
+// one idea: + on the board puts it in the pile, and Sort your ideas puts it on its best day (17 Dec 2026)
+const plan = async (page) => {
+  await toPlan(page); await page.locator('[data-bo-mood="All"]').click(); await page.locator('[data-bo-plus]').first().click();
+  await page.locator('#tp-tl-toggle').click(); await settle(page); await page.locator('#v1-bd [data-open="sort"]').click(); await settle(page);
+  await page.locator('[data-so-put]').click(); await settle(page); await page.keyboard.press('Escape'); await settle(page); await page.keyboard.press('Escape'); await settle(page);
+};
 const open = async (page, view) => {
   await plan(page);
   await page.locator('#tp-tl-toggle').click(); await settle(page);

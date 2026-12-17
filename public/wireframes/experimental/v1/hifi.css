@@ -158,7 +158,7 @@
 :root[data-theme="hifi"] #tp-phone .v1-tm-swb[aria-pressed="true"] { border-color: var(--rwc-black) !important; background: none !important; color: var(--rwc-black) !important; } /* a switch with its own box: the box shows it is on */
 @media (hover: hover) { :root[data-theme="hifi"] #tp-phone :is(.tp-chip, .v1-tm-swb):not([aria-pressed="true"]):hover { border-color: var(--rwc-black) !important; background: none !important; } }
 /* Tags: an idea's kind, In NSW, knockout. Black 5% fill, no rule, square, Regular */
-:root[data-theme="hifi"] #tp-phone :is(.v1-ic-tag, .tp-tag) { padding: 0 var(--space-2); border: 0; border-radius: 0; background: var(--tag-bg); color: var(--rwc-black); font-family: var(--font-body); font-size: var(--rwc-text-14); font-weight: 400; line-height: 22px; letter-spacing: 0; text-transform: none; }
+:root[data-theme="hifi"] #tp-phone .tp-tag { padding: 0 var(--space-2); border: 0; border-radius: 0; background: var(--tag-bg); color: var(--rwc-black); font-family: var(--font-body); font-size: var(--rwc-text-14); font-weight: 400; line-height: 22px; letter-spacing: 0; text-transform: none; }
 /* Add: the outline button at Figma's small size (2px Black, Bold, square); Added fills Black */
 :root[data-theme="hifi"] #tp-phone .tp-add { min-height: var(--add-h); padding: 0 var(--space-3); border: 2px solid var(--rwc-black) !important; border-radius: 0; background: none !important; color: var(--rwc-black); font-size: var(--rwc-text-16); font-weight: var(--fw-bold); }
 :root[data-theme="hifi"] #tp-phone .tp-add[aria-pressed="true"] { background: var(--rwc-black) !important; color: var(--rwc-white); }

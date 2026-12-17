@@ -10,25 +10,27 @@ async function openRow(page, d) {
   if (await h.getAttribute('aria-expanded') !== 'true') await h.click();
   await expect(h).toHaveAttribute('aria-expanded', 'true');
 }
-// The board (17 Dec 2026) replaced the ideas list: an idea's details open from its picture, and their Add still puts it on its
-// best day. Returns its title. Picks from All, the ideas in the list's old order, skipping any already in the plan
+// The board (17 Dec 2026) replaced the ideas list, and the pile has its sorter: + puts an idea in the pile, and Sort your ideas
+// in Your plan puts it on its best day. Returns its title. Picks from All, the ideas in the list's old order, skipping any
+// already in the plan. Leaves Your plan closed
 async function addIdea(page) {
   await page.locator('[data-bo-mood="All"]').click();
-  const c = page.locator('.v1-bo-c:has([data-bo-plus]) .v1-bo-main').first();
+  const c = page.locator('.v1-bo-c:has([data-bo-plus][aria-pressed="false"])').first();
   const title = (await c.locator('.v1-bo-n').innerText()).trim();
-  await c.scrollIntoViewIfNeeded(); await c.click(); await settled(page);
-  await page.locator('[data-pm-add]').click(); await settled(page);
+  await c.locator('[data-bo-plus]').click();
+  await page.locator('#tp-tl-toggle').click(); await settled(page);
+  await page.locator('#v1-bd [data-open="sort"]').click(); await settled(page);
+  await expect(page.locator('.v1-so-n')).toHaveText(title);
+  await page.locator('[data-so-put]').click(); await settled(page);
+  await page.keyboard.press('Escape'); await settled(page);
   await page.keyboard.press('Escape'); await settled(page);
   return title;
 }
-// Choose a day for an idea: + on the board puts it in the pile, and the pile's Add to… in Your plan opens it (until the pile
-// gets its sorter). Leaves Your plan open under it
+// Choose a day for an idea (its calendar, which a day's sheet opens too), over the open Your plan. Leaves Your plan open under it
 async function chooseDay(page, id) {
-  await page.locator('[data-bo-mood="All"]').click();
-  const p = page.locator(`[data-bo-plus="${id}"]`);
-  if (await p.getAttribute('aria-pressed') !== 'true') await p.click();
   await page.locator('#tp-tl-toggle').click(); await settled(page);
-  await page.locator(`[data-bd-addto="${id}"]`).click(); await settled(page);
+  await page.evaluate((x) => window.tpPicker.openSheet('ideaday:' + x), id); await settled(page);
+  await expect(page.locator('.tp-pm-pick')).toBeVisible();
 }
 // A day's sheet is headed by its date since 12 Dec 2026 ("Sat 9 Oct", or "Mon 4 to Fri 8 Oct" for a run of days), not Your day
 const DAY_HEAD = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+/;
@@ -40,8 +42,9 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   // says the sentence too, naming the day
   test('an idea\u2019s sheet: Add shows a toast saying where it went, with Go to the day, which opens the plan on that day', async ({ page }) => {
     await toPlan(page);
-    await page.locator('[data-bo-mood="All"]').click();
-    await page.locator('.v1-bo-main').first().click();
+    // Opened anywhere but the board (from the board its button adds to the pile since 17 Dec 2026): here over Your plan
+    await page.locator('#tp-tl-toggle').click(); await settled(page);
+    await page.evaluate(() => window.tpPicker.openSheet('idea:i:syd-opera-house@' + window.tpPicker.stayGrid().a)); await settled(page);
     await expect(page.locator('#tp-pm-kind')).toHaveText('Idea for a free day');
     await page.locator('[data-pm-add]').click();
     const toast = page.locator('.tp-toast');
@@ -50,7 +53,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await toast.locator('.tp-toast-act').click();
     await settled(page);
     await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
-    await expect(page.locator('#tp-pm')).toBeHidden();
+    await expect(page.locator('#tp-pm h2').first()).toHaveText(DAY_HEAD);   // over the plan, the day's own sheet
   });
 
   // 11 Dec 2026, asked for: Move from a short sheet rises to the sheet's full height, with Move here on its bottom edge
@@ -92,7 +95,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect(await page.evaluate((i) => window.tpPicker.state.added.find((x) => x.id === i).slots[0].b, id)).toBe('ev');
   });
 
-  // 17 Dec 2026 (Mopo): the board. Moods filter it, + puts an idea in the pile (the plan's waiting list) and says so with a
+  // 17 Dec 2026 (Mopo): the board. Moods filter it, + puts an idea in the pile (a row at the top of Your plan) and says so with a
   // toast, as the pile is out of view; pressed again it comes out. An event's + puts it on its day
   test('the board: moods filter it, + adds to the pile and takes it out again, and an event goes on its day', async ({ page }) => {
     await toPlan(page);
@@ -114,7 +117,8 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await page.locator('.tp-toast .tp-toast-act').click();
     await settled(page);
     await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
-    await expect(page.locator('.v1-bd-lk')).toHaveCount(1);
+    await expect(page.locator('#v1-pile-h')).toHaveText('1 idea in your pile to sort');
+    await expect(page.locator('#v1-bd .v1-pile-go')).toBeFocused();
     await page.keyboard.press('Escape'); await settled(page);
     await page.locator(`[data-bo-plus="${id}"]`).click();
     await expect(page.locator(`[data-bo-plus="${id}"]`)).toHaveAttribute('aria-pressed', 'false');
@@ -385,23 +389,70 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#tp-tl-badge')).toHaveCount(0);
   });
 
-  test('the waiting list (the pile) is in Your plan, and Add to… opens the calendar over it', async ({ page }) => {
+  // 17 Dec 2026 (Mopo, pile with a best fit): the pile is one row at the top of Your plan; Sort now opens Sort your ideas over the
+  // plan, one card at a time with the day it fits best and why. A chip picks another day (again, its next free part), Put adds
+  // it and the next card comes in, Later sends it to the back, Remove takes it out of the pile, and the last leaves All sorted
+  test('the pile is a row at the top of Your plan, and Sort your ideas puts each on a day', async ({ page }) => {
     await toPlan(page);
-    await page.evaluate(() => ['tp-liked-v1', 'exp:tp-liked-v1', 'exp:flow-c:tp-liked-v1'].forEach((k) => localStorage.setItem(k, JSON.stringify(['syd-opera-house', 'syd-bondi-coogee']))));
+    await page.evaluate(() => ['tp-liked-v1', 'exp:tp-liked-v1', 'exp:flow-c:tp-liked-v1'].forEach((k) => localStorage.setItem(k, JSON.stringify(['syd-opera-house', 'syd-bondi-coogee', 'syd-night-rocks-pubs']))));
     await page.goto('/wireframes/experimental/frame.html?phone');
     await page.getByText('Plan your 3rd half', { exact: true }).first().click();
     await expect(page.locator('[data-bo-plus="syd-opera-house"]')).toHaveAttribute('aria-pressed', 'true');   // the board shows them as in the pile
-    await page.locator('#tp-tl-toggle').click();
-    await settled(page);
-    await expect(page.locator('.v1-bd-lk')).toHaveCount(2);
-    await expect(page.locator('#v1-bd-lh')).toBeVisible();
-    await page.locator('[data-bd-addto]').first().click();
-    await expect(page.locator('.tp-pm-pick')).toBeVisible();
-    await expect(page.locator('[data-pc-ok]')).toHaveText('Add on this day');
-    await page.locator('[data-pc-ok]').click();
-    await expect(page.locator('.v1-bd-lk')).toHaveCount(1);
+    await page.locator('#tp-tl-toggle').click(); await settled(page);
+    await expect(page.locator('#v1-pile-h')).toHaveText('3 ideas in your pile to sort');
+    // above the Calendar, List and Map tabs
+    const pileY = (await page.locator('#v1-bd').boundingBox()).y, tabsY = (await page.locator('[data-rb-view="cal"]').boundingBox()).y;
+    expect(pileY).toBeLessThan(tabsY);
+    await page.locator('#v1-bd [data-open="sort"]').click(); await settled(page);
+    await expect(page.locator('#tp-pm-title')).toHaveText('Sort your ideas');
+    await expect(page.locator('#v1-so-count')).toHaveText('3 left');
+    await expect(page.locator('.v1-so-n')).toHaveText(/Opera House/);
+    await expect(page.locator('.v1-so-fh')).toHaveText(/^Best fit: \w{3} \d+ Oct/);
+    await expect(page.locator('.v1-so-why')).toHaveText(/free/);
+    // Later: to the back of the pile
+    await page.locator('[data-so-later]').click(); await settled(page);
+    await expect(page.locator('.v1-so-n')).not.toHaveText(/Opera House/);
+    // Another day from the chips: the line drops Best fit and Put names that day
+    const free = page.locator('.v1-so-day:not(:disabled)');
+    const d = await free.nth(1).getAttribute('data-so-day');
+    await free.nth(1).click(); await settled(page);
+    await expect(page.locator(`[data-so-day="${d}"]`)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.v1-so-fh')).not.toHaveText(/Best fit/);
+    const put = (await page.locator('[data-so-put]').innerText()).replace('Put on ', '').trim();
+    const t1 = (await page.locator('.v1-so-n').innerText()).trim();
+    await page.locator('[data-so-put]').click(); await settled(page);
+    expect(await page.evaluate((t) => window.tpPicker.state.added.filter((x) => x.title === t).map((x) => x.day), t1)).toEqual([put]);
+    await expect(page.locator('#v1-so-count')).toHaveText('2 left \u00b7 1 sorted');
+    await expect(page.locator('#tp-pm [data-pm-save]').first()).toBeVisible();   // the Save bar names it (check 10)
+    // Remove from pile
+    const t2 = (await page.locator('.v1-so-n').innerText()).trim();
+    await page.locator('[data-so-rm]').click(); await settled(page);
+    await expect(page.locator('#v1-so-count')).toHaveText('Last one \u00b7 1 sorted');
+    await expect(page.locator('[data-so-later]')).toHaveCount(0);
+    expect(await page.evaluate((t) => window.tpPicker.state.added.some((x) => x.title === t), t2)).toBe(false);
+    await page.locator('[data-so-put]').click(); await settled(page);
+    await expect(page.locator('.v1-so-dh')).toHaveText('All sorted');
+    await page.keyboard.press('Escape'); await settled(page);
+    await expect(page.locator('#v1-bd')).toBeHidden();
+    await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
   });
 
+  // An idea opened from the board adds to the pile, as its + does, never straight onto a day
+  test('an idea opened from the board adds to the pile', async ({ page }) => {
+    await toPlan(page);
+    await page.locator('[data-bo-mood="All"]').click();
+    const c = page.locator('.v1-bo-c').first(), id = await c.getAttribute('data-bo');
+    await c.locator('.v1-bo-main').click(); await settled(page);
+    await expect(page.locator('[data-pm-add]')).toHaveCount(0);
+    const b = page.locator('[data-pm-pile]');
+    await expect(b).toContainText('Add to your pile');
+    await b.click();
+    await expect(b).toHaveAttribute('aria-pressed', 'true');
+    await expect(b).toContainText('In your pile');
+    expect(await page.evaluate(() => window.tpPicker.state.added.filter((x) => x.id.startsWith('i:')).length)).toBe(0);
+    await page.keyboard.press('Escape'); await settled(page);
+    await expect(page.locator(`[data-bo-plus="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
+  });
 });
 
 test.describe('Phase 2: Your plan sheet', () => {

@@ -195,7 +195,7 @@ list as set out in "Adding standing flags" above, and add it once the user has a
    one pass, and say which were left and why. For example, the calendar icon belongs on every button that sets or
    changes dates, not only the prompts; the card-fan icon on every Pick your teams prompt, the hero button included;
    every close cross sits in the same corner (top right, 16px from the edge) on every sheet, stacked sheet and
-   full-screen layer, except a full-screen layer that takes over the page (the game), which uses Back with an arrow,
+   full-screen layer, except a full-screen layer that takes over the page (the game, and Your plan on a phone), which uses Back with an arrow,
    top left, so it isn't read as closing a card or sheet inside it (on phones, a card that fills the screen inside
    such a layer has its own close cross, top right, and Back steps aside while it is up); and the date picker
    updated to Figma 372:3060 on the page should have been checked against the days sheet and the plan before
@@ -213,7 +213,7 @@ list as set out in "Adding standing flags" above, and add it once the user has a
 10. **One rule for more detail inside a sheet.** A tap inside a sheet does something people can predict.
     - **Inside a sheet, always drill down.** Any link to more detail (a venue, a match, a place, an idea, the next step
       of a choice) slides across inside the same sheet, with a back arrow.
-    - **Stack only over a full-screen layer.** A sheet opened from the open plan or a full-screen map slides up over it,
+    - **Stack only over a full-screen layer.** A sheet opened from the open plan (full screen on a phone, the rail on desktop) or a full-screen map slides up over it,
       and the layer steps back. The layer counts as the first level, so there are never more than two.
     - **The same thing opens the same content everywhere**, whether it is tapped on the page, in the open plan, on a map
       or in another sheet.
@@ -248,6 +248,8 @@ list as set out in "Adding standing flags" above, and add it once the user has a
       heights only where the short height lets people see what the sheet is about (for example, the Drop goal result
       card on phones shrinks so the landing shows on the pitch). Nothing draws a grabber that does nothing. For example, the stacked sheets' grabbers
       ignored a tap, and page sheets drew a grabber that could not be dragged.
+      Your plan on a phone is a full-screen layer, not a sheet: it grows up out of the plan bar, has no grabber, and Back
+      (or Escape) folds it back into the bar (agreed 17 Dec 2026).
     - **Motion.** A drill-down pushes in from the right and goes back to the right. A stack slides up and the layer
       behind steps back. Reduced motion swaps in place. Announce "[name], details opened." and "Back to [title]."
       A sheet holds its height while drilling down. Each level fills the height the sheet opened at, so only the
