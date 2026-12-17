@@ -113,14 +113,14 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await plus.click();
     await expect(page.locator(`[data-bo-plus="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator(`[data-bo-plus="${id}"]`)).toBeFocused();
-    await expect(page.locator('.tp-toast .tp-toast-txt')).toHaveText(/ added to your pile\.$/);
+    await expect(page.locator('.tp-toast .tp-toast-txt')).toHaveText(/ added to your shortlist\.$/);
     await expect(page.locator('.tp-toast .tp-toast-act')).toHaveText('Open your plan');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('exp:tp-liked-v1') || localStorage.getItem('tp-liked-v1') || '[]'))).toContain(id);
     expect(await page.evaluate(() => window.tpPicker.state.added.filter((x) => x.id.startsWith('i:')).length)).toBe(0);   // nothing on a day
     await page.locator('.tp-toast .tp-toast-act').click();
     await settled(page);
     await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
-    await expect(page.locator('#v1-pile-h')).toHaveText('1 idea in your pile to sort');
+    await expect(page.locator('#v1-pile-h')).toHaveText('1 idea on your shortlist to sort');
     await expect(page.locator('#v1-bd .v1-pile-go')).toBeFocused();
     await page.keyboard.press('Escape'); await settled(page);
     await page.locator(`[data-bo-plus="${id}"]`).click();
@@ -380,7 +380,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await page.getByText('Plan your 3rd half', { exact: true }).first().click();
     await expect(page.locator('[data-bo-plus="syd-opera-house"]')).toHaveAttribute('aria-pressed', 'true');   // the board shows them as in the pile
     await page.locator('#tp-tl-toggle').click(); await settled(page);
-    await expect(page.locator('#v1-pile-h')).toHaveText('3 ideas in your pile to sort');
+    await expect(page.locator('#v1-pile-h')).toHaveText('3 ideas on your shortlist to sort');
     // above the Calendar, List and Map tabs
     const pileY = (await page.locator('#v1-bd').boundingBox()).y, tabsY = (await page.locator('[data-rb-view="cal"]').boundingBox()).y;
     expect(pileY).toBeLessThan(tabsY);
@@ -406,7 +406,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect(await page.evaluate((t) => window.tpPicker.state.added.filter((x) => x.title === t).map((x) => x.day), t1)).toEqual([put]);
     await expect(page.locator('#v1-so-count')).toHaveText('2 left \u00b7 1 sorted');
     await expect(page.locator('#tp-pm [data-pm-save]').first()).toBeVisible();   // the Save bar names it (check 10)
-    // Remove from pile
+    // Remove from shortlist
     const t2 = (await page.locator('.v1-so-n').innerText()).trim();
     await page.locator('[data-so-rm]').click(); await settled(page);
     await expect(page.locator('#v1-so-count')).toHaveText('Last one \u00b7 1 sorted');
@@ -447,10 +447,10 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await c.locator('.v1-bo-main').click(); await settled(page);
     await expect(page.locator('[data-pm-add]')).toHaveCount(0);
     const b = page.locator('[data-pm-pile]');
-    await expect(b).toContainText('Add to your pile');
+    await expect(b).toContainText('Add to your shortlist');
     await b.click();
     await expect(b).toHaveAttribute('aria-pressed', 'true');
-    await expect(b).toContainText('In your pile');
+    await expect(b).toContainText('On your shortlist');
     expect(await page.evaluate(() => window.tpPicker.state.added.filter((x) => x.id.startsWith('i:')).length)).toBe(0);
     await page.keyboard.press('Escape'); await settled(page);
     await expect(page.locator(`[data-bo-plus="${id}"]`)).toHaveAttribute('aria-pressed', 'true');

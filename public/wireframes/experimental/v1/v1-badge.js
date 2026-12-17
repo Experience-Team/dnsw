@@ -2,7 +2,7 @@
    Home has no plan bar. Something added on Home (a place in an article, an idea from a map pin, a match) flies up on an
    arc into the 3rd half tab: it lifts off what was tapped, curves over and drops in, shrinking as it goes. The bar dips a
    few pixels as it catches it, and a badge on the tab counts what is new: what was added on Home and not looked at yet,
-   and the pile's ideas still to sort. Tapping the badge opens What's new (v1-third-half.js, openPm 'new').
+   and the shortlist's ideas still to sort. Tapping the badge opens What's new (v1-third-half.js, openPm 'new').
    - The bar scrolled away: it comes down to catch, then tucks away again.
    - Over a sheet: the 3rd half tab lights up above the sheet's backdrop to catch.
    - What flies: the sheet's picture when there is one, a date for a match or event, otherwise a small orange +.
@@ -53,7 +53,7 @@
     setTimeout(function () {
       held--;
       var after = ids(), inc = after.filter(function (id) { return before.indexOf(id) < 0; });
-      // An idea into the pile (17 Dec 2026: ideas from anywhere go there) flies in too; the pile is counted by the badge already
+      // An idea into the shortlist (17 Dec 2026: ideas from anywhere go there) flies in too; the shortlist is counted by the badge already
       if (!inc.length) { if (window.v1Deck && window.v1Deck.piled() > pile0) fly(src, null, count()); else paint(); return; }
       inc.forEach(function (id) { if (news.indexOf(id) < 0) news.push(id); });
       keep();
