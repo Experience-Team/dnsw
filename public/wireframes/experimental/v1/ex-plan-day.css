@@ -1,4 +1,4 @@
-/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:f7ff7a20e505 copy:f7ff7a20e505 */
+/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-17 by npm run component:copy. Don't edit: change the master and copy again. master:8379c8dc7aab copy:8379c8dc7aab */
 /* PLAN DAY (master, 10 Dec 2026): one day of the plan, the List view's row and the day's sheet (plan-day.js). Moved here
    from Phase 2's v1-plan-sheet.css and v1-ideas-list.css as they were, so nothing changed on the page. The page keeps what
    holds the days (the list, the sheet, the calendar) and the parts a day borrows from elsewhere on the page: Add (tp-add),
@@ -162,11 +162,14 @@
 .rb-c-cl { color: var(--c-danger); font-weight: var(--fw-semi); }
 .rb-c-cl .rb-cl-i { width: 16px; height: 16px; }
 /* How full the day is: three short bars, in the order of the day */
-.rb-c-mk { display: inline-flex; gap: 3px; }
-.rb-c-mk i { display: block; width: 10px; height: 6px; box-sizing: border-box; border-radius: 3px; }
-.rb-c-mk i.is-on { background: var(--c-ink); }
-.rb-c-mk i.is-free { border: 1.5px solid var(--c-ink-3); }
-.rb-c-mk i.is-off, .rb-c-mk i.is-none { background: var(--c-line-soft, var(--c-line)); }
+.rb-c-mk { display: inline-flex; }
+/* A day's glass (17 Dec 2026, day fullness): it fills from the bottom as the plan bar's box does, the match in ink, ideas in
+   orange, the room left empty. It takes the colour of the text around it, so it shows on a picked (dark) calendar day too */
+.v1-gl { display: inline-block; flex: none; width: 12px; height: 12px; box-sizing: border-box; vertical-align: -1px; color: var(--c-ink);
+  background: linear-gradient(to top, currentColor 0 var(--m, 0%), var(--rwc-orange, #ff5a00) var(--m, 0%) var(--u, 0%), transparent var(--u, 0%));
+  box-shadow: inset 0 0 0 1.5px currentColor; }
+.v1-gl.is-off { background: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 4px); box-shadow: inset 0 0 0 1px currentColor; opacity: .4; }
+.v1-bd-free .v1-gl { margin-right: var(--space-2); }
 /* Opened: the parts, 16px apart, each name a disclosure; under the last part, room before the next day's rule */
 .rb-c-body { padding: var(--space-1) 0 var(--space-5); }
 .rb-c-body > * + * { margin-top: var(--space-4); }

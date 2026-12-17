@@ -162,13 +162,14 @@ test.describe('Plan day on the test bed', () => {
     await expect(pd.locator('.rb-ci-p')).toContainText('Three Sisters');
   });
 
-  test('a Watch day reads as Phase 2 draws it: no eyebrow, the match in the part it kicks off in, the fan zone under it', async ({ page: p }) => {
+  test('a Watch day reads as Phase 2 draws it: no eyebrow, no part names, the fan zone under the match', async ({ page: p }) => {
     const pd = await draw(p, 'day=watch&arrive=1');
     await expect(pd.locator('.rb-r-k')).toHaveCount(0);    // the clean-up (11 Dec 2026): the sheet's title says the kind of day
     const part = pd.locator('.v1-bd-b.is-match');
     await expect(part.locator('.rb-ci--m .rb-ci-n')).toHaveText('England v Tonga');   // the compact row (13 Dec 2026)
     await expect(part.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'false');
-    expect(await pd.locator('.v1-bd-l').allInnerTexts()).toEqual(['Morning', 'Daytime', 'Night']);
+    await expect(pd.locator('.v1-bd-l')).toHaveCount(0);   // the parts are not named since 17 Dec 2026 (day fullness)
+    await expect(pd.locator('.rb-c-mk .v1-gl')).toHaveCount(1);
     const added = await draw(p, 'day=watch&fan=1');
     await expect(added.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
     await expect(added.locator('.v1-bd-b.is-match .rb-ci-n')).toHaveText('England v Tonga');   // said once, not again as Watching…
