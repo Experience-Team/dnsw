@@ -154,7 +154,11 @@ function viewerPage(src) {
   once(/var NOTE = \{[^\n]*\};/, `var NOTE = { ${N}: "Archived ${HUMAN}. A frozen copy." };`);
   once(/var frames = \{[^\n]*\}, NS = \[[^\]]*\];/, `var frames = { ${N}: document.getElementById('sh-f${N}') }, NS = [${N}];`);
   once(/var first = asked\(\), hash = location\.hash;/, `var first = ${N}, hash = location.hash;`);
-  once(/var arc = d\.querySelector\('\.pv-arc a, \.v2-arc a'\);/, 'var arc = null; // archived copy: no View archive or View components links, which would lead outside this folder');
+  // 'links = ...' joined the line on 14 Dec 2026 (View on your phone moved into the same rows); both forms are matched
+  once(/var arc = d\.querySelector\('\.pv-arc a, \.v2-arc a'\)(, links = d\.getElementById\('sh-links'\))?;/, "var arc = null$1; // archived copy: no View archive or View components links, which would lead outside this folder");
+  // The Last updated badge (14 Dec 2026) reads last-updated.json, which the deploy writes beside the live viewer only: a
+  // frozen copy has no deploy time of its own, and its line under the tab already says when it was archived
+  once(/if \(window\.fetch\) fetch\('last-updated\.json'/, "if (false) fetch('last-updated.json'");
   return src;
 }
 
@@ -202,6 +206,10 @@ if (!flag('--no-index')) {
       <a class="open" href="${which}/${VIEWER}?phase=${PH}">Open</a>
     </li>
 `;
-  writeFileSync(idx, html.slice(0, at) + li + html.slice(at));
+  // Entries sit under a heading for their date, newest first: a new date gets its own heading and list (17 Dec 2026, when
+  // the second Phase 2 snapshot landed under the 4 Dec heading)
+  const h2 = html.indexOf('  <h2>');
+  if (h2 > -1 && !html.startsWith(`  <h2>${HUMAN}</h2>`, h2)) writeFileSync(idx, html.slice(0, h2) + `  <h2>${HUMAN}</h2>\n  <ul class="list">\n${li}  </ul>\n\n` + html.slice(h2));
+  else writeFileSync(idx, html.slice(0, at) + li + html.slice(at));
 }
 console.log(`Written to public/wireframes/archive/${which}. Next: check it opens (the archive page, desktop and phone), then commit and open a PR.`);

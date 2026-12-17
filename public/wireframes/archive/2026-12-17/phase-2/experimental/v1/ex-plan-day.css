@@ -1,0 +1,196 @@
+/* COPY of masters/plan-day/plan-day.css for Phase 2 (ex-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:f7ff7a20e505 copy:f7ff7a20e505 */
+/* PLAN DAY (master, 10 Dec 2026): one day of the plan, the List view's row and the day's sheet (plan-day.js). Moved here
+   from Phase 2's v1-plan-sheet.css and v1-ideas-list.css as they were, so nothing changed on the page. The page keeps what
+   holds the days (the list, the sheet, the calendar) and the parts a day borrows from elsewhere on the page: Add (tp-add),
+   the chips, the Your matches cards in a clash, the idea rows and the stepper. */
+
+/* ---- The row: the date on the left (weekday over its number), then the day (11 Dec 2026, the clean-up: no circle, no
+   eyebrow; days are set apart by space and one soft rule) ---- */
+.rb-act:focus-visible, .rb-nm--b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.rb-row { border-top: var(--bw-1) solid var(--c-line-soft); }
+.rb-row:first-child { border-top: 0; }
+.rb-row.is-sel { background: color-mix(in srgb, var(--c-fill-soft) 55%, transparent); box-shadow: -16px 0 0 color-mix(in srgb, var(--c-fill-soft) 55%, transparent), 16px 0 0 color-mix(in srgb, var(--c-fill-soft) 55%, transparent); }
+.rb-r-free { margin: 0; font-size: var(--fs-md); color: var(--c-ink-2); }
+.rb-things { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-4); }
+.rb-things--after { margin: var(--space-5) 0 0; }
+.rb-it { display: flex; gap: var(--space-2); align-items: flex-start; min-width: 0; }
+.rb-it-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+/* A match: its flags beside its name, then one line for when and where (11 Dec 2026, the clean-up) */
+.rb-it--m { flex-direction: column; gap: 2px; }
+.rb-mt { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.rb-mt > .tp-dc-flags { flex: none; display: inline-flex; gap: 2px; }
+.rb-mt .tp-fl { display: block; width: 20px; height: auto; }
+.rb-img { flex: none; width: 44px; height: 44px; border-radius: 6px; }
+.rb-nm { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); }
+.rb-nm--b { appearance: none; background: none; border: 0; padding: 0; margin: 0; min-height: 24px; text-align: left; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: currentColor; cursor: pointer; align-self: flex-start; }   /* ink, not the accent: the accent means yours (11 Dec 2026, gestalt review) */
+/* A match they are not at (10 Dec 2026): one quiet line, no flags, in the part it kicks off in. No You're going / Not going
+   labels since 11 Dec 2026 (gestalt review) */
+.rb-it--not .rb-nm, .rb-it--not .rb-m2 { color: var(--c-ink-3); }
+.rb-it--not .rb-nm { font-weight: var(--fw-regular, 400); }   /* weight, not a label, says it is not theirs (11 Dec 2026) */
+.rb-things--in { margin: var(--space-2) 0 0; }   /* a match they are not at, in its own part, under what the part holds */
+/* The clash panel (10 Dec 2026): its heading says what is wrong, and the matches are the Your
+   matches cards (v1-dates.css), one chosen, saved by Done */
+.rb-cl { margin: 0 0 var(--space-4); }   /* no frame or tint: one region, the cards (11 Dec 2026, gestalt review) */
+.rb-cl-h { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--c-danger); }
+.rb-cl-i { flex: none; width: 20px; height: 20px; fill: none; }
+.rb-cl-p { margin: var(--space-1) 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink); }
+.rb-cl-done { margin-top: var(--space-4); width: 100%; justify-content: center; border-color: var(--c-btn); background: var(--c-btn); color: var(--c-on-dark); }   /* a main action, black */
+.rb-m2 { font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.rb-clash { color: var(--c-danger); }
+.rb-acts { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4); margin-top: var(--space-1, 4px); }
+/* Move and Remove: quiet text links under what they act on (11 Dec 2026, the clean-up) */
+.rb-act { appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: 24px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); line-height: 20px; color: var(--c-ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+@media (hover: hover) { .rb-act:hover { color: var(--c-ink); } }
+.rb-act .tp-ico, .rb-act svg { width: 16px; height: 16px; flex: none; }
+.rb-move-h { flex: 0 0 100%; margin: 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.rb-move-none { margin: var(--space-1, 4px) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+.rb-it.is-flash { animation: rb-flash 1.4s ease-out; }
+@keyframes rb-flash { 0%, 40% { background: color-mix(in srgb, var(--c-accent) 18%, transparent); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .rb-it.is-flash { animation: none; background: color-mix(in srgb, var(--c-accent) 14%, transparent); } }
+/* Where to watch a match, under it in its part: a soft panel, Add beside it (11 Dec 2026, the clean-up) */
+.rb-watch { margin-top: var(--space-3); align-self: stretch; }
+.rb-watch > .rb-m2 { margin: 0; }
+.rb-watch .v1-fo { margin: 0; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border-radius: var(--radius-md, 8px); background: color-mix(in srgb, var(--c-ink) 5%, transparent); }
+.rb-watch .v1-fo + .v1-fo { margin-top: var(--space-2); }
+.v1-fo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 var(--space-3); }
+.v1-fo-l { flex: 1 1 10rem; margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
+/* An idea in the day's sheet (9 Dec 2026, asked for): its picture, its name (opens its details) and Move to… and Remove
+   in view, as anything else planned on the day reads */
+.v1-bd-b.has-img .v1-bd-c { flex-direction: row; flex-wrap: nowrap; align-items: flex-start; gap: var(--space-3); }
+.v1-bd-b.has-img .v1-bd-c > .v1-bd-img { flex: none; }
+.v1-bd-ib { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; min-width: 0; }
+/* The days to move it to use the sheet's full width, not the narrow column beside the picture */
+
+/* ---- The blocks: Morning, Daytime or Night (from v1-ideas-list.css) ---- */
+.v1-bd-part { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); margin-left: var(--space-1); }
+/* A day's parts (11 Dec 2026, the clean-up): each a quiet label over what is in it, 16px apart */
+.v1-bd-blocks { list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--space-4); }
+.v1-bd-b { display: block; font-size: var(--fs-md); line-height: 1.5; }
+.v1-bd-l { display: block; font-size: 13px; line-height: 16px; color: var(--c-ink-3); }
+.v1-bd-c { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; margin-top: 2px; }
+.v1-bd-free, .v1-bd-off { color: var(--c-ink-2); }
+.v1-bd-off .rb-act, .v1-bd-c > .v1-bd-stay-o { margin-left: var(--space-2); font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--c-ink); }
+.v1-bd-b.is-off .v1-bd-c { flex-direction: row; flex-wrap: wrap; align-items: baseline; }
+.v1-bd-m { font-weight: var(--fw-semi); }
+.v1-bd-b.is-used .v1-bd-c { font-weight: var(--fw-semi); }
+/* Show more ideas (9 Dec 2026; quieter and under Nothing planned yet since 11 Dec): a disclosure, its chevron turns up */
+.v1-bd-c .v1-bd-add { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; margin-top: var(--space-2); padding: 0 var(--space-3); border-radius: var(--radius-btn, var(--radius-pill)); background: color-mix(in srgb, var(--c-ink) 6%, transparent); font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink); text-decoration: none; }
+@media (hover: hover) { .v1-bd-c .v1-bd-add:hover { background: color-mix(in srgb, var(--c-ink) 11%, transparent); } }
+.v1-bd-chev { width: 14px; height: 14px; flex: none; transition: transform 200ms var(--ease-out); }
+.v1-bd-c .v1-bd-add[aria-expanded="true"] .v1-bd-chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .v1-bd-chev { transition: none; } }
+/* The ideas, open: 24px under the button (11 Dec 2026, Mopo: more space between them), each idea's Add under its words */
+.v1-bd-fl { align-self: stretch; margin: var(--space-5) 0 var(--space-2); }
+.v1-bd-fl .v1-ir { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }   /* the row's own box: border, fill and padding (12 Dec 2026) */
+.v1-bd-fl .v1-ir-img { width: 44px; height: 44px; border-radius: 6px; }
+.v1-bd-fl .v1-ir .tp-add { grid-column: 2; justify-self: start; margin-top: var(--space-3); }
+.v1-bd-fl .rb-move-h { margin-bottom: var(--space-1); font-weight: var(--fw-regular, 400); }
+.v1-bd-tk { color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
+.v1-bd-tt { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--c-ink-2); font-weight: var(--fw-regular, 400); }
+/* Staying longer? under the last day (9 Dec 2026): a stepper and Add, set under the blocks */
+.v1-bd-stay { margin: var(--space-3) 0 0; }
+.v1-bd-stay-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.v1-bd-stay-go { appearance: none; min-height: 36px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-btn, var(--radius-pill)); background: var(--c-btn, var(--c-ink)); color: var(--c-on-dark, var(--c-surface)); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
+.v1-bd-stay-n { margin: var(--space-2) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+/* The day's sheet, by gestalt principles (12 Dec 2026, asked for). Each part's quiet label sits on top of its content, 4px
+   above it. An idea is one compact card, top-aligned: a handle strip inside its left edge (only on one that can move), its
+   picture, its name with its day and how far, and one quiet menu button; the menu (v1-plan.js opens it) holds Move to,
+   Change day and Remove. An empty part is a dashed box saying Nothing planned yet, so the places to drop read as a set.
+   While an idea is dragged by its handle a copy follows the pointer, its card fades, and the places it can go firm up:
+   a part, or for an idea that takes whole days, the days it would take, all outlined together under the pointer */
+.pd .v1-bd-c { margin-top: var(--space-1); }
+.pd .v1-bd-b.is-free .v1-bd-c, .pd .v1-bd-b.is-free.is-drop .v1-bd-c { align-self: stretch; }
+.pd .v1-bd-free { display: block; align-self: stretch; box-sizing: border-box; padding: var(--space-2) var(--space-3); border: 1px dashed var(--c-line-strong, var(--c-line)); border-radius: var(--radius-md, 8px); font-size: var(--fs-sm); line-height: 1.5; transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+.v1-bd-c > .v1-bd-card { flex: 1 1 auto; align-self: stretch; }
+.v1-bd-card { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; box-sizing: border-box; padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3); border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); transition: box-shadow 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+.v1-bd-card.has-hdl { padding-left: 0; }
+.v1-bd-card > .v1-bd-img { flex: none; }
+.v1-bd-card .v1-bd-ib { padding-top: 1px; }
+.v1-bd-hdl { flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; width: 20px; margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0; border-right: 1px solid var(--c-line-soft, var(--c-line)); border-radius: calc(var(--radius-md, 8px) - 1px) 0 0 calc(var(--radius-md, 8px) - 1px); background: color-mix(in srgb, var(--c-ink) 4%, transparent); color: var(--c-ink-3, var(--c-ink-2)); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.v1-bd-hdl svg { width: 8px; height: 14px; }
+@media (hover: hover) { .v1-bd-hdl:hover { color: var(--c-ink); background: color-mix(in srgb, var(--c-ink) 8%, transparent); } }
+.v1-bd-mn { flex: none; margin-left: auto; }
+.v1-bd-more { appearance: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-pill, 999px); background: transparent; color: var(--c-ink-2); cursor: pointer; }
+.v1-bd-more svg { width: 16px; height: 16px; }
+.v1-bd-more[aria-expanded="true"] { background: color-mix(in srgb, var(--c-ink) 8%, transparent); color: var(--c-ink); }
+@media (hover: hover) { .v1-bd-more:hover { background: color-mix(in srgb, var(--c-ink) 6%, transparent); color: var(--c-ink); } }
+.v1-bd-menu { position: absolute; z-index: 20; top: calc(var(--space-2) + 34px); right: var(--space-1); display: flex; flex-direction: column; min-width: 184px; max-width: calc(100% - var(--space-4)); padding: var(--space-1); border: 1px solid var(--c-line); border-radius: var(--radius-md, 8px); background: var(--c-surface); box-shadow: 0 10px 28px rgb(0 0 0 / .16); font-weight: var(--fw-regular, 400); }
+.v1-bd-menu[hidden] { display: none; }
+.v1-bd-menu-h { padding: var(--space-2) var(--space-3) var(--space-1); font-size: 13px; line-height: 16px; color: var(--c-ink-3, var(--c-ink-2)); }
+.v1-bd-menu-sep { height: 1px; margin: var(--space-1) 0; background: var(--c-line-soft, var(--c-line)); }
+.v1-bd-mi { appearance: none; display: block; width: 100%; min-height: 36px; padding: 0 var(--space-3); border: 0; border-radius: 6px; background: transparent; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); text-align: left; white-space: nowrap; cursor: pointer; }
+.v1-bd-mi:hover, .v1-bd-mi:focus-visible { background: color-mix(in srgb, var(--c-ink) 6%, transparent); }
+.is-dragging, .is-dragging * { cursor: grabbing !important; }
+.v1-bd-b.is-moving .v1-bd-card { opacity: .35; }
+.is-dragging .v1-bd-b.is-ok .v1-bd-free { border-color: var(--c-ink-2); background: color-mix(in srgb, var(--c-ink) 3%, transparent); }
+.is-dragging .v1-bd-b.is-ok.is-over .v1-bd-free { border-style: solid; border-color: var(--c-ink); box-shadow: 0 0 0 1px var(--c-ink); background: color-mix(in srgb, var(--c-ink) 7%, transparent); }
+.is-dragging .v1-bd-b.is-ok.is-over .v1-bd-card { border-color: var(--c-ink); box-shadow: 0 0 0 1px var(--c-ink); }
+.v1-bd-ghost { position: fixed; z-index: 10000; pointer-events: none; display: flex; align-items: center; gap: var(--space-3); max-width: 80vw; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); border-radius: var(--radius-md, 8px); background: var(--c-surface); box-shadow: 0 10px 28px rgb(0 0 0 / .22); font-weight: var(--fw-semi); transform: rotate(-1.5deg) scale(1.03); }
+.v1-bd-ghost .v1-bd-ghost-i { width: 40px; height: 40px; border-radius: 6px; flex: none; }
+.v1-bd-b.is-lift .v1-bd-card { animation: v1-bd-lift 900ms var(--ease-out) 1; }
+@keyframes v1-bd-lift { 0% { transform: none; box-shadow: none; } 35% { transform: translateY(-6px) scale(1.03); box-shadow: 0 10px 20px rgb(0 0 0 / .2); } 100% { transform: none; box-shadow: none; } }
+.rb-it--c { display: block; }
+.rb-it--c > .v1-bd-card { width: 100%; }
+.v1-bd-card .rb-m2 { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: var(--fw-regular, 400); }
+.v1-bd-card .rb-nm { font-weight: var(--fw-semi); }
+.v1-bd-hint { display: block; margin-top: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
+/* Two matches to watch in one part (12 Dec 2026): the second starts clear of the first one's Watch it at line */
+.v1-bd-b.is-match .rb-watch + .rb-it { margin-top: var(--space-4); }
+
+/* ---- The compact List view (13 Dec 2026, asked for): a quick overview, opened a day and a thing at a time. A day row has
+   24px above and below, the first one too (13 Dec 2026, asked for; it was 12px) ----
+   Closed, a day is one tap target: the date, then how full it is (a mark each for Morning, Daytime and Night: filled when
+   planned, hollow when free, faint when not available) and a count, and its chevron; under them the match and its kick-off
+   and any clash. Opened, each part lists its things by name; a name opens to its card (picture, the lines, Details and the
+   menu). Prices and travel times are only in an opened thing */
+.rb-c-h { appearance: none; display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; column-gap: var(--space-3); row-gap: 2px; width: 100%; margin: 0; padding: var(--space-5) 0; border: 0; background: none; font: inherit; color: var(--c-ink); text-align: left; cursor: pointer; }
+.rb-c-h:focus-visible, .rb-ci-h:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; border-radius: 4px; }
+.rb-c-date { grid-column: 1; grid-row: 1; font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 24px; }
+.rb-row--c.is-free .rb-c-date { color: var(--c-ink-2); }
+.rb-c-f { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); line-height: 20px; color: var(--c-ink-2); white-space: nowrap; }
+.rb-c-h > .v1-bd-chev { grid-column: 3; grid-row: 1; width: 16px; height: 16px; color: var(--c-ink-2); }
+.rb-c-h[aria-expanded="true"] > .v1-bd-chev, .rb-ci-h[aria-expanded="true"] > .v1-bd-chev { transform: rotate(180deg); }
+.rb-c-m, .rb-c-cl { grid-column: 1 / 3; display: flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--fs-sm); line-height: 1.4; }
+.rb-c-m--w { color: var(--c-ink-2); }   /* a match they are watching, not going to: quieter than one they are going to */
+.rb-c-m > span:not(.tp-dc-flags) { min-width: 0; }   /* the line wraps rather than cutting the kick-off off (14 Dec 2026) */
+.rb-c-m { align-items: flex-start; }
+.rb-c-m > .tp-dc-flags, .rb-c-m > .rb-c-ko { margin-top: calc((1.4em - 12px) / 2); }
+.rb-c-m > .tp-dc-flags, .rb-ci-h > .tp-dc-flags { flex: none; display: inline-flex; gap: 2px; }
+.rb-c-m .tp-fl, .rb-ci-h .tp-fl { display: block; width: 20px; height: auto; }
+.rb-c-x { flex: none; color: var(--c-ink-2); }
+.rb-c-ko { flex: none; width: 12px; height: 12px; color: var(--c-ink); }
+.rb-c-cl { color: var(--c-danger); font-weight: var(--fw-semi); }
+.rb-c-cl .rb-cl-i { width: 16px; height: 16px; }
+/* How full the day is: three short bars, in the order of the day */
+.rb-c-mk { display: inline-flex; gap: 3px; }
+.rb-c-mk i { display: block; width: 10px; height: 6px; box-sizing: border-box; border-radius: 3px; }
+.rb-c-mk i.is-on { background: var(--c-ink); }
+.rb-c-mk i.is-free { border: 1.5px solid var(--c-ink-3); }
+.rb-c-mk i.is-off, .rb-c-mk i.is-none { background: var(--c-line-soft, var(--c-line)); }
+/* Opened: the parts, 16px apart, each name a disclosure; under the last part, room before the next day's rule */
+.rb-c-body { padding: var(--space-1) 0 var(--space-5); }
+.rb-c-body > * + * { margin-top: var(--space-4); }
+.rb-c-things { display: grid; gap: var(--space-2); }
+.rb-c-blocks .v1-bd-c { gap: var(--space-1); }
+.rb-ci { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; min-width: 0; }
+.rb-ci-h { appearance: none; display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; min-height: 28px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.35; color: var(--c-ink); text-align: left; cursor: pointer; }
+.rb-ci-h > .v1-bd-chev { color: var(--c-ink-2); }
+.rb-ci-n { min-width: 0; }
+.rb-ci-d { align-self: stretch; margin: var(--space-2) 0 var(--space-1); }
+.rb-ci-d > .v1-bd-card { width: 100%; }
+.rb-ci-d > .rb-it-b { gap: 2px; }
+.rb-ci-p { display: block; margin-top: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); line-height: 1.4; color: var(--c-ink); }
+.rb-ci-more { margin-top: var(--space-2); }
+.rb-ci-card .rb-acts { margin-top: var(--space-2); }
+.rb-acts > .rb-ci-more { margin-top: 0; }
+.rb-ci--m .rb-ci-d .rb-watch { margin-top: var(--space-2); }
+.rb-c-body .rb-r-free { color: var(--c-ink-2); }
+/* Days a two-day idea takes, one row (13 Dec 2026, asked for): each day's marks side by side; opened, the idea once under
+   Both days, then each day under its date, a heading clearly stronger than the parts' labels */
+.rb-c-mks { display: inline-flex; gap: var(--space-2); }
+.rb-c-day > * + * { margin-top: var(--space-2); }
+.rb-c-dh { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 20px; color: var(--c-ink); }
+.rb-c-date { white-space: nowrap; }
+.rb-c-n--l { grid-column: 1 / 3; font-size: var(--fs-sm); line-height: 20px; color: var(--c-ink-2); }
+/* Watching in NSW instead? under a match they're going to interstate (round 2 testing, 14 Dec 2026) */
+.rb-instead { align-self: flex-start; margin-top: var(--space-1); }
