@@ -1227,6 +1227,45 @@ test.describe('Phase 2: the progress plan bar (17 Dec 2026)', () => {
   }
 });
 
+// Your plan on a phone is a full-screen layer (17 Dec 2026, Mopo): it rises out of the bar over the whole screen, with Back top
+// left and no cross or grabber; a day's sheet stacks over it; Back and Escape fold it into the bar, focus back on the bar.
+// The desktop plan keeps its cross
+test.describe('Phase 2: Your plan full screen on a phone (17 Dec 2026)', () => {
+  test('fills the screen with Back, stacks a day over it, and Back or Escape folds it into the bar', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    const r = await page.locator('#tp-tl').evaluate((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; });
+    expect(r).toEqual([0, 844]);
+    await expect(page.locator('#tp-tl-back')).toBeVisible();
+    await expect(page.locator('#tp-tl-close')).toBeHidden();
+    await expect(page.locator('#tp-tl .tp-tl-grab')).toBeHidden();
+    await page.locator('#pc .v1-pc-d[data-z="15"]').click();
+    await settled(page);
+    await expect(page.locator('#tp-pm')).toHaveClass(/is-open/);
+    await page.keyboard.press('Escape');
+    await settled(page);
+    await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);   // Escape on the day closes the day only
+    await page.locator('#tp-tl-back').click();
+    await settled(page);
+    await expect(page.locator('#tp-tl')).not.toHaveClass(/is-open/);
+    await expect(page.locator('#tp-tl-toggle')).toBeFocused();
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await page.keyboard.press('Escape');
+    await settled(page);
+    await expect(page.locator('#tp-tl')).not.toHaveClass(/is-open/);
+    // Desktop: the plan keeps its cross, no Back
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await settled(page);
+    await page.locator('#tp-tl-toggle').click();
+    await settled(page);
+    await expect(page.locator('#tp-tl-close')).toBeVisible();
+    await expect(page.locator('#tp-tl-back')).toBeHidden();
+  });
+});
+
 // No toast while the Plan questions are open (4 Dec 2026, asked for): whatever raises one, and one raised on Home goes when they
 // come up; once the questions are answered, toasts show again
 test.describe('Phase 2: no toasts in the questions', () => {
