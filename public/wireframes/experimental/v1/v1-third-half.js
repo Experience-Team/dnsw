@@ -1834,7 +1834,7 @@
   }
   /* ---------- The board (17 Dec 2026) ----------
      The 3rd half tab, once the questions are answered: a board of ideas with no dates (Mopo, 17 Dec 2026). Moods along the top
-     (Must see first), a grid of pictures, and a square + on each. + puts an idea in the shortlist, shown at the top of the open plan, where it is
+     (All first, 18 Dec 2026), a grid of pictures, and a square + on each. + puts an idea in the shortlist, shown at the top of the open plan, where it is
      sorted into a day; nothing lands on a day from here. Events have a date, so + puts an event straight on its first day inside
      the stay. Moods, Must see and events are sample data (v1-board-sample.js), pink with Annotations on. */
   var BO = window.cnBoard || { moods: ['All'], mustSee: [], mood: {}, events: [] }, boMood = BO.moods[0], BO_H = [150, 112, 132, 100, 142, 120];
@@ -1903,9 +1903,39 @@
   }
   function boardHtml() { return IDEAS.length && stay() ? '<section class="v1-bo" id="v1-board" aria-labelledby="v1-bo-h">' + boInner() + '</section>' : ''; }
   // A mood or a + redraws the board alone, so the page above keeps its place
+  /* The moods stick under the header bar (18 Dec 2026, Mopo asked; CSS v1-board.css), so another mood is a tap away deep in the
+     grid. A mood picked while they are stuck starts its ideas from the top, just under the moods, which stay where they are; the
+     row keeps its sideways scroll when the board redraws */
+  function boStuck(sec) {
+    var c = sec.querySelector('.v1-bo-chips'), body = sec.closest('.tp-body');
+    if (!c || !body) return null;
+    var top = parseFloat(getComputedStyle(c).top) || 0, r = c.getBoundingClientRect(), b = body.getBoundingClientRect();
+    return { c: c, body: body, stuck: r.top - b.top <= top + 1 && body.scrollTop > 0 };
+  }
+  // Stuck, the row gets a faint rule along its foot, so the ideas read as scrolling under it
+  function boStuckMark(st) { if (st) st.c.classList.toggle('is-stuck', st.stuck); }
+  var boRaf = 0;
+  document.addEventListener('scroll', function (e) {
+    if (boRaf || !e.target.classList || !e.target.classList.contains('tp-body')) return;
+    boRaf = requestAnimationFrame(function () { boRaf = 0; var sec = document.getElementById('v1-board'); if (sec) boStuckMark(boStuck(sec)); });
+  }, { capture: true, passive: true });
   function boRedraw(focusSel, say) {
     var sec = document.getElementById('v1-board'); if (!sec) return;
+    var was = boStuck(sec), sx = was ? was.c.scrollLeft : 0, onMood = /data-bo-mood/.test(focusSel || '');
     sec.innerHTML = boInner();
+    var now = boStuck(sec);
+    if (now) {
+      now.c.scrollLeft = sx;
+      // Where the moods sit in the page when not stuck: just under the line above them
+      if (onMood && was.stuck) {
+        var sub = sec.querySelector('.v1-bo-sub'), gap = parseFloat(getComputedStyle(now.c).marginTop) || 0;
+        var natural = sub.getBoundingClientRect().bottom - now.body.getBoundingClientRect().top + now.body.scrollTop + gap;
+        // Going back up brings the header bar back (frame.html), so leave room for all of it
+        var cap = document.querySelector('#tp-phone .tp-cap-wrap'), to = Math.max(0, natural - (cap ? cap.offsetHeight : 0));
+        if (to < now.body.scrollTop - 1) now.body.scrollTop = to;
+      }
+      boStuckMark(now);
+    }
     var f = focusSel && sec.querySelector(focusSel); if (f) f.focus({ preventScroll: true });
     var live = sec.querySelector('#v1-bo-live'); if (live && say) live.textContent = say;
   }
