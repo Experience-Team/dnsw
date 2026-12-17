@@ -5,9 +5,9 @@
 
    window.__G__PlanDay
      cRow(day)    the List view's row, compact (13 Dec 2026): one line a day that opens to show it (see The compact list)
-     body(day)    what the day holds, in order: a clash, the things planned outside its parts, then its parts (Morning,
-                  Daytime, Night: 12 Dec 2026), each a quiet label over what is in it. A match is said once, in the part it kicks
-                  off in, with where to watch it under it (11 Dec 2026, Mopo: the clean-up mock, built)
+     body(day)    what the day holds, in order: a clash, the things planned outside its blocks, then its blocks in time order
+                  (the engine still places by Morning, Daytime and Night, but since 17 Dec 2026 the parts are not named), and its
+                  free time as one line, how much room is left (room). A match is said once, with where to watch it under it
      offer(o)     one "Watch it at [fan zone]" line with Add (the plan page draws it too)
      blocks(bs)   the day's blocks; stay(s) the Staying longer stepper under the last day
      clash(c)     the clash panel on its own, for a page that shows a clash outside a day (the plan page's match day)
@@ -35,6 +35,8 @@
                 dist { gap, from }: how far from where they stay, the sample part (gap) marked in pink
      watch      { line, offers: [offer] } or null: where to watch an interstate match or a later round
                 offer { id, name, match, on, label }: label names it for screen readers
+     room       { line: 'Room for half a day', style: '--m:40%;--u:60%', st: 'match' } or null: how full the day is, said on its
+                free line and drawn as a glass (the List row's head shows the glass too)
      blocks     [block] or null; stay: the Staying longer stepper or null
                 block { lab, s: 'free' | 'used' | 'match' | 'off', pre, taken, text, idea, fill, at }
                   at     in a split day, the part's key ('14ev'): a free part is a place to drop an idea (is-drop)
@@ -153,7 +155,7 @@
     // Change day in view on the card (14 Dec 2026, round 2 testing: it was behind the menu, and Kenji couldn't find how to move his item)
     var chg = '<span class="rb-acts v1-bd-acts"><button type="button" class="rb-act" data-open="move:' + esc(x.id) + '" aria-haspopup="dialog"><span>Change day</span><span class="visually-hidden">: ' + esc(x.name) + '</span></button></span>';
     return '<span class="v1-bd-card' + (x.drag ? ' has-hdl' : '') + '">' + (x.drag ? '<span class="v1-bd-hdl" data-bd-hdl aria-hidden="true">' + GRIP + '</span>' : '') + pic +
-      '<span class="v1-bd-ib">' + nmC + chg + (x.lift ? '<span class="v1-bd-hint">Drag it by the handle, or use the menu, to move it to another time or day.</span>' : '') + '</span>' + menu + '</span>';
+      '<span class="v1-bd-ib">' + nmC + chg + (x.lift ? '<span class="v1-bd-hint">Drag it by the handle, or use the menu, to move it to another day.</span>' : '') + '</span>' + menu + '</span>';
   }
   function fill(f) {
     if (!f) return '';
@@ -162,20 +164,26 @@
   }
   // The matches they are not going to that kick off in this part, quiet, after what the part holds
   function nots(b) { return b.not && b.not.length ? '<ul class="rb-things rb-things--in">' + b.not.map(thing).join('') + '</ul>' : ''; }
+  /* Day fullness (17 Dec 2026, Mopo: Morning, Daytime and Night leave every screen). The parts are no longer named: a day lists
+     what is on it in order, and its free time is one line saying how much room is left, beside a glass that fills as the bar's
+     box does (room { line, style, st }, from the page). say: a label the page still wants over a block (Both days) */
+  function glass(r) { return r && r.style ? '<span class="v1-gl is-' + esc(r.st || 'free') + '" style="' + esc(r.style) + '" aria-hidden="true"></span>' : ''; }
+  function free(b) { return '<span class="v1-bd-free">' + (b.room ? glass(b.room) + '<span>' + esc(b.room.line) + '</span>' : 'Nothing planned yet') + '</span>'; }
+  function say(b) { return b.say ? '<span class="v1-bd-l">' + esc(b.say) + '</span>' : ''; }
   function block(b) {
     var body;
     // A part can hold more than one match (two to watch in the same Daytime): each with where to watch it, under one label
-    if (b.m) return '<li class="v1-bd-b is-match"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + (b.ms || [{ m: b.m, w: b.w }]).map(function (e) {
+    if (b.m) return '<li class="v1-bd-b is-match"><span class="v1-bd-c">' + (b.ms || [{ m: b.m, w: b.w }]).map(function (e) {
       return (e.m.k === 'tbd' ? '<span class="rb-it rb-it--ko">' + tbd(e.m) + '</span>' : '<span class="rb-it rb-it--m' + (e.m.away ? ' is-away' : '') + '">' + match(e.m) + '</span>') + watchBox(e.w);
     }).join('') + nots(b) + '</span></li>';
     if (b.s === 'used' && b.taken) body = '<span class="v1-bd-tk">' + esc(b.text) + '</span>';
     else if (b.s === 'used') body = b.idea ? idea(b.idea) : '';   // a draggable idea: its block holds the drag handle (data-bd-drag)
     else if (b.s === 'match') body = '<span class="v1-bd-m">' + esc(b.text) + '</span>';
     else if (b.s === 'off') body = '<span class="v1-bd-off">' + esc(b.text) + '</span>' + (b.stay || '');
-    else body = '<span class="v1-bd-free">Nothing planned yet</span>' + fill(b.fill);
+    else body = free(b) + fill(b.fill);
     var dr = b.s === 'used' && b.idea && b.idea.drag;
     return '<li class="v1-bd-b is-' + b.s + (b.pre ? ' is-pre' : '') + (b.s === 'used' && !b.taken ? ' has-img' : '') + (b.at && b.s === 'free' ? ' is-drop' : '') + (dr ? ' is-drag' + (b.idea.lift ? ' is-lift' : '') : '') + '"' +
-      (b.at ? ' data-bd-part="' + esc(b.at) + '"' : '') + (dr ? ' data-bd-drag="' + esc(b.idea.id) + '" data-bd-tgt="' + esc((b.idea.tgt || []).join(' ')) + '"' : '') + '><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + body + nots(b) + '</span></li>';
+      (b.at ? ' data-bd-part="' + esc(b.at) + '"' : '') + (dr ? ' data-bd-drag="' + esc(b.idea.id) + '" data-bd-tgt="' + esc((b.idea.tgt || []).join(' ')) + '"' : '') + '>' + say(b) + '<span class="v1-bd-c">' + body + nots(b) + '</span></li>';
   }
   function blocks(bs) { return bs && bs.length ? '<ul class="v1-bd-blocks">' + bs.map(block).join('') + '</ul>' : ''; }
   /* Staying longer? Under the last day, a stepper adds days after it; nothing changes until Add */
@@ -248,15 +256,15 @@
       return true;
     });
     left = left.filter(function (x) { return x.k !== 'not' || after.indexOf(x) > -1; });
-    // Free parts in a row are one part, "Daytime and night" (11 Dec 2026, gestalt review: an empty part took as much room
-    // as a full one). It keeps the first part's Show more ideas; once that part is used the other shows on its own again.
-    bs = bs.reduce(function (out, b) {
-      var p = out[out.length - 1];
-      // In a split day (b.at) each part is a place to drop an idea, so they stay apart. Three free parts read "Morning, daytime and night", and Show more ideas keeps its date ("Thu 14 Oct, daytime and night")
-      if (p && p.s === 'free' && b.s === 'free' && !p.stay && !b.stay && !b.at) { p.lab = (p.lab.indexOf(' and ') > -1 ? p.lab.replace(' and ', ', ') : p.lab) + ' and ' + b.lab.toLowerCase(); if (b.not) p.not = (p.not || []).concat(b.not); if (p.fill) p.fill = Object.assign({}, p.fill, { when: /, /.test(p.fill.when) ? p.fill.when.replace(/, .*$/, ', ' + p.lab.toLowerCase()) : p.lab.toLowerCase() }); }
-      else out.push(b);
-      return out;
-    }, []);
+    /* The free time of a day is one line, how much room is left (17 Dec 2026), where its first free part was, so what kicks off
+       in it (a match they are not going to) keeps its time order. It keeps that part's Show more ideas. In a split day (b.at)
+       each free part is a place to drop an idea, so they stay apart */
+    var fr = bs.filter(function (b) { return b.s === 'free' && !b.stay && !b.at; });
+    if (fr.length) {
+      var one = Object.assign({}, fr[0], { room: v.room || null });
+      fr.slice(1).forEach(function (b) { if (b.not) one.not = (one.not || []).concat(b.not); });
+      bs = bs.map(function (b) { return b === fr[0] ? one : b; }).filter(function (b) { return fr.indexOf(b) < 1; });
+    }
     return { blocks: bs, things: left.filter(function (x) { return after.indexOf(x) < 0; }), after: after, watch: wUsed ? null : w };
   }
   function body(v) {
@@ -274,28 +282,6 @@
      a name opens to the rest (picture, travel time, price, what it is, its menu). Prices and travel times are only ever in
      an opened thing. The day carries compact { open, its: { key: true } }: which day and things are open (the page keeps
      them); an idea adds price, blurb, span (the days a longer idea takes, said where the idea is opened). The days a two-day idea takes are one row (v.days, see cRow). Buttons: data-rbc-day="<d>" and data-rbc-it="<key>" toggle; aria-expanded says which. */
-  function covers(lab) {
-    var l = String(lab || '').toLowerCase(), o = [];
-    if (l === 'all day') return ['am', 'pm', 'ev'];   // a whole free day is one part
-    if (l === 'before the match') return ['am', 'pm'];   // the match's own part, when it is Daytime, outranks it
-    if (/morning/.test(l)) o.push('am'); if (/daytime/.test(l)) o.push('pm'); if (/night/.test(l)) o.push('ev');
-    return o;
-  }
-  var RANK = { on: 3, free: 2, off: 1 };
-  function marks(bs) {
-    var m = {};
-    bs.forEach(function (b) {
-      var st = b.s === 'free' ? 'free' : b.s === 'off' ? 'off' : 'on';
-      covers(b.lab).forEach(function (k) { if (!m[k] || RANK[st] > RANK[m[k]]) m[k] = st; });
-    });
-    return m;
-  }
-  var PNAME = { am: 'Morning', pm: 'Daytime', ev: 'Night' }, SAY = { on: 'planned', free: 'free', off: 'not available' };
-  function marker(m, pre) {
-    var ks = ['am', 'pm', 'ev'].filter(function (k) { return m[k]; }); if (!ks.length) return '';
-    return '<span class="rb-c-mk" aria-hidden="true">' + ['am', 'pm', 'ev'].map(function (k) { return '<i class="is-' + (m[k] || 'none') + '"></i>'; }).join('') + '</span>' +
-      '<span class="visually-hidden">' + (pre || '') + ks.map(function (k) { return PNAME[k] + ' ' + SAY[m[k]]; }).join(', ') + '.</span>';
-  }
   function cIt(v, key, label, detail, cls) {
     var on = !!(v.compact.its || {})[key], id = 'rbc-' + String(key).replace(/[^a-z0-9]+/gi, '-');
     return '<div class="rb-ci' + (cls ? ' ' + cls : '') + (on ? ' is-open' : '') + '"><button type="button" class="rb-ci-h" id="' + id + '-h" data-rbc-it="' + esc(key) + '" aria-expanded="' + on + '" aria-controls="' + id + '">' + label + CHEV + '</button>' +
@@ -344,8 +330,8 @@
     else if (b.s === 'used') c = b.idea ? cIdea(v, b.idea) : '';
     else if (b.s === 'match') c = '<span class="v1-bd-m">' + esc(b.text) + '</span>';
     else if (b.s === 'off') c = '<span class="v1-bd-off">' + esc(b.text) + '</span>' + (b.stay || '');
-    else c = '<span class="v1-bd-free">Nothing planned yet</span>' + fill(b.fill);
-    return '<li class="v1-bd-b rb-c-b is-' + (b.m ? 'match' : b.s) + '"><span class="v1-bd-l">' + esc(b.lab) + '</span><span class="v1-bd-c">' + c + nots(b) + '</span></li>';
+    else c = free(b) + fill(b.fill);
+    return '<li class="v1-bd-b rb-c-b is-' + (b.m ? 'match' : b.s) + '">' + say(b) + '<span class="v1-bd-c">' + c + nots(b) + '</span></li>';
   }
   function cInner(v, P, bs) {
     var inner = '';
@@ -378,7 +364,8 @@
     var bare = !n && !ms.length && !nots.length && !v.clash && !(off && !P0.blocks.some(function (b) { return b.s === 'free'; }));
     var cnt = n ? n + (n === 1 ? ' thing planned' : ' things planned') : ms.length || nots.length || bare ? '' : !many && off ? off.text : '';
     var cl = v.clash ? '<span class="rb-c-cl">' + WARN + '<span>' + esc(v.clash.title) + '</span></span>' : '';
-    var mk = bare && !many ? '' : vs.map(function (x, k) { return marker(marks(Ps[k].blocks), many ? x.date.label + ': ' : ''); }).join('');
+    // How full each day is: its glass, as the plan bar draws it (17 Dec 2026; it was a mark for each of Morning, Daytime and Night)
+    var mk = bare && !many ? '' : vs.map(function (x) { return x.room ? '<span class="rb-c-mk">' + glass(x.room) + '<span class="visually-hidden">' + (many ? esc(x.date.label) + ': ' : '') + esc(x.room.line) + '.</span></span>' : ''; }).join('');
     var head = '<button type="button" class="rb-c-h" id="rb-r-' + v.d + '" data-rbc-day="' + v.d + '" aria-expanded="' + on + '" aria-controls="' + id + '">' +
       '<span class="rb-c-date">' + esc(v.date.label) + '</span>' + mt + cl +
       // A run's dates and each day's marks fill the line, so its count has a line of its own under them
@@ -390,7 +377,7 @@
       // What runs over the days, said once; the parts it takes on each day are left out of that day
       var long = [], ids = {}, names = [];
       Ps.forEach(function (P) { P.blocks.forEach(function (b) { if (b.s === 'used' && b.idea && b.idea.span && !ids[b.idea.id]) { ids[b.idea.id] = 1; names.push(b.idea.name); long.push(b); } }); });
-      if (long.length) inner += '<ul class="v1-bd-blocks rb-c-blocks rb-c-long">' + long.map(function (b) { return cBlock(vs[0], Object.assign({}, b, { lab: vs.length === 2 ? 'Both days' : 'Every day' })); }).join('') + '</ul>';
+      if (long.length) inner += '<ul class="v1-bd-blocks rb-c-blocks rb-c-long">' + long.map(function (b) { return cBlock(vs[0], Object.assign({}, b, { say: vs.length === 2 ? 'Both days' : 'Every day' })); }).join('') + '</ul>';
       vs.forEach(function (x, k) {
         var bs = Ps[k].blocks.filter(function (b) { return !(b.idea && ids[b.idea.id]) && !(b.taken && names.some(function (nm) { return String(b.text || '').indexOf(nm) > -1; })); });
         var di = cInner(x, Ps[k], bs);

@@ -202,7 +202,6 @@
 :root[data-theme="hifi"] #tp-phone .rb-row:first-child { border-top: 0; }
 :root[data-theme="hifi"] #tp-phone .rb-c-date { font-size: var(--pd-date); line-height: 28px; }
 :root[data-theme="hifi"] #tp-phone .rb-c-h:focus-visible, :root[data-theme="hifi"] #tp-phone .rb-ci-h:focus-visible { border-radius: 0; }
-:root[data-theme="hifi"] #tp-phone .rb-c-mk i { border-radius: 0; }   /* how full the day is: three square bars */
 :root[data-theme="hifi"] #tp-phone .v1-bd-l { font-size: var(--pd-label); line-height: 18px; color: var(--c-ink-2); }
 :root[data-theme="hifi"] #tp-phone .pd-h { font-size: var(--pd-date); line-height: 28px; }
 :root[data-theme="hifi"] #tp-phone .pd .v1-bd-free { border-radius: 0; }   /* keeps its stronger dashed rule: an empty slot must read as one

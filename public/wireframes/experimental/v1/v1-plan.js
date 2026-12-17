@@ -280,7 +280,8 @@
     var d = day.d, x = dateOf(d), aw = awayCities(day), W = window.TP_WORDS || {}, ths = thingsOf(day);
     var bd = day.inTrip && tp.dayBlockData ? tp.dayBlockData(d, sheet) : null;
     var v = { d: d, date: { n: x.getUTCDate(), wd: WD[x.getUTCDay()], label: dayLabel(d) }, has: day.has, sel: sel === d, sheet: !!sheet, kinds: day.kinds,
-      blocks: bd ? bd.blocks : null, stay: bd ? bd.stay : null, clash: null, things: [], watch: null };
+      blocks: bd ? bd.blocks : null, stay: bd ? bd.stay : null, clash: null, things: [], watch: null,
+      room: day.inTrip && tp.dayRoom ? tp.dayRoom(d) : null };   // how full the day is (17 Dec 2026: replaces Morning, Daytime and Night)
     if (!day.has) return v;
     var mc = tp.matchClash ? tp.matchClash(d) : null;
     v.clash = clashData(d, sheet ? 's' : 'l');

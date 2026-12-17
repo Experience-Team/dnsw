@@ -7,8 +7,8 @@
 .tp-tl-strip.v1-stay-on > :not(.v1-tl-blocks) { display: none; }
 .v1-tl-blocks { position: absolute; inset: 0; display: flex; gap: 2px; }
 .v1-tl-b { flex: 1 1 0; min-width: 0; max-width: 40px; height: 100%; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-ink); transition: background-color var(--dur-small) var(--ease-out), box-shadow var(--dur-small) var(--ease-out); }
-.v1-tl-b.is-match { background: var(--c-ink); box-shadow: none; }
-.v1-tl-b.is-used { background: var(--rwc-orange, #ff5a00); box-shadow: none; }
+/* Each box fills from the bottom like a glass (17 Dec 2026): the match black, ideas orange above it, by how much of the day they take */
+.v1-tl-b:is(.is-match, .is-used) { background: linear-gradient(to top, var(--c-ink) 0 var(--m, 0%), var(--rwc-orange, #ff5a00) var(--m, 0%) var(--u, 0%), var(--c-surface) var(--u, 0%)); }
 .v1-tl-b.is-off { background: transparent; box-shadow: inset 0 0 0 1px var(--c-fill-strong); background-image: repeating-linear-gradient(135deg, var(--c-fill-strong) 0 1px, transparent 1px 4px); }
 .v1-prog-n, .v1-prog-cta { display: none; }
 #tp-phone:has(.tp-tl.v1-prog) { --tl-bar: 124px; }
@@ -117,7 +117,8 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .v1-pc-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .v1-pc-sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--c-line-ink, var(--c-ink)); }
 .v1-pc-sw.is-opt { border-style: dashed; }
-.v1-pc-sw.is-match { background: var(--c-accent); border-color: var(--c-accent); }
+.v1-pc-sw.is-match { background: var(--c-ink); border-color: var(--c-ink); }   /* as the days' glasses draw it (17 Dec 2026) */
+.v1-pc-sw.is-idea { background: var(--rwc-orange, #ff5a00); border-color: var(--c-ink); }
 .v1-pc-wd, .v1-pc-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-1); }
 .v1-pc-wd { margin-bottom: var(--space-1); font-size: var(--fs-xs); color: var(--c-ink-2); text-align: center; }
 .v1-pc-m { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-lg); font-weight: var(--fw-semi); line-height: 1.3; }
@@ -131,7 +132,37 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .tp-pm-move .v1-pc-d.is-sel { opacity: 1; }   /* the later days of something that takes several days, picked with its first */
 .v1-pc-sw.is-now { border-width: 2px; border-color: var(--c-ink); background: color-mix(in srgb, var(--c-ink) 8%, var(--c-surface)); }
 .v1-pc-d:not(:disabled):active { transform: scale(.96); }
-.v1-pc-d:focus-visible, .v1-pc-bt:focus-visible, .v1-pc-ok:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.v1-pc-d:focus-visible, .v1-pc-ok:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) { .v1-pc-d.is-free:not(.is-sel):hover, .v1-pc-d.is-opt:not(.is-sel):hover { background: var(--c-surface-2); } }
+.v1-pc-n { font-weight: var(--fw-bold); font-size: var(--fs-base); line-height: 1.2; }
+.v1-pc-b.v1-gl { color: inherit; }   /* a day's glass under its date: how full it is (17 Dec 2026) */
+.v1-pc-foot) { display: flex; flex-direction: column; padding-bottom: 0; }
+.tp-pm .cn-pp-body > .tp-pm-pick { display: flex; flex-direction: column; align-items: stretch; gap: 0; flex: 1 0 auto; padding-bottom: 0; }
+.tp-pm-pick > .v1-pc-foot { margin-top: auto; }
+.tp-pm .cn-pp-body > .tp-pm-pick > :is(.v1-pc-key, .v1-pc-stp) + .v1-pc-m { margin-top: 0; }   /* flex keeps margins apart: the 16px they shared before */
+.v1-pc-h { margin: var(--space-4) 0 var(--space-1); font-size: var(--fs-xl); line-height: 1.25; }
+.v1-pc-p { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.v1-pc-stp { margin: 0 0 var(--space-4); }   /* how many days a two-days-or-more idea runs (9 Dec 2026) */
+.v1-pc-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--c-ink-2); }
+.v1-pc-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.v1-pc-sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--c-line-ink, var(--c-ink)); }
+.v1-pc-sw.is-opt { border-style: dashed; }
+.v1-pc-sw.is-match { background: var(--c-ink); border-color: var(--c-ink); }   /* as the days' glasses draw it (17 Dec 2026) */
+.v1-pc-sw.is-idea { background: var(--rwc-orange, #ff5a00); border-color: var(--c-ink); }
+.v1-pc-wd, .v1-pc-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-1); }
+.v1-pc-wd { margin-bottom: var(--space-1); font-size: var(--fs-xs); color: var(--c-ink-2); text-align: center; }
+.v1-pc-m { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-lg); font-weight: var(--fw-semi); line-height: 1.3; }
+.v1-pc-d { appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); min-height: 52px; padding: var(--space-1); border: 1px solid var(--c-line-ink, var(--c-ink)); border-radius: var(--radius-md); background: var(--c-surface); color: var(--c-ink); font: inherit; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.v1-pc-d.is-opt { border-style: dashed; color: var(--c-ink-2); }
+.v1-pc-d.is-off { border-color: transparent; background: none; color: var(--c-ink-2); opacity: .5; cursor: default; }
+.v1-pc-d.is-sel { background: var(--c-btn, #111); border-color: var(--c-btn, #111); border-style: solid; color: var(--c-on-dark, #fff); }
+/* Move (11 Dec 2026): where the thing is now, a firm frame on a soft fill; the days it can go on stay ready to tap */
+.v1-pc-d.is-now { border: 2px solid var(--c-ink); background: color-mix(in srgb, var(--c-ink) 8%, var(--c-surface)); color: var(--c-ink); opacity: 1; cursor: default; }
+.v1-pc-d.is-now.is-sel { background: var(--c-btn, #111); border-color: var(--c-btn, #111); color: var(--c-on-dark, #fff); cursor: pointer; }
+.tp-pm-move .v1-pc-d.is-sel { opacity: 1; }   /* the later days of something that takes several days, picked with its first */
+.v1-pc-sw.is-now { border-width: 2px; border-color: var(--c-ink); background: color-mix(in srgb, var(--c-ink) 8%, var(--c-surface)); }
+.v1-pc-d:not(:disabled):active { transform: scale(.96); }
+.v1-pc-d:focus-visible, .v1-pc-ok:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (hover: hover) { .v1-pc-d.is-free:not(.is-sel):hover, .v1-pc-d.is-opt:not(.is-sel):hover { background: var(--c-surface-2); } }
 .v1-pc-n { font-weight: var(--fw-bold); font-size: var(--fs-base); line-height: 1.2; }
 .v1-pc-b { display: flex; gap: 2px; width: 70%; }
@@ -140,9 +171,6 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .v1-pc-b i.is-match { background: var(--c-accent); border-color: var(--c-accent); opacity: 1; }
 .v1-pc-b i.is-off { border-color: transparent; background-image: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 3px); opacity: .4; }
 .v1-pc-foot { position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-4) calc(var(--space-4) * -1) 0; padding: var(--space-3) var(--space-4) var(--space-4); background: var(--c-surface); border-top: 1px solid var(--c-line-soft, var(--c-line)); }
-.v1-pc-blk { display: flex; gap: var(--space-2); }
-.v1-pc-bt { flex: 1 1 0; min-height: 36px; border: 1px solid var(--c-line-ink, var(--c-ink)); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); cursor: pointer; }
-.v1-pc-bt[aria-pressed="true"] { background: var(--c-btn, #111); border-color: var(--c-btn, #111); color: var(--c-on-dark, #fff); }
 .v1-pc-sum { margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
 .v1-pc-ok { min-height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--c-btn, #111); color: var(--c-on-dark, #fff); font: inherit; font-weight: var(--fw-bold); cursor: pointer; }
 .v1-pc-ok:disabled { opacity: .4; cursor: default; }

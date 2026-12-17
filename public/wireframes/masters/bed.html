@@ -294,6 +294,16 @@
     if (am.s === 'free' && pm && pm.s === 'free' && eve && eve.s === 'free') { am = free('All day'); pm = null; eve = null; }
     v.blocks = [am, pm, eve].filter(Boolean);
     var fb = v.blocks.filter(function (b) { return b.fill; })[0]; if (fb && on('ideas')) fb.fill.open = true;   // Show more ideas, open
+    /* How full the day is (17 Dec 2026, day fullness), as Phase 2 works it out: Morning and Daytime two fifths each, Night a fifth,
+       a match two fifths of the day; drawn as the day's glass and its Room for line */
+    function roomOf(bs) {
+      var W = { Morning: .4, 'Before the match': .4, Daytime: .4, Night: .2, 'All day': 1, 'Morning and daytime': .8 }, cap = 0, fr = 0, us = 0, m = 0;
+      bs.forEach(function (b) { var w = W[b.lab] || .4; if (b.s === 'off') return; cap += w; if (b.s === 'match') m = .4; else if (b.s === 'free') fr += w; else us += w; });
+      var u = fr + us ? us / (fr + us) * (1 - m) : 0, st = m ? 'match' : us ? 'used' : cap ? 'free' : 'off';
+      var line = fr > .99 ? 'Room for a full day' : fr > .79 ? 'Room for half a day or more' : fr > .39 ? 'Room for half a day' : fr > .01 ? 'Room for something quick' : 'Full';
+      return { line: line, style: '--m:' + Math.round(m * 100) + '%;--u:' + Math.round((m + u) * 100) + '%', st: st };
+    }
+    v.room = roomOf(v.blocks);
     v.has = !!(v.things.length || v.clash || plan || (kind !== 'free' && kind !== 'away-marked'));
     if (on('arrive')) v.kinds.unshift('Arrival day');
     if (on('last')) { v.kinds.push('Last day'); v.stay = { room: 20, n: on('stay') ? 2 : 0, last: on('stay') ? 'Mon 4 Oct' : 'Sat 2 Oct', open: on('stay') }; }
@@ -310,6 +320,7 @@
         if (!run) return a;
         var b = { d: 2, date: { n: 3, wd: 'Sun', label: 'Sun 3 Oct' }, has: true, sel: false, sheet: false, kinds: [], things: [], clash: null, watch: null, stay: null, compact: cs,
           blocks: [{ lab: 'All day', s: 'used', idea: twoDay('Day 2 of 2') }, free('Night', false, 'Sun 3 Oct')] };
+        b.room = roomOf(b.blocks);
         return Object.assign({}, a, { z: 2, date: { label: 'Sat 2 to Sun 3 Oct' }, days: [a, b] });
       };
       // no top margin: in the List view the hidden calendar before it takes it away
