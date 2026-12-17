@@ -1,15 +1,5 @@
-/* The plan's idea rows, waiting list, Choose a day and Move. The Ideas for your free time list these came with was retired on
+/* The plan's idea rows, Choose a day and Move. The Ideas for your free time list these came with was retired on
    17 Dec 2026 for the board (v1-board.css). Colours, type and radii are the page's own. */
-
-.v1-ic-t { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
-
-/* The length is the deciding fact, so it is a chip (30 Nov 2026), not grey small print */
-.v1-ic-tag { padding: 2px 10px; border: 1px solid var(--c-line-ink, var(--c-ink)); border-radius: var(--radius-pill); background: var(--c-surface); font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--c-ink); white-space: nowrap; line-height: 1.4; }
-
-/* Liked, not placed yet */
-.v1-lk { margin-bottom: var(--space-6); }
-
-.v1-lk-n { font-weight: var(--fw-semi); }
 
 /* The progress bar (17 Dec 2026, Mopo): once the days are set the closed bar is a box a day (the match black, ideas orange,
    free days an empty box, a day away hatched), the days planned under it with the stay's end dates, and one full-width
@@ -40,14 +30,9 @@
 }
 @media (prefers-reduced-motion: reduce) { .v1-tl-b { transition: none; } }
 
-/* Open Your plan sheet: Free time, day by day, and Liked, not placed yet (added under the day cards) */
-.v1-bd { margin-top: var(--space-6); padding-bottom: var(--space-4); }
+/* The pile row at the top of the open plan (17 Dec 2026): its pictures fanned, the count, Sort now (v1-board.css) */
+.v1-bd { margin: var(--space-4) 0 var(--space-5, 20px); }
 .v1-bd[hidden] { display: none; }
-.v1-bd-h { margin: 0 0 var(--space-3); font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.25; }
-.v1-bd-liked { list-style: none; margin: 0; padding: 0; }
-.v1-bd .rb-acts { margin-top: var(--space-2); }
-.v1-bd-lk { padding: var(--space-3) 0; border-top: 1px solid var(--c-line-soft); }
-.v1-bd-lt { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
 
 /* One compact row for an idea inside the plan (3 Dec 2026, Experimental): a square picture, the title (it opens the idea's
    details) and one line, Add on the right. Used by Add an idea in the Your plan sheet and the places near the stadium on the
@@ -88,9 +73,6 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .tp-toast .tp-toast-x:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 @media (hover: hover) { .tp-toast-x:hover { background: color-mix(in srgb, currentColor 18%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .tp-toast-x { transition: none; } .tp-toast-x:active { transform: none; } }
-
-/* The waiting list sits under the ideas list (30 Nov 2026) */
-.v1-lk { margin-top: var(--space-6); margin-bottom: 0; }
 
 /* Your plan sheet, layout pass: the device note ends the list instead of being pinned. Share and export options is the
    sheet's primary button again, in the brand colour (11 Dec 2026, asked for: it needs to stand out; it was neutral so the
