@@ -2168,8 +2168,11 @@
       '<button type="button" class="v1-pc-ok v1-pile-go" data-open="sort" aria-haspopup="dialog">Sort now</button></div>';
   }
   // Every day of the stay, with the place the idea would take on it: free parts first, busy days as options only when no day is free
+  /* An idea of two days or more is a run (17 Dec 2026, Mopo: Kiama read as one day): it starts on the day picked and runs for
+     sortN days, two to the longest run of whole free days, set with the stepper */
+  function sortN(i, g) { return ilNeed(i) !== 'two' ? 1 : Math.max(2, Math.min(Math.max(2, longestRun(g)), (sortSel && sortSel.iid === i.id && sortSel.n) || 2)); }
   function sortDays(i, g) {
-    var free = ilAllCands(i, g), opts = free.length ? [] : ilChoices(i, g).opts;
+    var n = sortN(i, g), free = n > 1 ? ilCands('two', g, n) : ilAllCands(i, g), opts = free.length ? [] : ilChoices(i, g, n).opts;
     return g.rows.map(function (r) {
       var on = free.filter(function (x) { return x.d === r.d; });
       return { d: r.d, cs: on.length ? on : opts.filter(function (x) { return x.d === r.d; }) };
@@ -2180,7 +2183,7 @@
     var row = g.rows.filter(function (r) { return r.d === c.d; })[0], need = ilNeed(i), why;
     if (c.opt) why = (row ? busyNote(row) : 'A busy day') + ', so it goes in as an option';
     else if (need === 'half') { var b = c.slots[0].b; why = row && row[b].pre ? 'Free before the match' : 'The ' + BN[b] + ' is free'; }
-    else why = need === 'two' ? 'Two whole days free in a row' : 'The whole day is free';
+    else why = need === 'two' ? capFirst(numWord(slotDays(c).length || 2)) + ' whole days free in a row, so you can stay over' : 'The whole day is free';
     var near = '';
     if (row && i.area && !c.opt) ['am', 'pm', 'ev'].forEach(function (b) { var x = row[b], it = x && x.s === 'used' ? addedItem(x.id) : null; if (!near && it && x.area === i.area) near = it.title; });
     if (near) why += ', and it\u2019s near ' + near;
@@ -2188,7 +2191,7 @@
     return why + '.' + (tt ? ' ' + capFirst(tt) + '.' : '');
   }
   function sortBest(i, g, days) {
-    var fit = ilFitFor(i, g);
+    var fit = sortN(i, g) > 2 ? null : ilFitFor(i, g);
     if (fit && (fit.slots || fit.opt)) return fit;
     var d = days.filter(function (x) { return x.cs.length; })[0];
     return d ? d.cs[0] : null;
@@ -2199,27 +2202,31 @@
     if (!list.length) return h + '<div class="v1-so-done"><p class="v1-so-dh">All sorted</p><p class="tp-pm-note">' +
       (sortDone ? 'Everything in your pile has a day.' : 'Your pile is empty. Tap + on an idea in Plan your 3rd half to add it.') + '</p></div>';
     var i = list[0], days = sortDays(i, g), best = sortBest(i, g, days);
-    var c = sortSel && sortSel.iid === i.id ? sortSel.c : best, isBest = !!c && sameChoice(c, best);
+    var c = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : best, isBest = !!c && sameChoice(c, best);
+    var n = sortN(i, g), room = Math.max(2, longestRun(g)), span = c ? (c.slots ? slotDays(c) : [c.d]) : [];
     h += '<p class="v1-so-count" id="v1-so-count">' + (list.length === 1 ? 'Last one' : list.length + ' left') + (sortDone ? ' \u00b7 ' + sortDone + ' sorted' : '') + '</p>';
     h += '<div class="v1-so-deck">' + (list.length > 1 ? '<span class="v1-so-under" aria-hidden="true"></span>' : '') + '<div class="v1-so-card" data-so="' + esc(i.id) + '">';
     h += '<button type="button" class="v1-so-main" data-open="idea:i:' + esc(i.id) + '@' + (c ? c.d : g.a) + '" aria-haspopup="dialog"><span class="ph-img v1-so-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
       '<span class="v1-so-n">' + esc(i.title) + '</span><span class="v1-so-m">' + esc([i.dur, i.area && i.area !== 'City' ? i.area : ''].filter(Boolean).join(' \u00b7 ')) + '</span></button>';
     if (c) h += '<div class="v1-so-fit"><p class="v1-so-fh">' + (isBest ? 'Best fit: ' : '') + esc(c.when) + (c.opt ? ' as an option' : '') + '</p><p class="v1-so-why">' + esc(sortWhy(i, c, g)) + '</p></div>' +
-      '<button type="button" class="v1-pc-ok v1-so-put" data-so-put>Put on ' + esc(dayLabel(c.d)) + '</button>';
+      '<button type="button" class="v1-pc-ok v1-so-put" data-so-put>Put on ' + esc(n > 1 ? c.when : dayLabel(c.d)) + '</button>';
     else h += '<div class="v1-so-fit"><p class="v1-so-fh">Nothing fits yet</p><p class="v1-so-why">' + esc(ilReason(ilNeed(i), g, nightOnly(i))) + '. Make room in Your plan, or leave it for later.</p></div>';
     // Or choose another day: a calendar of only the days they're here (17 Dec 2026, Mopo: the chips read as a date picker), drawn as
     // Choose a day's calendar is, each day with its morning, daytime and night; a day with no room is greyed
     if (days.some(function (x) { return x.cs.length; })) {
-      h += '<p class="v1-so-oh" id="v1-so-oh">Or choose another day</p>';
+      h += '<p class="v1-so-oh" id="v1-so-oh">' + (n > 1 ? 'Or choose another first day' : 'Or choose another day') + '</p>';
+      if (n > 1 && room > 2) h += '<div class="v1-stp v1-pc-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-so-step="-1" aria-label="One day fewer"' + (n > 2 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
+        '<output class="v1-stp-v" aria-live="polite">' + n + ' days</output>' +
+        '<button type="button" class="v1-stp-b" data-so-step="1" aria-label="One more day"' + (n < room ? '' : ' disabled') + '>' + window.tpIcons.add + '</button></div>';
       var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>', months = [], mm = null;
       days.forEach(function (x) { var q = dayParts(x.d); if (!mm || mm.mon !== q.mon) { mm = { mon: q.mon, rows: [] }; months.push(mm); } mm.rows.push({ x: x, q: q }); });
       months.forEach(function (m) {
         h += (months.length > 1 ? '<p class="v1-pc-m">' + esc(MONN[m.mon] || m.mon) + '</p>' : '') + wdRow + '<div class="v1-pc-g v1-so-cal" role="group" aria-label="' + esc(MONN[m.mon] || m.mon) + '">';
         for (var k = 0; k < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k++) h += '<span></span>';
         m.rows.forEach(function (y) {
-          var x = y.x, r = g.rows.filter(function (z) { return z.d === x.d; })[0], on = !!c && x.d === c.d, ok = x.cs.length > 0, opt = ok && x.cs[0].opt;
+          var x = y.x, r = g.rows.filter(function (z) { return z.d === x.d; })[0], on = span.indexOf(x.d) > -1, ok = x.cs.length > 0, opt = ok && x.cs[0].opt;
           var say = y.q.wd + ' ' + y.q.n + ' ' + y.q.mon + ', ' + (!ok ? (r.am.s === 'match' || r.pm.s === 'match' ? 'taken by the match' : 'no room') : opt ? 'busy, add as an option' : listAnd(x.cs.map(function (cc) { return cc.slots && cc.slots[0].b ? BN[cc.slots[0].b] : 'whole day'; })) + ' free');
-          h += '<button type="button" class="v1-pc-d v1-so-day is-' + (ok ? (opt ? 'opt' : 'free') : 'off') + (on ? ' is-sel' : '') + '" data-so-day="' + x.d + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"' + (ok ? '' : ' disabled') + '><span class="v1-pc-n">' + esc(y.q.n) + '</span>' +
+          h += '<button type="button" class="v1-pc-d v1-so-day is-' + (ok ? (opt ? 'opt' : 'free') : on ? 'now' : 'off') + (on ? ' is-sel' : '') + '" data-so-day="' + x.d + '" aria-pressed="' + on + '" aria-label="' + esc(say + (on && !ok ? ', picked with the first day' : '')) + '"' + (ok ? '' : ' disabled') + '><span class="v1-pc-n">' + esc(y.q.n) + '</span>' +
             '<span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i><i class="is-' + r.ev.s + '"></i></span></button>';
         });
         h += '</div>';
@@ -3243,13 +3250,24 @@
     if (!F.open || F.open.id !== 'sort' || sortBusy) return;
     var card = pmBody.querySelector('.v1-so-card'), g = stayGrid(); if (!card || !g) return;
     var i = IDEAS.filter(function (x) { return x.id === card.dataset.so; })[0]; if (!i) return;
-    var day = e.target.closest('[data-so-day]'), putB = e.target.closest('[data-so-put]'), later = e.target.closest('[data-so-later]'), rm = e.target.closest('[data-so-rm]');
-    var days = sortDays(i, g), cur = sortSel && sortSel.iid === i.id ? sortSel.c : sortBest(i, g, days);
+    var stp = e.target.closest('[data-so-step]'), day = e.target.closest('[data-so-day]'), putB = e.target.closest('[data-so-put]'), later = e.target.closest('[data-so-later]'), rm = e.target.closest('[data-so-rm]');
+    var days = sortDays(i, g), cur = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : sortBest(i, g, days), n0 = sortN(i, g);
+    if (stp) {
+      // The first day stays if the new length still fits from it; otherwise the nearest first day that does
+      sortSel = { iid: i.id, n: n0 + +stp.dataset.soStep }; var starts = [];
+      sortDays(i, g).forEach(function (x) { x.cs.forEach(function (cc) { starts.push(cc); }); });
+      var at0 = cur ? cur.d : 0;
+      sortSel.c = (cur && starts.filter(function (cc) { return cc.d === cur.d; })[0]) || starts.slice().sort(function (a, b) { return Math.abs(a.d - at0) - Math.abs(b.d - at0); })[0] || null;
+      sortDraw('[data-so-step="' + stp.dataset.soStep + '"]');
+      var sb = pmBody.querySelector('[data-so-step="' + stp.dataset.soStep + '"]'); if (sb && sb.disabled) { var ob = pmBody.querySelector('[data-so-step="' + (-stp.dataset.soStep) + '"]'); if (ob) ob.focus({ preventScroll: true }); }
+      tp.say(sortN(i, g) + ' days' + (sortSel.c ? ', ' + sortSel.c.when : '') + '.');
+      return;
+    }
     if (day) {
       // A day's first free part; tapped again, its next free part (morning, then daytime, then night)
       var d = +day.dataset.soDay, cs = (days.filter(function (x) { return x.d === d; })[0] || { cs: [] }).cs; if (!cs.length) return;
       var at = cur && cur.d === d ? cs.map(function (x) { return sameChoice(x, cur); }).indexOf(true) : -1;
-      sortSel = { iid: i.id, c: cs[(at + 1) % cs.length] };
+      sortSel = { iid: i.id, n: n0, c: cs[(at + 1) % cs.length] };
       sortDraw('[data-so-day="' + d + '"]');
       tp.say('Goes on ' + sortSel.c.when + (sortSel.c.opt ? ' as an option' : '') + '.');
       return;

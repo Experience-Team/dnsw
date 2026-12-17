@@ -438,6 +438,26 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await expect(page.locator('#tp-tl')).toHaveClass(/is-open/);
   });
 
+  // 17 Dec 2026 (Mopo: Kiama, an overnight trip, offered only one day): an idea of two days or more is sorted as a run, two days
+  // to start, longer with the stepper; the calendar marks every day of it and Put names them all
+  test('Sort your ideas puts a two-days-or-more idea on a run of days', async ({ page }) => {
+    await toPlan(page);
+    await page.evaluate(() => ['tp-liked-v1', 'exp:tp-liked-v1', 'exp:flow-c:tp-liked-v1'].forEach((k) => localStorage.setItem(k, JSON.stringify(['syd-kiama-south-coast']))));
+    await page.goto('/wireframes/experimental/frame.html?phone');
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await page.locator('#tp-tl-toggle').click(); await settled(page);
+    await page.locator('#v1-bd [data-open="sort"]').click(); await settled(page);
+    await expect(page.locator('[data-so-put]')).toHaveText(/^Put on \w{3} \d+ and \w{3} \d+ Oct$/);
+    await expect(page.locator('.v1-so-why')).toHaveText(/^Two whole days free in a row, so you can stay over\./);
+    await expect(page.locator('.v1-so-cal .v1-so-day[aria-pressed="true"]')).toHaveCount(2);
+    await page.locator('[data-so-step="1"]').click(); await settled(page);
+    await expect(page.locator('.v1-stp-v')).toHaveText('3 days');
+    await expect(page.locator('.v1-so-cal .v1-so-day[aria-pressed="true"]')).toHaveCount(3);
+    await expect(page.locator('[data-so-put]')).toHaveText(/^Put on \w{3} \d+ to \w{3} \d+ Oct$/);
+    await page.locator('[data-so-put]').click(); await settled(page);
+    expect(await page.evaluate(() => window.tpPicker.state.added.filter((x) => x.id === 'i:syd-kiama-south-coast').map((x) => new Set(x.slots.map((q) => q.d)).size))).toEqual([3]);
+  });
+
   // An idea opened from the board adds to the pile, as its + does, never straight onto a day
   test('an idea opened from the board adds to the pile', async ({ page }) => {
     await toPlan(page);
