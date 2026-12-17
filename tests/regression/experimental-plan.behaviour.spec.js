@@ -390,7 +390,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   });
 
   // 17 Dec 2026 (Mopo, pile with a best fit): the pile is one row at the top of Your plan; Sort now opens Sort your ideas over the
-  // plan, one card at a time with the day it fits best and why. A chip picks another day (again, its next free part), Put adds
+  // plan, one card at a time with the day it fits best and why. A day in the calendar of their days picks another (again, its next free part), Put adds
   // it and the next card comes in, Later sends it to the back, Remove takes it out of the pile, and the last leaves All sorted
   test('the pile is a row at the top of Your plan, and Sort your ideas puts each on a day', async ({ page }) => {
     await toPlan(page);
@@ -406,6 +406,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await page.locator('#v1-bd [data-open="sort"]').click(); await settled(page);
     await expect(page.locator('#tp-pm-title')).toHaveText('Sort your ideas');
     await expect(page.locator('#v1-so-count')).toHaveText('3 left');
+    await expect(page.locator('.v1-so-cal .v1-so-day')).toHaveCount(8);   // a calendar of only their days, 13 to 20 Oct
     await expect(page.locator('.v1-so-n')).toHaveText(/Opera House/);
     await expect(page.locator('.v1-so-fh')).toHaveText(/^Best fit: \w{3} \d+ Oct/);
     await expect(page.locator('.v1-so-why')).toHaveText(/free/);

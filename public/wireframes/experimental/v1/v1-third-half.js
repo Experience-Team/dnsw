@@ -2207,10 +2207,24 @@
     if (c) h += '<div class="v1-so-fit"><p class="v1-so-fh">' + (isBest ? 'Best fit: ' : '') + esc(c.when) + (c.opt ? ' as an option' : '') + '</p><p class="v1-so-why">' + esc(sortWhy(i, c, g)) + '</p></div>' +
       '<button type="button" class="v1-pc-ok v1-so-put" data-so-put>Put on ' + esc(dayLabel(c.d)) + '</button>';
     else h += '<div class="v1-so-fit"><p class="v1-so-fh">Nothing fits yet</p><p class="v1-so-why">' + esc(ilReason(ilNeed(i), g, nightOnly(i))) + '. Make room in Your plan, or leave it for later.</p></div>';
-    if (days.some(function (x) { return x.cs.length; })) h += '<p class="v1-so-oh" id="v1-so-oh">Or choose another day</p><div class="v1-so-days" role="group" aria-labelledby="v1-so-oh">' + days.map(function (x) {
-      var on = !!c && x.d === c.d;
-      return '<button type="button" class="tp-chip v1-so-day" data-so-day="' + x.d + '" aria-pressed="' + on + '"' + (x.cs.length ? '' : ' disabled') + '>' + esc(dayLabel(x.d).replace(/ \w+$/, '')) + '</button>';
-    }).join('') + '</div>';
+    // Or choose another day: a calendar of only the days they're here (17 Dec 2026, Mopo: the chips read as a date picker), drawn as
+    // Choose a day's calendar is, each day with its morning, daytime and night; a day with no room is greyed
+    if (days.some(function (x) { return x.cs.length; })) {
+      h += '<p class="v1-so-oh" id="v1-so-oh">Or choose another day</p>';
+      var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>', months = [], mm = null;
+      days.forEach(function (x) { var q = dayParts(x.d); if (!mm || mm.mon !== q.mon) { mm = { mon: q.mon, rows: [] }; months.push(mm); } mm.rows.push({ x: x, q: q }); });
+      months.forEach(function (m) {
+        h += (months.length > 1 ? '<p class="v1-pc-m">' + esc(MONN[m.mon] || m.mon) + '</p>' : '') + wdRow + '<div class="v1-pc-g v1-so-cal" role="group" aria-label="' + esc(MONN[m.mon] || m.mon) + '">';
+        for (var k = 0; k < Math.max(0, WDN.indexOf(m.rows[0].q.wd)); k++) h += '<span></span>';
+        m.rows.forEach(function (y) {
+          var x = y.x, r = g.rows.filter(function (z) { return z.d === x.d; })[0], on = !!c && x.d === c.d, ok = x.cs.length > 0, opt = ok && x.cs[0].opt;
+          var say = y.q.wd + ' ' + y.q.n + ' ' + y.q.mon + ', ' + (!ok ? (r.am.s === 'match' || r.pm.s === 'match' ? 'taken by the match' : 'no room') : opt ? 'busy, add as an option' : listAnd(x.cs.map(function (cc) { return cc.slots && cc.slots[0].b ? BN[cc.slots[0].b] : 'whole day'; })) + ' free');
+          h += '<button type="button" class="v1-pc-d v1-so-day is-' + (ok ? (opt ? 'opt' : 'free') : 'off') + (on ? ' is-sel' : '') + '" data-so-day="' + x.d + '" aria-pressed="' + on + '" aria-label="' + esc(say) + '"' + (ok ? '' : ' disabled') + '><span class="v1-pc-n">' + esc(y.q.n) + '</span>' +
+            '<span class="v1-pc-b" aria-hidden="true"><i class="is-' + r.am.s + '"></i><i class="is-' + r.pm.s + '"></i><i class="is-' + r.ev.s + '"></i></span></button>';
+        });
+        h += '</div>';
+      });
+    }
     h += '</div></div><p class="v1-so-acts">' + (list.length > 1 ? '<button type="button" class="tp-link" data-so-later>Later</button>' : '') + '<button type="button" class="tp-link" data-so-rm>Remove from pile</button></p>';
     return h;
   }
