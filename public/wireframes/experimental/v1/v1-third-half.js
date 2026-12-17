@@ -2159,6 +2159,7 @@
      Ideas added with + on the board wait in the pile until they are sorted into a day. The open plan shows one row at its top,
      "N ideas to sort", with Sort now, which opens the deck (openPm 'sort'). Nothing lands on a day without a tap. */
   var sortSel = null, sortDone = 0, sortBusy = false;
+  window.v1Deck = { pileN: function () { return stayGrid() ? pileIdeas().length : 0; } };
   function pileIdeas() { ilPrune(); return ilLiked.map(function (id) { return IDEAS.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean); }
   function pileHtml() {
     var list = pileIdeas(); if (!list.length) return '';
@@ -2195,6 +2196,49 @@
     if (fit && (fit.slots || fit.opt)) return fit;
     var d = days.filter(function (x) { return x.cs.length; })[0];
     return d ? d.cs[0] : null;
+  }
+  /* What's new (17 Dec 2026): what was added on Home and not looked at yet (v1-badge.js keeps the list), then the pile */
+  var nwSeen = 0;
+  function newsList() { var B = window.v1Badge; return B ? B.news().map(addedItem).filter(Boolean) : []; }
+  function newTotal() { return newsList().length + (stayGrid() ? pileIdeas().length : 0); }
+  function itemDay(it) { if (!it || it.unplaced || !it.day) return null; var d = null; try { d = tp.dayOf(it.day); } catch (e) { d = null; } return d == null || isNaN(d) || d < 0 ? null : d; }
+  function newHtml() {
+    var list = newsList(), h = '<h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">What\u2019s new</h2>';
+    var it = list[0], tot = newTotal() + nwSeen, d = itemDay(it), dated = it.kind === 'match' || /^e:/.test(it.id);
+    var q = d != null ? dayParts(d) : null;
+    h += '<p class="v1-so-count" id="v1-so-count">' + (tot === 1 ? 'Just this one' : (nwSeen + 1) + ' of ' + tot) + '</p>';
+    h += '<div class="v1-so-deck">' + (newTotal() > 1 ? '<span class="v1-so-under" aria-hidden="true"></span>' : '') + '<div class="v1-so-card v1-nw-card" data-nw="' + esc(it.id) + '">';
+    h += '<div class="v1-nw-main"><span class="v1-nw-d" aria-hidden="true">' + (q ? '<small>' + esc(q.wd) + '</small><b>' + esc(q.n) + '</b><small>' + esc(q.mon) + '</small>' : '<b>\u2013</b>') + '</span>' +
+      '<span class="v1-nw-t"><span class="v1-so-m">' + esc([it.kindLabel, it.place].filter(Boolean).join(' \u00b7 ')) + '</span><span class="v1-so-n">' + esc(it.title) + '</span></span></div>';
+    var fh = it.unplaced ? 'Saved, not on a day yet' : 'Already on ' + itemWhen(it);
+    var why = it.unplaced ? (it.fixed ? 'It goes on ' + it.fixed + ' once you set your days.' : 'It goes into a free day once you set your days.')
+      : dated ? (it.kind === 'match' ? 'Matches' : 'Events') + ' have a date, so they go straight onto their day. Nothing to sort.'
+      : 'It went on a day with room for it. You can move it in Your plan.';
+    h += '<div class="v1-so-fit"><p class="v1-so-fh">' + esc(fh) + '</p><p class="v1-so-why">' + esc(why) + '</p></div>' +
+      '<button type="button" class="v1-pc-ok v1-so-put" data-nw-ok>Got it</button></div></div>';
+    h += '<p class="v1-so-acts">' + (d != null ? '<button type="button" class="tp-link" data-nw-day="' + d + '">Go to the day</button>' : '') + '<button type="button" class="tp-link" data-nw-rm>Remove from your plan</button></p>';
+    return h;
+  }
+  function newDone() {
+    return '<h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">What\u2019s new</h2><div class="v1-so-done"><p class="v1-so-dh">All caught up</p><p class="tp-pm-note">Everything you added is in Your plan.</p>' +
+      '<p><button type="button" class="v1-pc-ok" data-nw-plan>Open your plan</button></p></div>';
+  }
+  // The next card: another new one, the pile (Sort your ideas takes over the sheet), or all caught up
+  function nwDraw(leaving) {
+    var host = pmBody.querySelector('.tp-pm-new'); if (!host) return;
+    function put() {
+      if (!newsList().length && stayGrid() && pileIdeas().length) {
+        host.classList.remove('tp-pm-new'); F.open.id = 'sort'; F.root = 'sort'; sortSel = null; sortDone = 0; pmKind.textContent = 'Your pile';
+        host.innerHTML = sortHtml();
+      } else host.innerHTML = newsList().length ? newHtml() : newDone();
+      var f = host.querySelector('[data-nw-ok], [data-so-put], [data-nw-plan], #tp-pm-title'); if (f) f.focus({ preventScroll: true });
+      var card = host.querySelector('.v1-so-card, .v1-so-done');
+      if (leaving && card && !reduce.matches && card.animate) card.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, 0, 0, 1)' });
+    }
+    var old = host.querySelector('.v1-so-card');
+    if (!leaving || !old || reduce.matches || !old.animate) { put(); return; }
+    sortBusy = true;
+    old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-56px) rotate(-3deg)' }], { duration: 200, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }).onfinish = function () { sortBusy = false; put(); };
   }
   function sortHtml() {
     var g = stayGrid(), list = pileIdeas();
@@ -3082,6 +3126,21 @@
     /* Sort your ideas (17 Dec 2026, Mopo's pile with a best fit): the pile as a deck, one idea at a time. Each card says the day
        it fits best and why, puts it there in one tap, or takes another day from the chips; Later sends it to the back and Remove
        takes it out of the pile. Opened from the pile row at the top of the open plan, so it stacks over the plan (check 10) */
+    /* What's new (17 Dec 2026, Mopo): the badge on the 3rd half tab opens it. What was added on Home comes first, one card each,
+       already on its day (a match or event has a date; an idea went on a day with room), with Got it; then the pile's ideas to
+       sort, as Sort your ideas. With nothing new from Home it is Sort your ideas. Opened from Home, so it is a sheet over the page */
+    if (id === 'new') {
+      if (!newsList().length) return stayGrid() && pileIdeas().length ? openPm('sort', opener, stacked, swap) : false;
+      if (!swap) { pmClearHistory(); F.root = id; saveOff(); nwSeen = 0; }
+      tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
+      pmBody.innerHTML = '<div class="plan-modal-body tp-pm-sort tp-pm-new">' + newHtml() + '</div>';
+      pmBody.scrollTop = 0; pmKind.classList.remove('is-date'); pmKind.textContent = 'New in your plan';
+      F.open = { id: id, opener: opener && opener.dataset.open };
+      if (swap) return true;
+      if (stacked) F.showStacked(opener, true); else F.show(true, true);
+      tp.say('What\u2019s new, opened.'); notesRefresh();
+      return true;
+    }
     if (id === 'sort') {
       if (!stayGrid()) return false;
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); sortSel = null; sortDone = 0; }
@@ -3244,6 +3303,17 @@
       var P = window.tpPlan, see = P && P.showDay && !P.dayShown(c.d) ? { label: 'See the day', fn: function () { P.showDay(c.d); } } : null;
       if (!quiet) setTimeout(function () { tp.toast(line, see); }, 0);
     }
+  });
+  // What's new: Got it moves on, Remove takes it off the plan, Go to the day opens the plan there, Open your plan at the end
+  pmBody.addEventListener('click', function (e) {
+    if (!F.open || F.open.id !== 'new' || sortBusy) return;
+    var B = window.v1Badge, card = pmBody.querySelector('[data-nw]'), it = card ? addedItem(card.dataset.nw) : null;
+    var ok = e.target.closest('[data-nw-ok]'), rm = e.target.closest('[data-nw-rm]'), dy = e.target.closest('[data-nw-day]'), pl = e.target.closest('[data-nw-plan]');
+    if (pl) { closePm(); tp.openTimeline(); return; }
+    if (!it || !B) return;
+    if (ok) { B.drop(it.id); nwSeen++; tp.say(it.title + ', seen.'); nwDraw(true); return; }
+    if (rm) { B.drop(it.id); tp.removeItem(it.id); said(it.title + ' removed from your plan.'); tp.say(it.title + ' removed from your plan.'); nwDraw(true); return; }
+    if (dy) { B.drop(it.id); var act = seeDayAct(+dy.dataset.nwDay); if (act) act.fn(); }
   });
   // Sort your ideas: a day chip picks where it goes, Put adds it there, Later sends it to the back, Remove takes it out
   pmBody.addEventListener('click', function (e) {

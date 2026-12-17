@@ -1,0 +1,19 @@
+/* Home's badge on the 3rd half tab, what flies into it, and What's new (17 Dec 2026; v1-badge.js) */
+.v1-nb { position: absolute; top: 6px; right: 4px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--rwc-yellow); color: var(--rwc-black); box-shadow: 0 0 0 2px var(--rwc-orange); font-family: var(--font-body); font-size: .75rem; font-weight: var(--fw-bold); line-height: 20px; letter-spacing: 0; text-align: center; text-transform: none; cursor: pointer; }
+.v1-nb[hidden] { display: none; }
+.v1-nb::after { content: ''; position: absolute; inset: -8px; } /* a bigger target than it looks (24px or more, WCAG 2.5.8) */
+@media (min-width: 768px) { .v1-nb { top: 8px; right: 6px; } }
+/* What flies: a copy of the sheet's picture, a match or event's date, or a small orange + */
+.v1-nb-fly { position: absolute; left: 0; top: 0; z-index: 610; pointer-events: none; overflow: hidden; display: grid; place-items: center; will-change: transform; }
+.v1-nb-fly.is-pic { border-radius: 4px; background: var(--c-surface, #fff) center / cover no-repeat; }
+.v1-nb-fly.is-tok { border-radius: 50%; background: var(--rwc-orange); color: var(--rwc-white); font: var(--fw-bold) 1.125rem/1 var(--font-body); }
+.v1-nb-fly.is-date { border-radius: 4px; background: var(--rwc-yellow); color: var(--rwc-black); box-shadow: inset 0 0 0 2px var(--rwc-black); font: var(--fw-bold) .875rem/1 var(--font-body); }
+/* Over a sheet the tab lights up above the backdrop to catch (a copy of the tab, where it sits) */
+.tp-cap-i.v1-nb-lit { position: absolute; z-index: 595; display: flex; align-items: center; justify-content: center; pointer-events: none; box-shadow: 0 0 0 3px var(--rwc-yellow); }
+/* What's new: one card per thing added on Home, its date on the left */
+.v1-nw-card .v1-nw-main { display: grid; grid-template-columns: 64px minmax(0, 1fr); min-height: 96px; }
+.v1-nw-d { display: grid; align-content: center; justify-items: center; background: var(--rwc-yellow); color: var(--rwc-black); font-weight: var(--fw-bold); line-height: 1.1; }
+.v1-nw-d small { font-size: .75rem; }
+.v1-nw-d b { font-size: 1.75rem; line-height: 1.05; }
+.v1-nw-t { display: grid; align-content: center; gap: 4px; padding: 12px; }
+.v1-nw-t .v1-so-n { margin-top: 0; text-decoration: none; }

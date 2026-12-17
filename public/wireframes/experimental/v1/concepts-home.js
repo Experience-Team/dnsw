@@ -174,7 +174,7 @@
   });
   // A tab picked while an article shows: Home's own tab goes back to the tile; another tab closes it first, quietly
   phone.addEventListener('click', function (e) {
-    var v = e.target.closest('[data-view]'); if (!v || !reading || !phone.contains(v)) return;
+    var v = e.target.closest('[data-view]'); if (!v || !reading || !phone.contains(v) || e.target.closest('.v1-nb')) return;   // the 3rd half tab's badge opens What's new over the article (v1-badge.js)
     // The article's own buttons go when it closes, so the tab is picked from here
     e.stopPropagation();
     if (v.dataset.view === 'event') back(); else { var to = v.dataset.view; closeArt({ quiet: true }); if (window.tpView) window.tpView.go(to);

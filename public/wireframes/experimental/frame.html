@@ -129,6 +129,7 @@
 <link rel="stylesheet" href="v1/v1-narrative.css" />
 <link rel="stylesheet" href="v1/v1-ideas-list.css?v=17dec-d" /><!-- the plan's idea rows, Choose a day and Move -->
 <link rel="stylesheet" href="v1/v1-board.css?v=17dec-e" /><!-- the board on the 3rd half tab, the pile row and Sort your ideas (17 Dec 2026) -->
+<link rel="stylesheet" href="v1/v1-badge.css?v=17dec-a" /><!-- Home's badge on the 3rd half tab, the arc into it and What's new (17 Dec 2026) -->
 <link rel="stylesheet" href="v1/ex-plan-day.css" /><!-- one day of the plan: a copy of masters/plan-day (10 Dec 2026) -->
 <link rel="stylesheet" href="v1/sb-play.css" /><!-- Drop goal from Version 2 (27 Nov 2026) -->
 <link rel="stylesheet" href="v1/sb-type.css" />
@@ -886,6 +887,7 @@
 <script src="v1/v1-trip-lines.js"></script><!-- the two opening sentences, one component for the plan page and the Your plan sheet (28 Nov 2026) -->
 <script src="v1/v1-plan.js"></script>
 <script src="v1/v1-plan-motion.js"></script><!-- things in the open plan travel when they change place (12 Dec 2026) -->
+<script src="v1/v1-badge.js?v=17dec-a"></script><!-- Home has no plan bar: adds fly into a badge on the 3rd half tab (17 Dec 2026) -->
 <script src="v1/concepts-articles.js"></script><script src="v1/ex-articles.js"></script><!-- the article grid and the fan zones article: copies of masters/articles -->
 <script src="v1/ex-nsw-basemap.js"></script><!-- the drawn base map (a copy of masters/nsw-basemap): the trip map and Where the matches are -->
 <script src="v1/ex-faqs.js"></script><!-- The FAQs: the shared component (masters/faqs, 2 Dec 2026), this page's own copy -->
@@ -917,6 +919,7 @@
   var ALL = [
     // The page frame: tabs, hero, photos, countdown
     { sel: "#tp-cap", title: "The bar: Home, Plan your 3rd half, Play", points: [
+      "Home has no plan bar (17 Dec 2026, Mopo). Something added on Home flies up on an arc into the 3rd half tab: the bar dips as it catches it (dropping in first if it had scrolled away, then tucking away again; over a sheet the tab lights up above the backdrop), and a badge on the tab counts what is new. The badge opens What’s new: Home’s adds first, each already on its day, then the pile to sort. It hides on the 3rd half tab, which keeps its plan bar. Mock-up: claude.ai/artifact/46keA4ehJw8UutHP2qhGKN.",
       "Figma Navigation (15 Dec 2026): one row of colour blocks across the top. The Third Half logo on yellow, then Home on purple, Plan your 3rd half on orange and Play on green, in 22 Bold white capitals. It replaced the header with the host city lockup and the dark capsule nav.",
       "The section showing has a 4px Black rule along its foot. Figma has no picked state, so this is ours.",
       "The logo goes to Home too (15 Dec 2026, asked for).",
@@ -958,7 +961,7 @@
       "Data: nine articles, the heads and sells supplied on 2 Dec 2026, with the pictures supplied so far. A tile with no picture yet (two of them) is text only, with a 1px rule above it so it reads as a tile of its own (4 Dec 2026). Each tile shows its sell, the official copy in full, under the title. Every article has a dummy body (8 Dec 2026). One master for Phase 1 and Phase 2 (masters/articles)."
     ] },
     { sel: ".tp-art", title: "Article", points: [
-      "Opens in place of Home’s sections. The header, tabs, plan bar and footer stay.",
+      "Opens in place of Home’s sections. The header, tabs and footer stay.",
       "The address gains ?a= and the article’s name, so the browser’s back button returns to the card (same scroll, focus on the card), and a shared or reloaded link opens the article.",
       "Read before you go (top left) and the Home tab also go back. Any other tab closes the article first.",
       "The page: category, title, standfirst, byline with read time, a picture, then the text with two or three pictures through it.",
@@ -1938,7 +1941,7 @@
     show();
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-view]'); if (!b || !phone.contains(b)) return;
+    var b = e.target.closest('[data-view]'); if (!b || !phone.contains(b) || e.target.closest('.v1-nb')) return;   // the tab's badge opens What's new instead (v1/v1-badge.js)
     // Play (27 Nov 2026): the game opens over the whole screen, where the person is; the tab showing does not change
     if (b.dataset.view === 'kick') { if (window.sbPlay) window.sbPlay.open(b.matches('button, a') ? b : document.querySelector('#tp-home-kick button.tp-home-cta')); return; }
     pick(b.dataset.view);
@@ -1994,6 +1997,18 @@
   body.addEventListener('keydown', function (e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(e.key)) mine(); });
   body.addEventListener('pointerdown', function (e) { if (e.target === body) mine(); });
   window.tpCapRoom = function () { return off >= h() ? 0 : h() + 16; };
+  /* The badge on the 3rd half tab (v1/v1-badge.js, 17 Dec 2026): an add made while the bar has scrolled away brings it
+     down to catch what flies into it. tpCapPeek() shows it and returns a function that puts it away again, unless the
+     person has scrolled since */
+  window.tpCapPeek = function () {
+    if (!off) return function () {};
+    var at = body.scrollTop;
+    wrap.classList.add('is-settling'); off = 0; wrap.classList.remove('is-away'); paint();
+    return function () {
+      if (off || Math.abs(body.scrollTop - at) > 2 || body.scrollTop < h() || keyFocus()) return;
+      wrap.classList.add('is-settling'); off = h(); wrap.classList.add('is-away'); paint();
+    };
+  };
   if (window.ResizeObserver) new ResizeObserver(paint).observe(wrap);
   paint();
 })();

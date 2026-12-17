@@ -278,7 +278,7 @@
     inc.sort(function (a, b) { return a.day - b.day; });
     var landDots = inc.map(function (m) { return tlDotEls[m.day]; });
     function landed(el) { el.classList.remove('is-incoming'); el.classList.remove('is-landed'); void el.offsetWidth; el.classList.add('is-landed'); }
-    var quiet = reduce.matches || !src || !document.body.animate || !src.getClientRects().length || stackEl === tsSheet || (window.tpFlowC && window.tpFlowC.step() && !phoneEl.classList.contains('is-home')); // in the Your teams sheet, the bar is behind; during the questions it is away (30 Nov 2026)
+    var quiet = reduce.matches || !src || !document.body.animate || !src.getClientRects().length || stackEl === tsSheet || (phoneEl.classList.contains('is-home') && !tlOpen) || (window.tpFlowC && window.tpFlowC.step() && !phoneEl.classList.contains('is-home')); // in the Your teams sheet, the bar is behind; during the questions it is away (30 Nov 2026)
     if (quiet) { landDots.forEach(landed); return; }
     // The dots wait off the strip until their flight lands; the count waits for the last one
     landDots.forEach(function (el) { el.classList.add('is-incoming'); });
@@ -1992,7 +1992,8 @@
     // seen before anything is in it
     var on = barIntro || tlOpen || state.picked.length > 0 || seen || (state.added.length > 0 && belowFan);
     // Home (19 Nov): the bar stays away until a team is picked (or every NSW match), then floats at the foot, closed
-    if (phoneEl.classList.contains('is-home') && !tlOpen && !state.picked.length) on = false;
+    // Home has no plan bar (17 Dec 2026, Mopo): what is added there flies into a badge on the 3rd half tab (v1-badge.js)
+    if (phoneEl.classList.contains('is-home') && !tlOpen) on = false;
     // Option C's first step (24 Nov): no plan bar until a team is picked, so the step's question comes first
     // The questions (30 Nov 2026): no plan bar on a phone and no rail on desktop until all three are answered; during the
     // questions it is noise. It comes back as before once the plan opens

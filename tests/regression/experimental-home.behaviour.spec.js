@@ -191,19 +191,16 @@ test.describe('Phase 2: the team picked, and the precincts for it', () => {
   });
 });
 
-// 3 Dec 2026: with a team picked, Your plan's bar shows at the foot of Home, but it was inert until the planner's three
-// questions were answered, so a tap went through to the page. On Home it now takes you to the planner, at the step reached
-test.describe('Phase 2: Your plan\'s bar on Home opens the planner', () => {
+// 17 Dec 2026 (Mopo): Home has no plan bar, even with a team picked; adds there go into the 3rd half tab's badge
+// (experimental-badge.behaviour.spec.js). The bar is still there on the 3rd half tab
+test.describe('Phase 2: no plan bar on Home', () => {
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-    test(`with a team picked and the questions not yet answered (${size.width} wide)`, async ({ page }) => {
+    test(`with a team picked (${size.width} wide)`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
       await fanClick(page, page.locator('#v1-p-pick [data-v1-team="Uruguay"]'));
-      const bar = page.locator('#tp-tl-toggle');
-      await expect(bar).toBeVisible();
-      await bar.click();
-      await expect(page.getByText('Step 1 of 4')).toBeVisible();
-      expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Uruguay']);   // the team carries over
+      await expect(page.locator('#tp-tl-toggle')).toBeHidden();
+      expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Uruguay']);
     });
   }
 });
