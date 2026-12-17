@@ -66,6 +66,7 @@
   root.innerHTML = '<__H__ class="tp-sec-title" id="__P__wm-title">Where the matches are</__H__>' +
     '<p class="tp-home-intro" id="__P__wm-intro">Two host cities, three stadiums.</p>' +
     '<div class="__P__wm-map" id="__P__wm-map" role="group" aria-label="Map of the matches in NSW"></div>' +
+    '<ul class="__P__wm-cities" id="__P__wm-cities" aria-label="The host cities"></ul>' +
     '<div class="__P__wm-list-wrap">' +
       '<div class="__P__wm-filters" id="__P__wm-filters" role="group" aria-label="Filter the matches"></div>' +
       '<p class="__P__wm-count" id="__P__wm-count" role="status"></p>' +
@@ -78,7 +79,10 @@
         '</div>' +
       '</div>' +
       '<p class="tp-home-ph __P__wm-sample" id="__P__wm-sample">[Sample: kick-off times and venues are checked against the official schedule before release]</p>' +
-    '</div>';
+    '</div>' +
+    /* Plan your 3rd half, the section's foot (17 Dec 2026, Figma 414:493 and 633:8173): a blue bar edge to edge that goes to the
+       planner, as the bar's own tab does (the page's data-view handler). Figma says "Plan your third half"; the site's wording is kept */
+    '<button type="button" class="__P__wm-plan" data-view="plan">Plan your 3rd half<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></button>';
 
   /* ---------- A match card: both teams' flags, and the team's own matches marked ----------
      Each side of a pool match carries its flag, team picked or not (2 Dec 2026); later rounds have no flags, as their teams
@@ -143,6 +147,27 @@
     current: current, nswOf: nswOf, venues: function () { return VENUES.slice(); }, name: NAME, cityOf: cityOf,
     // a stadium's NSW matches by date, as the list draws them (with Tickets): the layers add-on's stadium sheet shows them
     atVenue: function (v) { return NSW.filter(function (f) { return f.v === v; }); }, card: function (f) { return card(f); }, geo: GEO, tp: tp, esc: esc, reduce: reduce, phone: phone };
+  /* ---------- The host cities (17 Dec 2026, Figma's listing rows, 414:493 and 633:8173) ----------
+     One row per stadium, under the map: the city, the precinct in capitals, the stadium and its count of NSW matches, and
+     Find out more, which opens the stadium's sheet, as its pin on the map does (check 10: the same thing opens the same content).
+     Only the fixtures' own data: the city (cnVenueCity), the precinct (a fixture's p) and the count. Drawn once; the
+     stadium's sheet marks the team picked's matches, so the rows don't change with the team */
+  function renderCities() {
+    var el = $('__P__wm-cities'), SH = window.__G__MatchesSheet;
+    el.innerHTML = VENUES.map(function (v) {
+      var ms = NSW.filter(function (f) { return f.v === v; }), f0 = ms[0] || {}, c = VC[v] || cityOf(f0);
+      if (!ms.length) return '';
+      return '<li class="__P__wm-city"><p class="__P__wm-city-n">' + esc(c) + (f0.p && f0.p !== c ? '<span class="__P__wm-city-p">' + esc(f0.p) + '</span>' : '') + '</p>' +
+        '<p class="__P__wm-city-s"><span>' + esc(NAME(v)) + '</span><span class="__P__wm-city-dot" aria-hidden="true"></span><span>' + plural(ms.length, 'match', 'matches') + '</span></p>' +
+        (SH ? '<button type="button" class="__P__wm-city-more" data-__P__wm-city="' + esc(v) + '" aria-haspopup="dialog">Find out more<span class="visually-hidden"> about ' + esc(NAME(v)) + '</span>' +
+          '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>' : '') + '</li>';
+    }).join('');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-__P__wm-city]'); if (!b || !SH) return;
+      SH.open('venue:' + b.getAttribute('data-__P__wm-city'), b);
+    });
+  }
+  renderCities();
   function visible() {
     var ts = picks();
     return NSW.filter(function (f) {

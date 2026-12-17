@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.css for Phase 1 (v2-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:61e5f09265e1 copy:4a4eec150c5c */
+/* COPY of masters/where-the-matches/where-the-matches.css for Phase 1 (v2-), made 2026-12-17 by npm run component:copy. Don't edit: change the master and copy again. master:13b49946729f copy:a739eaa5bf9c */
 /* Where the matches are, styles (1 Dec 2026, from Phase 1's v2/v2-phase1.css). One master, which no page loads: it is copied
    with npm run component:copy (where-the-matches.js lists the tokens). v2- is the prototype's prefix and v2 its page's
    data-flow, which the desktop rules need to outrank the page's own layout. */
@@ -134,3 +134,34 @@
 #tp-phone .v2-wm-map.is-pinch { touch-action: pan-y; }
 #tp-phone .v2-wm-map.is-pinch:is(.is-zoomed, .is-full) { touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
 #tp-phone .v2-wm-map.is-pinch.is-drag { cursor: grabbing; }
+
+/* The host cities and Plan your 3rd half (17 Dec 2026, Figma Home "Where the matches are": phone 414:493, desktop 633:8173). Reads
+   the page's Figma tokens (--rwc-*, tokens.css). Under the map, one row per stadium: the city in 22 Bold, the precinct under it in
+   capitals, the stadium and its count in 16/22, and Find out more in 20 Bold blue capitals with a chevron (the At a glance cards'
+   READ MORE link, with the link blue). 28 between rows, a 1px Black 20% rule between them. The map itself is unchanged. */
+#tp-phone .v2-wm-cities { list-style: none; margin: var(--space-6) 0 0; padding: 0; }
+#tp-phone .v2-wm-city { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
+#tp-phone .v2-wm-city + .v2-wm-city { margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--rwc-black-20); }
+#tp-phone .v2-wm-city-n { display: flex; flex-direction: column; margin: 0; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-22); font-weight: var(--rwc-weight-bold); line-height: 1.2; color: var(--rwc-black); }
+#tp-phone .v2-wm-city-p { text-transform: uppercase; color: var(--c-ink-3); }
+#tp-phone .v2-wm-city-s { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 0; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-16); line-height: 22px; color: var(--c-ink-3); }
+#tp-phone .v2-wm-city-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+#tp-phone .v2-wm-city-more { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; background: none; color: var(--c-link); font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-20); font-weight: var(--rwc-weight-bold); line-height: 28px; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+#tp-phone .v2-wm-city-more svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
+@media (hover: hover) { #tp-phone .v2-wm-city-more:hover { text-decoration: underline; text-underline-offset: 4px; } }
+#tp-phone .v2-wm-city-more:active { transform: translateY(1px); }
+/* Plan your 3rd half: the section's foot, a Blue bar edge to edge between 2px Black rules, Off White 30 Bold capitals (large text,
+   3.3:1, AA for its size). Purple on hover, as the Figma buttons */
+#tp-phone .v2-wm-plan { display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; width: calc(100% + 2 * var(--space-5)); min-height: 102px; margin: var(--space-7) calc(-1 * var(--space-5)) 0; padding: var(--space-4) var(--space-5); border: 0; border-block: 2px solid var(--rwc-black); border-radius: 0; background: var(--rwc-blue); color: var(--rwc-off-white); font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-30); font-weight: var(--rwc-weight-bold); line-height: 1.2; text-transform: uppercase; cursor: pointer; transition: background-color .18s var(--ease-out), color .18s var(--ease-out); }
+#tp-phone .v2-wm-plan svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; transition: transform .2s var(--ease-out); }
+@media (hover: hover) { #tp-phone .v2-wm-plan:hover { background: var(--rwc-purple); color: var(--rwc-white); } #tp-phone .v2-wm-plan:hover svg { transform: translateX(3px); } }
+#tp-phone .v2-wm-plan:focus-visible { outline: 2px solid var(--rwc-black); outline-offset: -6px; }
+/* Desktop: the three cities side by side, a 1px Black 20% rule between them; the bar runs to the window's edges */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .v2-wm-cities { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: var(--space-7); }
+  .pv-device #tp-phone .v2-wm-city + .v2-wm-city { margin-top: 0; padding: 0 0 0 var(--space-6); border-top: 0; border-left: 1px solid var(--rwc-black-20); }
+  .pv-device #tp-phone .v2-wm-city:not(:last-child) { padding-right: var(--space-6); }
+  .pv-device #tp-phone .v2-wm-plan { width: calc(100% + 2 * var(--wide-pad) + var(--rail-span, 0px)); margin-inline: calc(-1 * var(--wide-pad)) calc(-1 * (var(--wide-pad) + var(--rail-span, 0px))); margin-top: var(--space-9); }
+}
+/* The match cards are a family of their own after the cities: 52 above their count, not 20 */
+#tp-phone .v2-wm.is-split .v2-wm-cities + .v2-wm-list-wrap .v2-wm-count { margin-top: var(--space-7); }

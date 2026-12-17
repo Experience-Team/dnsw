@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:3611c56104e7 copy:4f01353b5553 */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 1 (v2-), made 2026-12-17 by npm run component:copy. Don't edit: change the master and copy again. master:9df979a21e52 copy:976ae076ba13 */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -67,6 +67,7 @@
   root.innerHTML = '<h2 class="tp-sec-title" id="v2-wm-title">Where the matches are</h2>' +
     '<p class="tp-home-intro" id="v2-wm-intro">Two host cities, three stadiums.</p>' +
     '<div class="v2-wm-map" id="v2-wm-map" role="group" aria-label="Map of the matches in NSW"></div>' +
+    '<ul class="v2-wm-cities" id="v2-wm-cities" aria-label="The host cities"></ul>' +
     '<div class="v2-wm-list-wrap">' +
       '<div class="v2-wm-filters" id="v2-wm-filters" role="group" aria-label="Filter the matches"></div>' +
       '<p class="v2-wm-count" id="v2-wm-count" role="status"></p>' +
@@ -79,7 +80,10 @@
         '</div>' +
       '</div>' +
       '<p class="tp-home-ph v2-wm-sample" id="v2-wm-sample">[Sample: kick-off times and venues are checked against the official schedule before release]</p>' +
-    '</div>';
+    '</div>' +
+    /* Plan your 3rd half, the section's foot (17 Dec 2026, Figma 414:493 and 633:8173): a blue bar edge to edge that goes to the
+       planner, as the bar's own tab does (the page's data-view handler). Figma says "Plan your third half"; the site's wording is kept */
+    '<button type="button" class="v2-wm-plan" data-view="plan">Plan your 3rd half<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></button>';
 
   /* ---------- A match card: both teams' flags, and the team's own matches marked ----------
      Each side of a pool match carries its flag, team picked or not (2 Dec 2026); later rounds have no flags, as their teams
@@ -144,6 +148,27 @@
     current: current, nswOf: nswOf, venues: function () { return VENUES.slice(); }, name: NAME, cityOf: cityOf,
     // a stadium's NSW matches by date, as the list draws them (with Tickets): the layers add-on's stadium sheet shows them
     atVenue: function (v) { return NSW.filter(function (f) { return f.v === v; }); }, card: function (f) { return card(f); }, geo: GEO, tp: tp, esc: esc, reduce: reduce, phone: phone };
+  /* ---------- The host cities (17 Dec 2026, Figma's listing rows, 414:493 and 633:8173) ----------
+     One row per stadium, under the map: the city, the precinct in capitals, the stadium and its count of NSW matches, and
+     Find out more, which opens the stadium's sheet, as its pin on the map does (check 10: the same thing opens the same content).
+     Only the fixtures' own data: the city (cnVenueCity), the precinct (a fixture's p) and the count. Drawn once; the
+     stadium's sheet marks the team picked's matches, so the rows don't change with the team */
+  function renderCities() {
+    var el = $('v2-wm-cities'), SH = window.v2MatchesSheet;
+    el.innerHTML = VENUES.map(function (v) {
+      var ms = NSW.filter(function (f) { return f.v === v; }), f0 = ms[0] || {}, c = VC[v] || cityOf(f0);
+      if (!ms.length) return '';
+      return '<li class="v2-wm-city"><p class="v2-wm-city-n">' + esc(c) + (f0.p && f0.p !== c ? '<span class="v2-wm-city-p">' + esc(f0.p) + '</span>' : '') + '</p>' +
+        '<p class="v2-wm-city-s"><span>' + esc(NAME(v)) + '</span><span class="v2-wm-city-dot" aria-hidden="true"></span><span>' + plural(ms.length, 'match', 'matches') + '</span></p>' +
+        (SH ? '<button type="button" class="v2-wm-city-more" data-v2-wm-city="' + esc(v) + '" aria-haspopup="dialog">Find out more<span class="visually-hidden"> about ' + esc(NAME(v)) + '</span>' +
+          '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>' : '') + '</li>';
+    }).join('');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-v2-wm-city]'); if (!b || !SH) return;
+      SH.open('venue:' + b.getAttribute('data-v2-wm-city'), b);
+    });
+  }
+  renderCities();
   function visible() {
     var ts = picks();
     return NSW.filter(function (f) {
