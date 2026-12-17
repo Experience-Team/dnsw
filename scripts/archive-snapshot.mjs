@@ -154,7 +154,8 @@ function viewerPage(src) {
   once(/var NOTE = \{[^\n]*\};/, `var NOTE = { ${N}: "Archived ${HUMAN}. A frozen copy." };`);
   once(/var frames = \{[^\n]*\}, NS = \[[^\]]*\];/, `var frames = { ${N}: document.getElementById('sh-f${N}') }, NS = [${N}];`);
   once(/var first = asked\(\), hash = location\.hash;/, `var first = ${N}, hash = location.hash;`);
-  once(/var arc = d\.querySelector\('\.pv-arc a, \.v2-arc a'\);/, 'var arc = null; // archived copy: no View archive or View components links, which would lead outside this folder');
+  // 'links = ...' joined the line on 14 Dec 2026 (View on your phone moved into the same rows); both forms are matched
+  once(/var arc = d\.querySelector\('\.pv-arc a, \.v2-arc a'\)(, links = d\.getElementById\('sh-links'\))?;/, "var arc = null$1; // archived copy: no View archive or View components links, which would lead outside this folder");
   return src;
 }
 
