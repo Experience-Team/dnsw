@@ -1891,13 +1891,23 @@
   function sbSummary(g) {
     var going = tp.userMatches().filter(function (m) { return !m.f.a || hasTicket(m); }).length;
     var planned = g.rows.filter(function (r) { var st = dayState(r); return st === 'match' || st === 'used'; }).length;
-    return (going ? going + (going === 1 ? ' match' : ' matches') : 'No matches') + ' \u00b7 ' + planned + ' of ' + g.rows.length + ' days planned';
+    return (going ? going + (going === 1 ? ' match' : ' matches') : 'No matches') + ' \u00b7 ' + planned + ' of ' + g.rows.length + (g.rows.length === 1 ? ' day planned' : ' days planned');
   }
   tp.stayBar = function (tl, setValue, swap) {
     sbTl = tl; sbSet = setValue;
     var strip = tl.querySelector('.tp-tl-strip'), ends = tl.querySelectorAll('.tp-tl-end'), g = stayGrid(), box = strip.querySelector('.v1-tl-blocks');
     ends.forEach(function (e) { if (e.dataset.o === undefined) e.dataset.o = e.textContent; });
-    if (!g) { strip.classList.remove('v1-stay-on'); if (box) box.innerHTML = ''; ends.forEach(function (e) { e.textContent = e.dataset.o; }); sbLast = ''; return; }
+    var bar = tl.querySelector('.tp-tl-bar'), lab = document.getElementById('tp-tl-label');
+    if (!g) {
+      strip.classList.remove('v1-stay-on'); tl.classList.remove('v1-prog'); if (bar) bar.removeAttribute('aria-label');
+      if (box) box.innerHTML = ''; ends.forEach(function (e) { e.textContent = e.dataset.o; }); sbLast = ''; return;
+    }
+    /* The progress bar (17 Dec 2026, Mopo): once the days are set the closed bar is a box a day (the match black, ideas orange,
+       free days empty), the days planned, and one full-width button, Organise and share your plan. No teams: the label says
+       Your plan, which the open plan's head shows too */
+    tl.classList.add('v1-prog');
+    if (lab && lab.textContent !== 'Your plan') lab.textContent = 'Your plan';
+    if (bar && !bar.querySelector('.v1-prog-cta')) bar.insertAdjacentHTML('beforeend', '<span class="v1-prog-n" aria-hidden="true"></span><span class="v1-prog-cta" aria-hidden="true">Organise and share your plan</span>');
     if (!box) { box = document.createElement('span'); box.className = 'v1-tl-blocks'; strip.appendChild(box); }
     strip.classList.add('v1-stay-on');
     var h = '', n = 0, cls = [];
@@ -1912,8 +1922,12 @@
     }
     var d1 = dayLabel(g.a).split(' ').slice(1).join(' '), d2 = dayLabel(g.z).split(' ').slice(1).join(' ');
     if (ends[0]) ends[0].textContent = d1; if (ends[1]) ends[1].textContent = d2;
-    var txt = sbSummary(g);
+    var txt = sbSummary(g), pn = bar && bar.querySelector('.v1-prog-n');
     setValue(txt);
+    // One line under the boxes, from their left edge, so it sits with them however short the stay: the days and how many are
+    // planned (the matches show as black boxes)
+    if (pn) { var t0 = trip() || {}; pn.textContent = (t0.from && t0.to ? tp.isoRange(t0.from, t0.to) + ' \u00b7 ' : '') + txt.split(' \u00b7 ').pop(); }
+    if (bar) bar.setAttribute('aria-label', 'Your plan: ' + txt + '. Organise and share your plan');
     if (txt !== sbLast) {
       sbLast = txt;
       var v = document.getElementById('tp-tl-value'); if (swap && v && v.animate && !reduce.matches) v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
