@@ -156,6 +156,9 @@ function viewerPage(src) {
   once(/var first = asked\(\), hash = location\.hash;/, `var first = ${N}, hash = location.hash;`);
   // 'links = ...' joined the line on 14 Dec 2026 (View on your phone moved into the same rows); both forms are matched
   once(/var arc = d\.querySelector\('\.pv-arc a, \.v2-arc a'\)(, links = d\.getElementById\('sh-links'\))?;/, "var arc = null$1; // archived copy: no View archive or View components links, which would lead outside this folder");
+  // The Last updated badge (14 Dec 2026) reads last-updated.json, which the deploy writes beside the live viewer only: a
+  // frozen copy has no deploy time of its own, and its line under the tab already says when it was archived
+  once(/if \(window\.fetch\) fetch\('last-updated\.json'/, "if (false) fetch('last-updated.json'");
   return src;
 }
 
