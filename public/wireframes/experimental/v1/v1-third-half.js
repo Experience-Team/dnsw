@@ -920,19 +920,19 @@
       return irRow(i.sp.name, wid, i.sp.name, 'Watch zone \u00b7 shows ' + matchName(i.m.f) + ' \u00b7 ' + i.tt + ' from ' + i.near, addBtn(wid, i.sp.name + ' on ' + dayLabel(d)));
     }
     var key = 'i:' + i.id + '@' + d, tt = ideaTT(i);
-    ITEMS[key] = c && c.slots ? ilItemFor(i, c) : { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(d) };
-    return irRow(i.img || i.title, 'idea:' + key, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), i.area !== 'City' ? i.area : '', tt].filter(Boolean).join(' \u00b7 '), addBtn(key, i.title + ' on ' + dayLabel(d)), tightNote(i, d, c && c.slots ? slotDays(c).length : 0));
+    ITEMS[key] = c && c.slots ? ilItemFor(i, c) : { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: durL(i.dur) || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(d) };
+    return irRow(i.img || i.title, 'idea:' + key, i.title, [durL(i.dur) || (i.kind === 'half' ? 'Half day' : 'Day trip'), i.area !== 'City' ? i.area : '', tt].filter(Boolean).join(' \u00b7 '), addBtn(key, i.title + ' on ' + dayLabel(d)), tightNote(i, d, c && c.slots ? slotDays(c).length : 0));
   }
   // In the plan's ideas sheet (open) the card's main part is a button that shows the idea's details in the sheet
   function ideaCard(i, d, open, c) {
     if (i.watch) return watchCard(i, d);
-    var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), type = i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city];
-    var tt = ideaTT(i), why = 'Fits ' + (c && c.when ? c.when : dl) + (i.sample ? ' · ' + (tt || i.dur) : (tt ? ' · ' + tt : '') + ' · ' + howLine(i));
+    var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), type = i.sample ? durL(i.dur) + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city];
+    var tt = ideaTT(i), why = 'Fits ' + (c && c.when ? c.when : dl) + (i.sample ? ' · ' + (tt || durL(i.dur)) : (tt ? ' · ' + tt : '') + ' · ' + howLine(i));
     // In the ideas sheet the day is the heading, so the line leads with how to get there and how long, then distance:
     // 25 min walk from Surry Hills, or 40 min – 1.5 hr away from it (the details give the full wording)
-    if (open) why = i.sample ? [i.dur, tt || i.area].join(' · ') : (i.dest ? howLine(i) + (tt ? ' · ' + tt : '') : (i.car ? 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from : i.how.mode + ' from ' + i.how.from + (i.how.mins ? ', ' + mins(i.how.mins) : ', ' + TBC_L)) + (tt ? ' · ' + tt : ''));
+    if (open) why = i.sample ? [durL(i.dur), tt || i.area].join(' · ') : (i.dest ? howLine(i) + (tt ? ' · ' + tt : '') : (i.car ? 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from : i.how.mode + ' from ' + i.how.from + (i.how.mins ? ', ' + mins(i.how.mins) : ', ' + TBC_L)) + (tt ? ' · ' + tt : ''));
     // With a placement (the one ideas engine, 30 Nov 2026) an Add from this card goes into that day's free block
-    ITEMS[key] = c && c.slots ? ilItemFor(i, c) : { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
+    ITEMS[key] = c && c.slots ? ilItemFor(i, c) : { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: durL(i.dur) || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     return '<article class="tp-pc tp-idea' + (open ? ' tp-idea--open' : '') + '" data-id="' + esc(key) + '">' + (open ? '<button type="button" class="tp-pc-main" data-idea-open="' + esc(key) + '">' : '<button type="button" class="tp-pc-main" data-open="idea:' + esc(key) + '" aria-haspopup="dialog">') +
       '<span class="ph-img tp-pc-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span><span class="tp-pc-body"><span class="tp-pc-title' + (i.placeholder ? ' provenance-gap' : '') + '">' + esc(i.title) + '</span>' +
       '<span class="tp-pc-type">' + esc(type) + '</span>' +
@@ -959,14 +959,14 @@
     // added from its details in the day sheet it took one day)
     var fit0 = ITEMS[key] && ITEMS[key].slots ? null : ideasForDay(d).filter(function (x) { return x.i === i; })[0];
     if (fit0 && fit0.c && fit0.c.slots) ITEMS[key] = ilItemFor(i, fit0.c);
-    else if (!(ITEMS[key] && ITEMS[key].slots)) ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
+    else if (!(ITEMS[key] && ITEMS[key].slots)) ITEMS[key] = { id: id, kind: 'place', idea: i.kind, title: i.title, kindLabel: durL(i.dur) || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dl };
     // The sheet's contents are the idea-sheet component's (masters/idea-sheet, 2 Dec 2026): this page gives it the text and its Add
     var title = i.dest && i.dest.place || i.title;
     return IS.body({
       img: i.img || i.title, imgLabel: IMG(i.title), title: i.title, titleGap: !!i.placeholder,
-      kind: i.sample ? i.dur + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city],
+      kind: i.sample ? durL(i.dur) + ' · ' + i.area : (i.kind === 'half' ? 'Half-day idea' : 'Day trip') + ' · ' + CITY[i.city],
       add: pile ? pileBtn(i) : pmAddBtn(key, i.title + ' on ' + dl),
-      fit: pile ? capFirst(i.dur || (i.kind === 'half' ? 'half a day' : 'a whole day')) + (tt ? ', ' + tt : '') + '.' : 'Fits ' + dl + (i.dur ? ': ' + i.dur.toLowerCase() : i.kind === 'half' ? ': it takes about half the day' : ': it takes the whole day') + (tt ? ', ' + tt : '') + '.',
+      fit: pile ? capFirst(durL(i.dur) || (i.kind === 'half' ? 'half a day' : 'a whole day')) + (tt ? ', ' + tt : '') + '.' : 'Fits ' + dl + (i.dur ? ': ' + durL(i.dur).toLowerCase() : i.kind === 'half' ? ': it takes about half the day' : ': it takes the whole day') + (tt ? ', ' + tt : '') + '.',
       getting: '<span class="provenance-gap">' + esc(howLine(i)) + '</span>' + (i.dest && i.dest.getting ? '<span class="provenance-gap tp-idea-get">' + esc(i.dest.getting) + '</span>' : '') + (i.car ? '<br><span class="provenance-gap">No car? Ridgeline Tours runs a guided day from ' + esc(i.how.from) + '.</span>' : ''),
       // A town or suburb has no opening hours or price: the rows are left out (§19 empty state); other ideas keep them
       facts: i.dest ? '' : '<div class="tp-placeholder"><dt>Opening hours</dt><dd><span class="provenance-gap">[Opening hours to come]</span></dd></div>' +
@@ -1579,7 +1579,7 @@
     var cur = pickSel.c && !pickSel.c.reason ? pickSel.c : null;
     var span = []; if (cur) for (var sd = 0; sd < n; sd++) span.push(cur.d + sd);
     var intro = need === 'two' ? 'It takes ' + numWord(n) + ' free days in a row.' : need === 'full' ? 'It takes a whole free day.' : 'It takes a morning, a daytime or a night.';
-    var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(i.title) + '</h3><p class="v1-pc-p">' + esc(i.dur || '') + '. ' + intro + '</p>';
+    var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(i.title) + '</h3><p class="v1-pc-p">' + esc(durL(i.dur) || '') + '. ' + intro + '</p>';
     // How long a two-days-or-more idea runs (9 Dec 2026, asked for): from two days up to the longest run of free days
     if (room > 2) h += '<div class="v1-stp v1-pc-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-pc-step="-1" aria-label="One day fewer"' + (n > 2 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
       '<output class="v1-stp-v" aria-live="polite">' + n + ' days</output>' +
@@ -1697,6 +1697,8 @@
   /* Night ideas (12 Dec 2026, asked for: a free Night had nothing to add). An idea, or an item added from one, that lasts a Night
      takes a half's room but only ever a day's Night; the other half-day ideas keep Morning and Daytime */
   function nightOnly(x) { return !!x && x.dur === 'Night'; }
+  // How long an idea takes, as people read it (17 Dec 2026, day fullness): a Night idea is a quick one, in the evening
+  function durL(x) { return x === 'Night' ? 'Quick, evenings only' : x; }
   function halfParts(x, night) { return nightOnly(x) ? ['ev'] : night ? ['am', 'pm', 'ev'] : ['am', 'pm']; }
   function gridFree(g) { var n = 0; g.rows.forEach(function (r) { if (r.am.s === 'free') n++; if (r.pm.s === 'free') n++; }); return n; }
   // The day with its date, as suggestions say it (30 Nov 2026): "Thu 14 Oct", and two days "Thu 14 and Fri 15 Oct"
@@ -1770,7 +1772,7 @@
   }
   tp.ideasForDay = ideasForDay;
   function itemNeed(it) { return ilNeed({ dur: it.dur || it.kindLabel }); }
-  function ilItem(i, c) { return { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: i.dur || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(c.d), slots: c.slots, area: i.area, when: c.when, need: ilNeed(i), dur: i.dur }; }
+  function ilItem(i, c) { return { id: 'i:' + i.id, kind: 'place', idea: i.kind, title: i.title, kindLabel: durL(i.dur) || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(c.d), slots: c.slots, area: i.area, when: c.when, need: ilNeed(i), dur: i.dur }; }
   /* When the days change (3 Dec 2026, asked for: a tester moved their arrival day and an idea stayed on the old one, "outside
      your days"): every added idea whose morning or afternoon is no longer free inside the new days is placed again by the same
      engine, on the first free day that fits (one in the same area first), or goes to Saved, not placed yet when none does. An
@@ -1786,7 +1788,7 @@
       if (ok) return;
       var iid = it.id.slice(2), idea = IDEAS.filter(function (x) { return x.id === iid; })[0];
       var c = idea ? ilFit(idea, g, slotDays(it).length) : null;
-      if (c && !c.reason) { it.day = dayLabel(c.d); it.slots = c.slots; it.when = c.when; delete it.opt; it.kindLabel = idea.dur || it.kindLabel.replace(/ · option$/, ''); }
+      if (c && !c.reason) { it.day = dayLabel(c.d); it.slots = c.slots; it.when = c.when; delete it.opt; it.kindLabel = durL(idea.dur) || it.kindLabel.replace(/ · option$/, ''); }
       else { it.day = ''; it.unplaced = true; delete it.slots; delete it.when; delete it.opt; }
     });
   }
@@ -1835,7 +1837,7 @@
     var inPile = ilLiked.indexOf(i.id) > -1, onDay = added('i:' + i.id), tt = ideaTT(i), where = i.area && i.area !== 'City' ? i.area : '';
     // Its details open with Add to your pile (ideaDetail, pile); one already on a day opens at that day, with Added
     var g = stayGrid(), it = addedItem('i:' + i.id), d = it ? tp.dayOf(it.day) : g ? g.a : 0, key = 'i:' + i.id + '@' + d;
-    var meta = [i.dur, where || tt].filter(Boolean).join(' \u00b7 ');
+    var meta = [durL(i.dur), where || tt].filter(Boolean).join(' \u00b7 ');
     var plus = onDay ? '<span class="v1-bo-plus is-in" aria-hidden="true">\u2713</span><span class="visually-hidden">' + esc(i.title) + ' is in your plan</span>'
       : boPlus(i.id, inPile, inPile ? 'Take ' + i.title + ' out of your pile' : 'Add ' + i.title + ' to your pile', 'data-bo-plus="' + esc(i.id) + '"');
     return '<li class="v1-bo-c" data-bo="' + esc(i.id) + '"><button type="button" class="v1-bo-main" data-open="idea:' + esc(key) + '" aria-haspopup="dialog">' +
@@ -1893,10 +1895,27 @@
     if (ps.indexOf('used') > -1) return 'used';
     return ps.every(function (x) { return x === 'off'; }) ? 'off' : 'free';
   }
+  /* Day fullness (17 Dec 2026, Mopo: a day fills up like a glass). How much of a day's time is taken, by the match and by
+     ideas, out of the time they have that day: a morning and a daytime count two fifths each and a night one fifth, and time
+     they're travelling or away doesn't count. The plan bar's boxes fill by it and the plan's percentage adds it up */
+  var FW = { am: 0.4, pm: 0.4, ev: 0.2 };
+  // A match takes two fifths of its day, getting there and back included, whichever part it kicks off in; ideas fill the rest
+  // in proportion to the free time it leaves. m and u are shares of the day (0 to 1); cap is how much of the day they have
+  var MATCH_SHARE = 0.4;
+  function dayFill(r) {
+    var cap = 0, free = 0, used = 0, match = false;
+    ['am', 'pm', 'ev'].forEach(function (b) { var st = r[b].s; if (st === 'off') return; cap += FW[b]; if (st === 'match') match = true; else { free += FW[b]; if (st === 'used') used += FW[b]; } });
+    var m = match ? MATCH_SHARE : 0, u = free ? used / free * (1 - m) : 0;
+    return { cap: cap, m: m, u: u };
+  }
+  function planPct(g) {
+    var cap = 0, got = 0; g.rows.forEach(function (r) { var f = dayFill(r); cap += f.cap; got += (f.m + f.u) * f.cap; });
+    return cap ? Math.round(got / cap * 100) : 0;
+  }
+  tp.dayFill = function (d) { var g = IDEAS.length ? stayGrid() : null, r = g && g.rows.filter(function (x) { return x.d === d; })[0]; return r ? dayFill(r) : null; };
   function sbSummary(g) {
     var going = tp.userMatches().filter(function (m) { return !m.f.a || hasTicket(m); }).length;
-    var planned = g.rows.filter(function (r) { var st = dayState(r); return st === 'match' || st === 'used'; }).length;
-    return (going ? going + (going === 1 ? ' match' : ' matches') : 'No matches') + ' \u00b7 ' + planned + ' of ' + g.rows.length + (g.rows.length === 1 ? ' day planned' : ' days planned');
+    return (going ? going + (going === 1 ? ' match' : ' matches') : 'No matches') + ' \u00b7 Your plan is ' + planPct(g) + '% full';
   }
   tp.stayBar = function (tl, setValue, swap) {
     sbTl = tl; sbSet = setValue;
@@ -1918,19 +1937,24 @@
     var h = '', n = 0, cls = [];
     // One square a day, 12px (14 Dec 2026, round 2 testing; it was three marks a day, morning, daytime and night): a match day,
     // a day with something planned, a free day, or a day away or unavailable
-    g.rows.forEach(function (r) { var st = dayState(r); cls.push(st); h += '<i class="v1-tl-b is-' + st + '" style="--i:' + Math.min(n++, 14) + '"></i>'; });
+    // Each box fills from the bottom like a glass (17 Dec 2026): black for the match, orange for ideas, by how much of the day they take
+    g.rows.forEach(function (r) {
+      var st = dayState(r), f = dayFill(r), pc = function (x) { return Math.round(x * 100); };
+      cls.push(st + pc(f.u));
+      h += '<i class="v1-tl-b is-' + st + '" style="--i:' + Math.min(n++, 14) + ';--m:' + pc(f.m) + '%;--u:' + pc(f.m + f.u) + '%"></i>';
+    });
     tl.style.setProperty('--tl-n', n); // on a desktop the squares keep their size and the end date follows them
     if (box.innerHTML !== h) {
       box.innerHTML = h;
-      sbNewIdx = []; cls.forEach(function (c, k) { if (c === 'used' && sbPrevCls[k] !== undefined && sbPrevCls[k] !== 'used') sbNewIdx.push(k); });
+      sbNewIdx = []; cls.forEach(function (c, k) { if (/^(used|match)/.test(c) && sbPrevCls[k] !== undefined && sbPrevCls[k] !== c) sbNewIdx.push(k); });
       sbPrevCls = cls; if (sbFx) fxApply();
     }
     var d1 = dayLabel(g.a).split(' ').slice(1).join(' '), d2 = dayLabel(g.z).split(' ').slice(1).join(' ');
     if (ends[0]) ends[0].textContent = d1; if (ends[1]) ends[1].textContent = d2;
     var txt = sbSummary(g), pn = bar && bar.querySelector('.v1-prog-n');
     setValue(txt);
-    // One line under the boxes, from their left edge, so it sits with them however short the stay: the days and how many are
-    // planned (the matches show as black boxes)
+    // One line under the boxes, from their left edge, so it sits with them however short the stay: the days and how full the
+    // plan is (the matches show black in the boxes)
     if (pn) { var t0 = trip() || {}; pn.textContent = (t0.from && t0.to ? tp.isoRange(t0.from, t0.to) + ' \u00b7 ' : '') + txt.split(' \u00b7 ').pop(); }
     if (bar) bar.setAttribute('aria-label', 'Your plan: ' + txt + '. Organise and share your plan');
     if (txt !== sbLast) {
@@ -2095,7 +2119,7 @@
   }
   function dayFitRow(r) {
     var i = r.x.i;
-    return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + r.d, i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
+    return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + r.d, i.title, [durL(i.dur) || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
       '<button type="button" class="tp-add" data-pd-add="' + esc(i.id) + '" data-pd-day="' + r.d + '"><span aria-hidden="true">' + addLabel(false, 'Add') + '</span><span class="visually-hidden">Add ' + esc(i.title) + ', ' + esc(dayLabel(r.d)) + '</span></button>', tightNote(i, r.d, r.x.c && r.x.c.slots ? slotDays(r.x.c).length : 0));
   }
   /* A free Night always gets some of the rows (12 Dec 2026, asked for: Fri 8 Oct's Night had nothing to add): up to two Night
@@ -2122,7 +2146,7 @@
     var rest = !planned ? [] : IDEAS.filter(function (i) { return !i.watch && !has[i.id] && !added('i:' + i.id) && ilNeed(i) !== 'two' && ilAllCands(i, g).length; })
       .sort(function (a, b) { return (a.city === base ? 0 : 1) - (b.city === base ? 0 : 1) || ilFastest(a) - ilFastest(b) || a.title.localeCompare(b.title); }).slice(0, Math.max(0, max - fits.length));
     return { fit: fits.map(dayFitRow).join(''), other: rest.map(function (i) {
-      return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + days[0], i.title, [i.dur || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
+      return irRow(i.img || i.title, 'idea:i:' + i.id + '@' + days[0], i.title, [durL(i.dur) || (i.kind === 'half' ? 'Half day' : 'Day trip'), ideaTT(i) || i.area].filter(Boolean).join(' \u00b7 '),
         '<button type="button" class="rb-act pd-o-b" data-open="ideaday:' + esc(i.id) + '" aria-haspopup="dialog">Choose a day<span class="visually-hidden"> for ' + esc(i.title) + '</span></button>');
     }).join('') };
   };
@@ -2207,7 +2231,7 @@
     h += '<p class="v1-so-count" id="v1-so-count">' + (list.length === 1 ? 'Last one' : list.length + ' left') + (sortDone ? ' \u00b7 ' + sortDone + ' sorted' : '') + '</p>';
     h += '<div class="v1-so-deck">' + (list.length > 1 ? '<span class="v1-so-under" aria-hidden="true"></span>' : '') + '<div class="v1-so-card" data-so="' + esc(i.id) + '">';
     h += '<button type="button" class="v1-so-main" data-open="idea:i:' + esc(i.id) + '@' + (c ? c.d : g.a) + '" aria-haspopup="dialog"><span class="ph-img v1-so-img"' + imgKey(i.img || i.title) + ' aria-hidden="true"></span>' +
-      '<span class="v1-so-n">' + esc(i.title) + '</span><span class="v1-so-m">' + esc([i.dur, i.area && i.area !== 'City' ? i.area : ''].filter(Boolean).join(' \u00b7 ')) + '</span></button>';
+      '<span class="v1-so-n">' + esc(i.title) + '</span><span class="v1-so-m">' + esc([durL(i.dur), i.area && i.area !== 'City' ? i.area : ''].filter(Boolean).join(' \u00b7 ')) + '</span></button>';
     if (c) h += '<div class="v1-so-fit"><p class="v1-so-fh">' + (isBest ? 'Best fit: ' : '') + esc(c.when) + (c.opt ? ' as an option' : '') + '</p><p class="v1-so-why">' + esc(sortWhy(i, c, g)) + '</p></div>' +
       '<button type="button" class="v1-pc-ok v1-so-put" data-so-put>Put on ' + esc(n > 1 ? c.when : dayLabel(c.d)) + '</button>';
     else h += '<div class="v1-so-fit"><p class="v1-so-fh">Nothing fits yet</p><p class="v1-so-why">' + esc(ilReason(ilNeed(i), g, nightOnly(i))) + '. Make room in Your plan, or leave it for later.</p></div>';
@@ -2271,7 +2295,7 @@
     if (d.bdStayOpen !== undefined) { bdStayOpen = !bdStayOpen; renderBlk(bdStayOpen ? '[data-bd-stay="1"]' : '[data-bd-stay-open]'); return; }
     if (d.pdAdd) {
       var pi = IDEAS.filter(function (x) { return x.id === d.pdAdd; })[0], px = pi && ideasForDay(+d.pdDay).filter(function (x) { return x.i === pi; })[0]; if (!px) return;
-      var pit = px.c && px.c.slots ? ilItemFor(pi, px.c) : { id: 'i:' + pi.id, kind: 'place', idea: pi.kind, title: pi.title, kindLabel: pi.dur || (pi.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(pi), day: dayLabel(+d.pdDay) };
+      var pit = px.c && px.c.slots ? ilItemFor(pi, px.c) : { id: 'i:' + pi.id, kind: 'place', idea: pi.kind, title: pi.title, kindLabel: durL(pi.dur) || (pi.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(pi), day: dayLabel(+d.pdDay) };
       tp.addItem(pit); render(true);
       tp.say(pi.title + ' added to your plan on ' + (px.c && px.c.when || dayLabel(+d.pdDay)) + '. ' + state.added.length + ' added.');
       renderBlk('[data-bd-it^="' + CSS.escape('i:' + pi.id + '@') + '"]'); return;

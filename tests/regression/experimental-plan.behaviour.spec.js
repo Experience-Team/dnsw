@@ -332,7 +332,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     await pd.locator('[data-pd-add]').first().click();
     // 12 Dec 2026: its Night is still free, so only Night ideas still fit; one of them fills it
     await expect(pd.locator('.pd-ideas:not(.pd-other) li')).toHaveCount(6);
-    await expect(pd.locator('.pd-ideas:not(.pd-other) li', { hasText: /Night ·/ })).toHaveCount(6);
+    await expect(pd.locator('.pd-ideas:not(.pd-other) li', { hasText: /Quick, evenings only ·/ })).toHaveCount(6);
     await pd.locator('.pd-ideas:not(.pd-other) [data-pd-add]').first().click();
     await expect(pd.locator('#pd-ideas-h')).toHaveCount(0);              // the day is full: nothing left to Add
     await expect(pd.locator('#pd-other-h')).toHaveText('For another day');
@@ -385,7 +385,7 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect(await used()).toBe(1);
     await page.locator('[data-pc-ok]').click();
     expect(await used()).toBe(1);   // still one block used
-    await expect(page.locator('#tp-tl-toggle')).toContainText(/\d of \d+ days planned/);
+    await expect(page.locator('#tp-tl-toggle')).toContainText(/Your plan is \d+% full/);
     await expect(page.locator('#tp-tl-badge')).toHaveCount(0);
   });
 
@@ -927,19 +927,20 @@ test.describe('Phase 2: one current stay and one set of days', () => {
   async function mentions(page) {
     return page.evaluate((src) => {
       const R = new RegExp(src), hits = [];
+      const dec = (v) => { try { return decodeURIComponent(v); } catch (e) { return v; } };   // plain text with a % in it (Your plan is 20% full)
       // Not the stay or the days: Surry Hills as an idea on Home's map, in the getting-around note and in the list of places to
       // stay; and 13 Oct as a plain date in a calendar or as a day on the plan's calendar
       const fine = (el, v) => el.closest('.ex-wm-dot, .tp-fr-p, .tp-place-opt') || (el.closest('.tp-cal-d, .v1-pc-d') && /^\w{3} 13 Oct(, outside your days)?$/.test(v));
       const walk = (n) => {
         if (n.nodeType === 3) { if (R.test(n.data) && n.parentElement.checkVisibility() && !fine(n.parentElement, n.data.trim())) hits.push('text: ' + n.data.trim()); return; }
         if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE)$/.test(n.tagName)) return;
-        if (n.checkVisibility()) for (const a of ['aria-label', 'href', 'title', 'data-why']) { const v = n.getAttribute(a); if (v && R.test(decodeURIComponent(v)) && !fine(n, v)) hits.push(a + ': ' + v); }
+        if (n.checkVisibility()) for (const a of ['aria-label', 'href', 'title', 'data-why']) { const v = n.getAttribute(a); if (v && R.test(dec(v)) && !fine(n, v)) hits.push(a + ': ' + v); }
         n.childNodes.forEach(walk);
       };
       walk(document.getElementById('tp-phone'));
       const sh = window.__shares[window.__shares.length - 1];
       sh.formats.forEach((f) => { if (R.test(f.text())) hits.push('copied ' + f.id); });
-      for (const k of ['table', 'cal', 'places', 'route', 'share']) { const v = JSON.stringify(sh[k]()); if (R.test(decodeURIComponent(v))) hits.push(k); }
+      for (const k of ['table', 'cal', 'places', 'route', 'share']) { const v = JSON.stringify(sh[k]()); if (R.test(dec(v))) hits.push(k); }
       // The link is a short code (10 Dec 2026); what it opens is the record this browser kept under that code
       const code = new URL(sh.link()).searchParams.get('p');
       const kept = JSON.parse(localStorage.getItem('tp-links-v1') || '[]').filter((x) => x.c === code)[0];
@@ -1278,10 +1279,10 @@ test.describe('Phase 2: the progress plan bar (17 Dec 2026)', () => {
       expect(m.h).toBe(h);
       expect(m.n).toBe(1);
       expect(m.w).toBe(40);
-      expect(m.line).toBe('16 Oct \u00b7 1 of 1 day planned');
+      expect(m.line).toMatch(/^16 Oct \u00b7 Your plan is \d+% full$/);
       expect(m.ctaGap).toBeGreaterThanOrEqual(16);
       if (h === 124) { expect(m.ctaL).toBe(16); expect(m.ctaR).toBe(16); }   // full width on a phone
-      await expect(page.locator('#tp-tl-toggle')).toHaveAttribute('aria-label', 'Your plan: 1 match \u00b7 1 of 1 day planned. Organise and share your plan');
+      await expect(page.locator('#tp-tl-toggle')).toHaveAttribute('aria-label', /^Your plan: 1 match \u00b7 Your plan is \d+% full\. Organise and share your plan$/);
       await toPlanWith(page, ['Wales', 'Fiji', 'Italy', 'France', 'Australia', 'England'], 'Fri 1 Oct', 'Sat 13 Nov');
       await settled(page);
       m = await measure();
@@ -1547,7 +1548,7 @@ test.describe('Phase 2: ideas for a free Night', () => {
     await settled(page);
     const pd = page.locator('#tp-pm .pd');
     await expect(pd.locator('.v1-bd-b .v1-bd-l')).toHaveText(['Before the match', 'Daytime', 'Night']);
-    const nights = pd.locator('.pd-ideas li', { hasText: /Night ·/ });
+    const nights = pd.locator('.pd-ideas li', { hasText: /Quick, evenings only ·/ });
     await expect(nights).toHaveCount(2);
     const id = await nights.first().locator('[data-pd-add]').getAttribute('data-pd-add');
     await nights.first().locator('[data-pd-add]').click();
@@ -1567,12 +1568,12 @@ test.describe('Phase 2: ideas for a free Night', () => {
     await settled(page);
     const pd = page.locator('#tp-pm .pd');
     await expect(pd.locator('.pd-k').first()).toHaveText('Watch day');
-    await expect(pd.locator('.pd-ideas li', { hasText: /Night ·/ })).toHaveCount(0);
+    await expect(pd.locator('.pd-ideas li', { hasText: /Quick, evenings only ·/ })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await settled(page);
     await page.locator('#pc .v1-pc-d[data-z="8"]').click();
     await settled(page);
-    await expect(pd.locator('.pd-ideas li', { hasText: /Night ·/ })).toHaveCount(2);
+    await expect(pd.locator('.pd-ideas li', { hasText: /Quick, evenings only ·/ })).toHaveCount(2);
   });
 });
 
