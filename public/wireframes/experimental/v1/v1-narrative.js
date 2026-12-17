@@ -1,9 +1,8 @@
 /* The narrative plan page (27 Nov 2026), sandbox only. The trip map was rebuilt the same day: one drawn, interactive map (see
    "The trip map" below and ex-nsw-basemap.js); the full-screen day-by-day map no longer opens from it. Once the three questions are answered, the Plan tab reads the way a
    NSW travel expert would talk the trip through: two opening sentences (the dates and matches, then where they are staying,
-   each bracketed part a control), one trip map under them, then the days in date order. The days are the existing Around
-   your matches list (v1-third-half.js, renderThird), every day open; this file supplies the sentences, the map and the match
-   day block (tp.narMatchBody). Transport, route, address and place-to-stay details here are sample data, marked in pink with Annotations on. */
+   each bracketed part a control) and one trip map under them. Since 17 Dec 2026 the board of ideas follows (v1-third-half.js,
+   renderThird); the day-by-day match blocks are gone, as the days are organised in Your plan. Transport, route, address and place-to-stay details here are sample data, marked in pink with Annotations on. */
 (function () {
   'use strict';
   // One name per venue (3 Dec 2026): the name shown is cnVenueName in concepts-fixtures.js; the fixture's own name stays the key.
@@ -457,12 +456,9 @@
     glide(to, 420);
   });
 
-  /* ---- Back to [day]: after Show on map has brought them up here ---- */
-  function backSet(b) {
-    var blk = b.closest('.v1-nar-blk'), d = blk ? parseInt(String(blk.dataset.blk).replace(/^\D+/, ''), 10) : NaN;
-    back = { top: body.scrollTop, opener: b, label: isNaN(d) ? 'where you were' : K.dayLabel(d) };
-    backEl.querySelector('span').textContent = 'Back to ' + back.label; backEl.hidden = false;
-  }
+  /* ---- Back to [day]: after Show on map brought them up here. Nothing sets it since the match day blocks left the page
+     (17 Dec 2026); the button and its handling go in the catch-up tidy ---- */
+
   function backClear() { back = null; backEl.hidden = true; }
   backEl.addEventListener('click', function () {
     if (!back) return;
@@ -591,135 +587,8 @@
   });
   third.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.narDay !== undefined) { highlight(b.dataset.narDay); return; }
     if ((b.dataset.clPick || b.dataset.clDone) && tp.clashClick && tp.clashClick(b, function (fs) { tp.render(true, fs); })) return;
-    // Show on map and Show route on map go up to the map (their labels say so) and leave a way back to the day on it
-    if (b.dataset.narRoute !== undefined || b.dataset.narOnmap !== undefined) { backSet(b); light(b.dataset.narRoute !== undefined ? b.dataset.narRoute : b.dataset.narOnmap, true); scrollTo(swEl, 12); return; }
-    if (b.dataset.narTab !== undefined) { var p = b.dataset.narTab.split('|'); state.tab[p[0]] = p[1]; tp.render(true, '[data-nar-tab="' + CSS.escape(b.dataset.narTab) + '"]'); return; }
-    if (b.dataset.narMore !== undefined) { state.more[b.dataset.narMore] = !state.more[b.dataset.narMore]; tp.render(true, '[data-nar-more="' + CSS.escape(b.dataset.narMore) + '"]'); return; }
   });
-
-  /* ---------- A match day: the places near the ground (food and things to do) ---------- */
-  function cardData(tab, m, f) {
-    var wd = K.weekdayOf(m.day), out = [];
-    var want = tab === 'food' ? 'food_and_drink' : 'attraction';
-    K.products().filter(function (p) { return p.distance_to_venue && p.distance_to_venue.venue_ref === f.v && p.type === want; }).forEach(function (p) {
-      var o = K.hoursOn(p, wd); if (!o) return;
-      var id = K.registerProduct(p, m, o);
-      out.push({ km: p.distance_to_venue.km, id: id, title: p.title, img: p.title, kind: K.ptype[p.type] || 'Product', why: K.travel(p.distance_to_venue), open: id });
-    });
-    var POI = window.cnMapPoi && window.cnMapPoi.pois || [];
-    POI.filter(function (q) { return q.near === f.v && q.open.indexOf(wd) > -1 && (tab === 'food' ? q.cat === 'Food and drink' : q.cat !== 'Food and drink'); }).forEach(function (q) {
-      var key = K.registerPoi(q, f);
-      out.push({ km: 9, id: key, title: q.title, img: q.title, kind: q.cat, why: q.area, open: 'poi:' + q.id });
-    });
-    return out.sort(function (a, b) { return (a.km || 9) - (b.km || 9) || a.title.localeCompare(b.title); });
-  }
-  // A place near the ground as the plan's compact idea row (3 Dec 2026, Experimental: it was a half-width rounded card)
-  function cardHtml(c, f) { return K.irRow(c.img, c.open, c.title, [c.kind, c.why].filter(Boolean).join(' \u00b7 '), K.addBtn(c.id, c.title + ' on ' + f.d)); }
-  function kickText(f) { return f.k ? 'Kick-off ' + esc(f.k) + '.' : 'Kick-off time to be confirmed.'; }
-  function sentence(m) {
-    var f = m.f;
-    return '<p class="v1-md-s">Your <button type="button" class="v1-nar-b" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(K.matchName(f)) + '</button> is at ' + esc(VN(f.v)) + ', ' + esc(f.p) + '. ' + kickText(f) + '</p>';
-  }
-  /* ---------- A match day as the story of the day (30 Nov 2026, Experimental) ----------
-     One opening sentence, then a timeline in time order: a moment per dot, a small grey time label above each, plain sentences
-     with underlined tappable words. Kick-off is the only filled dot, in a light grey box. Moments sit relative to kick-off:
-     an earlier match to watch on the big screen (state B, v1-third-half.js), time near the stadium, the build-up at the fan zone,
-     kick-off, then after the match. A kick-off before 3pm turns it round: the build-up in the morning, kick-off, then the
-     afternoon and evening. Every sentence says only what the data supports: a missing fact drops its clause, and no time is
-     made up (the build-up's "From" time is the fan zone's opening time, or kick-off less 2.5 hr rounded down to the hour, as
-     briefed). Travel, walk times and fan zone hours are sample data. */
-  tp.narTimeline = true;
-  var TV = window.v1Travel || null;
-  function clock(mins) { var h = Math.floor(mins / 60) % 24, mm = mins % 60; return ((h % 12) || 12) + (mm ? ':' + (mm < 10 ? '0' : '') + mm : '') + (h < 12 ? 'am' : 'pm'); }
-  // "25 min walk" reads "a 25 min walk"; a range ("20 to 35 min away") reads "20 to 35 min"
-  function travelPhrase(lbl) { return !lbl ? '' : / walk$/.test(lbl) ? 'a ' + lbl : lbl.replace(/ away$/, ''); }
-  function walkMins(stay, ll) { var t = TV && stay && ll ? TV.times(stay, ll) : null; return t && typeof t.walk === 'number' ? TV.round(t.walk) : null; }
-  function moment(when, inner, cls) {
-    return '<li class="v1-tl-m' + (cls ? ' ' + cls : '') + '"><span class="v1-tl-dot" aria-hidden="true"></span>' + (when ? '<p class="v1-tl-when">' + esc(when) + '</p>' : '') + inner + '</li>';
-  }
-  function matchLink(m) { return '<button type="button" class="v1-nar-b" data-open="match:' + esc(m.key) + '" aria-haspopup="dialog">' + esc(K.matchName(m.f)) + '</button>'; }
-  // An earlier match the same day, to catch on the big screen at the fan zone (state B, v1-third-half.js). No Add for it
-  function earlier(st) {
-    var o = st.m, of = o.f, city = K.cityOf(of.v) === 'newcastle' ? 'Newcastle' : 'Sydney';
-    return moment(of.k, '<p class="v1-tl-s">' + matchLink(o) + ' is on at ' + esc(of.k) + ' in ' + city + '. ' + K.gap('Catch it on the big screen at ' + esc(st.fan.name) + ' before your match.') + '</p>');
-  }
-  function nearPlaces(b, m, f, after) {
-    var food = cardData('food', m, f), todo = cardData('do', m, f), n = food.length + todo.length;
-    if (!n) return '';
-    /* The places show open, under their two tabs (12 Dec 2026, asked for): the thumbnails could not be tapped and the
-       "places near the stadium" toggle hid the list. Three a tab, and Show more only when a tab has more */
-    var h = '<p class="v1-tl-s">' + (after ? 'The rest of the day is yours. Take it slow near the stadium: a long lunch, a walk, somewhere to sit.' : 'Take it slow near the stadium before the build-up: a long lunch, a walk, somewhere to sit.') + '</p>';
-    // The food and things to do near the ground (no places to stay on a match day)
-    var tab = state.tab[b.key] === 'do' ? 'do' : 'food', cards = tab === 'do' ? todo : food, more = !!state.more[b.key], shown = more ? cards : cards.slice(0, 3);
-    h += '<div class="v1-md-sw tp-seg" role="group" aria-label="Near ' + esc(VN(f.v)) + '">' + [['food', 'Food and drink'], ['do', 'Things to do']].map(function (t) {
-      return '<button type="button" class="tp-seg-btn v1-md-tab" data-nar-tab="' + esc(b.key + '|' + t[0]) + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>';
-    }).join('') + '</div>';
-    h += cards.length ? '<ul class="v1-ir-list v1-nc-list">' + shown.map(function (c) { return cardHtml(c, f); }).join('') + '</ul>' : '<p class="tp-empty">Nothing listed here is open on ' + esc(f.d) + ' yet.</p>';
-    if (cards.length > 3) h += '<p class="v1-tl-acts"><button type="button" class="v1-il-more v1-il-more--in" data-nar-more="' + esc(b.key) + '" aria-expanded="' + more + '"><span>' + (more ? 'Show fewer' : 'Show more') + '</span><svg class="v1-il-chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>';   // the one Show more look (11 Dec 2026)
-    return moment(after ? 'Daytime and night' : (K.kickMins(f.k) >= 15 * 60 ? 'Daytime' : 'Morning'), h);   // the parts of a day are Morning, Daytime and Night (12 Dec 2026, asked for)
-  }
-  tp.narMatchBody = function (b, M) {
-    var ms = b.ms.slice().sort(function (x, y) { return (K.kickMins(x.f.k) || 0) - (K.kickMins(y.f.k) || 0); }), m = ms[0], f = m.f, venue = f.v, vv = G.venues[venue];
-    var ko = K.kickMins(f.k), early = ko !== null && ko < 15 * 60;
-    // Two matches they picked and can't both be at: the clash panel the Your plan sheet shows (cards, one chosen, Done), first,
-    // so they settle it here (11 Dec 2026, approved; it was a line of words only)
-    var h = tp.clashPanel ? tp.clashPanel(b.day) : '';
-    // 1. The opening sentence: the match, today or tonight, the ground, and how far from where they stay
-    /* Round 2 testing (14 Dec 2026): the kick-off time instead of "today" or "tonight" (a 5:15pm kick-off read as "tonight"), and the
-       journey the Getting there and back sheet gives, so the day and the sheet say the same thing */
-    var np = K.nearerPlace(venue), two = K.placesOf().length > 1, rt = K.goRoute(f);
-    var tt = rt && rt.mins ? (rt.mode === 'Walk' ? 'a ' + K.mins(rt.mins) + ' walk' : 'about ' + K.mins(rt.mins) + ' by ' + rt.mode.toLowerCase()) : '';
-    h += '<p class="v1-md-s v1-tl-open">It’s ' + matchLink(m) + ' at ' + esc(VN(venue)) + (ko === null ? '' : ', kick-off ' + esc(clock(ko))) +
-      (tt ? '. ' + K.gap(tt.charAt(0).toUpperCase() + tt.slice(1)) + ' from ' + (two && np ? esc(np) : rt.fromDefault && !K.placesOf().length ? esc(rt.from) : 'where you’re staying') + '.' : '.') + '</p>';
-    // 2. The timeline
-    var out = [];
-    (tp.secondOn ? tp.secondOn(b.day) : []).filter(function (st) { return st.state === 'B'; }).forEach(function (st) { out.push(earlier(st)); });
-    if (!early) out.push(nearPlaces(b, m, f, false));
-    // The build-up at the nearest fan zone
-    var sp = K.nearestFan(vv), hrs = sp && tp.fanHours ? tp.fanHours(sp) : null;
-    if (sp) {
-      var fid = 'fz:' + sp.id + ':' + f.d, ftt = travelPhrase(vv ? K.ttBetween(sp.ll, vv) : ''), ref = ko !== null ? Math.floor((ko - 150) / 60) * 60 : null,
-        // The fan zone's opening time, unless it opens hours earlier: then kick-off less 2.5 hr (rounded down to the hour), so the
-        // moments stay in time order (a 10am opening would sit above an afternoon moment for a 7:45pm kick-off)
-        from = hrs && ref !== null ? Math.max(hrs.open, ref) : hrs ? hrs.open : ref;
-      K.registerItem(fid, { id: fid, kind: 'place', title: sp.name, kindLabel: sp.kind === 'fan_village' ? 'Fan village' : 'Fan zone', place: sp.suburb, note: sp.opens, day: f.d, matchName: K.matchName(f) });
-      out.push(moment(from !== null ? 'From ' + clock(from) : '', '<div class="v1-tl-row"><p class="v1-tl-s">Join the build-up at ' + K.gap(esc(sp.name) + (ftt ? ', ' + ftt + ' from the stadium' : '')) + '.</p>' + K.addBtn(fid, sp.name + ' on ' + f.d) + '</div>'));
-    }
-    // Kick-off: the one filled dot, in a box with the match, the ground and how to get there
-    tp.goOne(m); // registers the Getting there and back sheet
-    ms.forEach(function (x) {
-      out.push(moment(x.f.k ? 'Kick-off ' + x.f.k : 'Kick-off', '<div class="v1-tl-ko"><p class="v1-tl-s">' + matchLink(x) + '</p><p class="v1-tl-v">' + esc(VN(x.f.v)) + ', ' + esc(x.f.p) + '</p>' +
-        '<p class="v1-tl-acts"><button type="button" class="tp-link" data-open="go:' + esc(x.key) + '" aria-haspopup="dialog">Getting there and back<span class="visually-hidden">, ' + esc(K.matchName(x.f)) + '</span></button>' +
-        '<button type="button" class="tp-link" data-nar-onmap="' + esc(x.f.v) + '">Show on map</button></p></div>', 'v1-tl-m--ko'));
-    });
-    // After the match: walk home only within 20 minutes; otherwise the fan zone, a late bite, or the way home
-    var last = ms[ms.length - 1], lv = G.venues[last.f.v], lnp = K.nearerPlace(last.f.v), wk = walkMins(lnp, lv), food = cardData('food', last, last.f).length;
-    if (wk !== null && wk <= 20) out.push(moment('After the match', '<p class="v1-tl-s">Walk back to ' + (two && lnp ? esc(lnp) : 'where you’re staying') + ', ' + K.gap('about ' + wk + ' min') + '.</p>'));
-    else {
-      var opts = [];
-      var lko = K.kickMins(last.f.k);
-      if (sp && hrs && lko !== null && (hrs.close === null || hrs.close >= lko + 150)) opts.push('head back to the fan zone'); // only when its hours say it is open after the match
-      if (food) opts.push('find a late bite nearby');
-      opts.push('<button type="button" class="tp-link" data-open="go:' + esc(last.key) + '" aria-haspopup="dialog">get home by public transport</button>');
-      var line = opts.length > 2 ? opts.slice(0, -1).join(', ') + ' or ' + opts[opts.length - 1] : opts.join(' or ');
-      out.push(moment('After the match', '<p class="v1-tl-s">' + line.charAt(0).toUpperCase() + line.slice(1) + '.</p>'));
-    }
-    if (early) out.push(nearPlaces(b, last, last.f, true));
-    return h + '<ol class="v1-tl">' + out.filter(Boolean).join('') + '</ol>';
-  };
-  // Teams with no NSW match inside the days: one watch block for all of them, the fan zone and its address once, then their interstate
-  // matches as one list in date order (a match between two of them is listed once)
-  tp.narNoNsw = function (teams) {
-    var by = {}, some = [], none = [];
-    teams.forEach(function (n) {
-      var away = tp.userMatches().filter(function (m) { return m.f.a && m.f.t && m.f.t.split(' v ').indexOf(n) > -1; });
-      if (away.length) { some.push(n); away.forEach(function (m) { by[m.key] = m; }); } else none.push(n);
-    });
-    var ms = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.day - b.day || (K.kickMins(a.f.k) || 0) - (K.kickMins(b.f.k) || 0); });
-    return (some.length && tp.noNswBlock ? tp.noNswBlock(some, ms) : ''); // a team with no match inside the days gets no line here (28 Nov 2026); the dates step still says so
-  };
 
   /* ---------- The plan's Map view (13 Dec 2026, asked for) ----------
      The Your plan sheet has Calendar, List and Map. The main trip map above is for finding things: what is out there, ideas,
