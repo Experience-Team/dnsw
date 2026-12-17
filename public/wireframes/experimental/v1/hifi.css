@@ -153,11 +153,10 @@
    Figma's rules (square, Black rules, Social Condensed). Phase 2 only: masters keep their own styles, so Phase 1 is unchanged.
    Chips and pills: the stay picker, the ideas filters, the match day tabs and the map's layer switches. Rounded as Figma's
    Pill, a 1px Black 20% rule, Regular 16; picked fills Black with white text (toggles keep the ink fill, PR 883). */
-:root[data-theme="hifi"] #tp-phone :is(.tp-chip, .v1-il-chip, .v1-md-tab, .v1-tm-swb) { min-height: var(--chip-h); padding: 0 var(--space-3); border: 1px solid var(--chip-line) !important; border-radius: 999px; background: none !important; color: var(--rwc-black) !important; font-size: var(--rwc-text-16); font-weight: 400; line-height: 22px; }
-:root[data-theme="hifi"] #tp-phone :is(.tp-chip, .v1-il-chip, .v1-md-tab, .v1-tm-swb)[aria-pressed="true"] { border-color: var(--rwc-black) !important; background: var(--rwc-black) !important; color: var(--rwc-white) !important; }
+:root[data-theme="hifi"] #tp-phone :is(.tp-chip, .v1-tm-swb) { min-height: var(--chip-h); padding: 0 var(--space-3); border: 1px solid var(--chip-line) !important; border-radius: 999px; background: none !important; color: var(--rwc-black) !important; font-size: var(--rwc-text-16); font-weight: 400; line-height: 22px; }
+:root[data-theme="hifi"] #tp-phone :is(.tp-chip, .v1-tm-swb)[aria-pressed="true"] { border-color: var(--rwc-black) !important; background: var(--rwc-black) !important; color: var(--rwc-white) !important; }
 :root[data-theme="hifi"] #tp-phone .v1-tm-swb[aria-pressed="true"] { border-color: var(--rwc-black) !important; background: none !important; color: var(--rwc-black) !important; } /* a switch with its own box: the box shows it is on */
-@media (hover: hover) { :root[data-theme="hifi"] #tp-phone :is(.tp-chip, .v1-il-chip, .v1-md-tab, .v1-tm-swb):not([aria-pressed="true"]):hover { border-color: var(--rwc-black) !important; background: none !important; } }
-:root[data-theme="hifi"] #tp-phone .v1-il-chips { gap: var(--space-1); }
+@media (hover: hover) { :root[data-theme="hifi"] #tp-phone :is(.tp-chip, .v1-tm-swb):not([aria-pressed="true"]):hover { border-color: var(--rwc-black) !important; background: none !important; } }
 /* Tags: an idea's kind, In NSW, knockout. Black 5% fill, no rule, square, Regular */
 :root[data-theme="hifi"] #tp-phone :is(.v1-ic-tag, .tp-tag) { padding: 0 var(--space-2); border: 0; border-radius: 0; background: var(--tag-bg); color: var(--rwc-black); font-family: var(--font-body); font-size: var(--rwc-text-14); font-weight: 400; line-height: 22px; letter-spacing: 0; text-transform: none; }
 /* Add: the outline button at Figma's small size (2px Black, Bold, square); Added fills Black */
@@ -174,7 +173,6 @@
    switches) */
 :root[data-theme="hifi"] #tp-phone :is(.tp-fc-out, .v1-tm-swb) i { width: var(--check); height: var(--check); border: 2px solid var(--rwc-black); border-radius: 0; background-size: 12px 12px; }
 :root[data-theme="hifi"] #tp-phone .v1-tm-swb { padding: 0 var(--space-3) 0 var(--space-2); gap: 6px; font-size: var(--rwc-text-14); } /* the map's three switches stay on one row at 390 */
-:root[data-theme="hifi"] #tp-phone .v1-ic .v1-ic-tag { background: var(--c-surface); } /* on an idea card's own Black 5% panel, the tag takes the page's chalk so it still reads */
 
 /* Sheet frame, toast and Save bar (15 Dec 2026, trip planner order step 2). Figma has no sheet or toast, so they follow its
    rules: square corners, Black at set opacities, 1px Black 20% rules, body type at 16. Phase 2 only (sheet-frame is a master,

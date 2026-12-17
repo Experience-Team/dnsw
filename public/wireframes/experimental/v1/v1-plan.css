@@ -67,3 +67,16 @@
 
 .v1p-map-row.is-nopin .v1p-pin-n { background: transparent; color: var(--c-ink-3); border: 1px dashed var(--c-line-soft); }
 .v1p-map-row.is-nopin .v1p-map-t span { color: var(--c-ink-3); }
+
+/* Your plan on a phone is a full-screen layer (17 Dec 2026, Mopo): it rises out of the plan bar over the whole page, nav included,
+   with Back top left (check 7: a layer that takes over the page uses Back, as the game does) and no grabber or cross. Sheets
+   opened from it stack over it. The desktop plan keeps its cross */
+#tp-tl > .tp-tl-back { display: none; }
+#tp-tl.is-fs.is-open > .tp-tl-back {
+  position: absolute; top: 14px; left: var(--space-4); z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px;
+  border: 2px solid var(--c-ink); border-radius: 0; background: var(--c-surface); color: var(--c-ink); font: inherit; font-weight: var(--fw-bold); font-size: var(--fs-xs); cursor: pointer; }
+#tp-tl.is-fs.is-open > .tp-tl-close, #tp-tl.is-fs.is-open .tp-tl-grab { visibility: hidden; }
+#tp-tl.is-fs.is-open .tp-tl-sum { left: 104px; top: 14px; }
+#tp-tl.is-fs.is-open .tp-tl-bar { border-radius: 0; }
+#tp-tl > .tp-tl-back:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) { #tp-tl > .tp-tl-back:hover { background: var(--c-ink); color: var(--c-on-dark); } }

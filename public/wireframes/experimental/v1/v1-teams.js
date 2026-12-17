@@ -1944,7 +1944,7 @@
   }
   // The panel's height: as tall as fits under the top of the phone, up to 460px
   // Open, the sheet is as tall as it can be: it leaves a 48px strip of the dimmed page at the top (44px or more to tap)
-  var TL_STRIP = 48;
+  var TL_STRIP = 0;   // on a phone the open plan takes the whole screen (17 Dec 2026, Mopo: too much for a sheet); it was 48px short of the top
   // A faint line under the title row, only once the content has scrolled under it
   var tlHead = document.querySelector('.tp-tl-head');
   tlPanel.addEventListener('scroll', function () { tlHead.classList.toggle('is-stuck', tlPanel.scrollTop > 0); }, { passive: true });
@@ -1964,6 +1964,7 @@
   function tlFit() {
     var h = wide() ? phoneEl.clientHeight - railTop - barH() - 24 : phoneEl.clientHeight - barH() - TL_STRIP;
     tl.style.setProperty('--tl-p', Math.max(wide() ? 160 : 260, h) + 'px');
+    tl.classList.toggle('is-fs', !wide());   // a phone: the open plan is a full-screen layer with Back (v1-plan.css)
   }
   tlFit();
   window.addEventListener('resize', function () { railFollow(); tlFit(); });
@@ -2141,6 +2142,8 @@
   // The close cross on the plan's title row (26 Nov 2026): closes the plan, drill levels and all, and returns focus to the bar
   var tlCloseBtn = document.getElementById('tp-tl-close');
   if (tlCloseBtn) tlCloseBtn.addEventListener('click', function () { tlSetOpen(false, true); });
+  var tlBackBtn = document.getElementById('tp-tl-back');   // the phone's full-screen plan: Back does what the cross does
+  if (tlBackBtn) tlBackBtn.addEventListener('click', function () { tlSetOpen(false, true); });
   tlScrim.addEventListener('click', function () { tlSetOpen(false); });
   // While the plan is open, Tab stays in it (the bar and the sheet), as in the other sheets: the page behind is
   // inert, but the skip link and the prototype's own panel sat outside it

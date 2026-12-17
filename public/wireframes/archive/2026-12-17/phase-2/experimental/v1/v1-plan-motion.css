@@ -1,0 +1,15 @@
+/* Phase 2: things in the open plan travel when they change place (v1-plan-motion.js, 12 Dec 2026) */
+.pd, .rb-list { position: relative; }
+.tp-mo-lead { position: relative; z-index: 2; }
+.tp-mo-lead [data-img] { position: relative; z-index: 1; }
+/* What has gone, as a still where it was, folding away (or leaving the way it went) */
+.tp-mo-ghost { position: absolute; z-index: 1; margin: 0 !important; padding: 0; list-style: none; pointer-events: none; }
+/* A calendar picture that travelled (new ones keep the calendar's own pop-in, is-new) from another day, or from the row it stands for, does not also pop in */
+.pc .pc-th.is-new[data-fl] { animation: none; }
+/* A calendar picture taken off its day, on its way back to the idea it came from (or shrinking away) */
+.tp-mo-fly { position: absolute; z-index: 60; margin: 0; pointer-events: none; }
+/* A piece of the free-day line pulling back */
+.tp-mo-seg { position: absolute; z-index: 1; pointer-events: none; }
+/* Calendar or List: the view being left, sliding out */
+#tp-dc { position: relative; }
+.tp-mo-view { position: absolute; z-index: 1; margin: 0; pointer-events: none; }

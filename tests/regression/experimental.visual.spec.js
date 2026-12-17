@@ -20,7 +20,7 @@ const shot = (page) => ({ mask: [page.locator('iframe[title^="Drop goal playing 
 // 2026: the phone plan-map shot failed on the bar alone). Added to the page rather than passed as the shot's `style`,
 // which the config's stylePath overrides (the photos had not been hidden at all). PR 882: the stadium pictures behind the
 // desktop share sheet shifted too, so every picture in the page behind goes; PR 884: the idea pictures drawn as backgrounds too
-const hideBehind = (page) => page.addStyleTag({ content: '#tp-phone > .cn-body img, #tp-phone > .cn-body .ph-img, #tp-phone .v1-ic-img, #tp-phone .tp-cap-wrap, #tp-phone .tp-cap-wrap * { visibility: hidden !important; transition: none !important; }' });
+const hideBehind = (page) => page.addStyleTag({ content: '#tp-phone > .cn-body img, #tp-phone > .cn-body .ph-img, #tp-phone .v1-bo-img, #tp-phone .tp-cap-wrap, #tp-phone .tp-cap-wrap * { visibility: hidden !important; transition: none !important; }' });
 
 // The questions, one step at a time (Wales, 13 to 20 Oct, Sydney CBD), as toPlan walks them
 const ask = async (page) => { await page.goto(URL); await settle(page); await page.getByText('Plan your 3rd half', { exact: true }).first().click(); await settle(page); };
@@ -40,7 +40,7 @@ const stay = async (page) => {
   await settle(page);
 };
 // The plan with one idea added, so the calendar, the list and the map each have something planned on them
-const plan = async (page) => { await toPlan(page); await page.locator('.v1-ic:not(.v1-ic--trip) .tp-add').first().click(); await settle(page); };
+const plan = async (page) => { await toPlan(page); await page.locator('[data-bo-mood="All"]').click(); await page.locator('.v1-bo-main').first().click(); await settle(page); await page.locator('[data-pm-add]').click(); await page.keyboard.press('Escape'); await settle(page); };   // one idea added from its details (the board, 17 Dec 2026)
 const open = async (page, view) => {
   await plan(page);
   await page.locator('#tp-tl-toggle').click(); await settle(page);
@@ -58,7 +58,7 @@ const SCREENS = {
   'plan-map': (page) => open(page, 'map'),
   // The day the idea was added to: its sheet on a phone, the sidebar on desktop
   'day': async (page) => { await open(page); await page.locator('#pc .v1-pc-d:visible').first().click(); await settle(page); },
-  'idea': async (page) => { await toPlan(page); await page.locator('.v1-ic:not(.v1-ic--trip) .v1-ic-main').first().click(); await settle(page); },
+  'idea': async (page) => { await toPlan(page); await page.locator('[data-bo-mood="All"]').click(); await page.locator('.v1-bo-main').first().click(); await settle(page); },
   'match': async (page) => { await toPlan(page); await page.locator('#tp-phone [data-open^="match:"]:visible').first().click(); await settle(page); },
   'share': async (page) => { await open(page); await page.locator('#tp-tl-share').click(); await settle(page); },
 };

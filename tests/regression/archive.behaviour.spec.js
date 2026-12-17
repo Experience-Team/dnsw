@@ -79,7 +79,8 @@ test.describe('Archive', () => {
         await page.setViewportSize(view === 'phone' ? { width: 390, height: 844 } : { width: 1280, height: 900 });
         await page.goto(root + m.open + (view === 'phone' ? '&phone' : ''));
         const frame = page.frameLocator('iframe.sh-frame');
-        await expect(frame.locator('#tp-phone')).toBeVisible();
+        // The stage, not #tp-phone: since 14 Dec 2026 Phase 2 opens as a desktop page in the frame, where #tp-phone has no height
+        await expect(frame.locator('#tp-stage')).toBeVisible();
         await expect(page.locator('.sh-tab')).toHaveCount(1);
         await expect(page.locator('#sh-note')).toContainText('Archived');
         // Scroll the whole page so lazy pictures and modules load

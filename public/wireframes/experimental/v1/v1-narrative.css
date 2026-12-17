@@ -1,4 +1,4 @@
-/* The narrative plan page (27 Nov 2026), sandbox only: v1/v1-narrative.js */
+/* The narrative plan page (27 Nov 2026): the trip sentences and the trip map above the board (v1/v1-narrative.js) */
 /* The old sections it replaces are hidden once the three questions are answered. (The Around the matches in NSW map it replaced
    with the trip map under the sentences was removed on 1 Dec 2026.) */
 #tp-phone:not(.v1-nar-on) #v1-nar { display: none; }
@@ -9,79 +9,17 @@
 .v1-nar-s { margin: 0 0 var(--space-3); font-size: 20px; line-height: 1.4; }   /* one size for the whole sentence (14 Dec 2026, round 2 testing; was 24 then 18) */
 .v1-nar-b { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-align: left;
   text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: currentColor; cursor: pointer; border-radius: 2px; }
-.v1-nar-b:focus-visible, .v1-nar-day:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-
+.v1-nar-b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 
 /* The days under the map */
 #tp-third { margin-top: var(--space-5, 24px); }
-.v1-nar-blk { margin-top: var(--space-6, 32px); }
-.v1-nar-blk:first-child { margin-top: 0; }
-.v1-nar-dh { margin: 0 0 var(--space-2); font-size: var(--fs-lg, 1.125rem); line-height: 1.3; }
-.v1-nar-day { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-align: left; }
-button.v1-nar-day { cursor: pointer; }
-.v1-nar-blk .tp-blk-body { padding: 0; }
-.v1-md-s { margin: 0 0 var(--space-2); font-size: var(--fs-base); line-height: 1.5; }
-.v1-md-sw.tp-seg { display: flex; width: 100%; height: auto; margin-top: var(--space-4); padding: 0; border: 0; gap: var(--space-2); background: none; }
-.v1-md-sw .v1-md-tab { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 0 6px; font-size: var(--fs-xs, .8125rem); font-weight: var(--fw-semi); white-space: nowrap; border-radius: 999px; background: none; border: var(--bw-2, 2px) solid var(--c-line-strong, #111); color: var(--c-ink); }
-.v1-md-sw .v1-md-tab[aria-pressed="true"] { background: var(--c-btn, #111); color: var(--c-on-dark, #fff); border-color: var(--c-btn, #111); }
-.v1-md-sw .v1-md-tab:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.v1-nc-list { margin-top: var(--space-2); max-width: 36rem; }
 
-.v1-nar-blk .v1-nonsw, .v1-nar-blk .v1-nonsw-none { margin: 0; padding: 0; }
-
-/* Tidy (27 Nov 2026): one rhythm and one heading size down the plan page */
-/* The days are one family: 24px apart, and inside a run of free days the same 24px (12 above its rule, 12 below) */
-.v1-nar-blk { margin-top: var(--space-5); }
-.v1-nar-blk:first-child { margin-top: 0; }
-.v1-nar-blk .tp-fday + .tp-fday { margin-top: var(--space-3); padding-top: var(--space-3); }
-/* Every day's heading is the same size and weight, match days included */
-.v1-nar-blk .tp-blk-when { font-size: var(--fs-lg-2, 1.125rem); font-weight: var(--fw-semi); line-height: 1.3; }
 /* Once the questions are answered the picker is an empty shell: it takes no room, so the next family is 48px away, not 112px */
 #tp-phone.v1-nar-on:not([data-fc]) #tp-pick { padding: 0; margin: 0; }
 
-/* A match day reads in four steps (27 Nov 2026): the match, how far (its link on its own line), the nearest fan zone as a name over one quiet line, then the switch and its cards */
-/* The switch: labels centred, and no stray divider at the left of the second and third (it belongs to the joined control) */
-.v1-md-sw .tp-seg-btn::before { display: none; }
-.v1-md-sw .v1-md-tab { justify-content: center; text-align: center; }
-
-/* ---------- The plan page as an itinerary (27 Nov 2026) ----------
-   Squint test: the opening sentences and map, then dates down the left edge as tiles (a match day's is filled), each day's
-   things in one container, quiet marks for sample data. One soft rule per day; the tile carries the emphasis. */
-.v1-nar-blk.tp-blk, .v1-nar-blk.tp-blk--match { border-top: var(--bw-1) solid var(--c-line-soft); padding-top: var(--space-5); }
-.v1-nar-blk:first-child.tp-blk { border-top: 0; padding-top: 0; }
-.v1-nar-dh { margin: 0 0 var(--space-3); }
-.v1-nar-dh .v1-nar-day { display: flex; align-items: last baseline; gap: var(--space-4); width: 100%; }   /* the day's title sits on its date's baseline, 16px after the date column, as in the plan's days (11 Dec 2026) */
-/* The date (11 Dec 2026, the gestalt review): the plan's day row and day sheet's own (masters/plan-day), the weekday over a
-   big number, no tile and no black for a match day; a run of free days is quieter. The day's body hangs to the right of it. */
-.v1-dt { flex: none; display: flex; flex-direction: column; align-items: flex-start; width: 44px; color: var(--c-ink); }
-.v1-dt i { font-size: 13px; font-style: normal; font-weight: var(--fw-semi); line-height: 16px; color: var(--c-ink-2); }
-.v1-dt b { font-size: 28px; font-weight: var(--fw-bold); line-height: 30px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
-.v1-dt.is-run, .v1-dt.is-run i { color: var(--c-ink-3); }
-.v1-dt.is-run:not(.is-one) b { font-size: var(--fs-md); line-height: 30px; }
-.v1-nar-blk > .tp-blk-body { padding-left: calc(44px + var(--space-4)); }
-.v1-dk { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
-.v1-dk small { font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); color: var(--c-ink-2); line-height: 1.3; }
-.v1-nar-dh .tp-blk-when { font-size: var(--fs-lg-2, 1.125rem); font-weight: var(--fw-semi); line-height: 1.25; }
-/* A day's ideas are one container with hairlines between rows, not a stack of separate boxes */
-.v1-nar-blk .tp-pcs { gap: 0; margin-top: var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-lg, 12px); background: var(--c-surface); overflow: hidden; }
-.v1-nar-blk .tp-pcs > .tp-pc { border: 0; border-radius: 0; background: none; padding: var(--space-3); }
-.v1-nar-blk .tp-pcs > .tp-pc + .tp-pc { border-top: var(--bw-1) solid var(--c-line-soft); }
-/* Show more: a quiet full-width button under the list, not a stray underlined link */
-.v1-nar-blk .tp-blk-more { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; margin-top: var(--space-2); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md); background: none; text-decoration: none; font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink); }
-@media (hover: hover) { .v1-nar-blk .tp-blk-more:hover { background: var(--c-surface-2); } }
-/* A day's label inside a run of free days: quiet, so the run's heading leads */
-.v1-nar-blk .tp-grp { margin: var(--space-4) 0 0; font-size: var(--fs-sm); font-weight: var(--fw-semi); letter-spacing: 0; text-transform: none; color: var(--c-ink-2); }
-.v1-nar-blk .tp-fday:first-child .tp-grp { margin-top: var(--space-2); }
-/* The Also on in NSW prompt uses the same container as a day's list: one hairline, the same corner */
 /* No blue wash over a whole section when something changes: on this page the Add button and its toast already say so, and a flash over thousands of pixels reads as a glitch */
 #tp-phone.v1-nar-on .tp-sec.is-changed { animation: none; background: none; }
 
-/* ---------- Stage 2 (27 Nov 2026): spare days, other matches in their days ---------- */
-/* Also on in NSW is folded into the days it falls on; the module itself stays for the dates step */
-/* Spare days: one sentence above the free days */
-.v1-sp { margin: 0 0 var(--space-3); font-size: var(--fs-base); line-height: 1.5; }
-.v1-sp-b { appearance: none; background: none; border: 0; padding: 0; margin: 0; font: inherit; font-weight: var(--fw-semi); color: var(--c-ink); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
-.v1-sp-b:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 /* The other matches that day, folded in from Also on in NSW */
 .v1-ao { margin-top: var(--space-3); }
 .v1-ao-h { margin: 0 0 var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink-2); }
@@ -97,33 +35,12 @@ button.v1-nar-day { cursor: pointer; }
 .v1-ao-r { margin-top: var(--space-1); font-size: var(--fs-sm); line-height: 1.45; }
 
 /* ---------- A watch day's matches (27 Nov 2026): the note, then the matches as one list, then where to watch ---------- */
-.v1-nar-blk .tp-blk-note { margin: 0 0 var(--space-2); font-size: var(--fs-base); line-height: 1.5; color: var(--c-ink); }
-.v1-nar-blk .tp-blk-note + .tp-blk-note { margin-top: var(--space-2); }
+
 .v1-wm-l { margin: var(--space-4) 0 var(--space-5); border: var(--bw-1) solid var(--c-line-soft); border-radius: var(--radius-lg, 12px); background: var(--c-surface); overflow: hidden; }
 .v1-wm-l .tp-wc-m { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: var(--space-3) var(--space-4); }
 .v1-wm-l .tp-wc-m + .tp-wc-m { margin-top: 0; border-top: var(--bw-1) solid var(--c-line-soft); }
 .v1-wm-l .tp-wc-when { gap: var(--space-2) var(--space-3); font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); }
 .v1-wm-l .tp-wc-teams { margin: 0; font-size: var(--fs-md); }
-/* The marker beside a time: small and even, the same scale as the Sample mark, not a block of capitals */
-#tp-phone .v1-nar-blk .tp-tag { margin: 0; padding: 0 8px; font-family: inherit; font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: 0; text-transform: none; line-height: 1.6; color: var(--c-ink-2); }
-.v1-nar-blk .tp-wv { margin-top: 0; }
-/* Product images keep one shape: a row's thumbnail is 4:3, and on desktop a card's picture is a 4:3 thumbnail beside its words, so a wide or tall photo is cropped to the same frame, never a thin strip */
-.v1-nar-blk .tp-pc-img { width: 72px; height: 54px; }
-@media (min-width: 900px) {
-  .pv-device #tp-phone .v1-nar-blk .tp-pc-img { width: 88px; height: 66px; }
-}
-/* A free day's parts are grouped by space: the day, then the other matches that day, then the ideas */
-.v1-nar-blk .v1-ao { margin: var(--space-3) 0 var(--space-5); }
-.v1-nar-blk .tp-fday .tp-grp { margin-top: var(--space-5); }
-.v1-nar-blk .tp-fday:first-child .tp-grp { margin-top: var(--space-4); }
-.v1-nar-blk .tp-fday .tp-grp + .tp-pcs, .v1-nar-blk .tp-fday .tp-grp + .tp-fday-so { margin-top: var(--space-2); }
-/* Teams with no NSW match: one watch block. The fan zone, then its matches as one list like a day's ideas */
-.v1-nar-blk .v1-nonsw-h { margin: 0 0 var(--space-2); font-size: var(--fs-base); line-height: 1.5; }
-.v1-nar-blk .v1-nonsw .v1-fan-near { margin: 0; font-size: var(--fs-sm); line-height: 1.5; }
-.v1-nar-blk .v1-nonsw .v1-fan-near + .v1-fan-near { margin-top: var(--space-1); }
-.v1-nar-blk .v1-nonsw-l { margin: var(--space-4) 0 0; border: var(--bw-1) solid var(--c-line-soft); border-radius: var(--radius-lg, 12px); background: var(--c-surface); overflow: hidden; }
-.v1-nar-blk .v1-nonsw-l li { padding: var(--space-3) var(--space-4); }
-.v1-nar-blk .v1-nonsw-l li:first-child { border-top: 0; }
 
 /* The opening sentences have no rule above them (27 Nov 2026) */
 #v1-nar { border-top: 0; }
@@ -133,21 +50,6 @@ button.v1-nar-day { cursor: pointer; }
 #v1-nar-s2 { margin-bottom: 24px; } /* the map follows the sentences directly (27 Nov 2026) */
 
 .v1-sp-lead { margin-bottom: var(--space-4); }
-
-/* Each day's heading sticks under the floating nav (28 Nov 2026): the whole heading on one line (tile, title, date), the page's own
-   colour behind it, across the page, so cards scrolling under it never show through. It sticks inside its own day, so the next day's
-   heading arrives below it, pushes it up and replaces it: two never overlap. It sticks 4px under the bar's showing bottom edge
-   (--bar-shown, set by the bar's script as the bar slides away and back, 15 Dec 2026) */
-.v1-nar-dh { position: sticky; top: calc(var(--bar-shown, 56px) + var(--space-1)); z-index: 30; isolation: isolate; margin: 0 0 var(--space-3); padding: var(--space-1) 0; background: var(--c-surface); }
-.v1-nar-dh::before { content: ""; position: absolute; z-index: -1; top: -18px; bottom: 0; left: calc(-1 * var(--space-4)); right: calc(-1 * var(--space-4)); background: var(--c-surface); }
-/* Stuck under the nav (3 Dec 2026, Experimental): a faint rule under the day's header, across the screen, so the page
-   reads as scrolling under it rather than being cut off by it (v1-narrative.js sets is-stuck) */
-.v1-nar-dh::after { content: ""; position: absolute; z-index: -1; bottom: -1px; left: calc(-1 * var(--space-4)); right: calc(-1 * var(--space-4)); border-bottom: var(--bw-1) solid var(--c-line-soft); opacity: 0; transition: opacity .15s ease-out; }
-.v1-nar-dh.is-stuck::after { opacity: 1; }
-
-.v1-dk { flex-direction: row; align-items: baseline; flex-wrap: nowrap; gap: var(--space-2); }
-.v1-dk small, .v1-dk .tp-blk-when { white-space: nowrap; }
-@media (min-width: 1024px) { .pv-device #tp-phone .v1-nar-dh::before, .pv-device #tp-phone .v1-nar-dh::after { left: calc(-1 * var(--space-5)); right: calc(-1 * var(--space-5)); } }
 
 /* A stretch of free days is one block (28 Nov 2026) */
 .v1-sp-added { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
@@ -163,10 +65,9 @@ button.v1-nar-day { cursor: pointer; }
 .v1-sp-to:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .v1-sp-list { margin-top: var(--space-2); }
 .v1-sp-foot { margin: var(--space-3) 0 0; font-size: var(--fs-sm); }
-.v1-nar-blk .v1-ao--c { margin: var(--space-4) 0 0; }
+
 .v1-ao--c .v1-sp-all { margin-top: var(--space-1); font-size: var(--fs-sm); }
 
-/* ---------- The trip map (27 Nov 2026): one drawn, interactive map, the same closed or expanded (v1-narrative.js, ex-nsw-basemap.js) ---------- */
 /* Three switches above it: each adds or removes its pins */
 .v1-tm-sw { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0 0 var(--space-2); }
 .v1-tm-swb { appearance: none; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px 0 8px; border: var(--bw-1, 1px) solid var(--c-line); border-radius: var(--radius-pill, 999px); background: none; color: var(--c-ink); font: inherit; font-size: .8125rem; font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; }
@@ -251,40 +152,6 @@ button.v1-nar-day { cursor: pointer; }
 .v1-tm.is-full .v1-tm-back { top: auto; bottom: 16px; left: 16px; }
 .v1-tm.is-full .v1-tm-more { left: auto; right: 16px; }
 
-/* The later rounds on in your days, a quiet line under the opening sentences (30 Nov 2026) */
-/* Two matches on one day: the sheet's clash line, in the day's own block (30 Nov 2026) */
-
-/* A match day as the story of the day (30 Nov 2026): a thin line, a dot per moment, a small grey time label above each moment.
-   Kick-off is the only filled dot, in a light grey box. Existing colours only. */
-.v1-tl-open { margin-bottom: var(--space-4); }
-.v1-tl { position: relative; list-style: none; margin: 0; padding: 0 0 0 var(--space-6); }
-.v1-tl::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--c-line); }
-.v1-tl-m { position: relative; }
-.v1-tl-m + .v1-tl-m { margin-top: var(--space-5); }
-/* The dot sits on the centre of the time label's line (or of the first line when there is no label) */
-.v1-tl-dot { position: absolute; left: calc(-1 * var(--space-6)); top: calc(var(--fs-base, 1rem) * .75 - 5.5px); width: 11px; height: 11px; box-sizing: border-box; border: 1.5px solid var(--c-ink-2); border-radius: 50%; background: var(--c-bg, var(--c-surface)); }
-.v1-tl-m:has(> .v1-tl-when) > .v1-tl-dot { top: calc(var(--fs-xs, .8125rem) * .7 - 5.5px); }
-.v1-tl-m--ko .v1-tl-dot { background: var(--c-ink); border-color: var(--c-ink); }
-.v1-tl-when { margin: 0 0 2px; font-size: 13px; line-height: 16px; color: var(--c-ink-3); }   /* the plan-day part label (11 Dec 2026) */
-.v1-tl-s { margin: 0; font-size: var(--fs-base); line-height: 1.5; }
-.v1-tl-v { margin: var(--space-1) 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
-.v1-tl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 0; }
-.v1-tl-acts .tp-link { min-height: 28px; display: inline-flex; align-items: center; }
-.v1-tl-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
-.v1-tl-row .v1-tl-s { flex: 1; min-width: 0; }
-.v1-tl-ko { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md, 8px); background: var(--c-surface-2); }
-.v1-tl-ko .v1-tl-s { font-weight: var(--fw-semi); }
-/* A link inside a sentence takes the sentence's line height, not a button's minimum height */
-.v1-tl-s .tp-link, .v1-tl-s .v1-nar-b { min-height: 0; display: inline; line-height: inherit; vertical-align: baseline; }
-/* The line ends at the last dot: below it, the last moment covers the line with the page's background */
-.v1-tl-m:last-child::after { content: ""; position: absolute; left: calc(-1 * var(--space-6) - 1px); top: calc(var(--fs-xs, .8125rem) * .7 + 6px); bottom: -9px; width: 13px; background: var(--c-bg, var(--c-surface)); }
-/* An eyebrow over the day's heading (9 Dec 2026): the kind of day, when the heading names what is on */
-.v1-dk-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.v1-dk-eb { font-size: 13px; font-weight: var(--fw-regular, 400); line-height: 16px; color: var(--c-ink-3); }   /* sentence case, quiet: the plan-day part label's look (11 Dec 2026) */
-.tp-blk--away.v1-nar-blk .tp-blk-when { font-size: inherit; color: inherit; } /* the Away day block on the plan page reads like the other days (9 Dec 2026) */
-.tp-blk--away.v1-nar-blk { padding: 0; }
-.v1-tl .v1-md-sw.tp-seg { max-width: 36rem; }   /* the tabs end where the places list does (12 Dec 2026) */
-
 /* The plan's Map view (13 Dec 2026): the same map in the Your plan sheet, one day at a time (v1-narrative.js, tp.tripMapDay) */
 .v1-tm-pin.is-num i { left: -11px; top: -11px; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; font-size: 11px; font-weight: var(--fw-semi); font-style: normal; line-height: 1; color: #fff; }
 .v1-tm-pin.is-num i::after { inset: -4px; }
@@ -300,16 +167,3 @@ button.v1-nar-day { cursor: pointer; }
 .v1-tm-farl b { font-weight: var(--fw-semi); }
 .v1-tm.is-day [data-tm-full] { display: none; }
 
-/* One left edge on a phone (round 2 testing, 14 Dec 2026: the date column at 16px and the content at 76px, a timeline, a panel and
-   boxed cards three deep, so idea titles wrapped in a narrow column). On a phone the day's body runs under its date from the page
-   margin, the timeline's dots sit on that margin, and the places near the stadium are rows with a hairline between, not boxes.
-   Desktop keeps the date column, where there is room for it. */
-@media (max-width: 899.98px) {
-  .v1-nar-blk > .tp-blk-body { padding-left: 0; }
-  .v1-tl { padding-left: var(--space-5); }
-  .v1-tl-dot { left: calc(-1 * var(--space-5)); }
-  .v1-tl-m:last-child::after { left: calc(-1 * var(--space-5) - 1px); }
-  .v1-nc-list { gap: 0; }
-  .v1-nc-list > .v1-ir { padding: var(--space-3) 0; border: 0; border-radius: 0; background: none; }
-  .v1-nc-list > .v1-ir + .v1-ir { border-top: var(--bw-1) solid var(--c-line-soft); }
-}
