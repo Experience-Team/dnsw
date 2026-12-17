@@ -1458,6 +1458,12 @@
   var AM = [480, 720], PM = [720, 1080], MATCH_PAD = 180, PRE_MIN = 180;
   // "morning, daytime and night"
   function listAnd(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  // The part of a day an event's hours ("6pm to 10pm") mostly fall in, by their middle: am Morning, pm Daytime, ev Night
+  function evPart(t) {
+    var m = /^(\d+)(?::(\d+))?(am|pm) to (\d+)(?::(\d+))?(am|pm)$/.exec(t || ''); if (!m) return '';
+    var a = kickMins(m[1] + ':' + (m[2] || '00') + m[3]), z = kickMins(m[4] + ':' + (m[5] || '00') + m[6]), mid = (a + (z > a ? z : z + 1440)) / 2;
+    return mid >= PM[1] ? 'ev' : mid >= AM[1] ? 'pm' : 'am';
+  }
   function stayGrid(ex) {
     var M = model(); if (!M || !M.range) return null;
     var bs = blocks(M), a = M.range.a, z = M.range.z, rows = [], by = {}, nm = 0, rowOf = {}, awayM = {}, tvEv = {}, tvDay = {};
@@ -1519,6 +1525,14 @@
     state.added.forEach(function (x) {
       if (x.id === ex) return;
       (x.slots || []).forEach(function (sl) { var r = rowOf[sl.d]; if (r && r[sl.b] && r[sl.b].s === 'free') r[sl.b] = { s: 'used', id: x.id, area: x.area || '', k: x.slots.indexOf(sl), pre: r[sl.b].pre }; });
+    });
+    /* An event on the plan (the board's Events, 17 Dec 2026) takes the part of its day its hours fall in, so the day is not
+       still said to be empty or to have room for a full day (17 Dec 2026, Mopo spotted Jazz on the harbour with Nothing
+       planned yet under it). It is drawn with the day's other things, not as a block (evt), and stays on its date */
+    state.added.forEach(function (x) {
+      if (x.id === ex || String(x.id).indexOf('e:') !== 0) return;
+      var r = rowOf[tp.dayOf(x.day)], b = evPart(x.note); if (!r || !b) return;
+      if (r[b].s === 'free') r[b] = { s: 'used', id: x.id, area: x.place || '', evt: true, pre: r[b].pre };
     });
     state.added.forEach(function (x) {   // ideas added before blocks existed (the plan sheet's): a half day takes a block, a day both
       if (x.id === ex || x.slots || x.opt || x.kind === 'match' || !(x.idea === 'half' || x.idea === 'day')) return;
@@ -2079,6 +2093,8 @@
       segs.push({ lab: 'Night', c: N, b: 'ev' });
     }
     // The match is said once, in the part it kicks off in: the plan-day master puts it there (11 Dec 2026)
+    // An event is listed with the day's other things, so its part draws nothing here (stayGrid, evt)
+    segs = segs.filter(function (sg) { return !sg.c.evt; });
     return { stay: last ? bdStayData(r.d) : null, split: split, blocks: segs.map(function (sg) {
       var c = sg.c, o = { lab: sg.lab, s: c.s, pre: !!c.pre, at: split ? r.d + (sg.b || 'am') : '' };   // a joined part goes by its first
       // The other half of a full-day idea's day (3 Dec 2026): taken by it, never Free. Placeholder copy

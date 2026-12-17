@@ -135,6 +135,24 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBe(390);
   });
 
+  // 17 Dec 2026 (Mopo spotted it): an event on a day takes the part of the day its hours fall in, so the day no longer says it
+  // is empty or has room for a full day, its box on the bar fills, and the event is listed once
+  test('an event on a day counts: the day says the room left, its box fills, and the event shows once', async ({ page }) => {
+    await toPlan(page);
+    await page.locator('[data-bo-mood="Events"]').click();
+    await page.locator('[data-bo-ev="ev-harbour-jazz"]').click();   // 6pm to 10pm, Fri 15 Oct
+    await settled(page);
+    expect(await page.evaluate(() => window.tpPicker.dayFill(14).u)).toBeGreaterThan(0);   // Fri 15 Oct is day 14
+    await page.getByRole('button', { name: /Organise and share/ }).first().click();
+    await settled(page);
+    await page.locator('.v1-pc-d[data-z="14"]:visible').click();
+    await settled(page);
+    const sheet = page.getByRole('dialog', { name: /Fri 15 Oct/ }).last();
+    await expect(sheet.getByRole('button', { name: 'Jazz on the harbour', exact: true })).toHaveCount(1);
+    await expect(sheet.locator('.v1-bd-free')).toHaveText('Room for half a day or more');
+    await expect(sheet.getByText('Nothing planned yet')).toHaveCount(0);
+  });
+
   // 9 Dec 2026, asked for: a two-days-or-more idea can run longer, set with a stepper in Choose a day
   test('Choose a day: a two-days-or-more idea has a stepper for how many days, and is added for that long', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Thu 7 Oct', 'Sun 31 Oct');
