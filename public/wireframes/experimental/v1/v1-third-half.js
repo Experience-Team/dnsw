@@ -1846,18 +1846,36 @@
     return all.filter(function (i) { return ids.indexOf(i.id) > -1; });
   }
   // The days of the stay an event is on: a date range, or weekdays through the tournament
-  function evDays(e) {
-    var st = stay(); if (!st) return [];
-    var out = [];
-    for (var d = st.a; d <= st.z; d++) {
-      var iso = isoOf(d), wd = new Date(iso + 'T00:00:00Z').getUTCDay();
-      if (e.days ? e.days.indexOf(wd) > -1 : iso >= e.from && iso <= e.to) out.push(d);
-    }
+  /* An event's dates, from the contract's availability block (18 Dec 2026, Mopo: every date pattern ATDW gives). Sessions,
+     where it has them, are its dates; otherwise every day from event_dates.start to .end that its recurrence allows
+     (FREQ=DAILY, or FREQ=WEEKLY;BYDAY=WE,SA). Days are the planner's numbers (0 is Fri 1 Oct) */
+  var BYDAY = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+  function evAll(e) {
+    if (e.sessions && e.sessions.length) return e.sessions.map(function (x) { return tp.isoDay(x.datetime.slice(0, 10)); }).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort(function (x, y) { return x - y; });
+    var by = /BYDAY=([A-Z,]+)/.exec(e.recurrence || ''), wds = by ? by[1].split(',').map(function (k) { return BYDAY[k]; }) : null, out = [];
+    for (var d = tp.isoDay(e.event_dates.start), z = tp.isoDay(e.event_dates.end); d <= z; d++) if (!wds || wds.indexOf(new Date(isoOf(d) + 'T00:00:00Z').getUTCDay()) > -1) out.push(d);
     return out;
   }
+  // The dates it is on inside their stay
+  function evDays(e) {
+    var st = stay(); if (!st) return [];
+    return evAll(e).filter(function (d) { return d >= st.a && d <= st.z; });
+  }
+  function evOf(it) { var m = /^e:(.+)$/.exec(it && it.id || ''); return m ? BO.events.filter(function (e) { return e.id === m[1]; })[0] || null : null; }
+  // An event on one day of their stay stays on it: no Change day (18 Dec 2026, Mopo). One on more can move, to its other dates only
+  tp.evFixed = function (it) { var e = evOf(it); return !!e && evDays(e).length < 2; };
+  var WDS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
   function evWhen(e) {
-    if (e.days) { var W = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays']; return e.days.map(function (x) { return W[x]; }).join(' and ').replace(/^(\w+) and (\w+)$/, function (m, a, b) { return a === 'Saturdays' && b === 'Sundays' ? 'Weekends' : m; }); }
-    var a = tp.isoDay(e.from), z = tp.isoDay(e.to);
+    var all = evAll(e), md = function (d) { var x = new Date(isoOf(d) + 'T00:00:00Z'); return x.getUTCDate() + ' ' + (x.getUTCMonth() === 9 ? 'Oct' : 'Nov'); };
+    if (e.sessions && e.sessions.length) return listAnd(all.map(dayLabel)).replace(/ (Oct|Nov)(?=,| and)/g, '');   // Sun 10, Sun 17 and Tue 19 Oct
+    var by = /BYDAY=([A-Z,]+)/.exec(e.recurrence || '');
+    if (by) {
+      var ks = by[1].split(','), days = ks.join() === 'SA,SU' ? 'Weekends' : ks.length > 2 ? WDS[BYDAY[ks[0]]] + ' to ' + WDS[BYDAY[ks[ks.length - 1]]] : listAnd(ks.map(function (k) { return WDS[BYDAY[k]]; }));
+      // Through the whole tournament it needs no dates; a shorter season says them
+      var whole = e.event_dates.start <= '2027-10-01' && e.event_dates.end >= '2027-11-13';
+      return whole ? days : days + ', ' + md(tp.isoDay(e.event_dates.start)) + ' to ' + md(tp.isoDay(e.event_dates.end));
+    }
+    var a = all[0], z = all[all.length - 1];
     return a === z ? dayLabel(a) : dayLabel(a) + ' to ' + dayLabel(z);
   }
   function evItem(e, d) { return { id: 'e:' + e.id, kind: 'place', title: e.name, kindLabel: 'Event', place: e.area, note: e.times, day: dayLabel(d) }; }
@@ -2797,6 +2815,7 @@
   function openOn(it, d) {
     if (it.kind === 'poi') { var pp = poiOf(it); return !pp || pp.open.indexOf(weekdayOf(d)) > -1; }
     if (it.kind === 'product') { var p = productOf(it); return !p || !p.availability || p.availability.kind !== 'opening_hours' ? true : !!hoursOn(p, weekdayOf(d)); }
+    var ev = evOf(it); if (ev) return evDays(ev).indexOf(d) > -1;   // an event, on its own dates only
     if (it.kind === 'place') { var sp = spotOf(it); return !sp || !sp.open_from ? true : d >= tp.isoDay(sp.open_from) && d <= tp.isoDay(sp.open_to); }
     return true;
   }
@@ -3089,7 +3108,7 @@
     }
     if (cur.kind === 'trip') { moveTrip(id, d); return id; }
     // A place saved from the map keeps its id (poi:...), so the map still shows it as saved
-    var nid = cur.kind === 'poi' ? cur.id : cur.kind === 'product' ? 'p:' + cur.id.split(':')[1] + ':' + dayLabel(d) : 'w:' + cur.id.split(':')[1] + ':moved:' + dayLabel(d);
+    var nid = cur.kind === 'poi' || evOf(cur) ? cur.id : cur.kind === 'product' ? 'p:' + cur.id.split(':')[1] + ':' + dayLabel(d) : 'w:' + cur.id.split(':')[1] + ':moved:' + dayLabel(d);
     var nu = Object.assign({}, cur, { id: nid, day: dayLabel(d) });
     delete nu.matchName; // it was suggested for a match on its old day
     tp.removeItem(id); tp.addItem(nu);
@@ -3110,6 +3129,7 @@
       h += '<p class="tp-tl-d-clash">' + (who.length ? 'Clashes with ' + esc(tp.list(who.map(function (c) { return c.name + ', ' + c.day; }))) + '. ' : '') + (shut ? '<span class="provenance-gap">It is closed that day (opening hours).</span> ' : '') + 'Nothing has been moved.</p>';
     }
     if (it.kind === 'screening') h += '<p class="tp-pm-note">A screening is for one match, so it stays on that match’s day. Remove it if your plans change.</p>';
+    else if (tp.evFixed(it)) h += '<p class="tp-pm-note">It\u2019s on this day only during your stay. Remove it if your plans change.</p>';
     else if (!mv.length) h += '<p class="tp-pm-note">No other days fit it now. Remove it, or change your days.</p>';
     // Move to another day opens the calendar as the next level (11 Dec 2026; it was a row of day pills)
     h += '<div class="tp-pm-acts">' + (it.kind !== 'screening' && mv.length ? '<button type="button" class="tp-link" data-open="move:' + esc(id) + '" aria-haspopup="dialog"><span class="tp-u">Move to another day</span></button>' : '') +
