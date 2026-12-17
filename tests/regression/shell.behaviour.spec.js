@@ -256,18 +256,14 @@ test.describe('Prototype viewer', () => {
     }
   });
 
-  // Last updated (14 Dec 2026): a badge under the title from last-updated.json (written at build time), the day in Sydney
-  // time, with no time of day (17 Dec 2026); 2:53 pm UTC on 13 Dec is already 14 Dec in Sydney. With no date (the committed stand-in a local copy serves) its row goes
-  test('the last updated badge under the title says the day the deploy was made, in Sydney time, without the time', async ({ page }) => {
+  // Last updated (14 Dec 2026): a badge under the title from last-updated.json, the day in Sydney time. Switched off
+  // (18 Dec 2026, to come back next year): SHOW_UPDATED in the viewer is false, so the row stays hidden even with a date.
+  // When it comes back, restore this test from git history (it checked 2:53 pm UTC on 13 Dec reads Updated 14 Dec 2026)
+  test('the last updated badge is switched off: no date row under the title', async ({ page }) => {
     await page.route('**/wireframes/last-updated.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ updated: '2026-12-13T14:53:00Z' }) }));
     await page.goto(`${VIEWER}?phase=2`);
-    await expect(page.locator('#sh-updated-b')).toHaveText('Updated 14 Dec 2026');
-    const [t, u] = await Promise.all([page.locator('.sh-title').boundingBox(), page.locator('#sh-updated').boundingBox()]);
-    expect(u.y).toBeGreaterThanOrEqual(t.y + t.height - 1);
-    await page.unroute('**/wireframes/last-updated.json');
-    await page.route('**/wireframes/last-updated.json', (r) => r.fulfill({ contentType: 'application/json', body: '{ "updated": null }' }));
-    await page.goto(`${VIEWER}?phase=2`);
     await expect(page.locator('#sh-updated')).toBeHidden();
+    await expect(page.locator('#sh-updated-b')).toHaveText('');
   });
 
   // The views without the frame: &phone and &desktop fill the window, with the Settings menu
