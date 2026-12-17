@@ -329,6 +329,12 @@ No form control. Still bind to the wireframe, so leaving them out means the desi
 | `directions_url` | geo |
 | `appears_in_itineraries` | Drupal itineraries |
 
+**`must_see`** — `gap`, `source: authored`. Marks a product as one of NSW's most popular attractions (the Opera House, Bondi to Coogee), so the trip planner's board can lead with a Must see mood. A yes or no, authored by DNSW's editors rather than the operator. Agreed by Mopo on 17 Dec 2026; the prototype's list is sample data (`public/wireframes/experimental/v1/v1-board-sample.js`).
+
+```json
+"must_see": "boolean"
+```
+
 **`distance_to_venue`** — `gap`, `source: derived`. How far a product is from a venue the page is about, such as a stadium or fan zone on an event page: "0.6 km from the stadium". Shown on accommodation cards near a venue, where location is usually the deciding factor. Unlike `distance_from_cbd` it depends on context: the same product has a different value on each venue's page, so it is computed at render time, not stored on the record. Straight-line distance from the two geos to start; a walking or transit time (see `getting_there`, §11) can replace it later. Shape:
 
 ```json

@@ -25,7 +25,7 @@ export async function toPlan(page) {
   await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026): as they start
   await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
   await page.getByRole('button', { name: /See your plan/ }).click();
-  await expect(page.locator('#v1-ideas')).toBeAttached();
+  await expect(page.locator('#v1-board')).toBeAttached();
 }
 
 // 30 Nov 2026 session: the steps, the opening sentence, the one ideas engine, watch days, no team, the timeline
@@ -40,5 +40,5 @@ export async function toPlanWith(page, teams, from, to, place = 'Sydney CBD', on
   await page.getByRole('button', { name: /Next: your stay/ }).click();
   await page.getByRole('button', { name: place }).first().click();
   await page.getByRole('button', { name: /See your plan/ }).click();
-  await expect(page.locator('#v1-ideas')).toBeAttached();
+  await expect(page.locator('#v1-board')).toBeAttached();
 }
