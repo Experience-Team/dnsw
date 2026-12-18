@@ -204,7 +204,7 @@ test.describe('Prototype viewer', () => {
         const box = document.querySelector('.pv-desk-box').getBoundingClientRect(), f = document.getElementById('pv-desk'), r = f.getBoundingClientRect();
         return { left: box.left, w: Math.round(r.width), boxW: Math.round(box.width), h: Math.round(r.height), boxH: Math.round(box.height), inner: f.contentWindow.innerWidth };
       });
-      expect(m.left).toBe(382);                                           // the 34px column, then the panel
+      expect(m.left).toBe(382);                                           // the panel, then the 34px column
       expect(m.w).toBe(m.boxW);
       expect(m.h).toBe(m.boxH);
       if (scaled) expect(m.inner).toBe(1024); else expect(m.inner).toBe(m.boxW);
@@ -221,10 +221,13 @@ test.describe('Prototype viewer', () => {
       await expect(desk(page, n).locator('#tp-phone')).toBeVisible();
       await expect(page.locator('#sh-rail-reset')).toBeVisible();                // the column shows whether the panel is open or not
       expect(Math.round((await page.locator('.sh-rail').boundingBox()).width)).toBe(34);
-      expect(Math.round((await side.boundingBox()).x)).toBe(34);
+      expect(Math.round((await side.boundingBox()).x)).toBe(0);
+      const railLeft = async () => Math.round((await page.locator('.sh-rail').boundingBox()).x);
+      expect(await railLeft()).toBe(348);
       await page.locator('#sh-collapse').click();
       await expect(page.locator('#sh-collapse')).toHaveAttribute('aria-expanded', 'false');
       await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(0);
+      await expect.poll(railLeft).toBe(0);
       await expect(f.locator('#cn-notes-toggle')).toBeHidden();
       await expect(page.locator('#sh-rail-reset')).toBeVisible();
       await expect(page.locator('#sh-rail-view')).toHaveAttribute('aria-label', 'Switch to phone');
@@ -236,6 +239,7 @@ test.describe('Prototype viewer', () => {
       await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(0);
       await page.locator('#sh-collapse').click();
       await expect.poll(async () => Math.round((await side.boundingBox()).width)).toBe(348);
+      await expect.poll(railLeft).toBe(348);
       await expect(f.locator('#cn-notes-toggle')).toBeVisible();
       await page.evaluate(() => localStorage.removeItem('sh:panel'));
     }
@@ -335,7 +339,7 @@ test.describe('Prototype viewer', () => {
   // The bar must never take height from the phone window: over the top of the version's left panel in a window that
   // shows the viewer, one short row above a phone view that fills its window
   test('in a window that shows the viewer the bar sits over the left panel and the phone gets the whole height', async ({ page }) => {
-    for (const [w, h, panel] of [[1518, 832, 348], [1280, 800, 348], [940, 700, 348]]) {
+    for (const [w, h, panel] of [[1518, 832, 348], [1280, 800, 348], [940, 700, 348], [896, 865, 348]]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(`${VIEWER}?phase=2&theme=hifi&review=phone`);
       await expect(frame(page, 3).locator('#tp-phone')).toBeVisible();

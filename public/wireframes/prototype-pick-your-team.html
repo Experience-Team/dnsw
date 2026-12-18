@@ -24,7 +24,7 @@
      shows the phone in the frame instead (what opened before). Without the frame: &phone is the phone on its own (the QR
      code and Copy link), &desktop the desktop layout on its own (&phone in a wide window still shows it too). The Phase 1
      and Phase 2 rows keep the view, and the phone and desktop buttons switch it in place (pvShellMode), keeping the rest of
-     the address. A real phone, or a window under 900px, always gets the phone. -->
+     the address. A real phone, or a window at most 800px wide or 600px tall, always gets the phone. -->
 <!-- Phase 2 retired (4 Dec 2026): its tab, its frame (prototype-pick-your-team-v1-frame.html) and its folder (v1/) are gone.
      A copy is in the archive (archive/2026-12-04/phase-2/). Experimental, the copy of Phase 2 that is still worked on, is now
      the Phase 2 tab (4 Dec 2026, asked for): ?phase=2 opens it, and an old ?phase=experimental or ?version=1 link is rewritten
@@ -39,7 +39,7 @@
   /* A phone view (30 Nov 2026): no bar. The prototypes are in each version's Settings menu (the cog, with Reset prototype),
      which reads them from this page (pvShellPicks) and switches with pvShellShow, so the version fills the screen */
   body.sh-page.sh-device .sh-bar { display: none; }
-  /* Short bar (a phone view, or a window under 900px): the prototypes as small buttons, and a line under them */
+  /* Short bar (a phone view, or a window at most 800px wide or 600px tall): the prototypes as small buttons, and a line under them */
   .sh-title, .sh-updated, .sh-rail { display: none; }
   .sh-tabs { display: flex; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); }
   .sh-tab { flex: 1 1 0; max-width: 240px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1); min-height: 36px; padding: var(--space-2) var(--space-3); box-sizing: border-box; border: 1px solid #2666d9; border-radius: 12px; background: #fff; color: #2666d9; font-size: .875rem; line-height: 1.2; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
@@ -52,7 +52,7 @@
   /* A window that shows the viewer (the version's left panel and its phone): the reviewer panel. This bar is the top of it
      (title and a row for each prototype); the version's own panel is restyled to match below it, and leaves room for this
      bar (--pv-shell-room, set in the frame), so it takes nothing from the phone's height. Figma 544:5117, 544:7530 */
-  @media (min-width: 900px) {
+  @media (min-width: 801px) and (min-height: 601px) {
     body:not(.sh-device) .sh-bar { right: auto; width: 348px; background: #f5f2eb; color: #1c1b19; border-bottom: 0; }
     body:not(.sh-device) .sh-bar ::selection { background: rgba(28, 27, 25, .14); }
     body:not(.sh-device) .sh-frame { top: 0; height: 100%; background: #232323; }
@@ -85,20 +85,21 @@
     body:not(.sh-device).sh-notes-on .sh-tab:not(.is-active), body:not(.sh-device).sh-notes-on .sh-tab--soon { grid-template-rows: 0fr; opacity: 0; border-bottom-width: 0; visibility: hidden; pointer-events: none; transition: grid-template-rows .32s cubic-bezier(.4, 0, .2, 1), opacity .16s cubic-bezier(.4, 0, .2, 1), border-bottom-width .32s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .32s; }
     /* First paint, and a version that opens with its annotations already on, show their state without moving into it */
     body.sh-still .sh-tab, body.sh-still .sh-tab * { transition: none !important; }
-    /* The column (15 Dec 2026): a 34px strip down the left edge, always there, with icons for Collapse or Expand, Reset, and
+    /* The column (15 Dec 2026): a 34px strip on the panel’s right edge, always there, with icons for Collapse or Expand, Reset, and
        Phone (Desktop when the phone is showing). The panel sits beside it and folds away into it; the version's own part of
        the panel folds with it (sh-collapsed on the frame, see PANEL below), and the stage takes the room. Remembered in this browser */
-    body:not(.sh-device) .sh-rail { position: absolute; top: 0; bottom: 0; left: 0; z-index: 3; width: 34px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px; background: #f5f2eb; border-right: 1px solid rgba(28, 27, 25, .12); }
+    body:not(.sh-device) .sh-rail { position: absolute; top: 0; bottom: 0; left: 348px; transition: left .32s cubic-bezier(.4, 0, .2, 1); z-index: 3; width: 34px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px; background: #f5f2eb; border-left: 1px solid rgba(28, 27, 25, .12); }
     body:not(.sh-device) .sh-rail-btn { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: none; color: #1c1b19; opacity: .55; cursor: pointer; transition: opacity .12s ease-out, background-color .12s ease-out; }
     body:not(.sh-device) .sh-rail-btn svg { display: block; width: 16px; height: 16px; }
     @media (hover: hover) { body:not(.sh-device) .sh-rail-btn:hover { opacity: 1; background: rgba(28, 27, 25, .06); } }
     body:not(.sh-device) .sh-rail-btn:focus-visible { opacity: 1; outline: 2px solid #1c1b19; outline-offset: 0; }
-    body:not(.sh-device) .sh-bar { left: 34px; overflow: hidden; }
+    body:not(.sh-device) .sh-bar { left: 0; overflow: hidden; }
+    body:not(.sh-device).sh-collapsed .sh-rail { left: 0; }
     body:not(.sh-device) .sh-bar, body:not(.sh-device)::before { transition: width .32s cubic-bezier(.4, 0, .2, 1); }
     body:not(.sh-device).sh-collapsed .sh-bar { width: 0; }
     body:not(.sh-device).sh-collapsed::before { width: 34px; }
     body:not(.sh-device).sh-collapsed .sh-title, body:not(.sh-device).sh-collapsed .sh-updated, body:not(.sh-device).sh-collapsed .sh-tabs { display: none; }
-    body.sh-still .sh-bar, body.sh-still::before { transition: none !important; }
+    body.sh-still .sh-rail, body.sh-still .sh-bar, body.sh-still::before { transition: none !important; }
     @media (prefers-reduced-motion: reduce) {
       /* No travel: the rows swap, and the colours and fades that say what changed stay short */
       body:not(.sh-device) .sh-tab, body:not(.sh-device) .sh-tab--soon { transition: opacity .15s linear, background-color .15s linear, color .15s linear, grid-template-rows 0s, border-bottom-width 0s, visibility 0s; }
@@ -177,32 +178,37 @@
   // window, not a phone view). The version is told with review=desktop, and opens its desktop layout beside the panel
   var MODE = /[?&]review=phone\b/.test(location.search) ? 'phone' : 'desktop';
   function deskRev() { return MODE === 'desktop' && !page.classList.contains('sh-device') && wide.matches; }
-  function flags() { return rest().filter(function (x) { return !/^review=/.test(x); }).concat(deskRev() ? ['review=desktop'] : []); }
-  var asDesk = {};
+  function flags() {
+    var args = rest().filter(function (x) { return !/^review=/.test(x); });
+    if (!wide.matches && !page.classList.contains('sh-device')) args.push('phone');
+    else if (deskRev()) args.push('review=desktop');
+    return args;
+  }
   function load(n, again) {
     var f = frames[n];
     if (f.getAttribute('src') && !again) return;
     hold(n);
-    asDesk[n] = deskRev();
     f.setAttribute('src', f.getAttribute('data-src') + (flags().length ? '?' + flags().join('&') : '') + (n === first && !again ? hash : ''));
   }
   // On a phone (or ?phone) there is no bar (30 Nov 2026), so the bar no longer moves with the scrolling: the scroll-away code is gone
   var page = document.body, bar = document.querySelector('.sh-bar'), current = first;
   // In a window that shows the viewer the bar sits over the top of the version's left panel, and the version leaves room
   // for it: the frame reads this when it loads (window.pvShellRoom) and it is kept up to date here
-  var wide = matchMedia('(min-width: 900px)');
+  var wide = matchMedia('(min-width: 801px) and (min-height: 601px)');
   function room() { return !page.classList.contains('sh-device') && wide.matches ? bar.offsetHeight : 0; }
   window.pvShellRoom = room;
   function syncRoom() { NS.forEach(function (n) { try { frames[n].contentDocument.documentElement.style.setProperty('--pv-shell-room', room() + 'px'); } catch (e) {} }); }
   function measure() { page.style.setProperty('--sh-bar', bar.offsetHeight + 'px'); syncRoom(); }
   wide.addEventListener('change', syncRoom);
-  // A window crossing 900px wide changes whether the frame can show desktop: the version showing loads again to match
-  wide.addEventListener('change', function () { if (frames[current].getAttribute('src') && asDesk[current] !== deskRev()) load(current, true); });
+  // Keep the compact bar and the embedded phone together, including previously visited phases.
+  wide.addEventListener('change', function () {
+    if (!page.classList.contains('sh-device')) reloadFrames();
+  });
   // Each version's own panel, made to match this one (see the note at the top). Runs again whenever a frame loads
   // (Reset reloads it) and does nothing twice. A frame that cannot be reached just keeps its own panel
   var PANEL = [
     '.pv-framed:not(.pv-device), .pv-framed:not(.pv-device) body { background: #232323; }',
-    '.pv-framed:not(.pv-device) .pv-side { background: #f5f2eb; color: #1c1b19; border-right: 1px solid rgba(28, 27, 25, .1); }',
+    '.pv-framed:not(.pv-device) .pv-side { background: #f5f2eb; color: #1c1b19; border-right: 0; }',
     '.pv-framed:not(.pv-device) .pv-concept { flex: 1 1 0; min-height: 0; padding: 0; border: 0; display: flex; flex-direction: column; }',
     '.pv-framed:not(.pv-device) .pv-concept-head, .pv-framed:not(.pv-device) .pv-switches--test, .pv-framed:not(.pv-device) .pv-arc, .pv-framed:not(.pv-device) .v2-arc { display: none; }',
     '.pv-framed:not(.pv-device) .pv-notes.cn-notes { order: 2; flex: 1 1 0; min-height: 0; height: auto; max-width: none; margin: 0; padding: 16px 24px; border: 0; border-top: 1px solid rgba(28, 27, 25, .12); border-radius: 0; background: #fff; color: #1c1b19; }',
@@ -218,8 +224,8 @@
     // Reset and Open in desktop beside the phone are the column's Reset and Desktop, so they step aside in the viewer
     // (15 Dec 2026). #tp-reset stays in the page: the column's Reset presses it, and the page on its own still shows them
     '.pv-framed:not(.pv-device) .pv-frame-tools { display: none; }',
-    // The viewer's column sits over the frame's left edge, so the frame starts 34px in; folded, the panel takes no room
-    '@media (min-width: 900px) { .pv-framed:not(.pv-device) .pv-page { box-sizing: border-box; padding-left: 34px; } .pv-framed.sh-collapsed:not(.pv-device) .pv-page { grid-template-columns: 0px minmax(0, 1fr); } .pv-framed.sh-collapsed:not(.pv-device) .pv-side { overflow: hidden; border-right: 0; } .pv-framed.sh-collapsed:not(.pv-device) .pv-side > * { display: none !important; } }',
+    // Reserve the gap between panel and stage for the viewer controls even when the panel folds to zero.
+    '@media (min-width: 801px) and (min-height: 601px) { .pv-framed:not(.pv-device) .pv-page { box-sizing: border-box; column-gap: 34px; } .pv-framed.sh-collapsed:not(.pv-device) .pv-page { grid-template-columns: 0px minmax(0, 1fr); } .pv-framed.sh-collapsed:not(.pv-device) .pv-side { overflow: hidden; border-right: 0; } .pv-framed.sh-collapsed:not(.pv-device) .pv-side > * { display: none !important; } }',
     '.pv-framed:not(.pv-device) .pv-switches .cn-switch { color: #1c1b19; font: 500 15px/22.4px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.2px; padding: 8px 0; gap: 8px; }',
     '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track { box-sizing: border-box; background: transparent; border: 1px solid rgba(28, 27, 25, .5); }',
     '.pv-framed:not(.pv-device) .pv-switches .cn-switch-track::after { top: 1px; left: 1px; background: #1c1b19; }',
@@ -324,13 +330,16 @@
   // The phone and desktop buttons in a version switch the view in place (14 Dec 2026): the address says which, every other
   // flag stays, and each version loaded so far opens again in that view (its saved state is kept). Focus goes to the button
   // that switches back, so the keyboard stays where it was
+  function reloadFrames() {
+    NS.forEach(function (n) { if (frames[n].getAttribute('src')) { if (n === current) load(n, true); else { frames[n].removeAttribute('src'); } } });
+  }
   window.pvShellMode = function (m) {
     if (m !== 'phone' && m !== 'desktop') return;
     MODE = m;
     var q = location.search.slice(1).split('&').filter(function (x) { return x && !/^review=/.test(x); });
     if (m === 'phone') q.push('review=phone');
     try { history.replaceState(history.state, '', location.pathname + '?' + q.join('&')); } catch (e) {}
-    NS.forEach(function (n) { if (frames[n].getAttribute('src')) { if (n === current) load(n, true); else { frames[n].removeAttribute('src'); } } });
+    reloadFrames();
     railSync();
     var f = frames[current];
     f.addEventListener('load', function () {
