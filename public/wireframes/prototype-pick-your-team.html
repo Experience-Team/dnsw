@@ -35,20 +35,28 @@
   html, body { height: 100%; margin: 0; }
   .sh-page { --sh-bar: 0px; position: relative; padding: 0; height: 100vh; height: 100dvh; overflow: hidden; background: #fff; color: #1a1a1a; }
   /* The bar sits over the stage, and the frames start below it (--sh-bar, set by the script). A phone view has no bar */
-  .sh-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: #fff; border-bottom: 1px solid #d1d1d1; }
+  .sh-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: #f5f2eb; color: #1c1b19; border-bottom: 1px solid rgba(28, 27, 25, .12); }
   /* A phone view (30 Nov 2026): no bar. The prototypes are in each version's Settings menu (the cog, with Reset prototype),
      which reads them from this page (pvShellPicks) and switches with pvShellShow, so the version fills the screen */
   body.sh-page.sh-device .sh-bar { display: none; }
-  /* Short bar (a phone view, or a window at most 800px wide or 600px tall): the prototypes as small buttons, and a line under them */
+  /* Compact reviewer. Share the panel's phase labels and show both descriptions when they fit. */
   .sh-title, .sh-updated, .sh-rail { display: none; }
-  .sh-tabs { display: flex; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); }
-  .sh-tab { flex: 1 1 0; max-width: 240px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1); min-height: 36px; padding: var(--space-2) var(--space-3); box-sizing: border-box; border: 1px solid #2666d9; border-radius: 12px; background: #fff; color: #2666d9; font-size: .875rem; line-height: 1.2; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
-  .sh-tab.is-active { background: #2666d9; color: #fff; }
-  @media (hover: hover) { .sh-tab:not(.is-active):hover { background: #f2f6fd; } }
-  .sh-tab:focus-visible { outline: 2px solid #005EA2; outline-offset: 2px; }
+  .sh-tabs { display: flex; }
+  .sh-tab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; padding: 8px 16px; box-sizing: border-box; color: inherit; font: 400 14px/1.4 'IBM Plex Sans', system-ui, sans-serif; text-decoration: none; }
+  .sh-tab-t { font-size: 16px; font-weight: 600; }
+  .sh-tab.is-active { background: rgba(28, 27, 25, .06); }
+  @media (hover: hover) { .sh-tab:not(.is-active):hover { background: rgba(28, 27, 25, .035); } }
+  .sh-tab:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
   .sh-tab-d, .sh-tab.sh-tab--soon { display: none; }
-  .sh-tab-clip, .sh-tab-pad { display: contents; } /* only the reviewer panel below needs them (the rows fold away with the grid trick) */
-  .sh-note { margin: 0; padding: 0 var(--space-4) var(--space-3); font-size: .8125rem; line-height: 1.4; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sh-tab-clip, .sh-tab-pad { display: contents; }
+  .sh-note { margin: 0; padding: 6px 16px; font-size: .8125rem; line-height: 1.4; opacity: .8; }
+  @media (width < 801px), (height < 601px) {
+    .sh-tab.is-active { box-shadow: inset 0 -2px currentColor; }
+    @media (min-width: 720px) {
+      .sh-tab-d { display: block; opacity: .75; }
+      .sh-note { display: none; }
+    }
+  }
   /* A window that shows the viewer (the version's left panel and its phone): the reviewer panel. This bar is the top of it
      (title and a row for each prototype); the version's own panel is restyled to match below it, and leaves room for this
      bar (--pv-shell-room, set in the frame), so it takes nothing from the phone's height. Figma 544:5117, 544:7530 */
