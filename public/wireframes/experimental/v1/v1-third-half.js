@@ -3151,7 +3151,9 @@
     if (mapPile(k, ref)) pileToggle(pileId(k, ref));
     else if (added(id)) tp.removeItem(id);
     else { tp.addItem(it, k !== 'art'); if (stay()) tp.slotSaved(); }
-    var on = mapOn(k, ref); b.setAttribute('aria-pressed', on); b.innerHTML = mapBtnInner(k, ref);
+    // Every Add for the same thing follows (18 Dec 2026): an article's place has one in Mentioned in this article and one in its details
+    var on = mapOn(k, ref), inner = mapBtnInner(k, ref);
+    [].forEach.call(document.querySelectorAll('[data-map-add="' + CSS.escape(v) + '"]'), function (x) { x.setAttribute('aria-pressed', on); x.innerHTML = inner; });
   });
   /* Kick destinations (Drop goal, Stage 2, 21 Nov): places added from the game's card. They wait in Saved, not placed yet
      like the map's saves but are never slotted onto a day: a stop can be 1,150 km away, has no opening hours, and is a
