@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 2 (ex-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:5112e86518f9 copy:606a57a11dd3 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 2 (ex-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:3511a0f63b65 copy:ab9839735049 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -27,16 +27,28 @@
      where the map is looking: the map frames the stadiums on show and, while Ideas is on, their cities' ideas (3 Dec 2026), and an idea or fan spot inside that view gets a small
      pin under the stadium pins. Its name sits beside it when there is room (the stadiums, the switches and other names come
      first), and a pin whose name has no room keeps its pin and its spoken name. A pin opens its details in a sheet (openSheet). */
-  var LAYERS = [['ideas', 'Ideas'], ['fans', 'Fan zones and screenings']], layer = { ideas: true, fans: false };
+  /* Fan zones, shortened from Fan zones and screenings (18 Dec 2026, Mopo), so the switches sit tidily on a phone. Shortlist (18 Dec
+     2026): only where the page keeps a shortlist (the hook's pileList, Phase 2); its yellow bookmarks, shown once something is on it */
+  var LAYERS = [['pile', 'Shortlist'], ['ideas', 'Ideas'], ['fans', 'Fan zones']], layer = { pile: true, ideas: true, fans: false };
   // FANS: false in Phase 1, which has no fan zone or pub data yet (3 Dec 2026, asked for), so the layer is left out there
   if (!true) LAYERS = LAYERS.filter(function (x) { return x[0] !== 'fans'; });
+  function pileList() { var h = window.exMapAdd; return h && h.pileList ? h.pileList() || [] : null; }
+  if (!pileList()) LAYERS = LAYERS.filter(function (x) { return x[0] !== 'pile'; });
   var GEO = window.cnGeo, GEOI = (GEO && GEO.ideas) || {}, SPOTS = window.v1FanSpots || [], SKIND = window.v1FanKinds || {};
   var dotsEl = null, swEl = null;
   function dotItems() {
-    var out = [];
+    var out = [], seen = {};
+    /* The shortlist first, a bookmark each, whatever the other switches say: an idea or fan spot this map knows keeps its own sheet;
+       anything else on the shortlist (the 3rd half's ideas) opens the page's own sheet for it (open, a data-open key) */
+    if (layer.pile) (pileList() || []).forEach(function (q) {
+      if (!q.ll) return;
+      var d = q.k === 'idea' ? DEST.filter(function (x) { return x.id === q.ref; })[0] : null, s = q.k === 'spot' ? SPOTS.filter(function (x) { return x.id === q.ref; })[0] : null;
+      var key = d ? 'idea:' + d.id : s ? 'spot:' + s.id : 'pile:' + q.id; seen[key] = 1;
+      out.push({ key: key, kind: 'pile', label: q.label, ll: q.ll, d: d || undefined, s: s || undefined, open: d || s ? '' : q.open || '' });
+    });
     // Fan spots first: there are fewer, and someone who switches them on wants to see them, so where they crowd an idea they win
-    if (layer.fans) SPOTS.forEach(function (s) { out.push({ key: 'spot:' + s.id, kind: 'spot', label: s.name, ll: s.ll, s: s }); });
-    if (layer.ideas) DEST.forEach(function (d) { var ll = GEOI[d.id]; if (ll) out.push({ key: 'idea:' + d.id, kind: 'idea', label: d.title, ll: ll, d: d }); });
+    if (layer.fans) SPOTS.forEach(function (s) { if (!seen['spot:' + s.id]) out.push({ key: 'spot:' + s.id, kind: 'spot', label: s.name, ll: s.ll, s: s }); });
+    if (layer.ideas) DEST.forEach(function (d) { var ll = GEOI[d.id]; if (ll && !seen['idea:' + d.id]) out.push({ key: 'idea:' + d.id, kind: 'idea', label: d.title, ll: ll, d: d }); });
     return out;
   }
   /* A page whose plan keeps things its own way (Experimental, 3 Dec 2026) sets window.exMapAdd = { html(kind, id), has(kind, id) }:
@@ -48,17 +60,25 @@
     if (h) return !!h.has(k, ref);
     var id = (k === 'idea' ? 'exidea:' : 'exspot:') + ref; return (state.added || []).some(function (x) { return x.id === id; });
   }
-  function dotLabel(x) { return x.label + (x.kind === 'idea' ? ', idea' : ', ' + (SKIND[x.s.kind] || 'Fan zone').toLowerCase() + ', sample') + (addedKey(x.key) ? ', in your plan' : '') + '. Details'; }
+  function dotLabel(x) { if (x.kind === 'pile') return x.label + ', on your shortlist. Details'; return x.label + (x.kind === 'idea' ? ', idea' : ', ' + (SKIND[x.s.kind] || 'Fan zone').toLowerCase() + ', sample') + (addedKey(x.key) ? ', in your plan' : '') + '. Details'; }
   function drawDots() {
     if (!dotsEl) return;
     dotsEl.innerHTML = dotItems().map(function (x) {
-      return '<button type="button" class="ex-wm-dot is-' + x.kind + (x.s ? (/pub|club/.test(x.s.kind) ? ' is-pub' : ' is-fz') : '') + (addedKey(x.key) ? ' is-added' : '') + '" data-ex-wm-dot="' + esc(x.key) + '" aria-label="' + esc(dotLabel(x)) + '" aria-haspopup="dialog"><i aria-hidden="true"></i><b aria-hidden="true">' + (x.kind === 'idea' ? '<span class="ex-wm-dot-e">\uD83D\uDCA1</span>' : '') + esc(x.label) + '</b></button>';
+      return '<button type="button" class="ex-wm-dot is-' + x.kind + (x.s && x.kind !== 'pile' ? (/pub|club/.test(x.s.kind) ? ' is-pub' : ' is-fz') : '') + (x.kind !== 'pile' && addedKey(x.key) ? ' is-added' : '') + '"' + (x.open ? ' data-open="' + esc(x.open) + '"' : '') + ' data-ex-wm-dot="' + esc(x.key) + '" aria-label="' + esc(dotLabel(x)) + '" aria-haspopup="dialog"><i aria-hidden="true"></i><b aria-hidden="true">' + (x.kind === 'idea' ? '<span class="ex-wm-dot-e">\uD83D\uDCA1</span>' : '') + esc(x.label) + '</b></button>';
     }).join('');
     positionDots();
   }
   // In place, so a focused pin keeps focus: which are in the plan (filled)
+  // The Shortlist switch: shown once something is on it (no count here, so the three switches stay on one row over the map; the
+  // 3rd half tab's badge counts them)
+  var pileSig = '';
+  function pileSw() {
+    var b = swEl && swEl.querySelector('[data-ex-wm-layer="pile"]'); if (b) b.hidden = !(pileList() || []).length;
+  }
   function markDots() {
     if (!dotsEl) return;
+    var ps = (pileList() || []).map(function (q) { return q.id; }).join();
+    if (ps !== pileSig) { pileSig = ps; pileSw(); drawKey(); drawDots(); if (core) core.placeNames(true); return; }
     var map = {}; dotItems().forEach(function (x) { map[x.key] = x; });
     [].forEach.call(dotsEl.children, function (b) { var x = map[b.getAttribute('data-ex-wm-dot')]; if (!x) return; b.classList.toggle('is-added', addedKey(x.key)); b.setAttribute('aria-label', dotLabel(x)); });
   }
@@ -245,6 +265,7 @@
     if (layer.ideas) rows.push(['idea', 'Idea']);
     if (layer.fans) rows.push(['fz', 'Fan zone'], ['pub', 'Pub or club']);
     if (layer.ideas || layer.fans) rows.push(['added', 'In your plan']);
+    if (layer.pile && (pileList() || []).length) rows.push(['pile', 'On your shortlist']);
     var h = rows.map(function (r) { return '<li class="ex-wm-key-i"><i class="ex-wm-key-m is-' + r[0] + '" aria-hidden="true"></i>' + r[1] + '</li>'; }).join('');
     keyEl.innerHTML = h; if (keyIn) keyIn.innerHTML = h;
   }
@@ -254,7 +275,8 @@
       core = api; phone = api.phone; mapEl = api.map;
       dotsEl = document.createElement('div'); dotsEl.className = 'ex-wm-dots'; mapEl.insertBefore(dotsEl, api.pinsBox);
       swEl = document.createElement('div'); swEl.className = 'ex-wm-sw'; swEl.setAttribute('role', 'group'); swEl.setAttribute('aria-label', 'Show on the map');
-      swEl.innerHTML = LAYERS.map(function (x) { return '<button type="button" class="ex-wm-swb" data-ex-wm-layer="' + x[0] + '" aria-pressed="' + layer[x[0]] + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('');
+      swEl.innerHTML = LAYERS.map(function (x) { return '<button type="button" class="ex-wm-swb" data-ex-wm-layer="' + x[0] + '" aria-pressed="' + layer[x[0]] + '"' + (x[0] === 'pile' ? ' hidden' : '') + '><i aria-hidden="true"></i>' + (x[0] === 'pile' ? '<span class="ex-wm-bk" aria-hidden="true"></span>' + x[1] : x[1]) + '</button>'; }).join('');
+      pileSw();
       mapEl.appendChild(swEl);
       // The key, under the map (2 Dec 2026): what each mark means, for the layers that are showing. Outside the map, so it stays put
       // when the map goes full screen
@@ -271,11 +293,11 @@
         var k = sw.getAttribute('data-ex-wm-layer'); layer[k] = !layer[k]; sw.setAttribute('aria-pressed', layer[k]);
         drawKey(); drawDots(); core.placeNames(true);
         if (k === 'ideas') core.refit();   // the view takes the ideas in, or goes back to the stadiums, gliding there
-        tp.say((k === 'ideas' ? 'Ideas' : 'Fan zones and screenings') + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
+        tp.say(({ pile: 'Your shortlist', ideas: 'Ideas', fans: 'Fan zones' }[k]) + (layer[k] ? ' shown on the map.' : ' taken off the map.'));
         return true;
       }
       var dot = e.target.closest('[data-ex-wm-dot]');
-      if (dot) { openSheet(dot.getAttribute('data-ex-wm-dot'), dot); return true; }
+      if (dot) { if (dot.hasAttribute('data-open')) return false; openSheet(dot.getAttribute('data-ex-wm-dot'), dot); return true; }   // the page opens a data-open one
       // A stadium pin opens the stadium's details (3 Dec 2026)
       var pin = e.target.closest('[data-ex-wm-venue]');
       if (pin) { openSheet('venue:' + pin.getAttribute('data-ex-wm-venue'), pin); return true; }

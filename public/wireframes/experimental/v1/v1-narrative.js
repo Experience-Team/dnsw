@@ -21,10 +21,12 @@
   sec.className = 'tp-sec v1-nar'; sec.id = 'v1-nar'; sec.tabIndex = -1; sec.setAttribute('aria-labelledby', 'v1-nar-title');
   var ICO = function (d) { return '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; };
   var I_EXP = ICO('M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9'), I_X = ICO('M3.5 3.5l9 9M12.5 3.5l-9 9'), I_PLUS = ICO('M8 3.5v9M3.5 8h9'), I_MINUS = ICO('M3.5 8h9'), I_DOWN = ICO('M8 3v10M4 9l4 4 4-4');
-  var SW = [['plan', 'My plan'], ['ideas', 'Ideas'], ['fans', 'Fan zones and screenings']];
+  /* Shortlist (18 Dec 2026, Mopo): its yellow bookmarks, shown once something is on it, with how many; Fan zones shortened from
+     Fan zones and screenings so the four sit tidily on a phone */
+  var SW = [['plan', 'My plan'], ['pile', 'Shortlist'], ['ideas', 'Ideas'], ['fans', 'Fan zones']];
   sec.innerHTML = '<h2 class="visually-hidden" id="v1-nar-title">Your trip</h2>' +
     '<p class="v1-nar-s" id="v1-nar-s1"></p><p class="v1-nar-s" id="v1-nar-s2"></p>' +
-    '<div class="v1-tm-sw" role="group" aria-label="Show on the map">' + SW.map(function (x) { return '<button type="button" class="v1-tm-swb" data-tm-sw="' + x[0] + '" aria-pressed="' + (x[0] !== 'fans') + '"><i aria-hidden="true"></i>' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="v1-tm-sw" role="group" aria-label="Show on the map">' + SW.map(function (x) { return '<button type="button" class="v1-tm-swb" data-tm-sw="' + x[0] + '" aria-pressed="' + (x[0] !== 'fans') + '"' + (x[0] === 'pile' ? ' hidden' : '') + '><i aria-hidden="true"></i>' + (x[0] === 'pile' ? window.tpIcons.saved + '<span>' + x[1] + '</span> <b class="v1-tm-swn"></b>' : x[1]) + '</button>'; }).join('') + '</div>' +
     '<div class="v1-tm-slot" id="v1-tm-slot"><div class="v1-tm" id="v1-tm" role="group" aria-label="Trip map" tabindex="-1">' +
     '<svg class="v1-tm-base" aria-hidden="true" focusable="false"><g class="v1-tm-world"><path class="v1-tm-land" d="' + BM.land + '"/><path class="v1-tm-lake" d="' + BM.lakes + '"/></g><g class="v1-tm-routes"></g></svg>' +
     '<div class="v1-tm-over"><div class="v1-tm-names" aria-hidden="true"></div><div class="v1-tm-pins"></div></div>' +
@@ -67,7 +69,7 @@
      the drawing is worth looking at. Framed by itself, nothing sits closer than EDGE to the map's edge or under the controls. */
   var S_MIN = .3, S_MAX = 32, FIT_MAX = 10, EDGE = 24, CTL = 44, NEAR_KM = 40;
   var X0 = px([0, 149.9])[0], X1 = px([0, 152.7])[0], Y0 = px([-32.3, 0])[1], Y1 = px([-34.75, 0])[1];
-  var sw = { plan: true, ideas: true, fans: false }, cam = null, userMoved = false, full = false, busy = false;
+  var sw = { plan: true, pile: true, ideas: true, fans: false }, cam = null, userMoved = false, full = false, busy = false;
   var back = null, ownSig = '', lastW = 0, lastH = 0, L = null, P0 = [], pinEls = {}, side = {};
   var SPOTS = window.v1FanSpots || [], KINDS = window.v1FanKinds || {};
 
@@ -105,9 +107,9 @@
      ground opens the stadium's own sheet (9 Dec 2026: the ground and how to get there, then the matches there); a fan zone or
      pub opens a place sheet of its own; where they stay opens a small card with Change. No pin opens a form. */
   function opens(p) {
-    if (p.kind === 'idea' || p.kind === 'step') return p.open || '';
+    if (p.kind === 'idea' || p.kind === 'step' || (p.kind === 'pile' && !p.spot)) return p.open || '';
     if (p.kind === 'added') { var x = p.items[0], id = String(x.id); return x.kind === 'poi' ? 'poi:' + x.poi : id.indexOf('i:') === 0 ? 'idea:' + id : 'item:' + id; }
-    if (p.kind === 'spot' || p.kind === 'fan') return 'fs:' + (p.spot || p.fan).id;
+    if (p.kind === 'spot' || p.kind === 'fan' || p.kind === 'pile') return 'fs:' + (p.spot || p.fan).id;
     if (p.kind === 'stadium' || p.kind === 'maybe' || p.kind === 'extra') return 'stadium:' + p.lit;
     if (p.kind === 'stay') return 'stay:' + p.lit;
     return '';
@@ -149,6 +151,12 @@
         add({ kind: 'added', key: 'it|' + x.title, lit: x.title, label: x.title, ll: ll, own: 1, items: [x] });
       });
     }
+    // The shortlist: a yellow bookmark each, placed before the ideas (ORDER) so it wins a crowded spot, and an idea on it shows once
+    if (sw0.pile && tp.shortlist) tp.shortlist().forEach(function (x) {
+      if (!x.ll) return;
+      var fs = /^fs:/.test(x.id) ? spotById(x.id.slice(3)) : null;
+      add({ kind: 'pile', key: 'pile|' + x.id, lit: x.title, label: x.title, ll: x.ll, open: x.open, pid: x.id, spot: fs || undefined });
+    });
     if (sw0.ideas && tp.mapStops) tp.mapStops().forEach(function (st) {
       st.items.forEach(function (i) {
         if (!i.ll || /^w:/.test(i.key) || st.kind === 'ko') return;
@@ -183,7 +191,7 @@
      no other label or pin (right, left, then below or above them, then under or over the pin). Then the switched-on pins, one at a
      time: a pin is shown only if it and its name fit without touching anything already placed; the rest wait for a closer zoom.
      Last, the base map's own names, only where nothing else is. */
-  var ORDER = { stay: 0, step: 1, stadium: 2, fan: 2, maybe: 3, extra: 4, added: 5, stop: 6, idea: 8, spot: 9 };
+  var ORDER = { stay: 0, step: 1, stadium: 2, fan: 2, maybe: 3, extra: 4, added: 5, pile: 5, stop: 6, idea: 8, spot: 9 };
   function rad(p) { return p.kind === 'stop' ? 5 : 9.5; }
   function hit(a, b, g) { g = g || 0; return a[0] - g < b[2] && a[2] + g > b[0] && a[1] - g < b[3] && a[3] + g > b[1]; }
   /* Narrow (round 2 testing, 14 Dec 2026): when the plan's own names can't all sit beside their pins inside the map at any zoom,
@@ -307,11 +315,11 @@
   }
   function pinClass(o) {
     var p = o.p, lit = state.lit && state.lit === p.lit;
-    return 'v1-tm-pin is-' + p.kind + (p.spot ? ' is-' + (p.spot.kind === 'fan_zone' || p.spot.kind === 'fan_village' ? 'fz' : 'pub') : '') + (lit ? ' is-lit' : '') + (state.lit && !lit ? ' is-dim' : '');
+    return 'v1-tm-pin is-' + p.kind + (p.spot && p.kind !== 'pile' ? ' is-' + (p.spot.kind === 'fan_zone' || p.spot.kind === 'fan_village' ? 'fz' : 'pub') : '') + (lit ? ' is-lit' : '') + (state.lit && !lit ? ' is-dim' : '');
   }
   function pinLabel(p) {
     if (p.num) return p.label + ', stop ' + p.num + ' on ' + K.dayLabel(mode ? mode.d : 0);
-    var what = { stay: 'where you’re staying', stadium: 'stadium, on your plan', maybe: 'stadium, a later round is on', fan: 'fan zone, on your plan', extra: 'stadium', added: 'on your plan', idea: 'idea', stop: 'stop on the way' }[p.kind] || (p.spot ? (KINDS[p.spot.kind] || 'Fan zone').toLowerCase() : '');
+    var what = { stay: 'where you’re staying', stadium: 'stadium, on your plan', maybe: 'stadium, a later round is on', fan: 'fan zone, on your plan', extra: 'stadium', added: 'on your plan', pile: 'on your shortlist', idea: 'idea', stop: 'stop on the way' }[p.kind] || (p.spot ? (KINDS[p.spot.kind] || 'Fan zone').toLowerCase() : '');
     return p.label + ', ' + what + (p.stay ? ', near where you\u2019re staying' : '');
   }
   function paint() {
@@ -401,6 +409,7 @@
   function draw() {
     var z = size(), W = z[0], H = z[1]; if (!W || busy) return;
     P0 = mapPoints();
+    slSync();
     var F = fitSet(P0), sig = F.map(function (p) { return p.kind + p.key; }).join(','), resized = W !== lastW || H !== lastH;
     lastW = W; lastH = H;
     if (!cam) { cam = fitCam(P0, W, H); ownSig = sig; }
@@ -440,14 +449,69 @@
   tp.narOn = function () { return on(); };
   if (window.ResizeObserver) new ResizeObserver(function () { if (!busy) draw(); }).observe(box);
 
+  /* ---- The shortlist beside the map (18 Dec 2026, Mopo) ----
+     On a wide screen the trip map lists the shortlist as cards on its left (the zoom buttons and the Your plan rail are on the
+     right): each with its best day, Put on that day and Remove. Hovering a card lifts its bookmark on the map; tapping a bookmark
+     outlines its card. Empty, the cards fold away and the map takes the width. On a phone there are no cards: the bookmarks on
+     the map, and the shortlist row in Your plan. The Shortlist switch above the map shows how many, once there are any */
+  var slEl = document.createElement('aside');
+  slEl.className = 'v1-sl'; slEl.id = 'v1-sl'; slEl.hidden = true; slEl.setAttribute('aria-labelledby', 'v1-sl-h');
+  slot.insertBefore(slEl, box);
+  var slSig = null;
+  function slSync() {
+    if (!slEl) return;
+    var list = tp.shortlist ? tp.shortlist() : [], n = list.length, swb = swEl.querySelector('[data-tm-sw="pile"]');
+    if (swb) { swb.hidden = !n; swb.querySelector('.v1-tm-swn').textContent = n ? String(n) : ''; }
+    var sig = JSON.stringify(list.map(function (x) { return [x.id, x.best && x.best.put]; }));
+    if (sig === slSig) return; slSig = sig;
+    var had = slEl.contains(document.activeElement) ? document.activeElement : null;
+    slot.classList.toggle('has-sl', !!n); slEl.hidden = !n;
+    if (!n) { slEl.innerHTML = ''; if (had) box.focus({ preventScroll: true }); return; }   // the last card gone: focus to the map beside it
+    var hadId = had && had.closest('[data-sl]') ? had.closest('[data-sl]').dataset.sl : '';
+    slEl.innerHTML = '<div class="v1-sl-hd"><h3 class="v1-sl-h" id="v1-sl-h" tabindex="-1">' + window.tpIcons.saved + 'Your shortlist <span class="v1-sl-n">' + n + '</span></h3>' +
+      '<button type="button" class="tp-link v1-sl-sort" data-open="sort" aria-haspopup="dialog">Sort all</button></div><ul class="v1-sl-l">' +
+      list.map(function (x) {
+        var nm = x.open ? '<button type="button" class="v1-sl-t" data-open="' + esc(x.open) + '" aria-haspopup="dialog">' + esc(x.title) + '</button>' : '<span class="v1-sl-t">' + esc(x.title) + '</span>';
+        return '<li class="v1-sl-c" data-sl="' + esc(x.id) + '"><span class="ph-img v1-sl-img"' + x.img + ' aria-hidden="true"></span><div class="v1-sl-b">' + nm +
+          '<span class="v1-sl-m">' + esc(x.meta) + '</span>' +
+          (x.best ? '<span class="v1-sl-f">Best fit <b>' + esc(x.best.when) + '</b>' + (x.best.opt ? ', as an option' : '') + '</span>' : '<span class="v1-sl-f">No day fits it yet</span>') +
+          '<span class="v1-sl-a">' + (x.best ? '<button type="button" class="v1-pc-ok v1-sl-put" data-sl-put>Put on ' + esc(x.best.put) + '</button>' : '') +
+          '<button type="button" class="tp-link v1-sl-rm" data-sl-rm>Remove</button></span></div></li>';
+      }).join('') + '</ul>';
+    if (had && !had.isConnected) {   // the card that had focus has gone (put on a day or removed): the next card's main button, or the heading
+      var nx = (hadId && slEl.querySelector('[data-sl="' + CSS.escape(hadId) + '"] [data-sl-put]')) || slEl.querySelector('[data-sl-put], .v1-sl-t') || slEl.querySelector('#v1-sl-h');
+      if (nx) nx.focus({ preventScroll: true });
+    }
+  }
+  function slPin(id, on) { var el = pinEls['pile|' + id]; if (el) el.classList.toggle('is-lit', on); }
+  slEl.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-sl]'); if (!c) return;
+    var id = c.dataset.sl;
+    if (e.target.closest('[data-sl-put]')) { tp.shortlistPut(id); return; }
+    if (e.target.closest('[data-sl-rm]')) { tp.shortlistToggle(id); }
+  });
+  slEl.addEventListener('mouseover', function (e) { var c = e.target.closest('[data-sl]'); if (c) slPin(c.dataset.sl, true); });
+  slEl.addEventListener('mouseout', function (e) { var c = e.target.closest('[data-sl]'); if (c && !c.contains(e.relatedTarget)) slPin(c.dataset.sl, false); });
+  slEl.addEventListener('focusin', function (e) { var c = e.target.closest('[data-sl]'); if (c) slPin(c.dataset.sl, true); });
+  slEl.addEventListener('focusout', function (e) { var c = e.target.closest('[data-sl]'); if (c && !c.contains(e.relatedTarget)) slPin(c.dataset.sl, false); });
+  // A bookmark tapped on the map outlines its card (its sheet opens as well, as it does from anywhere)
+  pins.addEventListener('click', function (e) {
+    var pb = e.target.closest('.v1-tm-pin.is-pile'); if (!pb || slEl.hidden) return;
+    var id = (pb.dataset.pin || '').replace(/^pile\|/, '');
+    slEl.querySelectorAll('.v1-sl-c.is-lit').forEach(function (x) { x.classList.remove('is-lit'); });
+    var c = slEl.querySelector('[data-sl="' + CSS.escape(id) + '"]'); if (!c) return;
+    c.classList.add('is-lit'); var r = c.getBoundingClientRect(), a = slEl.getBoundingClientRect();
+    if (r.top < a.top || r.bottom > a.bottom) slEl.scrollTop += r.top < a.top ? r.top - a.top - 12 : r.bottom - a.bottom + 12;
+  });
+
   /* ---- The three switches ---- */
   swEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tm-sw]'); if (!b) return;
     var k = b.dataset.tmSw; sw[k] = !sw[k]; b.setAttribute('aria-pressed', String(sw[k]));
     draw();
-    var n = P0.filter(function (p) { return k === 'plan' ? p.own && p.kind !== 'stay' : p.kind === (k === 'ideas' ? 'idea' : 'spot'); });
-    tp.say(b.textContent + (sw[k] ? ' shown on the map, ' + n.length + (n.length === 1 ? ' place.' : ' places.') : ' hidden on the map.'));
-    if (!sw[k] || !n.length || k === 'plan') return;
+    var n = P0.filter(function (p) { return k === 'plan' ? p.own && p.kind !== 'stay' && p.kind !== 'pile' : p.kind === ({ ideas: 'idea', fans: 'spot', pile: 'pile' }[k]); });
+    tp.say(({ plan: 'My plan', pile: 'Your shortlist', ideas: 'Ideas', fans: 'Fan zones' }[k] || b.textContent) + (sw[k] ? ' shown on the map, ' + n.length + (n.length === 1 ? ' place.' : ' places.') : ' hidden on the map.'));
+    if (!sw[k] || !n.length || k === 'plan' || k === 'pile') return;
     // Turned on with none of its pins in view: pull back just far enough to bring the nearest in beside their own places
     var z = size(), W = z[0], H = z[1], vis = function (p) { var x = W / 2 + (p.w[0] - cam.x) * cam.s, y = H / 2 + (p.w[1] - cam.y) * cam.s; return x > EDGE && x < W - EDGE - CTL && y > EDGE && y < H - EDGE; };
     if (n.some(vis)) return; // one is here already, shown or waiting for a closer zoom (the map says so)

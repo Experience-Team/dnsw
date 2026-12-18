@@ -524,7 +524,10 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
         await expect(add).toHaveAttribute('aria-pressed', 'true');
         await page.keyboard.press('Escape');
         await expect(page.locator(`[data-${id}-dot="${key}"]`)).toBeFocused();
-        await expect(page.locator(`[data-${id}-dot="${key}"]`)).toHaveClass(/is-added/);
+        // Phase 1 fills it orange (in the plan); Phase 2 makes it a yellow bookmark (on the shortlist, 18 Dec 2026), and its Shortlist
+        // switch shows once something is on it
+        await expect(page.locator(`[data-${id}-dot="${key}"]`)).toHaveClass(p.prefix === 'ex-' ? /is-pile/ : /is-added/);
+        if (p.prefix === 'ex-') await expect(page.locator('[data-ex-wm-layer="pile"]')).toBeVisible();
         // and it is in the pile (17 Dec 2026, Mopo: an idea from anywhere goes to the pile), not on a day: a press again takes it back out
         if (p.prefix === 'ex-') {
           expect(await page.evaluate((k) => window.tpPicker.inPile(k.slice(5)) && !window.tpPicker.state.added.some((x) => x.id === 'i:' + k.slice(5)), key)).toBe(true);
@@ -533,6 +536,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
           await add.click();
           await expect(add).toHaveAttribute('aria-pressed', 'false');
           expect(await page.evaluate((k) => window.tpPicker.inPile(k.slice(5)), key)).toBe(false);
+          await expect(page.locator('[data-ex-wm-layer="pile"]')).toBeHidden();   // nothing on the shortlist: the switch goes
         }
       });
 

@@ -1,0 +1,49 @@
+/* The shortlist's mark (18 Dec 2026, Mopo): a bookmark, outline where a tap saves to the shortlist, filled yellow once saved, and a
+   yellow bookmark pin on the maps, the one pin with its own shape. + stays where a tap puts a thing straight on the plan.
+   The trip map's Shortlist switch and, on a wide screen, the shortlist as cards on the map's left (v1-narrative.js, slSync) */
+.tp-ico-bk { flex: none; width: 1em; height: 1.15em; margin-right: .35em; vertical-align: -.24em; }
+.tp-ico-bk path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.tp-ico-bk.is-on path { fill: var(--rwc-yellow, #ecfe54); stroke: var(--c-ink); }
+
+/* The board's tiles: the bookmark in place of +; saved, yellow with the ink outline (not the ink fill a tick on the plan has) */
+.v1-bo-plus.is-bk .tp-ico-bk { width: 16px; height: 18px; margin: 0; vertical-align: 0; }
+.v1-bo-plus.is-bk[aria-pressed="true"] { background: var(--rwc-yellow, #ecfe54); color: var(--c-ink); }
+.v1-bo-plus.is-bk[aria-pressed="true"] .tp-ico-bk path { fill: var(--c-ink); }   /* saved: filled, ink on the yellow button */
+@media (hover: hover) { .v1-bo-plus.is-bk:not([aria-pressed="true"]):hover { background: var(--rwc-yellow, #ecfe54); color: var(--c-ink); } }
+
+/* The trip map: a yellow bookmark, its name bold on a yellow tag */
+.v1-tm-pin.is-pile i { left: -8px; top: -15px; width: 16px; height: 20px; border: 0; border-radius: 0; box-shadow: none; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M2.5 1.5h11v16.5l-5.5-4.4-5.5 4.4z' fill='%23ecfe54' stroke='%23282926' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.v1-tm-pin.is-pile i::after { inset: -6px -8px; }
+.v1-tm-pin.is-pile b { background: var(--rwc-yellow, #ecfe54); border-color: var(--c-ink); }
+.v1-tm-pin.is-pile.is-lit i { transform: scale(1.3); transform-origin: 50% 100%; box-shadow: none; animation: none; }
+/* Four switches now: they wrap rather than run off a phone */
+.v1-tm-sw { flex-wrap: wrap; }
+.v1-tm-swb[hidden] { display: none !important; }
+.v1-tm-swb .tp-ico-bk { width: 11px; height: 14px; margin: 0; vertical-align: 0; }
+.v1-tm-swn { font-weight: var(--fw-bold, 700); }
+
+/* The cards beside the map, on a wide screen only; none on a phone, and folded away when the shortlist is empty */
+.v1-sl { display: none; }
+.v1-sl[hidden] { display: none !important; }
+@media (min-width: 900px) {
+  .pv-device #tp-phone .v1-tm-slot.has-sl { display: flex; gap: var(--space-3, 16px); }
+  .pv-device #tp-phone .v1-tm-slot.has-sl > .v1-tm { flex: 1; min-width: 0; }
+  .pv-device #tp-phone .v1-sl:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-2, 12px); flex: none; width: 320px; height: 100%; overflow: auto; box-sizing: border-box; overscroll-behavior: contain; }
+}
+.v1-sl-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.v1-sl-h { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-md, 1.25rem); line-height: 1.2; }
+.v1-sl-h .tp-ico-bk { width: 14px; height: 18px; margin: 0; }
+.v1-sl-n { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
+.v1-sl-l { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.v1-sl-c { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--c-line-soft, var(--c-line)); background: var(--c-surface); transition: border-color .15s ease, box-shadow .15s ease; }
+.v1-sl-c:hover, .v1-sl-c:focus-within, .v1-sl-c.is-lit { border-color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-ink); }
+.v1-sl-img { flex: none; width: 64px; height: 64px; }
+.v1-sl-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.v1-sl-t { appearance: none; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sm, 1rem); font-weight: var(--fw-bold, 700); line-height: 1.25; color: var(--c-ink); text-align: left; cursor: pointer; }
+span.v1-sl-t { cursor: default; }
+button.v1-sl-t:hover { text-decoration: underline; }
+.v1-sl-m, .v1-sl-f { font-size: var(--fs-xs, .875rem); line-height: 1.35; color: var(--c-ink-2); }
+.v1-sl-f { color: var(--c-ink); }
+.v1-sl-a { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+.v1-sl-put { min-height: 32px; padding: 0 12px; font-size: var(--fs-xs, .875rem); }
+.v1-sl-rm { font-size: var(--fs-xs, .875rem); }
