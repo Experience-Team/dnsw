@@ -50,7 +50,7 @@ test('Before days are set, the pile still fills; Sort your ideas asks for days',
   const badge = page.locator('#tp-cap .v1-nb');
   await expect(badge.locator('.v1-nb-n')).toHaveText('1');
   await badge.click(); await settled(page);
-  await expect(page.locator('.v1-so-dh')).toHaveText('1 idea on your shortlist');
+  await expect(page.locator('#tp-pm-title')).toHaveText('1 idea on your shortlist');
   await page.locator('[data-so-days]').click(); await settled(page);
   await expect(page.locator('#tp-pm-title')).toBeVisible();
 });

@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (ex-), made 2026-12-17 by npm run component:copy. Don't edit: change the master and copy again. master:9df979a21e52 copy:93454798fb56 */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (ex-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:d7c3ba393378 copy:79c42ea62fe6 */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -61,6 +61,11 @@
     list.forEach(function (el, i) { fade(el, { y: 8, ms: 320, delay: Math.min(i * step, cap) }); });
   }
 
+  /* The row of match cards under the map (WMLIST). Off in Phase 2 (18 Dec 2026, Mopo): a stadium's sheet (its pin or Find out more)
+     and You're following already list the matches, so the row was removed there; Phase 1 keeps it. Without it the whose-matches
+     choice still sets the pins' counts */
+  var LIST = false;
+
   /* ---------- The markup, drawn into the placeholder ---------- */
   root.classList.add('ex-wm');
   root.setAttribute('aria-labelledby', 'ex-wm-title');
@@ -68,8 +73,8 @@
     '<p class="tp-home-intro" id="ex-wm-intro">Two host cities, three stadiums.</p>' +
     '<div class="ex-wm-map" id="ex-wm-map" role="group" aria-label="Map of the matches in NSW"></div>' +
     '<ul class="ex-wm-cities" id="ex-wm-cities" aria-label="The host cities"></ul>' +
-    '<div class="ex-wm-list-wrap">' +
-      '<div class="ex-wm-filters" id="ex-wm-filters" role="group" aria-label="Filter the matches"></div>' +
+    '<div class="ex-wm-filters" id="ex-wm-filters" role="group" aria-label="Filter the matches"></div>' +
+    (!LIST ? '' : '<div class="ex-wm-list-wrap">' +
       '<p class="ex-wm-count" id="ex-wm-count" role="status"></p>' +
       '<div class="ex-wm-car">' +
         '<ol class="ex-wm-list" id="ex-wm-list" aria-label="Matches"></ol>' +
@@ -80,7 +85,7 @@
         '</div>' +
       '</div>' +
       '<p class="tp-home-ph ex-wm-sample" id="ex-wm-sample">[Sample: kick-off times and venues are checked against the official schedule before release]</p>' +
-    '</div>' +
+    '</div>') +
     /* Plan your 3rd half, the section's foot (17 Dec 2026, Figma 414:493 and 633:8173): a blue bar edge to edge that goes to the
        planner, as the bar's own tab does (the page's data-view handler). Figma says "Plan your third half"; the site's wording is kept */
     '<button type="button" class="ex-wm-plan" data-view="plan">Plan your 3rd half<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></button>';
@@ -186,6 +191,7 @@
     filtersEl.hidden = !mine;
   }
   function renderList(animate) {
+    if (!LIST) return;
     var vs = visible(), ts = picks(), note = '';
     if (ts.length && !nswAll(ts).length) note = esc(names(ts)) + ' have no matches in NSW, so every NSW match is shown. ';
     countEl.innerHTML = note + vs.length + ' of ' + NSW.length + ' matches in NSW';
@@ -201,17 +207,17 @@
      dot for the card at the row's start is marked as it scrolls (the last once the row is at its end). The dots only show
      where you are; on desktop, where a mouse can't swipe, Previous and Next beside them move the row a card at a time */
   var navEl = $('ex-wm-nav'), dotsEl = $('ex-wm-pager'), wrapEl = root.querySelector('.ex-wm-list-wrap');
-  var stepEls = [].slice.call(navEl.querySelectorAll('[data-ex-wm-step]')), dotAt = -1, dotRaf = 0;
+  var stepEls = navEl ? [].slice.call(navEl.querySelectorAll('[data-ex-wm-step]')) : [], dotAt = -1, dotRaf = 0;
   function cards() { return [].slice.call(listEl.querySelectorAll('.ex-wm-m')); }
   function bleed() {
-    var sc = root.closest('.tp-body') || phone; if (!wrapEl.offsetParent) return;
+    var sc = root.closest('.tp-body') || phone; if (!LIST || !wrapEl.offsetParent) return;
     var s = sc.getBoundingClientRect(), w = wrapEl.getBoundingClientRect();
     var right = Math.max(0, s.left + sc.clientLeft + sc.clientWidth - w.right), left = Math.max(0, w.left - s.left - sc.clientLeft);
     listEl.style.setProperty('--ex-wm-bl', left.toFixed(2) + 'px'); listEl.style.setProperty('--ex-wm-br', right.toFixed(2) + 'px');
   }
   function step() { var c = cards(); return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : (c[0] ? c[0].offsetWidth : 1); }
   function markDot() {
-    dotRaf = 0;
+    dotRaf = 0; if (!LIST) return;
     var c = cards(), max = listEl.scrollWidth - listEl.clientWidth;
     var i = !c.length ? -1 : listEl.scrollLeft >= max - 2 ? c.length - 1 : Math.max(0, Math.min(c.length - 1, Math.round(listEl.scrollLeft / step())));
     stepEls[0].disabled = listEl.scrollLeft <= 2; stepEls[1].disabled = listEl.scrollLeft >= max - 2;
@@ -227,12 +233,14 @@
     navEl.hidden = n < 2;
     markDot();
   }
-  listEl.addEventListener('scroll', function () { if (!dotRaf) dotRaf = requestAnimationFrame(markDot); }, { passive: true });
-  navEl.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-ex-wm-step]'); if (!b || b.disabled) return;
-    listEl.scrollBy({ left: +b.getAttribute('data-ex-wm-step') * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
-  });
-  if (window.ResizeObserver) new ResizeObserver(function () { bleed(); markDot(); }).observe(wrapEl);
+  if (LIST) {
+    listEl.addEventListener('scroll', function () { if (!dotRaf) dotRaf = requestAnimationFrame(markDot); }, { passive: true });
+    navEl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ex-wm-step]'); if (!b || b.disabled) return;
+      listEl.scrollBy({ left: +b.getAttribute('data-ex-wm-step') * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+    });
+    if (window.ResizeObserver) new ResizeObserver(function () { bleed(); markDot(); }).observe(wrapEl);
+  }
   function renderIntro() {
     var ts = picks(), n = nswAll(ts).length;
     matchesIntro.textContent = n ? names(ts.filter(function (t) { return nswOf(t).length; })) + ' in NSW: ' + plural(n, 'match', 'matches') + '. Pins show where.' : 'Two host cities, three stadiums. Pins show where the matches are.';

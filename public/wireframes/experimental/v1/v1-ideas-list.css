@@ -109,10 +109,10 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .cn-pp.tp-pm .cn-pp-body:has(> .tp-pm-pick > .v1-pc-foot) { display: flex; flex-direction: column; padding-bottom: 0; }
 .tp-pm .cn-pp-body > .tp-pm-pick { display: flex; flex-direction: column; align-items: stretch; gap: 0; flex: 1 0 auto; padding-bottom: 0; }
 .tp-pm-pick > .v1-pc-foot { margin-top: auto; }
-.tp-pm .cn-pp-body > .tp-pm-pick > :is(.v1-pc-key, .v1-pc-stp) + .v1-pc-m { margin-top: 0; }   /* flex keeps margins apart: the 16px they shared before */
+.tp-pm .cn-pp-body > .tp-pm-pick > :is(.v1-pc-key, .v1-len) + .v1-pc-m { margin-top: 0; }   /* flex keeps margins apart: the 16px they shared before */
 .v1-pc-h { margin: var(--space-4) 0 var(--space-1); font-size: var(--fs-xl); line-height: 1.25; }
 .v1-pc-p { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
-.v1-pc-stp { margin: 0 0 var(--space-4); }   /* how many days a two-days-or-more idea runs (9 Dec 2026) */
+.tp-pm-pick > .v1-len { margin: 0 0 var(--space-4); }   /* how long a two-days-or-more idea runs (17 Dec 2026) */
 .v1-pc-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--c-ink-2); }
 .v1-pc-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .v1-pc-sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--c-line-ink, var(--c-ink)); }
@@ -139,10 +139,10 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .v1-pc-foot) { display: flex; flex-direction: column; padding-bottom: 0; }
 .tp-pm .cn-pp-body > .tp-pm-pick { display: flex; flex-direction: column; align-items: stretch; gap: 0; flex: 1 0 auto; padding-bottom: 0; }
 .tp-pm-pick > .v1-pc-foot { margin-top: auto; }
-.tp-pm .cn-pp-body > .tp-pm-pick > :is(.v1-pc-key, .v1-pc-stp) + .v1-pc-m { margin-top: 0; }   /* flex keeps margins apart: the 16px they shared before */
+.tp-pm .cn-pp-body > .tp-pm-pick > :is(.v1-pc-key, .v1-len) + .v1-pc-m { margin-top: 0; }   /* flex keeps margins apart: the 16px they shared before */
 .v1-pc-h { margin: var(--space-4) 0 var(--space-1); font-size: var(--fs-xl); line-height: 1.25; }
 .v1-pc-p { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
-.v1-pc-stp { margin: 0 0 var(--space-4); }   /* how many days a two-days-or-more idea runs (9 Dec 2026) */
+.tp-pm-pick > .v1-len { margin: 0 0 var(--space-4); }   /* how long a two-days-or-more idea runs (17 Dec 2026) */
 .v1-pc-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--c-ink-2); }
 .v1-pc-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .v1-pc-sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--c-line-ink, var(--c-ink)); }
@@ -189,6 +189,12 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 
  /* its line sits level with Added */
 
+/* How long a trip of two days or more runs (17 Dec 2026, replacing the stepper): Day trip, 1 night or 2 nights as one row of
+   equal segments, the chosen one filled. Sort your ideas and Choose a day */
+.v1-len { display: flex; gap: 2px; height: 36px; padding: 2px; border: var(--bw-2) solid var(--c-line-strong); border-radius: var(--radius-pill); background: var(--c-surface); }
+.v1-len-b { flex: 1 1 0; min-width: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-pill); background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; transition: background-color .2s ease-out, color .2s ease-out; }
+.v1-len-b[aria-pressed="true"] { background: var(--c-btn); color: var(--c-on-dark); cursor: default; }
+@media (hover: hover) { .v1-len-b[aria-pressed="false"]:hover { background: var(--c-surface-2); } }
 .v1-stp { display: inline-flex; align-items: center; gap: var(--space-2); }
 .v1-stp-b { appearance: none; display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--c-ink) 6%, transparent); color: var(--c-ink); cursor: pointer; }
 .v1-stp-b .tp-ico { width: 20px; height: 20px; }

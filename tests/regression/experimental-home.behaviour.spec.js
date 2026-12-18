@@ -15,7 +15,7 @@ test.describe('Phase 2: Home shows the agreed sections, in order', () => {
     test(`at ${size.width} wide`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
-      await expect(page.locator('#ex-wm-list > li').first()).toBeAttached();
+      await expect(page.locator('#ex-wm-cities > li').first()).toBeAttached();
       expect(await page.evaluate(SHOWN)).toEqual(ORDER);
       await expect(page.locator('#tp-home-plan, #tp-home-where, #tp-all, #tp-kick')).toHaveCount(0);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&team=France');
@@ -124,7 +124,7 @@ test.describe('Phase 2: find a place in a sheet on a phone', () => {
 // 3 Dec 2026, after testing. Tapping the team picked unselects it
 test.describe('Phase 2: the team picked', () => {
   const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
-  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-list > li').first()).toBeAttached(); };
+  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-cities > li').first()).toBeAttached(); };
 
   test('a tap on the team picked unselects it, and Clear teams shows only while two or more teams are picked', async ({ page }) => {
     await home(page);
@@ -151,7 +151,7 @@ test.describe('Phase 2: the team picked', () => {
 // 18 Dec 2026 (Mopo): Make more of match day is fan zones, events and accommodation, the same for everyone. The stadium precincts
 // went, as the map's stadium pins cover them. Fan zones opens its article here; Events and Accommodation open visitnsw.com's lists
 test.describe('Phase 2: Make more of match day', () => {
-  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-list > li').first()).toBeAttached(); };
+  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-cities > li').first()).toBeAttached(); };
   const cards = (page) => page.locator('#v1-p-venues .v1-p-md > li');
 
   test('three cards in a sideways row: fan zones, events, accommodation, the same with a team picked', async ({ page }) => {
