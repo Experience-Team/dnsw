@@ -13,6 +13,60 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
   Phase 1 (`v2:`) and the archived copies (`arc-<date>-<name>:`). Reset clears only its own keys.
 - Do not run the archive snapshot on this folder's files: it is a working prototype, not a snapshot.
 
+## The 3rd half rebuilt as a board, a shortlist and a plan (17 to 18 Dec 2026)
+
+Mopo's option B (17 Dec 2026): the 3rd half tab is a board of ideas with no dates, ideas wait on a shortlist, and the days
+are organised in Your plan only. The Phase 2 before it is archived at `../archive/2026-12-17/phase-2/` (PR 915). Copy is
+placeholder for approval. The annotations (`frame.html`) say how each part behaves; this is where the code is.
+
+- **The board** (`boardHtml`, `boPlus` in `v1/v1-third-half.js`; `v1/v1-board.css`; sample data `v1/v1-board-sample.js`):
+  moods along the top (All first, then Must see, Events, Food and drink, Harbour and beaches, Pubs and late nights, Out of the
+  city, Around the stadium), sticking under the header while the board is in view (`boStuck`). A grid of idea tiles, each
+  with a bookmark that saves it to the shortlist. `must_see` is a gap field in the contract; Food and drink is the
+  contract's `type: food_and_drink`. Events follow contract §4 (`event_dates`, `recurrence`, `sessions`), one sample per
+  date pattern: a one-day event (in the stay) has a + that puts it on its day and no Change day; one on several of their
+  days has the bookmark and sorts onto its own dates only.
+- **The bookmark** (18 Dec 2026, `tpIcons.save` / `saved` in `v1/v1-teams.js`, `v1/v1-shortlist.css`): an outline bookmark
+  that fills yellow once saved, on anything a tap saves to the shortlist (board tiles, multi-date events, the idea sheet's
+  Add to your shortlist, map and article place sheets). The + stays only where a tap puts something straight on the plan.
+- **The shortlist** (code name pile: `ilLiked`, `pileHtml`, `tp.shortlist`, `shortlistPut`, `shortlistToggle` in
+  `v1/v1-third-half.js`): saved from anywhere except a day's own lists (the day's sheet and List rows still put an idea on
+  that day). Home's map pins and towns, stadium sheets' match day places and article places reach it through
+  `exMapAdd.pileList` (the where-the-matches layers master). One row at the top of the open plan, `#v1-bd`, with Sort now.
+- **Sort your ideas** (`openPm('sort')`, `sortWhy`, `DAYTRIP_MAX` in `v1/v1-third-half.js`): one card at a time with its
+  best-fit day and why, Put on, a calendar of the stay for another day, Day trip / 1 night / 2 nights for ideas of two
+  days or more (Day trip only within 3 hours of the stay), Sort later (swipe left; swipe right brings the last card back),
+  Remove from shortlist, and a pinned foot with Put on and Done. From the open plan it takes over the plan's box with Back;
+  from Home's badge it is a sheet with its cross.
+- **Shortlist on the maps** (18 Dec 2026, `v1/v1-narrative.js`): shortlisted ideas are yellow bookmark pins (kind `pile`) on
+  the 3rd half's trip map, with a Shortlist N switch shown once something is saved; the Fan zones switch was Fan zones and
+  screenings. On desktop the shortlist is cards left of the trip map (`#v1-sl`), each with its best day, Put on and Remove;
+  hover lifts its pin; an empty shortlist folds them away. Home's map gets the pins and a Shortlist switch with no count
+  (master `where-the-matches-layers`). Your plan's Map view is unchanged: it shows one day's stops.
+- **Home has no plan bar** (`v1/v1-badge.js`, `.css`): an add on Home flies on an arc into the 3rd half tab, whose badge
+  counts what is new (Home's adds and the shortlist) and opens What's new (`openPm('new')`), which hands over to Sort.
+  The badge hides on the 3rd half tab.
+- **The plan bar is a progress bar** once the days are set: a box a day that fills like a glass (`dayFill`: a match takes 0.4
+  of its day, ideas share the rest), one line with "Your plan is X% full", and Organise and share your plan. 124px on a
+  phone, one 88px row on desktop. Before the days are set it is the older bar.
+- **Your plan on a phone is a full-screen layer** (`tl.is-fs` when not wide, `#tp-tl-back` top left, no cross or grabber);
+  the desktop plan keeps its cross. A day or an item still opens as a sheet over it.
+- **Day fullness** (`roomLine`, `glass`, `tp.dayRoom` in `v1/v1-third-half.js`; `day.room` in `masters/plan-day`): no
+  Morning, Daytime or Night on any screen. A day lists its things in time order and its free time is one Room for line
+  beside a glass (`.v1-gl`); Choose a day, Change day and the sorter draw glasses. The engine still places by part
+  (`am`, `pm`, `ev` in `stayGrid`); an event takes the part its hours mostly fall in (`evPart`).
+- **Stadium sheet** (18 Dec 2026, master `where-the-matches-layers`): Stadium website (new tab) and Make more of match day,
+  the made-up places near each stadium (`cnMapPoi`, ids `po:<id>`), each saved to the shortlist. The match cards under
+  Home's map are gone in Phase 2 only (the where-the-matches master's `WMLIST` setting is false); Phase 1 keeps them.
+- **Make more of match day on Home** (`#v1-p-venues`): Fan zones and fan villages (the article), Events and Accommodation
+  (visitnsw.com, new tab). The three stadium precincts were removed.
+- **Articles** (master `articles`, `ART.page`): the Figma article page (660:839) and Mentioned in this article, whose rows
+  open the place in the map pins' sheet (`__G__MatchesSheet.open('art:slug/id')`). Place pictures are filed by the slug of
+  the place's name in the phone frame's `IMG_ALIAS`.
+- Tests: `tests/regression/experimental-plan.behaviour.spec.js` (board, shortlist, sorter, day fullness, the shortlist on the
+  trip map), `experimental-badge.behaviour.spec.js` (badge and What's new), `where-the-matches.behaviour.spec.js` (stadium
+  sheet, Home map bookmark), `shared-components.behaviour.spec.js` (articles).
+
 ## What it holds (30 Nov 2026)
 
 - **Tokens** (14 Dec 2026, `v1/tokens.css`, loaded just before `v1/hifi.css`): colour, type, space and shape in one file, with a first layer named after the hi-fi Figma file's variables (`--rwc-*`) and set to today's values. Switching to hi-fi changes those values. See `docs/phase-2/tokens.md`.
@@ -21,16 +75,9 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
   bar and tabs, idea/match/stadium sheets). Parts Figma doesn't design follow its rules: square, Black at set opacities,
   1px Black 20% rules, type on Figma's steps. Masters keep their own files, so Phase 1 is unchanged. Decisions and token
   names in `docs/phase-2/tokens.md`.
-- **Free time by part** (12 Dec 2026). Each day has three parts, Morning (`am`), Daytime (`pm`) and Night (`ev`); half
-  day, full day and two days or more fill one, two or four of Morning and Daytime. Night takes only ideas made for it
-  (`dur: 'Night'`, `nightOnly` in `v1/v1-third-half.js`; 12 made-up samples in `v1/v1-ideas-sample.js`), and the ideas list
-  has a Night filter. The plan bar's strip and summary, the open Your plan sheet's day rows and the Ideas list all read the
-  same parts (`stayGrid`). A match or screening kicking off at 6pm or later is the day's Night and leaves Morning and
-  Daytime free; an earlier kick-off takes Daytime, with one Before the match slot when the morning has time. No full-day
-  idea fits a day with a Night match (10 Dec 2026).
 - **The compact List view** (13 Dec 2026, `PD.cRow` in `masters/plan-day`, wired in `v1/v1-plan.js`): a quick overview.
-  A closed day is one button row (24px above and below): the date, the match with its kick-off, a mark each for Morning,
-  Daytime and Night (planned, free or not available) and a count; no place, price or travel time. Opened, each part lists
+  A closed day is one button row (24px above and below): the date, the match with its kick-off, the day's glass (since
+  17 Dec 2026; it was a mark each for Morning, Daytime and Night) and a count; no place, price or travel time. Opened, each part lists
   its things by name; a name opens to its card (picture, travel time, price, description, Details and the ⋯ menu). The days
   a two-day idea takes are one row (`listUnit`), the idea said once under Both days, then each day under its date. What is
   open (`openDays`, `openIts`) is kept while the plan is open and cleared when it next opens. Idea blocks carry `price`,
@@ -46,9 +93,6 @@ folder, its files, its `ex-` and `v1-` names and its `exp:` storage keep the nam
   it onto a lit part to move it, or let go elsewhere and it springs back. Change day opens the day's sheet with the idea
   placed and lifted for a moment (`lift`), with one line saying it can be dragged or moved with the menu.
 - **The ideas filters on a phone** scroll sideways in one row (`v1/v1-ideas-list.css`).
-- **Ideas for your free time.** One list (`v1/v1-ideas-sample.js` is sample data, `v1/v1-travel.js` turns distances into
-  times). A card's suggested day opens Choose a day, a calendar sheet; busy days are added as options (no block taken).
-- **Waiting list.** Ideas that did not fit; its day link opens Your plan at the list and Add to… opens Choose a day.
 - **Questions on a phone** are full screen, with Back top left and the teams as a grid (`.fc-full` on `#tp-phone`).
 - **Fan zones** are an article page (`?a=fan-zones`) linked from Home.
 - **No toasts in the questions** (4 Dec 2026): `toast()` in `v1/v1-teams.js` shows nothing while a question step is on screen
@@ -137,6 +181,10 @@ Each component is a copy of a master in `../masters/` (see `../masters/README.md
 | Free-day destinations (`window.cnDestinations`) | `concepts-destinations.js` (name kept, beside the page) | `../masters/destinations/` | 12 Dec 2026 | none |
 | Phone frame (the viewer's phone, phone view, View on your phone and its QR code, the pictures painted into `[data-img]`) | `v1/pv-device.js` (name kept; was `pv-device.js` beside the page), `v1/ex-device.css` (was `v1/v1-device.css`) | `../masters/phone-frame/` (from this prototype's copy, the longer picture list) | 12 Dec 2026 | none |
 
+The table is not the full list: `../masters/prototypes.json` lists every master this prototype copies (articles, glance,
+maps-links, match-sheet, plan-day, play-section, share-options, team-fan, ticker and welcome too),
+with the settings that differ.
+
 Since 2 Dec 2026 the game keeps its keys under `exp:flow-c:`, the prefix this page really uses: it used `flow-c:`, so it never found the page's plan (Add counted 0) and its last place never reached the Share card.
 
 Until 1 Dec 2026 the section was `#v1-p-matches` and the base map `v1/v1-basemap.js` (`window.v1BaseMap`). The one-row filters that started here are in the master, now running to the screen's edges (they stopped 8px short). The rest of this folder still uses `v1-`.
@@ -147,13 +195,6 @@ Until 1 Dec 2026 the section was `#v1-p-matches` and the base map `v1/v1-basemap
 
 ### Match days, places to stay and the viewer
 
-- **Another NSW match on their day** (`secondState`, `secondOn` in `v1/v1-third-half.js`): the big screen (B), a match earlier
-  the same day to watch at the fan zone by their ground when it is open at that kick-off; or a day trip (C), a match outside
-  Sydney on a whole free day, offered as a Full day card leading Ideas for your free time (`tp.tripC`, `ilTripCard`). Nothing
-  else is shown: going to both (A) and the plain Also on in NSW line (D) were removed. Fan zone hours are read from the sample
-  `opens` line (`fanHours`).
-- **A match day as a timeline** (`tp.narMatchBody` in `v1/v1-narrative.js`, `.v1-tl` in `v1/v1-narrative.css`): an opening
-  sentence, then moments in time order around kick-off. Missing facts drop their clause; no time is made up.
 - **Where you're staying on a phone**: step 3's search opens a sheet (`#tp-ps` in `frame.html`, `psOpen` in
   `v1/v1-third-half.js`, styles in `v1/v1-ideas-list.css`). The Your days sheet still uses a drop-down on phones.
 - **The viewer on a phone** (`prototype-pick-your-team.html`, shared by every version) has no tab bar: the prototypes are in

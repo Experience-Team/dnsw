@@ -279,3 +279,24 @@ Asked for after testing: on a match day a morning was filled and the afternoon s
   the nation table's scores are washed instead. The route note ("The stops are real…") is a pink note, not a dashed box.
 - Annotations: the articles (dummy bodies, Places in this article with Add), the map pins' Add, the section order, six FAQs,
   and every "marked Sample" now reads "marked in pink with Annotations on".
+
+## 17 to 18 Dec 2026: option B, the board, the shortlist and day fullness (PRs 915 to 934)
+
+The Phase 2 before this is archived at `public/wireframes/archive/2026-12-17/phase-2/` (PR 915). Retired, with their code,
+styles, annotations and tests, in the PR named:
+
+- The plan page's day-by-day match blocks (the match day timeline `tp.narMatchBody` and `.v1-tl`, places near the stadium,
+  away and watch day blocks, the sticky day headings) and Ideas for your free time, the one list of ideas with its Night
+  filter (PR 916). The board replaced them; the days are organised in Your plan only.
+- The Waiting list under the plan's day cards (PR 919), replaced by the shortlist row at the top of the open plan.
+- The plan bar on Home (PR 923), replaced by the badge on the 3rd half tab.
+- Morning, Daytime and Night on every screen (PR 922): the List view's three part marks, Choose a day's part buttons, the
+  three-bar day cells, `partOf` and `BN`. The engine still places by part.
+- The days stepper for ideas of two days or more (PR 929), replaced by Day trip / 1 night / 2 nights.
+- The three stadium precincts in Home's Make more of match day (PR 931) and the match cards under Home's map in Phase 2
+  (PR 932).
+- 18 Dec catch-up (step 7): the README's Free time by part, Ideas for your free time, Waiting list, Another NSW match on
+  their day and A match day as a timeline entries, and the annotations for parts that no longer render (Spare days get one
+  suggestion, Other matches sit in their day, Day strip in the plan, One card a day, and the two notes on the old fan zones
+  glance card). The annotations for the board, the shortlist and sorter, the bookmark pins, day fullness, the plan bar and
+  the article page were brought up to date.
