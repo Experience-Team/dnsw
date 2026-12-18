@@ -443,3 +443,22 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     });
   }
 });
+
+test('tapping a search result switches teams in one update and restores the full picker', async ({ page }) => {
+  await home(page, 'reset&team=France');
+  await page.evaluate(() => {
+    window.teamUpdates = [];
+    document.querySelector('#tp-phone').addEventListener('tp:state', () => {
+      window.teamUpdates.push([...window.v2Picker.state.picked]);
+    });
+  });
+  const search = page.locator('#v2-p1-pick .tf-find-in');
+  await search.fill('new');
+  await pick(page, 'New Zealand').click();
+  await expect(search).toHaveValue('');
+  await expect(pick(page, 'France')).toBeVisible();
+  await expect(pick(page, 'New Zealand')).toBeFocused();
+  expect(await page.evaluate(() => window.teamUpdates)).toEqual([['New Zealand']]);
+  await pick(page, 'New Zealand').press('Enter');
+  expect(await page.evaluate(() => window.teamUpdates)).toEqual([['New Zealand'], []]);
+});
