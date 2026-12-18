@@ -93,3 +93,12 @@
 #tp-phone .__P__wm.is-split .__P__wm-key-m.is-idea, #tp-phone .__P__wm.is-split .__P__wm-key-m.is-added { width: 16px; height: 8px; border-radius: 999px; }
 #tp-phone .__P__wm.is-split .__P__wm-dot.is-idea b { left: 12px; }   /* clear of the wider pill, as the name is clear of a round pin */
 #tp-phone .__P__wm.is-split .__P__wm-dot.is-idea.is-l b { left: auto; right: 12px; }
+/* The shortlist (18 Dec 2026, Mopo): a yellow bookmark, the one pin with its own shape, so it reads at a glance and without colour.
+   The same mark sits on the Shortlist switch and in the key. Only where the page keeps a shortlist (Phase 2) */
+#tp-phone .__P__wm-dot.is-pile i, #tp-phone .__P__wm-key-m.is-pile, #tp-phone .__P__wm-bk { border: 0; border-radius: 0; box-shadow: none; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M2.5 1.5h11v16.5l-5.5-4.4-5.5 4.4z' fill='%23ecfe54' stroke='%23282926' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#tp-phone .__P__wm-dot.is-pile { z-index: 1; }
+#tp-phone .__P__wm-dot.is-pile i { left: -8px; top: -14px; width: 16px; height: 20px; }
+#tp-phone .__P__wm-dot.is-pile b { font-weight: var(--fw-bold, 700); background: color-mix(in srgb, #ecfe54 92%, transparent); }
+#tp-phone .__P__wm-key-m.is-pile { width: 12px; height: 15px; }
+#tp-phone .__P__wm-bk { display: inline-block; flex: none; width: 11px; height: 14px; }
+#tp-phone .__P__wm-swb[hidden] { display: none; }

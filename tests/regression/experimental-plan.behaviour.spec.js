@@ -1984,3 +1984,61 @@ test.describe('Phase 2: Move after round 2', () => {
     await expect(page.locator('#tp-ss-peek-text')).toContainText(/- \w+ \d+ and \w+ \d+ Oct: Port Stephens/);
   });
 });
+
+// 18 Dec 2026 (Mopo): the shortlist's mark is a bookmark. The board's button for an idea is an outline bookmark that fills once saved
+// (+ stays where a tap puts a thing straight on the plan, a one-day event); the trip map pins the shortlist with yellow bookmarks
+// and its Shortlist switch shows once something is on it, with how many; on desktop the shortlist sits as cards on the map's left,
+// each with Put on its best day and Remove, folded away when empty
+test.describe('Phase 2, the shortlist on the trip map', () => {
+  test('bookmarks on the board and the map, the Shortlist switch, and the cards beside the map on desktop', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/wireframes/experimental/frame.html?desktop&reset');
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await page.locator('button:visible', { hasText: /Wales/ }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await setDays(page, 'Wed 13 Oct', 'Wed 20 Oct');
+    await page.getByRole('button', { name: /^Next/ }).last().click();
+    await page.getByRole('button', { name: /Next: your stay/ }).click();
+    await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
+    await page.getByRole('button', { name: /See your plan/ }).click();
+    await expect(page.locator('#v1-board')).toBeAttached(); await settled(page);
+    const sw = page.locator('[data-tm-sw="pile"]');
+    await expect(sw).toBeHidden(); await expect(page.locator('#v1-sl')).toBeHidden();
+    await expect(page.locator('[data-tm-sw="fans"]')).toHaveText('Fan zones');
+    const b1 = page.locator('[data-bo-plus]').first(), id1 = await b1.getAttribute('data-bo-plus');
+    await expect(b1.locator('.tp-ico-bk')).toHaveCount(1);
+    await expect(b1.locator('span[aria-hidden="true"]')).toHaveText('');   // no + on a button that saves to the shortlist
+    await b1.click(); await settled(page);
+    await expect(b1.locator('.tp-ico-bk.is-on')).toHaveCount(1);
+    const id2 = await page.locator('[data-bo-plus][aria-pressed="false"]').first().getAttribute('data-bo-plus');
+    await page.locator(`[data-bo-plus="${id2}"]`).click(); await settled(page);
+    await expect(sw).toBeVisible(); await expect(sw.locator('.v1-tm-swn')).toHaveText('2');
+    await expect(page.locator('.v1-tm-pin.is-pile')).not.toHaveCount(0);
+    // The cards, left of the map
+    await expect(page.locator('#v1-sl .v1-sl-c')).toHaveCount(2);
+    const sl = await page.locator('#v1-sl').boundingBox(), map = await page.locator('#v1-tm').boundingBox();
+    expect(sl.x + sl.width).toBeLessThanOrEqual(map.x);
+    // Hovering a card lifts its bookmark on the map
+    await page.locator(`#v1-sl [data-sl="${id1}"]`).hover();
+    await expect(page.locator(`.v1-tm-pin[data-pin="pile|${id1}"]`)).toHaveClass(/is-lit/);
+    // Put on its best day: off the shortlist, onto the plan, and a toast says the day
+    await page.locator(`#v1-sl [data-sl="${id1}"] [data-sl-put]`).click(); await settled(page);
+    await expect(page.locator('.tp-toast .tp-toast-txt')).toHaveText(/ on your plan, /);
+    await expect(page.locator('#v1-sl .v1-sl-c')).toHaveCount(1);
+    await expect(sw.locator('.v1-tm-swn')).toHaveText('1');
+    expect(await page.evaluate((i) => window.tpPicker.state.added.some((x) => x.id.startsWith('i:' + i)), id1)).toBe(true);
+    // Remove the last: the cards fold away, the switch goes, and focus moves to the map
+    await page.locator(`#v1-sl [data-sl="${id2}"] [data-sl-rm]`).click(); await settled(page);
+    await expect(page.locator('#v1-sl')).toBeHidden(); await expect(sw).toBeHidden();
+    await expect(page.locator('#v1-tm')).toBeFocused();
+    await expect(page.locator(`[data-bo-plus="${id2}"]`)).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('on a phone there are no cards: the bookmarks and the switch only', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await toPlan(page);
+    await page.locator('[data-bo-plus]').first().click(); await settled(page);
+    await expect(page.locator('[data-tm-sw="pile"]')).toBeVisible();
+    await expect(page.locator('#v1-sl')).toBeHidden();
+  });
+});

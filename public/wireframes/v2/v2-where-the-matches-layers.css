@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.css for Phase 1 (v2-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:0851f3f9afaf copy:b631e55a5102 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.css for Phase 1 (v2-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:0f1a56aea4bf copy:b3611f54d50c */
 /* Where the matches are, add-on styles: the map's layers and a pin's details sheet (1 Dec 2026, from Phase 1's
    v2/v2-phase1.css). Copied with the add-on (where-the-matches-layers.js). */
 /* ---------- The map's layers (30 Nov 2026): switches over the map, and idea and fan spot pins ---------- */
@@ -94,3 +94,12 @@
 #tp-phone .v2-wm.is-split .v2-wm-key-m.is-idea, #tp-phone .v2-wm.is-split .v2-wm-key-m.is-added { width: 16px; height: 8px; border-radius: 999px; }
 #tp-phone .v2-wm.is-split .v2-wm-dot.is-idea b { left: 12px; }   /* clear of the wider pill, as the name is clear of a round pin */
 #tp-phone .v2-wm.is-split .v2-wm-dot.is-idea.is-l b { left: auto; right: 12px; }
+/* The shortlist (18 Dec 2026, Mopo): a yellow bookmark, the one pin with its own shape, so it reads at a glance and without colour.
+   The same mark sits on the Shortlist switch and in the key. Only where the page keeps a shortlist (Phase 2) */
+#tp-phone .v2-wm-dot.is-pile i, #tp-phone .v2-wm-key-m.is-pile, #tp-phone .v2-wm-bk { border: 0; border-radius: 0; box-shadow: none; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M2.5 1.5h11v16.5l-5.5-4.4-5.5 4.4z' fill='%23ecfe54' stroke='%23282926' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#tp-phone .v2-wm-dot.is-pile { z-index: 1; }
+#tp-phone .v2-wm-dot.is-pile i { left: -8px; top: -14px; width: 16px; height: 20px; }
+#tp-phone .v2-wm-dot.is-pile b { font-weight: var(--fw-bold, 700); background: color-mix(in srgb, #ecfe54 92%, transparent); }
+#tp-phone .v2-wm-key-m.is-pile { width: 12px; height: 15px; }
+#tp-phone .v2-wm-bk { display: inline-block; flex: none; width: 11px; height: 14px; }
+#tp-phone .v2-wm-swb[hidden] { display: none; }

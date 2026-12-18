@@ -196,6 +196,8 @@
   // trip and free stretch, the trip itself is one item in the plan)
   // An add toggle's visible label: a circled plus to add, a circled tick once added (pressing again removes)
   function addLabel(on, text) { return (on ? window.tpIcons.added : window.tpIcons.add) + '<span class="tp-add-t">' + text + '</span>'; }
+  // A button that saves to the shortlist shows the bookmark, outline then filled yellow (18 Dec 2026, Mopo); + is for straight onto the plan
+  function pileLabel(on, text) { return (on ? window.tpIcons.saved : window.tpIcons.save) + '<span class="tp-add-t">' + text + '</span>'; }
   function addBtn(id, label) {
     var on = added(ITEMS[id] ? ITEMS[id].id : id);
     return '<button type="button" class="tp-add" data-item="' + esc(id) + '" aria-pressed="' + on + '">' +
@@ -951,7 +953,7 @@
      does, and the line under it says how long it takes rather than which day it fits */
   function pileBtn(i) {
     var on = ilLiked.indexOf(i.id) > -1;
-    return '<button type="button" class="tp-pill tp-pm-add" data-pm-pile="' + esc(i.id) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'On your shortlist' : 'Add to your shortlist') + '</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>';
+    return '<button type="button" class="tp-pill tp-pm-add" data-pm-pile="' + esc(i.id) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + pileLabel(on, on ? 'On your shortlist' : 'Add to your shortlist') + '</span><span class="visually-hidden">: ' + esc(i.title) + '</span></button>';
   }
   function ideaDetail(i, d, noBack, pile) {
     var id = 'i:' + i.id, key = id + '@' + d, dl = dayLabel(d), tt = ideaTT(i);
@@ -1908,8 +1910,9 @@
     return a === z ? dayLabel(a) : dayLabel(a) + ' to ' + dayLabel(z);
   }
   function evItem(e, d) { return { id: 'e:' + e.id, kind: 'place', title: e.name, kindLabel: 'Event', place: e.area, note: e.times, day: dayLabel(d) }; }
-  function boPlus(id, on, label, extra) {
-    return '<button type="button" class="v1-bo-plus" ' + extra + ' aria-pressed="' + on + '"><span aria-hidden="true">' + (on ? '\u2713' : '+') + '</span><span class="visually-hidden">' + esc(label) + '</span></button>';
+  // bk: a tap saves to the shortlist, so it shows the bookmark (outline, then filled yellow once saved; 18 Dec 2026, Mopo); else + and a tick
+  function boPlus(id, on, label, extra, bk) {
+    return '<button type="button" class="v1-bo-plus' + (bk ? ' is-bk' : '') + '" ' + extra + ' aria-pressed="' + on + '"><span aria-hidden="true">' + (bk ? (on ? window.tpIcons.saved : window.tpIcons.save) : on ? '\u2713' : '+') + '</span><span class="visually-hidden">' + esc(label) + '</span></button>';
   }
   function boCard(i, n) {
     var inPile = ilLiked.indexOf(i.id) > -1, onDay = added('i:' + i.id), tt = ideaTT(i), where = i.area && i.area !== 'City' ? i.area : '';
@@ -1917,7 +1920,7 @@
     var g = stayGrid(), it = addedItem('i:' + i.id), d = it ? tp.dayOf(it.day) : g ? g.a : 0, key = 'i:' + i.id + '@' + d;
     var meta = [durL(i.dur), where || tt].filter(Boolean).join(' \u00b7 ');
     var plus = onDay ? '<span class="v1-bo-plus is-in" aria-hidden="true">\u2713</span><span class="visually-hidden">' + esc(i.title) + ' is in your plan</span>'
-      : boPlus(i.id, inPile, inPile ? 'Take ' + i.title + ' off your shortlist' : 'Add ' + i.title + ' to your shortlist', 'data-bo-plus="' + esc(i.id) + '"');
+      : boPlus(i.id, inPile, inPile ? 'Take ' + i.title + ' off your shortlist' : 'Add ' + i.title + ' to your shortlist', 'data-bo-plus="' + esc(i.id) + '"', true);
     return '<li class="v1-bo-c" data-bo="' + esc(i.id) + '"><button type="button" class="v1-bo-main" data-open="idea:' + esc(key) + '" aria-haspopup="dialog">' +
       '<span class="ph-img v1-bo-img"' + imgKey(i.img || i.title) + ' style="--h:' + BO_H[n % BO_H.length] + 'px" aria-hidden="true"></span>' +
       '<span class="v1-bo-n">' + esc(i.title) + '</span><span class="v1-bo-m">' + esc(meta) + '</span></button>' + plus + '</li>';
@@ -1931,7 +1934,7 @@
       (on && evAll(e).length > 1 ? '<span class="v1-bo-on">On your plan, ' + esc(it.day) + '</span>' : pil ? '<span class="v1-bo-on">On your shortlist</span>' : '');
     /* + on an event (18 Dec 2026, Mopo): one date in their days puts it straight on that day; more than one puts it on the shortlist,
        where it is sorted onto one of its dates */
-    var plus = !ds.length && !on ? '' : boPlus(e.id, on || pil, on ? 'Take ' + e.name + ' off ' + it.day : pil ? 'Take ' + e.name + ' off your shortlist' : ds.length > 1 ? 'Add ' + e.name + ' to your shortlist' : 'Add ' + e.name + ' to ' + dayLabel(ds[0]), 'data-bo-ev="' + esc(e.id) + '"');
+    var plus = !ds.length && !on ? '' : boPlus(e.id, on || pil, on ? 'Take ' + e.name + ' off ' + it.day : pil ? 'Take ' + e.name + ' off your shortlist' : ds.length > 1 ? 'Add ' + e.name + ' to your shortlist' : 'Add ' + e.name + ' to ' + dayLabel(ds[0]), 'data-bo-ev="' + esc(e.id) + '"', !on && (pil || ds.length > 1));
     /* The tile (18 Dec 2026, Mopo): one date in their days says it; more than one says how many ("On 3 dates"), as the dates line
        beside it spells them out. Once one of those is on the plan, the tile turns black and shows that day */
     var dayTile = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getUTCDay()] + '<b>' + dt.getUTCDate() + '</b>' + (dt.getUTCMonth() === 9 ? 'Oct' : 'Nov');
@@ -1943,7 +1946,7 @@
   function boInner() {
     ilPrune();
     var h = '<h3 class="v1-bo-h" id="v1-bo-h" tabindex="-1">Ideas for your 3rd half</h3>' +
-      '<p class="v1-bo-sub">Tap + to add an idea to your shortlist. Sort it into your days in Your plan.</p>' +
+      '<p class="v1-bo-sub">Tap the bookmark to save an idea to your shortlist. Sort it into your days in Your plan.</p>' +
       '<div class="v1-bo-chips" role="group" aria-label="Moods">' + BO.moods.map(function (m) {
         var g = m === 'Must see' || m === 'Events';
         return '<button type="button" class="tp-chip v1-bo-chip" data-bo-mood="' + esc(m) + '" aria-pressed="' + (m === boMood) + '">' + (g ? GAP(esc(m)) : esc(m)) + '</button>';
@@ -2324,6 +2327,30 @@
     return on;
   }
   tp.inPile = function (id) { return ilLiked.indexOf(id) > -1; };
+  /* The shortlist for the maps (18 Dec 2026, Mopo): the 3rd half trip map and Home's map pin it with a yellow bookmark, and on a wide
+     screen the trip map lists it as cards on its left (v1-narrative.js). Each with where it is, its best day (the sorting deck's own
+     pick, sortBest) and a Put on that day that does what the deck's Put on does */
+  function pileLL(i) { return i.ll || ((window.cnGeo || {}).ideas || {})[i.id] || (i.ev && i.ev.ll) || null; }
+  tp.shortlist = function () {
+    var g = stayGrid();
+    return pileIdeas().map(function (i) {
+      var c = g ? sortBest(i, g, sortDays(i, g)) : null, n = g ? sortN(i, g) : 1;
+      return { id: i.id, title: i.title, ll: pileLL(i), img: pileImg(i), place: !!i.place,
+        meta: [i.place ? i.kindName : durL(i.dur), i.area && i.area !== 'City' ? i.area : ''].filter(Boolean).join(' \u00b7 '),
+        open: i.place ? '' : 'idea:i:' + i.id + '@' + (c ? c.d : g ? g.a : 0),
+        best: c ? { when: c.when, put: n > 1 ? c.when : dayLabel(c.d), opt: !!c.opt } : null };
+    });
+  };
+  tp.shortlistPut = function (id) {
+    var i = ideaOf(id), g = stayGrid(); if (!i || !g) return false;
+    var n = sortN(i, g), c = sortBest(i, g, sortDays(i, g)); if (!c) return false;
+    var nu = i.ev ? evItem(i.ev, c.d) : lenItem(i, n, c), line = i.title + ' on your plan, ' + c.when + (c.opt ? ' as an option' : '') + '.';
+    tp.addItem(nu, true); ilPrune();   // quiet: the toast below names the day
+    render(true); renderBlk(); boRedraw(null, ''); notesRefresh();
+    tp.say(line); if (tp.toast) tp.toast(line, { label: 'Open your plan', fn: function () { tp.openTimeline(); } });
+    return true;
+  };
+  tp.shortlistToggle = function (id) { return pileToggle(id); };
   function pileIdeas() { ilPrune(); return ilLiked.map(function (id) { return ideaOf(id); }).filter(Boolean); }
   function pileHtml() {
     var list = pileIdeas(); if (!list.length) return '';
@@ -2429,7 +2456,7 @@
     pmKind.textContent = list.length && g ? 'Sort ' + list[0].title : 'Your shortlist';
     var h = '';
     if (!list.length) return hd('All sorted') + '<div class="v1-so-done"><p class="tp-pm-note">' +
-      (sortDone ? 'Everything on your shortlist has a day.' : 'Your shortlist is empty. Tap + on an idea in Plan your 3rd half to add it.') + '</p></div>' + soFoot('');
+      (sortDone ? 'Everything on your shortlist has a day.' : 'Your shortlist is empty. Tap the bookmark on an idea in Plan your 3rd half to save it.') + '</p></div>' + soFoot('');
     /* No days yet (17 Dec 2026): the shortlist still fills from anywhere, but a best fit needs days, so the deck asks for them */
     if (!g) return hd((list.length === 1 ? '1 idea' : list.length + ' ideas') + ' on your shortlist') + '<div class="v1-so-done">' +
       '<p class="tp-pm-note">Set your days and each one gets the day it fits best.</p><p><button type="button" class="tp-pill tp-pill--dark" data-so-days>' + window.tpIcons.cal + 'Set your days</button></p></div>' + soFoot('');
@@ -2602,7 +2629,7 @@
     if (bp) {
       var pid = bp.dataset.boPlus, pit = IDEAS.filter(function (x) { return x.id === pid; })[0], inP = ilLiked.indexOf(pid) > -1;
       if (inP) ilLiked = ilLiked.filter(function (x) { return x !== pid; }); else ilLiked.push(pid);
-      ilSave(); renderBlk();
+      ilSave(); renderBlk(); notesRefresh();   // the maps' bookmarks and the Shortlist switch follow
       var msg = pit ? pit.title + (inP ? ' taken off your shortlist.' : ' added to your shortlist.') : '';
       boRedraw('[data-bo-plus="' + CSS.escape(pid) + '"]', msg);
       // The shortlist is in Your plan, out of view, so a toast says it landed (check 11)
@@ -3135,11 +3162,19 @@
   function mapOn(k, ref) { return added(mapKey(k, ref)) || (mapPile(k, ref) && ilLiked.indexOf(pileId(k, ref)) > -1); }
   function mapBtnInner(k, ref) {
     var it = mapItem(k, ref), on = mapOn(k, ref), t = it ? it.title : '', pile = mapPile(k, ref);
-    if (pile) return '<span aria-hidden="true">' + addLabel(on, on ? 'On your shortlist' : 'Add to your shortlist') + '</span><span class="visually-hidden">' + (on ? 'On your shortlist: ' : 'Add ') + esc(t) + (on ? '. Press to take it out' : ' to your shortlist') + '</span>';
+    if (pile) return '<span aria-hidden="true">' + pileLabel(on, on ? 'On your shortlist' : 'Add to your shortlist') + '</span><span class="visually-hidden">' + (on ? 'On your shortlist: ' : 'Add ') + esc(t) + (on ? '. Press to take it out' : ' to your shortlist') + '</span>';
     return '<span aria-hidden="true">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden">' + (on ? 'Added: ' : 'Add ') + esc(t) + (on ? '. Press to remove' : ' to your plan') + '</span>';
   }
   window.exMapAdd = {
     has: function (k, ref) { return mapOn(k, ref); },
+    // The shortlist for Home's map (18 Dec 2026): k 'idea' (a town idea that map pins), 'spot' (a fan zone or pub) or '' (anything
+    // else, opened by open, the page's own sheet)
+    pileList: function () {
+      return tp.shortlist ? tp.shortlist().map(function (x) {
+        var fs = /^fs:/.test(x.id), dest = !fs && !/^(ap|po|e):/.test(x.id) && !IDEAS.some(function (i) { return i.id === x.id; });
+        return { id: x.id, k: fs ? 'spot' : dest ? 'idea' : '', ref: fs ? x.id.slice(3) : x.id, label: x.title, ll: x.ll, open: x.open };
+      }) : [];
+    },
     html: function (k, ref) { return '<button type="button" class="tp-add" data-map-add="' + esc(k + ':' + ref) + '" aria-pressed="' + mapOn(k, ref) + '">' + mapBtnInner(k, ref) + '</button>'; }
   };
   document.addEventListener('click', function (e) {
@@ -4168,7 +4203,7 @@
     if (pb) {
       var pon = pileToggle(pb.dataset.pmPile); if (pon === null) return;
       pb.setAttribute('aria-pressed', pon ? 'true' : 'false');
-      pb.querySelector('.tp-pm-add-l').innerHTML = addLabel(pon, pon ? 'On your shortlist' : 'Add to your shortlist');
+      pb.querySelector('.tp-pm-add-l').innerHTML = pileLabel(pon, pon ? 'On your shortlist' : 'Add to your shortlist');
       return;
     }
     var b = e.target.closest('[data-pm-add]'); if (!b) return;

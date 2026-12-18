@@ -40,7 +40,11 @@
     remove: '<svg class="tp-ico tp-ico-circ" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7"/><path d="M4.75 8h6.5"/></svg>',
     // A ticket (as on the plan's ticket marker), outline, in the text colour
     ticket: '<svg class="tp-ico tp-ico-circ tp-ico-ticket" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M1.5 4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1.4a1.6 1.6 0 0 0 0 3.2V10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V8.6a1.6 1.6 0 0 0 0-3.2z"/></svg>',
-    added: '<svg class="tp-ico tp-ico-circ" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7"/><path d="M5 8.2l2 2 4-4.2"/></svg>'
+    added: '<svg class="tp-ico tp-ico-circ" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7"/><path d="M5 8.2l2 2 4-4.2"/></svg>',
+    /* Save to the shortlist, and saved (18 Dec 2026, Mopo): a bookmark, outline until saved, then filled yellow, the same mark as a
+       shortlisted pin on the maps. Used only where a tap saves to the shortlist; + stays where a tap puts a thing straight on the plan */
+    save: '<svg class="tp-ico tp-ico-bk" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.75h8v12.5l-4-3.2-4 3.2z"/></svg>',
+    saved: '<svg class="tp-ico tp-ico-bk is-on" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.75h8v12.5l-4-3.2-4 3.2z"/></svg>'
   };
   var body = document.querySelector('#tp-phone .cn-body');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
