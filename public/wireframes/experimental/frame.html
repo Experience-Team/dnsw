@@ -1865,6 +1865,7 @@
   function showView() {
     phone.classList.toggle('is-home', view === 'event');
     home.hidden = view !== 'event';
+    if (view === 'plan' && window.tpFlowC) window.tpFlowC.enterPlanner();
     // The browser's page title names the tab showing (21 Nov), from the bar's own labels so it follows the wording
     var tabOn = cap.querySelector('.tp-cap-i[data-view="' + view + '"]'); if (tabOn) document.title = label(tabOn) + ' \u00b7 ' + baseTitle;
   }

@@ -24,3 +24,12 @@
 /* Find and Grid: the Find icon starts on the same left edge as the title above it (the button's own 8px padding is taken off its margin) */
 @media (min-width: 1024px) { .pv-device #tp-phone[data-fc="teams"] #tp-util #tp-find-open { margin-left: -8px; } }
 /* Also on in NSW: the heading and its note centre on the screen with the list under them */
+
+/* First visit: the planner outcome leads, followed by the first question. */
+.tp-fc-head:has(> #tp-fc-intro) { container-type: inline-size; }
+#tp-fc-intro {
+  margin: var(--space-4) 0 var(--space-5);
+  font-size: clamp(var(--fs-xl), 7.35cqi, var(--fs-2xl));
+  font-weight: var(--fw-heavy);
+  line-height: 1.1;
+}
