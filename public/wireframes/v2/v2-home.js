@@ -36,10 +36,6 @@
     if (j) { e.preventDefault(); tp.goTo(document.getElementById(j.dataset.homeJump)); return; }
   });
 
-  // The glance line, from the fixtures
-  var pool = (window.cnFixtures || []).filter(function (f) { return !f.a && /^Pool /.test(f.s); }).length;
-  var gn = document.getElementById('tp-glance-n'); if (gn && pool) gn.textContent = pool + ' ' + ((window.TP_WORDS || {}).groupMatches || 'pool matches'); var gk = document.getElementById('tp-glance-ko'); if (gk) gk.textContent = (window.TP_WORDS || {}).laterRounds || 'the knockouts'; // A2 (21 Nov)
-
   /* ---------- Articles: a masonry grid (two columns of cards in their own heights) of dummy articles (22 Nov) ----------
      The articles are in concepts-articles.js. A tile is a link to its article, which opens here, in place of Home's
      sections: the address gains ?a=<slug>, so the browser's back button returns to the tile and a shared link opens the

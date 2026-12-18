@@ -365,7 +365,6 @@
             { k: 'sel', label: 'The day open in its sheet: the row tinted', where: 'Phase 2, the List view on desktop' },
             { k: 'long', label: 'Long names', where: 'Phase 2, any day' }] } },
         { name: 'Section bar', what: 'The row of section links under the top bar.', live: { experimental: '#tp-cap' } },
-        { name: 'Make more of match day', what: 'Fan zones, events and accommodation around the matches.', live: { experimental: '#v1-p-venues' } },
         { name: 'The planner', what: 'Which teams are you following?, Your trip, Where to watch, Around the NSW matches, Fan zones and fan villages, and the plan’s day by day view and ribbon.', in: EXP, how: 'Opens from Plan around your matches on Pick a team, once a team is picked.' },
         { name: 'Idea for a free day', what: 'Sheet. An idea’s details, with Add. Opens from an idea in the planner, Your plan or the map.', sheet: exp(dataOpen(function (w) { return 'idea:i:' + w.cnFreeIdeas[0].id + '@0'; })) },
         { name: 'Ideas for a free day', what: 'Sheet. The ideas that fit a free day, from Your plan.', sheet: exp(ideasDay) },

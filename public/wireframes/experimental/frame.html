@@ -304,34 +304,6 @@
           <!-- Drop goal (shown as Play on phones; the route is ?view=kick): the how-to-play picture opens the game over the whole screen (#sb-play), brought over from Version 2 on 27 Nov 2026 -->
           <section class="tp-home-sec" id="tp-home-kick"></section><!-- Play: drawn by v1/sb-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
           <script src="v1/sb-play-section.js"></script>
-          <!-- Make more of match day (Phase 2, 18 Dec 2026, Mopo): fan zones, events and accommodation in a row that scrolls sideways.
-               The stadium precincts went: the map's stadium pins cover them. Fan zones opens its article here; Events and
-               Accommodation open the listings on visitnsw.com in a new tab, as the prototype has no list of its own for either -->
-          <section class="tp-home-sec v1-p-venues" id="v1-p-venues" aria-labelledby="v1-p-venues-title">
-            <h3 class="tp-sec-title" id="v1-p-venues-title">Make more of match day</h3>
-            <p class="tp-home-intro">A match day is more than the match. Watch with other fans, see what else is on, and find somewhere to stay.</p>
-            <ul class="v1-p-md" aria-label="Match day">
-              <li class="v1-p-md-i" data-v1-md="fan-zones">
-                <span class="v1-p-md-pic provenance-gap"><img src="assets/images/village.jpg" alt="" width="1024" height="676" loading="lazy" decoding="async"></span>
-                <h4 class="v1-p-md-t">Fan zones and fan villages</h4>
-                <p class="v1-p-md-l provenance-gap">Watch the matches on big screens with food, music and other fans, whichever team you follow.</p>
-                <p class="v1-p-md-a"><a class="tp-link" href="?a=fan-zones" data-read="fan-zones">See the fan zones</a></p>
-              </li>
-              <li class="v1-p-md-i" data-v1-md="events">
-                <span class="v1-p-md-pic provenance-gap"><img src="assets/images/sydneycom_outdoor-cinemas-sydney_2.jpeg" alt="" width="700" height="497" loading="lazy" decoding="async"></span>
-                <h4 class="v1-p-md-t">Events</h4>
-                <p class="v1-p-md-l provenance-gap">Festivals, concerts, markets and shows on in Sydney, Newcastle and across NSW while you are here.</p>
-                <p class="v1-p-md-a"><a class="tp-link tp-out" href="https://www.visitnsw.com/events" target="_blank" rel="noopener">Events on visitnsw.com<span class="visually-hidden"> (opens in a new tab)</span></a></p>
-              </li>
-              <li class="v1-p-md-i" data-v1-md="accommodation">
-                <span class="v1-p-md-pic provenance-gap"><img src="assets/images/sydneycom_new-sydney-and-nsw-hotels_1.jpg" alt="" width="700" height="497" loading="lazy" decoding="async"></span>
-                <h4 class="v1-p-md-t">Accommodation</h4>
-                <p class="v1-p-md-l provenance-gap">Hotels, apartments and places to stay near the stadiums in Sydney and Newcastle.</p>
-                <p class="v1-p-md-a"><a class="tp-link tp-out" href="https://www.visitnsw.com/accommodation" target="_blank" rel="noopener">Accommodation on visitnsw.com<span class="visually-hidden"> (opens in a new tab)</span></a></p>
-              </li>
-            </ul>
-          </section>
-
           <!-- Go beyond the match: regions and road trips, each a card linking out to its page, in a row that scrolls sideways
                to the screen's edge. The shared component (masters/go-beyond, 2 Dec 2026) draws it into #v1-p-regions -->
           <section class="tp-home-sec v1-p-beyond" id="v1-p-beyond" aria-labelledby="v1-p-beyond-title">
@@ -1018,12 +990,6 @@
       "Colour (11 Dec 2026, gestalt review): stadiums are ink and what is in your plan is orange, as orange means yours across the site. Key (2 Dec 2026): under the map, each mark as it is drawn and what it means: Stadium and its matches, then Idea, Fan zone and Pub or club for the layers on show. It changes as the layers are switched, and when the map is full screen it sits inside the map at its foot. A pin\u2019s name is part of its button, so tapping the name opens it, as tapping the mark does.",
       "Built once: this section is the where-the-matches component, a copy of masters/where-the-matches (1 Dec 2026), the same in every prototype that has it. A change goes into the master and is copied to each."
     ] },
-    { sel: "#v1-p-venues", title: "Home: Make more of match day", points: [
-      "Three things that make more of a match day: Fan zones and fan villages, Events, and Accommodation (18 Dec 2026, Mopo). The three stadium precincts it showed until then were removed, as the map\u2019s stadium pins and their sheets cover the stadiums.",
-      "Design: a row of cards that scrolls sideways to the screen\u2019s edge, the next card peeking, as Go beyond the match does. Each card is a picture, a name, one line and one link. It is the same for everyone: a team pick doesn\u2019t change it.",
-      "Links: Fan zones and fan villages opens the fan zones article here, as the at a glance row does. Events and Accommodation open the listings on visitnsw.com in a new tab: the prototype has no events or accommodation list of its own. The 3rd half board\u2019s Events mood lists sample events, but only once the trip questions are answered. When the live site has its own listings, these links point there.",
-      "Pictures and lines: stand-ins from the prototype\u2019s picture library and its own copy, not supplied or cleared, so marked in pink with Annotations on. The real pictures, lines and their rights are to come from the content team."
-    ] },
     { sel: "#v1-p-beyond", title: "Home: Go beyond the match", points: [
       "Regions within reach of Sydney and Newcastle, each linking out to its own page, with a link to road trips in NSW, so a fan with days between matches has somewhere to go.",
       "Design (2 Dec 2026, the shared component): a row of cards that scrolls sideways, running to the screen\u2019s edge, each with how far it is (a gap field, so pink with Annotations on). It was a stacked list until then.",
@@ -1034,11 +1000,9 @@
       "Share opens the phone\u2019s own share sheet. A shared link opens this page with that team already picked."
     ] },
     { sel: "#tp-home-glance", title: "Home: Rugby World Cup 2027 at a glance", points: [
-      "Three feature rows on Purple, above the FAQs: a card (Six weeks. Two host cities., Fan zones and fan villages., Leave the car at home.) beside a big picture, and a Ticker band under each. The section heading is for screen readers only (Mopo, 15 Dec 2026).",
-      "Six weeks. Two host cities. links to the map further down Home; the fan zones card opens the fan zones article; Leave the car at home. opens the match day guide (back returns to the link). See all FAQs jumps to the FAQs just below.",
       "Phones: each row stacks, picture then card (ours: Figma has the desktop only). Desktop: card and picture side by side, the card swapping sides on the middle row.",
       "Shared components: masters/glance (the rows) and masters/ticker (the bands), the same in Phase 1, which leaves out the fan zones row until it has fan zone data.",
-      "The pool match count comes from the fixtures. Pictures are Figma's, at the small size Figma gives them out at.",
+      "Events and Accommodation open Visit NSW listings in new tabs. The middle row opens the fan zones article here.",
       "Design: Figma 332:4325."
     ] },
     { sel: "#tp-soc", title: "Sydney & NSW on social", points: [

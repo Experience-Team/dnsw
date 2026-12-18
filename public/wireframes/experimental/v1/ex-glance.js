@@ -1,11 +1,11 @@
-/* COPY of masters/glance/glance.js for Phase 2 (ex-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:cf60021c4a6e copy:dd9027f0e746 */
+/* COPY of masters/glance/glance.js for Phase 2 (ex-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:11242afe484a copy:f8f962af063b */
 /* Rugby World Cup 2027 at a glance (15 Dec 2026, Mopo asked; Figma Home desktop 332:4325): three feature rows on Purple,
    each a Takeover card (The Third Half logo, the fact in big Bold type, its link) beside a big picture, and under each row a
    Ticker band (masters/ticker). Cards alternate: Yellow on the left, Orange on the right, Yellow on the left. No visible
    heading (Mopo: leave it out); the section is named for screen readers. Ends with See all FAQs, which jumps to the FAQs just
-   below. Figma's pictures are its own (426 by 240, the size Figma gives them out at). The phone is ours: each row stacks,
+   below. The phone is ours: each row stacks,
    picture then card. Draws into the page's <section class="tp-home-sec" id="tp-home-glance"> and runs straight after it.
-   Settings: WM (the id of the page's Where the matches are), H and HC (the heading levels of the section and of its cards), FANS (the fan zones row: false in
+   Settings: H and HC (the heading levels of the section and of its cards), FANS (the fan zones row: false in
    Phase 1 until it has fan zone data). window.tpFeatureRow(o) gives one row's markup, for anywhere else that wants one. */
 (function () {
   var sec = document.getElementById('tp-home-glance');
@@ -28,18 +28,18 @@
   }
   window.tpFeatureRow = row;
   var rows = [
-    { tone: 'yellow', side: 'left', img: 'glance-outback', tk: 'Rugby World Cup 2027|At a glance',
-      h: 'Six weeks. Two host cities.',
-      p: 'Matches run from 1 October to 13 November 2027 in Sydney and Newcastle, with <span id="tp-glance-n">9 pool matches</span> and <span id="tp-glance-ko">the knockouts</span> in NSW.',
-      link: { label: 'See where the matches are', href: '#ex-wm-title', attrs: 'data-home-jump="ex-wm"' } },
+    { tone: 'yellow', side: 'left', img: 'sydneycom_outdoor-cinemas-sydney_2', tk: 'Rugby World Cup 2027|At a glance',
+      h: 'Events',
+      p: 'Festivals, concerts, markets and shows on in Sydney, Newcastle and across NSW while you are here.',
+      link: { label: 'Events on visitnsw.com<span class="visually-hidden"> (opens in a new tab)</span>', href: 'https://www.visitnsw.com/events', attrs: 'target="_blank" rel="noopener"' } },
     { tone: 'orange', side: 'right', img: 'glance-beach', tk: 'Adventure|starts here', fans: true,
       h: 'Fan zones and fan villages.',
       p: 'Watch the matches with a crowd, whichever team you follow. See every fan zone and fan village in Sydney and Newcastle, how to get there and when they are open.',
       link: { label: 'See the fan zones', href: '?a=fan-zones', attrs: 'data-read="fan-zones"' } },
-    { tone: 'yellow', side: 'left', img: 'glance-dusk', tk: 'Take off|into the sun',
-      h: 'Leave the car at home.',
-      p: 'Trains run from Central to Olympic Park in about 30 minutes, and Moore Park is a walk from Central through Surry Hills. Sydney to Newcastle is just under three hours by train.',
-      link: { label: 'Read the match day guide', href: '?a=match-day-sydney', attrs: 'data-read="match-day-sydney"' } }
+    { tone: 'yellow', side: 'left', img: 'sydneycom_new-sydney-and-nsw-hotels_1', tk: 'Take off|into the sun',
+      h: 'Accommodation',
+      p: 'Hotels, apartments and places to stay near the stadiums in Sydney and Newcastle.',
+      link: { label: 'Accommodation on visitnsw.com<span class="visually-hidden"> (opens in a new tab)</span>', href: 'https://www.visitnsw.com/accommodation', attrs: 'target="_blank" rel="noopener"' } }
   ].filter(function (r) { return !r.fans || true; });
   sec.classList.add('tp-glance');
   sec.setAttribute('aria-labelledby', 'tp-home-glance-title');

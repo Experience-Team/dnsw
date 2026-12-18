@@ -1,7 +1,7 @@
 /* Version 1, Phase 2 (29 Nov 2026): Home is the same single page that rewrites itself around the team the person picks as Version 2's Phase 1
    (v2/v2-phase1.js, of which this is Version 1's own copy), with the planner kept: the Plan tab and its questions are unchanged, and a
    followed team leads into them with Plan around your matches. Order: hero, Read before you go, Pick a team, the map and match list, Drop goal,
-   Make more of match day, Go beyond the match, FAQs, Share, updates. This file draws and runs Pick a team, the regions
+   Go beyond the match, FAQs, Share, updates. This file draws and runs Pick a team, the regions
    and the Share card. The map and match list are the where-the-matches component (ex-where-the-matches.js, 1 Dec 2026).
    - The team followed is the first of the picker's picks (window.tpPicker.state.picked). Picking on Home changes that one and leaves any other
      teams picked in the planner where they are; Version 1's planner takes several.
@@ -251,18 +251,6 @@
 
   /* ---------- 4. The map and the match list: the where-the-matches component (ex-where-the-matches.js, a copy of
      masters/where-the-matches; 1 Dec 2026). It draws into #ex-wm and redraws itself when the team changes ---------- */
-
-  /* ---------- 6. Make more of match day: fan zones, events and accommodation (18 Dec 2026, Mopo) ----------
-     The cards are in frame.html and are the same for everyone. Until 18 Dec 2026 this drew the three stadium precincts, a
-     team's first; the map's stadium pins cover the stadiums now. The row runs to the edge of the screen on a phone, and of
-     the window on desktop, past the page's margins, as Go beyond the match's does: the bleed is the gap between the
-     scrolling page and this section, each side */
-  (function () {
-    var sec = $('v1-p-venues'), scroller = sec && sec.closest('.tp-body');
-    function bleed() { if (!scroller || !sec.offsetParent) return; var g = Math.max(0, Math.round((scroller.clientWidth - sec.clientWidth) / 2 * 100) / 100); sec.style.setProperty('--v1-p-bleed', g + 'px'); }
-    if (window.ResizeObserver && scroller) { var ro = new ResizeObserver(bleed); ro.observe(scroller); ro.observe(sec); }
-    bleed();
-  })();
 
   /* ---------- 9. Share: the team, their next NSW match and the last place Drop goal landed on ---------- */
   var cardEl = $('v1-p-sharecard');

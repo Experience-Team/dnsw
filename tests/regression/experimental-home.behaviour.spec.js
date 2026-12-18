@@ -9,7 +9,7 @@ import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 test.describe('Phase 2: Home shows the agreed sections, in order', () => {
   const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0)
     .map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
-  const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v1-p-team', 'ex-wm', 'tp-home-kick', 'v1-p-venues', 'v1-p-beyond', 'tp-home-glance',
+  const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v1-p-team', 'ex-wm', 'tp-home-kick', 'v1-p-beyond', 'tp-home-glance',
     'tp-home-faq', 'tp-soc', 'tp-home-share', 'tp-home-news', 'footer'];
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     test(`at ${size.width} wide`, async ({ page }) => {
@@ -148,32 +148,24 @@ test.describe('Phase 2: the team picked', () => {
 
 });
 
-// 18 Dec 2026 (Mopo): Make more of match day is fan zones, events and accommodation, the same for everyone. The stadium precincts
-// went, as the map's stadium pins cover them. Fan zones opens its article here; Events and Accommodation open visitnsw.com's lists
-test.describe('Phase 2: Make more of match day', () => {
-  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-cities > li').first()).toBeAttached(); };
-  const cards = (page) => page.locator('#v1-p-venues .v1-p-md > li');
+test.describe('Phase 2: At a glance', () => {
+  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); };
+  const cards = (page) => page.locator('#tp-home-glance .tp-fr');
 
-  test('three cards in a sideways row: fan zones, events, accommodation, the same with a team picked', async ({ page }) => {
+  test('Visit NSW listings flank the fan zones article', async ({ page }) => {
     await home(page);
-    await expect(cards(page)).toHaveCount(3);
-    await expect(page.locator('#v1-p-venues .v1-p-md-t')).toHaveText(['Fan zones and fan villages', 'Events', 'Accommodation']);
-    await expect(page.locator('#v1-p-venues [data-v1-stadium]')).toHaveCount(0);
-    const row = page.locator('#v1-p-venues .v1-p-md');
-    expect(await row.evaluate((e) => e.scrollWidth > e.clientWidth + 10)).toBe(true);
-    expect(await page.evaluate(() => { const b = document.querySelector('#tp-phone .tp-body'); return b.scrollWidth - b.clientWidth; })).toBeLessThanOrEqual(0);
-    const tops = await cards(page).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
-    await expect(cards(page).nth(1).locator('a.tp-out')).toHaveAttribute('href', 'https://www.visitnsw.com/events');
-    await expect(cards(page).nth(2).locator('a.tp-out')).toHaveAttribute('href', 'https://www.visitnsw.com/accommodation');
-    for (const i of [1, 2]) await expect(cards(page).nth(i).locator('a.tp-out')).toHaveAttribute('target', '_blank');
-    await page.locator('#v1-p-pick [data-v1-team="Uruguay"]').click();
-    await expect(page.locator('#v1-p-venues .v1-p-md-t')).toHaveText(['Fan zones and fan villages', 'Events', 'Accommodation']);
+    await expect(page.locator('#v1-p-venues')).toHaveCount(0);
+    await expect(cards(page).locator('.tp-fr-h')).toHaveText(['Events', 'Fan zones and fan villages.', 'Accommodation']);
+    for (const [i, path] of [[0, 'events'], [2, 'accommodation']]) {
+      const link = cards(page).nth(i).locator('a');
+      await expect(link).toHaveAttribute('href', 'https://www.visitnsw.com/' + path);
+      await expect(link).toHaveAttribute('target', '_blank');
+    }
   });
 
   test('See the fan zones opens the fan zones article here', async ({ page }) => {
     await home(page);
-    const link = cards(page).first().locator('[data-read="fan-zones"]');
+    const link = cards(page).nth(1).locator('[data-read="fan-zones"]');
     await link.scrollIntoViewIfNeeded();
     await link.click();
     await expect(page).toHaveURL(/[?&]a=fan-zones/);

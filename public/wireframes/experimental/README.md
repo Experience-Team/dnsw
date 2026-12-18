@@ -58,7 +58,7 @@ placeholder for approval. The annotations (`frame.html`) say how each part behav
 - **Stadium sheet** (18 Dec 2026, master `where-the-matches-layers`): Stadium website (new tab) and Make more of match day,
   the made-up places near each stadium (`cnMapPoi`, ids `po:<id>`), each saved to the shortlist. The match cards under
   Home's map are gone in Phase 2 only (the where-the-matches master's `WMLIST` setting is false); Phase 1 keeps them.
-- **Make more of match day on Home** (`#v1-p-venues`): Fan zones and fan villages (the article), Events and Accommodation
+- **At a glance** (`#tp-home-glance`): Fan zones and fan villages (the article), Events and Accommodation
   (visitnsw.com, new tab). The three stadium precincts were removed.
 - **Articles** (master `articles`, `ART.page`): the Figma article page (660:839) and Mentioned in this article, whose rows
   open the place in the map pins' sheet (`__G__MatchesSheet.open('art:slug/id')`). Place pictures are filed by the slug of

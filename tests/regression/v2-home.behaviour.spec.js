@@ -139,7 +139,8 @@ test.describe('Version 2', () => {
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     expect(new Set(tops).size).toBe(tops.length);
     const sec = page.locator('#tp-home-glance');
-    await expect(sec.locator('.tp-fr')).toHaveCount(2);
+    await expect(sec.locator('.tp-fr-h')).toHaveText(['Events', 'Accommodation']);
+    await expect(sec.locator('[data-tk="Adventure|starts here"]')).toHaveCount(0);
     await expect(sec.locator('.tp-tk')).toHaveCount(2);
     await expect(sec).not.toContainText(/fan zone|village/i);
     await expect(page.getByRole('heading', { name: 'Rugby World Cup 2027 at a glance' })).toHaveCount(1);

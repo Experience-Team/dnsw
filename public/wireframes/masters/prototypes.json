@@ -379,7 +379,6 @@
       "settings": {
         "phase1": {
           "tokens": {
-            "WM": "v2-wm",
             "H": "h2",
             "FANS": "(window.v2Fans === true)",
             "HC": "h3"
@@ -387,7 +386,6 @@
         },
         "experimental": {
           "tokens": {
-            "WM": "ex-wm",
             "H": "h3",
             "FANS": "true",
             "HC": "h4"
@@ -396,7 +394,7 @@
       },
       "why": {
         "all": "Rugby World Cup 2027 at a glance (15 Dec 2026, Mopo asked; Figma 332:4325): three feature rows (a Takeover card beside a big picture), each with a Ticker under it, on Purple, above the FAQs.",
-        "tokens": "WM: the id of the page's Where the matches are. H and HC: the heading levels of the section and its cards. FANS: false in Phase 1 (no fan zone data yet), which leaves out the fan zones row and its Ticker; true in Phase 2."
+        "tokens": "H and HC: the heading levels of the section and its cards. FANS: false in Phase 1 (no fan zone data yet), which leaves out the fan zones row and its Ticker; true in Phase 2."
       }
     },
     "play-section": {
