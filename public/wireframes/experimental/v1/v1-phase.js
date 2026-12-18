@@ -1,11 +1,11 @@
 /* Version 1, Phase 2 (29 Nov 2026): Home is the same single page that rewrites itself around the team the person picks as Version 2's Phase 1
    (v2/v2-phase1.js, of which this is Version 1's own copy), with the planner kept: the Plan tab and its questions are unchanged, and a
    followed team leads into them with Plan around your matches. Order: hero, Read before you go, Pick a team, the map and match list, Drop goal,
-   Make more of match day, Go beyond the match, FAQs, Share, updates. This file draws and runs Pick a team, the venue precincts, the regions
+   Make more of match day, Go beyond the match, FAQs, Share, updates. This file draws and runs Pick a team, the regions
    and the Share card. The map and match list are the where-the-matches component (ex-where-the-matches.js, 1 Dec 2026).
    - The team followed is the first of the picker's picks (window.tpPicker.state.picked). Picking on Home changes that one and leaves any other
      teams picked in the planner where they are; Version 1's planner takes several.
-   - No team: every section still works and shows everything (all 17 NSW matches, every precinct, every region).
+   - No team: every section still works and shows everything (all 17 NSW matches, every region).
    - A saved pick, or a shared link with ?team=France, lands already personalised.
    - Picking or changing a team animates the change; with reduced motion it switches at once.
    Data: the NSW matches are Version 1's own fixtures (v1/concepts-fixtures.js). */
@@ -252,70 +252,17 @@
   /* ---------- 4. The map and the match list: the where-the-matches component (ex-where-the-matches.js, a copy of
      masters/where-the-matches; 1 Dec 2026). It draws into #ex-wm and redraws itself when the team changes ---------- */
 
-  /* ---------- 6. Make more of match day: the venue precincts, a row of cards that scrolls sideways (9 Dec 2026) ----------
-     It was a stack of boxed cards, each with the stadium, dates, a line, three highlights and a link, which was too much
-     (9 Dec 2026, asked for). Each card is now a picture of the stadium, the precinct's name, where it is, one line on what is
-     beside it, and two links: the stadium (its details sheet, the same one a stadium pin on the map opens, check 10) and the
-     place (its page on sydney.com or visitnsw.com, in a new tab). The row runs to the screen's edge like Go beyond the match.
-     With a team that plays in NSW, its precincts come first, tagged; the others follow in the same row (the collapsed Other
-     match precincts went with the stack). pic: the stadium pictures in assets/images, the same as the stadium sheet's */
-  var VEN = [
-    { v: 'Sydney Football Stadium', name: 'Moore Park', city: 'Sydney', pic: 'home-stadium-moore-park', line: 'The cricket ground, Centennial Parklands and the Entertainment Quarter are next door.', link: ['https://www.sydney.com/destinations/sydney/sydney-east/moore-park', 'sydney.com'] },
-    { v: 'Stadium Australia', name: 'Sydney Olympic Park', city: 'Sydney', pic: 'home-stadium-olympic-park', line: 'Pools, a surf park and 35 km of paths around the Olympic precinct.', link: ['https://www.sydney.com/destinations/sydney/sydney-west/sydney-olympic-park', 'sydney.com'] },
-    { v: 'Newcastle Stadium', name: 'Newcastle', city: 'Newcastle', pic: 'home-stadium-newcastle', line: 'At Broadmeadow, a short trip from the harbour, the ocean baths and the beaches.', link: ['https://www.visitnsw.com/destinations/north-coast/newcastle-area', 'visitnsw.com'] }
-  ];
-  var venuesEl = $('v1-p-venues-list'), venuesIntro = $('v1-p-venues-intro');
-  venuesEl.setAttribute('aria-label', 'Match precincts');
-  function venueHTML(x, ts) {
-    var mine = FX.filter(function (f) { return !f.a && f.v === x.v && plays(f, ts); }), who = ts.filter(function (n) { return mine.some(function (f) { return sidesOf(f).indexOf(n) > -1; }); });
-    // The team's precinct carries a tag with its match dates, not a border, so it doesn't read as a picked option (3 Dec 2026).
-    // "[Team] play here" is a placeholder label
-    return '<li class="v1-p-venue' + (mine.length ? ' is-yours' : '') + '" data-v1-ven="' + esc(x.v) + '">' +
-      '<span class="v1-p-venue-pic provenance-gap"><img class="v1-p-venue-img" src="assets/images/' + x.pic + '.webp" alt="" width="1200" height="675" loading="lazy" decoding="async">' +
-      (mine.length ? '<span class="v1-p-venue-tag">' + esc(names(who)) + ' play here</span>' : '') + '</span>' +
-      '<h4 class="v1-p-venue-t">' + esc(x.name) + '</h4>' +
-      '<p class="v1-p-venue-s">' + esc(VN(x.v)) + ', ' + esc(x.city) + (mine.length ? '<span class="v1-p-venue-y"> · ' + mine.map(function (f) { return esc(f.d); }).join(', ') + '</span>' : '') + '</p>' +
-      '<p class="v1-p-venue-l provenance-gap">' + esc(x.line) + '</p>' +
-      '<p class="v1-p-venue-links">' +
-        (window.exMatchesSheet ? '<button type="button" class="tp-link" data-v1-stadium="' + esc(x.v) + '">' + esc(VN(x.v)) + '</button>' : '') +
-        '<a class="tp-link tp-out" href="' + x.link[0] + '" target="_blank" rel="noopener">' + esc(x.name) + ' on ' + x.link[1] + '<span class="visually-hidden"> (opens in a new tab)</span></a></p></li>';
-  }
-  // The stadium link opens the stadium's details where the person is (check 8), and closing it brings focus back here
-  venuesEl.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-v1-stadium]'); if (!b || !window.exMatchesSheet) return;
-    window.exMatchesSheet.open('venue:' + b.getAttribute('data-v1-stadium'), b);
-  });
-  /* The row runs to the edge of the screen on a phone, and of the window on desktop, past the page's margins, as Go beyond the
-     match's does: the bleed is the gap between the scrolling page and this section, each side */
+  /* ---------- 6. Make more of match day: fan zones, events and accommodation (18 Dec 2026, Mopo) ----------
+     The cards are in frame.html and are the same for everyone. Until 18 Dec 2026 this drew the three stadium precincts, a
+     team's first; the map's stadium pins cover the stadiums now. The row runs to the edge of the screen on a phone, and of
+     the window on desktop, past the page's margins, as Go beyond the match's does: the bleed is the gap between the
+     scrolling page and this section, each side */
   (function () {
     var sec = $('v1-p-venues'), scroller = sec && sec.closest('.tp-body');
     function bleed() { if (!scroller || !sec.offsetParent) return; var g = Math.max(0, Math.round((scroller.clientWidth - sec.clientWidth) / 2 * 100) / 100); sec.style.setProperty('--v1-p-bleed', g + 'px'); }
     if (window.ResizeObserver && scroller) { var ro = new ResizeObserver(bleed); ro.observe(scroller); ro.observe(sec); }
     bleed();
   })();
-  function renderVenues(animate) {
-    var ts = teams(), first = {};
-    FX.forEach(function (f, i) { if (!f.a && plays(f, ts) && first[f.v] == null) first[f.v] = i; });
-    var order = VEN.slice().sort(function (a, b) {
-      var ia = first[a.v] == null ? 1e6 : first[a.v], ib = first[b.v] == null ? 1e6 : first[b.v];
-      return ia - ib || VEN.indexOf(a) - VEN.indexOf(b);
-    });
-    var before = {}, was = [].map.call(venuesEl.children, function (li) { before[li.getAttribute('data-v1-ven')] = li.getBoundingClientRect(); return li.getAttribute('data-v1-ven'); }).join('|');
-    venuesEl.innerHTML = order.map(function (x) { return venueHTML(x, ts); }).join('');
-    var here = ts.filter(function (n) { return nswOf(n).length; });
-    venuesIntro.textContent = here.length ? 'Where ' + names(here) + ' play comes first. Each precinct has more to do than the game.' : 'Three precincts host the matches. Each has more to do than the game.';
-    // A new order starts the row at its first card, so the team's precinct is the one showing
-    var moved = was && was !== order.map(function (x) { return x.v; }).join('|');
-    if (moved && venuesEl.scrollLeft) venuesEl.scrollTo({ left: 0, behavior: animate && !reduce.matches ? 'smooth' : 'auto' });
-    if (animate && !reduce.matches) {
-      [].slice.call(venuesEl.children).forEach(function (li, i) {
-        var b = before[li.getAttribute('data-v1-ven')]; if (!b || !li.animate) { fade(li, { delay: i * 40 }); return; }
-        var a = li.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;
-        if (dx || dy) li.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 520, easing: EASE });
-        else fade(li, { y: 6, ms: 320, delay: i * 40 });
-      });
-    }
-  }
 
   /* ---------- 9. Share: the team, their next NSW match and the last place Drop goal landed on ---------- */
   var cardEl = $('v1-p-sharecard');
@@ -373,7 +320,6 @@
     var cur = current(), was = shown, changed = was !== key(), firstWas = demoTeam;
     shown = key(); demoTeam = cur;
     renderTeam(animate && changed);
-    renderVenues(animate && changed);
     renderShare();
     // Drop goal's how-to-play picture wears the team now picked (Australia, the host, before anyone has)
     if (cur !== firstWas) demoFor(cur || 'Australia');
