@@ -103,12 +103,16 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   test('the board: moods filter it, + adds to the pile and takes it out again, and an event goes on its day', async ({ page }) => {
     await toPlan(page);
     const chips = page.locator('[data-bo-mood]');
-    await expect(chips).toHaveText(['Must see', 'Events', 'All', 'Harbour and beaches', 'Pubs and late nights', 'Out of the city', 'Around the stadium']);
-    await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(chips).toHaveText(['All', 'Must see', 'Events', 'Food and drink', 'Harbour and beaches', 'Pubs and late nights', 'Out of the city', 'Around the stadium']);
+    await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');   // the board opens on All (18 Dec 2026)
     const n = await page.locator('.v1-bo-c').count();
+    await page.locator('[data-bo-mood="Food and drink"]').click();
+    await expect(page.locator('[data-bo-mood="Food and drink"]')).toBeFocused();
+    await expect(page.locator('[data-bo="syd-food-brunch"]')).toHaveCount(1);
+    expect(await page.locator('.v1-bo-c').count()).toBeLessThan(n);
     await page.locator('[data-bo-mood="All"]').click();
     await expect(page.locator('[data-bo-mood="All"]')).toBeFocused();
-    expect(await page.locator('.v1-bo-c').count()).toBeGreaterThan(n);
+    expect(await page.locator('.v1-bo-c').count()).toBe(n);
     const plus = page.locator('[data-bo-plus]').first(), id = await plus.getAttribute('data-bo-plus');
     await plus.click();
     await expect(page.locator(`[data-bo-plus="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
@@ -137,6 +141,26 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
     expect(await page.evaluate(() => window.tpPicker.state.added.some((x) => x.id === 'e:ev-art-after-hours'))).toBe(false);
     await expect(page.locator('[data-bo-ev="ev-art-after-hours"]')).toHaveAttribute('aria-pressed', 'true');
     expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBe(390);
+  });
+
+  // 18 Dec 2026 (Mopo): the moods stick under the header bar while the board is in view. A mood picked while they are stuck
+  // starts its ideas from the top, just under the moods, which stay where they are
+  test('the board: the moods stick under the header, and a mood picked there starts from the top', async ({ page }) => {
+    await toPlan(page);
+    const body = page.locator('.tp-body:visible').first(), chips = page.locator('.v1-bo-chips');
+    const top = async (loc) => (await loc.boundingBox()).y;
+    await body.hover();
+    await page.mouse.wheel(0, 1600); await settled(page);
+    await expect(chips).toHaveClass(/is-stuck/);
+    const bar = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('tp-phone')).getPropertyValue('--bar-shown')) || 0);
+    expect(Math.abs(await top(chips) - bar)).toBeLessThanOrEqual(1);
+    await page.locator('[data-bo-mood="Food and drink"]').click(); await settled(page);
+    await expect(chips).toHaveClass(/is-stuck/);
+    const chipsBox = await chips.boundingBox(), first = await page.locator('.v1-bo-c').first().boundingBox();
+    expect(first.y - (chipsBox.y + chipsBox.height)).toBeGreaterThanOrEqual(0);
+    expect(first.y - (chipsBox.y + chipsBox.height)).toBeLessThanOrEqual(12);   // the first idea sits just under the moods
+    await page.mouse.wheel(0, -4000); await settled(page);
+    await expect(chips).not.toHaveClass(/is-stuck/);
   });
 
   // 17 Dec 2026 (Mopo spotted it): an event on a day takes the part of the day its hours fall in, so the day no longer says it

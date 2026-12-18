@@ -294,6 +294,18 @@ window.cnSampleIdeas = window.cnSampleIdeas.concat([
   return { id: r[0], name: r[1], area: r[2], blurb: r[3], image: r[4], img: r[4], duration: 'Night', city: r[0].indexOf('ncl-') === 0 ? 'newcastle' : 'sydney', ll: r[5], times: times };
 }));
 
+/* FOOD AND DRINK BY DAY, MADE UP (18 Dec 2026, Mopo asked for a Food and drink mood on the board): two daytime ideas, so the
+   mood isn't only dinners. A real suburb and a real public market, no business named; invented for the prototype like the night ideas above, and built the
+   same way (travel times borrowed from the nearest sample idea, plus a few minutes). */
+window.cnSampleIdeas = window.cnSampleIdeas.concat([
+  ['syd-food-brunch', 'Brunch and coffee in Darlinghurst', 'Inner city', 'Terrace-lined streets of caf\u00e9s and bakeries, busy from early on weekends.', 'old-butter-factory-cafe', [-33.8780, 151.2190], 'syd-opera-house', 4],
+  ['syd-food-fish-market', 'Seafood at Sydney Fish Market', 'Inner city', 'Oysters, prawns and sashimi by the water; go before lunch, when the counters are full.', 'cottage-point-inn', [-33.8730, 151.1920], 'syd-rocks-barangaroo', 6]
+].map(function (r) {
+  var from = window.cnSampleIdeas.filter(function (x) { return x.id === r[6]; })[0], times = {}, k, m;
+  for (k in from.times) { times[k] = {}; for (m in from.times[k]) times[k][m] = from.times[k][m] + r[7]; }
+  return { id: r[0], name: r[1], area: r[2], blurb: r[3], image: r[4], img: r[4], duration: 'Half day', city: 'sydney', ll: r[5], times: times };
+}));
+
 /* The ideas list reads cnFreeIdeas (kind half or day, city, dest) and the idea coordinates in cnGeo.ideas. This sample set replaces
    cnFreeIdeas and adds its points to cnGeo.ideas for Experimental: Half day is a half, Full day and Two days or more are days, and dur keeps the label the cards show. */
 /* A price cue for each idea (9 Dec 2026, asked for after testing: someone on a budget had to guess what was free). SAMPLE: the
@@ -305,7 +317,7 @@ var cnSamplePrice = { 'syd-opera-house': 'Free', 'syd-rocks-barangaroo': 'Free',
   'ncl-seal-rocks': 'From $10', 'ncl-the-entrance': 'Free', 'syd-hawkesbury': 'Free', 'syd-ku-ring-gai': 'From $15', 'syd-sydney-zoo': 'From $45', 'syd-action-park': 'From $60', 'syd-byron-bay': 'From $200', 'syd-bellingen': 'From $160',
   'syd-night-quay-dinner': 'From $60', 'syd-night-opera-show': 'From $70', 'syd-night-rocks-pubs': 'From $12', 'syd-night-rooftop': 'From $22', 'syd-night-darling-harbour': 'From $40',
   'syd-night-newtown-music': 'From $15', 'syd-night-eat-street': 'From $25', 'syd-night-manly-ferry': 'From $30', 'syd-night-bondi-dinner': 'From $50', 'ncl-night-darby-st': 'From $25',
-  'ncl-night-honeysuckle': 'From $40', 'ncl-night-pub-music': 'Free' };
+  'ncl-night-honeysuckle': 'From $40', 'ncl-night-pub-music': 'Free', 'syd-food-brunch': 'From $20', 'syd-food-fish-market': 'From $25' };
 (function () {
   var G = window.cnGeo, ALL = ['solo', 'couple', 'friends', 'family'], coords = {};
   window.cnFreeIdeas = window.cnSampleIdeas.map(function (x) {
