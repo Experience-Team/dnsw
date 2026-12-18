@@ -1710,8 +1710,8 @@
     }
     /* A place from an article or the map's fan zones and pubs (17 Dec 2026, Mopo: they go to the shortlist too): its shortlist id is its plan
        id ('ap:<article>/<place>', 'fs:<spot>'), and it sorts as half a day */
-    if (/^(ap|fs):/.test(id)) {
-      var mi = mapItem(id.slice(0, 2) === 'ap' ? 'art' : 'fs', id.slice(3)); if (!mi) return null;
+    if (/^(ap|fs|po):/.test(id)) {
+      var mi = mapItem({ ap: 'art', fs: 'fs', po: 'poi' }[id.slice(0, 2)], id.slice(3)); if (!mi) return null;
       return (DEST_IDEAS[id] = { id: id, itemId: id, title: mi.title, area: mi.place, kind: 'half', dur: 'Half day', kindName: mi.kindLabel, img: mi.title, ll: mi.ll, place: true });
     }
     var d = (window.cnDestinations || []).filter(function (x) { return x.id === id; })[0]; if (!d) return null;
@@ -3036,11 +3036,17 @@
   var MAP_DEST = window.cnDestinations || [], MAP_SPOTS = window.v1FanSpots || [], MAP_KINDS = window.v1FanKinds || {};
   /* An article's places (8 Dec 2026, asked for): k 'art', ref '<article slug>/<place id>', from Places in this article on the
      article page (concepts-home.js draws the buttons; the articles component holds the places). Saved like a fan zone or pub */
-  function mapKey(k, ref) { return (k === 'idea' ? 'i:' : k === 'art' ? 'ap:' : 'fs:') + ref; }
+  /* A place near a stadium (18 Dec 2026, Mopo: the stadium's sheet has match day ideas): k 'poi', ref its id in window.cnMapPoi
+     (concepts-geo.js, made up). Saved like a fan zone or pub, so it goes to the shortlist */
+  function mapKey(k, ref) { return (k === 'idea' ? 'i:' : k === 'art' ? 'ap:' : k === 'poi' ? 'po:' : 'fs:') + ref; }
   function mapItem(k, ref) {
     if (k === 'art') {
       var pb = window.exArticles && window.exArticles.placeBy(ref.slice(0, ref.indexOf('/')), ref.slice(ref.indexOf('/') + 1)); if (!pb) return null;
       return { id: 'ap:' + ref, kind: 'place', title: pb.place.name, kindLabel: pb.place.kind, place: pb.place.area, ll: pb.place.ll, day: '', unplaced: true };
+    }
+    if (k === 'poi') {
+      var q = ((window.cnMapPoi || {}).pois || []).filter(function (x) { return x.id === ref; })[0]; if (!q) return null;
+      return { id: 'po:' + ref, kind: 'place', title: q.title, kindLabel: q.cat, place: q.area, ll: q.ll, day: '', unplaced: true };
     }
     if (k === 'idea') {
       var d = MAP_DEST.filter(function (x) { return x.id === ref; })[0]; if (!d) return null;
