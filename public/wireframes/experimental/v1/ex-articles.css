@@ -1,6 +1,7 @@
-/* COPY of masters/articles/articles.css for Phase 2 (ex-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:8574ffe24d7a copy:23855f855eeb */
-/* The article grid, styles (2 Dec 2026). One master, which no page loads: it is copied with npm run component:copy. The tiles'
-   other styles (.tp-read, -img, -cat, -t, -m) are each page's own, the same in every prototype. */
+/* COPY of masters/articles/articles.css for Phase 2 (ex-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:dc38f3643bb4 copy:e93d52b8b3b8 */
+/* The articles, styles (2 Dec 2026; the article page since 18 Dec 2026, Figma 660:839). One master, which no page loads: it is
+   copied with npm run component:copy. The tiles' other styles (.tp-read, -img, -cat, -t, -m) are each page's own, the same in
+   every prototype. */
 
 /* The sell, under the title: a line or three in the body size, softer than the title */
 #tp-phone .tp-read-s { margin-top: 2px; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); text-wrap: pretty; }
@@ -25,15 +26,121 @@
 #tp-phone .ex-art-fz-dl dd { margin: 0; font-size: var(--fs-sm); line-height: 1.45; }
 #tp-phone .ex-art-fz-has { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 #tp-phone .ex-art-fz-has li { padding: 2px 10px; border-radius: 999px; background: var(--c-fill-soft); font-size: var(--fs-xs); font-weight: var(--fw-semi); }
-/* Places in this article (8 Dec 2026, asked for): every place the article names, one row each, with Add at the right. Space,
-   not boxes: a soft rule between rows, the name and its kind and area tight together */
-#tp-phone .tp-art-pl { margin-top: var(--space-7); padding-top: var(--space-5); border-top: var(--bw-1) solid var(--c-line-soft); }
-#tp-phone .tp-art-pl-lede { margin: var(--space-2) 0 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--c-ink-2); }
-#tp-phone .tp-art-pl-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; counter-reset: tp-art-pl; }
-#tp-phone .tp-art-pl-row { counter-increment: tp-art-pl; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); padding: var(--space-3) 0; border-bottom: var(--bw-1) solid var(--c-line-soft); }
-#tp-phone .tp-art-pl-row::before { content: counter(tp-art-pl); align-self: start; font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 1.5rem; color: var(--c-ink-3); font-variant-numeric: tabular-nums; }
+/* ---------- The article page (18 Dec 2026, Figma Rugby World Cup 660:839; desktop is the source, the phone follows its order) ----------
+   One column on a phone; on desktop the masthead and lead picture run the width of the page column, then In this article and In
+   short sit in a 300px column at the left of the prose. Mentioned in this article runs edge to edge on Black 5%. Type is Figma's:
+   Condensed Bold for headings, Regular 20/28 for the prose on desktop (16/22 on a phone), Mono Bold 14 for captions. Spacing is the
+   Figma scale: 12 inside a part, 28 between parts, 52 between sections, 100 before the bands on desktop (principle 4) */
+#tp-phone .tp-art { margin: 0 var(--space-5); color: var(--rwc-black); }
+#tp-phone .tp-art-back { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-top: var(--space-3); color: var(--rwc-black); font-size: var(--rwc-text-16); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 3px; }
+#tp-phone .tp-art-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+#tp-phone .tp-art-back:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+#tp-phone .tp-art-mast { padding: var(--space-3) 0 var(--space-6); }
+#tp-phone .tp-art-mast-in { margin-top: var(--space-4); }
+/* The category: white capitals on Purple, Figma's tag */
+#tp-phone .tp-art-cat { display: inline-block; margin: 0; padding: 6px 13px; background: var(--rwc-purple); color: var(--rwc-white); font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-16); font-weight: var(--fw-bold); line-height: 22px; letter-spacing: 0; text-transform: uppercase; }
+#tp-phone .tp-art-h { margin: var(--space-3) 0 0; font-family: var(--rwc-font-condensed); font-size: 2.75rem; font-weight: var(--fw-bold); line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+#tp-phone .tp-art-h:focus, #tp-phone .tp-art-h:focus-visible { outline: none; } /* focused on opening so screen readers start at the title; it is not a control */
+#tp-phone .tp-art-dek { margin: var(--space-3) 0 0; font-size: var(--rwc-text-16); line-height: 22px; color: var(--rwc-black); text-wrap: pretty; }
+#tp-phone .tp-art-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-5); }
+#tp-phone .tp-art-by { margin: 0; font-size: var(--rwc-text-14); line-height: 18px; color: var(--rwc-black); }
+#tp-phone .tp-art-by-br { display: none; }
+#tp-phone .tp-art-meta > :not(.tp-art-by) { margin: 0; }
+/* Pictures: no corners (the hi-fi cards), the caption under each in Mono Bold */
+#tp-phone .tp-art-fig { margin: var(--space-6) 0; }
+#tp-phone .tp-art-img { display: block; width: 100%; margin: 0; aspect-ratio: 353 / 222; border-radius: 0; background-color: var(--rwc-black-5); background-size: cover; background-position: center; }
+#tp-phone .tp-art-cap { margin-top: var(--space-2); font-family: var(--rwc-font-mono); font-size: var(--rwc-text-14); font-weight: var(--fw-bold); line-height: 22px; }
+#tp-phone .tp-art-lead { margin: 0 calc(-1 * var(--space-5)) var(--space-6); }
+#tp-phone .tp-art-lead .tp-art-cap { padding-inline: var(--space-5); }
+#tp-phone .tp-art-tbc { margin-top: var(--space-5); color: var(--c-ink-2); }
+/* In this article: each section, a down arrow at the right; In short: the answer and key facts */
+#tp-phone .tp-art-cols { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-7); }
+#tp-phone .tp-art-side-h { margin: 0; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-22); font-weight: var(--fw-bold); line-height: 1.3; text-transform: uppercase; }
+#tp-phone .tp-art-toc-l { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+#tp-phone .tp-art-toc-a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 32px; padding: 2px 0; color: var(--rwc-black); font-size: var(--rwc-text-16); line-height: 22px; text-decoration: none; }
+#tp-phone .tp-art-toc-ico { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--dur-small, .2s) var(--ease-in-out, ease); }
+@media (hover: hover) { #tp-phone .tp-art-toc-a:hover span { text-decoration: underline; text-underline-offset: 3px; } #tp-phone .tp-art-toc-a:hover .tp-art-toc-ico { transform: translateY(2px); } }
+#tp-phone .tp-art-toc-a:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+/* The prose: a heading over each section, 12px between its paragraphs, 52px between sections */
+#tp-phone .tp-art-body > p, #tp-phone .tp-art-sec > p { margin: var(--space-3) 0 0; font-size: var(--rwc-text-16); line-height: 22px; text-wrap: pretty; }
+#tp-phone .tp-art-body > p:first-child { margin-top: 0; }
+#tp-phone .tp-art-sec { margin-top: var(--space-7); scroll-margin-top: 140px; }
+#tp-phone .tp-art-body > .tp-art-sec:first-child { margin-top: 0; }
+#tp-phone .tp-art-sec-h { margin: 0; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-22); font-weight: var(--fw-bold); line-height: 1.3; text-wrap: balance; }
+#tp-phone .tp-art-sec-h:focus { outline: none; } /* focused by a contents link, so a screen reader reads on from there; not a control */
+#tp-phone .tp-art-sec-h + p { margin-top: var(--space-3); }
+#tp-phone .tp-art-body .tp-art-fig:last-child { margin-bottom: 0; }
+#tp-phone .tp-art-short-q { margin: var(--space-3) 0 0; font-size: var(--rwc-text-16); font-weight: var(--fw-bold); line-height: 22px; }
+#tp-phone .tp-art-short-a { margin: var(--space-1) 0 0; font-size: var(--rwc-text-16); line-height: 22px; }
+#tp-phone .tp-art-facts { margin: var(--space-5) 0 0; }
+#tp-phone .tp-art-facts > div { display: grid; gap: 2px; padding: var(--space-3) 0; border-top: var(--bw-1, 1px) solid var(--rwc-black-20); }
+#tp-phone .tp-art-facts > div:last-child { border-bottom: var(--bw-1, 1px) solid var(--rwc-black-20); }
+#tp-phone .tp-art-facts dt { font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-16); font-weight: var(--fw-bold); line-height: 22px; }
+#tp-phone .tp-art-facts dd { margin: 0; font-size: var(--rwc-text-16); line-height: 22px; }
+/* The bands under the article: a big Condensed heading and a line under it */
+#tp-phone .tp-art-band-h { margin: 0; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-40); font-weight: var(--fw-bold); line-height: 1; letter-spacing: -.01em; text-wrap: balance; }
+#tp-phone .tp-art-band-sub { margin: var(--space-2) 0 0; font-size: var(--rwc-text-16); line-height: 22px; text-wrap: pretty; }
+/* Mentioned in this article: edge to edge on Black 5%. Each place is its square picture, name, and kind and area, which open its
+   details, with the page's Add under them; no box, the picture and space group it */
+#tp-phone .tp-art-pl { margin: var(--space-7) calc(-1 * var(--space-5)) 0; padding: var(--space-7) var(--space-5); background: var(--rwc-black-5); }
+#tp-phone .tp-art-pl-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+#tp-phone .tp-art-pl-row { display: grid; grid-template-columns: 80px minmax(0, 1fr); column-gap: var(--space-4); align-items: start; }
+#tp-phone .tp-art-pl-img { display: block; width: 100%; aspect-ratio: 1; background-color: var(--rwc-black-20); background-size: cover; background-position: center; cursor: pointer; }
 #tp-phone .tp-art-pl-txt { min-width: 0; }
-#tp-phone .tp-art-pl-name { margin: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1.5rem; }
-#tp-phone .tp-art-pl-meta { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
-#tp-phone .tp-art-pl-row > button { margin: 0; }
-#tp-phone .tp-art-pl-row:last-child { border-bottom: 0; }
+#tp-phone .tp-art-pl-h { margin: 0; font: inherit; }
+#tp-phone .tp-art-pl-name { display: inline; margin: 0; padding: 0; border: 0; background: none; color: var(--rwc-black); font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-20); font-weight: var(--fw-bold); line-height: 1.2; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: transparent; transition: text-decoration-color var(--dur-small, .2s); }
+#tp-phone .tp-art-pl-meta { margin: 2px 0 0; font-size: var(--rwc-text-14); line-height: 18px; }
+#tp-phone .tp-art-pl-add { margin-top: var(--space-3); }
+#tp-phone .tp-art-pl-add > button { margin: 0; }
+@media (hover: hover) { #tp-phone .tp-art-pl-row:has([data-art-place]:hover) .tp-art-pl-name { text-decoration-color: currentColor; } #tp-phone .tp-art-pl-img:hover { filter: brightness(.94); } }
+#tp-phone .tp-art-pl-name:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+/* FAQs: the Home FAQs' accordion, on a readable width */
+#tp-phone .tp-art-aeo { margin-top: var(--space-7); }
+#tp-phone .tp-art-faqs { margin-top: var(--space-4); }
+#tp-phone .tp-art-named-h { margin: var(--space-6) 0 0; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-20); font-weight: var(--fw-bold); }
+#tp-phone .tp-art-places { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+#tp-phone .tp-art-places li { padding: 4px 10px; background: var(--rwc-black-5); font-size: var(--rwc-text-16); }
+/* Read before you go: Home's grid of tiles */
+#tp-phone .tp-art-more { margin-top: var(--space-9); }
+#tp-phone .tp-art-more .tp-reads { margin-top: var(--space-6); }
+#tp-phone .tp-art-more .tp-read { break-inside: avoid; }
+#tp-phone .tp-art-more .tp-home-cta { margin-top: var(--space-6); }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .tp-art { margin: 0; }
+  .pv-device #tp-phone .tp-art-mast { padding: 38px 0 44px; }
+  .pv-device #tp-phone .tp-art-mast-in { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-7); }
+  .pv-device #tp-phone .tp-art-head { max-width: 1024px; }
+  .pv-device #tp-phone .tp-art-h { margin-top: 17px; font-size: clamp(4rem, 6.6vw, 7rem); line-height: .94; letter-spacing: -.03em; }
+  .pv-device #tp-phone .tp-art-dek { margin-top: 17px; font-size: var(--rwc-text-22); line-height: 1.3; }
+  .pv-device #tp-phone .tp-art-meta { flex-direction: column; align-items: flex-end; flex: none; margin: 0; text-align: right; }
+  .pv-device #tp-phone .tp-art-by { font-size: var(--rwc-text-16); line-height: 22px; }
+  .pv-device #tp-phone .tp-art-by-br { display: inline; }
+  .pv-device #tp-phone .tp-art-by-sep { display: none; }
+  .pv-device #tp-phone .tp-art-lead { margin: 0 0 64px; }
+  .pv-device #tp-phone .tp-art-lead .tp-art-img { aspect-ratio: 1472 / 560; }
+  .pv-device #tp-phone .tp-art-lead .tp-art-cap { padding-inline: 0; }
+  .pv-device #tp-phone .tp-art-cap { margin-top: var(--space-3); }
+  /* Two columns: In this article and In short at the left, the prose at the right (Figma 320 + 128 + 872 at 1472) */
+  .pv-device #tp-phone .tp-art-cols { grid-template-columns: minmax(0, 300px) minmax(0, 872px); grid-template-areas: "toc body" "short body"; grid-template-rows: auto 1fr; column-gap: clamp(52px, 8vw, 128px); row-gap: var(--space-7); align-items: start; }
+  .pv-device #tp-phone .tp-art-toc { grid-area: toc; }
+  .pv-device #tp-phone .tp-art-body { grid-area: body; }
+  .pv-device #tp-phone .tp-art-short { grid-area: short; }
+  .pv-device #tp-phone .tp-art-toc-l { display: grid; gap: var(--space-5); margin-top: var(--space-5); }
+  .pv-device #tp-phone .tp-art-toc-a { min-height: 28px; padding: 0; font-size: var(--rwc-text-20); line-height: 28px; }
+  .pv-device #tp-phone .tp-art-body > p, .pv-device #tp-phone .tp-art-sec > p { font-size: var(--rwc-text-20); line-height: 28px; }
+  .pv-device #tp-phone .tp-art-sec { margin-top: 42px; }
+  .pv-device #tp-phone .tp-art-fig { margin: 42px 0; }
+  .pv-device #tp-phone .tp-art-body .tp-art-img { aspect-ratio: 872 / 450; }
+  /* The bands run the window's width, their content on the page column */
+  .pv-device #tp-phone .tp-art-pl { margin: 100px calc(-1 * (var(--wide-pad) + var(--rail-span, 0px))) 0 calc(-1 * var(--wide-pad)); padding: 68px calc(var(--wide-pad) + var(--rail-span, 0px)) 68px var(--wide-pad); }
+  .pv-device #tp-phone .tp-art-band-h { font-size: var(--rwc-text-70); }
+  .pv-device #tp-phone .tp-art-band-sub { margin-top: var(--space-1); font-size: var(--rwc-text-22); line-height: 1.3; }
+  .pv-device #tp-phone .tp-art-pl-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-7) clamp(28px, 5vw, 100px); margin-top: 40px; }
+  .pv-device #tp-phone .tp-art-pl-row { grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--space-5); }
+  .pv-device #tp-phone .tp-art-pl-name { font-size: var(--rwc-text-22); }
+  .pv-device #tp-phone .tp-art-pl-meta { font-size: var(--rwc-text-16); line-height: 22px; }
+  .pv-device #tp-phone .tp-art-aeo { margin-top: 100px; }
+  .pv-device #tp-phone .tp-art-aeo-in { max-width: 876px; margin-inline: auto; }
+  .pv-device #tp-phone .tp-art-faqs { margin-top: 40px; }
+  .pv-device #tp-phone .tp-art-more { margin-top: 100px; }
+}

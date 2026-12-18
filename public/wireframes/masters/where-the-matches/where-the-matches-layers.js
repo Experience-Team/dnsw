@@ -181,12 +181,15 @@
   function openSheet(key, opener) {
     if (!sh) buildSheet();
     if (shOpen) return;
-    var k = key.slice(0, key.indexOf(':')), id = key.slice(key.indexOf(':') + 1), d, s;
-    if (k === 'venue') { if (!core.atVenue(id).length) return; }
+    var k = key.slice(0, key.indexOf(':')), id = key.slice(key.indexOf(':') + 1), d, s, ap;
+    /* A place named in an article (art:<article>/<place>, 18 Dec 2026): its details are the articles component's
+       (window.__G__Articles.sheet), in this sheet, so a place opens over the article page the way a pin's place opens over Home */
+    if (k === 'art') { var AR = window.__G__Articles, ix = id.indexOf('/'); ap = AR && AR.placeBy(id.slice(0, ix), id.slice(ix + 1)); if (!ap) return; }
+    else if (k === 'venue') { if (!core.atVenue(id).length) return; }
     else if (k === 'idea') { d = DEST.filter(function (x) { return x.id === id; })[0]; if (!d) return; }
     else { s = SPOTS.filter(function (x) { return x.id === id; })[0]; if (!s) return; }
-    sh.querySelector('#__P__wm-sh-k').textContent = k === 'venue' ? 'Stadium' : d ? 'Idea near the matches' : (SKIND[s.kind] || 'Fan zone');
-    sh.querySelector('#__P__wm-sh-body').innerHTML = k === 'venue' ? venueHTML(id) : d ? ideaHTML(d) : spotHTML(s);
+    sh.querySelector('#__P__wm-sh-k').textContent = ap ? 'In this article' : k === 'venue' ? 'Stadium' : d ? 'Idea near the matches' : (SKIND[s.kind] || 'Fan zone');
+    sh.querySelector('#__P__wm-sh-body').innerHTML = ap ? window.__G__Articles.sheet(id, '__P__wm-sh-title') : k === 'venue' ? venueHTML(id) : d ? ideaHTML(d) : spotHTML(s);
     sh.querySelector('#__P__wm-sh-body').scrollTop = 0;
     shOpen = true; shOpener = opener || document.activeElement;
     shWas = [].filter.call(phone.children, function (el) { return el !== sh && el !== shScrim; }).map(function (el) { var w = el.inert; el.inert = true; return [el, w]; });
@@ -197,7 +200,7 @@
     } else if (sh.animate) sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
     if (tp.toastHide) tp.toastHide(true);   // a toast belongs to the screen it appeared on (check 11)
     sh.querySelector('#__P__wm-sh-title').focus({ preventScroll: true });
-    tp.say((k === 'venue' ? (core.name ? core.name(id) : id) : d ? d.title : s.name) + ', details opened.');
+    tp.say((ap ? ap.place.name : k === 'venue' ? (core.name ? core.name(id) : id) : d ? d.title : s.name) + ', details opened.');
   }
   function closeSheet() {
     if (!shOpen) return;
@@ -214,7 +217,7 @@
     if (t && t.focus) t.focus({ preventScroll: true });
     tp.say('Details closed.');
   }
-  window.__G__MatchesSheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };
+  window.__G__MatchesSheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };   // art:<article>/<place> opens a place from an article (articles component)
 
   /* ---------- Hooked into the component (where-the-matches.js) ---------- */
   var keyEl = null, keyIn = null;

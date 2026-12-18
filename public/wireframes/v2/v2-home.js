@@ -47,7 +47,6 @@
      search and answer engines (the short answer, key facts, questions people ask, the places named), with matching
      structured data (Article, FAQPage and BreadcrumbList) and a meta description while the article shows. */
   var ARTS = window.TP_ARTICLES || [], W = window.TP_WORDS || {};
-  var imgOf = W.imageOf || function (s) { return 'Image of ' + s; };
   function artBy(slug) { for (var i = 0; i < ARTS.length; i++) if (ARTS[i].slug === slug) return ARTS[i]; return null; }
   // A tile is the articles component's (masters/articles, 2 Dec 2026): the picture, category, title, sell and read time
   var ART = window.v2Articles;
@@ -58,43 +57,16 @@
 
   var home = document.getElementById('tp-home'), artEl = document.getElementById('tp-article');
   var pbody = phone.querySelector('.cn-body'), reading = null, pushed = false, backY = 0, backSlug = null, backEl = null, prevTitle = '';
-  var UPDATED = '22 November 2026', UPDATED_ISO = '2026-11-22';
+  var UPDATED_ISO = '2026-11-22';
+  /* The page is the articles component's (masters/articles, 18 Dec 2026, Figma 660:839): this page gives it its Adds (the
+     article's, beside its date, and each place's, which puts it in Your plan), its tiles and its way back into the planner */
   function artHtml(a) {
-    var h = '<article class="tp-art" aria-labelledby="tp-art-title">';
-    h += '<a class="tp-art-back" href="' + esc(urlFor(null)) + '" data-art-back><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 8H3M7 4L3 8l4 4"/></svg>Some Post-Match Highlights</a>';
-    h += '<p class="tp-art-cat">' + esc(a.cat) + '</p><h2 class="tp-art-h" id="tp-art-title" tabindex="-1">' + esc(a.title) + '</h2>';
-    h += '<p class="tp-art-dek">' + esc(a.dek) + '</p>';
-    h += '<p class="tp-art-by">Destination NSW <span aria-hidden="true">·</span> Updated ' + UPDATED + (a.mins ? ' <span aria-hidden="true">·</span> ' + a.mins + ' min read' : '') + '</p>';
-    h += '<p class="v2-art-add"><button type="button" class="v2-add" data-v2-add="art:' + esc(a.slug) + '"></button></p>';
-    h += a.img ? '<div class="ph-img tp-art-img" data-img="' + esc(a.img) + '" role="img" aria-label="' + esc(imgOf(a.title)) + '"></div>'
-      : '<div class="tp-art-img tp-read-img--none" aria-hidden="true"></div>';   // no picture supplied yet: an empty frame
-    // An article still to come (masters/articles: no body yet) shows its title, sell and picture, and says the rest is to come
-    if (ART.tbc(a)) h += '<p class="tp-art-tbc provenance-gap">[The full article is to come.]</p>';
-    else h += '<div class="tp-art-body">' + a.body.map(function (b) {
-      if (b[0] === 'h') return '<h3>' + esc(b[1]) + '</h3>';
-      // Fan zone and fan village cards for a city (the fan zones article; the articles component, 2 Dec 2026)
-      if (b[0] === 'fz') return ART.fanCards(b[1]);
-      // A picture between paragraphs: a stand-in from the library, named for screen readers as the picture it stands for
-      if (b[0] === 'i') return '<div class="ph-img tp-art-img tp-art-fig" data-img="' + esc(b[1]) + '" role="img" aria-label="' + esc(imgOf(b[2])) + '"></div>';
-      return '<p>' + esc(b[1]) + '</p>';
-    }).join('') + '</div>';
-    // Places in this article (8 Dec 2026, asked for): every place it names, each with Add (the articles component draws the list)
-    h += ART.placesHtml(a, function (p, a) { return '<button type="button" class="v2-add" data-v2-add="place:' + esc(a.slug + '/' + p.id) + '"></button>'; });
-    // For reading, search and answer engines: one short answer that stands alone, then facts, questions and, where they are only
-    // names (the fan zones article), the places
-    if (!ART.tbc(a)) {
-    h += '<section class="tp-art-aeo" aria-labelledby="tp-art-aeo-h"><h3 class="tp-sec-title" id="tp-art-aeo-h">Quick answers</h3>';
-    h += '<div class="tp-art-short"><h4>' + esc(a.q) + '</h4><p>' + esc(a.answer) + '</p></div>';
-    h += '<h4>Key facts</h4><dl class="tp-art-facts">' + a.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>';
-    h += '<h4>Questions people ask</h4><div class="tp-art-faqs">' + a.faqs.map(function (f) { return '<div class="tp-art-faq"><h5>' + esc(f[0]) + '</h5><p>' + esc(f[1]) + '</p></div>'; }).join('') + '</div>';
-    var named = a.places.filter(function (p) { return typeof p === 'string'; });
-    if (named.length) h += '<h4>Places in this article</h4><ul class="tp-art-places">' + named.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
-    h += '</section>';
-    }
-    var more = ART.grid().filter(function (x) { return x.slug !== a.slug; }).slice(0, 4);
-    h += '<section class="tp-art-more" aria-labelledby="tp-art-more-h"><h3 class="tp-sec-title" id="tp-art-more-h">More to read</h3><ul class="tp-reads">' + more.map(tile).join('') + '</ul>';
-    h += '<button type="button" class="tp-home-cta" data-view="plan">Plan your 3rd half<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></section>';
-    return h + '</article>';
+    return ART.page(a, {
+      back: 'Some Post-Match Highlights', updated: '22 Nov 2026', addTo: 'your plan', tile: tile,
+      artAdd: '<p class="v2-art-add"><button type="button" class="v2-add" data-v2-add="art:' + esc(a.slug) + '"></button></p>',
+      add: function (p, a) { return '<button type="button" class="v2-add" data-v2-add="place:' + esc(a.slug + '/' + p.id) + '"></button>'; },
+      cta: '<button type="button" class="tp-home-cta" data-view="plan">Plan your 3rd half<svg class="tp-home-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>'
+    });
   }
   function urlFor(slug) {
     var q = new URLSearchParams(location.search);
@@ -126,7 +98,7 @@
     opts = opts || {};
     if (!reading) { backY = pbody.scrollTop; prevTitle = document.title; backSlug = opts.from || slug; backEl = opts.el || null; }
     reading = slug;
-    artEl.innerHTML = artHtml(a); artEl.hidden = false; home.classList.add('is-reading');
+    artEl.innerHTML = artHtml(a); artEl.querySelector('[data-art-back]').href = urlFor(null); artEl.hidden = false; home.classList.add('is-reading');
     document.title = a.title + ' · ' + (prevTitle.split(' · ').slice(1).join(' · ') || prevTitle);
     seo(a);
     if (opts.push) { history.pushState({ tpArt: slug }, '', urlFor(slug)); pushed = true; }

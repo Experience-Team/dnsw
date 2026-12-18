@@ -417,7 +417,7 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       await expect(page.locator('#tp-article .tp-art-aeo')).toHaveCount(1);
     });
 
-    // Places in this article (8 Dec 2026, asked for): every article in the grid lists every place it names, each with Add, which puts
+    // Mentioned in this article (Places in this article from 8 Dec 2026, asked for): every article in the grid lists every place it names, each with Add, which puts
     // it in the prototype's own plan; Add again takes it out. Nothing on the page can be dragged sideways
     test('each article lists its places, and Add puts a place in the plan and takes it out again', async ({ page }) => {
       await page.setViewportSize(PHONE);
@@ -434,7 +434,7 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       }
       // Add, from the first article, with real clicks; the first place goes in, then out again
       await page.goto(`/wireframes/${p.page}?phone&reset&a=${arts[0][0]}`);
-      const add = page.locator('#tp-article .tp-art-pl-row').first().locator('button');
+      const add = page.locator('#tp-article .tp-art-pl-row').first().locator('.tp-art-pl-add button');
       await add.scrollIntoViewIfNeeded();
       await expect(add).toHaveAttribute('aria-pressed', 'false');
       await add.click();
@@ -446,6 +446,16 @@ for (const key of Object.keys(CFG.components.articles.in)) {
       await add.click();
       await expect(add).toHaveAttribute('aria-pressed', 'false');
       expect(await inPlan()).toEqual([]);
+      // Mentioned in this article (18 Dec 2026): a place's name opens its details over the article, with the same Add, which the row
+      // follows; Escape closes it and focus goes back to the name
+      const name = page.locator('#tp-article .tp-art-pl-name').first();
+      await name.click(); await settled(page);
+      const sheet = page.locator('[role="dialog"]:visible');
+      await expect(sheet.locator('.cn-pp-title')).toHaveText(arts[0][1][0]);
+      await sheet.locator('button[aria-pressed="false"]').click();
+      await expect(add).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('Escape'); await settled(page);
+      await expect(name).toBeFocused();
     });
   });
 }

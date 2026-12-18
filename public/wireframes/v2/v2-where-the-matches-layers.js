@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-17 by npm run component:copy. Don't edit: change the master and copy again. master:a9a526e5e7f5 copy:d028618a0f19 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 1 (v2-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:86b41b3710b0 copy:6137628412a6 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -182,12 +182,15 @@
   function openSheet(key, opener) {
     if (!sh) buildSheet();
     if (shOpen) return;
-    var k = key.slice(0, key.indexOf(':')), id = key.slice(key.indexOf(':') + 1), d, s;
-    if (k === 'venue') { if (!core.atVenue(id).length) return; }
+    var k = key.slice(0, key.indexOf(':')), id = key.slice(key.indexOf(':') + 1), d, s, ap;
+    /* A place named in an article (art:<article>/<place>, 18 Dec 2026): its details are the articles component's
+       (window.v2Articles.sheet), in this sheet, so a place opens over the article page the way a pin's place opens over Home */
+    if (k === 'art') { var AR = window.v2Articles, ix = id.indexOf('/'); ap = AR && AR.placeBy(id.slice(0, ix), id.slice(ix + 1)); if (!ap) return; }
+    else if (k === 'venue') { if (!core.atVenue(id).length) return; }
     else if (k === 'idea') { d = DEST.filter(function (x) { return x.id === id; })[0]; if (!d) return; }
     else { s = SPOTS.filter(function (x) { return x.id === id; })[0]; if (!s) return; }
-    sh.querySelector('#v2-wm-sh-k').textContent = k === 'venue' ? 'Stadium' : d ? 'Idea near the matches' : (SKIND[s.kind] || 'Fan zone');
-    sh.querySelector('#v2-wm-sh-body').innerHTML = k === 'venue' ? venueHTML(id) : d ? ideaHTML(d) : spotHTML(s);
+    sh.querySelector('#v2-wm-sh-k').textContent = ap ? 'In this article' : k === 'venue' ? 'Stadium' : d ? 'Idea near the matches' : (SKIND[s.kind] || 'Fan zone');
+    sh.querySelector('#v2-wm-sh-body').innerHTML = ap ? window.v2Articles.sheet(id, 'v2-wm-sh-title') : k === 'venue' ? venueHTML(id) : d ? ideaHTML(d) : spotHTML(s);
     sh.querySelector('#v2-wm-sh-body').scrollTop = 0;
     shOpen = true; shOpener = opener || document.activeElement;
     shWas = [].filter.call(phone.children, function (el) { return el !== sh && el !== shScrim; }).map(function (el) { var w = el.inert; el.inert = true; return [el, w]; });
@@ -198,7 +201,7 @@
     } else if (sh.animate) sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
     if (tp.toastHide) tp.toastHide(true);   // a toast belongs to the screen it appeared on (check 11)
     sh.querySelector('#v2-wm-sh-title').focus({ preventScroll: true });
-    tp.say((k === 'venue' ? (core.name ? core.name(id) : id) : d ? d.title : s.name) + ', details opened.');
+    tp.say((ap ? ap.place.name : k === 'venue' ? (core.name ? core.name(id) : id) : d ? d.title : s.name) + ', details opened.');
   }
   function closeSheet() {
     if (!shOpen) return;
@@ -215,7 +218,7 @@
     if (t && t.focus) t.focus({ preventScroll: true });
     tp.say('Details closed.');
   }
-  window.v2MatchesSheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };
+  window.v2MatchesSheet = { open: openSheet, close: closeSheet, isOpen: function () { return shOpen; } };   // art:<article>/<place> opens a place from an article (articles component)
 
   /* ---------- Hooked into the component (where-the-matches.js) ---------- */
   var keyEl = null, keyIn = null;

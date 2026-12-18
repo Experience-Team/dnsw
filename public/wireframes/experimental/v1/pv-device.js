@@ -1,4 +1,4 @@
-/* COPY of masters/phone-frame/pv-device.js for Phase 2 (ex-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:6fed881884e3 copy:6fed881884e3 */
+/* COPY of masters/phone-frame/pv-device.js for Phase 2 (ex-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:64b51534bacc copy:64b51534bacc */
 /* Prototype viewer: phone view, the QR code that opens it, and the theme.
    Phone view (html.pv-device, set in each page's <head> for ?phone, or a touch screen under 500px wide) shows only the
    phone screen, edge to edge, so a real phone uses its own keyboard and controls. Here it keeps the screen the height
@@ -23,14 +23,29 @@
   // belongs to one place: where there are not enough pictures, places of the same kind share one, and never two in
   // the same list while the kind has pictures left (see assets/images/README.md for which still share)
   var IMG_ALIAS = {
-    // Places in the articles (8 Dec 2026): the closest picture the library has, by the place's name
-    'sydney-opera-house': 'art-sydney-opera-house-foyer', 'sydney-opera-house-guided-tour': 'art-sydney-opera-house-foyer', 'manly-ferry': 'manly-ferry',
-    'joan-sutherland-theatre': 'ivy-rooftop', 'the-sails-bar': 'golden-barley', 'bennelong-table': 'sydneycom_best-new-restaurants-in-sydney_2',
-    'the-three-sisters-echo-point': 'art-blue-mountains-three-sisters', 'leura-village': 'Bush', 'bundeena': 'coast-headland', 'jibbon-beach': 'sydneycom_secret-beaches-in-sydney_2',
-    'kiama-blowhole': 'Kiama', 'resolute-beach': 'ku-ring-gai-chase-national-park', 'store-beach': 'art-boat-clear-water', 'milk-beach': 'sydneycom_secret-beaches-in-sydney_3',
-    'the-corner-kiosk': 'art-bacon-and-egg-roll', 'golden-lantern-cha-chaan-teng': 'art-hong-kong-french-toast', 'the-dockside-fish-co': 'art-newcastle-fish-and-chips',
-    'merewether-fish-bar': 'Merwether baths', 'newcastle-foreshore': 'Newcastle baths', 'sydney-football-stadium': 'hero-stadium', 'sydney-fish-market': 'sydneycom_sydney-markets-guide_2',
-    'bondi-to-coogee-coastal-walk': 'coast-headland', 'the-northern-stand-hotel': 'lord-nelson', 'the-ironbark': 'sydneycom_best-new-restaurants-in-sydney_3',
+    // Places in the articles (8 Dec 2026; each its own picture since 18 Dec 2026), by the place's name: the closest picture the library has
+    'sydney-opera-house': 'sydneycom_water-activities-in-sydney_1', 'mrs-macquaries-chair': 'sydneycom_secret-beaches-in-sydney_1',
+    'royal-botanic-garden-sydney': 'sydneycom_tv-and-film-locations-in-sydney-and-nsw_1', 'kirribilli-foreshore':
+    'sydneycom_tv-and-film-locations-in-sydney-and-nsw_2', 'manly-ferry': 'manly-ferry', 'the-sails-bar': 'sydneycom_new-sydney-and-nsw-hotels_3',
+    'sydney-opera-house-guided-tour': 'art-sydney-opera-house-foyer', 'bennelong-table': 'sydneycom_best-new-restaurants-in-sydney_1',
+    'joan-sutherland-theatre': 'ivy-rooftop', 'eastern-promenade': 'sydneycom_tv-and-film-locations-in-sydney-and-nsw_3', 'the-centennial-hotel': 'lord-nelson', 'the-harbourline':
+    'golden-barley', 'the-ironbark': 'sydneycom_sydney-beer-gardens_1', 'the-junction-inn': 'sydneycom_best-new-restaurants-in-sydney_2',
+    'the-breakwall-tavern': 'sydneycom_sydney-beer-gardens_2', 'nobbys-breakwall': 'the-grant-mcbride-baths', 'the-corner-kiosk':
+    'art-bacon-and-egg-roll', 'bondi-to-coogee-coastal-walk': 'coast-headland', 'clovelly-beach': 'the-grant-mcbride-baths', 'paddington':
+    'sydneycom_outdoor-cinemas-sydney_3', 'the-northern-stand-hotel': 'sydneycom_sydney-beer-gardens_2', 'little-congwong-beach':
+    'sydneycom_secret-beaches-in-sydney_2', 'frenchmans-beach': 'kathleen-banks-0h2KOlfkGck-unsplash', 'the-three-sisters-echo-point':
+    'art-blue-mountains-three-sisters', 'leura-village': 'bowral', 'wentworth-falls': 'fitzroy-falls', 'bundeena': 'little-beach-boathouse',
+    'jibbon-beach': 'ku-ring-gai-chase-national-park', 'kiama-blowhole': 'Kiama', 'golden-lantern-cha-chaan-teng': 'art-hong-kong-french-toast',
+    'southern-cross-bush-bakery': 'deli', 'bula-supper-club': 'sydneycom_guide-to-western-sydney-nightlife_3', 'kaiyo-izakaya':
+    'sydneycom_best-new-restaurants-in-sydney_2', 'le-petit-coin': 'hunter', 'la-pampa-parrilla': 'the-savoy', 'ember-and-bone': 'city-dining',
+    'fiorentina': 'sydneycom_best-new-restaurants-in-sydney_3', 'the-lenox-room': 'art-vitos-sydney-entrance', 'brasa':
+    'sydneycom_sydney-beer-gardens_2', 'the-paddock-grill': 'sydneycom_best-new-restaurants-in-sydney_2', 'salt-yard':
+    'sydneycom_guide-to-western-sydney-nightlife_2', 'store-beach': 'art-boat-clear-water', 'milk-beach': 'sydneycom_secret-beaches-in-sydney_3',
+    'chinamans-beach': 'sydneycom_secret-beaches-in-sydney_2', 'collins-flat-beach': 'little-beach-boathouse', 'resolute-beach':
+    'ku-ring-gai-chase-national-park', 'saltwater-wine-and-chips': 'art-newcastle-fish-and-chips', 'the-dockside-fish-co': 'the-entrance',
+    'merewether-fish-bar': 'Merwether baths', 'stockton-wharf-takeaway': 'coast-aerial', 'nobbys-kiosk': 'hero-coast', 'sydney-football-stadium':
+    'hero-stadium', 'bondi-beach': 'sydneycom_water-activities-in-sydney_2', 'manly-beach': 'glance-beach', 'sydney-fish-market':
+    'sydneycom_sydney-markets-guide_2', 'newcastle-foreshore': 'Newcastle baths',
     // Home: At a glance
     'glance-cities': 'sydneycom_secret-beaches-in-sydney_1', 'glance-tickets': 'rugby-match-1', 'glance-transport': 'sydneycom_sydney-markets-guide_1',
     // Around your matches
