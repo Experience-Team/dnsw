@@ -15,7 +15,7 @@ test.describe('Phase 2: Home shows the agreed sections, in order', () => {
     test(`at ${size.width} wide`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
-      await expect(page.locator('#ex-wm-list > li').first()).toBeAttached();
+      await expect(page.locator('#ex-wm-cities > li').first()).toBeAttached();
       expect(await page.evaluate(SHOWN)).toEqual(ORDER);
       await expect(page.locator('#tp-home-plan, #tp-home-where, #tp-all, #tp-kick')).toHaveCount(0);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&team=France');
@@ -121,12 +121,10 @@ test.describe('Phase 2: find a place in a sheet on a phone', () => {
   });
 });
 
-// 3 Dec 2026, after testing. Tapping the team picked unselects it; Make more of match day leads with the team's precinct, tagged
-// "[Team] play here" (not a border that reads as a choice); since 9 Dec 2026 the others follow it in one sideways row
-test.describe('Phase 2: the team picked, and the precincts for it', () => {
+// 3 Dec 2026, after testing. Tapping the team picked unselects it
+test.describe('Phase 2: the team picked', () => {
   const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
-  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-list > li').first()).toBeAttached(); };
-  const top = (page) => page.locator('#v1-p-venues-list > li');
+  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-cities > li').first()).toBeAttached(); };
 
   test('a tap on the team picked unselects it, and Clear teams shows only while two or more teams are picked', async ({ page }) => {
     await home(page);
@@ -148,46 +146,37 @@ test.describe('Phase 2: the team picked, and the precincts for it', () => {
     expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual([]);
   });
 
-  // 9 Dec 2026: the precincts are a row of cards that scrolls sideways; the team's first, tagged, the others after it in the row
-  test('the precincts: a row of cards, the team\'s first with a tag; with no team, all of them untagged', async ({ page }) => {
+});
+
+// 18 Dec 2026 (Mopo): Make more of match day is fan zones, events and accommodation, the same for everyone. The stadium precincts
+// went, as the map's stadium pins cover them. Fan zones opens its article here; Events and Accommodation open visitnsw.com's lists
+test.describe('Phase 2: Make more of match day', () => {
+  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-cities > li').first()).toBeAttached(); };
+  const cards = (page) => page.locator('#v1-p-venues .v1-p-md > li');
+
+  test('three cards in a sideways row: fan zones, events, accommodation, the same with a team picked', async ({ page }) => {
     await home(page);
-    await expect(top(page)).toHaveCount(3);
-    await expect(page.locator('#v1-p-venues .v1-p-venue-tag')).toHaveCount(0);
-    // a row that scrolls sideways, not a stack; nothing on the page itself can be dragged sideways
-    const row = page.locator('#v1-p-venues-list');
+    await expect(cards(page)).toHaveCount(3);
+    await expect(page.locator('#v1-p-venues .v1-p-md-t')).toHaveText(['Fan zones and fan villages', 'Events', 'Accommodation']);
+    await expect(page.locator('#v1-p-venues [data-v1-stadium]')).toHaveCount(0);
+    const row = page.locator('#v1-p-venues .v1-p-md');
     expect(await row.evaluate((e) => e.scrollWidth > e.clientWidth + 10)).toBe(true);
     expect(await page.evaluate(() => { const b = document.querySelector('#tp-phone .tp-body'); return b.scrollWidth - b.clientWidth; })).toBeLessThanOrEqual(0);
-    const tops = await top(page).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    const tops = await cards(page).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     expect(new Set(tops).size).toBe(1);
-    // each card: a picture of the stadium, a link to the stadium and a link to the place
-    for (const li of await top(page).all()) {
-      await expect(li.locator('img.v1-p-venue-img')).toHaveAttribute('src', /assets\/images\/home-stadium-/);
-      await expect(li.locator('[data-v1-stadium]')).toHaveCount(1);
-      await expect(li.locator('a.tp-out')).toHaveAttribute('href', /^https:\/\/www\.(sydney|visitnsw)\.com\//);
-    }
-    await tile(page, 'Uruguay').click();
-    await expect(top(page)).toHaveCount(3);
-    await expect(top(page).first().locator('.v1-p-venue-tag')).toHaveText('Uruguay play here');
-    await expect(page.locator('#v1-p-venues .v1-p-venue-tag')).toHaveCount(1);
-    // a team with no NSW match: all of them, none tagged (Uruguay taken off first, as teams now add up)
-    await tile(page, 'Uruguay').click();
-    await tile(page, 'Scotland').click();
-    await expect(top(page)).toHaveCount(3);
-    await expect(page.locator('#v1-p-venues .v1-p-venue-tag')).toHaveCount(0);
+    await expect(cards(page).nth(1).locator('a.tp-out')).toHaveAttribute('href', 'https://www.visitnsw.com/events');
+    await expect(cards(page).nth(2).locator('a.tp-out')).toHaveAttribute('href', 'https://www.visitnsw.com/accommodation');
+    for (const i of [1, 2]) await expect(cards(page).nth(i).locator('a.tp-out')).toHaveAttribute('target', '_blank');
+    await page.locator('#v1-p-pick [data-v1-team="Uruguay"]').click();
+    await expect(page.locator('#v1-p-venues .v1-p-md-t')).toHaveText(['Fan zones and fan villages', 'Events', 'Accommodation']);
   });
 
-  test('a precinct\'s stadium link opens the stadium\'s details, and closing it goes back to the link', async ({ page }) => {
+  test('See the fan zones opens the fan zones article here', async ({ page }) => {
     await home(page);
-    const link = top(page).first().locator('[data-v1-stadium]');
+    const link = cards(page).first().locator('[data-read="fan-zones"]');
     await link.scrollIntoViewIfNeeded();
-    const y = await page.evaluate(() => document.querySelector('#tp-phone .tp-body').scrollTop);
     await link.click();
-    await expect(page.locator('.ex-wm-sheet')).toBeVisible();
-    await expect(page.locator('#ex-wm-sh-title')).toHaveText(await link.textContent());
-    await page.keyboard.press('Escape');
-    await expect(page.locator('.ex-wm-sheet')).toBeHidden();
-    await expect(link).toBeFocused();
-    expect(await page.evaluate(() => document.querySelector('#tp-phone .tp-body').scrollTop)).toBe(y);
+    await expect(page).toHaveURL(/[?&]a=fan-zones/);
   });
 });
 
@@ -256,7 +245,7 @@ test.describe('Phase 2: Pick another team', () => {
     await expect(another).toBeFocused();
     await settled(page);   // the section redraws under the closing sheet; measure once the page has settled
     expect(Math.abs((await another.evaluate((e) => e.getBoundingClientRect().top)) - at)).toBeLessThanOrEqual(2);
-    // the map and the precincts follow both teams; Clear teams clears them
+    // the map follows both teams; Clear teams clears them
     await expect(page.locator('#ex-wm-filters [aria-pressed="true"]')).toHaveText('Your teams’ matches');
     await page.locator('[data-v1-clear]').click();
     expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual([]);

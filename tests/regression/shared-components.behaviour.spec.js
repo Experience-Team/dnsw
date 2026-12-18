@@ -270,7 +270,9 @@ for (const key of Object.keys(CFG.components['where-the-matches'].in)) {
       return { chip: rad(chipSel), toggle: rad(`.${P}wm-swb`), full: rad(`.${P}wm-full`), cta: rad('.tp-home-cta'), card: rad(`.${P}wm-m`) };
     }, [P, chipSel]);
     const btn = '0px';   // square in both phases (Figma, 14 Dec 2026; Phase 1 caught up 15 Dec 2026)
-    expect(r).toEqual({ chip: btn, toggle: btn, full: btn, cta: btn, card: '0px' });
+    // Phase 2 has no row of match cards (WMLIST, 18 Dec 2026), so no card to read there
+    const list = p.tokens?.WMLIST !== 'false';
+    expect(r).toEqual({ chip: btn, toggle: btn, full: btn, cta: btn, card: list ? '0px' : null });
   });
 }
 
