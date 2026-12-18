@@ -195,9 +195,11 @@ list as set out in "Adding standing flags" above, and add it once the user has a
    one pass, and say which were left and why. For example, the calendar icon belongs on every button that sets or
    changes dates, not only the prompts; the card-fan icon on every Pick your teams prompt, the hero button included;
    every close cross sits in the same corner (top right, 16px from the edge) on every sheet, stacked sheet and
-   full-screen layer, except a full-screen layer that takes over the page (the game, and Your plan on a phone), which uses Back with an arrow,
-   top left, so it isn't read as closing a card or sheet inside it (on phones, a card that fills the screen inside
-   such a layer has its own close cross, top right, and Back steps aside while it is up); and the date picker
+   full-screen layer, except a full-screen layer that takes over the page (the game, and Your plan on a phone) and a
+   step that takes over such a layer or the desktop plan panel (Sort your ideas opened from the plan), which use Back
+   with an arrow, top left, so it isn't read as closing a card or sheet inside it (on phones, a card that fills the
+   screen inside such a layer has its own close cross, top right, and Back steps aside while it is up); the same step
+   opened over the page (Sort your ideas from Home's badge) is a sheet and keeps its cross; and the date picker
    updated to Figma 372:3060 on the page should have been checked against the days sheet and the plan before
    building.
 8. **The page only moves when people expect it to.** A control never scrolls or jumps the page to another section
@@ -213,8 +215,10 @@ list as set out in "Adding standing flags" above, and add it once the user has a
 10. **One rule for more detail inside a sheet.** A tap inside a sheet does something people can predict.
     - **Inside a sheet, always drill down.** Any link to more detail (a venue, a match, a place, an idea, the next step
       of a choice) slides across inside the same sheet, with a back arrow.
-    - **Stack only over a full-screen layer.** A sheet opened from the open plan (full screen on a phone, the rail on desktop) or a full-screen map slides up over it,
-      and the layer steps back. The layer counts as the first level, so there are never more than two.
+    - **Stack only over a full-screen layer, or take it over.** A sheet opened from the open plan (full screen on a phone, the rail on desktop) or a full-screen map slides up over it,
+      and the layer steps back. The layer counts as the first level, so there are never more than two. A task that
+      works through several items in turn (Sort your ideas) takes over the layer's own box instead, with Back top left,
+      so the plan never has a sheet and a second dark area over it (agreed 17 Dec 2026).
     - **The same thing opens the same content everywhere**, whether it is tapped on the page, in the open plan, on a map
       or in another sheet.
     - **Controls.** The close cross (check 7) closes the whole sheet, drill levels and all; over a layer it closes the
@@ -240,7 +244,9 @@ list as set out in "Adding standing flags" above, and add it once the user has a
       sheet next opens. A sheet that holds changes until confirmed (the days sheet's Use these dates) keeps its own
       button instead. Save belongs on sheets where several changes build up and the confirmation can be out of view
       (the match sheet). A sheet whose one change is confirmed in place, such as the line on the Drop goal card, needs no
-      Save. For example, adding a screening in a match sheet showed its line only below the fold.
+      Save. For example, adding a screening in a match sheet showed its line only below the fold. A step that takes over
+      a layer pins its own foot instead of a Save bar: its main action (Put on) beside Done, which does what Back does,
+      with the latest change named above them (the sorter, 17 Dec 2026).
     - **Grabbers work.** Every grabber on a sheet, stacked sheet or layer responds to a tap and to a drag. A tap, or a
       drag past a third of the height (or a flick), goes back one step, closing the sheet at its first level; a
       shorter drag springs back. A sheet with two heights is the exception: it opens full, a tap on its grabber switches
@@ -267,8 +273,9 @@ list as set out in "Adding standing flags" above, and add it once the user has a
     changes beyond itself, and whether the person can see that from where they are. For example, I have tickets on a
     match row changes the plan, Where to watch and Around your matches, all out of view, so it needs a toast like the
     match sheet's. Don't use a toast when the change already shows itself where they acted, for example a pick that
-    offers Undo, a marker settling on the plan, dates showing under the slider they are dragging, or a sheet's Save bar
-    naming the change. A toast must never sit over the control someone is still using: if it would, leave it out. For
+    offers Undo, a marker settling on the plan, dates showing under the slider they are dragging, a sheet's Save bar
+    naming the change, the sorter's foot naming what was put on, or an add on Home that flies on an arc into the 3rd
+    half tab's badge (only the first save on the page also gets a toast, agreed 17 Dec 2026). A toast must never sit over the control someone is still using: if it would, leave it out. For
     example, setting your days on the page's date picker showed a toast that covered the slider before the page was
     scrolled down.
     - **Content.** One short sentence of body text saying what they did and, where it helps, where or when it landed
