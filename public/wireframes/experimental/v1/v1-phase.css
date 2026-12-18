@@ -2,7 +2,6 @@
    Version 1's own styles (a copy of v2/v2-phase1.css): nothing here is shared. Classes start v1-p-; the map and match list are ex-where-the-matches.css. Drawn by v1/v1-phase.js. */
 
 /* Hero: the slogan, then the line on what the page does with the match count */
-#tp-phone .v1-p-h1 { margin: var(--space-4) 0 0; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.1; font-weight: var(--fw-bold); letter-spacing: -.01em; text-wrap: balance; }
 
 /* A section's quiet line */
 #tp-phone .v1-p-quiet { margin: var(--space-4) 0 0; font-size: var(--fs-sm, .875rem); line-height: 1.4; color: var(--c-ink-soft, #444); }
@@ -69,7 +68,6 @@
 #tp-phone .v1-p-md-a .tp-link { display: inline-flex; align-items: center; min-height: 36px; }
 
 /* ---------- Go beyond the match ---------- */
-#tp-phone .v1-p-roadtrips { margin: var(--space-4) 0 0; }
 
 /* ---------- Share ---------- */
 #tp-phone .v1-p-sharecard { display: grid; gap: var(--space-1); margin: var(--space-4) 0; padding: var(--space-4); border: 1px solid var(--c-ink); border-radius: var(--radius-md); }
@@ -83,7 +81,7 @@
 
 /* ---------- Desktop (the 12-column page) ---------- */
 @media (min-width: 801px) {
-  html[data-flow="c"].pv-device #tp-phone .v1-p-h1 { font-size: 2.5rem; }
+  
   html[data-flow="c"].pv-device #tp-phone .v1-p-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   html[data-flow="c"].pv-device #tp-phone .v1-p-follow { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); }
   html[data-flow="c"].pv-device #tp-phone .v1-p-follow > * { grid-column: 1 / -1; }

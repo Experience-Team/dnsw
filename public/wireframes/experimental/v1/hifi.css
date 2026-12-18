@@ -35,7 +35,6 @@
 :root[data-theme="hifi"] .cn-phone .tp-tag { text-transform: uppercase; letter-spacing: .06em; }
 :root[data-theme="hifi"] .cn-phone :is(.tp-card-code, .tp-back-code) { font-weight: 700; letter-spacing: .02em; }
 
-:root[data-theme="hifi"] .cn-phone .tp-back-code { border-radius: 0; }
 /* The hand of cards: picked takes the colourway (Team Card / Selected), with a 2px line; the 15px code stays ink, as
    chalk on a colourway needs 24px */
 :root[data-theme="hifi"] .cn-phone .tp-card2.is-picked { background: var(--tth-surface-brand); border-width: 2px; color: var(--tth-text-on-brand-small); box-shadow: none; }
@@ -49,14 +48,12 @@
 :root[data-theme="hifi"] .cn-phone .tp-tag { border-color: var(--tth-surface-accent); background: var(--tth-surface-accent); color: var(--tth-text-primary); font-size: .8125rem; font-weight: 700; }
 /* On a Where to watch picture the outline tag sits on chalk, so it reads over any photo */
 
-
 /* Hero (Figma 309:644): chalk, ink, the headline in Tertiary
    Condensed Regular caps, and the two pictures at 182 x 102, offset left then right */
 :root[data-theme="hifi"] .cn-phone :is(.tp-photo-img, .tp-ph-img) .tp-hero-icon { display: none; }
 :root[data-theme="hifi"] .cn-phone .tp-hero-title { font-size: 1.9375rem; line-height: 1.19; letter-spacing: 0; } /* 31/37 (B2) */
 /* The slogan, stylised: the payoff line in the colourway (40px is large text: orange on chalk is 3.2:1, AA for large) */
 :root[data-theme="hifi"] .cn-phone .tp-slogan-2 { color: var(--tth-surface-brand); }
-:root[data-theme="hifi"] .cn-phone .tp-pick-sub { color: var(--tth-text-primary); }
 
 /* Your days, in order as a map: the gallery's illustration in its own colours */
 :root[data-theme="hifi"] .cn-phone .tp-map-img { filter: none; }
@@ -114,7 +111,7 @@
 :root[data-theme="hifi"] #tp-phone .tp-read--text { padding-top: var(--card-pad); border-top: var(--card-rule); }
 :root[data-theme="hifi"] .cn-phone .tp-read-a { gap: 6px; }
 :root[data-theme="hifi"] .cn-phone .tp-read-img { aspect-ratio: var(--card-img-ratio) !important; margin-bottom: 8px; border-radius: 0; }
-:root[data-theme="hifi"] .cn-phone .tp-read-img--none { border-radius: 0; }
+
 :root[data-theme="hifi"] .cn-phone .tp-read-cat { font-family: var(--font-body); font-size: var(--rwc-text-14); font-weight: var(--fw-bold); letter-spacing: 0; color: var(--rwc-black); }
 :root[data-theme="hifi"] .cn-phone .tp-read-t { font-size: var(--rwc-text-30); font-weight: var(--fw-bold); line-height: 1.2; }
 :root[data-theme="hifi"] .cn-phone .tp-read-s { margin-top: 0; font-size: var(--rwc-text-16); line-height: 22px; color: var(--rwc-black); }
