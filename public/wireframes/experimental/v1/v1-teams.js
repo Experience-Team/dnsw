@@ -400,7 +400,12 @@
      there they are 16px taller, to keep the same room under the name as the others */
   /* Step 1's grouped grid has no team codes and shorter cards, 72px (14 Dec 2026, round 2 testing: Playing elsewhere comes
      up above the fold); the game's grid keeps its codes */
-  function gridH() { return fan2Wrap && fan2Wrap.closest('.sb-ob') ? G.h + 16 : grouped() ? G.hg : G.h; }
+  function gridH() {
+    if (fan2Wrap && fan2Wrap.closest('.sb-ob')) return G.h + 16;
+    if (!grouped()) return G.h;
+    // Allow a third line for Hong Kong China on narrow phones.
+    return G.hg + (window.matchMedia('(max-width: 389px)').matches ? 18 : 0);
+  }
   function slotGrid(k) {
     var gp = grouped() ? groupAt(k) : null, kk = gp ? gp.k : k, y = gp ? gp.y : G.y0;
     var row = Math.floor(kk / G.cols), col = kk % G.cols, w = '((100% - ' + (G.x0 * 2 + G.gap * (G.cols - 1)) + 'px) / ' + G.cols + ')';

@@ -37,7 +37,7 @@
     if (rec && (rec.v || 1) < 3) { if (rec.step === 'tickets') rec.step = 'days'; else if (rec.step === 'stay') rec.step = 'done'; }
     // Saved before 9 Dec 2026 (v < 4) on the stay step: the new Your matches step comes first
     if (rec && (rec.v || 1) < 4 && rec.step === 'stay') rec.step = 'matches';
-    if (rec && (STEPS.indexOf(rec.step) > -1 || rec.step === 'done')) fc = { step: rec.step, filled: !!rec.filled, pre: rec.pre || null, v: rec.v || 1 }; } catch (e) {}
+    if (rec && (STEPS.indexOf(rec.step) > -1 || rec.step === 'done')) fc = { step: rec.step, filled: !!rec.filled, pre: rec.pre || null, introSeen: !!rec.introSeen, v: rec.v || 1 }; } catch (e) {}
   // Step 1 is the one required answer since 24 Nov. A place saved before then that got past it with nothing picked
   // goes back to step 1; saves since carry v: 2 or more, so a card left with no team after the flow stays as it is
   if ((fc.v || 1) < 2 && fc.step !== 'teams' && !state.picked.length) fc.step = 'teams';
@@ -49,7 +49,14 @@
   function keep() { fc.v = 4; try { localStorage.setItem(KEY, JSON.stringify(fc)); } catch (e) {} }
   // The step showing, or '' once the flow is finished and nothing is reopened
   function step() { return edit || (fc.step === 'done' ? '' : fc.step); }
+  // The form is also drawn behind Home. Only a real planner visit counts.
+  var showIntro = false;
   window.tpFlowC = {
+    enterPlanner: function () {
+      showIntro = !fc.introSeen && step() === 'teams';
+      if (!fc.introSeen) { fc.introSeen = true; keep(); }
+      draw();
+    },
     step: step,
     ticketsAnswered: function () { return ticketsAnswered(); }, // answered or skipped: nothing prompts for tickets again
     inCard: function () { return !step(); }, // finished: Your days and Where you're staying sit in the card
@@ -315,13 +322,17 @@
   }
   function headHtml(s) {
     if (!s) return answersHtml();
+    // Provisional UX placeholder for the content writer to replace.
+    var intro = showIntro && s === 'teams' && !edit;
+    var questionTag = intro ? 'h2' : 'h3';
     var i = STEPS.indexOf(s);
     // From step 2, a back arrow beside the count goes back one step (the foot's left button is Skip now, 24 Nov)
     // On a phone every question is full screen (30 Nov 2026) and Back is always there: the first step goes back to Home (data-fc-home)
     var back = i > 0 ? '<button type="button" class="tp-fc-backbtn" data-fc-go="-1" aria-label="Back to ' + esc(NAME[STEPS[i - 1]].toLowerCase()) + '">' + BACK + '</button>' : '<button type="button" class="tp-fc-backbtn" data-fc-home aria-label="Back to Home">' + BACK + '</button>';
     return (edit ? '<p class="tp-fc-count">Change your answer</p>' : '<div class="tp-fc-top">' + back + '<p class="tp-fc-count" id="tp-fc-count">Step ' + (i + 1) + ' of ' + STEPS.length + '<span class="visually-hidden">: ' + NAME[s] + '</span></p></div>' +
       '<ol class="tp-fc-prog" aria-hidden="true">' + STEPS.map(function (x, j) { return '<li class="' + (j < i ? 'is-done' : j === i ? 'is-on' : '') + '"></li>'; }).join('') + '</ol>') +
-      '<h3 class="tp-fc-h" id="tp-fc-h" tabindex="-1"' + (edit ? '' : ' aria-describedby="tp-fc-count"') + '>' + stepTitle(s) + '</h3>' +
+      (intro ? '<h1 id="tp-fc-intro">Answer four questions to get<br>a day-by-day plan for your trip.</h1>' : '') +
+      '<' + questionTag + ' class="tp-fc-h" id="tp-fc-h" tabindex="-1"' + (edit ? '' : ' aria-describedby="tp-fc-count' + (intro ? ' tp-fc-intro' : '') + '"') + '>' + stepTitle(s) + '</' + questionTag + '>' +
       (stepNote(s) ? '<p class="tp-fc-note">' + esc(stepNote(s)) + '</p>' : '');
   }
   function footHtml(s) {
@@ -481,6 +492,7 @@
   function go(to, dir) {
     if (to === 'done') closeLevel(false, true);
     if (fc.step === 'tickets' && to !== 'tickets' && dir > 0) fc.tix = true; // Next or Skip on Tickets: it has been answered or left
+    showIntro = false;
     fc.step = to; keep(); show(dir, to !== 'done');
     // Finished: the card goes into the plan, so the page starts with Your matches
     // Finished: See your plan lands at the top of the plan page, the opening sentences (27 Nov 2026)
