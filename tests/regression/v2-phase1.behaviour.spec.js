@@ -17,7 +17,7 @@ const rows = (page) => page.locator('#v2-wm-list > li.v2-wm-m');
 const bodyTop = (page) => page.evaluate(() => document.querySelector('.tp-body').scrollTop);
 // The sections that actually render on Home, in order, and the order agreed for Phase 1 (1 Dec 2026)
 const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0).map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
-const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v2-p1-team', 'v2-wm', 'tp-home-kick', 'v2-p1-beyond', 'tp-home-glance', 'tp-home-faq', 'v2-soc', 'tp-home-share', 'tp-home-news', 'footer'];
+const ORDER = ['hero', 'tp-home-welcome', 'v2-p1-team', 'v2-wm', 'tp-home-reads', 'v2-p1-beyond', 'v2-soc', 'tp-home-kick', 'tp-home-glance', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'footer'];
 
 test.describe('Version 2, Phase 1: one page that rewrites itself around the team', () => {
   test('the sections run in order, and the retired ones are gone from the page', async ({ page }) => {
@@ -45,7 +45,7 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(failed).toEqual([]);
   });
 
-  test('Some Post-Match Highlights comes first after the welcome, says what Add is for, and is the same whichever team is picked', async ({ page }) => {
+  test('Some Post-Match Highlights follows the match map, says what Add is for, and is the same whichever team is picked', async ({ page }) => {
     await home(page);
     await expect(page.locator('#tp-home-reads .tp-home-intro')).toHaveText('Ideas for your trip. Tap Add on any you\'d like to keep in your plan.');
     const titles = () => page.locator('#tp-reads .tp-read-t').allInnerTexts();
@@ -407,6 +407,9 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     test(`at ${size.width} wide the visible sections are the agreed ones, in order`, async ({ page }) => {
       await home(page, 'reset', size);
       expect(await page.evaluate(SHOWN)).toEqual(ORDER);
+      const total = await page.evaluate(() => window.v2Articles.grid().length);
+      expect(total).toBeGreaterThan(0);
+      await expect(page.locator('#tp-reads .tp-read-a:visible')).toHaveCount(total);
       await page.goto(url('team=France'));
       await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following France');
       expect(await page.evaluate(SHOWN)).toEqual(ORDER);

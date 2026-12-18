@@ -1,0 +1,9 @@
+/* Keep the absolutely positioned screen-reader text inside the moving ticker. */
+#tp-phone #tp-ticker { position: relative; }
+#tp-phone #tp-home #v2-p1-team { margin-top: 32px; padding-top: 0; border: 0; }
+#tp-phone #tp-home #v2-wm { margin-top: 24px; }
+#tp-phone #tp-home #tp-home-reads { margin-top: 72px; scroll-margin-top: 96px; }
+#tp-phone #tp-home #v2-soc .tp-sec-title { font-size: var(--rwc-text-30); line-height: 1.15; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone #tp-home #v2-p1-team { margin-top: 56px; }
+}

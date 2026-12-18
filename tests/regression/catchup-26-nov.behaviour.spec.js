@@ -15,7 +15,7 @@ async function toSection(page, id) {
 }
 
 test.describe('26 Nov: Version 2 on a desktop', () => {
-  test('Home sits on 12 columns: the hero is edge to edge, the FAQ and the sign-ups share a row, and the rhythm is 52px with 100px after the hero (Figma\'s scale since the hi-fi catch-up, 15 Dec 2026)', async ({ page }) => {
+  test('Desktop Home retains the full-width hero and groups teams with matches', async ({ page }) => {
     await page.setViewportSize(WIDE);
     await page.goto(v2url());
     await expect(phone(page)).toBeVisible();
@@ -35,13 +35,11 @@ test.describe('26 Nov: Version 2 on a desktop', () => {
     expect(news.y).toBeGreaterThan(share.b);
     // Sections kept in the file but hidden stay hidden on desktop: no second team picker or second Where the matches are above the footer
     expect(await page.evaluate(() => [...document.querySelectorAll('#tp-home > section[hidden]')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.id))).toEqual([]);
-    // 100px after the hero, 52px between the sections that follow
     const gap = (a, b) => page.evaluate(([a, b]) => document.querySelector(b).getBoundingClientRect().top - document.querySelector(a).getBoundingClientRect().bottom, [a, b]);
     expect(Math.round(await gap('.tp-home-hero', '#tp-home-welcome'))).toBe(0);   // the welcome block (masters/welcome, 15 Dec 2026) sits straight under the hero
-    expect(Math.round(await gap('#tp-home-welcome', '#tp-home-reads'))).toBe(52);
-    expect(Math.round(await gap('#tp-home-reads', '#v2-p1-team'))).toBe(52);
-    expect(Math.round(await gap('#tp-home-kick', '#v2-p1-beyond'))).toBe(52);   // Make more of match day is hidden (30 Nov 2026)
-    expect(Math.round(await gap('#v2-p1-team', '#v2-wm'))).toBe(52);
+    expect(Math.round(await gap('#tp-home-welcome', '#v2-p1-team'))).toBe(56);
+    expect(Math.round(await gap('#v2-p1-team', '#v2-wm'))).toBe(24);
+    expect(Math.round(await gap('#v2-wm', '#tp-home-reads'))).toBe(72);
     expect(await page.evaluate(() => { const b = document.querySelector('.tp-body'); return b.scrollWidth <= b.clientWidth; })).toBe(true);
   });
 

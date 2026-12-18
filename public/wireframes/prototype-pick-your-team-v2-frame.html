@@ -116,6 +116,7 @@
 <link rel="stylesheet" href="v2/v2-idea-sheet.css" />
 <link rel="stylesheet" href="v2/v2-articles.css" /><!-- the article grid: a copy of masters/articles --><!-- an idea's details sheet: a copy of masters/idea-sheet -->
 <link rel="stylesheet" href="v2/v2-device.css" />
+<link rel="stylesheet" href="v2/home-hierarchy.css">
 </head>
 <body class="pv-page">
 <!-- Prototype viewer, as on the other options: the left panel (title, tabs, the concept, its controls and annotations)
@@ -182,10 +183,7 @@
             <button type="button" class="tp-cap-i" data-view="kick"><span class="tp-cap-phone">Play</span><span class="tp-cap-desk">Play Drop Goal</span></button>
           </nav>
         </div>
-        <!-- Home: the Phase 1 page, one scrolling page in this order (each section is described where it starts): the hero,
-             the welcome, Some Post-Match Highlights, Pick a team, the map and match list, Drop goal, Go beyond the match, the
-             FAQs, Take your plan with you, the updates sign-up, At a glance, Sydney on social and the footer. Retired sections
-             are removed, not hidden (1 Dec 2026); git history and the archive keep the old versions. -->
+        <!-- Home: rugby, discovery, then practical planning. -->
         <div class="tp-home" id="tp-home">
           <section class="tp-home-hero" aria-label="Rugby World Cup 2027">
             <!-- Hero (15 Dec 2026, Figma Home: mobile 414:289 + 414:291, desktop 311:3650 + 839:1623). A Yellow ticker with the
@@ -201,19 +199,9 @@
             </div>
           </section>
 
-          <!-- Welcome (30 Nov 2026): the page's one visible H1 and a paragraph that introduces the articles, under the hero.
-               Copy supplied by the user. The section heading below it is Some Post-Match Highlights -->
+          <!-- Welcome: original heading and introduction. -->
           <section class="tp-home-sec tp-home-welcome" id="tp-home-welcome"></section>
           <script src="v2/v2-welcome.js"></script><!-- Welcome: the shared component (masters/welcome, 15 Dec 2026, Figma 571:5060), this page's own copy -->
-
-          <!-- Articles (19 Nov; pages 22 Nov): a masonry grid of dummy stories, the first section under the hero (23 Nov; it was under the team picker), built by
-               concepts-home.js from concepts-articles.js. A card opens its article here (#tp-article), in place of Home's
-               sections, and the address gains ?a=<slug>. -->
-          <section class="tp-home-sec" id="tp-home-reads" aria-labelledby="tp-home-reads-title">
-            <h2 class="tp-sec-title" id="tp-home-reads-title">Some Post&#8209;Match Highlights</h2>
-            <p class="tp-home-intro">Ideas for your trip. Tap Add on any you'd like to keep in your plan.</p>
-            <ul class="tp-reads" id="tp-reads"></ul>
-          </section>
 
           <!-- Pick a team (Phase 1, 29 Nov 2026): all 24 teams in two groups by where they play (11 Dec 2026), one tap picks, no confirm step. Once picked the
                section is "You're following [team]" with a Change link and their matches. Drawn and run by v2/v2-phase1.js -->
@@ -229,9 +217,14 @@
                of masters/where-the-matches made with npm run component:copy (1 Dec 2026). Change the master, not the copies -->
           <section class="tp-home-sec" id="v2-wm"></section>
 
-          <!-- Drop goal (shown as Play on phones; the route is ?view=kick): the how-to-play picture opens Version 2's own game over the whole screen (#v2-play) -->
-          <section class="tp-home-sec" id="tp-home-kick"></section><!-- Play: drawn by v2/v2-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
-          <script src="v2/v2-play-section.js"></script>
+          <!-- Articles (19 Nov; pages 22 Nov): a masonry grid of dummy stories, built by
+               concepts-home.js from concepts-articles.js. A card opens its article here (#tp-article), in place of Home's
+               sections, and the address gains ?a=<slug>. -->
+          <section class="tp-home-sec" id="tp-home-reads" aria-labelledby="tp-home-reads-title">
+            <h2 class="tp-sec-title" id="tp-home-reads-title">Some Post&#8209;Match Highlights</h2>
+            <p class="tp-home-intro">Ideas for your trip. Tap Add on any you'd like to keep in your plan.</p>
+            <ul class="tp-reads" id="tp-reads"></ul>
+          </section>
 
           <!-- Go beyond the match (Phase 1): regions and road trips, each a card linking out to its page, in a row that scrolls
                sideways (30 Nov 2026). It runs to the screen's edge on a phone and the window's edge on desktop -->
@@ -241,16 +234,6 @@
             <ul class="v2-p1-regions" id="v2-p1-regions" aria-label="Regions and road trips"></ul>
           </section>
 
-          <!-- Rugby World Cup 2027 at a glance (15 Dec 2026, Figma 332:4325): drawn by the shared component (masters/glance, with
-               masters/ticker for its bands), this page's own copies. Above the FAQs, which its See all FAQs jumps to -->
-          <section class="tp-home-sec" id="tp-home-glance"></section>
-          <script src="v2/v2-ticker.js"></script>
-          <script src="v2/v2-glance.js"></script>
-          <section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title">
-            <h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2>
-            <div class="tp-faq" id="tp-faq"></div>
-          </section>
-          <!-- FAQs: the six questions from Figma, with the answers the user supplied on 22 Nov (concepts-home.js) -->
           <!-- Sydney on social (25 Nov 2026): stories and posts from our Sydney, and a way to visit the accounts. Gap fields, invented
                sample content (docs/product-data-contract.md §21). Drawn and run by v2/v2-social.js and v2/v2-social.css; the viewer it opens is built there too -->
           <section class="tp-home-sec v2-soc" id="v2-soc" aria-labelledby="v2-soc-title" hidden>
@@ -262,7 +245,23 @@
             <div class="v2-soc-visit" id="v2-soc-visit"></div>
             <p class="v2-soc-say" id="v2-soc-say" role="status"></p>
           </section>
-          <!-- Moved below Sydney on social, above the footer, with the updates sign-up (2 Dec 2026).
+
+          <!-- Drop goal (shown as Play on phones; the route is ?view=kick): the how-to-play picture opens Version 2's own game over the whole screen (#v2-play) -->
+          <section class="tp-home-sec" id="tp-home-kick"></section><!-- Play: drawn by v2/v2-play-section.js (the master in masters/play-section/, 2 Dec 2026) -->
+          <script src="v2/v2-play-section.js"></script>
+
+          <!-- Rugby World Cup 2027 at a glance (15 Dec 2026, Figma 332:4325): drawn by the shared component (masters/glance, with
+               masters/ticker for its bands), this page's own copies. Above the FAQs, which its See all FAQs jumps to -->
+          <section class="tp-home-sec" id="tp-home-glance"></section>
+          <script src="v2/v2-ticker.js"></script>
+          <script src="v2/v2-glance.js"></script>
+          <section class="tp-home-sec" id="tp-home-faq" aria-labelledby="tp-home-faq-title">
+            <h2 class="tp-sec-title" id="tp-home-faq-title" tabindex="-1">Rugby World Cup 2027 FAQs</h2>
+            <div class="tp-faq" id="tp-faq"></div>
+          </section>
+          <!-- FAQs: the six questions from Figma, with the answers the user supplied on 22 Nov (concepts-home.js) -->
+
+          <!-- Share and updates.
                Take your plan with you (30 Nov 2026, from the wireframe): a card saying what the plan holds, then Share and export
                options, which opens Your plan at its share step (v2/v2-saved.js), and where the plan is kept. The card is drawn by
                v2/v2-phase1.js. Phase 1's plan has no days and no place to stay, so the card has neither -->

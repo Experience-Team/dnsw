@@ -6,17 +6,19 @@ import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 
 // 1 Dec 2026: the sections that render on Home, in order, on a phone and on desktop. The retired sections (the first planner
 // sections, All matches and the old Play section) are removed; on desktop two of them had shown while they were only hidden
-test.describe('Phase 2: Home shows the agreed sections, in order', () => {
+test.describe('Phase 2: Home shows the exploration sections, in order', () => {
   const SHOWN = () => [...document.querySelectorAll('#tp-home > *')].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height > 0)
     .map((el) => el.id || (el.matches('.tp-home-hero') ? 'hero' : el.tagName === 'FOOTER' ? 'footer' : el.className));
-  const ORDER = ['hero', 'tp-home-welcome', 'tp-home-reads', 'v1-p-team', 'ex-wm', 'tp-home-kick', 'v1-p-beyond', 'tp-home-glance',
-    'tp-home-faq', 'tp-soc', 'tp-home-share', 'tp-home-news', 'footer'];
+  const ORDER = ['hero', 'tp-home-welcome', 'v1-p-team', 'ex-wm', 'tp-home-reads', 'v1-p-beyond', 'tp-soc', 'tp-home-kick', 'tp-home-glance', 'tp-home-faq', 'tp-home-share', 'tp-home-news', 'footer'];
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     test(`at ${size.width} wide`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
       await expect(page.locator('#ex-wm-cities > li').first()).toBeAttached();
       expect(await page.evaluate(SHOWN)).toEqual(ORDER);
+      const total = await page.evaluate(() => window.exArticles.grid().length);
+      expect(total).toBeGreaterThan(0);
+      await expect(page.locator('#tp-reads .tp-read-a:visible')).toHaveCount(total);
       await expect(page.locator('#tp-home-plan, #tp-home-where, #tp-all, #tp-kick')).toHaveCount(0);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&team=France');
       await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following France');
