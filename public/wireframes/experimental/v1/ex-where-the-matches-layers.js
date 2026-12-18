@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 2 (ex-), made 2026-12-17 by npm run component:copy. Don't edit: change the master and copy again. master:a9a526e5e7f5 copy:9bbe698e6907 */
+/* COPY of masters/where-the-matches/where-the-matches-layers.js for Phase 2 (ex-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:73b2e0b9b57d copy:626649c01d60 */
 /* Where the matches are, add-on: the map's layers and a pin's details sheet (a stadium's too, since 3 Dec 2026) (1 Dec 2026, from Phase 1's v2/v2-phase1.js of
    30 Nov 2026). Phase 1 had it alone from 1 Dec 2026; since 2 Dec 2026 every prototype
    has it, so the home page map is the same everywhere.
@@ -138,13 +138,30 @@
   /* A stadium's details (3 Dec 2026, asked for: a stadium pin used to narrow the list). Its picture, the stadium and where it
      is, then its matches in NSW by date as the list draws them, with the team picked's marked. Only the fixtures' own data */
   var VEN_PIC = { 'Sydney Football Stadium': 'home-stadium-moore-park', 'Stadium Australia': 'home-stadium-olympic-park', 'Newcastle Stadium': 'home-stadium-newcastle' };   // in assets/images
+  /* The stadium's own page (18 Dec 2026, Mopo: the sheet links to the stadium page), opening in a new tab. The stadiums' own sites
+     use their sponsor names, so the link says what it is rather than naming the stadium again. Checked 18 Dec 2026 */
+  var VEN_URL = { 'Sydney Football Stadium': 'https://www.allianzstadium.com.au/', 'Stadium Australia': 'https://www.accorstadium.com.au/', 'Newcastle Stadium': 'https://www.venuesnsw.com/mcdonald_jones_stadium' };
+  /* Make more of match day (18 Dec 2026, Mopo): places near the stadium to eat, drink and see before or after the match, each with
+     the page's Add, so they go to the shortlist like any other add. The made-up places around each stadium (window.cnMapPoi,
+     concepts-geo.js; names in pink with Annotations on). Only where the page keeps its own plan (window.exMapAdd, Phase 2):
+     Phase 1's plan does not read them, so its sheet has no such list. No details to drill down to: the row is the whole of it */
+  function matchDayHTML(v) {
+    var MP = window.cnMapPoi, ps = MP && hook() ? (MP.pois || []).filter(function (q) { return q.near === v; }) : [];
+    if (!ps.length) return '';
+    return '<h3 class="ex-wm-sh-h">Make more of match day</h3><p class="ex-wm-sh-md-lede">Places near the stadium to eat, drink and see, before or after the match.</p>' +
+      '<ul class="ex-wm-sh-md">' + ps.map(function (q) {
+        return '<li class="ex-wm-sh-md-row"><div class="ex-wm-sh-md-txt"><p class="ex-wm-sh-md-n provenance-gap">' + esc(q.title) + '</p>' +
+          '<p class="ex-wm-sh-md-m">' + esc(q.cat) + ' <span aria-hidden="true">\u00b7</span> ' + esc(q.area) + '</p></div>' + addHtml('poi', q.id) + '</li>';
+      }).join('') + '</ul>';
+  }
   function venueHTML(v) {
     var ms = core.atVenue(v), f0 = ms[0] || {}, city = core.cityOf(f0), cur = current(), n = ms.length;
     var mine = cur ? ms.filter(function (f) { return f.t && f.t.split(' v ').indexOf(cur) > -1; }).length : 0;
     return '<img class="ex-wm-sh-img ex-wm-sh-pic" src="assets/images/' + VEN_PIC[v] + '.webp" alt="" width="1200" height="675" decoding="async">' +
       '<h2 class="ex-wm-sh-t" id="ex-wm-sh-title" tabindex="-1">' + esc(core.name ? core.name(v) : v) + '</h2>' +
       '<p class="ex-wm-sh-why">' + esc((f0.p && f0.p !== city ? f0.p + ', ' : '') + city) + '. ' + n + (n === 1 ? ' match' : ' matches') + ' here' + (mine ? ', ' + mine + ' of them ' + cur + '\u2019s' : '') + '.</p>' +
-      '<h3 class="ex-wm-sh-h">Matches here</h3><ul class="ex-wm-sh-ms">' + ms.map(core.card).join('') + '</ul>';
+      (VEN_URL[v] ? '<p class="ex-wm-sh-out"><a class="tp-link tp-out" href="' + VEN_URL[v] + '" target="_blank" rel="noopener">Stadium website<span class="visually-hidden"> (opens in a new tab)</span></a></p>' : '') +
+      '<h3 class="ex-wm-sh-h">Matches here</h3><ul class="ex-wm-sh-ms">' + ms.map(core.card).join('') + '</ul>' + matchDayHTML(v);
   }
   var IS = window.exIdeaSheet;
   var sh = null, shScrim = null, shOpener = null, shWas = [], shOpen = false;

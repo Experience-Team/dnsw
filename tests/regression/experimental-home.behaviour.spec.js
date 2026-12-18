@@ -15,7 +15,7 @@ test.describe('Phase 2: Home shows the agreed sections, in order', () => {
     test(`at ${size.width} wide`, async ({ page }) => {
       await page.setViewportSize(size);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
-      await expect(page.locator('#ex-wm-list > li').first()).toBeAttached();
+      await expect(page.locator('#ex-wm-cities > li').first()).toBeAttached();
       expect(await page.evaluate(SHOWN)).toEqual(ORDER);
       await expect(page.locator('#tp-home-plan, #tp-home-where, #tp-all, #tp-kick')).toHaveCount(0);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&team=France');
@@ -125,7 +125,7 @@ test.describe('Phase 2: find a place in a sheet on a phone', () => {
 // "[Team] play here" (not a border that reads as a choice); since 9 Dec 2026 the others follow it in one sideways row
 test.describe('Phase 2: the team picked, and the precincts for it', () => {
   const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
-  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-list > li').first()).toBeAttached(); };
+  const home = async (page) => { await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset'); await expect(page.locator('#ex-wm-cities > li').first()).toBeAttached(); };
   const top = (page) => page.locator('#v1-p-venues-list > li');
 
   test('a tap on the team picked unselects it, and Clear teams shows only while two or more teams are picked', async ({ page }) => {
