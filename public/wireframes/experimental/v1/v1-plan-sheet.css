@@ -222,3 +222,19 @@
 #tp-phone #tp-inter[aria-checked="true"]::before { background-color: var(--c-ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.8 5.2l2.2 2.2 4.2-4.6' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 @media (hover: hover) { #tp-phone #tp-inter:hover { background-color: var(--c-surface-2, #f1f1f1); } }
 #tp-phone .tp-tl-inter { margin-bottom: var(--space-5); }   /* room before the tabs */
+
+/* Sort your ideas over the whole plan (17 Dec 2026, Mopo: a sheet over the plan read as a double modal). It takes the plan's own
+   box (v1-teams.js stackOpen, is-take), on a phone the whole screen and on desktop the plan's panel, with no grabber and Back at
+   its top left in place of the cross; the plan stays where it is behind it */
+#tp-phone .cn-pp.tp-pm.tp-stack.is-take,
+.pv-device #tp-phone .cn-pp.tp-pm.tp-stack.is-take { inset: auto; top: var(--take-top); left: var(--take-left); width: var(--take-w); height: var(--take-h); max-height: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; transform: none; opacity: 1; visibility: visible; transition: none; }
+#tp-phone .cn-pp.tp-pm.tp-stack.is-take:not(.is-open) { opacity: 0; pointer-events: none; }
+#tp-phone .tp-pm.is-take .tp-pm-grab, #tp-phone .tp-pm.is-take [data-pm-close] { display: none; }
+#tp-phone .tp-pm.is-take .tp-pm-back[hidden] { display: inline-flex; }
+#tp-phone .tp-pm.is-take .cn-bar { border-radius: 0; }
+/* At its first level Back reads as the plan's own Back (v1-plan.css .tp-tl-back): outlined, with the word */
+#tp-phone .tp-pm.is-take-root .tp-pm-back { width: auto; gap: 6px; height: 36px; padding: 0 12px 0 8px; border: 2px solid var(--c-ink); border-radius: 0; background: var(--c-surface); color: var(--c-ink); font: inherit; font-weight: var(--fw-bold); font-size: var(--fs-xs); }
+#tp-phone .tp-pm.is-take-root .tp-pm-back::after { content: "Back"; }
+@media (hover: hover) { #tp-phone .tp-pm.is-take-root .tp-pm-back:hover { background: var(--c-ink); color: var(--c-on-dark); } }
+/* On desktop the plan is almost the window's width: the deck keeps a reading width inside it */
+.pv-device #tp-phone .tp-pm.is-take .tp-pm-sort > :not(.v1-so-foot), .pv-device #tp-phone .tp-pm.is-take .v1-so-foot > * { width: 100%; max-width: 36rem; }

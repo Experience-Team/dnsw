@@ -1586,18 +1586,16 @@
   function pmPick(i) {
     var g = stayGrid(); if (!g) return '<p class="tp-empty">Set your days to choose.</p>';
     var need = ilNeed(i), by = {};
-    if (!pickSel || pickSel.iid !== i.id) { var n0 = need === 'two' ? Math.max(2, slotDays(addedItem('i:' + i.id)).length) : 1; pickSel = { iid: i.id, n: n0, c: ilFit(i, g, n0) }; }
-    var n = need === 'two' ? Math.max(2, pickSel.n || 2) : 1, room = need === 'two' ? Math.max(2, longestRun(g)) : 1, ch = ilChoices(i, g, n, true);
+    if (!pickSel || pickSel.iid !== i.id) { var n0 = need === 'two' ? lenPick(i, g, slotDays(addedItem('i:' + i.id)).length || 2) : 1; pickSel = { iid: i.id, n: n0, c: ilFit(asLen(i, n0), g, n0) }; }
+    var n = need === 'two' ? lenPick(i, g, pickSel.n) : 1, ch = ilChoices(asLen(i, n), g, n, true);
     ch.free.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).free.push(c); });
     ch.opts.forEach(function (c) { (by[c.d] = by[c.d] || { free: [] }).opt = c; });
     var cur = pickSel.c && !pickSel.c.reason ? pickSel.c : null;
     var span = []; if (cur) for (var sd = 0; sd < n; sd++) span.push(cur.d + sd);
-    var intro = need === 'two' ? 'It takes ' + numWord(n) + ' free days in a row.' : need === 'full' ? 'It takes a whole free day.' : nightOnly(i) ? 'It fits any day with room for an evening.' : '';
+    var intro = need === 'two' ? (n > 1 ? 'It takes ' + numWord(n) + ' free days in a row.' : 'As a day trip it takes a whole free day, and a long one.') : need === 'full' ? 'It takes a whole free day.' : nightOnly(i) ? 'It fits any day with room for an evening.' : '';
     var h = '<h3 class="v1-pc-h" id="v1-pc-h">' + esc(i.title) + '</h3><p class="v1-pc-p">' + esc(durL(i.dur) || 'Half day') + '.' + (intro ? ' ' + intro : '') + '</p>';
-    // How long a two-days-or-more idea runs (9 Dec 2026, asked for): from two days up to the longest run of free days
-    if (room > 2) h += '<div class="v1-stp v1-pc-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-pc-step="-1" aria-label="One day fewer"' + (n > 2 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
-      '<output class="v1-stp-v" aria-live="polite">' + n + ' days</output>' +
-      '<button type="button" class="v1-stp-b" data-pc-step="1" aria-label="One more day"' + (n < room ? '' : ' disabled') + '>' + window.tpIcons.add + '</button></div>';
+    // How long a two-days-or-more idea runs: Day trip, 1 night or 2 nights (17 Dec 2026, replacing the stepper)
+    h += lenHtml(i, g, n, 'pc');
     h += '<ul class="v1-pc-key" aria-hidden="true"><li><i class="v1-pc-sw is-free"></i>Free</li><li><i class="v1-pc-sw is-opt"></i>Busy: add as an option</li><li><i class="v1-pc-sw is-idea"></i>Ideas</li><li><i class="v1-pc-sw is-match"></i>Match</li></ul>';
     // The weekday row sits under each month's name, as on the page's calendars (30 Nov 2026: it sat above the first month)
     var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>';
@@ -1615,7 +1613,7 @@
     });
     h += '<div class="v1-pc-foot">';
     var tn = cur && !cur.opt ? tightNote(i, cur.d, n, g) : '';   // a day they watch a match in the daytime (13 Dec 2026)
-    h += '<p class="v1-pc-sum" id="v1-pc-sum">' + (cur ? 'Goes on <b>' + esc(cur.when) + '</b>' + (cur.opt ? ' as an option' : '') : 'Tap a day') + (tn ? '<span class="v1-pc-tight">' + esc(tn) + '</span>' : '') + '</p><button type="button" class="v1-pc-ok" data-pc-ok' + (cur ? '' : ' disabled') + '>' + (need === 'two' ? 'Add on these days' : 'Add on this day') + '</button></div>';
+    h += '<p class="v1-pc-sum" id="v1-pc-sum">' + (cur ? 'Goes on <b>' + esc(cur.when) + '</b>' + (cur.opt ? ' as an option' : '') : 'Tap a day') + (tn ? '<span class="v1-pc-tight">' + esc(tn) + '</span>' : '') + '</p><button type="button" class="v1-pc-ok" data-pc-ok' + (cur ? '' : ' disabled') + '>' + (n > 1 ? 'Add on these days' : 'Add on this day') + '</button></div>';
     return h;
   }
   function pmPickDraw(focusSel) {
@@ -1749,6 +1747,29 @@
   function slotDays(it) { var o = []; ((it && it.slots) || []).forEach(function (x) { if (o.indexOf(x.d) < 0) o.push(x.d); }); return o.sort(function (a, b) { return a - b; }); }
   // The longest run of whole free days in the stay: as long as a two-days-or-more idea can be made
   function longestRun(g) { var best = 0, run = 0; g.rows.forEach(function (r) { run = r.am.s === 'free' && r.pm.s === 'free' ? run + 1 : 0; if (run > best) best = run; }); return best; }
+  /* How long a trip of two days or more runs (17 Dec 2026, Mopo: the stepper read as confusing, and there was no way to make it a
+     day trip). One choice of Day trip, 1 night or 2 nights; 1 night is the default, as these places are 1.5 hours or more away.
+     Day trip is offered only when the place is within DAYTRIP_MAX of where they stay (Byron Bay is not), and 2 nights only when
+     three whole days in a row are free. Placeholder copy */
+  var DAYTRIP_MAX = 180;
+  function dayTripOk(i) {
+    var m = ilFastest(i);
+    if (m >= 1e9) { var t = i.times || {}; Object.keys(t).forEach(function (k) { Object.keys(t[k]).forEach(function (q) { if (typeof t[k][q] === 'number') m = Math.min(m, t[k][q]); }); }); }
+    return m <= DAYTRIP_MAX;
+  }
+  function lenOpts(i, g) { if (ilNeed(i) !== 'two') return [1]; var o = dayTripOk(i) ? [1] : []; o.push(2); if (g && longestRun(g) >= 3) o.push(3); return o; }
+  // What they chose, else 1 night, or a day trip when no two days in a row are free
+  function lenPick(i, g, want) { var o = lenOpts(i, g); return o.indexOf(want) > -1 ? want : o[0] === 1 && g && longestRun(g) < 2 ? 1 : o.indexOf(2) > -1 ? 2 : o[0]; }
+  function lenName(n) { return n === 1 ? 'Day trip' : (n - 1) + (n === 2 ? ' night' : ' nights'); }
+  // The idea as the length chosen: a day trip is a full day everywhere it shows (plan, day fullness, Move)
+  function asLen(i, n) { return n === 1 && ilNeed(i) === 'two' ? Object.assign({}, i, { dur: 'Full day', dayTrip: true }) : i; }
+  function lenItem(i, n, c) { var ii = asLen(i, n), it = ilItemFor(ii, c); if (ii.dayTrip) it.kindLabel = 'Day trip' + (c.opt ? ' \u00b7 option' : ''); return it; }
+  function lenHtml(i, g, n, k) {
+    var o = lenOpts(i, g); if (o.length < 2) return '';
+    return '<div class="v1-len" role="group" aria-label="How long">' + o.map(function (m) {
+      return '<button type="button" class="v1-len-b" data-' + k + '-len="' + m + '" aria-pressed="' + (m === n) + '">' + lenName(m) + '</button>';
+    }).join('') + '</div>';
+  }
   // Every place a duration could go: one per day (the first free block for a half day), or per start day for two days or more
   function ilCands(need, g, n, ev) {
     n = Math.max(2, n || 2);
@@ -2313,12 +2334,12 @@
   }
   // Every day of the stay, with the place the idea would take on it: free parts first, busy days as options only when no day is free
   /* An idea of two days or more is a run (17 Dec 2026, Mopo: Kiama read as one day): it starts on the day picked and runs for
-     sortN days, two to the longest run of whole free days, set with the stepper */
-  function sortN(i, g) { return ilNeed(i) !== 'two' ? 1 : Math.max(2, Math.min(Math.max(2, longestRun(g)), (sortSel && sortSel.iid === i.id && sortSel.n) || 2)); }
+     sortN days. How long is chosen as Day trip, 1 night or 2 nights (lenHtml), 1 night by default */
+  function sortN(i, g) { return lenPick(i, g, sortSel && sortSel.iid === i.id ? sortSel.n : 0); }
   function sortDays(i, g) {
     // An event sorts onto its own dates in their days, whatever else is on them (it is only on then)
     if (i.ev) { var eds = evDays(i.ev); return g.rows.map(function (r) { return { d: r.d, cs: eds.indexOf(r.d) > -1 ? [{ d: r.d, when: dayLabel(r.d), ev: true }] : [] }; }); }
-    var n = sortN(i, g), free = n > 1 ? ilCands('two', g, n) : ilAllCands(i, g), opts = free.length ? [] : ilChoices(i, g, n).opts;
+    var n = sortN(i, g), ii = asLen(i, n), free = n > 1 ? ilCands('two', g, n) : ilAllCands(ii, g), opts = free.length ? [] : ilChoices(ii, g, n).opts;
     return g.rows.map(function (r) {
       var on = free.filter(function (x) { return x.d === r.d; });
       return { d: r.d, cs: on.length ? on : opts.filter(function (x) { return x.d === r.d; }) };
@@ -2326,18 +2347,19 @@
   }
   // Why this day: what is free there, anything near it already that day, and how far it is from where they're staying
   function sortWhy(i, c, g) {
-    var row = g.rows.filter(function (r) { return r.d === c.d; })[0], need = ilNeed(i), why;
+    var row = g.rows.filter(function (r) { return r.d === c.d; })[0], need = ilNeed(i), why, tt = ideaTT(i);
     if (i.ev) {
       var n = evDays(i.ev).length, pt = evPart(i.ev.times), p = row && pt ? row[pt] : null;
       return (!row ? 'A busy day' : !p || p.s === 'free' ? roomLine(row) : busyNote(row)) + '. It\u2019s on ' + numWord(n) + ' of your days, ' + i.ev.times + '.';
     }
+    // Made a day trip: say gently that it is a long day there and back
+    if (need === 'two' && !c.opt && c.slots && !c.slots[2]) return 'The whole day is free' + (tt ? '. ' + capFirst(tt.replace(' away from ', ' each way from ')) + ', so it\u2019s a long day. A night there is easier.' : '.');
     if (c.opt) why = (row ? busyNote(row) : 'A busy day') + ', so it goes in as an option';
     else if (need === 'half') { var b = c.slots[0].b; why = row && row[b].pre ? 'Free before kick-off' : roomLine(row); }
     else why = need === 'two' ? capFirst(numWord(slotDays(c).length || 2)) + ' whole days free in a row, so you can stay over' : 'The whole day is free';
     var near = '';
     if (row && i.area && !c.opt) ['am', 'pm', 'ev'].forEach(function (b) { var x = row[b], it = x && x.s === 'used' ? addedItem(x.id) : null; if (!near && it && x.area === i.area) near = it.title; });
     if (near) why += ', and it\u2019s near ' + near;
-    var tt = ideaTT(i);
     return why + '.' + (tt ? ' ' + capFirst(tt) + '.' : '');
   }
   function sortBest(i, g, days) {
@@ -2345,7 +2367,7 @@
     if (i.ev) { var on = days.filter(function (x) { return x.cs.length; }), pt = evPart(i.ev.times);
       var fr = on.filter(function (x) { var r = g.rows.filter(function (z) { return z.d === x.d; })[0]; return r && (!pt || r[pt].s === 'free'); })[0];
       return (fr || on[0] || { cs: [null] }).cs[0]; }
-    var fit = sortN(i, g) > 2 ? null : ilFitFor(i, g);
+    var n = sortN(i, g), fit = ilNeed(i) === 'two' && n !== 2 ? null : ilFitFor(i, g);
     if (fit && (fit.slots || fit.opt)) return fit;
     var d = days.filter(function (x) { return x.cs.length; })[0];
     return d ? d.cs[0] : null;
@@ -2355,6 +2377,13 @@
   function newsList() { var B = window.v1Badge; return B ? B.news().map(addedItem).filter(Boolean) : []; }
   function newTotal() { return newsList().length + (stayGrid() ? pileIdeas().length : 0); }
   function itemDay(it) { if (!it || it.unplaced || !it.day) return null; var d = null; try { d = tp.dayOf(it.day); } catch (e) { d = null; } return d == null || isNaN(d) || d < 0 ? null : d; }
+  /* The sheet's foot (17 Dec 2026, Mopo): the card's main action and Done sit together in a bar pinned to the foot, Done as the
+     secondary button. Done does what the cross does (check 10's Save, renamed here as nothing waits to be saved); the line above
+     them names the latest change, as the Save bar did */
+  function soFoot(main) {
+    return '<div class="v1-so-foot">' + (F.saidText ? '<p class="v1-so-said">' + esc(F.saidText) + '</p>' : '') +
+      '<div class="v1-so-foot-b"><button type="button" class="cn-pill cn-pill--outline v1-so-done" data-pm-save>Done</button>' + (main || '') + '</div></div>';
+  }
   function newHtml() {
     var list = newsList(), h = '<h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">What\u2019s new</h2>';
     var it = list[0], tot = newTotal() + nwSeen, d = itemDay(it), dated = it.kind === 'match' || /^e:/.test(it.id);
@@ -2367,21 +2396,20 @@
     var why = it.unplaced ? (it.fixed ? 'It goes on ' + it.fixed + ' once you set your days.' : 'It goes into a free day once you set your days.')
       : dated ? (it.kind === 'match' ? 'Matches' : 'Events') + ' have a date, so they go straight onto their day. Nothing to sort.'
       : 'It went on a day with room for it. You can move it in Your plan.';
-    h += '<div class="v1-so-fit"><p class="v1-so-fh">' + esc(fh) + '</p><p class="v1-so-why">' + esc(why) + '</p></div>' +
-      '<button type="button" class="v1-pc-ok v1-so-put" data-nw-ok>Got it</button></div></div>';
+    h += '<div class="v1-so-fit"><p class="v1-so-fh">' + esc(fh) + '</p><p class="v1-so-why">' + esc(why) + '</p></div></div></div>';
     h += '<p class="v1-so-acts">' + (d != null ? '<button type="button" class="tp-link" data-nw-day="' + d + '">Go to the day</button>' : '') + '<button type="button" class="tp-link" data-nw-rm>Remove from your plan</button></p>';
-    return h;
+    return h + soFoot('<button type="button" class="v1-pc-ok v1-so-put" data-nw-ok>Got it</button>');
   }
   function newDone() {
     return '<h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">What\u2019s new</h2><div class="v1-so-done"><p class="v1-so-dh">All caught up</p><p class="tp-pm-note">Everything you added is in Your plan.</p>' +
-      '<p><button type="button" class="v1-pc-ok" data-nw-plan>Open your plan</button></p></div>';
+      '<p><button type="button" class="v1-pc-ok" data-nw-plan>Open your plan</button></p></div>' + soFoot('');
   }
   // The next card: another new one, the shortlist (Sort your ideas takes over the sheet), or all caught up
   function nwDraw(leaving) {
     var host = pmBody.querySelector('.tp-pm-new'); if (!host) return;
     function put() {
       if (!newsList().length && pileIdeas().length) {
-        host.classList.remove('tp-pm-new'); F.open.id = 'sort'; F.root = 'sort'; sortSel = null; sortDone = 0; pmKind.textContent = 'Your shortlist';
+        host.classList.remove('tp-pm-new'); F.open.id = 'sort'; F.root = 'sort'; sortSel = null; sortDone = 0;
         host.innerHTML = sortHtml();
       } else host.innerHTML = newsList().length ? newHtml() : newDone();
       var f = host.querySelector('[data-nw-ok], [data-so-put], [data-so-days], [data-nw-plan], #tp-pm-title'); if (f) f.focus({ preventScroll: true });
@@ -2395,31 +2423,32 @@
   }
   function sortHtml() {
     var g = stayGrid(), list = pileIdeas();
-    var h = '<h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">Sort your ideas</h2>';
-    if (!list.length) return h + '<div class="v1-so-done"><p class="v1-so-dh">All sorted</p><p class="tp-pm-note">' +
-      (sortDone ? 'Everything on your shortlist has a day.' : 'Your shortlist is empty. Tap + on an idea in Plan your 3rd half to add it.') + '</p></div>';
+    /* The bar names the idea on top, "Sort Blue Mountains from Katoomba", and how many are left is the heading (17 Dec 2026, Mopo:
+       "Sort your ideas" went) */
+    function hd(t) { return '<h2 class="cn-pp-title" id="tp-pm-title" tabindex="-1">' + esc(t) + '</h2>'; }
+    pmKind.textContent = list.length && g ? 'Sort ' + list[0].title : 'Your shortlist';
+    var h = '';
+    if (!list.length) return hd('All sorted') + '<div class="v1-so-done"><p class="tp-pm-note">' +
+      (sortDone ? 'Everything on your shortlist has a day.' : 'Your shortlist is empty. Tap + on an idea in Plan your 3rd half to add it.') + '</p></div>' + soFoot('');
     /* No days yet (17 Dec 2026): the shortlist still fills from anywhere, but a best fit needs days, so the deck asks for them */
-    if (!g) return h + '<div class="v1-so-done"><p class="v1-so-dh">' + (list.length === 1 ? '1 idea' : list.length + ' ideas') + ' on your shortlist</p>' +
-      '<p class="tp-pm-note">Set your days and each one gets the day it fits best.</p><p><button type="button" class="tp-pill tp-pill--dark" data-so-days>' + window.tpIcons.cal + 'Set your days</button></p></div>';
+    if (!g) return hd((list.length === 1 ? '1 idea' : list.length + ' ideas') + ' on your shortlist') + '<div class="v1-so-done">' +
+      '<p class="tp-pm-note">Set your days and each one gets the day it fits best.</p><p><button type="button" class="tp-pill tp-pill--dark" data-so-days>' + window.tpIcons.cal + 'Set your days</button></p></div>' + soFoot('');
     var i = list[0], days = sortDays(i, g), best = sortBest(i, g, days);
-    var c = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : best, isBest = !!c && sameChoice(c, best);
-    var n = sortN(i, g), room = Math.max(2, longestRun(g)), span = c ? (c.slots ? slotDays(c) : [c.d]) : [];
-    h += '<p class="v1-so-count" id="v1-so-count">' + (list.length === 1 ? 'Last one' : list.length + ' left') + (sortDone ? ' \u00b7 ' + sortDone + ' sorted' : '') + '</p>';
+    var n = sortN(i, g), c = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : best, isBest = !!c && sameChoice(c, best) && (ilNeed(i) !== 'two' || n === 2);
+    var span = c ? (c.slots ? slotDays(c) : [c.d]) : [];
+    h += '<h2 class="cn-pp-title v1-so-head" id="tp-pm-title" tabindex="-1"><span id="v1-so-count">' + (list.length === 1 ? 'Last one to sort' : list.length + ' left to sort') + '</span></h2>' + (sortDone ? '<p class="v1-so-count">' + sortDone + ' sorted</p>' : '');
     h += '<div class="v1-so-deck">' + (list.length > 1 ? '<span class="v1-so-under" aria-hidden="true"></span>' : '') + '<div class="v1-so-card" data-so="' + esc(i.id) + '">';
     // A place (an article's, a fan zone, a pub) has no idea sheet: its card is not a link
     h += (i.place ? '<div class="v1-so-main">' : '<button type="button" class="v1-so-main" data-open="idea:i:' + esc(i.id) + '@' + (c ? c.d : g.a) + '" aria-haspopup="dialog">') + '<span class="ph-img v1-so-img"' + pileImg(i) + ' aria-hidden="true"></span>' +
       '<span class="v1-so-n">' + esc(i.title) + '</span><span class="v1-so-m">' + esc([i.place ? i.kindName : durL(i.dur), i.area && i.area !== 'City' ? i.area : ''].filter(Boolean).join(' \u00b7 ')) + '</span>' + (i.place ? '</div>' : '</button>');
-    if (c) h += '<div class="v1-so-fit"><p class="v1-so-fh">' + (isBest ? 'Best fit: ' : '') + esc(c.when) + (c.opt ? ' as an option' : '') + '</p><p class="v1-so-why">' + esc(sortWhy(i, c, g)) + '</p></div>' +
-      '<button type="button" class="v1-pc-ok v1-so-put" data-so-put>Put on ' + esc(n > 1 ? c.when : dayLabel(c.d)) + '</button>';
+    h += lenHtml(i, g, n, 'so');
+    if (c) h += '<div class="v1-so-fit"><p class="v1-so-fh">' + (isBest ? 'Best fit: ' : '') + esc(c.when) + (c.opt ? ' as an option' : '') + '</p><p class="v1-so-why">' + esc(sortWhy(i, c, g)) + '</p></div>';
     else if (i.ev) h += '<div class="v1-so-fit"><p class="v1-so-fh">Not on during your days</p><p class="v1-so-why">It isn\u2019t on any of the days you\u2019re here now. Remove it, or change your days.</p></div>';
     else h += '<div class="v1-so-fit"><p class="v1-so-fh">Nothing fits yet</p><p class="v1-so-why">' + esc(ilReason(ilNeed(i), g, nightOnly(i))) + '. Make room in Your plan, or leave it for later.</p></div>';
     // Or choose another day: a calendar of only the days they're here (17 Dec 2026, Mopo: the chips read as a date picker), drawn as
     // Choose a day's calendar is, each day with its morning, daytime and night; a day with no room is greyed
     if (days.some(function (x) { return x.cs.length; })) {
-      h += '<p class="v1-so-oh" id="v1-so-oh">' + (n > 1 ? 'Or choose another first day' : 'Or choose another day') + '</p>';
-      if (n > 1 && room > 2) h += '<div class="v1-stp v1-pc-stp" role="group" aria-label="How many days"><button type="button" class="v1-stp-b" data-so-step="-1" aria-label="One day fewer"' + (n > 2 ? '' : ' disabled') + '>' + window.tpIcons.remove + '</button>' +
-        '<output class="v1-stp-v" aria-live="polite">' + n + ' days</output>' +
-        '<button type="button" class="v1-stp-b" data-so-step="1" aria-label="One more day"' + (n < room ? '' : ' disabled') + '>' + window.tpIcons.add + '</button></div>';
+      h += '<p class="v1-so-oh" id="v1-so-oh">' + (n > 1 ? 'Or start on a different day' : 'Or pick a different day') + '</p>';
       var wdRow = '<div class="v1-pc-wd" aria-hidden="true">' + WDN.map(function (w) { return '<span>' + w.slice(0, 2) + '</span>'; }).join('') + '</div>', months = [], mm = null;
       days.forEach(function (x) { var q = dayParts(x.d); if (!mm || mm.mon !== q.mon) { mm = { mon: q.mon, rows: [] }; months.push(mm); } mm.rows.push({ x: x, q: q }); });
       months.forEach(function (m) {
@@ -2434,23 +2463,25 @@
         h += '</div>';
       });
     }
-    h += '</div></div><p class="v1-so-acts">' + (list.length > 1 ? '<button type="button" class="tp-link" data-so-later>Later</button>' : '') + '<button type="button" class="tp-link" data-so-rm>Remove from shortlist</button></p>';
-    return h;
+    h += '</div></div><p class="v1-so-acts">' + (list.length > 1 ? '<button type="button" class="tp-link" data-so-later>Sort later</button>' : '') + '<button type="button" class="tp-link" data-so-rm>Remove from shortlist</button></p>';
+    return h + soFoot(c ? '<button type="button" class="v1-pc-ok v1-so-put" data-so-put>Put on ' + esc(n > 1 ? c.when : dayLabel(c.d)) + '</button>' : '');
   }
   /* Draw the deck again. A card that leaves (put on a day, later, removed) slides out to the left and the next comes in from the
      right, as sideways between equals; the sheet holds its height */
-  function sortDraw(focusSel, leaving) {
+  /* back: the card leaves to the right and the one before comes in from the left (a swipe to the right); from: where a swipe let
+     go, so the card carries on from there */
+  function sortDraw(focusSel, leaving, back, from) {
     var host = pmBody.querySelector('.tp-pm-sort'); if (!host) return;
     function put() {
       host.innerHTML = sortHtml();
       var f = (focusSel && host.querySelector(focusSel)) || host.querySelector('[data-so-put], .v1-so-day:not(:disabled), #tp-pm-title'); if (f) f.focus({ preventScroll: true });
       var card = host.querySelector('.v1-so-card, .v1-so-done');
-      if (leaving && card && !reduce.matches && card.animate) card.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, 0, 0, 1)' });
+      if (leaving && card && !reduce.matches && card.animate) card.animate([{ opacity: 0, transform: 'translateX(' + (back ? -40 : 40) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, 0, 0, 1)' });
     }
     var old = host.querySelector('.v1-so-card');
     if (!leaving || !old || reduce.matches || !old.animate) { put(); return; }
     sortBusy = true;
-    var a = old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-56px) rotate(-3deg)' }], { duration: 200, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
+    var a = old.animate([{ opacity: 1, transform: from || 'none' }, { opacity: 0, transform: back ? 'translateX(160px) rotate(4deg)' : 'translateX(-160px) rotate(-4deg)' }], { duration: from ? 180 : 200, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' });
     a.onfinish = function () { sortBusy = false; put(); };
   }
   function renderBlk(focusSel) {
@@ -2666,10 +2697,10 @@
     tp: tp, phone: phone, reduce: reduce,
     bar: IS.bar({ back: 'data-pm-back', backCls: 'tp-pm-back', kindId: 'tp-pm-kind', close: 'data-pm-close' }),
     render: function (id, opener, stacked, swap) { return openPm(id, opener, stacked, swap); },
-    refresh: function () { notesRefresh(); },
+    refresh: function () { takeSync(); notesRefresh(); },
     // A place, product or idea page has one change, and its button says it (Added to your plan): no Save bar (26 Nov
     // 2026). The days sheet holds its dates until Use these dates, its own button
-    noSave: function (root) { return /^days/.test(root) || /^(poi:|idea:|p:|day:|stay:|move:)/.test(root); },
+    noSave: function (root) { return /^days/.test(root) || root === 'sort' || root === 'new' || /^(poi:|idea:|p:|day:|stay:|move:)/.test(root); },
     behind: function () { return [body, document.getElementById('tp-tl'), document.getElementById('tp-tl-scrim'), phone.querySelector('.v1-tm.is-full'), document.getElementById('v1z-wide')]; },
     layer: '.tp-mapfs:not([hidden])', // a full-screen map (the overview in full screen, Follow day by day)
     // A day's ideas, lent to the sheet over the plan: when the sheet closes they go home, and what was added settles in
@@ -2702,6 +2733,15 @@
     }
   });
   var pm = F.el, pmBody = F.body, pmKind = F.kind, pmSave = F.save, pmScrim = F.scrim, pmBack = F.back;
+  /* Sort your ideas and What's new from the open plan take over the plan's box (17 Dec 2026, Mopo: a sheet over the plan read as
+     a double modal; v1-teams.js stackTake). Back at the top left returns to the plan, as the plan's own Back does; Done in the
+     foot ends sorting. Inside, a drill-down (an idea's details) keeps its usual Back to the level before */
+  function takeOver(opener) { if (tp.stackTake) tp.stackTake(); F.showStacked(opener, true); takeSync(); if (pm.classList.contains('is-take')) F.back.focus({ preventScroll: true }); }
+  function takeSync() { var root = pm.classList.contains('is-take') && !F.history.length; pm.classList.toggle('is-take-root', root); if (root) F.back.setAttribute('aria-label', 'Back to Your plan'); }
+  F.el.addEventListener('click', function (e) {
+    if (!F.el.classList.contains('is-take') || F.history.length || !e.target.closest('[data-pm-back]')) return;
+    e.stopPropagation(); F.close();
+  }, true);
   var said = F.said, saveOff = F.saveOff, pmPush = F.push, pmPop = F.pop, closePm = F.close, pmClearHistory = F.clearHistory, pmLayerBack = F.layerBack, wideModal = F.wide;
   /* Outbound links on a place sheet (27 Nov 2026, sandbox): one link to the place's page on sydney.com (visitnsw.com outside Sydney),
      and Get directions from where they are staying. Both open in a new tab. The real page where one is known (an idea's own url from
@@ -3317,7 +3357,7 @@
       pmBody.scrollTop = 0; pmKind.classList.remove('is-date'); pmKind.textContent = 'New in your plan';
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
-      if (stacked) F.showStacked(opener, true); else F.show(true, true);
+      if (stacked) takeOver(opener); else F.show(true, true);
       tp.say('What\u2019s new, opened.'); notesRefresh();
       return true;
     }
@@ -3325,11 +3365,12 @@
       if (!stayGrid() && !pileIdeas().length) return false;
       if (!swap) { pmClearHistory(); F.root = id; saveOff(); sortSel = null; sortDone = 0; }
       tlIdeasReturn(); F.saidText = ''; F.openerEl = null;
+      pmKind.classList.remove('is-date');
       pmBody.innerHTML = '<div class="plan-modal-body tp-pm-sort">' + sortHtml() + '</div>';
-      pmBody.scrollTop = 0; pmKind.classList.remove('is-date'); pmKind.textContent = 'Your shortlist';
+      pmBody.scrollTop = 0;
       F.open = { id: id, opener: opener && opener.dataset.open };
       if (swap) return true;
-      if (stacked) F.showStacked(opener, true); else F.show(true, true);
+      if (stacked) takeOver(opener); else F.show(true, true);
       tp.say('Sort your ideas, opened.'); notesRefresh();
       return true;
     }
@@ -3495,23 +3536,63 @@
     if (rm) { B.drop(it.id); tp.removeItem(it.id); said(it.title + ' removed from your plan.'); tp.say(it.title + ' removed from your plan.'); nwDraw(true); return; }
     if (dy) { B.drop(it.id); var act = seeDayAct(+dy.dataset.nwDay); if (act) act.fn(); }
   });
+  /* Sort later (17 Dec 2026, Mopo: not sure of the day yet): the card goes to the back of the shortlist and the next comes up.
+     A swipe does the same on a touch screen: to the left, Sort later; to the right, the last card comes back on top. The button
+     stays, for a mouse, the keyboard and anyone who doesn't know to swipe; the card under the top one shows there are more */
+  function sortLater(i, dir, from) {
+    sortSel = null;
+    if (dir > 0) { ilLiked = ilLiked.filter(function (x) { return x !== i.id; }).concat(i.id); tp.say(i.title + ' moved to the back of your shortlist.'); }
+    else { var last = ilLiked[ilLiked.length - 1]; ilLiked = [last].concat(ilLiked.slice(0, -1)); var li = ideaOf(last); tp.say((li ? li.title : 'The last idea') + ', back on top.'); }
+    ilSave(); sortDraw(dir > 0 ? '[data-so-later]' : null, true, dir < 0, from);
+  }
+  (function () {
+    var sw = null, swallow = false;
+    pmBody.addEventListener('pointerdown', function (e) {
+      if (!F.open || F.open.id !== 'sort' || sortBusy || e.button) return;
+      var card = e.target.closest('.v1-so-card'); if (!card || pileIdeas().length < 2) return;
+      sw = { x: e.clientX, y: e.clientY, t: e.timeStamp, card: card, dx: 0, on: false, id: e.pointerId };
+    });
+    pmBody.addEventListener('pointermove', function (e) {
+      if (!sw || e.pointerId !== sw.id) return;
+      var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+      if (!sw.on) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5) { sw.on = true; try { sw.card.setPointerCapture(sw.id); } catch (er) { /* gone */ } }
+        else if (Math.abs(dy) > 10) { sw = null; return; }
+        else return;
+      }
+      sw.dx = dx; sw.card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 40).toFixed(2) + 'deg)';
+    });
+    function up(e) {
+      if (!sw || e.pointerId !== sw.id) return;
+      var s0 = sw; sw = null; if (!s0.on) return;
+      swallow = true; setTimeout(function () { swallow = false; }, 0);
+      var v = Math.abs(s0.dx) / Math.max(1, e.timeStamp - s0.t), go = Math.abs(s0.dx) > 90 || (v > .6 && Math.abs(s0.dx) > 30);
+      var from = s0.card.style.transform; s0.card.style.transform = '';
+      var i = ideaOf(s0.card.dataset.so);
+      if (go && i && e.type === 'pointerup') { sortLater(i, s0.dx < 0 ? 1 : -1, from); return; }
+      if (!reduce.matches && s0.card.animate) s0.card.animate([{ transform: from }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    }
+    pmBody.addEventListener('pointerup', up); pmBody.addEventListener('pointercancel', up);
+    // A swipe that ends over a day or a button is not a tap on it
+    pmBody.addEventListener('click', function (e) { if (swallow) { e.stopPropagation(); e.preventDefault(); swallow = false; } }, true);
+  })();
   // Sort your ideas: a day chip picks where it goes, Put adds it there, Later sends it to the back, Remove takes it out
   pmBody.addEventListener('click', function (e) {
     if (!F.open || F.open.id !== 'sort' || sortBusy) return;
     if (e.target.closest('[data-so-days]')) { var back = F.openerEl || phone.querySelector('#tp-cap [data-view="plan"]'); openDays(false, back); return; }
     var card = pmBody.querySelector('.v1-so-card'), g = stayGrid(); if (!card || !g) return;
     var i = ideaOf(card.dataset.so); if (!i) return;
-    var stp = e.target.closest('[data-so-step]'), day = e.target.closest('[data-so-day]'), putB = e.target.closest('[data-so-put]'), later = e.target.closest('[data-so-later]'), rm = e.target.closest('[data-so-rm]');
+    var stp = e.target.closest('[data-so-len]'), day = e.target.closest('[data-so-day]'), putB = e.target.closest('[data-so-put]'), later = e.target.closest('[data-so-later]'), rm = e.target.closest('[data-so-rm]');
     var days = sortDays(i, g), cur = sortSel && sortSel.iid === i.id && sortSel.c !== undefined ? sortSel.c : sortBest(i, g, days), n0 = sortN(i, g);
     if (stp) {
       // The first day stays if the new length still fits from it; otherwise the nearest first day that does
-      sortSel = { iid: i.id, n: n0 + +stp.dataset.soStep }; var starts = [];
+      if (+stp.dataset.soLen === n0) return;
+      sortSel = { iid: i.id, n: +stp.dataset.soLen }; var starts = [];
       sortDays(i, g).forEach(function (x) { x.cs.forEach(function (cc) { starts.push(cc); }); });
       var at0 = cur ? cur.d : 0;
       sortSel.c = (cur && starts.filter(function (cc) { return cc.d === cur.d; })[0]) || starts.slice().sort(function (a, b) { return Math.abs(a.d - at0) - Math.abs(b.d - at0); })[0] || null;
-      sortDraw('[data-so-step="' + stp.dataset.soStep + '"]');
-      var sb = pmBody.querySelector('[data-so-step="' + stp.dataset.soStep + '"]'); if (sb && sb.disabled) { var ob = pmBody.querySelector('[data-so-step="' + (-stp.dataset.soStep) + '"]'); if (ob) ob.focus({ preventScroll: true }); }
-      tp.say(sortN(i, g) + ' days' + (sortSel.c ? ', ' + sortSel.c.when : '') + '.');
+      sortDraw('[data-so-len="' + stp.dataset.soLen + '"]');
+      tp.say(lenName(sortN(i, g)) + (sortSel.c ? ', ' + sortSel.c.when : '') + '.');
       return;
     }
     if (day) {
@@ -3524,15 +3605,13 @@
       return;
     }
     if (putB && cur) {
-      var nu = i.ev ? evItem(i.ev, cur.d) : ilItemFor(i, cur), line = i.title + ' put on ' + cur.when + (cur.opt ? ' as an option' : '') + '.';
-      sortSel = null; sortDone++; tp.addItem(nu); ilPrune(); render(true); renderBlk(); boRedraw(null, '');
+      var nu = i.ev ? evItem(i.ev, cur.d) : lenItem(i, n0, cur), line = i.title + ' put on ' + cur.when + (cur.opt ? ' as an option' : '') + '.';
+      sortSel = null; sortDone++; tp.addItem(nu, true); ilPrune();   // quiet: the foot names it, so no first-save toast over it (check 11)
+      render(true); renderBlk(); boRedraw(null, '');
       said(line); tp.say(line);
       sortDraw(null, true); return;
     }
-    if (later) {
-      sortSel = null; ilLiked = ilLiked.filter(function (x) { return x !== i.id; }).concat(i.id); ilSave();
-      tp.say(i.title + ' moved to the back of your shortlist.'); sortDraw(null, true); return;
-    }
+    if (later) { sortLater(i, 1); return; }
     if (rm) {
       sortSel = null; ilLiked = ilLiked.filter(function (x) { return x !== i.id; }); ilSave(); renderBlk(); boRedraw(null, '');
       said(i.title + ' taken off your shortlist.'); tp.say(i.title + ' taken off your shortlist.'); sortDraw(null, true);
@@ -3542,21 +3621,21 @@
   pmBody.addEventListener('click', function (e) {
     if (!F.open || F.open.id.indexOf('ideaday:') !== 0) return;
     var iid = F.open.id.slice(8), i = ideaOf(iid), g = stayGrid(); if (!i || !g) return;
-    var dBtn = e.target.closest('[data-pc-day]'), ok = e.target.closest('[data-pc-ok]'), stp = e.target.closest('[data-pc-step]');
-    var pn = (pickSel && pickSel.iid === iid && pickSel.n) || 2;
+    var dBtn = e.target.closest('[data-pc-day]'), ok = e.target.closest('[data-pc-ok]'), stp = e.target.closest('[data-pc-len]');
+    var pn = ilNeed(i) === 'two' ? lenPick(i, g, pickSel && pickSel.iid === iid ? pickSel.n : 0) : 1;
     if (stp) {
       // The start day stays where it is if the new length fits there; otherwise it moves to the nearest run that fits
-      var n2 = Math.max(2, Math.min(Math.max(2, longestRun(g)), pn + +stp.dataset.pcStep)), was = pickSel && pickSel.c, ch2 = ilChoices(i, g, n2, true);
+      var n2 = +stp.dataset.pcLen; if (n2 === pn) return;
+      var was = pickSel && pickSel.c, ch2 = ilChoices(asLen(i, n2), g, n2, true);
       var at = was ? ch2.free.filter(function (c) { return c.d === was.d; })[0] || (was.opt && ch2.opts.filter(function (c) { return c.d === was.d; })[0]) : null;
       var near = was ? ch2.free.slice().sort(function (x, y) { return Math.abs(x.d - was.d) - Math.abs(y.d - was.d); })[0] : ch2.free[0];
       pickSel = { iid: iid, n: n2, c: at || near || (was && ch2.opts.filter(function (c) { return c.d === was.d; })[0]) || ch2.opts[0] || null };
-      pmPickDraw('[data-pc-step="' + stp.dataset.pcStep + '"]');
-      var sb = pmBody.querySelector('[data-pc-step="' + stp.dataset.pcStep + '"]'); if (sb && sb.disabled) pmBody.querySelector('[data-pc-step="' + (-stp.dataset.pcStep) + '"]').focus({ preventScroll: true });
-      tp.say(pickSel.c ? 'Goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') + '.' : '');
+      pmPickDraw('[data-pc-len="' + n2 + '"]');
+      tp.say(lenName(n2) + (pickSel.c ? ', goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') : '') + '.');
       return;
     }
     if (dBtn) {
-      var d = +dBtn.dataset.pcDay, ch = ilChoices(i, g, pn, true), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
+      var d = +dBtn.dataset.pcDay, ch = ilChoices(asLen(i, pn), g, pn, true), fr = ch.free.filter(function (c) { return c.d === d; }), op = ch.opts.filter(function (c) { return c.d === d; })[0];
       var keep = pickSel && pickSel.c && fr.filter(function (c) { return sameChoice(c, pickSel.c); })[0];
       pickSel = { iid: iid, n: pn, c: keep || fr[0] || op || null };
       pmPickDraw('[data-pc-day="' + d + '"]'); tp.say(pickSel.c ? 'Goes on ' + pickSel.c.when + (pickSel.c.opt ? ' as an option' : '') + '.' : '');
@@ -3566,7 +3645,7 @@
       var pc = pickSel.c; pickSel = null;
       // The button adds the idea on the day chosen, wherever the calendar was opened from (9 Dec 2026, from testing: on an
       // idea's card Use this day only changed the suggested day, and people thought they had added it)
-      var nu = ilItemFor(i, pc), line = i.title + ' added to your plan on ' + pc.when + (pc.opt ? ' as an option' : '') + '.';
+      var nu = lenItem(i, pn, pc), line = i.title + ' added to your plan on ' + pc.when + (pc.opt ? ' as an option' : '') + '.';
       var inDay = /^day:/.test(F.root || '');   // from a day's sheet in Your plan: it lands on another day, out of view, so a toast says where (check 11)
       tp.addItem(nu); tp.say(line + ' ' + state.added.length + ' added.');
       closePm();
