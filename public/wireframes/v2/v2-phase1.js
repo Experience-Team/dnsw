@@ -49,10 +49,6 @@
   function nswOf(n) { return matchesOf(n).filter(function (f) { return !f.a; }); }
   function interOf(n) { return matchesOf(n).filter(function (f) { return f.a; }); }
   function kick(f) { return f.k ? f.k + ' Sydney time' : 'Kick-off to be confirmed'; }
-  function setTeam(n) {
-    (state.picked || []).slice().forEach(function (x) { if (x !== n) tp.pickTeam(x); });
-    if (n && (state.picked || []).indexOf(n) < 0) tp.pickTeam(n);
-  }
   function flag(n) { return tp.flag ? tp.flag(n) : ''; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
@@ -123,7 +119,7 @@
     var q = $('v2-p1-quiet'); if (q) q.hidden = !!cur;   // "No team?" only means something before a team is picked
     if (!animate) return;
     // A pick made here: the grid holds still and only what is new (the card and its matches) comes in. From elsewhere: the whole section
-    if (moment) { var f = pick.querySelector('.v2-p1-follow'); if (f) fade(f, { y: 12, ms: 420 }); }
+    if (moment) { var f = pick.querySelector('.v2-p1-follow'); if (f) fade(f, { y: 6, ms: 220 }); }
     else fade(pick, { y: 12, ms: 420 });
   }
   /* ---------- The pick moment (30 Nov 2026; 1 Dec 2026; 3 Dec 2026) ----------
@@ -148,18 +144,23 @@
     var t = e.target.closest('[data-v2-team]');
     if (t) {
       var n = t.getAttribute('data-v2-team'), was = current();
+      // A tap finishes a search just like Enter. Restore the full fan for the next pick.
+      var search = pick.querySelector('.tf-find-in');
+      if (search && search.value) {
+        search.value = '';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+      }
       // Their team again unselects it, as Follow no team does (3 Dec 2026, asked for after testing: a tester tapped Scotland
       // again to unselect it and nothing happened); focus goes back to that team's tile
-      if (n === was) { setTeam(null); if (current() === null && shown === null) renderAll(true); var again = pick.querySelector('[data-v2-team="' + n + '"]'); if (again) again.focus({ preventScroll: true }); clearToast(); return; }
+      if (n === was) { tp.followTeam(null); var again = pick.querySelector('[data-v2-team="' + n + '"]'); if (again) again.focus({ preventScroll: true }); clearToast(); return; }
       moment = true;
-      setTeam(n);                       // the picker's state event redraws every section (a switch redraws twice: no team, then the new one)
+      tp.followTeam(n);
       moment = null;
       if (current() === n) { if (tp.toastHide) tp.toastHide(true); var tile = pick.querySelector('[data-v2-team="' + n + '"]'); if (tile) tile.focus({ preventScroll: true }); toCard(); }   // the grid was redrawn: focus goes to the new tile   // an earlier toast (Follow no team's) no longer says what is true
       return;
     }
     if (e.target.closest('[data-v2-clear]')) {
-      setTeam(null);
-      if (current() === null && shown === null) renderAll(true);
+      tp.followTeam(null);
       focusTitle(); clearToast(); return;
     }
     var fq = e.target.closest('[data-v2-p1-faq]');
@@ -218,7 +219,7 @@
     if (l) bits.push('My last Drop goal landed on ' + l.name + '.');
     return bits.join(' ');
   }
-  window.v2P1 = { shareUrl: shareUrl, shareText: shareText, team: current, setTeam: setTeam };
+  window.v2P1 = { shareUrl: shareUrl, shareText: shareText, team: current, setTeam: tp.followTeam };
   window.addEventListener('storage', function (e) { if (!e.key || /dg-last|tp-pick-v1/.test(e.key)) setTimeout(renderShare, 20); });   // a save made in the game counts here too
 
   /* Drop goal's how-to-play picture is its own small page; a new kit means loading it again. That waits while the game is open over the page
@@ -292,7 +293,7 @@
     if (m) {
       var n = decodeURIComponent(m[1].replace(/\+/g, ' ')).split(',')[0];
       var hit = NAMES.filter(function (x) { return x.toLowerCase() === n.toLowerCase(); })[0];
-      if (hit && current() !== hit) setTeam(hit);
+      if (hit && current() !== hit) tp.followTeam(hit);
     }
   })();
   renderAll(false);

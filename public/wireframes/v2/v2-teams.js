@@ -105,6 +105,9 @@
   function toggle(i) {
     var c = CARDS[i], on = !isPicked(c);
     if (on) state.picked.push(c.name); else state.picked = state.picked.filter(function (n) { return n !== c.name; });
+    return publishPick(c, on);
+  }
+  function publishPick(c, on) {
     save();
     sync2(true);
     var msg = pickLine(c, on);
@@ -397,6 +400,14 @@
   window.v2Picker = {
     state: state, save: function () { save(); }, say: say, esc: esc, teams: TEAMS, reduce: reduce,
     flag: function (n) { return FLAG[n] || ''; },
+    // Replace the whole selection before notifying the map, plan and live region.
+    followTeam: function (name) {
+      if (name && state.picked.length === 1 && state.picked[0] === name) return;
+      var c = TEAMS[name || state.picked[0]];
+      if (!c) return;
+      state.picked = name ? [name] : [];
+      publishPick(c, !!name);
+    },
     pickTeam: function (n) { var c = TEAMS[n]; return c ? toggle(CARDS.indexOf(c)) : ''; },
     toast: toast, toastHide: toastHide, goTo: goTo
   };
