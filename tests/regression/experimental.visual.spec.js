@@ -64,7 +64,12 @@ const SCREENS = {
   // The day the idea was added to: its sheet on a phone, the sidebar on desktop
   'day': async (page) => { await open(page); await page.locator('#pc .v1-pc-d:visible').first().click(); await settle(page); },
   'idea': async (page) => { await toPlan(page); await page.locator('[data-bo-mood="All"]').click(); await page.locator('.v1-bo-main').first().click(); await settle(page); },
-  'match': async (page) => { await toPlan(page); await page.locator('#tp-phone [data-open^="match:"]:visible').first().click(); await settle(page); },
+  // The plan page has no match rows since the board (17 Dec 2026), so the match opens from its day in the open plan
+  'match': async (page) => {
+    await toPlan(page); await page.locator('#tp-tl-toggle').click(); await settle(page);
+    await page.locator('#pc .v1-pc-d:visible', { hasText: '16' }).first().click(); await settle(page);
+    await page.locator('#tp-phone [data-open^="match:"]:visible').first().click(); await settle(page);
+  },
   'share': async (page) => { await open(page); await page.locator('#tp-tl-share').click(); await settle(page); },
 };
 // Pages: taken a screen at a time from the top
