@@ -22,18 +22,11 @@
 /* The matches they picked, on the step */
 .v1-dm { margin: var(--space-3) 0 var(--space-2); }
 .v1-dm-h { margin: 0 0 var(--space-2); font-size: var(--fs-md); font-weight: var(--fw-bold); }
-.v1-dm-l { list-style: none; margin: 0; padding: 0; }
-.v1-dm-l li { display: grid; grid-template-columns: 5.25rem 1fr; column-gap: var(--space-3); padding: 6px 0; border-top: var(--bw-1) solid var(--c-line-soft); font-size: var(--fs-sm); line-height: 1.35; }
+
 .v1-dm-d { font-weight: var(--fw-bold); }
 /* NSW matches picked out: a bolder name and the In NSW tag (the soft tint in the accent went, 11 Dec 2026: the accent means yours) */
-.v1-dm-l li.is-nsw { margin: 0 calc(var(--space-2) * -1); padding-inline: var(--space-2); border-radius: var(--radius-sm); }
-.v1-dm-l li.is-nsw .v1-dm-n { font-weight: var(--fw-bold); }
-.v1-dm-l li.is-nsw { align-items: center; }
+
 .v1-dm-w { color: var(--c-ink-2); white-space: nowrap; }
-.v1-dm-all { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semi); }
-.v1-dm-more { margin-top: 0; }
-.v1-dm-more summary { min-height: 36px; display: flex; align-items: center; font-size: var(--fs-sm); font-weight: var(--fw-semi); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.v1-dm-more[open] summary { margin-top: var(--space-1); }
 
 /* Also on in NSW: the other matches inside their days, and the Newcastle card */
 
@@ -122,5 +115,5 @@
 #tp-phone[data-fc="matches"] .tp-ms { padding-bottom: calc(var(--fc-foot-h, 64px) + var(--space-5)); }
 /* In the Your answers card */
 .tp-fc-body .tp-ms { margin-top: var(--space-2); }
-.v1-away-l { margin: 0; font-size: var(--fs-base); line-height: 1.5; }
+
 .tp-ms-kn { margin: calc(var(--space-2) * -1) 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }

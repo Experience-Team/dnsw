@@ -18,12 +18,11 @@
 .v1p-day.is-filled .v1p-dot { background: var(--c-fill-soft); }
 .v1p-day.is-match .v1p-dot { background: var(--c-ink); color: var(--c-on-dark); }
 .v1p-day.is-open-day .v1p-dot { border-style: dotted; }
-.v1p-day .tp-dc-card { margin: 0; min-width: 0; }
+
 .v1p-stay { list-style: none; padding-bottom: var(--space-4); }
 
 /* Empty days and free days: a dotted border; a free day adds a big plus and Suggest ideas */
-.v1p-day .tp-dc-card.is-free, .v1p-day .tp-dc-card.is-empty { border: 2px dotted var(--c-line-ink); background: transparent; box-shadow: none; }
-.v1p-day .tp-dc-card.is-empty .tp-dc-empty { margin: 0; color: var(--c-ink-2); }
+
 .v1p-free { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-2) 0 var(--space-1); text-align: center; }
 .v1p-plus { width: 56px; height: 56px; fill: none; stroke: var(--c-ink); stroke-width: 1.5; stroke-linecap: round; }
 .v1p-free-t { margin: 0; color: var(--c-ink-2); font-size: var(--fs-md); }

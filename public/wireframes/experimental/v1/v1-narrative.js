@@ -20,7 +20,7 @@
   var sec = document.createElement('section');
   sec.className = 'tp-sec v1-nar'; sec.id = 'v1-nar'; sec.tabIndex = -1; sec.setAttribute('aria-labelledby', 'v1-nar-title');
   var ICO = function (d) { return '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>'; };
-  var I_EXP = ICO('M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9'), I_X = ICO('M3.5 3.5l9 9M12.5 3.5l-9 9'), I_PLUS = ICO('M8 3.5v9M3.5 8h9'), I_MINUS = ICO('M3.5 8h9'), I_DOWN = ICO('M8 3v10M4 9l4 4 4-4');
+  var I_EXP = ICO('M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9'), I_X = ICO('M3.5 3.5l9 9M12.5 3.5l-9 9'), I_PLUS = ICO('M8 3.5v9M3.5 8h9'), I_MINUS = ICO('M3.5 8h9');
   /* Shortlist (18 Dec 2026, Mopo): its yellow bookmarks, shown once something is on it, with how many; Fan zones shortened from
      Fan zones and screenings so the four sit tidily on a phone */
   var SW = [['plan', 'My plan'], ['pile', 'Shortlist'], ['ideas', 'Ideas'], ['fans', 'Fan zones']];
@@ -30,7 +30,6 @@
     '<div class="v1-tm-slot" id="v1-tm-slot"><div class="v1-tm" id="v1-tm" role="group" aria-label="Trip map" tabindex="-1">' +
     '<svg class="v1-tm-base" aria-hidden="true" focusable="false"><g class="v1-tm-world"><path class="v1-tm-land" d="' + BM.land + '"/><path class="v1-tm-lake" d="' + BM.lakes + '"/></g><g class="v1-tm-routes"></g></svg>' +
     '<div class="v1-tm-over"><div class="v1-tm-names" aria-hidden="true"></div><div class="v1-tm-pins"></div></div>' +
-    '<button type="button" class="v1-tm-back" hidden>' + I_DOWN + '<span></span></button>' +
     '<div class="v1-tm-ctl"><button type="button" class="v1-tm-cb" data-tm-full aria-label="Expand the map">' + I_EXP + '</button>' +
     '<button type="button" class="v1-tm-cb" data-tm-zoom="1" aria-label="Zoom in">' + I_PLUS + '</button><button type="button" class="v1-tm-cb" data-tm-zoom="-1" aria-label="Zoom out">' + I_MINUS + '</button></div>' +
     '<button type="button" class="v1-tm-more" data-tm-zoom="1" hidden>Zoom in for more</button></div></div>';
@@ -38,7 +37,7 @@
   pick.parentNode.insertBefore(third, pick); // the days follow the map
   var s1 = sec.querySelector('#v1-nar-s1'), s2 = sec.querySelector('#v1-nar-s2');
   var slot = sec.querySelector('#v1-tm-slot'), box = sec.querySelector('#v1-tm'), svg = box.querySelector('.v1-tm-base'), world = box.querySelector('.v1-tm-world'), routesEl = box.querySelector('.v1-tm-routes'),
-    over = box.querySelector('.v1-tm-over'), namesEl = box.querySelector('.v1-tm-names'), pins = box.querySelector('.v1-tm-pins'), backEl = box.querySelector('.v1-tm-back'), fullBtn = box.querySelector('[data-tm-full]'),
+    over = box.querySelector('.v1-tm-over'), namesEl = box.querySelector('.v1-tm-names'), pins = box.querySelector('.v1-tm-pins'), fullBtn = box.querySelector('[data-tm-full]'),
     moreEl = box.querySelector('.v1-tm-more'), swEl = sec.querySelector('.v1-tm-sw');
 
   var TL = window.tpTripLines, list = TL.list, nswMatches = TL.nswMatches; // the two opening sentences are a shared component (v1-trip-lines.js)
@@ -70,7 +69,7 @@
   var S_MIN = .3, S_MAX = 32, FIT_MAX = 10, EDGE = 24, CTL = 44, NEAR_KM = 40;
   var X0 = px([0, 149.9])[0], X1 = px([0, 152.7])[0], Y0 = px([-32.3, 0])[1], Y1 = px([-34.75, 0])[1];
   var sw = { plan: true, pile: true, ideas: true, fans: false }, cam = null, userMoved = false, full = false, busy = false;
-  var back = null, ownSig = '', lastW = 0, lastH = 0, L = null, P0 = [], pinEls = {}, side = {};
+  var ownSig = '', lastW = 0, lastH = 0, L = null, P0 = [], pinEls = {}, side = {};
   var SPOTS = window.v1FanSpots || [], KINDS = window.v1FanKinds || {};
 
   // The other city's ground, its stops and its dotted route: drawn when it is part of the plan (they stay near it) or has just been
@@ -299,7 +298,7 @@
     var ox = tx, oy = ty, kids = namesEl.children;
     L.names.forEach(function (n, i) {
       var l = n.u - n.w / 2 + ox, t = n.v - n.h / 2 + oy, r = l + n.w, bt = t + n.h, pad = full ? 16 : 8;
-      var cut = l < 4 || r > W - 4 || t < 4 || bt > H - 4 || (r > W - pad - 40 && t < pad + 124) || (back && l < 180 && t < pad + 40);
+      var cut = l < 4 || r > W - 4 || t < 4 || bt > H - 4 || (r > W - pad - 40 && t < pad + 124);
       if (kids[i]) kids[i].style.visibility = cut ? 'hidden' : '';
     });
     // The same for a switched-on pin (an idea, a fan zone or pub) whose name would be cut: its name shows once it is clear of
@@ -397,7 +396,7 @@
     // The pin with its name, as a box on the screen; moved only as far as it takes to clear the margin and the controls
     var sx = W / 2 + (p.w[0] - to.x) * to.s, sy = H / 2 + (p.w[1] - to.y) * to.s, lw = sizeOf('is-' + p.kind, p.label).w + 14;
     var bx = o && o.lab && !o.hide && to.s === cam.s ? [Math.min(-10, o.lab.dx), Math.min(-10, o.lab.dy), Math.max(10, o.lab.dx + lw - 14), Math.max(10, o.lab.dy + 18)] : [-10, -10, lw + 10, 10];
-    var l = EDGE, r = W - EDGE - CTL, t = EDGE + (back ? 28 : 0), b = H - EDGE;
+    var l = EDGE, r = W - EDGE - CTL, t = EDGE, b = H - EDGE;
     var nx = sx, ny = sy;
     if (sx + bx[2] > r) nx = r - bx[2]; if (nx + bx[0] < l) nx = l - bx[0];
     if (sy + bx[3] > b) ny = b - bx[3]; if (ny + bx[1] < t) ny = t - bx[1];
@@ -442,7 +441,6 @@
   tp.narShowOnMap = function (venue) {
     if (!on()) return false;
     if (window.tpView && window.tpView.get() !== 'plan') window.tpView.go('plan');
-    backClear();
     requestAnimationFrame(function () { light(venue, true); scrollTo(swEl, 12); box.focus({ preventScroll: true }); });
     return true;
   };
@@ -520,19 +518,6 @@
     glide(to, 420);
   });
 
-  /* ---- Back to [day]: after Show on map brought them up here. Nothing sets it since the match day blocks left the page
-     (17 Dec 2026); the button and its handling go in the catch-up tidy ---- */
-
-  function backClear() { back = null; backEl.hidden = true; }
-  backEl.addEventListener('click', function () {
-    if (!back) return;
-    var b = back; backClear();
-    var go = function () { body.scrollTo({ top: b.top, behavior: reduce.matches ? 'auto' : 'smooth' }); if (b.opener && b.opener.isConnected) b.opener.focus({ preventScroll: true }); };
-    if (full) setFull(false, go); else go();
-  });
-  // Scrolled back down there themselves: the link has done its job
-  body.addEventListener('scroll', function () { if (!back || full) return; var far = Math.abs(body.scrollTop - back.top); if (far > 200) back.away = true; else if (back.away && far < 80) backClear(); }, { passive: true });
-
   /* ---- Expand and close: the same map, bigger. It grows from where it sits and shrinks back into it ---- */
   var behind = [];
   function setFull(v, then) {
@@ -574,7 +559,7 @@
   function local(e) { var r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function later() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; apply(); }); }
   box.addEventListener('pointerdown', function (e) {
-    if (busy || e.target.closest('.v1-tm-ctl, .v1-tm-back, .v1-tm-more, .v1-tm-sw')) return;
+    if (busy || e.target.closest('.v1-tm-ctl, .v1-tm-more, .v1-tm-sw')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     // On a phone the small map lets one finger scroll the page past it (round 2 testing, 14 Dec 2026); a tap opens it full screen, where it pans and pinches (and so does the plan's Map view)
     if (e.pointerType === 'touch' && !full && !mode) return;
@@ -618,7 +603,7 @@
     var zb = e.target.closest('[data-tm-zoom]');
     if (zb) { userMoved = true; glide(zoomBy(+zb.dataset.tmZoom > 0 ? 1.7 : 1 / 1.7), 240); return; }
     if (e.target.closest('[data-tm-full]')) { setFull(!full); return; }
-    if (e.target.closest('.v1-tm-back, .v1-tm-sw')) return;
+    if (e.target.closest('.v1-tm-sw')) return;
     var pb = e.target.closest('button.v1-tm-pin');
     if (pb) return; // a pin opens the page's own sheet for it (its data-open, or Where you're staying), handled by the page
     // The map itself: a ringed pin is let go; otherwise the small map expands (the icon in its corner says so)
@@ -797,18 +782,4 @@
   phone.addEventListener('tp:state', render);
   render();
   requestAnimationFrame(function () { render(); });
-
-  /* The day's header, stuck under the nav, shows a faint rule under it (3 Dec 2026, Experimental): only while it is stuck,
-     not where it sits in the page, so it never reads as a divider at rest */
-  var dhRaf = 0;
-  function dhStuck() {
-    dhRaf = 0;
-    var bt = body.getBoundingClientRect().top, y = body.scrollTop;
-    phone.querySelectorAll('.v1-nar-dh').forEach(function (h) {
-      var top = parseFloat(getComputedStyle(h).top) || 0, r = h.getBoundingClientRect(), p = h.parentElement.getBoundingClientRect();
-      h.classList.toggle('is-stuck', y > 0 && r.top - bt <= top + .5 && p.top - bt < top - .5 && p.bottom - bt > top + r.height);
-    });
-  }
-  body.addEventListener('scroll', function () { if (!dhRaf) dhRaf = requestAnimationFrame(dhStuck); }, { passive: true });
-  phone.addEventListener('tp:state', function () { if (!dhRaf) dhRaf = requestAnimationFrame(dhStuck); });
 })();

@@ -5,14 +5,14 @@
 /* Add, everywhere it appears */
 #tp-phone .tp-add:not([aria-pressed="true"]) { border: 0; background: var(--v1-tint); }
 /* The switch under a match day, More ideas / More places / Show more */
-#tp-phone .v1-md-tab[aria-pressed="false"] { border: 0; background: var(--v1-tint); }
+
 #tp-phone .v1-nar-blk .tp-blk-more { border: 0; background: color-mix(in srgb, var(--c-ink) 3.5%, transparent); }
 @media (hover: hover) {
-  #tp-phone .tp-add:not([aria-pressed="true"]):hover, #tp-phone .v1-md-tab[aria-pressed="false"]:hover { background: var(--v1-tint-hover); }
+  #tp-phone .tp-add:not([aria-pressed="true"]):hover { background: var(--v1-tint-hover); }
   #tp-phone .v1-nar-blk .tp-blk-more:hover { background: var(--v1-tint); }
 }
 /* Links: a hairline underline in a softer tone; it still says link, without a line under every phrase */
-#tp-phone .tp-link, #tp-phone .tp-out, #tp-phone .v1-nar-b, #tp-phone .tp-dc-name { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+#tp-phone .tp-link, #tp-phone .tp-out, #tp-phone .v1-nar-b { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 /* Containers and tiles: one soft hairline */
 #tp-phone .v1-nar-blk .tp-pcs { border-color: var(--c-line-soft); }
 /* The close cross and the plan bar's button: one hairline */
@@ -23,12 +23,10 @@
 /* The plan bar's Your plan: a soft pill, no outline */
 #tp-phone .tp-tl-exp { border: 0; border-radius: var(--radius-pill); background: var(--v1-tint); }
 /* The All matches filters on Home: a soft track, the chosen segment solid ink, no dividers */
-#tp-phone .tp-seg:not(.v1-md-sw) { border: 0; background: var(--v1-tint); }
-#tp-phone .tp-seg:not(.v1-md-sw) .tp-seg-btn::before { display: none; }
+
 /* The outlined secondary call to action, the venue cards, and the fan map's tabs */
 #tp-phone .tp-home-cta--line { border: 0; background: var(--v1-tint); }
-#tp-phone .v1-fm-tab[aria-pressed="false"] { border-color: transparent; background: var(--v1-tint); }
-#tp-phone .v1-fm-tab[aria-pressed="true"] { border-color: var(--c-btn); }
+
 /* The open plan: the Your answers card is a soft panel, the close cross a soft circle, and the timeline's axis a hairline */
 #tp-phone .tp-tl-panel .tp-fc { border: 0; background: color-mix(in srgb, var(--c-ink) 4%, transparent); }
 #tp-phone .cn-close { border: 0; background: var(--v1-tint); }
@@ -47,7 +45,7 @@
 #tp-phone .tp-chip[aria-pressed="false"] { border-color: transparent; background: var(--v1-tint); }
 @media (hover: hover) { #tp-phone .tp-chip[aria-pressed="false"]:hover { background: var(--v1-tint-hover); } }
 /* A fan zone's or village's kind: a soft label, not a black block that competes with Add */
-#tp-phone .v1-fz-kind { padding: 0 6px; border: 0; background: var(--v1-tint); color: var(--c-ink); font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .08em; line-height: 1.7; }
+
 /* Wide screens: the days answer spans the grid. The months stay stacked everywhere (29 Nov 2026): side by side they were too narrow in the plan panel and the question's column */
 @media (min-width: 900px) {
   .pv-device #tp-phone[data-fc="days"] #tp-pick > #tp-ask { grid-column: 1 / -1; }
@@ -64,7 +62,6 @@
 @media (hover: hover) { .tp-fc-edit:hover { background: color-mix(in srgb, var(--c-ink) 10%, transparent); } }
 
 /* Home's H1 and its one line, under the event strip and above Read before you go (27 Nov 2026) */
-.tp-home-lead { display: flex; flex-direction: column; gap: var(--space-3); }
 
 /* Home on a desktop (29 Nov 2026): the FAQs, the updates sign-up and Going with friends? sit on the page's centre, the same
    centre as the section tabs: heading, intro and the block each centred, the questions themselves still read from the left */

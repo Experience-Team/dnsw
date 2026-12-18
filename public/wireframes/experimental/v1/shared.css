@@ -3138,15 +3138,13 @@ body.cp-page code { font: inherit; }
 .cn-save, .cn-pill, .cn-sheet-title, .cn-day-card, .cn-peek summary { position: relative; }
 
 /* Pick your team: parts that carry an annotation badge need a box to hang it on */
-.tp-count, .tp-fan-caption, .tp-clear, .tp-link, .tp-results-sum, .tp-ticket, .tp-tag, .tp-m-also, .tp-ko, .tp-deck-hint, .tp-ask { position: relative; }
+.tp-count, .tp-fan-caption, .tp-clear, .tp-link, .tp-results-sum, .tp-ticket, .tp-tag, .tp-ko, .tp-deck-hint, .tp-ask { position: relative; }
 
 /* The fan's badge sits in the empty corner inside its frame (the frame clips its sides, and above it is the intro text) */
 .tp-fan2-wrap > .cn-badge { top: -2px; left: 16px; right: auto; z-index: 60; } /* above the cards (each card has a z-index of up to 40), in the hand's top left corner where no card reaches */
 #tp-tl > .cn-badge--tl { top: 8px; left: 8px; z-index: 5; } /* the open plan's note: the sheet's top left corner, inside it, and it stays there as the plan scrolls */
 
 .tp-all-v { font-weight: 400; color: var(--c-ink-2); }
-
-
 
 /* Pick your team: the timeline bar (Figma 213:13100, adapted). A sheet docked over the bottom of the phone: hidden
    (pushed below the phone), collapsed (only the 88px bar shows, the panel waits below the phone's edge) or open (risen
@@ -3198,7 +3196,7 @@ body.cp-page code { font: inherit; }
 .tp-tl-title { font-size: var(--fs-lg-2); font-weight: var(--fw-heavy); letter-spacing: -.01em; }
 .tp-tl-title:focus { outline: none; }
 .tp-tl-title:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-tl-sub { margin-top: 2px; font-size: var(--fs-xs); color: var(--c-ink-2); }
+
 .tp-tl-prompt { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--c-btn); color: var(--c-on-dark); }
 .tp-tl-prompt[hidden] { display: none; }
 .tp-tl-prompt-text { font-size: var(--fs-sm); line-height: 1.35; color: var(--c-on-dark-2); }
@@ -3235,16 +3233,7 @@ body.cp-page code { font: inherit; }
 .tp-tl-mk[aria-pressed="true"] .cn-tl-sym--ticket { box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 4px var(--c-accent), 0 0 0 6px var(--c-line-ink); }
 .tp-tl-mk:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -1px; border-radius: 6px; }
 .tp-tl-detail { position: relative; min-height: 112px; margin-top: var(--space-2); padding: var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md); }
-.tp-tl-hint { font-size: var(--fs-sm); color: var(--c-ink-2); }
-.tp-tl-d-when { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); }
-.tp-tl-d-teams { margin-top: var(--space-1); font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.3; }
-.tp-tl-d-stage { margin-top: 2px; font-size: var(--fs-xs); color: var(--c-ink-2); }
-.tp-tl-d-where { margin-top: var(--space-1); font-size: var(--fs-sm); color: var(--c-ink-2); }
-.tp-tl-watch { margin-top: var(--space-2); padding: var(--space-2); border-radius: var(--radius-sm); font-size: var(--fs-sm); line-height: 1.4; }
-.tp-tl-d-ticket { margin-top: var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-accent-ink); }
-.tp-tl-added { margin-top: var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }
-.tp-tl-added[hidden] { display: none; }
-.tp-tl-later { margin-top: var(--space-3); padding: var(--space-4) var(--space-3); border: var(--bw-2) dashed var(--c-line); border-radius: var(--radius-md); font-size: var(--fs-xs); color: var(--c-ink-2); text-align: center; }
+
 @media (prefers-reduced-motion: reduce) {
   .tp-tl, .tp-tl.is-on, .tp-tl.is-on.is-open { opacity: 0; transition: opacity .15s linear, visibility 0s linear .15s; }
   .tp-tl.is-on, .tp-tl.is-on.is-open { opacity: 1; transition: opacity .15s linear, visibility 0s; }
@@ -3254,14 +3243,12 @@ body.cp-page code { font: inherit; }
 }
 
 /* Timeline: added items (square markers, matches are round), the stay band, the trip line */
-.tp-tl-mk--item .cn-tl-sym--place { width: 22px; height: 22px; border-style: solid; border-color: var(--c-line-ink); background: var(--c-surface); color: var(--c-ink); }
-.tp-tl-mk--item.is-new { opacity: 0; transform: translateY(calc(var(--row, 0) * -28px - 12px)) scale(.5); }
+
 .tp-tl-stay { top: 0; bottom: 38px; background: var(--c-accent-soft); border-inline: var(--bw-1) solid var(--c-accent-line); pointer-events: none; }
 .tp-tl-stay[hidden] { display: none; }
 .tp-tl-dot.is-item { border-radius: 2px; background: var(--c-surface); box-shadow: inset 0 0 0 1.5px var(--c-line-ink); }
 .tp-tl-dot.has-item::after { content: ""; position: absolute; left: 1px; top: -8px; width: 5px; height: 5px; border-radius: 1px; background: var(--c-btn); }
-.tp-tl-d-gap { margin-top: var(--space-2); padding: 2px var(--space-2); font-size: var(--fs-xs); color: var(--c-ink-2); }
-.tp-tl-remove { margin-top: var(--space-1); }
+
 /* An added item travelling to the timeline bar */
 .tp-fly { position: absolute; z-index: 120; width: 12px; height: 12px; border-radius: 3px; background: var(--c-btn); box-shadow: 0 0 0 2px var(--c-surface), 0 4px 10px rgba(0,0,0,.3); pointer-events: none; }
 
@@ -3275,24 +3262,15 @@ body.cp-page code { font: inherit; }
    and scrolls sideways, snapping to each card; a card and most of the next show, so there is always more in view.
    Each card: the place's picture (4:5, a grey block in the wireframe) with In NSW or Interstate on it, when, the match,
    the place, then Add at the foot. Cards in the row share one height, so every Add lines up. */
-.tp-wm-spots { list-style: none; display: flex; gap: var(--space-3); margin: var(--space-3) calc(-1 * var(--space-4)) 0; padding: 0 var(--space-4) var(--space-1); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-4); overscroll-behavior-x: contain; scrollbar-width: none; }
-.tp-wm-spots::-webkit-scrollbar { display: none; }
+
 .tp-ws { flex: none; width: 200px; display: flex; flex-direction: column; scroll-snap-align: start; }
-.tp-ws-text { flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; }
-.tp-ws-media { position: relative; display: block; }
-.tp-ws-img { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: var(--radius-md); background-color: var(--c-fill-soft); }
-.tp-ws-media .tp-tag { position: absolute; top: var(--space-2); left: var(--space-2); max-width: calc(100% - 2 * var(--space-2)); margin: 0; background: var(--c-surface); line-height: 1.25; } /* a long city wraps inside the picture */
-.tp-ws-when { margin-top: var(--space-2); font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); }
-.tp-ws-teams { margin-top: 2px; font-size: var(--fs-base); font-weight: var(--fw-bold); line-height: 1.3; }
-.tp-ws-place { display: flex; flex-direction: column; gap: 2px; margin-top: var(--space-2); }
-.tp-ws-name { font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.3; }
-.tp-ws-meta { font-size: var(--fs-2xs); line-height: 1.35; color: var(--c-ink-2); }
+
+ /* a long city wraps inside the picture */
+
 .tp-ws .tp-add { align-self: flex-start; margin-top: var(--space-3); min-width: 72px; min-height: 36px; font-size: var(--fs-xs); }
 .tp-ws .tp-add::before { inset: 0; }
 /* Add and I have tickets side by side (no team picked, NSW match); they wrap if a label runs long */
-.tp-ws-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.tp-ws-acts .tp-add { margin-top: 0; min-width: 0; padding: 0 10px; }
-.tp-ws-tk { padding: 0 var(--space-2); }
+
 .tp-ico-ticket { aspect-ratio: 1; }
 /* Where to watch supports the plan, so its heading steps down; Suits your 3rd half leads */
 #tp-watch .tp-sec-title { font-size: 1.0625rem; }
@@ -3322,9 +3300,7 @@ body.cp-page code { font: inherit; }
 /* Day chips and the fork: single-choice pills */
 .tp-chip { flex: none; min-height: 36px; padding: 0 var(--space-3); border: var(--bw-2) solid var(--c-line-strong); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
 .tp-chip[aria-pressed="true"] { border-color: var(--c-line-ink); background: var(--c-btn); color: var(--c-on-dark); }
-.tp-chip-tk { font-weight: var(--fw-bold); }
-.tp-tailor { margin-top: var(--space-4); }
-.tp-third-match { margin-top: var(--space-3); font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); }
+
 .tp-grp { margin-top: var(--space-4); font-size: var(--fs-md); font-weight: var(--fw-bold); }
 .tp-pcs { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
 /* Product card: minimal, detail behind a tap */
@@ -3338,11 +3314,7 @@ body.cp-page code { font: inherit; }
 .tp-pc-why { padding: 1px 0; font-size: var(--fs-xs); line-height: 1.35; color: var(--c-ink); border-radius: 3px; transition: box-shadow .6s ease-out; }
 .tp-pc-why.is-updated { animation: tp-glow 1.2s ease-out; }
 @keyframes tp-glow { from { box-shadow: 0 0 0 2px var(--c-accent); } to { box-shadow: 0 0 0 2px rgba(38,102,217,0); } }
-.tp-pc-more { grid-column: 1 / -1; padding: var(--space-2) var(--space-1) var(--space-1); border-top: var(--bw-1) solid var(--c-line-soft); font-size: var(--fs-sm); }
-.tp-pc-more[hidden] { display: none; }
-.tp-pc-more dl { display: grid; grid-template-columns: auto 1fr; gap: 4px var(--space-3); }
-.tp-pc-more dt { font-weight: var(--fw-semi); color: var(--c-ink-2); }
-.tp-pc-more dd { padding: 0 4px; }
+
 .tp-out { display: inline-flex; align-items: center; min-height: 36px; color: var(--c-ink); font-weight: var(--fw-semi); text-decoration: underline; text-underline-offset: 3px; }
 /* New results fade up; reduced motion fades only */
 .tp-wm.is-in, .tp-pc.is-in { animation: tp-in .32s cubic-bezier(.2, .8, .2, 1); }
@@ -3350,30 +3322,24 @@ body.cp-page code { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .tp-wm.is-in, .tp-pc.is-in { animation: tp-fade .15s linear; }
   .tp-pc-why.is-updated { animation: none; }
-  .tp-tl-mk--item.is-new { transform: translateY(calc(var(--row, 0) * -28px)); }
+  
 }
 @keyframes tp-fade { from { opacity: 0; } to { opacity: 1; } }
 /* The question */
 .tp-ask { padding-bottom: var(--space-2); }
 .tp-ask:focus { outline: none; }
-.tp-forks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); } /* one line, three equal parts */
-.tp-forks .tp-fork { min-width: 0; padding: 0 var(--space-2); text-align: center; overflow: hidden; text-overflow: ellipsis; }
-.tp-ask-step { margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--c-surface-2); }
-.tp-ask-guess { font-size: var(--fs-md); line-height: 1.4; }
+ /* one line, three equal parts */
+
 .tp-ask-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-3); }
 .tp-pill { min-height: 36px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--c-btn); color: var(--c-on-dark); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-bold); cursor: pointer; }
 .tp-pill:active { transform: scale(.97); }
-.tp-dates { display: flex; gap: var(--space-3); margin-top: var(--space-3); }
-.tp-date { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); }
-.tp-date input { min-height: 44px; padding: 0 var(--space-2); border: var(--bw-2) solid var(--c-line-strong); border-radius: var(--radius-sm); background: var(--c-surface); font: inherit; font-size: var(--fs-md); color: var(--c-ink); }
-.tp-date input:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
+
 .tp-ask-err { margin-top: var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-danger); }
 .tp-ask-sum { font-size: var(--fs-base); font-weight: var(--fw-bold); }
 /* A section an answer changed: a brief blue wash as it comes into view, then nothing (colour only, no movement) */
 .tp-sec.is-changed { animation: tp-sec-changed 1.8s ease-out; }
 @keyframes tp-sec-changed { 0%, 30% { background-color: #e8f0fc; box-shadow: 0 0 0 var(--space-3) #e8f0fc; } 100% { background-color: rgba(232,240,252,0); box-shadow: 0 0 0 var(--space-3) rgba(232,240,252,0); } }
 .tp-ask-sum .tp-link { font-size: var(--fs-md); }
-.tp-ask-why { font-size: var(--fs-xs); color: var(--c-ink-2); }
 
 /* Pick your team: finding your team. The field and the In NSW toggle share a row; suggestions float over the hand
    (absolute), so the page does not move while typing. */
@@ -3381,8 +3347,7 @@ body.cp-page code { font: inherit; }
 /* Above the hand only while suggestions are open; otherwise a lifted card may rise over the field for a moment */
 .tp-find:has(.tp-find-list:not([hidden])) { z-index: 70; }
 .tp-find-row { display: flex; align-items: flex-end; gap: var(--space-2); }
-.tp-find-field { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.tp-find-label { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); }
+
 .tp-find-in { width: 100%; min-height: 44px; padding: 0 var(--space-3); border: var(--bw-2) solid var(--c-line-strong); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-base); }
 .tp-find-in::placeholder { color: var(--c-ink-3); }
 .tp-find-in:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; border-color: var(--c-line-ink); }
@@ -3402,14 +3367,9 @@ body.cp-page code { font: inherit; }
 .tp-find-none { padding: var(--space-2); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 @media (prefers-reduced-motion: reduce) { .tp-find-list { animation: tp-fade .15s linear; } }
 /* Flags on the cards: with the name, in the fan and on the flipped match cards */
-.tp-card-flag { margin-right: 4px; font-size: var(--fs-lg); line-height: 1; vertical-align: -2px; }
-.tp-face--front .tp-card-flag { margin-right: var(--space-2); font-size: var(--fs-2xl); vertical-align: -4px; }
 
 /* Results: the note for teams that play all their pool matches interstate */
-.tp-results-away { position: relative; margin-top: var(--space-3); padding: var(--space-3); border: var(--bw-1) dashed var(--c-line-strong); border-radius: var(--radius-md); background: var(--c-surface-2); }
-.tp-results-away[hidden] { display: none; }
-.tp-results-away-text { font-size: var(--fs-md); line-height: 1.45; color: var(--c-ink); }
-.tp-results-away .tp-link { min-height: 36px; }
+
 #tp-watch-title:focus { outline: none; }
 
 /* Open timeline, distilled: the mini strip hands over to the axis; suggested dates read as a guess */
@@ -3422,7 +3382,7 @@ body.cp-page code { font: inherit; }
 .tp-tl.is-open .tp-tl-panel { position: relative; z-index: 1; margin-top: calc(66px - var(--tl-bar, 88px)); height: calc(var(--tl-p) + var(--tl-bar, 88px) - 66px); /* its count and the close button end at 59px, so the panel starts at 66px, whatever the bar's height */ }
 .tp-tl-q { font-size: .75rem; font-weight: var(--fw-heavy); line-height: 1; color: var(--c-ink-3); }
 .tp-tl-detail.is-empty { min-height: 0; padding: 0; border: 0; }
-.tp-tl-later { border: 0; padding: var(--space-1) 0 0; text-align: left; }
+
 @media (prefers-reduced-motion: reduce) { .tp-tl-strip, .tp-tl-end, .tp-tl.is-open .tp-tl-strip, .tp-tl.is-open .tp-tl-end { transition: opacity .15s linear; } }
 
 /* Quieter: the hero says once that kick-offs are Sydney time; text in the phone avoids single-word last lines */
@@ -3445,10 +3405,8 @@ body.cp-page code { font: inherit; }
 .tp-pm-full { font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--c-ink-3); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; cursor: not-allowed; }
 .tp-pm-soon { padding: 1px 6px; border: var(--bw-1) dashed var(--c-line-strong); border-radius: var(--radius-sm); font-size: var(--fs-2xs); color: var(--c-ink-2); }
 /* The spot's name and place open its summary */
-.tp-ws-text { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.tp-ws-text .tp-ws-name { text-decoration: underline; text-decoration-color: var(--c-line-strong); text-underline-offset: 3px; }
-.tp-ws-text:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; border-radius: var(--radius-md); } /* inset, so the row's scroll edge never clips it */
-@media (hover: hover) { .tp-ws-text:hover .tp-ws-name { text-decoration-color: currentColor; } }
+
+ /* inset, so the row's scroll edge never clips it */
 
 /* Concepts: the cross, panes, toast fade, reorder and the timeline view. */
 .cn-x { display: block; }
@@ -3746,8 +3704,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 /* At a glance as three cards (19 Nov, Figma 388:6855): stacked on a phone, each led by a big picture, 16px apart;
    the body in the prototype's colours: chalk (the card surface), the colourway, ink. Text on the colourway is ink, as
    white on orange is 3.3:1 (AA needs 4.5:1 at this size). The wireframe keeps to greys. */
-.tp-home-more { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--space-4); font-size: var(--fs-base); }
-.tp-home-more .tp-home-arr { width: 14px; height: 14px; }
+
 /* Articles: a masonry grid, two columns of cards at their own heights (pictures in mixed shapes), 12px apart */
 .tp-reads { columns: 2; column-gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
 .tp-read { break-inside: avoid; margin-bottom: var(--space-4); }
@@ -3799,10 +3756,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-home-foot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .tp-home-foot a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .tp-foot-h { margin: 0 0 var(--space-2); font-size: var(--fs-base); font-weight: var(--fw-semi); }
-.tp-foot-news { display: grid; gap: var(--space-6); }
-.tp-foot-promo p { opacity: .85; }
-.tp-home-foot .tp-foot-btn { display: inline-flex; align-items: center; min-height: 36px; margin-top: var(--space-3); padding: 0 var(--space-5); border: var(--bw-1) solid currentColor; border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: var(--fw-semi); text-decoration: none; }
-@media (hover: hover) { .tp-home-foot .tp-foot-btn:hover { background: rgba(255, 255, 255, .12); } }
+
 .tp-home-foot .tp-foot-ack { margin-top: var(--space-7); padding-top: var(--space-6); border-top: var(--bw-1) solid rgba(255, 255, 255, .25); opacity: .85; }
 .tp-foot-social { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
 .tp-foot-social a, .tp-foot-col a { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--fs-sm); }
@@ -3815,7 +3769,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-faq-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .tp-faq-link:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (min-width: 1024px) {
-  .pv-device #tp-phone .tp-foot-news { grid-template-columns: 1fr 1fr; gap: var(--space-7); }
+  
   .pv-device #tp-phone .tp-foot-cols { grid-template-columns: repeat(4, 1fr); }
 }
 /* Host city sheet (concepts-third-half.js pmCity) */
@@ -3840,15 +3794,13 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 /* Photo row (B2 step 4): 182 x 102 tiles, 8px apart, from 24px in and running off the right edge. Swipes sideways
    (scrollbar hidden), never on its own. Each tile is a button that opens its photo details. 4px of padding top and
    bottom keeps the focus ring inside the row. */
-.tp-photos { display: flex; gap: var(--space-2); margin: -4px 0; padding: 4px var(--space-5); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
-.tp-photos::-webkit-scrollbar { display: none; }
+
 .tp-photo { flex: none; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 120ms ease; }
 .tp-photo:active { transform: scale(.98); }
 .tp-photo:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-photo-img { display: grid; place-items: center; width: 182px; height: 102px; }
-.tp-photo-img::after, .tp-ph-img::after { content: none; }
-.tp-hero-icon { color: var(--c-ink-3); }
-@media (hover: hover) { .tp-photo:hover .tp-photo-img { filter: brightness(.94); } }
+
+.tp-ph-img::after { content: none; }
+
 /* Photo details (B2 step 5): a panel up from the bottom over #111 at 50%; 12px top corners; 20 / 24 / 28 padding. The
    close button and the outlined button are 36px (WCAG 2.2 AA sizing), not the brief's 44px. */
 .tp-ph-scrim { position: absolute; inset: 0; z-index: 130; background: rgba(17, 17, 17, .5); }
@@ -3867,27 +3819,24 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); padding: 0 var(--space-5); }
 .tp-hero-copy > .tp-event { margin-top: calc(var(--space-3) - var(--space-5)); } /* 12px under the slogan: they belong together */
 .tp-hero-title { font-size: 1.9375rem; font-weight: 400; line-height: 1.19; text-transform: uppercase; } /* 31/37, B2; the page script shrinks it if a line would wrap */
-.tp-hero-sub { font-size: var(--fs-lg-2); line-height: 1.4; }
+
 /* The slogan: each sentence on its own line; ?slogan=b swaps in the alternative */
 .tp-slogan-1, .tp-slogan-2 { display: block; width: max-content; white-space: nowrap; } /* one line each, never wrapped */
 :root:not([data-slogan="b"]) .tp-slogan--b, :root[data-slogan="b"] .tp-slogan--a { display: none; }
 .tp-event .tp-count { font-variant-numeric: tabular-nums; }
 /* Pick your teams: down to the hand (the tailor handler). 36px, per the page's AA sizing, not Figma's 44px */
 
-
 /* Pick your team: the fanned hand of team cards (concepts-teams.js). Each card turns about a pivot 460px below its
    foot, so the hand curves; later cards lie on top so every code shows at the top left. Picked cards lift and turn
    dark. A pick takes effect at once; Your matches shows each picked team's card face up (.tp-flip.is-flipped). */
 .tp-pick { padding: 44px var(--space-4) var(--space-5); } /* 44px above the heading (Figma 337:40429), where the peek of the cards sits at the top of the page; 24px below the tap line */
 .tp-pick-title { font-size: 1.75rem; font-weight: var(--fw-heavy); line-height: 1.1; letter-spacing: -.01em; }
-.tp-pick-intro { margin-top: var(--space-2); font-size: var(--fs-base); line-height: 1.45; color: var(--c-ink-2); }
+
 /* The fan's box is sized to the cards, not guessed. Measured from the card geometry (116 x 168, pivot 460px below,
    STEP 6.5, GAP 5): across every drag position the lowest corner visible in the 390px window dips 44px below the
    card baseline, and a picked middle card tops out 203px above it. So the baseline sits 60px up and the box is
    278px tall, leaving about 16px clear above and below. Only the sides clip; the pull on a pick may rise above. */
-.tp-card-code { font-family: var(--font-label); font-size: var(--fs-2xl); font-weight: var(--fw-heavy); line-height: 1; letter-spacing: -.01em; }
-.tp-card-name { margin-top: var(--space-2); font-size: var(--fs-xs); font-weight: var(--fw-semi); line-height: 1.2; }
-.tp-card-meta { margin-top: auto; font-size: var(--fs-2xs); line-height: 1.35; color: var(--c-ink-2); }
+
 .tp-card-tick { display: none; position: absolute; top: 12px; right: 10px; }
 /* TEST: the stacked hand (Figma 282:26254). Four overlapping arcs of six small cards; concepts-teams.js places each
    card (left, top, size, pivot, angle). The box is sized to the hand's real extremes, lifted cards included. */
@@ -3913,7 +3862,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 @media (hover: hover) { .tp-card2:not(.is-picked):hover { background: var(--c-surface-2); } }
 .tp-fan-caption { min-height: 1.4em; margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--c-ink-2); text-align: center; }
 .tp-fan-caption strong { color: var(--c-ink); }
-.tp-chosen-row { display: flex; align-items: center; justify-content: center; margin-top: var(--space-1); min-height: 36px; }
+
 .tp-chosen { font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.4; }
 .tp-clear[hidden], .tp-clear-sep[hidden] { display: none; }
 /* Clear all ends the caption's sentence (18 Nov): a link in running text, sized by its line (AA 2.5.8's inline exception) */
@@ -3923,7 +3872,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 /* Results: one card per pick, side by side, swiped */
 .tp-results-sum { margin-top: var(--space-2); font-size: var(--fs-base); font-weight: var(--fw-semi); line-height: 1.4; }
 .tp-results-sum:focus { outline: none; }
-.tp-results-note { margin-top: var(--space-1); font-size: var(--fs-xs); color: var(--c-ink-2); }
+
 .tp-deck { display: flex; gap: var(--space-3); margin: var(--space-4) calc(var(--space-4) * -1) 0; padding: 4px var(--space-4) var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-4); scrollbar-width: none; }
 .tp-deck::-webkit-scrollbar { display: none; }
 .tp-rcard { flex: none; width: calc(100% - 28px); scroll-snap-align: start; perspective: 1200px; }
@@ -3931,40 +3880,26 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 /* Here for the rugby lists all nine NSW matches: three to a column so the card fits the screen's height, and the card
    grows sideways instead. The deck's own sideways swipe moves through it, so there is no scroll inside a scroll. */
 .tp-deck .tp-rcard--rugby, .tp-deck.is-single .tp-rcard--rugby { width: max-content; }
-.tp-ms--cols { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: 286px; column-gap: var(--space-5); }
-.tp-ms--cols .tp-m { position: relative; }
-.tp-ms--cols .tp-m:nth-child(3n) { border-bottom: 0; }
-.tp-ko--col { grid-row: 1 / -1; align-self: start; margin-top: var(--space-3); padding-left: var(--space-4); border-left: var(--bw-1) solid var(--c-line-soft); }
+
 .tp-flip { position: relative; display: grid; height: 100%; transform-style: preserve-3d; } /* fills the card, so cards side by side end level */
 .tp-flip.is-flipped { transform: rotateY(180deg); }
 .tp-face { grid-area: 1 / 1; border: var(--bw-2) solid var(--c-line-ink); border-radius: var(--radius-face); background: var(--c-surface); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.tp-face--front { display: flex; flex-direction: column; align-items: flex-start; padding: var(--space-5); background: var(--c-btn); border-color: var(--c-line-ink); color: var(--c-on-dark); }
-.tp-face--front .tp-card-code { font-size: 4rem; }
-.tp-face--front .tp-card-name { font-size: var(--fs-xl); }
-.tp-face--front .tp-card-meta { font-size: var(--fs-md); color: var(--c-on-dark-2); }
+
 .tp-face--back { transform: rotateY(180deg); padding: var(--space-4); }
-.tp-back-head { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: var(--bw-1) solid var(--c-line); }
-.tp-back-code { font-family: var(--font-label); flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; background: var(--c-btn); color: var(--c-on-dark); font-size: var(--fs-lg); font-weight: var(--fw-heavy); }
-.tp-rcard--rugby .tp-back-code { background: var(--c-surface-3); color: var(--c-ink); border: var(--bw-2) var(--border-loose) var(--c-line-ink); }
-.tp-back-name { font-size: var(--fs-lg-2); font-weight: var(--fw-bold); line-height: 1.2; }
-.tp-back-meta { margin-top: var(--space-1); font-size: var(--fs-xs); color: var(--c-ink-2); }
+
 .tp-ms { list-style: none; }
 .tp-m { padding: var(--space-3) 0; border-bottom: var(--bw-1) solid var(--c-line-soft); }
-.tp-m-open .tp-m-teams { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--c-line-strong); }
-.tp-m-open:hover .tp-m-teams { text-decoration-color: currentColor; }
-.tp-m-when { font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
-.tp-m-teams { margin-top: var(--space-1); font-size: var(--fs-base); font-weight: var(--fw-bold); line-height: 1.3; }
-.tp-m-where { margin-top: var(--space-1); font-size: var(--fs-sm); color: var(--c-ink-2); }
+
 .tp-tag { font-family: var(--font-label); display: inline-block; margin-top: var(--space-2); padding: var(--space-1) var(--space-2); border: var(--bw-1) solid var(--c-line-ink); border-radius: var(--radius-pill); font-size: var(--fs-2xs); font-weight: var(--fw-semi); }
 /* In NSW on every NSW match (22 Nov): the same pill, compact, so a list can be scanned for NSW at a glance */
 .tp-tag--inline { margin: 0; padding: 1px var(--space-2); line-height: 1.4; white-space: nowrap; vertical-align: 1px; }
-.tc-nsw, .tp-dc-nsw { display: table; margin: var(--space-1) 0 0; }
-.tp-m-also { margin-top: var(--space-1); font-size: var(--fs-xs); color: var(--c-ink-2); }
+.tc-nsw { display: table; margin: var(--space-1) 0 0; }
+
 .tp-ticket { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; margin-bottom: calc(var(--space-3) * -1); font-size: var(--fs-sm); cursor: pointer; }
 .tp-ticket input { flex: none; appearance: none; -webkit-appearance: none; display: grid; place-items: center; width: 20px; height: 20px; margin: 0; border: var(--bw-2) solid var(--c-line-ink); border-radius: var(--radius-sm); background: var(--c-surface); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
 .tp-ticket input:checked { background: var(--c-btn); }
 .tp-ticket input:checked::after { content: ""; width: 10px; height: 5px; margin-top: -2px; border-left: var(--bw-3) solid var(--c-surface); border-bottom: var(--bw-3) solid var(--c-surface); transform: rotate(-45deg); }
-.tp-m.has-ticket .tp-m-teams::after { content: " \00b7  ticket"; font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-accent-ink); }
+
 .tp-ko { margin-top: var(--space-3); font-size: var(--fs-xs); line-height: 1.45; color: var(--c-ink-2); }
 .tp-deck-hint { font-size: var(--fs-xs); color: var(--c-ink-2); }
 
@@ -4088,7 +4023,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .pv-device .pv-phone { height: 100%; }
 .pv-device .pv-page .pv-phone > .cn-phone { width: 100%; max-width: none; height: 100%; border: 0; }
 .pv-device .tp-kbd { display: none !important; }
-.pv-device .cn-field, .pv-device .tp-find-in, .pv-device .tp-date input { font-size: 16px; }
+.pv-device .cn-field, .pv-device .tp-find-in { font-size: 16px; }
 
 /* Pick your team: picking is the action (no See their matches). Tabs once a team is picked, match rows that open a
    match page, the feedback caption, and a pick's matches flying into the timeline bar. */
@@ -4122,19 +4057,18 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-rcard:not(.is-new) .tp-rcard-new { opacity: 0; }
 .tp-rcard.is-new .tp-face { box-shadow: 0 0 0 3px var(--c-flash); transition: box-shadow .6s ease-out; }
 .tp-rcard .tp-face { transition: box-shadow .8s ease-out; }
-.tp-m-moved { margin-top: var(--space-2); font-size: var(--fs-xs); line-height: 1.4; color: var(--c-ink-2); }
-.tp-rcard--added .tp-back-code { background: var(--c-surface); color: var(--c-ink); border: var(--bw-2) solid var(--c-line-ink); }
+
 /* The match page (from All matches): facts, then add the match, a ticket, or either team */
 .tp-pm-match .tp-tag { margin-top: var(--space-2); }
 .tp-pm-v { font-weight: var(--fw-semi); color: var(--c-ink-2); }
 .tp-pm-acts--match { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .tp-pm-on { font-size: var(--fs-base); font-weight: var(--fw-bold); line-height: 1.4; }
-.tp-pm-ticket { margin-top: 0; }
+
 .tp-pm-teams { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-2); }
 .tp-pm-team { min-height: 36px; padding: 0 var(--space-4); border: var(--bw-2) solid var(--c-line-ink); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-md); font-weight: var(--fw-bold); cursor: pointer; }
 .tp-pm-team:active { transform: scale(.97); }
 .tp-pm-team:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-pm-team-on { min-height: 36px; display: flex; align-items: center; font-size: var(--fs-md); font-weight: var(--fw-bold); }
+
 .tp-pm-note { margin-top: var(--space-2); font-size: var(--fs-xs); line-height: 1.4; color: var(--c-ink-2); }
 .tp-pm-said { min-height: 1.4em; margin-top: var(--space-4); font-size: var(--fs-md); font-weight: var(--fw-semi); line-height: 1.4; color: var(--c-ink); }
 
@@ -4144,22 +4078,16 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 @media (hover: hover) { .tp-rugby:hover { transform: rotate(1deg); } }
 .tp-rugby:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
 .tp-rugby[aria-pressed="true"] { border-style: solid; background: var(--c-btn); color: var(--c-on-dark); }
-.tp-rugby-ball { flex: none; width: 22px; height: 14px; border: var(--bw-3) solid currentColor; border-radius: 50%; transform: rotate(-30deg); position: relative; }
-.tp-rugby-ball::after { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; height: 2px; margin-top: -1px; background: currentColor; }
-.tp-rugby[aria-pressed="true"] .tp-rugby-ball { background: var(--c-surface); border-color: var(--c-surface); }
-.tp-rugby[aria-pressed="true"] .tp-rugby-ball::after { background: var(--c-btn); }
+
 /* The swap question: inline, under the button, until answered */
 .tp-under { position: relative; }
-.tp-swap { position: absolute; inset: 0 calc(var(--space-2) * -1) -4px; z-index: 2; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--space-3); border-radius: var(--radius-md); background: var(--c-surface-2); }
-.tp-swap[hidden] { display: none; }
-.tp-swap-q { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1.4; }
-.tp-swap-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
+
 .tp-undo { min-height: 0; margin-left: var(--space-1); padding: 0; font-weight: var(--fw-bold); }
 .tp-undo::after { content: ""; position: absolute; inset: -6px -6px; } /* a 24px+ tap area (AA) without a taller line */
 /* The trip question in the open timeline, and the device note beside it */
-.tp-tl-ask { margin-top: var(--space-2); padding: var(--space-3); border-radius: var(--radius-md); background: var(--c-surface-2); }
+
 .tp-ask-title { font-size: var(--fs-lg); font-weight: var(--fw-heavy); }
-.tp-tl-ask .tp-ask-step { background: var(--c-surface); }
+
 .tp-tl-device { margin-top: var(--space-2); font-size: var(--fs-xs); line-height: 1.4; color: var(--c-ink-2); }
 .tp-tl-foot .tp-tl-device { margin: 0 0 var(--space-2); } /* in the footer, just above Save & share */
 /* Under Suits your 3rd half: the way to the question, then the answer */
@@ -4198,12 +4126,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-stop-src { align-self: flex-start; padding: 0 4px; border: var(--bw-1) solid var(--c-line); border-radius: 3px; font-size: .75rem; font-weight: var(--fw-semi); letter-spacing: .02em; color: var(--c-ink-2); }
 .tp-pm-derived { font-size: var(--fs-xs); color: var(--c-ink-2); }
 /* On the timeline: a longer trip is a solid span across its nights; a clash is hatched */
-.tp-tl-span { position: absolute; top: 8px; bottom: auto; height: 24px; margin-left: 0; display: flex; align-items: center; padding: 0 6px; border-radius: 6px; background: var(--c-btn); color: var(--c-on-dark); transform: none; overflow: hidden; }
-.tp-tl-span.is-new { opacity: 0; transform: scaleX(.6); transform-origin: left center; }
-.tp-tl-span-t { font-size: var(--fs-2xs); font-weight: var(--fw-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tp-tl-span.is-clash { box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 3.5px var(--c-danger); }
-.tp-tl-span:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-tl-mk--item.is-clash .cn-tl-sym--place { border-color: var(--c-danger); }
+
 .tp-tl-clashes { position: absolute; inset: 0; pointer-events: none; }
 .tp-tl-clash { position: absolute; top: 0; bottom: 38px; background: repeating-linear-gradient(135deg, var(--c-danger-soft) 0 3px, transparent 3px 8px); }
 .tp-tl-d-clash { margin-top: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-semi); line-height: 1.4; color: var(--c-danger); }
@@ -4271,34 +4194,16 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-inter-help { margin-top: var(--space-1); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 .tp-tl-rugby { margin-top: var(--space-2); }
 
-.tp-fchip { min-height: 36px; padding: 0 var(--space-3); }
-.tp-fchip-n { font-weight: 500; }
-.tp-fchip[aria-pressed="true"] .tp-fchip-n { color: var(--c-on-dark); }
 /* The city filter as a segmented control: one 36px pill, the chosen city under a sliding dark thumb, a hairline
    between segments while none is chosen */
-.tp-seg { position: relative; display: inline-flex; flex: none; align-items: stretch; gap: 0; height: 36px; padding: 2px; border: var(--bw-2) solid var(--c-line-strong); border-radius: var(--radius-pill); background: var(--c-surface); }
-.tp-seg[hidden] { display: none; }
-.tp-seg-btn { position: relative; z-index: 1; display: inline-flex; align-items: center; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); white-space: nowrap; cursor: pointer; transition: color .2s ease-out; }
-.tp-seg-btn + .tp-seg-btn::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 1px; background: var(--c-fill-soft); transition: opacity .2s ease-out; }
-.tp-seg.has-sel .tp-seg-btn::before { opacity: 0; }
-.tp-seg-btn[aria-pressed="true"] { color: var(--c-on-dark); }
-.tp-seg-btn[aria-pressed="true"] .tp-fchip-n { color: var(--c-on-dark); }
-.tp-seg-btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 1px; }
-.tp-seg-thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: 0; border-radius: var(--radius-pill); background: var(--c-btn); opacity: 0; transition: left .3s cubic-bezier(.3, .4, .3, 1), width .3s cubic-bezier(.3, .4, .3, 1), opacity .2s ease-out; }
-.tp-seg.has-sel .tp-seg-thumb { opacity: 1; }
-@media (hover: hover) { .tp-seg-btn[aria-pressed="false"]:hover { background: var(--c-surface-2); } }
 
 /* Pick your team: why pick (under the heading) and why a ticket is asked (by the tick) */
-.tp-pick-sub { margin-top: var(--space-2); font-size: var(--fs-lg-2); line-height: 1.4; color: var(--c-ink-2); text-wrap: pretty; } /* one line of intro, 18px */
-.tp-ticket-why { margin-top: var(--space-2); font-size: var(--fs-xs); line-height: 1.4; color: var(--c-ink-2); }
-.tp-pm-acts .tp-ticket-why { margin-top: var(--space-1); }
+ /* one line of intro, 18px */
 
 /* Pick your team: the heading row with Find your team as an icon button; the open field lies over the row */
-.tp-pick-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.tp-find-btn { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: var(--bw-2) solid var(--c-line-ink); border-radius: 50%; background: var(--c-surface); color: var(--c-ink); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-.tp-find-btn:active { transform: scale(.96); }
-.tp-find-btn:focus-visible, .tp-find-close:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-@media (hover: hover) { .tp-find-btn:hover, .tp-find-close:hover { background: var(--c-surface-2); } }
+
+.tp-find-close:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (hover: hover) { .tp-find-close:hover { background: var(--c-surface-2); } }
 .tp-util .tp-find { position: absolute; left: 0; right: 0; top: 50%; margin: 0; transform: translateY(-50%); z-index: 70; background: var(--c-surface); }
 .tp-util .tp-find[hidden] { display: none; }
 .tp-util .tp-find-row { align-items: center; gap: var(--space-2); padding-right: 0; }
@@ -4307,7 +4212,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-util .tp-find-list { top: calc(100% + 8px); }
 .tp-util .tp-find-in::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; } /* one cross: the close button beside the field */
 /* The ticket reason on the every-NSW-match card keeps to one column's width, so it never runs across the columns */
-.tp-rcard--rugby .tp-ticket-why { max-width: 220px; }
+
 /* All matches as a tab: the chips sit 16px under the tab bar (not 56px), so the panel reads as part of the tabs */
 .tp-pick:has(+ .tp-all.is-tabbed:not([hidden])) { padding-bottom: 0; }
 
@@ -4339,8 +4244,8 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
    tall (target over 24px, AA); rows step 32px. Teams to be decided keep the neutral marker. */
 .tp-tl-mk { width: 28px; height: 30px; margin-left: -14px; transform: translateY(calc(var(--row, 0) * -32px)); }
 .tp-tl-mk.is-off { transform: translateY(calc(var(--row, 0) * -32px)) scale(.4); }
-.tp-tl-mk--item.is-new { transform: translateY(calc(var(--row, 0) * -32px - 12px)) scale(.5); }
-@media (prefers-reduced-motion: reduce) { .tp-tl-mk.is-off, .tp-tl-mk--item.is-new { transform: translateY(calc(var(--row, 0) * -32px)); } }
+
+@media (prefers-reduced-motion: reduce) { .tp-tl-mk.is-off { transform: translateY(calc(var(--row, 0) * -32px)); } }
 .tp-tl-mk .cn-tl-sym--flags, .cn-tl-sym--flags { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 1.3px; width: auto; height: auto; padding: 1.5px; border: var(--bw-2) solid var(--c-ink-3); border-radius: 5px; background: var(--c-surface); }
 .cn-tl-sym--flags.is-away { border-style: dashed; }
 .cn-tl-sym--flags.is-ticket { border-color: var(--c-line-ink); box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 3.5px var(--c-accent); }
@@ -4361,36 +4266,13 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 
 /* Pick your team: the date slider under the date fields. Track 1 Oct to 13 Nov; the chosen days fill dark; handles
    20px to see, 28px to tap (AA); they snap to days and settle over 120ms (none with reduced motion). */
-.tp-range { margin-top: var(--space-3); }
-.tp-range-track { position: relative; height: 28px; margin: 0 14px; touch-action: none; cursor: pointer; }
-.tp-range-track::before { content: ""; position: absolute; left: -14px; right: -14px; top: 12px; height: 4px; border-radius: 2px; background: var(--c-fill-soft); }
-.tp-range-fill { position: absolute; top: 12px; height: 4px; border-radius: 2px; background: var(--c-btn); transition: left .12s ease-out, width .12s ease-out; }
-.tp-range-h { position: absolute; top: 0; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; outline: none; transition: left .12s ease-out; cursor: grab; }
-.tp-range-h::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--c-surface); border: var(--bw-3) solid var(--c-line-ink); box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .12s ease-out, box-shadow .12s ease-out; }
-.tp-range-h.is-dragging { cursor: grabbing; transition: left .06s linear; }
-.tp-range-h.is-dragging::before { transform: scale(1.15); box-shadow: 0 3px 8px rgba(0,0,0,.25); }
-.tp-range-h:focus-visible::before { box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 4px var(--c-focus); }
-.tp-range.is-unset .tp-range-fill { background: var(--c-fill-mid); }
-.tp-range.is-unset .tp-range-h { opacity: .45; } /* no days set: the handles wait at the ends, faded, so nothing reads as chosen */
-.tp-range.is-unset .tp-range-h:focus-visible { opacity: 1; }
-.tp-range-ends { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-top: 2px; font-size: var(--fs-2xs); color: var(--c-ink-2); white-space: nowrap; }
+
+ /* no days set: the handles wait at the ends, faded, so nothing reads as chosen */
+
 /* Your dates between the ends (18 Nov): a button that opens the date fields, 24px to tap (AA) */
-.tp-range-out { display: inline-flex; align-items: center; gap: 4px; min-width: 0; min-height: 24px; padding: 0 2px; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); cursor: pointer; }
-.tp-range-out-t { overflow: hidden; text-overflow: ellipsis; text-decoration: underline; text-underline-offset: 3px; }
-.tp-range-out:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; border-radius: 2px; }
-.tp-range-out.is-out { color: var(--c-ink); }
-.tp-range-out[aria-expanded="true"] .tp-refine-chev { transform: rotate(180deg); }
+
 /* Activated handle, after Material (18 Nov): a halo behind the knob and the day above it while dragged or keyed */
-.tp-range-h::after { content: ""; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: color-mix(in srgb, var(--c-btn) 16%, transparent); transform: scale(.4); opacity: 0; transition: transform .12s ease-out, opacity .12s ease-out; z-index: -1; pointer-events: none; }
-.tp-range-h.is-dragging::after, .tp-range-h:focus-visible::after { transform: none; opacity: 1; }
-.tp-range-h { z-index: 1; }
-.tp-range-h.is-dragging, .tp-range-h:focus-visible { z-index: 2; }
-.tp-range-tip { position: absolute; left: 50%; bottom: calc(100% + 6px); padding: 3px 7px; border-radius: 4px; background: var(--c-btn); color: var(--c-on-dark); font-size: var(--fs-xs); font-weight: var(--fw-semi); line-height: 1.3; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(calc(-50% + var(--tip-x, 0px)), 4px) scale(.9); transform-origin: 50% 100%; transition: opacity .12s ease-out, transform .12s ease-out; }
-.tp-range-tip::after { content: ""; position: absolute; top: 100%; left: calc(50% - var(--tip-x, 0px)); margin-left: -4px; border: 4px solid transparent; border-top-color: var(--c-btn); }
-.tp-range-tip:empty { display: none; }
-.tp-range-h.is-dragging .tp-range-tip, .tp-range-h:focus-visible .tp-range-tip { opacity: 1; transform: translate(calc(-50% + var(--tip-x, 0px)), 0); }
-.tp-range-mark { position: absolute; top: 7px; width: 1.5px; height: 14px; margin-left: -.75px; background: var(--c-fill-strong); border-radius: 1px; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .tp-range-fill, .tp-range-h, .tp-range-h.is-dragging, .tp-range-h::before, .tp-range-h::after, .tp-range-tip { transition: none; } }
+
 /* Pick your team: Clear timeline asks first. A short sheet stacked over the timeline, as tall as its content. */
 #tp-phone .tp-stack.tp-stack--fit { top: auto; bottom: 0; }
 .tp-cc { padding-bottom: var(--space-5); }
@@ -4402,27 +4284,16 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-cc-acts { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
 /* Pick your team: hold a place on the timeline to drag it to another day. Lifted: it scales up and sits above its
    neighbours with a shadow; the day it would land on is outlined; on release it settles onto the day. */
-.tp-tl-mk--item.is-movable { touch-action: pan-x; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.tp-tl-mk--item.is-lifted { z-index: 5; cursor: grabbing; transition: transform .16s cubic-bezier(.25, .6, .3, 1); transform: translate(var(--dx, 0px), calc(var(--row, 0) * -32px - 6px)) scale(1.18); }
-.tp-tl-mk--item.is-lifted .cn-tl-sym { box-shadow: 0 6px 14px rgba(0,0,0,.28); }
-.tp-tl-mk--item.is-lifted.is-following { transition: none; } /* lifts over 160ms, then follows the finger exactly */
-.tp-tl-mk--item.is-settling { z-index: 5; transform: translate(var(--dx, 0px), calc(var(--row, 0) * -32px)); transition: transform .22s cubic-bezier(.25, .6, .3, 1); }
-.tp-tl-drop { position: absolute; top: 34px; bottom: 30px; width: 40px; margin-left: -20px; border: var(--bw-2) dashed var(--c-line-ink); border-radius: 8px; background: rgba(26,26,26,.04); pointer-events: none; }
-.tp-tl-drop[hidden] { display: none; }
-.tp-tl-drop-t { position: absolute; left: 50%; bottom: -25px; transform: translateX(-50%); padding: 1px 6px; border-radius: 4px; background: var(--c-btn); color: var(--c-on-dark); font-size: var(--fs-2xs); font-weight: var(--fw-semi); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .tp-tl-mk--item.is-settling { transition: none; } .tp-tl-mk--item.is-lifted { transform: translate(var(--dx, 0px), calc(var(--row, 0) * -32px)); } }
+
+ /* lifts over 160ms, then follows the finger exactly */
+
 /* A longer trip's span lifts and drags as a whole, the same way (concepts-teams.js, hold-and-drag) */
-.tp-tl-span.is-movable { touch-action: pan-x; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.tp-tl-span.is-lifted { z-index: 5; cursor: grabbing; transition: transform .16s cubic-bezier(.25, .6, .3, 1); transform: translate(var(--dx, 0px), -4px) scale(1.04); box-shadow: 0 6px 14px rgba(0,0,0,.28); }
-.tp-tl-span.is-lifted.is-following { transition: none; }
-.tp-tl-span.is-settling { z-index: 5; transform: translateX(var(--dx, 0px)); transition: transform .22s cubic-bezier(.25, .6, .3, 1); }
-.tp-tl-drop.is-span { top: 4px; }
-@media (prefers-reduced-motion: reduce) { .tp-tl-span.is-settling { transition: none; } .tp-tl-span.is-lifted { transform: translateX(var(--dx, 0px)); } }
+
 /* Pick your team: team flags (Figma Flag Pack SVGs, 25 x 16). A hairline edge keeps white flags (England, Japan) apart
    from a white ground. Sized to the text where they sit beside a name. */
 .tp-fl { display: inline-block; height: .78em; width: auto; aspect-ratio: 25 / 16; border-radius: 1.5px; outline: .5px solid rgba(0,0,0,.18); outline-offset: -.5px; vertical-align: -.05em; object-fit: cover; }
 .cn-tl-sym--flags .tp-fl { display: block; border-radius: 1px; }
-.tp-find-flag .tp-fl, .tp-card-flag .tp-fl { vertical-align: 0; }
+.tp-find-flag .tp-fl { vertical-align: 0; }
 .tp-tl-teams { margin-top: var(--space-2); }
 .tp-tl-teams[hidden] { display: none; }
 .tp-tl-teams .tp-link { display: inline-flex; align-items: center; }
@@ -4495,7 +4366,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-util-btn:active { transform: scale(.98); }
 .tp-util-btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 @media (hover: hover) { .tp-util-btn:hover { background: var(--c-surface-2); } }
-.tp-util .tp-nsw-sw { margin-left: auto; font-size: var(--fs-sm); }
+
 /* The NSW marker on a card, only with Plays in NSW on: small, outlined, below the flag on the hand (clear of the next
    row), beside the flag in the grid. Nothing is hidden or dimmed. */
 .tp-nsw-mark { display: none; padding: 1px 3px; border: var(--bw-1) solid currentColor; border-radius: 3px; font-family: var(--font-label); font-size: .75rem; font-weight: var(--fw-bold); line-height: 1.1; letter-spacing: .04em; }
@@ -4532,25 +4403,17 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-tl-daysline { margin-top: var(--space-2); font-size: var(--fs-sm); color: var(--c-ink-2); }
 .tp-tl-daysline[hidden] { display: none; }
 /* Hold and drag, its own line above the axis once something can be moved */
-.tp-tl-drag { display: flex; align-items: flex-start; gap: var(--space-2); margin: var(--space-1) 0 var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink); }
-.tp-tl-drag[hidden] { display: none; }
-.tp-tl-drag .tp-ico { flex: none; width: 16px; height: 16px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
 /* No days set: the date slider in place of the Add your days link (concepts-third-half.js, renderDaysLine) */
 .tp-tl-daysline.is-edit { display: block; margin-top: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-2); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md, 8px); }
-.tp-tl-setdays-h { display: block; font-size: var(--fs-md); font-weight: var(--fw-semi); color: var(--c-ink); line-height: 1.3; }
-.tp-tl-setdays-n { display: block; margin-top: var(--space-1); }
-.tp-tl-daysline .tp-range, .tp-tl-daysline .tp-range-ends, .tp-tl-daysline .tp-ask-acts { display: block; }
-.tp-tl-daysline .tp-range-track { display: block; }
-.tp-tl-daysline .tp-range-ends, .tp-tl-daysline .tp-ask-acts--links { display: flex; }
+
+.tp-tl-daysline .tp-ask-acts { display: block; }
+
+.tp-tl-daysline .tp-ask-acts--links { display: flex; }
 .tp-tl-daysline .tp-ask-err { display: block; } /* a span in the line's paragraph */
 /* Going to this match? on each screening card: the question, then Yes and No (32px, as Add). A match they are going to
    shows one card for getting there and back instead of its screenings */
-.tp-ws-going { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
-.tp-ws-going-q { flex-basis: 100%; font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); }
-.tp-ws .tp-ws-going .tp-add { margin-top: 0; min-width: 52px; }
-.tp-ws-go-h { margin-top: var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 1.3; }
-.tp-ws-go-h:focus { outline: none; }
-.tp-ws--going .tp-ws-place { margin-top: var(--space-1); }
+
 /* Where to watch, by evening: one card per evening (two of their matches on one evening share it), the match, then the
    venues in a fair rotation (placeholders, pink with Annotations on), each with Add; then Going to this match? */
 .tp-wcs { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
@@ -4576,8 +4439,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-wv-meta { font-size: var(--fs-xs); line-height: 1.35; color: var(--c-ink-2); }
 .tp-wv-meta strong { color: var(--c-ink); }
 .tp-wv-i .tp-add { flex: none; min-height: 36px; }
-.tp-wc .tp-ws-going .tp-add { min-width: 52px; min-height: 36px; margin-top: 0; }
-.tp-wc--going .tp-wv-meta { margin-top: var(--space-1); }
+
 .tp-blk .tp-wc-m { margin-top: var(--space-2); }
 /* Free days: one short list per day (3 to 5 ideas, More ideas), each tagged with how to get there and how long */
 .tp-fday + .tp-fday { margin-top: var(--space-4); padding-top: var(--space-3); border-top: var(--bw-1) solid var(--c-line-soft); }
@@ -4626,15 +4488,8 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-tl-lteam .tp-fl { width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 1px var(--c-line); object-fit: cover; }
 
 /* Free days on the timeline: a + per free day, a two-line label above it (Free, and how many ideas, or Full) */
-.tp-tl-free { z-index: 1; font: inherit; } /* a button: takes the page font, not the browser's (was Arial in hifi) */
-.tp-tl-free.is-full .tp-tl-free-sym svg { width: 14px; height: 14px; }
-.tp-tl-free-sym { display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--c-line-ink); border-radius: 50%; background: var(--c-surface); color: var(--c-ink); }
-.tp-tl-free-sym svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.tp-tl-free-l { position: absolute; bottom: calc(100% - 2px); left: 50%; transform: translateX(-50%); font-size: .75rem; line-height: 1.15; text-align: center; white-space: nowrap; color: var(--c-ink-2); pointer-events: none; }
-.tp-tl-free.is-full .tp-tl-free-sym { border-style: dashed; color: var(--c-ink-2); }
-.tp-tl-free.is-open .tp-tl-free-sym { border-color: var(--c-btn); background: var(--c-btn); color: var(--c-on-dark); }
-.tp-tl-free.is-open .tp-tl-free-l { font-weight: var(--fw-semi); color: var(--c-ink); }
-.tp-tl-free:hover .tp-tl-free-sym { box-shadow: 0 0 0 3px var(--c-fill-soft); }
+ /* a button: takes the page font, not the browser's (was Arial in hifi) */
+
 /* A free day's ideas, in the sheet stacked over the timeline (16 Nov; they used to open inline under the axis) */
 .tp-tl-ideas[hidden] { display: none; }
 .tp-tl-ideas-h:focus { outline: none; }
@@ -4662,8 +4517,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-idea-get { display: block; margin-top: var(--space-1); }
 .tp-tl-ideas-next { margin-top: var(--space-3); }
 /* An idea added from the sheet: a ghost marker flies to its day, then the marker settles with a ring */
-.tp-tl-ghost { position: absolute; z-index: 1000; pointer-events: none; width: 22px; height: 22px; will-change: transform; }
-.tp-tl-ghost .cn-tl-sym { display: grid; place-items: center; width: 22px; height: 22px; border: var(--bw-2) solid var(--c-line-ink); border-radius: 5px; background: var(--c-surface); color: var(--c-ink); box-shadow: 0 8px 18px rgba(0,0,0,.28); }
+
 .tp-tl-mk.is-landed { z-index: 4; }
 .tp-tl-mk.is-landed .cn-tl-sym { box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 4px var(--c-accent); transition: box-shadow .3s ease-out; }
 
@@ -4799,7 +4653,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 /* Polish pass (15 Nov) */
 .tp-map-nav .tp-link[disabled] { opacity: .5; }
 .tp-blk-more { margin-top: var(--space-3); }
-.tp-tl-free-l { font-size: .75rem; }
+
 .tp-pm-go .cn-pp-facts dd .tp-link { min-height: 0; padding: 0; vertical-align: baseline; } /* inline in a sentence: the 2.5.8 inline exception, so no 36px box pushing the row down */
 .tp-fan2 { transition: transform 520ms cubic-bezier(.45, .05, .25, 1); } @media (prefers-reduced-motion: reduce) { .tp-fan2 { transition: none; } }
 
@@ -4815,7 +4669,7 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 /* Match days anchor the list: more space above, a stronger rule and a larger date; free days stay hairline rows */
 .tp-blk--match { margin-top: var(--space-5); border-top: var(--bw-2) solid var(--c-line-ink); }
 .tp-blk--match .tp-blk-when { font-size: var(--fs-lg-2); }
-p.tp-ws-going { display: block; } p.tp-ws-going .tp-ws-going-q { font-size: var(--fs-sm); } /* one line: Going? and the link to the ticket */
+  /* one line: Going? and the link to the ticket */
 
 .tp-map-jump-a { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 button.tp-map-skip { background: var(--c-surface); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); cursor: pointer; }
@@ -4835,7 +4689,7 @@ button.tp-map-skip { background: var(--c-surface); font: inherit; font-size: var
 .tp-days { padding: var(--space-1) 0 var(--space-3); }
 .tp-days .cn-pp-title { margin: 0; }
 .tp-days-note { margin: 4px 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }
-.tp-days-q { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+
 .tp-days .tp-quick { margin-bottom: var(--space-3); }
 .tp-cal { display: grid; gap: var(--space-4); width: 100%; align-self: stretch; }
 .tp-days > * { align-self: stretch; }
@@ -4965,20 +4819,16 @@ button.tp-map-skip { background: var(--c-surface); font: inherit; font-size: var
 .tp-pm-watch { align-self: stretch; } /* venue lists run the sheet's full width, so every Add lines up */
 
 /* Days sheet: flexible-date chips in one swipeable row, and the slider over the calendar (16 Nov) */
-.tp-days .tp-days-flex { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--space-4) * -1) var(--space-3); padding: 2px var(--space-4) 4px; scrollbar-width: none; }
-.tp-days .tp-days-flex::-webkit-scrollbar { display: none; }
-.tp-days .tp-days-flex .tp-chip { flex: none; white-space: nowrap; }
-.tp-days-range { margin: var(--space-2) 0 var(--space-4); }
-.tp-range-match { position: absolute; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--c-accent); pointer-events: none; z-index: 1; }
+
 /* Marker tooltips (22 Nov, desktop only): the markers take the pointer, with a hit area wider than the dot, and one
    small dark label shows above the marker being hovered */
 .tp-hovertip { position: fixed; z-index: 1000; max-width: 300px; padding: 6px var(--space-2); border-radius: var(--radius-sm); background: #1a1a1a; color: #fff; font: 600 12px/1.35 var(--font-body, system-ui, sans-serif); pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); }
 .tp-hovertip[hidden] { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  .tp-range-match[data-tip], .tp-range-mark[data-tip], .tp-tl-dot[data-tip] { pointer-events: auto; cursor: default; }
-  .tp-range-match[data-tip]::before, .tp-range-mark[data-tip]::before, .tp-tl-dot[data-tip]::before { content: ""; position: absolute; inset: -6px 0; }
+  .tp-tl-dot[data-tip] { pointer-events: auto; cursor: default; }
+  .tp-tl-dot[data-tip]::before { content: ""; position: absolute; inset: -6px 0; }
 }
-.tp-range-match.is-away { box-sizing: border-box; background: var(--c-surface); border: 1.5px solid var(--c-accent); } /* interstate: hollow */
+ /* interstate: hollow */
 
 /* Your days on the page: no Use these dates, so Undo and Reset sit as quiet text links with icons (16 Nov) */
 .tp-ask-acts--links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-4); margin-top: var(--space-2); } /* centred under the centred dates (18 Nov) */
@@ -5020,18 +4870,13 @@ button.tp-map-skip { background: var(--c-surface); font: inherit; font-size: var
 .tp-pm-on { display: flex; align-items: flex-start; gap: var(--space-2); }
 .tp-pm-on .tp-ico { flex: none; width: 18px; height: 18px; margin-top: 3px; }
 .tp-pm-acts--match .tp-pm-add { align-self: stretch; justify-content: center; min-height: 48px; }
-.tp-pm-ticket { justify-content: flex-start; gap: var(--space-3); min-height: 48px; margin: 0; padding: 0 var(--space-4); border: var(--bw-2) solid var(--c-line-ink); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font-size: var(--fs-md); font-weight: var(--fw-bold); transition: background-color .15s ease-out, color .15s ease-out, transform .15s ease-out; }
-.tp-pm-ticket-l { display: inline-flex; align-items: center; gap: var(--space-2); }
-.tp-pm-ticket-l .tp-ico { width: 18px; height: 18px; }
-.tp-pm-ticket input:focus-visible { outline: none; }
+
 .tp-pm-ticket:has(input:focus-visible) { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-pm-ticket:active { transform: scale(.98); }
+
 .tp-pm-ticket:has(input:checked) { background: var(--c-btn); border-color: var(--c-btn); color: var(--c-on-dark); }
-.tp-pm-ticket input:checked { background: var(--c-surface); border-color: var(--c-surface); }
-.tp-pm-ticket input:checked::after { border-color: var(--c-btn); }
+
 @media (hover: hover) { .tp-pm-ticket:not(:has(input:checked)):hover { background: var(--c-surface-2); } }
-@media (prefers-reduced-motion: reduce) { .tp-pm-ticket:active { transform: none; } }
-.tp-pm-acts--match .tp-ticket-why { margin-top: calc(var(--space-1) * -1); }
+
 .tp-pm-match .tp-pm-acts--match + .cn-pp-h { margin-top: var(--space-6); }
 .tp-pm-teams { align-self: stretch; align-items: stretch; } /* the sheet body shrink-wraps its children */
 .tp-pm-team { display: flex; align-items: center; gap: var(--space-2); width: 100%; text-align: left; }
@@ -5123,67 +4968,19 @@ span.tp-map-arrow { display: block; }
    inside a card, 24px between cards. */
 .tp-dc { margin: var(--space-4) 0 0; }
 .tp-dc[hidden] { display: none; }
-.tp-dc-strip { position: sticky; top: var(--dc-top, 0px); z-index: 2; margin: 0 calc(var(--space-4) * -1); padding: var(--space-2) var(--space-4); background: var(--c-surface); }
-.tp-dc-strip-h { margin: 0 0 var(--space-1); font-size: var(--fs-2xs); font-weight: var(--fw-semi); color: var(--c-ink-2); }
-.tp-dc-days { display: flex; gap: var(--space-1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px; margin: -4px; } /* room for the focus outline and a clash ring */
-.tp-dc-days::-webkit-scrollbar { display: none; }
-.tp-dc-day { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 36px; height: 36px; padding: 0; border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-semi); line-height: 1; cursor: pointer; }
-.tp-dc-day-n { font-variant-numeric: tabular-nums; }
-.tp-dc-day-m { display: flex; align-items: center; gap: 2px; height: 6px; }
-.tp-dc-ball { display: none; width: 8px; height: 5px; border-radius: 50%; background: currentColor; }
-.tp-dc-day.is-match .tp-dc-ball { display: block; }
-.tp-dc-day.is-away .tp-dc-ball { background: none; box-shadow: inset 0 0 0 1px currentColor; }
-.tp-dc-dot { width: 5px; height: 5px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; }
-.tp-dc-day.is-filled .tp-dc-dot { background: currentColor; }
-.tp-dc-day.is-current { border-color: var(--c-btn); background: var(--c-btn); color: var(--c-on-dark); }
+
+ /* room for the focus outline and a clash ring */
+
 /* A day whose matches clash (20 Nov): the red ring the plan bar's strip uses */
 /* The day asked for is outside your days (See your match day, 20 Nov): said above the strip */
 .tp-dc-out { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
-.tp-dc-day.is-clash { box-shadow: 0 0 0 1.5px var(--c-surface), 0 0 0 3px var(--c-danger); }
-.tp-dc-mclash, .tp-pm-clash { margin: calc(var(--space-2) * -1) 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-danger); }
+
+.tp-pm-clash { margin: calc(var(--space-2) * -1) 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-danger); }
 .tp-pm-clash { margin: var(--space-3) 0 0; }
 /* Matches in several cities, none at the same time: said, quieter, with no ring (20 Nov) */
-.tp-dc-mclash.is-quiet { color: var(--c-ink-2); }
-.tp-dc-day:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-dc-cards { display: flex; flex-direction: column; gap: var(--space-6); margin-top: var(--space-3); }
-.tp-dc-card { padding: var(--space-4); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-sm); background: var(--c-surface); }
-.tp-dc-h { margin: 0 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1.3; }
-.tp-dc-h:focus { outline: none; }
-.tp-dc-h:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-dc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.tp-dc-it, .tp-dc-m, .tp-dc-night { display: flex; gap: var(--space-3); align-items: flex-start; }
-.tp-dc-it.is-flash { box-shadow: 0 0 0 2px var(--c-accent); border-radius: var(--radius-sm); transition: box-shadow .6s ease-out; }
-.tp-dc-img { flex: none; width: 56px; height: 56px; border-radius: var(--radius-sm); }
-.tp-dc-img::after { content: none; }
-.tp-dc-m { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--c-surface-2, rgba(0, 0, 0, .04)); }
+
 .tp-dc-flags { flex: none; display: flex; gap: 2px; padding-top: 3px; }
 .tp-dc-flags svg, .tp-dc-flags img { width: 20px; height: auto; }
-.tp-dc-it-b, .tp-dc-m-b { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1; }
-.tp-dc-name { padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-base); font-weight: var(--fw-semi); line-height: 1.3; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.tp-dc-name:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-dc-nm { font-weight: var(--fw-semi); }
-.tp-dc-type, .tp-dc-where { font-size: var(--fs-xs); color: var(--c-ink-2); }
-.tp-dc-time { font-size: var(--fs-sm); color: var(--c-ink); }
-.tp-dc-tk { font-size: var(--fs-xs); color: var(--c-ink-2); }
-.tp-dc-tk.is-on { color: var(--c-ink); font-weight: var(--fw-semi); }
-.tp-dc-clash { font-size: var(--fs-xs); color: var(--c-ink); }
-.tp-dc-acts { display: flex; gap: var(--space-4); margin-top: var(--space-1); }
-.tp-dc-act { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 24px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-semi); cursor: pointer; }
-.tp-dc-act span { text-decoration: underline; text-underline-offset: 3px; }
-.tp-dc-act .tp-ico, .tp-dc-act svg { width: 16px; height: 16px; flex: none; }
-.tp-dc-act[aria-expanded="true"] span { text-decoration-thickness: 2px; }
-.tp-dc-act:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-dc-move { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
-.tp-dc-move-h { flex-basis: 100%; margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--c-ink-2); }
-.tp-dc-move-none { margin: var(--space-2) 0 0; font-size: var(--fs-xs); color: var(--c-ink-2); }
-.tp-dc-empty { margin: 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
-.tp-dc-ideas { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; margin-top: var(--space-3); padding: 0 var(--space-4); border: var(--bw-2) solid var(--c-line-ink); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
-.tp-dc-ideas .tp-ico, .tp-dc-ideas svg { width: 16px; height: 16px; flex: none; }
-.tp-dc-ideas:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-dc-run-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-.tp-dc-run-acts .tp-dc-ideas { margin-top: var(--space-3); }
-.tp-dc-run-acts .tp-link { margin-top: var(--space-3); }
-@media (prefers-reduced-motion: reduce) { .tp-dc-it.is-flash { transition: none; } }
 
 /* Polish (16 Nov): the top of the open timeline in fewer lines. The title row no longer sticks (only the plan bar and the
    day strip stay put); Change teams sits on it, on the right; the instruction line is gone (the cards' names are links) */
@@ -5191,7 +4988,7 @@ span.tp-map-arrow { display: block; }
 .tp-tl-head .tp-tl-teams { flex: none; margin: 0; }
 .tp-tl-head .tp-tl-teams .tp-link { min-height: 24px; }
 .tp-dc { margin-top: 0; }
-.tp-dc-strip { padding-top: var(--space-3); } /* 12px under the dates line, as the title row is above it */
+ /* 12px under the dates line, as the title row is above it */
 
 /* 17 Nov: the hero's closing line is the Pick your teams section's heading. It keeps the hero line's look (18px,
    regular) and its place: 24px under the event line, as it was inside the hero */
@@ -5203,7 +5000,6 @@ span.tp-map-arrow { display: block; }
    Plays in NSW (a 320 phone), the switch wraps to the left edge under Find rather than hanging on the right */
 .tp-pick-lead, .tp-pick #tp-util { margin-inline: calc(var(--space-5) - var(--space-4)); }
 .tp-pick #tp-util { margin-top: var(--space-5); row-gap: var(--space-3); container-type: inline-size; }
-@container (max-width: 335px) { .tp-pick #tp-util .tp-nsw-sw { margin-left: 0; } }
 
 /* Skip the map (22 Nov, phones too since 23 Nov): hidden until a keyboard reaches it, everywhere. A finger or mouse
    scrolls past the map; a keyboard reaches the link first and it shows over the map's top left corner (no offsets,
@@ -5227,15 +5023,12 @@ span.tp-map-arrow { display: block; }
 .cn-phone > .cn-body #tp-ask:not([hidden]), #tp-ask:not([hidden]) { margin: var(--space-5) 0 0; padding: 0; border-radius: 0; background: none; }
 #tp-ask .tp-ask-title { font-size: var(--fs-base); line-height: 1.3; font-weight: var(--fw-bold); letter-spacing: 0; }
 #tp-ask .tp-sec-note { margin-top: var(--space-2); font-size: var(--fs-sm); }
-#tp-ask .tp-dates { margin-top: var(--space-1); }
+
 /* Every date field (the page, the days sheet, the timeline) is 36px tall. Every date picker leads with the slider
    (18 Nov); the fields wait under Type your dates, so hidden must win over display: flex */
-.tp-date input { box-sizing: border-box; height: 36px; min-height: 36px; }
-.tp-dates[hidden] { display: none; }
-.tp-tl-daysline .tp-dates:not([hidden]) { display: flex; }
-.tp-days .tp-days-range { margin-bottom: 0; }
+
 .tp-days .tp-ask-acts--links { margin-top: var(--space-1); }
-.tp-days .tp-dates { margin: var(--space-1) 0 0; }
+
 .tp-days .tp-cal { margin-top: var(--space-4); }
 
 /* ==========================================================================================================
@@ -5258,9 +5051,9 @@ span.tp-map-arrow { display: block; }
   .pv-device #tp-phone .tp-hero-copy { order: -1; padding: 0; gap: var(--space-6); }
   .pv-device #tp-phone .tp-hero-copy > .tp-event { margin-top: calc(var(--space-3) - var(--space-6)); }
   .pv-device #tp-phone .tp-hero-title { font-size: 3rem; line-height: 1.1; }
-  .pv-device #tp-phone .tp-hero-sub { font-size: 1.25rem; max-width: 30rem; }
-  .pv-device #tp-phone .tp-photos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: 0; padding: 0; overflow: visible; }
-  .pv-device #tp-phone .tp-photo-img { width: 100%; height: auto; aspect-ratio: 182 / 102; }
+  
+  
+  
 
   /* Pick your teams: the lead and the Find / Grid / Plays in NSW row on the left, the hand beside them; the tabs and
      the match cards below, across the main column */
@@ -5354,7 +5147,7 @@ span.tp-map-arrow { display: block; }
    (AA), a 14px icon, faint until hovered, focused or open. Its small menu drops from it: Switch prototype, then Reset
    prototype. A reviewer tool, not part of the design */
 /* In the bar, the reviewer tools sit at the logo block's right end, clear of the logo; the menu opens under the bar */
-#tp-phone .tp-top .tp-dev-set, #tp-phone .tp-top .tp-dev-rev { top: 50%; left: auto; right: var(--space-1); transform: translateY(-50%); color: var(--rwc-black); }
+#tp-phone .tp-top .tp-dev-set { top: 50%; left: auto; right: var(--space-1); transform: translateY(-50%); color: var(--rwc-black); }
 #tp-phone .tp-top .tp-dev-menu { top: calc(100% + var(--space-1)); left: var(--space-1); }
 .tp-dev-set { position: absolute; top: 2px; left: 2px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--c-ink-2); opacity: .45; cursor: pointer; transition: opacity var(--dur-micro) var(--ease-out); }
 .tp-dev-set svg { width: 16px; height: 16px; }
@@ -5442,8 +5235,6 @@ span.tp-map-arrow { display: block; }
 
 /* I have tickets on the plan's match cards (19 Nov): the team cards' 64px box, beside the match text, top-aligned; the
    orange ring needs the card's own colour for its 1px gap */
-.tp-dc-m.has-tix { align-items: flex-start; }
-.tp-dc-tix { align-self: center; box-shadow: 0 0 0 1px var(--c-surface-2, #f2f2f2), 0 0 0 2.5px var(--tth-color-orange, #ff4802); }
 
 /* Home on the desktop website, polished (19 Nov). One content edge: the hero picture, the sections, the map and the
    Drop goal picture all align to the page column; the footer runs edge to edge like the header. Where the phone stacks
@@ -5496,13 +5287,9 @@ span.tp-map-arrow { display: block; }
 #tp-stage:not(.has-notes) .tp-out[href="#"] { display: none !important; } /* the FAQs show again since their answers came (22 Nov) */
 
 /* B3 (21 Nov, F-051): under the last match day while no days are set, what setting them unlocks */
-.tp-dc-stay { padding: var(--space-4); border: var(--bw-1) dashed var(--c-line); border-radius: var(--radius-sm); }
-.tp-dc-stay-p { margin: 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
-.tp-dc-stay-p strong { display: block; margin-bottom: var(--space-1); font-size: var(--fs-base, 1rem); color: var(--c-ink); }
-.tp-dc-stay .tp-dc-ideas { margin-top: var(--space-3); }
 
 /* Stage D (21 Nov, F-048): a day whose matches are all interstate says so under its heading; plain text, nothing to press */
-.tp-dc-away { margin: var(--space-1) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
+
 .tp-tl-value.is-tight { font-size: var(--fs-md); } /* Stage D: a long count steps down a size rather than cut off (check 6) */
 .tp-tl-value.is-tighter { font-size: var(--fs-sm); }
 .tp-tl-value.no-teams .tp-tl-vteams { position: absolute; width: 1px; height: 1px; overflow: hidden; min-height: 0; clip-path: inset(50%); white-space: nowrap; } /* still read out */
@@ -5550,35 +5337,26 @@ span.tp-map-arrow { display: block; }
 .tp-fc-prog { display: flex; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .tp-fc-prog li { flex: 1; height: 4px; border-radius: var(--radius-pill); background: var(--c-fill-soft); transition: background-color var(--dur-small) var(--ease-out); }
 .tp-fc-prog li.is-done, .tp-fc-prog li.is-on { background: var(--c-btn); }
-.tp-fc-h, .tp-fc-ah { margin: var(--space-4) 0 0; font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: 1.25; }
-.tp-fc-ah { margin-top: 0; }
-.tp-fc-h:focus, .tp-fc-ah:focus { outline: none; }
-.tp-fc-h:focus-visible, .tp-fc-ah:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.tp-fc-h { margin: var(--space-4) 0 0; font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: 1.25; }
+
+.tp-fc-h:focus { outline: none; }
+.tp-fc-h:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
 .tp-fc-note { margin: var(--space-2) 0 0; font-size: var(--fs-base); color: var(--c-ink-2); }
 #tp-phone[data-fc="teams"] #tp-util { margin-top: var(--space-5); }
 /* Tickets: one option per match, the tick showing once pressed; No tickets yet first, as the "none" answer */
-.tp-fc-tix { display: grid; gap: var(--space-2); margin-top: var(--space-5); }
-.tp-fc-opt { display: grid; grid-template-columns: 20px 1fr; column-gap: var(--space-3); align-items: center; width: 100%; min-height: 36px; padding: var(--space-2) var(--space-3); border: var(--bw-1) solid var(--c-line-strong); border-radius: var(--radius-md); background: var(--c-surface); color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
-.tp-fc-opt .tp-fc-tick { grid-row: 1 / span 2; width: 20px; height: 20px; padding: 3px; box-sizing: border-box; border: var(--bw-1) solid var(--c-line-strong); border-radius: var(--radius-sm); color: transparent; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
-.tp-fc-opt[aria-pressed="true"] { border-color: var(--c-line-ink); background: var(--c-surface-2); }
-.tp-fc-opt[aria-pressed="true"] .tp-fc-tick { border-color: var(--c-btn); background: var(--c-btn); color: var(--c-on-dark); }
-.tp-fc-opt-t { font-size: var(--fs-md); font-weight: var(--fw-bold); }
-.tp-fc-opt-m { grid-column: 2; font-size: var(--fs-sm); color: var(--c-ink-2); }
-.tp-fc-none { margin-bottom: var(--space-2); }
-.tp-fc-sub { margin: var(--space-3) 0 0; font-size: var(--fs-sm); font-weight: var(--fw-semi); color: var(--c-ink-2); } /* Interstate, over those matches */
-.tp-fc-opt:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-@media (hover: hover) { .tp-fc-opt:hover { border-color: var(--c-line-ink); } }
-.tp-fc-clear { margin: var(--space-3) 0 0; }
+
+ /* Interstate, over those matches */
+
 /* The foot: what is on the plan so far, then Back and Next side by side, Skip under them */
 .tp-fc-nav { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); } /* two rows when both labels cannot fit on one (Show every NSW match at 320), so neither is cut off (check 6) */
 /* Step 1 before a pick (24 Nov): Next is unavailable, with the reason over the buttons */
 .tp-fc-why { margin: 0 0 var(--space-2); font-size: var(--fs-sm); color: var(--c-ink-2); }
 .tp-fc-nav .tp-fc-next[aria-disabled="true"] { background: var(--c-fill-soft); border-color: var(--c-fill-soft); color: var(--c-ink-3); cursor: not-allowed; }
 @media (hover: hover) { .tp-fc-nav .tp-fc-next[aria-disabled="true"]:hover { background: var(--c-fill-soft); } }
-.tp-fc-nav .tp-fc-allbtn { flex: 1 1 auto; padding-inline: var(--space-3); }
+
 .tp-fc-nav .tp-fc-next { flex: 1 1 auto; }
 .tp-fc-nav .tp-home-cta { width: auto; flex: 1 1 auto; min-height: 36px; white-space: nowrap; }
-.tp-fc-nav .tp-fc-skipbtn { flex: 0 0 auto; min-width: 88px; }
+
 /* Back, from step 2: an arrow beside the count, 24px to tap (AA) */
 .tp-fc-top { display: flex; align-items: center; gap: var(--space-2); min-height: 24px; }
 .tp-fc-backbtn { display: grid; place-items: center; width: 24px; height: 24px; margin-left: -4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--c-ink); cursor: pointer; }
@@ -5588,15 +5366,9 @@ span.tp-map-arrow { display: block; }
    line) whose Change opens it to every answer's own control. The page's lead line waits, as the card says it */
 :root[data-flow="c"] #tp-pick > #tp-pick-title { display: none; }
 #tp-phone[data-fc-card] .tp-fc { padding: var(--space-4); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface); }
-.tp-fc-ah { margin: 0; }
-.tp-fc-cardbtn { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 36px; padding: 0; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: var(--fs-xl); font-weight: var(--fw-heavy); text-align: left; cursor: pointer; }
-.tp-fc-cardact { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-md); font-weight: var(--fw-semi); text-decoration: underline; text-underline-offset: 3px; }
+
 .tp-fc-chev { transition: transform var(--dur-small) var(--ease-out); }
-.tp-fc-cardbtn[aria-expanded="true"] .tp-fc-chev { transform: rotate(180deg); }
-.tp-fc-cardbtn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.tp-fc-sum1 { margin: var(--space-1) 0 0; font-size: var(--fs-base); font-weight: var(--fw-semi); }
-.tp-fc-sum2 { margin: var(--space-1) 0 0; font-size: var(--fs-sm); color: var(--c-ink-2); }
-.tp-fc-sum2:empty { display: none; }
+
 /* In the open plan (24 Nov): the card sits under the plan's title row, and in Option C it replaces the plan's own
    Your teams button and days line, so each answer has one place */
 .tp-tl-panel > .tp-fc { flex: none; margin: var(--space-3) 0 var(--space-5); }
@@ -5618,15 +5390,14 @@ span.tp-map-arrow { display: block; }
 .tp-fc-bh { margin: var(--space-5) 0 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); }
 .tp-fc-bh:first-child { margin-top: 0; }
 .tp-fc-slot #tp-util { margin-top: var(--space-3); margin-inline: 0; }
-.tp-fc-slot .tp-fc-tix { margin-top: var(--space-3); }
+
 .tp-fc-slot .tp-fc-rugby:not([hidden]) { display: block; margin-top: var(--space-3); text-align: center; }
 #tp-fc-slot-ask #tp-ask { margin-top: var(--space-5); padding-top: 0; border-top: 0; }
 #tp-fc-slot-ask .tp-refine-btn, #tp-fc-slot-ask .tp-refine-sum, #tp-fc-slot-ask #tp-q-party, #tp-fc-slot-ask #tp-q-party + .tp-quick { display: none; }
 #tp-fc-slot-ask .tp-refine, #tp-fc-slot-ask .tp-refine-panel { margin: 0; padding: 0; border: 0; }
-.tp-fc-bdone { margin: var(--space-5) 0 0; }
-.tp-opt { font-weight: var(--fw-regular, 400); color: var(--c-ink-2); }
+
 #tp-fc-slot-ask .tp-q-base-note { margin-top: var(--space-1); }
-.tp-fc-bdone .tp-home-cta { min-height: 36px; }
+
 #tp-phone:not([data-fc]) .tp-fc { margin-bottom: 0; } /* Your matches' own section gap sits under the card (it was 48px more, 116px in all) */
 /* Under the match cards: Add more teams, full width and prominent (the card-fan icon, as on every Pick your teams
    prompt), then Your days in NSW. 24px from the cards (one family), 48px to Your days */
