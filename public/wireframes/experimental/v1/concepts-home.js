@@ -1,7 +1,7 @@
 /* Home (19 Nov 2026, Figma 385:649, built in this prototype's own styles): the first tab of the Pick your team
    prototype. This file builds what is Home's alone (Phase 2's own sections are v1-phase.js; the old Pick a team to plan
    your third half and Where the matches are sections were removed on 1 Dec 2026):
-   - the jumps (See all FAQs to the FAQs, See where the matches are to the map), which say where they go (check 8);
+   - the jumps (See where the matches are to the map), which say where they go (check 8);
    - Plan around your matches (Pick a team's button, data-v1-plan): the planner, at the step it was on;
    - the At a glance line, from the fixtures;
    - the FAQs (answers supplied 22 Nov), the updates sign-up and Share this page. */

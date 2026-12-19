@@ -13,13 +13,15 @@
   // One feature row: o.tone (yellow or orange), o.side (left or right: where the card sits on a desktop), o.img (a picture
   // name the phone paints, pv-device.js), o.h, o.p (markup), o.link ({ label, href, attrs }), o.tk ("Lead|Coloured" for the
   // Ticker under it, if any)
+  // The arrow keeps to the label's last word, so a label that wraps never leaves it alone on a line (19 Dec 2026)
+  function linkLabel(l) { var m = /^([^<]*?)(\S+)(<[\s\S]*)?$/.exec(l); return m ? m[1] + '<span class="tp-fr-end">' + m[2] + ARR + '</span>' + (m[3] || '') : l + ARR; }
   function row(o) {
     return '<div class="tp-fr tp-fr--' + o.tone + ' tp-fr--' + (o.side || 'left') + '"' + (o.attrs ? ' ' + o.attrs : '') + '>' +
         '<div class="tp-fr-card">' +
           '<img class="tp-fr-logo" src="assets/images/tth-stacked.svg" alt="" width="57" height="48">' +
           '<__HC__ class="tp-fr-h">' + o.h + '</__HC__>' +
           '<p class="tp-fr-p">' + o.p + '</p>' +
-          '<a class="tp-fr-link" href="' + o.link.href + '" ' + (o.link.attrs || '') + '>' + o.link.label + ARR + '</a>' +
+          '<a class="tp-fr-link" href="' + o.link.href + '" ' + (o.link.attrs || '') + '>' + linkLabel(o.link.label) + '</a>' +
         '</div>' +
         '<span class="ph-img tp-fr-img" data-img="' + o.img + '" aria-hidden="true"></span>' +
       '</div>' +
@@ -43,7 +45,6 @@
   sec.classList.add('tp-glance');
   sec.setAttribute('aria-labelledby', 'tp-home-glance-title');
   sec.innerHTML = '<__H__ class="visually-hidden" id="tp-home-glance-title">Rugby World Cup 2027 at a glance</__H__>' +
-    rows.map(row).join('') +
-    '<a class="tp-glance-more" href="#tp-home-faq-title" data-home-jump="tp-home-faq">See all FAQs<svg class="tp-glance-arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>';
+    rows.map(row).join('');   // See all FAQs, which jumped to the FAQs straight below, removed (19 Dec 2026, Mopo)
   if (window.tpTicker) window.tpTicker(sec);
 })();

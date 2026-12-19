@@ -762,7 +762,8 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     await day.locator('.v1-fo .tp-add').click();
     await expect(day.locator('.v1-fo .tp-add')).toHaveAttribute('aria-pressed', 'true');
     const parts = day.locator('.v1-bd-blocks');
-    await expect(parts).toContainText('Arriving');
+    await expect(day).toContainText('Arrival day');                 // said once, above the parts, not again as Arriving (19 Dec 2026)
+    await expect(parts).not.toContainText('Arriving');
     await expect(parts.locator('.v1-bd-free')).toHaveText('Room for half a day');   // the daytime, unnamed since 17 Dec 2026
     await expect(parts.locator('.v1-bd-l')).toHaveCount(0);
     await expect(parts.locator('.v1-bd-b.is-match')).toContainText('England v Tonga');

@@ -1,4 +1,4 @@
-/* COPY of masters/glance/glance.css for Phase 1 (v2-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:b9d4fa3ba5ba copy:b9d4fa3ba5ba */
+/* COPY of masters/glance/glance.css for Phase 1 (v2-), made 2026-12-19 by npm run component:copy. Don't edit: change the master and copy again. master:cf305caf7d16 copy:cf305caf7d16 */
 /* Rugby World Cup 2027 at a glance (masters/glance, 15 Dec 2026; Figma 332:4325): see glance.js. Purple, edge to edge.
    Desktop as Figma (1728 frame): rows 500 tall, the card 426 wide with 60px inside, 20px between card and picture, 40px from
    a row to its Ticker, 100px from a Ticker to the next row. The phone is ours: each row stacks, picture then card, on
@@ -13,12 +13,11 @@
 #tp-phone .tp-fr-logo { align-self: flex-end; width: 40px; height: auto; }
 #tp-phone .tp-fr-h { margin: 0; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-30); font-weight: var(--rwc-weight-bold); line-height: 1.1; letter-spacing: 0; text-wrap: balance; }
 #tp-phone .tp-fr-p { margin: 0; font-size: var(--rwc-text-16); line-height: 22px; }
-#tp-phone .tp-fr-link { display: inline-flex; align-items: center; gap: 6px; color: inherit; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-20); font-weight: var(--rwc-weight-bold); line-height: 28px; text-transform: uppercase; text-decoration: none; }
-#tp-phone .tp-fr-arr { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
+#tp-phone .tp-fr-link { display: inline; color: inherit; font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-20); font-weight: var(--rwc-weight-bold); line-height: 28px; text-transform: uppercase; text-decoration: none; }
+#tp-phone .tp-fr-end { white-space: nowrap; }
+#tp-phone .tp-fr-arr { display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; }
 @media (hover: hover) { #tp-phone .tp-fr-link:hover { text-decoration: underline; text-underline-offset: 4px; } }
 #tp-phone .tp-fr-img { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 0; background-size: cover; background-position: center; }
-#tp-phone .tp-glance-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: max-content; margin: var(--space-7) auto 0; color: var(--rwc-black); font-family: var(--rwc-font-condensed); font-size: var(--rwc-text-16); font-weight: var(--rwc-weight-bold); line-height: 22px; text-decoration: underline; text-underline-offset: 4px; }
-#tp-phone .tp-glance-arr { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
 @media (min-width: 1024px) {
   .pv-device #tp-phone #tp-home-glance { margin-inline: calc(-1 * var(--wide-pad)) calc(-1 * (var(--wide-pad) + var(--rail-span, 0px))); padding: 100px 0; }
   .pv-device #tp-phone .tp-fr { flex-direction: row; gap: var(--space-5); height: 500px; }
@@ -29,5 +28,4 @@
   .pv-device #tp-phone .tp-fr-logo { width: 57px; }
   .pv-device #tp-phone .tp-fr-h { font-size: var(--rwc-text-40); line-height: 1; }
   .pv-device #tp-phone .tp-fr-img { flex: 1 1 0; width: auto; height: 100%; aspect-ratio: auto; }
-  .pv-device #tp-phone .tp-glance-more { margin-top: 100px; }
 }

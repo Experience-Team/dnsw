@@ -2200,7 +2200,8 @@
         : first && sg.lab === 'Morning' ? 'Arriving' : last && (sg.lab === 'Daytime' || sg.lab === 'Night') ? 'Heading home' : 'Not available';
       else o.fill = sheet ? null : bdFillData(r, sg.b, sg.lab);   // Nothing planned yet, not Free, which read as costs nothing (9 Dec 2026, from testing). Placeholder copy
       return o;
-    }) };
+    // In the day's sheet the day already says Arrival day above its parts, so its morning off is not said again as Arriving (19 Dec 2026, Mopo)
+    }).filter(function (o) { return !(sheet && first && !last && o.s === 'off' && o.text === 'Arriving'); }) };
   }
   /* Stay longer (9 Dec 2026, asked for): under the last day, a stepper adds days after it. Nothing changes until Add; the
      number is kept if the plan closes first (check 10, unconfirmed input). The axis ends on 13 Nov. Placeholder copy. */
