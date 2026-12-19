@@ -18,6 +18,10 @@ try {
   };
   await search.waitFor({timeout:30000});
   await page.evaluate(()=>document.fonts.ready);
+  const names = await page.locator('.tf-fan [data-v1-team]').evaluateAll(cards => cards.map(card =>
+    [card.dataset.v1Team, card.querySelector('.tf-code .deal-country')?.textContent]));
+  assert.equal(names.length,24);
+  for (const [team, name] of names) assert.equal(name, team === 'USA' ? 'United States' : team);
   await page.evaluate(() => {
     window.deals = [];
     const original = Element.prototype.animate;
@@ -48,6 +52,10 @@ try {
   assert.equal(await page.locator('.deal-front').count(),0);
   assert.equal(await matches.first().getAttribute('aria-pressed'),'false');
   assert.equal(await away.count(),1);
+  const flags = card => card.locator('.deal-codes img').evaluateAll(images =>
+    images.map(img => img.getAttribute('src')));
+  assert.deepEqual(await flags(matches.first()), ['flags/italy.svg','flags/romania.svg']);
+  assert.deepEqual(await flags(away.first()), ['flags/southafrica.svg','flags/italy.svg']);
   await screen('mixed');
   await page.evaluate(()=>{window.deals = [];});
   await page.keyboard.press('Tab');
@@ -98,7 +106,13 @@ try {
       return [side.offsetWidth,side.offsetHeight,side.scrollWidth<=side.offsetWidth,el.getBoundingClientRect().right<=innerWidth];
     }));
     console.log(width, [...new Set(sizes.map(s=>s.join('/')))]);
-    assert(sizes.every(s=>s[2] && s[3]));
+    const cardSize = await page.locator('.tf-fan .tf-card').first().evaluate(el=>[el.offsetWidth,el.offsetHeight]);
+    assert(sizes.every(s=>s[0]===cardSize[0] && s[1]===cardSize[1] && s[2] && s[3]));
+    assert(await page.locator('.deal-codes').evaluateAll(rows => rows.every(row => {
+      const flags = [...row.querySelectorAll('img')];
+      return flags.length === 2 && flags.every(img => img.naturalWidth && img.alt === '') &&
+        flags[0].offsetTop === flags[1].offsetTop;
+    })));
     assert(await page.locator('.deal-face').evaluateAll(els=>els.every(el=>getComputedStyle(el).borderRadius === getComputedStyle(document.querySelector('.tf-fan .tf-card')).borderRadius)));
     await page.locator('#deal-inter').evaluate(el=>el.scrollIntoView({block:'start'}));
     await screen('inter'+width);
