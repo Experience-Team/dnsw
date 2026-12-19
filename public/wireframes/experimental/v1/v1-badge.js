@@ -31,9 +31,18 @@
     var m = tp.match(id.slice(2));
     return m && m.f.t && m.f.t.split(' v ').some(function (name) { return tp.state.picked.includes(name); });
   }
+  // A team counts until the plan has been seen (the 3rd half tab, or the plan opened), then the badge clears (19 Dec 2026, Mopo:
+  // "Clear the one after seen"). A team taken off and picked again counts again.
+  var SEEN = KEY + ':teams-seen', seen = [];
+  try { seen = JSON.parse(localStorage.getItem(SEEN) || '[]') || []; } catch (e) { seen = []; }
+  function nswTeams() { return tp.state.picked.filter(function (name) { return tp.teams[name] && tp.teams[name].nsw; }); }
+  function keepSeen(list) { if (list.join('|') === seen.join('|')) return; seen = list; try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch (e) {} }
+  function markSeen() { keepSeen(nswTeams()); }
   function teamCount() {
     if (!window.phase2Deal) return 0;
-    return tp.state.picked.filter(function (name) { return tp.teams[name] && tp.teams[name].nsw; }).length;
+    var mine = nswTeams();
+    keepSeen(seen.filter(function (name) { return mine.indexOf(name) > -1; }));
+    return mine.filter(function (name) { return seen.indexOf(name) < 0; }).length;
   }
   function prune() { var have = ids(), n = news.length; news = news.filter(function (id) { return have.indexOf(id) > -1 && !teamFixture(id); }); if (n !== news.length) keep(); }
   function count() { prune(); return teamCount() + news.length + (window.v1Deck ? window.v1Deck.pileN() : 0); }
@@ -41,6 +50,7 @@
   var held = 0;   // while something is in the air the badge keeps the number from before it landed
   function paint(n) {
     if (held && n == null) return;
+    if (onPlanTab()) markSeen();
     n = n == null ? count() : n;
     badge.hidden = !n || onPlanTab();
     num.textContent = n;
@@ -143,6 +153,6 @@
   // Keep the badge right: on every change to the plan, a change of tab, and the plan opening (which counts as seeing what is new)
   phone.addEventListener('tp:state', function () { paint(); });
   new MutationObserver(function () { paint(); }).observe(phone, { attributes: true, attributeFilter: ['class'] });
-  if (tl) new MutationObserver(function () { if (tl.classList.contains('is-open') && news.length) { news = []; keep(); } paint(); }).observe(tl, { attributes: true, attributeFilter: ['class'] });
+  if (tl) new MutationObserver(function () { if (tl.classList.contains('is-open')) { markSeen(); if (news.length) { news = []; keep(); } } paint(); }).observe(tl, { attributes: true, attributeFilter: ['class'] });
   paint();
 })();
