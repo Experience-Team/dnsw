@@ -147,6 +147,9 @@
   .pv-device #tp-phone .tp-tl .tp-tl-device, .pv-device #tp-phone .tp-tl .rb-list { max-width: 48rem; }
   .pv-device #tp-phone .tp-tl-panel { padding-inline: var(--space-5); transition: padding-right .26s cubic-bezier(.2, .8, .2, 1); }
   .pv-device #tp-phone .tp-tl.has-side .tp-tl-panel { padding-right: calc(var(--side-w) + var(--space-5)); }
+  /* Its foot's rule runs to the plan's edges, as the panel's padding is wider here (19 Dec 2026, polish review) */
+  .pv-device #tp-phone .tp-tl-foot { margin-inline: calc(var(--space-5) * -1); padding-inline: var(--space-5); }
+  .pv-device #tp-phone .tp-tl.is-open .tp-tl-sum { left: var(--space-5); }   /* the title on the content's edge */
   .pv-device #tp-phone .tp-tl { --side-w: 440px; }
   /* The sidebar: the day's sheet, docked to the plan's right under its bar, its own column with a rule on its left */
   .pv-device #tp-phone .cn-pp.tp-pm.tp-stack.is-side { inset: auto; top: var(--side-top); right: calc(var(--side-right) + 1px); width: 440px; height: calc(var(--side-h) - 1px); max-height: none; margin: 0; border: 0; border-left: var(--bw-1) solid var(--c-line); border-radius: 0 0 11px 0; box-shadow: none; transform: none; opacity: 1; }
@@ -176,6 +179,7 @@
 .rb-map-box { position: relative; height: 300px; margin-top: var(--space-3); }
 /* On a phone the map stays in view at the top while the days scroll under it, so a pick always shows on the map beside it */
 #tp-phone .rb-map-box { position: sticky; top: 0; z-index: 4; height: 260px; box-shadow: 0 var(--space-3) 0 var(--c-surface), 0 calc(var(--space-3) + 1px) 0 var(--c-line-soft, var(--c-line)); }
+#tp-phone .tp-tl-foot { z-index: 5; }   /* Share and export stays over the pinned map, which ran over it on a desktop (19 Dec 2026, polish review) */
 .rb-map-sum { margin-top: var(--space-4); }
 /* What the map shows, named on the map itself */
 .rb-map-cap { position: absolute; left: 8px; top: 8px; z-index: 3; max-width: calc(100% - 64px); margin: 0; padding: 4px 8px; background: var(--c-ink); color: var(--c-surface); font-size: var(--fs-xs); font-weight: var(--fw-semi); line-height: 1.35; pointer-events: none; }
@@ -253,8 +257,11 @@
 #tp-phone .tp-pm.is-take .tp-pm-back[hidden] { display: inline-flex; }
 #tp-phone .tp-pm.is-take .cn-bar { border-radius: 0; }
 /* At its first level Back reads as the plan's own Back (v1-plan.css .tp-tl-back): outlined, with the word */
-#tp-phone .tp-pm.is-take-root .tp-pm-back { width: auto; gap: 6px; height: 36px; padding: 0 12px 0 8px; border: 2px solid var(--c-ink); border-radius: 0; background: var(--c-surface); color: var(--c-ink); font: inherit; font-weight: var(--fw-bold); font-size: var(--fs-xs); }
+#tp-phone .tp-pm.is-take-root .tp-pm-back { width: auto; gap: 6px; height: 36px; padding: 0 12px 0 10px; border: 2px solid var(--c-ink); border-radius: 0; background: var(--c-surface); color: var(--c-ink); font: inherit; font-weight: var(--fw-bold); font-size: 14px; }
 #tp-phone .tp-pm.is-take-root .tp-pm-back::after { content: "Back"; }
+/* with the plan's arrow, not the drill-down chevron (19 Dec 2026, polish review) */
+#tp-phone .tp-pm.is-take-root .tp-pm-back > svg { display: none; }
+#tp-phone .tp-pm.is-take-root .tp-pm-back::before { content: ""; position: static; inset: auto; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M12 7H2.5M6.5 3l-4 4 4 4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M12 7H2.5M6.5 3l-4 4 4 4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 @media (hover: hover) { #tp-phone .tp-pm.is-take-root .tp-pm-back:hover { background: var(--c-ink); color: var(--c-on-dark); } }
 /* On desktop the plan is almost the window's width: the deck keeps a reading width inside it */
 .pv-device #tp-phone .tp-pm.is-take .tp-pm-sort > :not(.v1-so-foot), .pv-device #tp-phone .tp-pm.is-take .v1-so-foot > * { width: 100%; max-width: 36rem; }

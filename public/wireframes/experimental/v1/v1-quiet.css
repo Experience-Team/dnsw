@@ -28,7 +28,7 @@
 #tp-phone .tp-home-cta--line { border: 0; background: var(--v1-tint); }
 /* Except Share this page, which read as switched off in grey: it keeps the outline button (19 Dec 2026, Mopo) */
 #tp-phone #tp-home-share-btn { border: var(--btn-line-w) solid var(--btn-line); background: transparent; }
-@media (hover: hover) { #tp-phone #tp-home-share-btn:hover { background: var(--c-surface-2); } }
+@media (hover: hover) { #tp-phone #tp-home-share-btn:hover { border-color: var(--btn-hover-bg); background: var(--btn-hover-bg); color: var(--btn-hover-ink); } }
 
 /* The open plan: the Your answers card is a soft panel, the close cross a soft circle, and the timeline's axis a hairline */
 #tp-phone .tp-tl-panel .tp-fc { border: 0; background: color-mix(in srgb, var(--c-ink) 4%, transparent); }
@@ -76,6 +76,10 @@
   .pv-device #tp-phone #tp-home-news .tp-news-in { justify-self: stretch; }
   .pv-device #tp-phone :is(#tp-home-news, #tp-home-share) .tp-home-cta { justify-self: center; align-self: center; }
   .pv-device #tp-phone #tp-home-share .tp-home-cta { display: block; margin-inline: auto; }
+  /* The share card keeps the form's width, its two lines reading from the left together (19 Dec 2026, polish review) */
+  .pv-device #tp-phone #tp-home-share .v1-p-sharecard { max-width: 30rem; margin-inline: auto; text-align: left; }
+  /* The footer runs edge to edge, its words on the page column */
+  .pv-device #tp-phone .tp-home-foot { padding-inline: var(--wide-pad); }
 }
 
 /* Show every NSW match, once on (27 Nov 2026): the state in plain words, then Undo as the link */
