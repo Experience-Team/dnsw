@@ -3,6 +3,12 @@
 .v1-nb[hidden] { display: none; }
 .v1-nb::after { content: ''; position: absolute; inset: -8px; } /* a bigger target than it looks (24px or more, WCAG 2.5.8) */
 @media (min-width: 768px) { .v1-nb { top: 8px; right: 6px; } }
+/* On a phone the 3rd half tab's label runs almost to its edge, so the tab makes room for the badge rather than letting it
+   sit on the label's last letter (19 Dec 2026) */
+@media (max-width: 767px) { .tp-cap-i:has(> .v1-nb:not([hidden])) { padding-right: 30px; } }
+/* Home has no plan bar, so the page keeps no room for one under the footer: the footer ends the page (19 Dec 2026; the 3rd
+   half page keeps the room, as its plan bar is pinned there) */
+#tp-phone.is-home > .tp-body, #tp-phone.is-home .tp-home { padding-bottom: 0; }
 /* What flies: a copy of the sheet's picture, a match or event's date, or a small orange + */
 .v1-nb-fly { position: absolute; left: 0; top: 0; z-index: 610; pointer-events: none; overflow: hidden; display: grid; place-items: center; will-change: transform; }
 .v1-nb-fly.is-pic { border-radius: 4px; background: var(--c-surface, #fff) center / cover no-repeat; }
