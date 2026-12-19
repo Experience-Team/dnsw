@@ -125,7 +125,7 @@
      "Which of [teams]' matches are you going to?" Each match of their teams inside their days is one card, and the whole
      card is the control: a toggle button (aria-pressed) with a tick, so there is no checkbox to aim for. Date order.
      A picked match is one they are at, wherever it is played; one they leave is one they watch (tp.setGoing, v1-teams.js).
-     With a team their NSW matches start picked and interstate ones not, so tapping straight through changes nothing.
+     Only explicit choices start picked. The archived classic picker defaults to attending team NSW matches.
      No team: nothing starts picked, every NSW match inside the days is listed, and the interstate ones wait behind Show
      interstate matches. Clear all shows once two or more are picked (check 3). The step is optional: Next always works.
      The same list sits in the Your answers card once the questions are done. */

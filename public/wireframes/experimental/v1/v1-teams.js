@@ -1445,7 +1445,7 @@
   /* A match inferred from a team and the days can be taken off the plan, with a quiet Remove (26 Nov 2026): its key goes in
      notGoing and the team's picks leave it out. Adding it again from Also on in NSW puts it back (an added match shows
      whoever is playing). */
-  // In the card study, following a team recommends its fixtures. Only an explicit
+  // Following a team recommends its fixtures. Only an explicit
   // add (from Home, the planner or a match sheet) reserves an NSW match.
   function explicitNSW(f) { return window.phase2Deal && !f.a; }
   function taken(f) {
@@ -1465,7 +1465,7 @@
   /* ---------- The Your matches question (9 Dec 2026, v1-flow-c.js) ----------
      "Which of [teams]' matches are you going to?": every match of their teams inside their days, NSW and interstate, in
      date order. One rule: a picked match is one they are at, wherever it is played; an unpicked one is one they watch.
-       With a team: an NSW match starts picked (unpicking it is the plan's Remove: notGoing, and it gets screenings); an
+       An NSW match starts unpicked unless explicitly added (only the classic picker infers attendance). An
        interstate match starts unpicked, a Watch day, and picking it makes that day an Away day (state.tickets, by tkey).
        No team: nothing starts picked; every NSW match inside the days is listed, the interstate ones behind Show interstate
        matches. A pick adds the match on its own (state.added), and an interstate pick is an Away day too. */

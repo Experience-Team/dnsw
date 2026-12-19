@@ -1,7 +1,7 @@
-// Run against the standalone exploration, e.g. node check.mjs http://localhost:3000
+// Run against the default Phase 2 picker, e.g. node check.mjs http://localhost:3000
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-const url = new URL('wireframes/experimental/frame.html?desktop&deal&tp-now=2027-09-01', process.argv[2]);
+const url = new URL('wireframes/experimental/frame.html?desktop&tp-now=2027-09-01', process.argv[2]);
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
 try {
   const page = await browser.newPage({viewport:{width:1440,height:900}});
@@ -124,5 +124,5 @@ try {
   assert(await page.evaluate(()=>window.tpPicker.goingTo(window.tpPicker.match('Mon 11 Oct|Italy v Romania'))));
   assert.equal(await page.locator('#v1-p-team').isVisible(),false);
   assert.deepEqual(errors,[]);
-  console.log('Phase 2 isolated deal checks passed');
+  console.log('Phase 2 card checks passed');
 } finally { await browser.close(); }

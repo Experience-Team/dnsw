@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { PHONE } from './experimental-helpers.js';
 
-const url = '/wireframes/experimental/frame.html?desktop&deal&tp-now=2027-09-01';
+const url = '/wireframes/experimental/frame.html?desktop&tp-now=2027-09-01';
 const shared = 'Mon 11 Oct|Italy v Romania';
 const badge = '#tp-cap .v1-nb';
 const local = '.deal-local .deal-choice';
@@ -19,8 +19,10 @@ async function count(page, n) {
 
 test.use({ reducedMotion: 'reduce' });
 
-test('Phase 2 study counts followed NSW teams once each, independent of fixtures and shared opponents', async ({ page }) => {
+test('Phase 2 counts followed NSW teams once each, independent of fixtures and shared opponents', async ({ page }) => {
   await page.goto(url);
+  await expect(page.locator('.deal-review')).toHaveCount(0);
+  await expect(page.locator('.tp-home-hero')).toBeInViewport();
   await choose(page, 'Argentina');
   await count(page, 0);
   await choose(page, 'Italy');
@@ -43,7 +45,8 @@ test('Phase 2 study counts followed NSW teams once each, independent of fixtures
   await expect(page.locator(local).first()).toHaveAccessibleName(/In your plan/);
   await page.locator(local).first().click();
   await expect(page.locator(local + '[aria-pressed="false"]')).toHaveCount(2);
-  await page.goto(url.replace('&deal',''));
+  await page.goto(url + '&classic');
+  await expect(page.locator('.tf-find-in')).toBeVisible();
   await expect(page.locator('.deal-review')).toHaveCount(0);
   expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual([]);
 });

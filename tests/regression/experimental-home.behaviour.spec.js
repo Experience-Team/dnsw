@@ -217,7 +217,7 @@ test.describe('Phase 2: Pick another team', () => {
     await expect(page.locator('.v1-p-count')).toHaveText('2 matches in NSW · 3 interstate');
     await settled(page);
     await expect(page.locator('#v1-p-team-title')).toBeInViewport();
-    await expect(page.locator('#v1-p-follow .v1-p-pm').first()).toBeInViewport();
+    await expect(page.locator('#v1-p-follow .deal-choice').first()).toBeInViewport();
     await expect(page.locator('.v1-p-off a')).toHaveText(/Full draw on the official site/);
     await page.locator('[data-v1-change]').click();
     await expect(tile(page, 'France')).toBeFocused();
