@@ -45,7 +45,7 @@ for (const key of Object.keys(CFG.components.articles.in)) {
     await page.setViewportSize(PHONE);
     await page.goto(`/wireframes/${p.page}?phone&reset`);
     await expect(page.locator('#tp-reads [data-read="fan-zones"]')).toHaveCount(0);
-    const card = page.locator('#tp-home-glance .tp-fr', { hasText: 'Fan zones and fan villages.' });
+    const card = page.locator('#tp-home-glance .tp-fr', { hasText: 'Fan zones and fan villages' });
     // FANS not 'true' (Phase 1 reads the window.v2Fans switch, off until there is data; 3 Dec 2026, asked for): no fan zone data yet, so the card and the article are not there, and a link
     // to the article opens Home
     if (p.tokens.FANS !== 'true') {

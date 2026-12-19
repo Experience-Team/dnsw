@@ -34,7 +34,7 @@
       p: 'Festivals, concerts, markets and shows on in Sydney, Newcastle and across NSW while you are here.',
       link: { label: 'Events on visitnsw.com<span class="visually-hidden"> (opens in a new tab)</span>', href: 'https://www.visitnsw.com/events', attrs: 'target="_blank" rel="noopener"' } },
     { tone: 'orange', side: 'right', img: 'glance-beach', tk: 'Adventure|starts here', fans: true,
-      h: 'Fan zones and fan villages.',
+      h: 'Fan zones and fan villages',
       p: 'Watch the matches with a crowd, whichever team you follow. See every fan zone and fan village in Sydney and Newcastle, how to get there and when they are open.',
       link: { label: 'See the fan zones', href: '?a=fan-zones', attrs: 'data-read="fan-zones"' } },
     { tone: 'yellow', side: 'left', img: 'sydneycom_new-sydney-and-nsw-hotels_1', tk: 'Take off|into the sun',
