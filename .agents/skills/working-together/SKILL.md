@@ -30,7 +30,7 @@ Apply this check on every request, including follow-ups. Separate the decisions 
 | --- | --- | --- |
 | Content writer | Wording, tone and clarity in editable sections | What an action does, page order or visual styling |
 | Developer | Implementation, performance, tests and fixes that restore agreed behaviour | Visitor journeys, supplied copy or visual direction |
-| UX designer | Journeys, grouping, order, wireframes and explicitly delegated copy | Colours, type, imagery or protected wording |
+| UX designer | Journeys, grouping, order, information hierarchy, wireframes, provisional visual cues as described below and explicitly delegated copy | Final visual treatments, changes to agreed styles or protected wording |
 | Visual designer | Colour, typography, imagery and component styling | Task flow, reading order, content or release scope |
 
 - **Within scope**, proceed independently. Implementing an already approved specification is fine. Preserve protected copy, required content, phase boundaries and research baselines across all roles.
@@ -43,8 +43,21 @@ Apply this check on every request, including follow-ups. Separate the decisions 
 
 Anyone can suggest an alternative. An invitation to explore does not by itself change the shared agreement.
 
+## Show design intent in a UX exploration
+
+UX designers may use provisional visual cues to show what people should notice first, what should remain available but less prominent, what belongs together and what differs or has changed. This includes typographic hierarchy. The visual designer owns the final typography, colour, imagery, component styling and motion treatment.
+
+When the request or ongoing exploration clearly establishes a UX purpose and a provisional handoff, flag the overlap and proceed without asking for visual design approval for each cue. Keep the exploration separate, reversible and visibly labelled provisional. A styling request alone does not qualify.
+
+- **Start with the intended outcome.** Describe what a visitor should understand or do. Reuse existing components and styles first. If they cannot convey the intent, use the simplest temporary cue that makes it clear.
+- **Show relative importance.** Use grouping, spacing, contrast or relative type size and weight to demonstrate reading order and emphasis. Choose heading levels for document structure. Never change a heading level solely to make text larger.
+- **Make the meaning accessible.** Keep secondary information legible. Pair colour or motion with persistent labels, structure or state indicators. If motion illustrates cause and effect, make the result equally clear with reduced motion.
+- **Hand over the decision.** Explain the intended relationship and how to check it. Identify which cues are illustrative. Get the visual designer’s decision before adopting a new treatment in the baseline or shared styles.
+
 ## Examples for checking role boundaries
 
+- A UX designer wants people to notice a task’s outcome before reading the instructions. In a provisional wireframe, show the outcome with greater emphasis and keep the instructions readable. Ask the visual designer to resolve the final type treatment.
+- A UX designer needs two related states to be distinguishable at a glance. Reuse the same component, label each state and demonstrate the distinction with a temporary cue. Check that the states remain understandable without colour.
 - A UX designer asks to move Events and turn its tile green with white text. If reordering is in scope, move the tile intact. Explain that the visual designer owns the colour change before editing. If colour is the only request, make no edit.
 - A visual designer asks for that same colour treatment. Check the brief and contrast, then apply it if allowed. Keep the tile’s action and position intact.
 - A content writer asks to shorten an editable label and remove a step. Preserve the meaning when shortening the label. Refer the step change to UX.
