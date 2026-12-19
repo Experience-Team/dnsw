@@ -1794,51 +1794,43 @@ test.describe('Phase 2: full-day ideas on a daytime watch day', () => {
   });
 });
 
-// 13 Dec 2026, asked for: Map, a third view in the Your plan sheet beside Calendar and List. One day at a time, the plan's
-// stops numbered and joined from where they stay; an away day runs off the map towards the match; the map is the page's,
-// lent while the view shows
+// 13 Dec 2026, asked for: Map, a third view in the Your plan sheet beside Calendar and List; the map is the page's, lent while
+// the view shows. 19 Dec 2026: the days and the map are one list (under the map on a phone), a row opens in place and a second
+// tap goes back to All days; a free run opens into a calendar of only its dates, and a picked date shows its ideas on the map;
+// a caption on the map names what it shows; the day after an interstate match says it is the way back
 test.describe('Phase 2: the plan sheet’s Map view', () => {
   test.use({ viewport: PHONE });
 
-  test('shows a day at a time, folds free days, steps between planned days, says where an away day goes, opens a pin over the plan, and gives the map back on close', async ({ page }) => {
+  test('lists the days beside the map, opens a day in place, groups free days as a calendar, shows a date’s ideas, and gives the map back on close', async ({ page }) => {
     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
     await toPlanWith(page, ['Wales', 'Australia'], 'Fri 1 Oct', 'Sun 17 Oct', 'Sydney CBD', async () => { await settled(page); await page.locator('.tp-ms-c', { hasText: 'Zimbabwe' }).click(); });
     await page.locator('#tp-tl-toggle').click();
     await settled(page);
     await page.locator('[data-rb-view="map"]').click();
     await settled(page);
-    await expect(page.locator('[data-rb-view="map"]')).toHaveAttribute('aria-pressed', 'true');
+    const cap = page.locator('#rb-map .rb-map-cap');
     await expect(page.locator('#rb-map #v1-tm')).toBeVisible();                 // the page's map, lent to the sheet
     await expect(page.locator('#pc')).toBeHidden();
-    // Opens on the whole trip (round 2, 14 Dec 2026): All days first, the page's trip map, each planned day in a line under it
-    await expect(page.locator('.rb-map-days [data-rb-mday="all"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.rb-map-sum .rb-map-h')).toHaveText('Your whole trip');
-    await expect(page.locator('.rb-map-all li')).toHaveCount(5);
-    await expect(page.locator('#rb-map .v1-tm-pin.is-num')).toHaveCount(0);
-    await expect(page.locator('#rb-map .v1-tm-pin.is-stay')).toHaveCount(1);
-    await expect(page.locator('[data-rb-mstep]')).toHaveCount(0);
-    // A day in the list shows that day, its chip pressed
-    await page.locator('.rb-map-all [data-rb-mgo="8"]').click();
-    await settled(page);
-    await expect(page.locator('.rb-map-days [data-rb-mday="8"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.rb-map-days [data-rb-mday="8"]')).toBeFocused();
-    await page.locator('.rb-map-days [data-rb-mday="all"]').click();
-    await settled(page);
-    await expect(page.locator('.rb-map-all li')).toHaveCount(5);
-    // Planned days in order, and each run of free days folded into one dashed chip where it falls
-    await expect(page.locator('.rb-map-days [data-rb-mday]')).toHaveCount(9);
-    await expect(page.locator('#rb-map .rb-mc--free')).toHaveText(['5 free', '6 free', '1 free']);
+    // Opens on the whole trip: All days pressed, then the planned days and each run of free days as one row
+    await expect(page.locator('.rb-it [data-rb-mday="all"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(cap).toContainText('Your whole trip');
+    await expect(page.locator('.rb-it-row')).toHaveCount(9);
+    await expect(page.locator('.rb-it-free .rb-it-tile .rb-it-n')).toHaveText(['5', '6', '1']);
     await expect(page.locator('[data-rb-mday="3"]')).toHaveAttribute('aria-label', 'Mon 4 to Fri 8 Oct, 5 free days');
+    await expect(page.locator('#rb-map .v1-tm-pin.is-num')).toHaveCount(0);
     await expect(page.locator('#rb-map [data-tm-full]')).toBeHidden();          // no expand: it is already the plan's map
-    // Sat 2 Oct, at Wales v Zimbabwe in Adelaide: off the map's edge, with how far
+    // Sat 2 Oct, at Wales v Zimbabwe in Adelaide: off the map's edge, with how far; the next day is the way back
     await page.locator('[data-rb-mday="1"]').click();
     await settled(page);
-    await expect(page.locator('.rb-map-sum')).toContainText('In Adelaide for Wales v Zimbabwe');
+    await expect(page.locator('.rb-it-li.is-on')).toContainText('In Adelaide for Wales v Zimbabwe');
     await expect(page.locator('#rb-map .v1-tm-farl')).toContainText('Adelaide');
-    // Sat 9 Oct, New Zealand v Australia at Stadium Australia: stop 1, joined from where they stay
+    await expect(page.locator('[data-rb-mday="2"]')).toContainText('Back from Adelaide');
+    // Sat 9 Oct, New Zealand v Australia at Stadium Australia: opens in place, stop 1, joined from where they stay
     await page.locator('[data-rb-mday="8"]').click();
     await settled(page);
-    await expect(page.locator('.rb-map-ol li')).toHaveCount(1);
+    await expect(page.locator('[data-rb-mday="8"]')).toHaveAttribute('aria-expanded', 'true');
+    await expect(cap).toContainText('Sat 9 Oct');
+    await expect(page.locator('.rb-it-li.is-on .rb-map-ol li')).toHaveCount(1);
     await expect(page.locator('.rb-map-ol li').first()).toContainText('Stadium Australia');
     await expect(page.locator('.rb-map-ol li').first()).toContainText('New Zealand v Australia, 5:10pm');
     await expect(page.locator('#rb-map .v1-tm-route.is-day')).toHaveCount(1);
@@ -1847,32 +1839,53 @@ test.describe('Phase 2: the plan sheet’s Map view', () => {
     await expect(page.locator('#tp-pm')).toHaveClass(/is-open/);
     await page.keyboard.press('Escape');
     await settled(page);
-    // Previous and next skip the free days: Sat 9 Oct goes back to Sun 3 and on to Sat 16
-    await expect(page.locator('[data-rb-mstep]')).toHaveText(['← Sun 3 Oct, previous planned day', 'Sat 16 Oct, next planned day →']);
-    await page.locator('[data-rb-mstep="15"]').click();
+    // A second tap goes back to All days
+    await page.locator('[data-rb-mday="8"]').click();
     await settled(page);
-    await expect(page.locator('[data-rb-mday="15"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-rb-mstep]')).toHaveCount(1);                 // the last planned day: no next
-    // A free run shows where they stay and lists its days, each with ideas
+    await expect(page.locator('[data-rb-mday="all"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-rb-mday="8"]')).toBeFocused();
+    await expect(cap).toContainText('Your whole trip');
+    // A free run opens into a calendar of only its dates; the map shows where they stay, with no route
     await page.locator('[data-rb-mday="9"]').click();
     await settled(page);
-    await expect(page.locator('.rb-map-free .rb-map-h')).toHaveText('6 free days');
-    await expect(page.locator('.rb-map-fl li')).toHaveCount(6);
+    await expect(cap).toContainText('6 free days');
+    await expect(page.locator('.rb-it-li.is-on [data-rb-mpick]')).toHaveCount(6);
     await expect(page.locator('#rb-map .v1-tm-pin.is-num')).toHaveCount(0);
     await expect(page.locator('#rb-map .v1-tm-route.is-day')).toHaveCount(0);
-    await page.locator('[data-rb-mideas="10"]').click();
+    // A date with ideas: picked, its ideas are pins on the map and a list under the calendar, with no route
+    const withIdeas = page.locator('.rb-it-li.is-on .rb-fd.has-ideas').first();
+    const d = await withIdeas.getAttribute('data-rb-mpick');
+    await withIdeas.click();
+    await settled(page);
+    await expect(withIdeas).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-rb-mday="9"]')).toHaveAttribute('aria-pressed', 'false');
+    const n = await page.locator('.rb-fd-ideas li').count();
+    expect(n).toBeGreaterThan(0);
+    await expect(page.locator('#rb-map .v1-tm-pin.is-idea[data-pin]')).toHaveCount(n);
+    await expect(cap).toContainText(`${n} idea`);
+    await expect(page.locator('#rb-map .v1-tm-route.is-day')).toHaveCount(0);
+    // Tapped again, back to the whole run
+    await page.locator(`[data-rb-mpick="${d}"]`).click();
+    await settled(page);
+    await expect(page.locator('[data-rb-mday="9"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#rb-map .v1-tm-pin.is-idea[data-pin]')).toHaveCount(0);
+    await expect(cap).toContainText('6 free days');
+    // Find ideas for this day opens the day's sheet
+    await page.locator(`[data-rb-mpick="${d}"]`).click();
+    await settled(page);
+    await page.locator(`[data-rb-mideas="${d}"]`).click();
     await settled(page);
     await expect(page.locator('#tp-pm .pd')).toBeVisible();
     await page.keyboard.press('Escape');
     await settled(page);
-    // Back to Calendar gives the map back to the page; Map again lends it again
+    // Back to Calendar gives the map back to the page; Map again lends it again, on the run it was on
     await page.locator('[data-rb-view="cal"]').click();
     await settled(page);
     await expect(page.locator('#v1-tm-slot #v1-tm')).toBeAttached();
     await page.locator('[data-rb-view="map"]').click();
     await settled(page);
     await expect(page.locator('#rb-map #v1-tm')).toBeVisible();
-    await expect(page.locator('[data-rb-mday="9"]')).toHaveAttribute('aria-pressed', 'true');    // the chip it was on
+    await expect(page.locator('[data-rb-mday="9"]')).toHaveAttribute('aria-expanded', 'true');
     // Closing the plan gives it back too, and the page's map still expands
     await page.locator('#tp-tl-toggle').click();
     await settled(page);
