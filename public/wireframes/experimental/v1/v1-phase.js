@@ -126,7 +126,13 @@
      put. Once one is picked, a Done row sits at the foot of the grid, pinned above the plan bar while the grid is in view; Done
      folds the grid into the hand of picked flags, the counts tick up and the page glides down to the matches (its label says so).
      Their matches follow under the grid as picks change. Folded, Change teams opens the grid again */
+  var review = window.phase2Deal && window.createDealPicker({
+    tp, phone, pick, teamTitle, teamIntro, teams, names, FX, NAMES, plays, byDate, sidesOf,
+    nswOf, kick, VN, cityOf, countHTML, officialHTML, doneFoot, viewTop, scrollByY,
+    isFolded: () => folded, unfold: () => { folded = false; }
+  });
   function renderTeam(animate) {
+    if (review) return review.renderTeam();
     var ts = teams();
     if (!ts.length) folded = false; else if (folded === null) folded = true;
     teamIntro.textContent = ts.length ? 'You’re following ' + names(ts) : teamPrompt;
@@ -203,6 +209,7 @@
     var t = e.target.closest('[data-v1-team]');
     if (t) {
       var n = t.getAttribute('data-v1-team'), adding = teams().indexOf(n) < 0, at = (t.parentElement || t).getBoundingClientRect().top;   // the card's place: a picked card lifts out of it
+      var origin = review && review.beforePick(t, n);
       moment = adding;
       toggle(n);                        // the picker's state event redraws every section
       moment = null;
@@ -213,7 +220,8 @@
         var edge = Math.min(...Array.from(fan.querySelectorAll('.tf-card'), function (card) { return card.getBoundingClientRect().top; }));
         scrollByY(edge - viewTop(), true);
       } else if (tile) { var d = (tile.parentElement || tile).getBoundingClientRect().top - at; if (Math.abs(d) > .5) scrollByY(d, false); }
-      if (!adding && !teams().length) clearToast();
+      if (review) review.afterPick(origin, tile, adding);
+      else if (!adding && !teams().length) clearToast();
       return;
     }
     if (e.target.closest('[data-v1-done]')) { done(); return; }
