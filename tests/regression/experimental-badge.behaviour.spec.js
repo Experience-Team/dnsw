@@ -34,9 +34,10 @@ test("What's new: what was added on Home comes first, already on its day, then t
   await c.locator('[data-bo-plus]').click(); await settled(page);
   await page.locator('#tp-cap [data-view="event"]').click(); await settled(page);
   const badge = page.locator('#tp-cap .v1-nb');
-  await expect(badge.locator('.v1-nb-n')).toHaveText('1');
-  await addArticlePlace(page);
+  // Wales contributes one alongside the ideas. Only the ideas are in the shortlist.
   await expect(badge.locator('.v1-nb-n')).toHaveText('2');
+  await addArticlePlace(page);
+  await expect(badge.locator('.v1-nb-n')).toHaveText('3');
   // An article place goes into the pile too (17 Dec 2026, Mopo), so What's new is Sort your ideas with both
   await badge.click(); await settled(page);
   await expect(page.locator('[data-nw]')).toHaveCount(0);

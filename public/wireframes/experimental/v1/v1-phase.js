@@ -221,7 +221,7 @@
         scrollByY(edge - viewTop(), true);
       } else if (tile) { var d = (tile.parentElement || tile).getBoundingClientRect().top - at; if (Math.abs(d) > .5) scrollByY(d, false); }
       if (review) review.afterPick(origin, tile, adding);
-      else if (!adding && !teams().length) clearToast();
+      if (!adding && !teams().length) clearToast();
       return;
     }
     if (e.target.closest('[data-v1-done]')) { done(); return; }

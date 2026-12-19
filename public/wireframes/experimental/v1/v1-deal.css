@@ -39,7 +39,7 @@
 #tp-phone .deal-summary {display:flex;align-items:center;gap:var(--space-4);justify-content:center;margin:var(--space-3) 0 0; flex-wrap:wrap;}
 #tp-phone .deal-summary .v1-p-count {margin:0;}
 #tp-phone .deal-summary button {min-height:44px;}
-#tp-phone .v1-p-done-b {width:100%;}
+#tp-phone .v1-p-done-b:only-child {width:100%;}
 #tp-phone .v1-p-follow {position:relative;z-index:2;pointer-events:none;}
 #tp-phone .v1-p-follow > * {pointer-events:auto;}
 @media (min-width:1024px) {

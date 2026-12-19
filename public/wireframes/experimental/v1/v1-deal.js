@@ -1,5 +1,5 @@
 'use strict';
-// Phase 2 only, with ?deal. Provisional visual cues and motion for design review.
+// Phase 2 team and match cards. Provisional visual cues and motion for design review.
 window.createDealPicker = function ({
   tp, phone, pick, teamTitle, teamIntro, teams, names, FX, NAMES, plays, byDate, sidesOf,
   nswOf, kick, VN, cityOf, countHTML, officialHTML, doneFoot, viewTop, scrollByY, isFolded, unfold
@@ -7,10 +7,12 @@ window.createDealPicker = function ({
   var state = tp.state, esc = tp.esc, reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var $ = id => document.getElementById(id);
   var scroller = phone.querySelector('.cn-body');
-  var label = document.createElement('p');
-  label.className = 'deal-review';
-  label.textContent = 'Phase 2 · Provisional UX exploration';
-  teamTitle.before(label);
+  if (window.dealReview) {
+    var label = document.createElement('p');
+    label.className = 'deal-review';
+    label.textContent = 'Phase 2 · Provisional UX exploration';
+    teamTitle.before(label);
+  }
 
   // Use the same tournament day indices as the planner, including the review clock.
   var now = Date.parse(new URLSearchParams(location.search).get('tp-now'));
@@ -115,9 +117,10 @@ window.createDealPicker = function ({
     h += '<div class="deal-groups' + (compact ? ' deal-pair' : '') + '">' +
       group(nsw,'deal-nsw','Playing in NSW') + group(inter,'deal-inter','Playing interstate') + '</div>';
     h += '<div class="deal-summary">' + countHTML(nsw.length,inter.length) +
-      (!folded && ts.length > 1 ? '<button type="button" class="tp-link" data-v1-clear="1">Clear teams</button>' : '') + '</div>';
+      (!folded && wideDeal.matches && ts.length > 1 ? '<button type="button" class="tp-link" data-v1-clear="1">Clear teams</button>' : '') + '</div>';
     if (inter.length) h += officialHTML();
     if (!nsw.length) h += '<p class="v1-p-faqlink"><a class="tp-link" href="#tp-home-faq-title" data-v1-p-faq="fan">See the fan festivals FAQ</a></p>';
+    h += '<p class="v1-p-another"><button type="button" class="tp-home-cta tp-home-cta--line" data-open="team" aria-haspopup="dialog">Pick another team</button></p>';
     return h + '<p class="v1-p-plan"><button type="button" class="tp-home-cta" data-v1-plan="1">Plan around your matches →</button></p></div>';
   }
   function renderTeam() {
@@ -126,7 +129,9 @@ window.createDealPicker = function ({
     var folded = isFolded();
     teamIntro.textContent = ts.length ? 'You’re following ' + names(ts) : dealIntro;
     pick.classList.toggle('is-folded', !!folded);
-    var foot = ts.length ? '<div class="v1-p-done"><button class="tp-home-cta v1-p-done-b" type="button" data-v1-done="1">Done, see their matches ↓</button></div>' : '';
+    var foot = ts.length ? '<div class="v1-p-done">' +
+      (!wideDeal.matches && ts.length > 1 ? '<button type="button" class="tp-link" data-v1-clear="1">Clear teams</button>' : '') +
+      '<button class="tp-home-cta v1-p-done-b" type="button" data-v1-done="1">Done, see their matches</button></div>' : '';
     pick.innerHTML = (folded ? '' : deck.html({ teams:NAMES, picked:ts, attr:'data-v1-team', foot:foot })) +
       (ts.length ? followHTML(ts, folded) : '');
     deck.after(pick);
@@ -140,7 +145,7 @@ window.createDealPicker = function ({
     syncChoices();
     doneFoot();
   }
-  wideDeal.addEventListener('change', function () { if (isFolded() && wideDeal.matches) renderTeam(); });
+  wideDeal.addEventListener('change', renderTeam);
 
   function beforePick(el,n) {
     var fan = el.closest('.tf-fan'), box = el.getBoundingClientRect();
@@ -161,20 +166,22 @@ window.createDealPicker = function ({
   var showTimer, hideTimer, tuck;
   function showBadge() {
     clearTimeout(showTimer);
-    showTimer = setTimeout(function () {
-      scroller.removeEventListener('scroll', showBadge);
-      var badge = phone.querySelector('#tp-cap .v1-nb');
-      if (!badge || badge.hidden || !window.tpCapPeek) return;
-      if (badge.getBoundingClientRect().top < 0) tuck = window.tpCapPeek();
-      clearTimeout(hideTimer);
-      if (tuck) hideTimer = setTimeout(function () { tuck(); tuck = null; }, 2400);
-    }, 160);
+    scroller.removeEventListener('scrollend', showBadge);
+    var badge = phone.querySelector('#tp-cap .v1-nb');
+    if (!badge || badge.hidden || !window.tpCapPeek) return;
+    if (badge.getBoundingClientRect().top < 0) tuck = window.tpCapPeek();
+    clearTimeout(hideTimer);
+    if (tuck) hideTimer = setTimeout(function () { tuck(); tuck = null; }, 2400);
   }
   function afterPick(origin, tile, adding) {
     if (!tile) return;
     if (nswOf(origin.n).length) {
-      scroller.addEventListener('scroll', showBadge, { passive:true });
-      showBadge();
+      clearTimeout(showTimer);
+      var framing = wideDeal.matches && !origin.old.length && !reduce.matches;
+      // The first smooth scroll can start several frames after the pick. Wait
+      // for its end, with a fallback for older browsers or an already aligned fan.
+      if (framing) scroller.addEventListener('scrollend', showBadge, { once:true });
+      showTimer = setTimeout(showBadge, framing ? 1200 : 160);
     }
     var fan = tile.closest('.tf-fan');
     if (!wideDeal.matches) {
@@ -254,7 +261,7 @@ window.createDealPicker = function ({
     next.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
   });
   // Open this review at the picker, without moving a visitor who already started scrolling.
-  window.addEventListener('load', function () {
+  if (window.dealReview) window.addEventListener('load', function () {
     if (location.hash || !$('v1-p-team').offsetWidth) return;
     requestAnimationFrame(function () {
       if (scroller.scrollTop || window.scrollY || !teamTitle.offsetWidth) return;

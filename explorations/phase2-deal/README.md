@@ -1,8 +1,8 @@
-# Flip and deal · provisional Phase 2 UX study
+# Phase 2 team and match cards
 
-Test whether someone can follow a team, distinguish NSW fixtures from interstate games and choose which games to plan around. Motion and the reverse face are provisional for visual design review. The short explanatory copy is for content review.
+[Open Phase 2](http://localhost:4173/wireframes/prototype-pick-your-team.html?phase=2) after running `node tests/regression/serve.mjs` from the repository root. The cards are part of the standard prototype. The visual cues and motion remain provisional. The writer can review the short explanatory copy.
 
-Run `node tests/regression/serve.mjs` from the repository root. Open [the card study](http://localhost:4173/wireframes/experimental/frame.html?desktop&deal) or [the original Phase 2](http://localhost:4173/wireframes/experimental/frame.html?desktop) for comparison. Both respond to narrow screens. The study uses the Phase 2 planner and its own browser storage. Remove `&deal` to return to the original version.
+The [direct layout](http://localhost:4173/wireframes/experimental/frame.html?desktop) opens at the hero and uses existing Phase 2 saves. The [review shortcut](http://localhost:4173/wireframes/experimental/frame.html?desktop&deal) jumps to the picker. The [previous picker](http://localhost:4173/wireframes/experimental/frame.html?desktop&classic) is available for comparison. Both shortcuts use separate browser storage. The original research version is available at commit `85aa5e9e`.
 
 ## Selection rules
 
