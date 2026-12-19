@@ -3,6 +3,20 @@
 What is here, and where a new document goes. The prototypes' own READMEs (`public/wireframes/v2/`, `v1/`, `experimental/`,
 `masters/`) say how each one works now; these are the briefs, the data contract, history and handovers.
 
+## UX copy editing
+
+Keep all prototype copy unchanged except for these sections, as set out in the [working agreement](working-together.md).
+
+- **“Plan your 3rd half” through to the FAQs**, including the team picker, all intervening sections and the FAQs themselves.
+- **“Going with friends?”**
+- **“Get Rugby World Cup updates”**
+
+Each section keeps its original editing permissions wherever it moves on the page. UX may add a new factual placeholder for content review without changing any supplied text.
+
+## Social content
+
+The homepage must include social content. UX can change its placement and presentation, including integrating it into another section. Keep the supplied social copy unchanged.
+
 ## Reference
 
 | Document | What it is |
