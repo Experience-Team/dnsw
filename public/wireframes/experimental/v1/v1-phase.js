@@ -59,6 +59,7 @@
 
   /* ---------- 3. Pick a team ---------- */
   var pick = $('v1-p-pick'), teamTitle = $('v1-p-team-title'), teamIntro = $('v1-p-team-intro');
+  var teamPrompt = teamIntro.textContent;
   window.TeamFan.wire(pick);
   var shown = undefined;   // shown: the team the sections were last drawn for (null: none)
   /* folded (14 Dec 2026, round 2 testing, asked for): Done folds the grid into the hand of picked flags. Teams already picked when
@@ -128,8 +129,7 @@
   function renderTeam(animate) {
     var ts = teams();
     if (!ts.length) folded = false; else if (folded === null) folded = true;
-    teamTitle.textContent = ts.length ? 'You’re following ' + names(ts) : 'Plan your third half';
-    teamIntro.hidden = !!ts.length;
+    teamIntro.textContent = ts.length ? 'You’re following ' + names(ts) : teamPrompt;
     // Clear teams (CLAUDE.md check 3): one action to start again; it replaced Follow no team. Shown only once two or more teams are
     // picked (3 Dec 2026, asked for): with one, a tap on that team takes it off. It sits in the Done row
     pick.classList.toggle('is-folded', !!folded);
@@ -143,7 +143,7 @@
     var q = $('v1-p-quiet'); if (q) q.hidden = !!ts.length;   // "No team?" only means something before a team is picked
     if (!animate || still) return;   // a pick made in the sheet lands behind it, held still (no slide to throw the hold off)
     // A pick made here: the grid holds still and only what is new (the team's matches) comes in. From elsewhere: the whole section
-    if (moment) { var f = $('v1-p-follow'); if (f) fade(f, { y: 12, ms: 420 }); }
+    if (moment !== null) { var f = $('v1-p-follow'); if (f) fade(f, { y: 12, ms: 420 }); }
     else fade(pick, { y: 12, ms: 420 });
   }
   var still = false, moment = null, scroller = phone.querySelector('.cn-body');
@@ -207,8 +207,12 @@
       toggle(n);                        // the picker's state event redraws every section
       moment = null;
       var tile = pick.querySelector('[data-v1-team="' + n + '"]'); if (tile) tile.focus({ preventScroll: true });   // the grid was redrawn
-      // The page holds still (check 8): the intro line above the grid goes with the first pick and comes back with the last
-      if (tile) { var d = (tile.parentElement || tile).getBoundingClientRect().top - at; if (Math.abs(d) > .5) scrollByY(d, false); }
+      // Frame the desktop fan on the first pick. Otherwise keep the tapped card in place.
+      if (adding && teams().length === 1 && pick.closest('.pv-device') && window.matchMedia('(min-width: 1024px)').matches) {
+        var fan = pick.querySelector('.tf-fan');
+        var edge = Math.min(...Array.from(fan.querySelectorAll('.tf-card'), function (card) { return card.getBoundingClientRect().top; }));
+        scrollByY(edge - viewTop(), true);
+      } else if (tile) { var d = (tile.parentElement || tile).getBoundingClientRect().top - at; if (Math.abs(d) > .5) scrollByY(d, false); }
       if (!adding && !teams().length) clearToast();
       return;
     }

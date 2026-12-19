@@ -21,7 +21,8 @@ test.describe('Phase 2: Home shows the exploration sections, in order', () => {
       await expect(page.locator('#tp-reads .tp-read-a:visible')).toHaveCount(total);
       await expect(page.locator('#tp-home-plan, #tp-home-where, #tp-all, #tp-kick')).toHaveCount(0);
       await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&team=France');
-      await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following France');
+      await expect(page.locator('#v1-p-team-title')).toHaveText('Plan your third half');
+      await expect(page.locator('#v1-p-team-intro')).toHaveText('You’re following France');
       expect(await page.evaluate(SHOWN)).toEqual(ORDER);
     });
   }
@@ -131,7 +132,8 @@ test.describe('Phase 2: the team picked', () => {
   test('a tap on the team picked unselects it, and Clear teams shows only while two or more teams are picked', async ({ page }) => {
     await home(page);
     await tile(page, 'Scotland').click();
-    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following Scotland');
+    await expect(page.locator('#v1-p-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v1-p-team-intro')).toHaveText('You’re following Scotland');
     // The grid stays, Scotland marked; with one team there is no Clear teams, as a tap on it takes it off (3 Dec 2026)
     await expect(tile(page, 'Scotland')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-v1-clear]')).toHaveCount(0);
@@ -235,7 +237,8 @@ test.describe('Phase 2: Pick another team', () => {
     await expect(page.locator('#tp-pm')).toContainText('Wales added.');
     await page.locator('#tp-pm [data-pm-save]').click();
     await expect(page.locator('#tp-pm')).toBeHidden();
-    await expect(page.locator('#v1-p-team-title')).toHaveText('You’re following France and Wales');
+    await expect(page.locator('#v1-p-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v1-p-team-intro')).toHaveText('You’re following France and Wales');
     await expect(another).toBeFocused();
     await settled(page);   // the section redraws under the closing sheet; measure once the page has settled
     expect(Math.abs((await another.evaluate((e) => e.getBoundingClientRect().top)) - at)).toBeLessThanOrEqual(2);
@@ -245,9 +248,25 @@ test.describe('Phase 2: Pick another team', () => {
     expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual([]);
     await expect(page.locator('#v1-p-quiet')).toBeVisible();
   });
-  test('not on desktop', async ({ page }) => {
+  test('desktop frames the first pick and holds position for later picks', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
     await fanClick(page, tile(page, 'France'));
+    await expect(page.locator('[data-v1-done]')).toBeHidden();
+    await expect(page.locator('#v1-p-pick .tf-find')).not.toBeInViewport();
+    await settled(page, '#v1-p-pick');
+    const fan = page.locator('#v1-p-pick .tf-fan');
+    const highest = await fan.locator('.tf-card').evaluateAll(cards => Math.min(...cards.map(card => card.getBoundingClientRect().top)));
+    expect(Math.abs(highest)).toBeLessThan(2);
+    await fan.evaluate(el => el.closest('.cn-body').scrollBy({ top: -210, behavior: 'instant' }));
+    const before = (await fan.boundingBox()).y;
+    expect(before).toBeGreaterThan(150);
+    for (const selected of [true, false]) {
+      await tile(page, 'Australia').press('Enter');
+      await expect(tile(page, 'Australia')).toHaveAttribute('aria-pressed', String(selected));
+      await settled(page, '#v1-p-pick');
+      expect(Math.abs((await fan.boundingBox()).y - before)).toBeLessThan(2);
+    }
+    await expect(page.locator('#v1-p-follow')).toBeInViewport();
     await expect(page.locator('#v1-p-pick [data-open="team"]')).toBeHidden();
   });
 });

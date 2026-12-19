@@ -58,7 +58,8 @@ test.describe('Version 2', () => {
     await page.setViewportSize({ width: 390, height: SIZES[390] });
     await page.goto(v2url('hifi'));
     await page.locator('#v2-p1-pick [data-v2-team="Japan"]').click();   // Phase 1 (29 Nov 2026): one tap on Pick a team
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following Japan');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You\u2019re following Japan');
     expect(await page.evaluate(() => Object.keys(localStorage))).toContain('v2:tp-pick-v1');
     expect(await page.evaluate(() => Object.keys(localStorage))).not.toContain('tp-pick-v1');
     await page.locator('#v2-demo-hit').click();

@@ -13,7 +13,8 @@ test.describe('Version 2', () => {
     await expect(page.locator('#tp-fan2 .tp-card2')).toHaveCount(24);   // the picker's own hand is still built, and the page reads its state
     await expect(page.locator('#v2-play')).toBeHidden();
     await page.locator('#v2-p1-pick [data-v2-team="Wales"]').click();
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following Wales');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You\u2019re following Wales');
     // the old planner is removed, not hidden: its bar, sheets and scripts are not on the page
     await expect(page.locator('#tp-tl, #tp-pick, #tp-all, #tp-watch, #tp-third, #tp-plan, #tp-ss, #tp-ts, #tp-at, #tp-cc, #tp-ph, #tp-kbd, #tp-skip, #tp-home-go')).toHaveCount(0);
     expect(await page.evaluate(() => [...document.scripts].map((x) => x.src).filter((u) => /v2-(third-half|map|plan)\.js/.test(u)))).toEqual([]);
@@ -207,7 +208,8 @@ test.describe('Version 2', () => {
     await page.goto(v2url('hifi'));
     await expect(planBtn(page)).toBeHidden();
     await page.locator('#v2-p1-pick [data-v2-team="England"]').click();
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following England');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You\u2019re following England');
     await expect(page.locator('#v2-p1-pick')).not.toContainText('added');
     await expect(page.locator('#tp-live')).toContainText('Their matches are in your plan.');
     await expect(planBtn(page)).toBeVisible();
