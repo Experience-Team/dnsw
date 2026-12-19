@@ -128,8 +128,7 @@
      Their matches follow under the grid as picks change. Folded, Change teams opens the grid again */
   var review = window.phase2Deal && window.createDealPicker({
     tp, phone, pick, teamTitle, teamIntro, teams, names, FX, NAMES, plays, byDate, sidesOf,
-    nswOf, kick, VN, cityOf, countHTML, officialHTML, doneFoot, viewTop, scrollByY,
-    isFolded: () => folded, unfold: () => { folded = false; }
+    nswOf, kick, VN, cityOf, countHTML, officialHTML, viewTop, scrollByY
   });
   function renderTeam(animate) {
     if (review) return review.renderTeam();
@@ -162,6 +161,7 @@
   function viewTop() { var y = box(); return y ? y.getBoundingClientRect().top : 0; }
   // The Done row pins above the plan bar (check 6: it carries the bar's faint top rule)
   function doneFoot() {
+    if (!pick.querySelector('.v1-p-done')) return;
     // what the plan bar covers of the scrolling box's foot (the bar's sheet sits below it, out of view)
     var y = box(), bar = $('tp-tl-toggle'), h = 0, foot = y ? y.getBoundingClientRect().bottom : window.innerHeight;
     if (bar && bar.offsetHeight) h = Math.max(0, Math.round(foot - bar.getBoundingClientRect().top));
@@ -169,10 +169,12 @@
     if (y) h -= parseFloat(getComputedStyle(y).paddingBottom) || 0;
     pick.style.setProperty('--v1-done-b', h + 'px');
   }
-  window.addEventListener('resize', doneFoot);
-  function onScroll() { if (pick.querySelector('.v1-p-done')) doneFoot(); }
-  if (scroller) scroller.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('scroll', onScroll, { passive: true });
+  // The archived interaction is still available through ?classic.
+  if (!review) {
+    window.addEventListener('resize', doneFoot);
+    if (scroller) scroller.addEventListener('scroll', doneFoot, { passive: true });
+    window.addEventListener('scroll', doneFoot, { passive: true });
+  }
   // The counts tick up from 0 (about 0.6 seconds); reduced motion shows them at once
   function tick() {
     var els = [].slice.call(pick.querySelectorAll('.v1-p-n')); if (reduce.matches || !els.length) return;
