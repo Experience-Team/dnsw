@@ -7,7 +7,9 @@
    session) is filed under exp:, and it sees no other keys, so it never reads or changes Phase 1's or an archived copy's saved
    state. Storage events from other pages are passed on only for its own keys. */
 (function () {
-  var P = 'exp:', S = Storage.prototype, get = S.getItem, set = S.setItem, del = S.removeItem, key = S.key, len = Object.getOwnPropertyDescriptor(S, 'length').get;
+  // Opt-in UX review. A reviewer can switch back without touching their saved plan.
+  window.phase2Deal = new URLSearchParams(location.search).has('deal');
+  var P = window.phase2Deal ? 'ux-deal-v2:' : 'exp:', S = Storage.prototype, get = S.getItem, set = S.setItem, del = S.removeItem, key = S.key, len = Object.getOwnPropertyDescriptor(S, 'length').get;
   function own(st) { var out = []; for (var i = 0, n = len.call(st); i < n; i++) { var k = key.call(st, i); if (k !== null && k.indexOf(P) === 0) out.push(k); } return out; }
   S.getItem = function (k) { return get.call(this, P + k); };
   S.setItem = function (k, v) { return set.call(this, P + k, v); };
@@ -116,6 +118,15 @@
 <link rel="stylesheet" href="v1/v1-flow-desk.css" /><!-- after the quiet styles: it moves the days answer into the right column (28 Nov 2026) -->
 <link rel="stylesheet" href="v1/v1-picker.css" />
 <link rel="stylesheet" href="v1/v1-phase.css" />
+<script>
+if (window.phase2Deal) {
+  document.title = 'Provisional UX · Phase 2 · Flip and deal';
+  var dealStyle = document.createElement('link');
+  dealStyle.rel = 'stylesheet';
+  dealStyle.href = 'v1/v1-deal.css';
+  document.head.appendChild(dealStyle);
+}
+</script>
 <link rel="stylesheet" href="v1/ex-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v1/ex-welcome.css" /><!-- Welcome: a copy of masters/welcome (15 Dec 2026) -->
 <link rel="stylesheet" href="v1/ex-ticker.css" /><!-- Ticker: a copy of masters/ticker (15 Dec 2026) -->
@@ -892,6 +903,7 @@
 <script src="v1/ex-where-the-matches.js"></script>
 <script src="v1/ex-go-beyond.js"></script>
 <script src="v1/ex-team-fan.js"></script><!-- Team fan: the shared Pick a team cards (masters/team-fan, 16 Dec 2026), this page's own copy, before the script that draws it -->
+<script src="v1/v1-deal.js"></script>
 <script src="v1/v1-phase.js"></script><!-- Phase 2 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, the planner) -->
 <script>
 /* Pick your team: annotation layer. Same switch, numbered badges and list as the itinerary prototype. Switch it on to
@@ -1885,7 +1897,7 @@
     show();
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-view]'); if (!b || !phone.contains(b) || e.target.closest('.v1-nb')) return;   // the tab's badge opens What's new instead (v1/v1-badge.js)
+    var b = e.target.closest('[data-view]'); if (!b || !phone.contains(b) || e.target.closest('.v1-nb[data-open]')) return;   // the tab's badge opens What's new instead (v1/v1-badge.js)
     // Play (27 Nov 2026): the game opens over the whole screen, where the person is; the tab showing does not change
     if (b.dataset.view === 'kick') { if (window.sbPlay) window.sbPlay.open(b.matches('button, a') ? b : document.querySelector('#tp-home-kick button.tp-home-cta')); return; }
     pick(b.dataset.view);

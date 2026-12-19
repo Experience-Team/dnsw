@@ -25,8 +25,18 @@
   var num = badge.querySelector('.v1-nb-n'), sr = badge.querySelector('.visually-hidden');
 
   function ids() { return tp.state.added.map(function (x) { return x.id; }); }
-  function prune() { var have = ids(), n = news.length; news = news.filter(function (id) { return have.indexOf(id) > -1; }); if (n !== news.length) keep(); }
-  function count() { prune(); return news.length + (window.v1Deck ? window.v1Deck.pileN() : 0); }
+  // A team already counts once, even when several of its matches are saved.
+  function teamFixture(id) {
+    if (!window.phase2Deal || !id.startsWith('m:')) return false;
+    var m = tp.match(id.slice(2));
+    return m && m.f.t && m.f.t.split(' v ').some(function (name) { return tp.state.picked.includes(name); });
+  }
+  function teamCount() {
+    if (!window.phase2Deal) return 0;
+    return tp.state.picked.filter(function (name) { return tp.teams[name] && tp.teams[name].nsw; }).length;
+  }
+  function prune() { var have = ids(), n = news.length; news = news.filter(function (id) { return have.indexOf(id) > -1 && !teamFixture(id); }); if (n !== news.length) keep(); }
+  function count() { prune(); return teamCount() + news.length + (window.v1Deck ? window.v1Deck.pileN() : 0); }
   function onPlanTab() { return !!(window.tpView && window.tpView.get() === 'plan'); }
   var held = 0;   // while something is in the air the badge keeps the number from before it landed
   function paint(n) {
@@ -34,6 +44,17 @@
     n = n == null ? count() : n;
     badge.hidden = !n || onPlanTab();
     num.textContent = n;
+    var teams = teamCount();
+    if (teams) {
+      var extras = Math.max(0, n - teams);
+      // Team-only badges open the planner with those teams, never an empty shortlist.
+      if (extras) badge.dataset.open = 'new';
+      else badge.removeAttribute('data-open');
+      sr.textContent = ', ' + teams + (teams === 1 ? ' team' : ' teams') + ' playing in NSW' +
+        (extras ? ', ' + extras + ' new. Open What’s new' : '. Open your plan');
+      return;
+    }
+    badge.dataset.open = 'new';
     sr.textContent = ', ' + n + ' new. Open What\u2019s new';
   }
   window.v1Badge = {
@@ -52,7 +73,7 @@
     held++;   // the plan redraws during the add: the badge waits for the flight
     setTimeout(function () {
       held--;
-      var after = ids(), inc = after.filter(function (id) { return before.indexOf(id) < 0; });
+      var after = ids(), inc = after.filter(function (id) { return before.indexOf(id) < 0 && !teamFixture(id); });
       // An idea into the shortlist (17 Dec 2026: ideas from anywhere go there) flies in too; the shortlist is counted by the badge already
       if (!inc.length) { if (window.v1Deck && window.v1Deck.piled() > pile0) fly(src, null, count()); else paint(); return; }
       inc.forEach(function (id) { if (news.indexOf(id) < 0) news.push(id); });
