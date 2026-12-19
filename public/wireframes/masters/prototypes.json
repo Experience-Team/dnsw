@@ -68,6 +68,8 @@
             "WMMULTI": "false",
             "WMOPEN": "false",
             "WMLIST": "true",
+            "WMTITLE": "Where the matches are",
+            "WMINTRO": "Two host cities, three stadiums. Pins show where the matches are.",
             "FANS": "(window.v2Fans === true)"
           }
         },
@@ -77,6 +79,8 @@
             "WMMULTI": "true",
             "WMOPEN": "true",
             "WMLIST": "false",
+            "WMTITLE": "Matches",
+            "WMINTRO": "Two host cities, and plenty of NSW within reach between matches.",
             "FANS": "true"
           }
         }

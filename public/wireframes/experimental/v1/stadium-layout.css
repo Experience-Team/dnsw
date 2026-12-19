@@ -1,0 +1,101 @@
+/* Phase 2 Matches, Figma 673:2730 (mobile) and 633:8173 (desktop).
+   Keep the live map, its key, filters and full-screen placeholder together. */
+#tp-phone #tp-home #ex-wm {
+  margin-inline: 0;
+  padding: 32px 0 0;
+  border: 0;
+}
+#tp-phone #ex-wm > :is(.tp-sec-title, .tp-home-intro, .ex-wm-filters, .ex-wm-key, .ex-wm-cities) {
+  margin-inline: var(--space-5);
+}
+#tp-phone #ex-wm #ex-wm-title {
+  font: 900 var(--rwc-text-30)/36px var(--rwc-font-mono);
+  letter-spacing: normal;
+  text-transform: none;
+}
+#tp-phone #ex-wm #ex-wm-intro {
+  font: 400 var(--rwc-text-16)/22px var(--rwc-font-condensed);
+  margin-block: 0;
+}
+#tp-phone #tp-home #ex-wm > :is(.ex-wm-map, .ex-wm-map-hold) {
+  margin-top: 32px;
+  height: 332px;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+#tp-phone #ex-wm .ex-wm-cities {
+  display: block;
+  margin-block: 24px;
+}
+#tp-phone #ex-wm .ex-wm-city { padding-inline: 0; gap: 7px; }
+#tp-phone #ex-wm .ex-wm-city + .ex-wm-city {
+  margin-top: 30px;
+  padding-top: 30px;
+  border-left: 0;
+  border-top: 1px solid var(--rwc-black-20);
+}
+#tp-phone #ex-wm .ex-wm-city-s { column-gap: 7px; }
+#tp-phone #ex-wm .ex-wm-city-more { min-height: 44px; margin-block: -10px; }
+#tp-phone #ex-wm .ex-wm-plan { width: 100%; margin: 0; }
+
+@media (min-width: 1024px) {
+  .pv-device #tp-phone #tp-home #ex-wm {
+    margin-inline: calc(-1 * var(--wide-pad)) calc(-1 * (var(--wide-pad) + var(--rail-span, 0px)));
+    padding: 0;
+    display: grid;
+    grid-template-columns: 20px 400px minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+    grid-template-areas:
+      ". title map"
+      ". intro map"
+      ". filters map"
+      ". venues map"
+      ". space map"
+      ". plan map"
+      ". plan key";
+    min-height: 850px;
+    background: var(--c-map-water, #c9d9dc);
+  }
+  .pv-device #tp-phone #ex-wm::before {
+    content: "";
+    grid-area: title-start / title-start / plan-end / plan-end;
+    background: var(--rwc-off-white);
+    border-inline: 2px solid var(--rwc-black);
+  }
+  .pv-device #tp-phone #ex-wm > :is(.tp-sec-title, .tp-home-intro, .ex-wm-filters, .ex-wm-cities) {
+    margin-inline: 46px;
+    min-width: 0;
+  }
+  .pv-device #tp-phone #ex-wm #ex-wm-title {
+    grid-area: title;
+    margin-block: 28px -4px;
+    font: 700 var(--rwc-text-60)/1.2 var(--rwc-font-condensed);
+    letter-spacing: -.02em;
+  }
+  .pv-device #tp-phone #ex-wm #ex-wm-intro {
+    grid-area: intro;
+    font-size: var(--rwc-text-22);
+    line-height: 1.2;
+  }
+  .pv-device #tp-phone #ex-wm > .ex-wm-filters { grid-area: filters; }
+  .pv-device #tp-phone #tp-home #ex-wm > :is(.ex-wm-map, .ex-wm-map-hold) {
+    grid-area: map;
+    margin: 0;
+    height: auto;
+    align-self: stretch;
+  }
+  .pv-device #tp-phone #ex-wm > .ex-wm-key {
+    grid-area: key;
+    margin: 0;
+    padding: 8px 16px;
+    background: var(--rwc-off-white);
+  }
+  .pv-device #tp-phone #ex-wm .ex-wm-cities { grid-area: venues; margin-block: 30px 68px; }
+  .pv-device #tp-phone #ex-wm :is(.ex-wm-city-p, .ex-wm-city-s) { color: var(--rwc-black); }
+  .pv-device #tp-phone #ex-wm .ex-wm-plan {
+    grid-area: plan;
+    min-height: 86px;
+    border-inline: 2px solid var(--rwc-black);
+    border-bottom: 0;
+  }
+}

@@ -1,4 +1,4 @@
-/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (ex-), made 2026-12-18 by npm run component:copy. Don't edit: change the master and copy again. master:d7c3ba393378 copy:79c42ea62fe6 */
+/* COPY of masters/where-the-matches/where-the-matches.js for Phase 2 (ex-), made 2026-12-19 by npm run component:copy. Don't edit: change the master and copy again. master:06baeaf295a0 copy:e56ea975419a */
 /* Where the matches are: the map and the match list (1 Dec 2026, from Phase 1's v2/v2-phase1.js of 30 Nov to 1 Dec 2026).
    One master, in masters/where-the-matches/, which no page loads. Each prototype has its own copy, made with
      npm run component:copy -- where-the-matches <prototype>
@@ -69,7 +69,7 @@
   /* ---------- The markup, drawn into the placeholder ---------- */
   root.classList.add('ex-wm');
   root.setAttribute('aria-labelledby', 'ex-wm-title');
-  root.innerHTML = '<h3 class="tp-sec-title" id="ex-wm-title">Where the matches are</h3>' +
+  root.innerHTML = '<h3 class="tp-sec-title" id="ex-wm-title">Matches</h3>' +
     '<p class="tp-home-intro" id="ex-wm-intro">Two host cities, three stadiums.</p>' +
     '<div class="ex-wm-map" id="ex-wm-map" role="group" aria-label="Map of the matches in NSW"></div>' +
     '<ul class="ex-wm-cities" id="ex-wm-cities" aria-label="The host cities"></ul>' +
@@ -243,7 +243,7 @@
   }
   function renderIntro() {
     var ts = picks(), n = nswAll(ts).length;
-    matchesIntro.textContent = n ? names(ts.filter(function (t) { return nswOf(t).length; })) + ' in NSW: ' + plural(n, 'match', 'matches') + '. Pins show where.' : 'Two host cities, three stadiums. Pins show where the matches are.';
+    matchesIntro.textContent = n ? names(ts.filter(function (t) { return nswOf(t).length; })) + ' in NSW: ' + plural(n, 'match', 'matches') + '. Pins show where.' : 'Two host cities, and plenty of NSW within reach between matches.';
   }
   /* The map: the planner's illustration (assets/images/map), cropped to fit the pins on show. Pins are one per stadium with a count
      of the matches in the list; the labels sit on the side with room, and stay inside the map */
