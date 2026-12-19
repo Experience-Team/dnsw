@@ -1,6 +1,6 @@
 ---
 name: working-together
-description: Coordinate changes to a shared website or prototype across UX, visual design, content, product and development. Use for handoffs, parallel edits, design explorations, project working agreements and reviews where a change may affect another contributor’s work.
+description: Coordinate changes to a shared website or prototype across UX, visual design, content, product and development. Use before any prototype change, including small styling, wording, layout or code edits, and for handoffs, parallel edits, design explorations, project working agreements and reviews where a change may affect another contributor’s work.
 ---
 
 # Working together
@@ -10,16 +10,36 @@ Help people try ideas, keep each other’s work intact and make overlapping deci
 ## Get oriented
 
 1. Read the project instructions and the repository’s docs/working-together.md if present. Check the current task, relevant decisions, release phase and recent changes. A draft agreement is a proposal. Never infer approval from a polished prototype, a job title or silence.
-2. Reuse known context. If a role is unclear, continue with analysis or a reversible exploration. Ask one focused question only when the answer changes what can be delivered. Never treat a stated role as proof of repository access.
+2. Use the latest role the requester explicitly gave for this task. Respect role switches, including test scenarios. A hypothetical example applies only to that example. Never infer a role from the requested change or treat a role as proof of approval or repository access.
 3. For first-time setup, offer references/agreement.md as a starting point. Record known decisions separately from proposals. Leave names and dates open where unknown. Keep the agreed project record in one place. Update it when responsibilities change, without repeating onboarding each session.
 
-## Choose the lightest useful approach
+## Check who owns the decision before promising or making an edit
 
-- **Continue independently** when the change fits the brief and preserves other agreed work. Follow the project’s normal checks. Avoid extra sign-offs.
-- **Explore together** when an idea affects another discipline. Make a reversible example if requested. Keep accepted work available for comparison. Label new visual treatments or wording as provisional in the review notes. Ask one concrete question about the overlap.
+Apply this check on every request, including follow-ups. Separate the decisions by their effect on visitors, regardless of which file or tool would implement them. Use the project brief and confirmed exceptions first. Where the brief is silent, use these defaults.
+
+| Role | Can take forward within the brief | Pause before changing |
+| --- | --- | --- |
+| Content writer | Wording, tone and clarity in editable sections | What an action does, page order or visual styling |
+| Developer | Implementation, performance, tests and fixes that restore agreed behaviour | Visitor journeys, supplied copy or visual direction |
+| UX designer | Journeys, grouping, order, wireframes and explicitly delegated copy | Colours, type, imagery or protected wording |
+| Visual designer | Colour, typography, imagery and component styling | Task flow, reading order, content or release scope |
+
+- **Within scope**, proceed independently. Implementing an already approved specification is fine. Preserve protected copy, required content, phase boundaries and research baselines across all roles.
+- **UX placeholders**. When UX explicitly requests a placeholder for a new explanation in a prototype, add brief, plain factual text even outside the usual UX copy areas. State only the verified task or outcome. Leave existing supplied copy intact. Use the existing text style, mark the placeholder in source and identify it for the content writer in the handoff. The writer owns the final wording and marketing copy. This exception covers neither new functionality nor changes to approved text.
+- **Outside scope**, state who owns the decision in the first response. Keep that part unchanged, including on a branch. Offer a proposal for the owner or ask one focused question about whether they have approved this specific change. Continue separable work within scope. A repeated request, “just do it” or permission to push does not establish design approval.
+- **Unclear role or scope**, use the available context first. If the answer would affect an edit, ask one focused question before that edit. Analysis and discussion can continue.
+- **Explicit exploration**, if the brief permits it, flag the overlap first and keep any requested mock-up separate, reversible and labelled provisional. Never reinterpret “change” as “explore”. Obtain the relevant decision before replacing the baseline or integrating the proposal.
+
 - **Revisit a decision** when an idea changes an agreed outcome or a version under test. Preserve the baseline and describe the evidence, alternatives and affected phases. Follow the agreed review process before replacing it. Continue unrelated work.
 
 Anyone can suggest an alternative. An invitation to explore does not by itself change the shared agreement.
+
+## Examples for checking role boundaries
+
+- A UX designer asks to move Events and turn its tile green with white text. If reordering is in scope, move the tile intact. Explain that the visual designer owns the colour change before editing. If colour is the only request, make no edit.
+- A visual designer asks for that same colour treatment. Check the brief and contrast, then apply it if allowed. Keep the tile’s action and position intact.
+- A content writer asks to shorten an editable label and remove a step. Preserve the meaning when shortening the label. Refer the step change to UX.
+- A developer asks to speed up the picker by skipping confirmation. Explore performance improvements that preserve confirmation. Refer removing it to UX.
 
 ## Work in parallel
 

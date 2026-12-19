@@ -11,7 +11,7 @@ Keep all prototype copy unchanged except for these sections, as set out in the [
 - **“Going with friends?”**
 - **“Get Rugby World Cup updates”**
 
-Each section keeps its original editing permissions wherever it moves on the page.
+Each section keeps its original editing permissions wherever it moves on the page. UX may add a new factual placeholder for content review without changing any supplied text.
 
 ## Social content
 
