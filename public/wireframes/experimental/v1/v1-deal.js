@@ -45,7 +45,8 @@ window.createDealPicker = function ({
   function cardFace(f,ts) {
     var sides = sidesOf(f), key = dealKey(f), days = daysTo(f);
     var when = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : 'In ' + days + ' days';
-    var codes = sides.map(n => '<span class="' + (ts.includes(n) ? 'tf-code' : 'deal-other') + '">' + esc(deck.code(n)) + '</span>');
+    var codes = sides.map(n => '<span class="deal-side">' + tp.flag(n) +
+      '<span class="' + (ts.includes(n) ? 'tf-code' : 'deal-other') + '">' + esc(deck.code(n)) + '</span></span>');
     var blocked = eligibility(f);
     var venue = VN(f.v), city = cityOf(f);
     var watch = f.a && days >= 0 ? '<button type="button" class="tp-link deal-watch" data-open="match:' + esc(key) +
@@ -139,7 +140,16 @@ window.createDealPicker = function ({
     var fan = pick.querySelector('.tf-fan');
     if (fan) {
       fan.scrollLeft = lastFanLeft;
-      fan.querySelectorAll('button').forEach(el => el.setAttribute('aria-describedby','deal-keys'));
+      // Keep the shared fan intact. Its code is also cloned onto the card in flight.
+      fan.querySelectorAll('[data-v1-team]').forEach(function (el) {
+        var team = el.dataset.v1Team;
+        var country = document.createElement('span');
+        country.className = 'deal-country';
+        country.textContent = team === 'USA' ? 'United States' : team;
+        el.querySelector('.tf-code').append(country);
+        if (team === 'USA') el.setAttribute('aria-label', 'USA, United States');
+        el.setAttribute('aria-describedby','deal-keys');
+      });
     }
     $('v1-p-quiet').hidden = !!ts.length;
     syncChoices();

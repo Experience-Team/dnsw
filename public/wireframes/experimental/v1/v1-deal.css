@@ -24,8 +24,16 @@
   border:2px solid var(--c-ink); padding:var(--space-2); justify-content:center;
   font-size:.875rem; line-height:1.12; height:auto; min-height:154px;
 }
-#tp-phone .deal-codes {display:flex; align-items:center; gap:var(--space-1); margin-bottom:auto;}
-#tp-phone .deal-codes .tf-code {position:static; font-size:1em; line-height:1.2;}
+/* Provisional identification cues. Keep each flag with its own code. */
+#tp-phone .deal-codes {display:flex; align-items:flex-end; gap:var(--space-1); line-height:1.2;}
+#tp-phone .deal-side {display:inline-flex; flex-direction:column; align-items:center; gap:2px;}
+#tp-phone .deal-side .tp-fl {display:block; height:12px;}
+#tp-phone .deal-country {
+  position:absolute; top:100%; left:0; width:max-content; max-width:94px;
+  box-sizing:border-box; padding:2px 4px; background:var(--rwc-black); color:var(--rwc-white);
+  font-size:.875rem; line-height:1.12; text-align:left; text-wrap:balance;
+}
+#tp-phone .deal-codes .deal-side .tf-code {position:static; font-size:inherit; line-height:inherit;}
 #tp-phone .deal-other {font-family:var(--font-label); font-weight:var(--fw-bold);}
 #tp-phone .deal-title, #tp-phone .deal-date {font-weight:var(--fw-bold);}
 #tp-phone .deal-date, #tp-phone .deal-venue {margin-top:var(--space-2);}
@@ -50,8 +58,10 @@
 
   #tp-phone .deal-choice .deal-face {min-height:238px; padding:var(--space-3);font-size:1rem;line-height:1.15;}
   #tp-phone .deal-title {font-size:1.2rem;line-height:1.08;}
-  #tp-phone .deal-codes .tf-code {font-size:1.125rem;}
-  #tp-phone .deal-codes {gap:var(--space-2);}
+  .pv-device #tp-phone .deal-country {max-width:146px; font-size:1.0625rem;}
+  .pv-device #tp-phone .deal-side .tp-fl {height:16px;}
+  .pv-device #tp-phone .tf-fan .tf-li:has(.tf-card:is(:hover,:focus-visible)) {z-index:31;}
+  #tp-phone .deal-codes {gap:var(--space-2);font-size:1.125rem;}
   #tp-phone .deal-hand:has(li:nth-child(4)) {margin-top:var(--space-5);}
 
 }
@@ -60,12 +70,12 @@
   #tp-phone .v1-p-pick:not(.is-folded) .v1-p-follow {margin-top:-160px;}
 }
 @media (max-width:1023px) {
-  #tp-phone .deal-title {font-size:.9375rem;}
+  #tp-phone .deal-title {font-size:.875rem;}
   #tp-phone .deal-heading p {font-size:var(--fs-sm);}
   #tp-phone .deal-hand {gap:var(--space-3) var(--space-2);}
-  #tp-phone .deal-choice .deal-face {padding:6px;}
+  #tp-phone .deal-choice .deal-face {padding:5px;}
   #tp-phone .deal-codes, #tp-phone .deal-days {font-size:.75rem;}
-  #tp-phone .deal-date, #tp-phone .deal-venue {margin-top:4px;}
+  #tp-phone .deal-date {margin-top:3px;}
   #tp-phone .deal-review {text-align:left;}
 }
 @media (prefers-reduced-motion:reduce) {
@@ -73,7 +83,6 @@
 }
 /* Reserve the same two lines for the fixture name to align the dates. */
 #tp-phone .deal-title {min-height:2.2em; text-wrap:balance; margin-top:var(--space-1);}
-#tp-phone .deal-codes {margin-bottom:0;}
 #tp-phone .deal-choice .deal-face {justify-content:flex-start;}
 #tp-phone .deal-venue {text-wrap:balance;}
 #tp-phone .deal-hand {gap:var(--space-4);}
@@ -82,8 +91,8 @@
 @media (max-width:1023px) {
   #tp-phone .deal-days, #tp-phone .deal-city {display:none;}
   #tp-phone .deal-choice .deal-face {line-height:1.08;}
-  #tp-phone .deal-title {min-height:2.16em; margin-top:4px;}
-  #tp-phone .deal-venue {margin-top:auto;}
+  #tp-phone .deal-title {min-height:2.16em; margin-top:3px;}
+  #tp-phone .deal-venue {margin-top:auto; font-size:.8125rem;}
   #tp-phone .deal-hand {gap:var(--space-4) var(--space-3);}
 }
 
