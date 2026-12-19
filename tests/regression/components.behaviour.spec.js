@@ -19,7 +19,7 @@ for (const [name, page, id] of [['Phase 1', 'prototype-pick-your-team-v2-frame.h
     p.on('request', (r) => loaded.push(new URL(r.url()).pathname));
     await p.goto(`/wireframes/${page}?phone&theme=hifi&reset`);
     await expect(p.locator(`#${id} #${id}-cities > li`).first()).toBeAttached();
-    await expect(p.locator(`#${id}-title`)).toHaveText('Where the matches are');
+    await expect(p.locator(`#${id}-title`)).toHaveText(name === 'Phase 2' ? 'Matches' : 'Where the matches are');
     expect(loaded.filter((u) => u.includes('/masters/'))).toEqual([]);
     expect(loaded.some((u) => /where-the-matches\.js$/.test(u))).toBe(true);
   });

@@ -68,7 +68,7 @@
   /* ---------- The markup, drawn into the placeholder ---------- */
   root.classList.add('__P__wm');
   root.setAttribute('aria-labelledby', '__P__wm-title');
-  root.innerHTML = '<__H__ class="tp-sec-title" id="__P__wm-title">Where the matches are</__H__>' +
+  root.innerHTML = '<__H__ class="tp-sec-title" id="__P__wm-title">__WMTITLE__</__H__>' +
     '<p class="tp-home-intro" id="__P__wm-intro">Two host cities, three stadiums.</p>' +
     '<div class="__P__wm-map" id="__P__wm-map" role="group" aria-label="Map of the matches in NSW"></div>' +
     '<ul class="__P__wm-cities" id="__P__wm-cities" aria-label="The host cities"></ul>' +
@@ -242,7 +242,7 @@
   }
   function renderIntro() {
     var ts = picks(), n = nswAll(ts).length;
-    matchesIntro.textContent = n ? names(ts.filter(function (t) { return nswOf(t).length; })) + ' in NSW: ' + plural(n, 'match', 'matches') + '. Pins show where.' : 'Two host cities, three stadiums. Pins show where the matches are.';
+    matchesIntro.textContent = n ? names(ts.filter(function (t) { return nswOf(t).length; })) + ' in NSW: ' + plural(n, 'match', 'matches') + '. Pins show where.' : '__WMINTRO__';
   }
   /* The map: the planner's illustration (assets/images/map), cropped to fit the pins on show. Pins are one per stadium with a count
      of the matches in the list; the labels sit on the side with room, and stay inside the map */

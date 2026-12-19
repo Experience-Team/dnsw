@@ -47,9 +47,9 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
   test.describe(`Where the matches are, in ${p.name}`, () => {
     test('with no team: every NSW match, with when, where, kick-off and a Tickets link', async ({ page }) => {
       await open(page);
-      await expect(page.locator($('-title'))).toHaveText('Where the matches are');
+      await expect(page.locator($('-title'))).toHaveText(key === 'experimental' ? 'Matches' : 'Where the matches are');
       expect(await page.locator($('-title')).evaluate((e) => e.tagName.toLowerCase())).toBe(p.heading);
-      await expect(page.locator($('-intro'))).toHaveText('Two host cities, three stadiums. Pins show where the matches are.');
+      await expect(page.locator($('-intro'))).toHaveText(key === 'experimental' ? 'Two host cities, and plenty of NSW within reach between matches.' : 'Two host cities, three stadiums. Pins show where the matches are.');
       await listHas(page, 17);
       await countIs(page, shown(17));
       // With no team there is no whose-matches choice and no Later rounds switch; the city buttons wait for the full screen map
@@ -134,7 +134,7 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       await follow(page, 'Argentina');
       await listHas(page, 17);
       await countIs(page, 'Argentina have no matches in NSW, so every NSW match is shown. ' + shown(17));
-      await expect(page.locator($('-intro'))).toHaveText('Two host cities, three stadiums. Pins show where the matches are.');
+      await expect(page.locator($('-intro'))).toHaveText(key === 'experimental' ? 'Two host cities, and plenty of NSW within reach between matches.' : 'Two host cities, three stadiums. Pins show where the matches are.');
       await expect(page.locator(`${$('-filters')} [data-${id}-whose]`)).toHaveCount(0);
       await expect(page.locator(`${$('-list')} li.is-yours`)).toHaveCount(0);
     });
@@ -248,15 +248,27 @@ for (const [key, addons] of Object.entries(CFG.components['where-the-matches'].i
       expect(g).toEqual({ inside: true, sideways: 0, rowScroll: 0 });
     });
 
-    // 3 Dec 2026 (asked for): whose matches sits between the intro and the map, so the cards follow straight on from the map
-    test('the whose-matches choice sits above the map, on a phone and on desktop', async ({ page }) => {
+    // The Phase 2 desktop panel groups the filters and venues to the left of the map.
+    test('the whose-matches choice follows the intro and stays clear of the map', async ({ page }) => {
       for (const size of [PHONE, WIDE]) {
         await open(page, 'reset', size);
         await follow(page, 'France');
         await settled(page);
-        const g = await page.evaluate((id) => { const top = (s) => document.getElementById(id + s)?.getBoundingClientRect(), i = top('-intro'), f = top('-filters'), m = top('-map'), c = top('-count');
-          return { afterIntro: f.top >= i.bottom, aboveMap: f.bottom <= m.top, countUnderMap: !c || c.top >= m.bottom }; }, id);
-        expect(g).toEqual({ afterIntro: true, aboveMap: true, countUnderMap: true });
+        const sidePanel = key === 'experimental' && size === WIDE;
+        const boxes = await page.locator($('')).evaluate((root) => {
+          const rect = (suffix) => document.getElementById(root.id + suffix)?.getBoundingClientRect();
+          return { intro: rect('-intro'), filters: rect('-filters'), map: rect('-map'), cities: rect('-cities'), count: rect('-count'),
+            plan: root.querySelector('[data-view="plan"]').getBoundingClientRect() };
+        });
+        expect(boxes.filters.top).toBeGreaterThanOrEqual(boxes.intro.bottom);
+        if (sidePanel) {
+          for (const item of [boxes.filters, boxes.cities, boxes.plan]) expect(item.right).toBeLessThanOrEqual(boxes.map.left);
+          expect(boxes.plan.top).toBeGreaterThanOrEqual(boxes.cities.bottom);
+        } else {
+          expect(boxes.filters.bottom).toBeLessThanOrEqual(boxes.map.top);
+          expect(boxes.cities.top).toBeGreaterThanOrEqual(boxes.map.bottom);
+        }
+        if (boxes.count) expect(boxes.count.top).toBeGreaterThanOrEqual(boxes.map.bottom);
       }
     });
 
