@@ -1,21 +1,12 @@
-/* COPY of masters/social/social.css for Phase 2 (tp-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:b6cb03854deb copy:1e327af7d0a5 */
+/* COPY of masters/social/social.css for Phase 2 (tp-), made 2026-12-19 by npm run component:copy. Don't edit: change the master and copy again. master:77030983e5a7 copy:7626de385d1e */
 /* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy): the Home section and its full-screen viewer.
    Script: social.js. */
 .tp-soc[hidden] { display: none; }
 .tp-soc-sample { margin-top: var(--space-1); font-size: var(--fs-sm); line-height: 1.4; }
 
-/* Stories: one ring per account that has some. A ring with a colour is not seen yet; grey is seen */
-.tp-soc-rings { display: flex; gap: var(--space-5); margin: var(--space-5) calc(-1 * var(--tp-soc-bleed, var(--space-5))) 0; padding: var(--space-1) var(--tp-soc-bleed, var(--space-5)) var(--space-2); list-style: none; overflow-x: auto; scrollbar-width: none; }
-.tp-soc-rings::-webkit-scrollbar { display: none; }
-.tp-soc-ring { flex: none; display: grid; justify-items: center; gap: 2px; width: 84px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; text-decoration: none; cursor: pointer; }
 .tp-soc-av { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--c-media, #111); color: var(--c-on-image, #fff); box-shadow: 0 0 0 3px var(--c-surface), 0 0 0 6px var(--tp-soc-ring, #e8441e); }
-.tp-soc-ring.is-seen .tp-soc-av { box-shadow: 0 0 0 3px var(--c-surface), 0 0 0 6px var(--c-ring-seen, #b9b9b9); }
-.tp-soc-ring.is-plain .tp-soc-av { box-shadow: 0 0 0 3px var(--c-surface), 0 0 0 4px var(--c-ring-seen, #b9b9b9); }
-.tp-soc-ring { padding-top: 8px; }
 .tp-soc-av svg { width: 28px; height: 28px; }
-.tp-soc-rl { margin-top: 10px; font-size: var(--fs-sm); font-weight: var(--fw-heavy); line-height: 1.3; }
-.tp-soc-rs { font-size: .75rem; line-height: 1.3; color: var(--c-ink-2); }
-.tp-soc-ring:focus-visible, .tp-soc-post:focus-visible, .tp-soc-btn:focus-visible { outline: 2px solid #005EA2; outline-offset: 3px; }
+.tp-soc-post:focus-visible, .tp-soc-btn:focus-visible { outline: 2px solid #005EA2; outline-offset: 3px; }
 
 /* Posts: a row of cards that scrolls sideways, the next one peeking */
 .tp-soc-posts { display: flex; gap: var(--space-3); margin: var(--space-5) calc(-1 * var(--tp-soc-bleed, var(--space-5))) 0; padding: 0 var(--tp-soc-bleed, var(--space-5)); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--tp-soc-bleed, var(--space-5)); scrollbar-width: none; }
@@ -30,17 +21,11 @@
 .tp-soc-pdate { font-size: .75rem; line-height: 1.3; color: var(--c-ink-2); }
 @media (hover: hover) { .tp-soc-post:hover .tp-soc-pcap { text-decoration: underline; } }
 
-/* Visit the accounts */
-.tp-soc-visit { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+/* Viewer action */
 .tp-soc-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-4); border: 1px solid currentColor; border-radius: var(--radius-btn, 999px); background: transparent; color: inherit; font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-heavy); line-height: 1; text-decoration: none; cursor: pointer; }
 .tp-soc-btn svg { width: 16px; height: 16px; flex: none; }
 .tp-soc-btn svg.tp-soc-ext { width: 12px; height: 12px; }
 @media (hover: hover) { .tp-soc-btn:hover { background: var(--c-hover, rgba(17, 17, 17, .06)); } }
-/* On the page, Visit is a text link with its arrow (3 Dec 2026): a line round it said "box", and the page has enough of those.
-   The viewer's buttons over the dark layer keep theirs */
-.tp-soc-visit { gap: var(--space-2) var(--space-6); }
-.tp-soc-visit .tp-soc-btn { min-height: 36px; padding: 0; border: 0; border-radius: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
-@media (hover: hover) { .tp-soc-visit .tp-soc-btn:hover { background: none; text-decoration-thickness: 2px; } }
 .tp-soc-say { margin-top: var(--space-2); font-size: .8125rem; line-height: 1.4; color: var(--c-ink-2); }
 
 /* The viewer: over the whole phone, stories and a single post. The close cross sits top right, 16px from the edge */

@@ -31,26 +31,26 @@ for (const V of VERSIONS) {
   };
   const layer = (page) => page.locator(`#${V.pf}-soc-layer`);
   const bars = (page) => page.locator(`${sel('bars')} li`);
+  const openStories = (page) => page.evaluate(pf => window[pf + 'Social'].openStories('ig'), V.pf);
 
   test.describe(`${V.name}: Sydney on social`, () => {
-    test('sits just after Go beyond the match with a ring and a Visit button for each account, and a row of posts', async ({ page }) => {
+    test('sits just after Go beyond the match with only the row of posts', async ({ page }) => {
       await go(page);
       await expect(page.locator(sec)).toBeVisible();
       // Both versions: straight after Go beyond the match, above Play (home reorder, 19 Dec 2026; after the FAQs until then)
       expect(await page.locator(sec).evaluate((e) => e.previousElementSibling.id)).toMatch(/^(v2-p1|v1-p)-beyond$/);
       await expect(page.locator(`${sec} :is(h2, h3)`)).toHaveText(V.title); // Version 2's section headings are h2 under its hero h1 (26 Nov 2026), Version 1's h3
-      await expect(page.locator(`${sec} ${sel('ring')}`)).toHaveCount(V.nsw ? 4 : 2);
+      await expect(page.locator(`${sec} a, ${sec} ${sel('ring')}`)).toHaveCount(0);
       await expect(page.locator(`${sec} ${sel('post')}`)).toHaveCount(V.n);
-      // With two accounts on a platform each Visit button names its account (4 Dec 2026)
-      await expect(page.locator(`${sec} ${sel('visit')} a`)).toHaveText(V.nsw ? [/Visit Sydney on Instagram/, /Visit Sydney on TikTok/, /Visit NSW on Instagram/, /Visit NSW on TikTok/] : [/Visit Instagram/, /Visit TikTok/]);
+
       await expect(page.locator(`${sec} .tp-home-intro`)).toHaveText(V.nsw ? /^Stories and posts from our Sydney and NSW\./ : /^Stories and posts from our Sydney\./);
-      await expect(page.locator(`${sec} ${sel('ring')}`).first()).toHaveAttribute('aria-label', /Instagram stories from Sydney, 4 stories, not seen yet/);
+
     });
 
-    test('a ring plays the stories over the whole phone: Next, Previous, arrow keys, then on to the next account, then it closes', async ({ page }) => {
+    test('the story API plays the stories over the whole phone: Next, Previous, arrow keys, then on to the next account, then it closes', async ({ page }) => {
       await go(page);
-      const ring = page.locator(`${sec} ${sel('ring')}`).first();
-      await ring.click();
+
+      await openStories(page);
       await expect(layer(page)).toBeVisible();
       await expect(layer(page)).toHaveAttribute('aria-label', V.title);   // the viewer is named as its section (3 Dec 2026)
       await expect(layer(page)).toHaveAttribute('role', 'dialog');
@@ -69,7 +69,7 @@ for (const V of VERSIONS) {
       await layer(page).focus();
       await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
       await expect(page.locator(sel('capt'))).toContainText('pies');
-      // The last Instagram story marks the ring seen; the next press plays TikTok's
+
       await page.keyboard.press('ArrowRight');
       await expect(page.locator(sel('capt'))).toContainText('Rooftop');
       await expect(page.locator(sel('head') + ' small')).toContainText('TikTok');
@@ -87,32 +87,30 @@ for (const V of VERSIONS) {
       }
       await page.keyboard.press('ArrowRight'); // the end: the viewer closes
       await expect(layer(page)).toBeHidden();
-      await expect(ring).toHaveClass(/is-seen/);
-      await expect(ring).toHaveAttribute('aria-label', /, seen$/);
-      await expect(page.locator(`${sec} ${sel('ring')}`).nth(1)).toHaveClass(/is-seen/);
+
     });
 
-    test('Escape closes the viewer and focus goes back to the ring; the cross does too', async ({ page }) => {
+    test('Escape closes the viewer and focus goes back to the post; the cross does too', async ({ page }) => {
       await go(page);
-      const ring = page.locator(`${sec} ${sel('ring')}`).first();
+      const post = page.locator(`${sec} ${sel('post')}`).first();
       const inertNow = () => page.evaluate(() => [...document.getElementById('tp-phone').children].filter((e) => !e.id.endsWith('-soc-layer')).map((e) => e.inert));
       const before = await inertNow();
-      await ring.click();
+      await post.click();
       expect((await inertNow()).every(Boolean)).toBe(true);
       await page.keyboard.press('Escape');
       await expect(layer(page)).toBeHidden();
-      await expect(ring).toBeFocused();
-      await ring.click();
+      await expect(post).toBeFocused();
+      await post.click();
       await page.locator(`#${V.pf}-soc-x`).click();
       await expect(layer(page)).toBeHidden();
-      await expect(ring).toBeFocused();
+      await expect(post).toBeFocused();
       // Everything behind is as it was before the viewer opened
       expect(await inertNow()).toEqual(before);
     });
 
     test('a story moves on by itself after five seconds, and Pause holds it', async ({ page }) => {
       await go(page);
-      await page.locator(`${sec} ${sel('ring')}`).first().click();
+      await openStories(page);
       await expect(page.locator(sel('capt'))).toContainText('Ocean pools');
       await page.locator(`#${V.pf}-soc-pause`).click();
       await expect(page.locator(`#${V.pf}-soc-pause`)).toHaveAttribute('aria-label', 'Play');
@@ -125,7 +123,7 @@ for (const V of VERSIONS) {
     test('with reduced motion a story never moves on by itself and there is no Pause', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await go(page);
-      await page.locator(`${sec} ${sel('ring')}`).first().click();
+      await openStories(page);
       await expect(page.locator(`#${V.pf}-soc-pause`)).toBeHidden();
       await page.waitForTimeout(5800);
       await expect(page.locator(sel('capt'))).toContainText('Ocean pools');
@@ -133,13 +131,14 @@ for (const V of VERSIONS) {
       await expect(page.locator(sel('capt'))).toContainText('ferry');
     });
 
-    test('a post opens with its caption and date, its links are placeholders that go nowhere, and Escape goes back', async ({ page }) => {
+    test('a post opens with its caption and date, one platform link, and Escape goes back', async ({ page }) => {
       await go(page);
       const post = page.locator(`${sec} ${sel('post')}`).first();
       await post.click();
       await expect(layer(page)).toBeVisible();
       await expect(page.locator(sel('capt'))).toContainText('Newcastle');
       await expect(page.locator(sel('when'))).toHaveText(`${V.d[0]} · 1 of ${V.n}`);
+      await expect(layer(page).getByRole('link')).toHaveText('View on Instagram');
       const url = page.url();
       await page.getByRole('link', { name: /View on Instagram/ }).click();
       await expect(page.locator('#' + V.pf + '-soc-lsay')).toContainText('Placeholder link');
@@ -149,28 +148,15 @@ for (const V of VERSIONS) {
       await expect(post).toBeFocused();
     });
 
-    test('the Visit buttons on the page go where they say, and leave the page where it is', async ({ page }) => {
-      await go(page);
-      const url = page.url();
-      const link = page.locator(`${sec} ${sel('visit')} a`).first();
-      // An account with an address opens it in a new tab (27 Nov 2026; every prototype since the master, 2 Dec 2026)
-      await expect(link).toHaveAttribute('href', /^https:\/\//);
-      await expect(link).toHaveAttribute('target', '_blank');
-      expect(await link.getAttribute('rel')).toContain('noopener');
-      expect(page.url()).toBe(url);
-    });
-
-    test('no accounts hides the section; accounts with no stories or posts are plain buttons with no row', async ({ page }) => {
+    test('no accounts or no posts hides the section', async ({ page }) => {
       await page.route('**/concepts-social.js', (r) => r.fulfill({ contentType: 'application/javascript', body: 'window.cnSocial={accounts:[],stories:[],posts:[]};' }));
       await go(page);
       await expect(page.locator(sec)).toBeHidden();
       await page.unroute('**/concepts-social.js');
       await page.route('**/concepts-social.js', (r) => r.fulfill({ contentType: 'application/javascript', body: "window.cnSocial={accounts:[{id:'ig',platform:'instagram',name:'Sydney',handle:'@sydney',url:null}],stories:[],posts:[]};" }));
       await go(page);
-      await expect(page.locator(sec)).toBeVisible();
-      await expect(page.locator(`${sec} ${sel('ring')}`)).toHaveClass(/is-plain/);
-      await expect(page.locator(`${sec} ${sel('ring')}`)).not.toHaveAttribute('data-soc-story', /.*/);
-      await expect(page.locator(`${sec} ${sel('posts')}`)).toBeHidden();
+      await expect(page.locator(sec)).toBeHidden();
+
     });
 
     // A row that scrolls sideways is never clipped by the page margins or a column: it runs to the screen's edge on a phone and to
@@ -184,7 +170,7 @@ for (const V of VERSIONS) {
         await settled(page);
         const m = await page.evaluate(({ sec, pf }) => {
           const body = document.querySelector('.tp-body'), bw = body.getBoundingClientRect(), s = document.querySelector(sec).getBoundingClientRect();
-          return ['posts', 'rings'].map((k) => {
+          return ['posts'].map((k) => {
             const row = document.getElementById(pf + '-soc-' + k), r = row.getBoundingClientRect(), c = row.querySelector('li').getBoundingClientRect();
             return { k, left: Math.round(r.left - bw.left), right: Math.round(bw.right - body.offsetWidth + body.clientWidth - r.right), firstItem: Math.round(c.left - s.left), canScroll: row.scrollWidth > row.clientWidth + 1, noPageScroll: body.scrollWidth <= body.clientWidth };
           });
@@ -227,6 +213,7 @@ for (const V of VERSIONS) {
       await layer(page).focus();
       await page.keyboard.press('ArrowRight'); await page.waitForTimeout(450);
       await expect(page.locator(sel('when'))).toHaveText(`${V.d[2]} · 3 of ${V.n}`);
+      await expect(layer(page).getByRole('link')).toHaveText('View on TikTok');
       // To the last: Next goes
       for (let i = 0; i < V.n - 3; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(450); }
       await expect(page.locator(sel('when'))).toHaveText(`${V.last} · ${V.n} of ${V.n}`);
@@ -240,7 +227,7 @@ for (const V of VERSIONS) {
 
     test('swiping between stories goes on to the next story and over to the next account', async ({ page }) => {
       await go(page);
-      await page.locator(`${sec} ${sel('ring')}`).first().click();
+      await openStories(page);
       await expect(page.locator(sel('capt'))).toContainText('Ocean pools');
       const swipe = async (dx) => {
         const b = await layer(page).boundingBox(), y = b.y + b.height * 0.4, x0 = b.x + b.width / 2 + (dx < 0 ? 100 : -100);
@@ -264,7 +251,7 @@ for (const V of VERSIONS) {
       await page.locator(sec).scrollIntoViewIfNeeded();
       const m = await page.evaluate(() => { const b = document.querySelector('.tp-body'); return b.scrollWidth - b.clientWidth; });
       expect(m).toBeLessThanOrEqual(0);
-      await page.locator(`${sec} ${sel('ring')}`).first().click();
+      await page.locator(`${sec} ${sel('post')}`).first().click();
       const l = await layer(page).evaluate((e) => e.scrollWidth - e.clientWidth);
       expect(l).toBeLessThanOrEqual(0);
     });
@@ -288,7 +275,7 @@ for (const V of VERSIONS) {
           for (const r of m) { expect(r.l, what).toBeGreaterThanOrEqual(0); expect(r.r, what).toBeGreaterThanOrEqual(0); expect(r.t, what).toBeGreaterThanOrEqual(0); expect(r.b, what).toBeGreaterThanOrEqual(0); }
         };
         await fr.locator(`#${V.pf}-soc`).scrollIntoViewIfNeeded();
-        await fr.locator(sel('ring')).first().click();
+        await fr.locator('#tp-phone').evaluate((el, pf) => el.ownerDocument.defaultView[pf + 'Social'].openStories('ig'), V.pf);
         await expect(fr.locator(`#${V.pf}-soc-layer`)).toBeVisible();
         await inside('story');
         await page.keyboard.press('Escape');

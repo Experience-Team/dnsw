@@ -1,16 +1,6 @@
-/* COPY of masters/social/social.js for Phase 2 (tp-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:76e0e144bd46 copy:5bf8b8f2ba6b */
-/* Sydney on social (25 Nov 2026; the master since 2 Dec 2026, from Phase 2's copy). The Home section (#tp-soc): a ring for each account that has
-   stories, a row of recent posts and a Visit button for each account; and the viewer, over the whole phone, which plays an
-   account's stories or shows one post. Data: window.cnSocial (concepts-social.js, all gap fields, invented sample content;
-   docs/product-data-contract.md §21). Styles: social.css.
-   Empty states: no accounts hides the section; an account with no stories is a plain button (no ring); no posts hides the
-   row. Links are placeholders until the accounts are confirmed: they announce that and go nowhere. Seen rings are kept
-   in tp-soc-v1. In the viewer: tap right or Next for the next story, tap left or Previous for the one before, hold to
-   pause, Pause button, arrow keys; a story lasts 5 seconds and, with reduced motion, does not advance by itself.
-   Swipe or drag sideways, or use the arrows or Previous and Next, to go to the next or previous story (over to the next
-   account at the end) or post: the content follows the finger and slides in from the side it comes from. Posts are in the
-   order of the row on the page. The close cross is top right, 16px from the edge; Escape closes; focus goes back to what is
-   showing (the row scrolls to it if a swipe moved on). */
+/* COPY of masters/social/social.js for Phase 2 (tp-), made 2026-12-19 by npm run component:copy. Don't edit: change the master and copy again. master:4e8f4b14ca4e copy:5daf276cb886 */
+/* Sydney on social. Home shows recent posts only. The viewer retains its programmatic
+   story API. Sample posts have placeholder links until individual URLs are supplied. */
 (function () {
   var D = window.cnSocial || {}, sec = document.getElementById('tp-soc'), phone = document.getElementById('tp-phone');
   if (!sec || !phone) return;
@@ -18,10 +8,10 @@
   /* FANS: false in Phase 1, which hides pubs to watch the matches at until it has the data (3 Dec 2026, approved), so the
      Marrickville pub crawl post is left out there (prototypes.json) */
   if (!true) posts = posts.filter(function (p) { return !/\bpub/i.test(p.caption || ''); });
-  // Visit NSW's accounts sit beside Sydney's (4 Dec 2026, asked for)
-  if (!accounts.length) return; // empty state: nothing to follow, so the section stays hidden
+  posts = posts.filter(function (p) { return acc(p.account); });
+  if (!posts.length) return;
   sec.hidden = false;
-  var STORE = 'tp-soc-v1', MS = 5000;
+  var MS = 5000;
   var LABEL = { instagram: 'Instagram', tiktok: 'TikTok' };
   // An account's own address opens in a new tab (27 Nov 2026, sandbox); without one the link stays a placeholder that says so
   function visitHref(a) { return a.url ? 'href="' + a.url + '" target="_blank" rel="noopener"' : 'href="#"'; }
@@ -43,10 +33,6 @@
   function storiesOf(id) { return stories.filter(function (s) { return s.account === id; }); }
   function url(p) { return "url('" + encodeURI(String(p)) + "')"; } // sits inside a double-quoted style attribute
   function when(iso) { var d = new Date(iso + 'T00:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); }
-  var seen = {};
-  try { seen = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { seen = {}; }
-  function keep() { try { localStorage.setItem(STORE, JSON.stringify(seen)); } catch (e) {} }
-
   /* ---------- the section ---------- */
   // The rows that scroll sideways run to the edge of the screen on a phone, and to the edge of the window on desktop, past the
   // page margins or a fixed-width column: the bleed is the gap between the scrolling page and this section, each side, and
@@ -55,26 +41,13 @@
   function bleed() { if (!scroller || !sec.offsetParent) return; var g = Math.max(0, Math.round((scroller.clientWidth - sec.clientWidth) / 2 * 100) / 100); sec.style.setProperty('--tp-soc-bleed', g + 'px'); }
   if (window.ResizeObserver && scroller) { var ro = new ResizeObserver(bleed); ro.observe(scroller); ro.observe(sec); }
   bleed();
-  var rings = sec.querySelector('#tp-soc-rings'), postsEl = sec.querySelector('#tp-soc-posts'), visit = sec.querySelector('#tp-soc-visit'), say = sec.querySelector('#tp-soc-say');
-  rings.innerHTML = accounts.map(function (a) {
-    var n = storiesOf(a.id).length, p = LABEL[a.platform] || a.platform, inner = '<span class="tp-soc-av" aria-hidden="true">' + (ICON[a.platform] || '') + '</span><span class="tp-soc-rl">' + esc(a.name) + '</span><span class="tp-soc-rs">' + esc(p) + '</span>';
-    if (!n) return '<li><a class="tp-soc-ring is-plain" ' + visitHref(a) + ' data-soc-visit="' + a.id + '" aria-label="Visit ' + esc(a.name) + ' on ' + esc(p) + (a.url ? ' (opens in a new tab)' : '') + '">' + inner + '</a></li>';
-    return '<li><button type="button" class="tp-soc-ring' + (seen[a.id] ? ' is-seen' : '') + '" data-soc-story="' + a.id + '" aria-label="' + esc(p) + ' stories from ' + esc(a.name) + ', ' + n + (n === 1 ? ' story' : ' stories') + (seen[a.id] ? ', seen' : ', not seen yet') + '">' + inner + '</button></li>';
-  }).join('');
-  if (!posts.length) postsEl.hidden = true;
-  else postsEl.innerHTML = posts.map(function (p) {
+  var postsEl = sec.querySelector('#tp-soc-posts');
+  postsEl.innerHTML = posts.map(function (p) {
     var a = acc(p.account) || {}, pl = LABEL[a.platform] || '';
     return '<li><button type="button" class="tp-soc-post" data-soc-post="' + p.id + '" aria-label="' + esc(pl) + ' post, ' + esc(when(p.posted)) + ': ' + esc(p.caption) + '">' +
       '<span class="tp-soc-pimg" style="background-image:' + url(p.image) + '"><span class="tp-soc-badge" aria-hidden="true">' + (ICON[a.platform] || '') + '</span></span>' +
       '<span class="tp-soc-pcap">' + esc(p.caption) + '</span><span class="tp-soc-pdate">' + esc(when(p.posted)) + '</span></button></li>';
   }).join('');
-  visit.innerHTML = accounts.map(function (a) {
-    var p = LABEL[a.platform] || a.platform;
-    // With two accounts on one platform (Sydney and NSW, 4 Dec 2026) each button names its account: Visit Sydney on Instagram
-    var two = accounts.some(function (b) { return b !== a && b.platform === a.platform; });
-    return '<a class="tp-soc-btn" ' + visitHref(a) + ' data-soc-visit="' + a.id + '">' + (ICON[a.platform] || '') + 'Visit ' + (two ? esc(a.name) + ' on ' : '') + esc(p) + EXT + (a.url ? NEWTAB : '') + '</a>';
-  }).join('');
-
   function visitNote(id, into) {
     var a = acc(id) || {}, p = LABEL[a.platform] || '';
     into.textContent = 'Placeholder link: it goes to the ' + (a.name || 'Sydney') + ' ' + p + ' account once the address is confirmed.';
@@ -148,7 +121,6 @@
     var was = mode, o = opener, moved = false; opener = null;
     // Focus goes back to what is showing, which a swipe may have moved on from what was opened
     if (was === 'post' && posts[postIdx]) { var c = postsEl.querySelector('[data-soc-post="' + posts[postIdx].id + '"]'); if (c) { moved = c !== o; o = c; } }
-    else if (was === 'story') { var r = rings.querySelector('[data-soc-story="' + acctId + '"]'); if (r) { moved = r !== o; o = r; } }
     layer.hidden = true; mode = ''; held = false; drag = null; busy = false; clearAnim();
     inertWas.forEach(function (p) { p[0].inert = p[1]; }); inertWas = [];
     if (o && o.isConnected && o.focus) { if (moved) o.scrollIntoView({ block: 'nearest', inline: 'nearest' }); o.focus({ preventScroll: true }); }
@@ -157,7 +129,7 @@
     var p = LABEL[a.platform] || '';
     return '<div class="tp-soc-head"><span class="tp-soc-av" aria-hidden="true">' + (ICON[a.platform] || '') + '</span><span class="tp-soc-hn"><b>' + esc(a.name) + '</b><small>' + esc(p) + (a.handle ? ' · ' + esc(a.handle) : '') + (sub ? '<span class="v1-sample-note"> · ' + esc(sub) + '</span>' : '') + '</small></span></div>';
   }
-  function visitBtn(a, solid) { return '<a class="tp-soc-btn' + (solid ? ' tp-soc-btn--solid' : '') + '" ' + visitHref(a) + ' data-soc-visit="' + a.id + '">Visit ' + esc(LABEL[a.platform] || a.platform) + EXT + (a.url ? NEWTAB : '') + '</a>'; }
+  function visitBtn(a) { return '<a class="tp-soc-btn tp-soc-btn--solid" ' + visitHref(a) + ' data-soc-visit="' + a.id + '">View on ' + esc(LABEL[a.platform] || a.platform) + EXT + (a.url ? NEWTAB : '') + '</a>'; }
 
   /* Stories */
   function openStories(id, from) {
@@ -174,14 +146,8 @@
       '<ol class="tp-soc-bars" aria-hidden="true">' + list.map(function (_, i) { return '<li class="' + (i < idx ? 'is-done' : i === idx ? 'is-now' : '') + '"><i></i></li>'; }).join('') + '</ol>' +
       head(a, 'sample') +
       '<button type="button" class="tp-soc-hit tp-soc-prev" aria-label="Previous story"></button><button type="button" class="tp-soc-hit tp-soc-next" aria-label="Next story"></button>' +
-      '<div class="tp-soc-cap"><p class="tp-soc-capt">' + esc(s.caption) + '</p><div class="tp-soc-acts">' + visitBtn(a, true) + '</div><p class="tp-soc-say" id="tp-soc-lsay" role="status"></p></div>';
+      '<div class="tp-soc-cap"><p class="tp-soc-capt">' + esc(s.caption) + '</p><div class="tp-soc-acts">' + visitBtn(a) + '</div><p class="tp-soc-say" id="tp-soc-lsay" role="status"></p></div>';
     live.textContent = ''; setTimeout(function () { live.textContent = (LABEL[a.platform] || '') + ' story ' + (idx + 1) + ' of ' + list.length + ': ' + s.caption; }, 30);
-    if (idx === list.length - 1) { seen[acctId] = true; keep(); paintSeen(acctId); }
-  }
-  function paintSeen(id) {
-    var b = rings.querySelector('[data-soc-story="' + id + '"]'); if (!b) return;
-    var a = acc(id) || {}, n = storiesOf(id).length, p = LABEL[a.platform] || '';
-    b.classList.add('is-seen'); b.setAttribute('aria-label', p + ' stories from ' + a.name + ', ' + n + (n === 1 ? ' story' : ' stories') + ', seen');
   }
   function next() {
     var list = storiesOf(acctId);
@@ -205,7 +171,7 @@
     var n = posts.length;
     view.innerHTML = '<div class="tp-soc-media" style="background-image:' + url(p.image) + '"></div><div class="tp-soc-scrim"></div>' + head(a, 'sample') +
       '<div class="tp-soc-cap"><p class="tp-soc-when">' + esc(when(p.posted)) + ' · ' + (postIdx + 1) + ' of ' + n + '</p><p class="tp-soc-capt">' + esc(p.caption) + '</p>' +
-      '<div class="tp-soc-acts"><a class="tp-soc-btn tp-soc-btn--solid" href="#" data-soc-visit="' + a.id + '" data-soc-post-link="' + p.id + '">View on ' + esc(LABEL[a.platform] || a.platform) + EXT + '</a>' + visitBtn(a, false) + '</div>' +
+      '<div class="tp-soc-acts"><a class="tp-soc-btn tp-soc-btn--solid" href="#" data-soc-visit="' + a.id + '" data-soc-post-link="' + p.id + '">View on ' + esc(LABEL[a.platform] || a.platform) + EXT + '</a></div>' +
       '<p class="tp-soc-say" id="tp-soc-lsay" role="status"></p></div>';
     setNav(postIdx > 0, postIdx < n - 1);
     live.textContent = ''; setTimeout(function () { live.textContent = (LABEL[a.platform] || '') + ' post ' + (postIdx + 1) + ' of ' + n + ', ' + when(p.posted) + ': ' + p.caption; }, 30);
@@ -261,11 +227,8 @@
   }
 
   sec.addEventListener('click', function (e) {
-    var s = e.target.closest('[data-soc-story]'), p = e.target.closest('[data-soc-post]'), v = e.target.closest('[data-soc-visit]');
-    if (s) { openStories(s.getAttribute('data-soc-story'), s); return; }
-    if (p) { openPost(p.getAttribute('data-soc-post'), p); return; }
-    if (v && v.getAttribute('href') !== '#') return;
-    if (v) { e.preventDefault(); visitNote(v.getAttribute('data-soc-visit'), say); }
+    var p = e.target.closest('[data-soc-post]');
+    if (p) openPost(p.getAttribute('data-soc-post'), p);
   });
   window.tpSocial = { openStories: openStories, openPost: openPost, close: close, isOpen: function () { return !!layer && !layer.hidden; } };
 })();
