@@ -73,7 +73,7 @@ test('Team-only badge opens the four steps and only explicit choices reach the d
   await expect(page.locator('#v1-board')).toBeAttached();
   expect(await page.evaluate(() => window.tpPicker.userMatches().filter(m => !m.f.a).map(m => m.key))).toEqual([shared]);
   await page.locator('#tp-cap [data-view="event"]').click();
-  await count(page, 2);
+  await count(page, 0);   // both teams were seen in the plan, so the badge has cleared (19 Dec 2026, Mopo: clear it once seen)
   await expect(page.locator(local + '[aria-pressed="true"]')).toHaveAttribute('data-fixture',shared);
 });
 

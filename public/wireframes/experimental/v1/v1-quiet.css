@@ -26,6 +26,9 @@
 
 /* The outlined secondary call to action, the venue cards, and the fan map's tabs */
 #tp-phone .tp-home-cta--line { border: 0; background: var(--v1-tint); }
+/* Except Share this page, which read as switched off in grey: it keeps the outline button (19 Dec 2026, Mopo) */
+#tp-phone #tp-home-share-btn { border: var(--btn-line-w) solid var(--btn-line); background: transparent; }
+@media (hover: hover) { #tp-phone #tp-home-share-btn:hover { background: var(--c-surface-2); } }
 
 /* The open plan: the Your answers card is a soft panel, the close cross a soft circle, and the timeline's axis a hairline */
 #tp-phone .tp-tl-panel .tp-fc { border: 0; background: color-mix(in srgb, var(--c-ink) 4%, transparent); }

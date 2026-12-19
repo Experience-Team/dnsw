@@ -15,15 +15,16 @@
   var ADD = '__ADD__';
   var REGIONS = [
     { n: 'Blue Mountains', img: 'art-blue-mountains-three-sisters', url: 'https://www.visitnsw.com/destinations/blue-mountains', host: 'visitnsw.com', dest: 'syd-katoomba' },
-    { n: 'Hunter Valley', img: '172783_Audrey_Wilkinson_Pokolbin_DNSW_DT_0', url: 'https://www.visitnsw.com/destinations/hunter/hunter-valley', host: 'visitnsw.com', trip: 'trip-hunter' },
+    { n: 'Hunter Valley', img: '172783_Audrey_Wilkinson_Pokolbin_DNSW_DT_0', url: 'https://www.visitnsw.com/destinations/hunter/hunter-valley', host: 'visitnsw.com', trip: 'trip-hunter', far: 'About 2 hours’ drive from Sydney, or 1 hour from Newcastle' },
     { n: 'Central Coast', img: 'sydneycom_secret-beaches-in-sydney_1', url: 'https://www.visitnsw.com/destinations/central-coast', host: 'visitnsw.com', dest: 'syd-terrigal' },
-    { n: 'Port Stephens', img: 'coast-aerial', url: 'https://www.visitnsw.com/destinations/north-coast/port-stephens-area/nelson-bay', host: 'visitnsw.com', dest: 'ncl-nelson-bay' },
+    { n: 'Port Stephens', img: 'coast-aerial', url: 'https://www.visitnsw.com/destinations/north-coast/port-stephens-area/nelson-bay', host: 'visitnsw.com', dest: 'ncl-nelson-bay', far: 'About 2 hours 45 minutes’ drive from Sydney, or 1 hour from Newcastle' },
     { n: 'South Coast', img: 'Kiama', url: 'https://www.visitnsw.com/destinations/south-coast/kiama-area/kiama', host: 'visitnsw.com', dest: 'syd-kiama' },
-    { n: 'Lake Macquarie', img: 'sydneycom_water-activities-in-sydney_3', url: 'https://www.visitnsw.com/destinations/north-coast/lake-macquarie-area/warners-bay', host: 'visitnsw.com', dest: 'ncl-warners-bay' },
+    { n: 'Lake Macquarie', img: 'sydneycom_water-activities-in-sydney_3', url: 'https://www.visitnsw.com/destinations/north-coast/lake-macquarie-area/warners-bay', host: 'visitnsw.com', dest: 'ncl-warners-bay', far: 'Just under 2 hours’ drive from Sydney, or 30 minutes from Newcastle' },
     // From the FAQ answer on getting to matches (supplied copy): not a gap field
     { n: 'Road trips in NSW', img: 'coast-headland', url: 'https://www.visitnsw.com/things-to-do/drives-and-road-trips', host: 'visitnsw.com', real: true, line: 'Turn the journey between Sydney and Newcastle into a road trip, with the Central Coast, Hunter Valley and more to discover along the way.' }
   ];
-  /* Each region's line is the first sentence of its destination page's answer (concepts-destinations.js, read 22 Nov: contract section 19, gap
+  /* far: how far it is where the destination page has no travel time, taken from its own summary (19 Dec 2026, Mopo: no "to be
+     confirmed" on the page). Each region's line is the first sentence of its destination page's answer (concepts-destinations.js, read 22 Nov: contract section 19, gap
      fields, so marked in pink with Annotations on); the Hunter Valley has no page of its own in that data, so its line is the prototype's own */
   REGIONS.forEach(function (r) { r.id = r.n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); });
   window.__G__Regions = REGIONS;
@@ -35,7 +36,7 @@
       var d = DEST.filter(function (x) { return x.id === r.dest; })[0], t = TRIPS.filter(function (x) { return x.id === r.trip; })[0];
       var line = r.line || (d ? firstSentence(d.summary) : t ? t.summary : '');
       // How far it is, in the destination page's own words (contract section 19, travel_time: gap, so pink with Annotations on)
-      var far = r.real ? '' : '<p class="__B__-region-g provenance-gap">' + esc(d && d.travel ? d.travel : 'Getting there to be confirmed') + '</p>';
+      var far = r.real ? '' : '<p class="__B__-region-g provenance-gap">' + esc(d && d.travel ? d.travel : r.far) + '</p>';
       // The picture first, edge to edge across the top of the card; a stand-in from the library, named for screen readers
       return '<li class="__B__-region"><span class="ph-img __B__-region-img" data-img="' + esc(r.img) + '" role="img" aria-label="Picture: ' + esc(r.n) + '"></span>' +
         '<__H2__ class="__B__-region-t">' + esc(r.n) + '</__H2__>' + far + '<p class="__B__-region-l' + (r.real ? '' : ' provenance-gap') + '">' + esc(line) + '</p>' +

@@ -1,4 +1,4 @@
-/* COPY of masters/idea-sheet/idea-sheet.css for Phase 1 (v2-), made 2026-12-09 by npm run component:copy. Don't edit: change the master and copy again. master:672d1230d045 copy:5ddfdb8646d4 */
+/* COPY of masters/idea-sheet/idea-sheet.css for Phase 1 (v2-), made 2026-12-19 by npm run component:copy. Don't edit: change the master and copy again. master:d62713abca67 copy:31c7721cf8bc */
 /* An idea's details sheet, styles (2 Dec 2026, from Phase 2's sheet: v1/shared.css, hifi.css and v1-plan.css as they render it).
    One master, which no page loads: it is copied with npm run component:copy (idea-sheet.js lists the tokens). The values are
    Phase 2's as it was, so Experimental looks the same; they give that look wherever else the sheet is used (Phase 1's map pins). */
@@ -14,6 +14,9 @@
 /* STACK (Phase 1, 3 Dec 2026): the name in the kind line's place, level with Add, and each detail's label above its text */
 #tp-phone .v2-is-row.is-named { align-self: stretch; }
 #tp-phone .v2-is-row.is-named .cn-pp-title { flex: 1 1 auto; min-width: 0; margin: 0; }
+#tp-phone .v2-is-row:has(> .tp-pm-type) { flex-wrap: wrap; row-gap: 8px; }   /* the kind tag holds one line; when it and Add don't fit side by side on a phone, Add moves under it, still on the right (19 Dec 2026) */
+#tp-phone .v2-is-row > .tp-pm-type { white-space: nowrap; }
+#tp-phone .v2-is-row:has(> .tp-pm-type) > :last-child { margin-left: auto; }
 #tp-phone .tp-pm-idea .cn-pp-facts.is-stacked div { display: block; }
 #tp-phone .tp-pm-idea .cn-pp-facts.is-stacked dt { margin-bottom: 4px; }
 #tp-phone .tp-pm-idea .cn-pp-facts :is(dt, dd), #tp-phone .tp-pm-idea .tp-idea-get { font-size: 16px; line-height: 1.3; }

@@ -34,10 +34,10 @@ test("What's new: what was added on Home comes first, already on its day, then t
   await c.locator('[data-bo-plus]').click(); await settled(page);
   await page.locator('#tp-cap [data-view="event"]').click(); await settled(page);
   const badge = page.locator('#tp-cap .v1-nb');
-  // Wales contributes one alongside the ideas. Only the ideas are in the shortlist.
-  await expect(badge.locator('.v1-nb-n')).toHaveText('2');
+  // Wales was seen on the plan page, so it no longer counts (19 Dec 2026, Mopo: clear it once seen): only the idea to sort
+  await expect(badge.locator('.v1-nb-n')).toHaveText('1');
   await addArticlePlace(page);
-  await expect(badge.locator('.v1-nb-n')).toHaveText('3');
+  await expect(badge.locator('.v1-nb-n')).toHaveText('2');
   // An article place goes into the pile too (17 Dec 2026, Mopo), so What's new is Sort your ideas with both
   await badge.click(); await settled(page);
   await expect(page.locator('[data-nw]')).toHaveCount(0);
@@ -54,4 +54,17 @@ test('Before days are set, the pile still fills; Sort your ideas asks for days',
   await expect(page.locator('#tp-pm-title')).toHaveText('1 idea on your shortlist');
   await page.locator('[data-so-days]').click(); await settled(page);
   await expect(page.locator('#tp-pm-title')).toBeVisible();
+});
+
+test('A team picked on Home counts in the badge until the plan has been seen, and a new team counts again', async ({ page }) => {
+  await page.goto(URL); await settled(page);
+  const badge = page.locator('#tp-cap .v1-nb');
+  await page.locator('#v1-p-team .tf-card[aria-label="Wales"]').click(); await settled(page);
+  await expect(badge.locator('.v1-nb-n')).toHaveText('1');
+  // The 3rd half tab opens the questions with Wales: the plan has been seen, so back on Home the badge has cleared
+  await page.locator('#tp-cap [data-view="plan"]').click({ position: { x: 8, y: 8 } }); await settled(page);
+  await page.goto(URL.replace('&reset', '')); await settled(page);
+  await expect(badge).toBeHidden();
+  await page.locator('#v1-p-team .tf-card[aria-label="France"]').click(); await settled(page);
+  await expect(badge.locator('.v1-nb-n')).toHaveText('1');
 });
