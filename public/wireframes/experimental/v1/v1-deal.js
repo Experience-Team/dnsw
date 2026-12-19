@@ -2,7 +2,7 @@
 // Phase 2 team and match cards. Provisional visual cues and motion for design review.
 window.createDealPicker = function ({
   tp, phone, pick, teamTitle, teamIntro, teams, names, FX, NAMES, plays, byDate, sidesOf,
-  nswOf, kick, VN, cityOf, countHTML, officialHTML, doneFoot, viewTop, scrollByY, isFolded, unfold
+  nswOf, kick, VN, cityOf, countHTML, officialHTML, viewTop, scrollByY
 }) {
   var state = tp.state, esc = tp.esc, reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var $ = id => document.getElementById(id);
@@ -21,7 +21,8 @@ window.createDealPicker = function ({
   function daysTo(f) {
     return tp.dayOf(f.d) - tp.isoDay(sydney.format(Date.now() + offset));
   }
-  var wideDeal = matchMedia('(min-width: 1024px)');
+  // A phone in the review shell can have a desktop-sized window.
+  function isArc() { return pick.closest('.pv-device') && matchMedia('(min-width: 1024px)').matches; }
   var deck = window.TeamFan;
   var dealKey = f => f.d + '|' + f.t;
   var localFixtures = ts => FX.filter(f => !f.a && plays(f,ts)).sort(byDate);
@@ -100,7 +101,7 @@ window.createDealPicker = function ({
     tp.say(m.f.t + (tp.goingTo(m) ? message : ' removed from your plan.'));
   });
 
-  function followHTML(ts, folded) {
+  function followHTML(ts) {
     var nsw = localFixtures(ts), inter = FX.filter(f => f.a && plays(f,ts)).sort(byDate);
     var compact = nsw.length && inter.length && nsw.length + inter.length <= 3;
     function group(fixtures, id, title) {
@@ -109,8 +110,6 @@ window.createDealPicker = function ({
         '<ol class="deal-hand">' + fixtures.map(f => cardFace(f,ts)).join('') + '</ol></section>';
     }
     var h = '<div class="v1-p-follow" id="v1-p-follow">';
-    if (folded) h += '<div class="v1-p-hand"><p class="v1-p-who">' + esc(names(ts)) + '</p>' +
-      '<button type="button" class="tp-link v1-p-change" data-v1-change="1">Change teams</button></div>';
     var hint = !nsw.length ? esc(names(ts)) + ' play interstate only. ' : '';
     var jump = nsw.length && inter.length && !compact ?
       ' <button type="button" class="tp-link deal-jump">See ' + inter.length + ' interstate</button>' : '';
@@ -118,23 +117,16 @@ window.createDealPicker = function ({
     h += '<div class="deal-groups' + (compact ? ' deal-pair' : '') + '">' +
       group(nsw,'deal-nsw','Playing in NSW') + group(inter,'deal-inter','Playing interstate') + '</div>';
     h += '<div class="deal-summary">' + countHTML(nsw.length,inter.length) +
-      (!folded && wideDeal.matches && ts.length > 1 ? '<button type="button" class="tp-link" data-v1-clear="1">Clear teams</button>' : '') + '</div>';
+      (ts.length > 1 ? '<button type="button" class="tp-link" data-v1-clear="1">Clear teams</button>' : '') + '</div>';
     if (inter.length) h += officialHTML();
     if (!nsw.length) h += '<p class="v1-p-faqlink"><a class="tp-link" href="#tp-home-faq-title" data-v1-p-faq="fan">See the fan festivals FAQ</a></p>';
-    h += '<p class="v1-p-another"><button type="button" class="tp-home-cta tp-home-cta--line" data-open="team" aria-haspopup="dialog">Pick another team</button></p>';
     return h + '<p class="v1-p-plan"><button type="button" class="tp-home-cta" data-v1-plan="1">Plan around your matches →</button></p></div>';
   }
   function renderTeam() {
     var ts = teams();
-    if (!ts.length || wideDeal.matches) unfold();
-    var folded = isFolded();
     teamIntro.textContent = ts.length ? 'You’re following ' + names(ts) : dealIntro;
-    pick.classList.toggle('is-folded', !!folded);
-    var foot = ts.length ? '<div class="v1-p-done">' +
-      (!wideDeal.matches && ts.length > 1 ? '<button type="button" class="tp-link" data-v1-clear="1">Clear teams</button>' : '') +
-      '<button class="tp-home-cta v1-p-done-b" type="button" data-v1-done="1">Done, see their matches</button></div>' : '';
-    pick.innerHTML = (folded ? '' : deck.html({ teams:NAMES, picked:ts, attr:'data-v1-team', foot:foot })) +
-      (ts.length ? followHTML(ts, folded) : '');
+    pick.innerHTML = deck.html({ teams:NAMES, picked:ts, attr:'data-v1-team' }) +
+      (ts.length ? followHTML(ts) : '');
     deck.after(pick);
     rove();
     var fan = pick.querySelector('.tf-fan');
@@ -153,9 +145,7 @@ window.createDealPicker = function ({
     }
     $('v1-p-quiet').hidden = !!ts.length;
     syncChoices();
-    doneFoot();
   }
-  wideDeal.addEventListener('change', renderTeam);
 
   function beforePick(el,n) {
     var fan = el.closest('.tf-fan'), box = el.getBoundingClientRect();
@@ -187,21 +177,21 @@ window.createDealPicker = function ({
     if (!tile) return;
     if (nswOf(origin.n).length) {
       clearTimeout(showTimer);
-      var framing = wideDeal.matches && !origin.old.length && !reduce.matches;
+      var framing = isArc() && !origin.old.length && !reduce.matches;
       // The first smooth scroll can start several frames after the pick. Wait
       // for its end, with a fallback for older browsers or an already aligned fan.
       if (framing) scroller.addEventListener('scrollend', showBadge, { once:true });
       showTimer = setTimeout(showBadge, framing ? 1200 : 160);
     }
     var fan = tile.closest('.tf-fan');
-    if (!wideDeal.matches) {
+    if (!isArc()) {
       var r = tile.getBoundingClientRect(), rail = fan.getBoundingClientRect();
       if (r.left < rail.left || r.right > rail.right) fan.scrollLeft += r.left - rail.left - (rail.width - r.width)/2;
       lastFanLeft = fan.scrollLeft;
     }
     // Hold the scroll anchor on subsequent picks. Only limit the extra lift
     // when the arc is already touching the top of the viewport.
-    if (wideDeal.matches && origin.old.length && fan.getBoundingClientRect().top > viewTop()-60) {
+    if (isArc() && origin.old.length && fan.getBoundingClientRect().top > viewTop()-60) {
       fan.querySelectorAll('.tf-card.is-on').forEach(function (card) {
         var over = viewTop() - card.getBoundingClientRect().top;
         if (over > 0) card.style.translate = '0 ' + Math.ceil(over / (fan.getBoundingClientRect().width / fan.offsetWidth)) + 'px';

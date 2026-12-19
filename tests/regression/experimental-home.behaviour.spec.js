@@ -190,64 +190,41 @@ test.describe('Phase 2: no plan bar on Home', () => {
   }
 });
 
-// 3 Dec 2026 (asked for): on a phone, Pick another team sits above Plan around your matches and opens the team grid in a
-// sheet where the person is; picks add or take off teams, with a Save bar, and the page holds still. Not on desktop
 test.describe('Phase 2: Pick another team', () => {
   const tile = (page, n) => page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
-  // 14 Dec 2026 (round 2 testing): a tap picks and the page stays put; Done folds the grid into the hand and glides to the matches
-  test('a tap on a team holds the page; Done folds the grid into the hand, the counts tick up and it glides to their matches; Change teams opens the grid again', async ({ page }) => {
-    await page.setViewportSize(PHONE); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
-    await tile(page, 'France').scrollIntoViewIfNeeded();
-    const y0 = await tile(page, 'France').evaluate((e) => e.parentElement.getBoundingClientRect().top);   // the card's place (a picked card lifts)
-    await tile(page, 'France').click();
-    await tile(page, 'Japan').click();
-    await expect(tile(page, 'Japan')).toHaveAttribute('aria-pressed', 'true');
-    await settled(page);
-    expect(Math.abs((await tile(page, 'France').evaluate((e) => e.parentElement.getBoundingClientRect().top)) - y0)).toBeLessThanOrEqual(1);
-    // the Done row sits pinned above the plan bar, in view, with Clear teams beside it
-    const doneB = page.locator('[data-v1-done]');
-    await expect(doneB).toHaveText('Done, see their matches');
-    await expect(doneB).toBeInViewport();
-    const [rowBottom, barTop] = await page.evaluate(() => [document.querySelector('.v1-p-done').getBoundingClientRect().bottom, document.getElementById('tp-tl-toggle').getBoundingClientRect().top]);
-    expect(rowBottom).toBeLessThanOrEqual(barTop + 1);
-    await expect(page.locator('.v1-p-done [data-v1-clear]')).toBeVisible();
-    await doneB.click();
-    await expect(page.locator('#v1-p-pick .v1-p-grps')).toHaveCount(0);
-    await expect(page.locator('#v1-p-team-title')).toBeFocused();
-    await expect(page.locator('.v1-p-count')).toHaveText('2 matches in NSW · 3 interstate');
-    await settled(page);
-    await expect(page.locator('#v1-p-team-title')).toBeInViewport();
-    await expect(page.locator('#v1-p-follow .deal-choice').first()).toBeInViewport();
-    await expect(page.locator('.v1-p-off a')).toHaveText(/Full draw on the official site/);
-    await page.locator('[data-v1-change]').click();
-    await expect(tile(page, 'France')).toBeFocused();
-    await expect(page.locator('[data-v1-done]')).toBeVisible();
-    await page.locator('[data-v1-done]').click();
-    await page.locator('[data-v1-change]').click();
-    await tile(page, 'Japan').click();   // back to France alone
-    const another = page.locator('#v1-p-pick [data-open="team"]');
-    // into the middle of the screen, clear of the plan bar: "if needed" can leave it under the bar, and the click then scrolls the page
-    await another.evaluate((e) => e.scrollIntoView({ block: 'center' }));
-    await settled(page);
-    const at = await another.evaluate((e) => e.getBoundingClientRect().top);
-    await another.click();
-    await expect(page.locator('#tp-pm-title')).toHaveText('Pick another team');
-    await page.locator('#tp-pm [data-v1-team="Wales"]').click();
-    await expect(page.locator('#tp-pm')).toBeVisible();
-    await expect(page.locator('#tp-pm')).toContainText('Wales added.');
-    await page.locator('#tp-pm [data-pm-save]').click();
-    await expect(page.locator('#tp-pm')).toBeHidden();
-    await expect(page.locator('#v1-p-team-title')).toHaveText('Plan your third half');
-    await expect(page.locator('#v1-p-team-intro')).toHaveText('You’re following France and Wales');
-    await expect(another).toBeFocused();
-    await settled(page);   // the section redraws under the closing sheet; measure once the page has settled
-    expect(Math.abs((await another.evaluate((e) => e.getBoundingClientRect().top)) - at)).toBeLessThanOrEqual(2);
-    // the map follows both teams; Clear teams clears them
-    await expect(page.locator('#ex-wm-filters [aria-pressed="true"]')).toHaveText('Your teams’ matches');
-    await page.locator('[data-v1-clear]').click();
-    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual([]);
-    await expect(page.locator('#v1-p-quiet')).toBeVisible();
-  });
+  for (const [width, mode] of [[320, 'phone'], [390, 'phone'], [1140, 'framed']]) {
+    test(`the ${width}px ${mode} picker keeps teams above the matches without a confirmation step`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/wireframes/experimental/frame.html?theme=hifi&reset' + (mode === 'phone' ? '&phone' : '') + '#v1-p-team');
+      const pick = page.locator('#v1-p-pick'), fan = pick.locator('.tf-fan');
+      await tile(page, 'France').click();
+      await settled(page, '#v1-p-pick');
+      await expect(pick.locator('[data-v1-done], [data-v1-change], [data-open="team"]')).toHaveCount(0);
+      await expect(pick.locator('.deal-choice')).toHaveCount(3);
+      await expect(pick.locator('.deal-local')).toHaveCount(1);
+      await expect(pick.locator('.deal-watch')).toHaveCount(2);
+      await expect(pick.locator('.deal-choice').last()).toBeInViewport();
+      const top = (await fan.boundingBox()).y;
+      const results = await pick.locator('.deal-heading').boundingBox();
+      expect(results.y).toBeGreaterThanOrEqual(top + (await fan.boundingBox()).height);
+      const groups = pick.locator('.deal-groups');
+      expect(await groups.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+      await tile(page, 'Japan').click();
+      await settled(page, '#v1-p-pick');
+      await expect(tile(page, 'Japan')).toHaveAttribute('aria-pressed', 'true');
+      expect(Math.abs((await fan.boundingBox()).y - top)).toBeLessThanOrEqual(1);
+      await expect(pick.locator('.v1-p-count')).toHaveText('2 matches in NSW · 3 interstate');
+      await expect(pick.locator('.v1-p-off a')).toHaveText(/Full draw on the official site/);
+      await expect(page.locator('#ex-wm-filters [aria-pressed="true"]')).toHaveText('Your teams’ matches');
+      await tile(page, 'Japan').click();
+      await expect(pick.locator('.deal-choice')).toHaveCount(3);
+      await tile(page, 'Wales').click();
+      await expect(page.locator('#v1-p-team-intro')).toHaveText('You’re following France and Wales');
+      await pick.locator('[data-v1-clear]').click();
+      expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual([]);
+      await expect(page.locator('#v1-p-quiet')).toBeVisible();
+    });
+  }
   test('desktop frames the first pick and holds position for later picks', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 }); await page.goto('/wireframes/experimental/frame.html?phone&theme=hifi&reset');
     await fanClick(page, tile(page, 'France'));
