@@ -1896,14 +1896,14 @@ test.describe('Phase 2: the steps after round 2', () => {
     await page.getByRole('button', { name: /Next: your dates/ }).click();
     await settled(page);
     const sum = page.locator('#tp-ask .v1-cal-sum');
-    await expect(sum).toHaveText('2 to 4 Oct · 3 days, 1 of your NSW matches');
+    await expect(sum).toHaveText('2 to 4 Oct · 3 days');   // no match counts as yours until it is picked in step 3 (19 Dec 2026)
     await expect(page.locator('.tp-days-pre')).toHaveText('Filled in around your team’s matches');
-    await expect(page.locator('.tp-cal-key')).toHaveText('Dot: one of your matches in NSW');
+    await expect(page.locator('.tp-cal-key')).toHaveCount(0);   // and so no dots yet
     await expect(page.locator('.tp-cal-ko')).toHaveCount(0);
     await expect(page.locator('.v1-dm-card', { hasText: 'France v Japan' })).toHaveClass(/is-out/);
     // a tap after the days stretches the nearer end; a tap inside shortens it from the nearer end
     await page.locator('button.tp-cal-d[aria-label^="Sun 24 Oct"]:visible').click();
-    await expect(sum).toHaveText('2 to 24 Oct · 23 days, 1 of your NSW matches, 2 knockout matches in NSW');
+    await expect(sum).toHaveText('2 to 24 Oct · 23 days, 2 knockout matches in NSW');
     await expect(page.locator('.tp-days-pre')).toHaveCount(0);
     await page.locator('button.tp-cal-d[aria-label^="Sun 10 Oct"]:visible').click();
     await expect(sum).toHaveText('10 to 24 Oct · 15 days, 2 knockout matches in NSW');
