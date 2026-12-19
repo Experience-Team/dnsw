@@ -247,6 +247,29 @@ test.describe('Prototype viewer', () => {
     }
   });
 
+  // 19 Dec 2026: while collapsed, the column carries P1 and P2 below a rule; the one showing is marked
+  test('the collapsed column switches between Phase 1 and Phase 2', async ({ page }) => {
+    await page.goto(`${VIEWER}?phase=1`);
+    await page.evaluate(() => localStorage.removeItem('sh:panel'));
+    await page.reload();
+    const p1 = page.locator('.sh-rail-ph[data-version="2"]'), p2 = page.locator('.sh-rail-ph[data-version="3"]');
+    await expect(p1).toBeHidden();                                           // the panel's own rows do this while it is open
+    await page.locator('#sh-collapse').click();
+    await expect(page.locator('.sh-rail-rule')).toBeVisible();
+    await expect(p1).toHaveAttribute('aria-current', 'page');
+    await p2.click();
+    await expect(page).toHaveURL(/phase=2/);
+    await expect(p2).toHaveAttribute('aria-current', 'page');
+    await expect(p1).not.toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#sh-f3')).not.toHaveAttribute('inert', '');
+    await p1.click();
+    await expect(page).toHaveURL(/phase=1/);
+    await expect(page.locator('#sh-f2')).not.toHaveAttribute('inert', '');
+    await page.locator('#sh-collapse').click();
+    await expect(p1).toBeHidden();
+    await page.evaluate(() => localStorage.removeItem('sh:panel'));
+  });
+
   // The annotations in the panel point at the desktop page beside it
   test('on desktop the annotations badge the desktop page', async ({ page }) => {
     for (const n of [2, 3]) {
