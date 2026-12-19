@@ -250,7 +250,7 @@
   }
 
   /* ---- Framing: their own places, as close as FIT_MAX allows, then out in steps until pins and names sit inside the margin ---- */
-  function fitSet(P) { return P.filter(function (p) { return p.own && !p.nofit; }); }
+  function fitSet(P) { return P.filter(function (p) { return p.own && !p.nofit && !p.sug; }); }
   function fitCam(P, W, H) {
     var top = full ? swEl.offsetHeight + 16 : 0; // expanded, the switches sit across the top left
     var F = fitSet(P), aw = W - 2 * EDGE - CTL, ah = H - 2 * EDGE - top;
@@ -259,7 +259,8 @@
     F.forEach(function (p) { x0 = Math.min(x0, p.w[0]); x1 = Math.max(x1, p.w[0]); y0 = Math.min(y0, p.w[1]); y1 = Math.max(y1, p.w[1]); });
     var lo = minS(W, H), s = Math.max(lo, Math.min(FIT_MAX, (aw - 20) / Math.max(x1 - x0, .01), (ah - 20) / Math.max(y1 - y0, .01))), R;
     // The Map view's day that runs off the map (an away day): the framing takes in the way towards it too (ghost points)
-    var GH = mode && mode.ghost || [];
+    // and a free date's ideas, by their pins alone: their names give way rather than push the map out (19 Dec 2026)
+    var GH = (mode && mode.ghost || []).concat(((mode && mode.sug) || []).map(function (i) { return px(i.ll); }));
     GH.forEach(function (g) { x0 = Math.min(x0, g[0]); x1 = Math.max(x1, g[0]); y0 = Math.min(y0, g[1]); y1 = Math.max(y1, g[1]); });
     s = Math.max(lo, Math.min(FIT_MAX, (aw - 20) / Math.max(x1 - x0, .01), (ah - 20) / Math.max(y1 - y0, .01)));
     var bb, s0 = s;
@@ -305,7 +306,7 @@
     // the edge, and its dot always shows, so it can always be tapped (13 Dec 2026, asked for: hiding the whole pin left a
     // tap there landing on the map, which expanded it instead of opening the idea)
     L.it.forEach(function (o) {
-      if (o.hide || o.p.own || !o.lab || !pinEls[o.p.key]) return;
+      if (o.hide || (o.p.own && !o.p.sug) || !o.lab || !pinEls[o.p.key]) return;
       var l = o.lab.r[0] + ox, t = o.lab.r[1] + oy, r = o.lab.r[2] + ox, bt = o.lab.r[3] + oy, pad = full ? 16 : 8;
       var inView = r > 0 && l < W && bt > 0 && t < H, cut = inView && (l < 4 || r > W - 4 || t < 4 || bt > H - 4 || (r > W - pad - 40 && t < pad + 124 && bt > pad));
       var nm = pinEls[o.p.key].querySelector('b'); if (nm) nm.style.visibility = cut ? 'hidden' : '';
@@ -409,7 +410,7 @@
     var z = size(), W = z[0], H = z[1]; if (!W || busy) return;
     P0 = mapPoints();
     slSync();
-    var F = fitSet(P0), sig = F.map(function (p) { return p.kind + p.key; }).join(','), resized = W !== lastW || H !== lastH;
+    var F = fitSet(P0), sig = F.map(function (p) { return p.kind + p.key; }).join(',') + (mode && mode.sk ? '|' + mode.sk : ''), resized = W !== lastW || H !== lastH;
     lastW = W; lastH = H;
     if (!cam) { cam = fitCam(P0, W, H); ownSig = sig; }
     else if (sig !== ownSig) { ownSig = sig; userMoved = false; L = null; glide(fitCam(P0, W, H), 420); }
@@ -673,7 +674,7 @@
         (c.m || []).forEach(function (m) { var v = m.f && m.f.v; if (v && G.venues[v] && !m.f.a) push('gd|' + v, { label: VN(v), ll: G.venues[v], open: 'stadium:' + v, venue: v, sub: K.matchName(m.f) + (m.f.k ? ', ' + m.f.k : '') }, pp[1]); });
       }
       var am = c.away || c.travel;
-      if (am && am.f && am.f.a && FAR_LL[am.f.a] && !far.some(function (x) { return x.city === am.f.a; })) far.push({ city: am.f.a, ll: FAR_LL[am.f.a], label: (c.away ? 'In ' : 'Travel to and from ') + am.f.a + ' for ' + K.matchName(am.f) });
+      if (am && am.f && am.f.a && FAR_LL[am.f.a] && !far.some(function (x) { return x.city === am.f.a; })) { var back = !c.away && tp.dayOf(am.f.d) < d; far.push({ city: am.f.a, ll: FAR_LL[am.f.a], back: back, label: (c.away ? 'In ' + am.f.a + ' for ' : back ? 'Back from ' + am.f.a + ' after ' : 'Travel to ' + am.f.a + ' for ') + K.matchName(am.f) }); }
     });
     // Anything else on the day with a place (an option beside what is there, a fan zone or a product), after the day's own parts
     tp.state.added.forEach(function (it) { if (it.kind !== 'match' && it.day && tp.dayOf(it.day) === d) thing(it, ''); });
@@ -688,6 +689,9 @@
       if (!onMap(o.ll)) return;
       add(o.venue ? { kind: 'stadium', key: o.venue, lit: o.venue, label: o.label, ll: o.ll, own: 1, num: o.n } : { kind: 'step', key: o.key, lit: o.key, label: o.label, ll: o.ll, own: 1, num: o.n, open: o.open });
     });
+    // A free date picked in the plan's Map view: the ideas the page suggests for it, as the trip map's idea pins, framed with
+    // where they stay; nothing joins them, as nothing is planned (19 Dec 2026)
+    (mode.sug || []).forEach(function (i) { add({ kind: 'idea', key: 'it|' + i.title, lit: i.title, label: i.title, ll: i.ll, open: i.open, own: 1, sug: 1 }); });
     // The grounds they are going to, every day, as fixed markers: framed only when the day has nothing else to show
     var bare = !P.some(function (p) { return p.num; }) && !DS.far.length;
     // A run of free days (the sheet's free chip): where they stay only
@@ -722,7 +726,10 @@
       if (dx > 0) t = Math.min(t, (W - M - bx) / dx); if (dx < 0) t = Math.min(t, (M - bx) / dx);
       if (dy > 0) t = Math.min(t, (H - M - by) / dy); if (dy < 0) t = Math.min(t, (M - by) / dy);
       if (!isFinite(t) || t <= 0) return;
-      var ex = bx + dx * t, ey = by + dy * t, ang = Math.atan2(dy, dx), ah = 'M' + (ex - 9 * Math.cos(ang - .5)).toFixed(1) + ' ' + (ey - 9 * Math.sin(ang - .5)).toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + ' L' + (ex - 9 * Math.cos(ang + .5)).toFixed(1) + ' ' + (ey - 9 * Math.sin(ang + .5)).toFixed(1);
+      var ex = bx + dx * t, ey = by + dy * t, ang = Math.atan2(dy, dx);
+      // The day after an interstate match, the arrow points home: its head by where they stay, clear of its pin (19 Dec 2026)
+      var hx = ex, hy = ey; if (f.back) { ang += Math.PI; hx = bx - 16 * Math.cos(ang); hy = by - 16 * Math.sin(ang); }
+      var ah = 'M' + (hx - 9 * Math.cos(ang - .5)).toFixed(1) + ' ' + (hy - 9 * Math.sin(ang - .5)).toFixed(1) + ' L' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ' L' + (hx - 9 * Math.cos(ang + .5)).toFixed(1) + ' ' + (hy - 9 * Math.sin(ang + .5)).toFixed(1);
       svg += '<path class="v1-tm-farln" d="M' + bx.toFixed(1) + ' ' + by.toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '"/><path class="v1-tm-farah" d="' + ah + '"/>';
       tips.push([ex, ey]);
       labs += '<span class="v1-tm-farl provenance-gap"><b>' + esc(f.city || f.label.replace(/^\d+ /, '')) + '</b> ' + esc(farTime(f.ll)) + '</span>';
@@ -756,7 +763,12 @@
       draw();
     },
     // Another day: the map glides to it, its stops numbered and joined
-    day: function (d, bare, label) { if (!mode || (mode.d === d && mode.bare === !!bare)) return; mode = { d: d, bare: !!bare, all: d === 'all' }; state.lit = ''; userMoved = false; box.setAttribute('aria-label', 'Map of ' + (label || K.dayLabel(d))); draw(); },
+    // sug: a free date's ideas, as idea pins with no route (19 Dec 2026), or null
+    day: function (d, bare, label, sug) {
+      var sk = sug ? sug.map(function (x) { return x.key; }).join(',') : '';
+      if (!mode || (mode.d === d && mode.bare === !!bare && (mode.sk || '') === sk)) return;
+      mode = { d: d, bare: !!bare, all: d === 'all', sug: sug || null, sk: sk }; state.lit = ''; userMoved = false; box.setAttribute('aria-label', 'Map of ' + (label || K.dayLabel(d))); draw();
+    },
     stops: function () { return mode ? { stops: mode.stops || [], far: mode.far || [] } : null; },
     // Back to the page, framed as it was before
     hide: function () {
