@@ -7,7 +7,12 @@
    session) is filed under exp:, and it sees no other keys, so it never reads or changes Phase 1's or an archived copy's saved
    state. Storage events from other pages are passed on only for its own keys. */
 (function () {
-  var P = 'exp:', S = Storage.prototype, get = S.getItem, set = S.setItem, del = S.removeItem, key = S.key, len = Object.getOwnPropertyDescriptor(S, 'length').get;
+  // Cards are standard in Phase 2. Keep the review shortcut and the former
+  // picker isolated so neither changes the visitor's normal Phase 2 saves.
+  var params = new URLSearchParams(location.search);
+  window.phase2Deal = !params.has('classic');
+  window.dealReview = window.phase2Deal && params.has('deal');
+  var P = window.dealReview ? 'ux-deal-v2:' : window.phase2Deal ? 'exp:' : 'ux-classic:', S = Storage.prototype, get = S.getItem, set = S.setItem, del = S.removeItem, key = S.key, len = Object.getOwnPropertyDescriptor(S, 'length').get;
   function own(st) { var out = []; for (var i = 0, n = len.call(st); i < n; i++) { var k = key.call(st, i); if (k !== null && k.indexOf(P) === 0) out.push(k); } return out; }
   S.getItem = function (k) { return get.call(this, P + k); };
   S.setItem = function (k, v) { return set.call(this, P + k, v); };
@@ -116,6 +121,15 @@
 <link rel="stylesheet" href="v1/v1-flow-desk.css" /><!-- after the quiet styles: it moves the days answer into the right column (28 Nov 2026) -->
 <link rel="stylesheet" href="v1/v1-picker.css" />
 <link rel="stylesheet" href="v1/v1-phase.css" />
+<script>
+if (window.phase2Deal) {
+  if (window.dealReview) document.title = 'Provisional UX · Phase 2 · Flip and deal';
+  var dealStyle = document.createElement('link');
+  dealStyle.rel = 'stylesheet';
+  dealStyle.href = 'v1/v1-deal.css';
+  document.head.appendChild(dealStyle);
+}
+</script>
 <link rel="stylesheet" href="v1/ex-go-beyond.css" /><!-- Go beyond the match: the shared component (masters/go-beyond, 2 Dec 2026), this page's own copy -->
 <link rel="stylesheet" href="v1/ex-welcome.css" /><!-- Welcome: a copy of masters/welcome (15 Dec 2026) -->
 <link rel="stylesheet" href="v1/ex-ticker.css" /><!-- Ticker: a copy of masters/ticker (15 Dec 2026) -->
@@ -892,6 +906,7 @@
 <script src="v1/ex-where-the-matches.js"></script>
 <script src="v1/ex-go-beyond.js"></script>
 <script src="v1/ex-team-fan.js"></script><!-- Team fan: the shared Pick a team cards (masters/team-fan, 16 Dec 2026), this page's own copy, before the script that draws it -->
+<script src="v1/v1-deal.js"></script>
 <script src="v1/v1-phase.js"></script><!-- Phase 2 (29 Nov 2026): the page rewrites itself around the team picked. After the scripts it reads (the picker, Drop goal, the planner) -->
 <script>
 /* Pick your team: annotation layer. Same switch, numbered badges and list as the itinerary prototype. Switch it on to
@@ -910,7 +925,7 @@
   var ALL = [
     // The page frame: tabs, hero, photos, countdown
     { sel: "#tp-cap", title: "The bar: Home, Plan your 3rd half, Play", points: [
-      "Home has no plan bar (17 Dec 2026, Mopo). Something added on Home flies up on an arc into the 3rd half tab: the bar dips as it catches it (dropping in first if it had scrolled away, then tucking away again; over a sheet the tab lights up above the backdrop), and a badge on the tab counts what is new. The badge opens What’s new: Home’s adds first, each already on its day, then the shortlist to sort. It hides on the 3rd half tab, which keeps its plan bar. Mock-up: claude.ai/artifact/46keA4ehJw8UutHP2qhGKN.",
+      "Home has no plan bar. The badge counts each followed team playing in NSW once, alongside new items and shortlisted ideas. A team-only badge opens the planner. With new items it opens What’s new. The badge hides on the plan tab.",
       "Figma Navigation (15 Dec 2026): one row of colour blocks across the top. The Third Half logo on yellow, then Home on purple, Plan your 3rd half on orange and Play on green, in 22 Bold white capitals. It replaced the header with the host city lockup and the dark capsule nav.",
       "The section showing has a 4px Black rule along its foot. Figma has no picked state, so this is ours.",
       "The logo goes to Home too (15 Dec 2026, asked for).",
@@ -964,18 +979,18 @@
       "Open question: the link back reads Read before you go, the grid\u2019s old name; the grid is now Some Post-Match Highlights (Phase 1\u2019s link uses the new name)."
     ] },
     { sel: "#v1-p-team", title: "Home: Pick a team", points: [
-      "Since 16 Dec 2026 (Mopo asked; Figma 651:2432): Plan your third half, with the 24 teams as a fan of cards (the shared team-fan component, also in Phase 1). Pointing at a card lifts it and writes its name big and faint behind the fan; with one team picked its name stays there, with two or more it goes. Find a team fades the cards that don't match and Enter picks the first. The Done row sits under the fan. On a phone the cards are a row that scrolls sideways, and a search keeps only the matches. The fan follows Figma's order, so the Playing in NSW and Playing elsewhere groups are gone from the page (the Pick another team sheet keeps them). Each card keeps its team code, as the design shows (names were tried on 16 Dec and reverted). The desktop arc is stronger than Figma's (Mopo, 16 Dec). On desktop the name behind runs the window's width, from behind the heading, and No team? is centred.",
-      "Since round 2 of testing (14 Dec 2026): a tap picks a team and the page holds still, so looking at a team no longer moves the page away. Once a team is picked, a Done row sticks above the plan bar; Done folds the grid into the hand of picked teams, the counts tick over and the page glides on to the matches. Change teams opens the grid again.",
+      "Since 16 Dec 2026 (Mopo asked; Figma 651:2432): Plan your third half, with the 24 teams as a fan of cards (the shared team-fan component, also in Phase 1). Pointing at a card lifts it and writes its name big and faint behind the fan; with one team picked its name stays there, with two or more it goes. Find a team fades the cards that don't match and Enter picks the first. The Done row sits under the fan. On a phone the cards are a row that scrolls sideways, and a search keeps only the matches. The fan follows Figma's order, so the Playing in NSW and Playing elsewhere groups are gone from the page (the Pick another team sheet keeps them). In Phase 2 the team name sits under its code. The full name is revealed when the card lifts. Match cards pair each flag with its team code. The desktop arc is stronger than Figma's (Mopo, 16 Dec). On desktop the name behind runs the window's width, from behind the heading, and No team? is centred.",
+      "On desktop the first selection brings the fan to the top. Later picks keep the scroll position. On a phone, Done folds the fan and Change teams opens it again.",
       "Every NSW match sits beside the teams as a pick that adds to them, never clearing them (CLAUDE.md check 2, 14 Dec 2026).",
       "A team with no NSW match has Full draw on the official site under its matches (here and on step 3), as its later matches are decided by the draw. It opens in a new tab.",
       "The page works without a team, as a visitor with no team is still planning a trip. Everything below shows everything until one is picked, and the quiet line under the section says so.",
       "One tap picks a team and nothing asks for a confirmation, because a pick costs nothing to change and the page answers straight away.",
-      "All 24 teams in two groups, Playing in NSW (15) and then Playing elsewhere (9), A to Z in each, so a fan sees at once whether their team is coming here by where it sits, not by a tag on most of the cards (11 Dec 2026, gestalt review). The same groups in the Pick another team sheet.",
+      "The Pick another team sheet groups teams by whether they play in NSW. On Home, each fixture appears once, even when both teams are followed. The card faces and motion are provisional visual cues. Reduced motion shows the same groups and actions immediately.",
       "Once picked, the grid stays with the team marked, and the line below Plan your third half reads You\u2019re following [teams], with Clear teams under the grid once two or more teams are picked (with one, a tap on it takes it off; 3 Dec 2026). People can follow several teams: a tap adds a team, a second tap takes it off, and Clear teams takes them all off. Choosing Done brings the page to the teams\u2019 matches: NSW first, then interstate, in date order. The map, the precincts and the share text follow every team picked; Drop goal\u2019s kicker stays the first. Once a team is picked, the No team? line goes. Plan around your matches leads into the planner\u2019s questions, which the label says. On a phone, Pick another team sits above it and opens the same grid in a sheet, where picks add or take off teams with a Save bar at its foot; the page holds still. Not on desktop, where the grid is close by (3 Dec 2026).",
       "A team with no NSW match says it plays interstate and to watch with other fans in NSW, lists its matches with their cities, and links the fan festivals FAQ. The page names no fan zone venues, as the official page says details are still to come.",
-      "The page personalises in place: picking or changing a team rewrites this section, the map and match list, Drop goal and the precincts where they stand, and the page does not scroll, so the person keeps their place. With reduced motion on, it switches without animation.",
+      "Following a team suggests dates and shows matches. Add to plan selects an NSW fixture. I’m going marks an interstate day away. Removing a team leaves explicitly saved NSW matches in the plan.",
       "A returning visitor, and anyone arriving from a shared link with a team in it, land on the page already personalised, because asking again would put a picker between them and the page.",
-      "Design: the team followed is the first of the planner\u2019s picks. Choosing a team here changes that one and leaves any other teams picked in the planner, which takes several."
+      "The team picker and planner share all followed teams and fixture choices."
     ] },
     { sel: "#ex-wm", title: "Home: The map and the host cities", points: [
       "Hi-fi (17 Dec 2026, Figma 414:493 and 633:8173): under the map, one row per stadium as Figma\u2019s listing: the city, the precinct in capitals, the stadium and its count of NSW matches, and Find out more in blue capitals, which opens the stadium\u2019s sheet as its pin does. Phones stack the rows, desktop sets them side by side. The section ends with Figma\u2019s blue Plan your 3rd half bar, edge to edge, which goes to the planner as the bar\u2019s tab does (Figma says third half; the site\u2019s wording is kept). The drawn map is unchanged, as a Google map may replace it.",
@@ -1278,7 +1293,7 @@
       "On a wide desktop (1280px and up) every question has the same shape: the step count, bar, title and note (and Find and Grid on the first) in a left column, and the answer (the hand of cards, the calendar, the stay choices) in a right column. The question is always read first, and the answer sits on the screen’s centre, with the section tabs and the Back and Next buttons, the plan rail narrowing to make room.",
       "Built from team feedback (the Option C test, now Version 1): the Plan tab asks first. Options A and B were archived on 25 Nov (commit c7f5ce3, docs/archive-options-a-b.md); their addresses open this page.",
       "The Plan tab asks four things in turn (9 Dec 2026): your teams, your days in NSW, which of the matches inside those days you’re going to, and where you’re staying. Who’s coming is not asked (27 Nov 2026).",
-      "Your matches (step 3, 9 Dec 2026): Which of [teams]’ matches are you going to? Every match of their teams inside their days, NSW and interstate, in date order. The whole card is the control, a toggle button with a tick (no checkbox), so it is one big target and screen readers hear pressed or not pressed. One rule: a picked match is one they are at, wherever it is played; one they leave is one they watch in NSW. Their NSW matches start picked and interstate ones not, so tapping straight through gives the plan it gave before. Leaving an NSW match gives it screenings, as Remove on the plan does. Picking an interstate match makes that day an Away day, in [city] for the match: no free time, ideas or screenings, and travel is not planned. With no team nothing starts picked: every NSW match inside the days is listed, and the interstate ones wait behind Show interstate matches. The NSW later rounds inside the days follow under Later rounds, for anyone and unpicked to start, as tickets are on sale before the teams are known; a pick adds the match on its own and makes the day a match day. Clear all shows once two or more are picked. The step is optional, and with none of their matches in the days it says so. The same list is in the Your answers card.",
+      "Your matches (step 3, 9 Dec 2026): Which of [teams]’ matches are you going to? Every match of their teams inside their days, NSW and interstate, in date order. The whole card is the control, a toggle button with a tick (no checkbox), so it is one big target and screen readers hear pressed or not pressed. One rule: a picked match is one they are at, wherever it is played; one they leave is one they watch in NSW. Only matches explicitly chosen on Home or in the planner start picked. Leaving an NSW match gives it screenings, as Remove on the plan does. Picking an interstate match makes that day an Away day, in [city] for the match: no free time, ideas or screenings, and travel is not planned. With no team nothing starts picked: every NSW match inside the days is listed, and the interstate ones wait behind Show interstate matches. The NSW later rounds inside the days follow under Later rounds, for anyone and unpicked to start, as tickets are on sale before the teams are known; a pick adds the match on its own and makes the day a match day. Clear all shows once two or more are picked. The step is optional, and with none of their matches in the days it says so. The same list is in the Your answers card.",
       "Also on in NSW left the dates step on 9 Dec 2026 (the step is about days, and matches are picked on the next one). The plan keeps its quiet version: the other matches folded into each day, and a day trip to Newcastle where a match is on there on a free day.",
       "Each step borrows the planner’s own control (the hand of cards, the days calendar), so an answer is the same wherever it is set. A team picked on Home shows as picked in step 1.",
       "Step 1 never blocks: with no team picked, a line says they can pick from every NSW match after their dates, and Next carries on as Every NSW match. That means no team: nothing is assumed, and the matches are picked on Your matches. A team picked on Home counts.",
@@ -1885,7 +1900,7 @@
     show();
   }
   phone.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-view]'); if (!b || !phone.contains(b) || e.target.closest('.v1-nb')) return;   // the tab's badge opens What's new instead (v1/v1-badge.js)
+    var b = e.target.closest('[data-view]'); if (!b || !phone.contains(b) || e.target.closest('.v1-nb[data-open]')) return;   // the tab's badge opens What's new instead (v1/v1-badge.js)
     // Play (27 Nov 2026): the game opens over the whole screen, where the person is; the tab showing does not change
     if (b.dataset.view === 'kick') { if (window.sbPlay) window.sbPlay.open(b.matches('button, a') ? b : document.querySelector('#tp-home-kick button.tp-home-cta')); return; }
     pick(b.dataset.view);

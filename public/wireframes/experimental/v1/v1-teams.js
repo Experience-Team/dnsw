@@ -1445,7 +1445,17 @@
   /* A match inferred from a team and the days can be taken off the plan, with a quiet Remove (26 Nov 2026): its key goes in
      notGoing and the team's picks leave it out. Adding it again from Also on in NSW puts it back (an added match shows
      whoever is playing). */
-  function taken(f) { return state.notGoing.indexOf(f.d + '|' + (f.t || f.s)) > -1; }
+  // Following a team recommends its fixtures. Only an explicit
+  // add (from Home, the planner or a match sheet) reserves an NSW match.
+  function explicitNSW(f) { return window.phase2Deal && !f.a; }
+  function taken(f) {
+    if (explicitNSW(f)) return !isAddedMatch(f);
+    return state.notGoing.indexOf(f.d + '|' + (f.t || f.s)) > -1;
+  }
+  function matchTaken(key) {
+    var m = TLM_BY[key];
+    return m ? taken(m.f) : state.notGoing.indexOf(key) > -1;
+  }
   function dropMatch(key) {
     var id = 'm:' + key; if (state.added.some(function (it) { return it.id === id; })) removeItem(id);
     if (state.notGoing.indexOf(key) < 0) state.notGoing.push(key);
@@ -1455,7 +1465,7 @@
   /* ---------- The Your matches question (9 Dec 2026, v1-flow-c.js) ----------
      "Which of [teams]' matches are you going to?": every match of their teams inside their days, NSW and interstate, in
      date order. One rule: a picked match is one they are at, wherever it is played; an unpicked one is one they watch.
-       With a team: an NSW match starts picked (unpicking it is the plan's Remove: notGoing, and it gets screenings); an
+       An NSW match starts unpicked unless explicitly added (only the classic picker infers attendance). An
        interstate match starts unpicked, a Watch day, and picking it makes that day an Away day (state.tickets, by tkey).
        No team: nothing starts picked; every NSW match inside the days is listed, the interstate ones behind Show interstate
        matches. A pick adds the match on its own (state.added), and an interstate pick is an Away day too. */
@@ -1494,7 +1504,7 @@
   function matchItem(m) { var f = m.f; return { id: 'm:' + m.key, kind: 'match', key: m.key, title: isKoF(f) ? koTitle(f) : f.t, kindLabel: 'Match', day: f.d, place: f.v + ', ' + f.p }; }
   function setGoing(m, on) {
     var f = m.f, rugby = rOnly() || !ofTeams(f);
-    if (isKoF(f)) { if (on && !isAddedMatch(f)) addItem(matchItem(m), true); else if (!on && isAddedMatch(f)) removeItem('m:' + m.key); return; }
+    if (isKoF(f) || explicitNSW(f)) { if (on && !isAddedMatch(f)) addItem(matchItem(m), true); else if (!on && isAddedMatch(f)) removeItem('m:' + m.key); return; }
     if (on) state.notGoing = state.notGoing.filter(function (x) { return x !== m.key; }); // taken off the plan before: back on
     if (f.a) {
       state.tickets = state.tickets.filter(function (x) { return x !== m.tkey; });
@@ -2455,7 +2465,9 @@
   // The days in NSW guessed from what they have picked: first to last NSW match. Nothing to go on without a pick.
   function inferTrip() {
     if (!own() || rOnly()) return null; // no team: nothing to guess the days from
-    var ds = userMatchesAll().filter(function (m) { return !m.f.a; }).map(function (m) { return m.day; });
+    // Suggested dates still span the teams' fixtures even before a visitor opts in.
+    var candidates = window.phase2Deal ? TLM.filter(function (m) { return ofTeams(m.f) || isAddedMatch(m.f); }) : userMatchesAll();
+    var ds = candidates.filter(function (m) { return !m.f.a; }).map(function (m) { return m.day; });
     if (!ds.length) return null;
     function iso(d) { return new Date(Date.UTC(2027, 9, 1 + d)).toISOString().slice(0, 10); }
     return { from: iso(Math.min.apply(null, ds)), to: iso(Math.max.apply(null, ds)) };
@@ -2509,7 +2521,7 @@
     say('Prototype reset. No teams picked.');
   });
 
-  window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackSide: function () { sideNext = true; }, stackTake: function () { takeNext = true; }, stackSetOpener: function (el) { if (stackEl && el) stackOpener = el; }, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, stepLater: stepLater, goingTo: goingTo, setGoing: setGoing, matchTaken: function (key) { return state.notGoing.indexOf(key) > -1; },
+  window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackSide: function () { sideNext = true; }, stackTake: function () { takeNext = true; }, stackSetOpener: function (el) { if (stackEl && el) stackOpener = el; }, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, stepLater: stepLater, goingTo: goingTo, setGoing: setGoing, matchTaken: matchTaken,
     flyToBar: flyToBar, tlLand: tlLand, tlSettle: tlSettle, say: say, allMatches: allMatches, inferTrip: inferTrip, closeTimeline: function () { if (tlOpen) tlSetOpen(false); }, openTimeline: function (focusSel) { tlSetOpen(true); var el = focusSel && tlPanel.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }, side: side, esc: esc, list: list, countPhrase: countPhrase, nswFig: nswFig, isoRange: isoRange, isoDay: isoDay, dayOf: dayOf, reduce: reduce, body: body,
     rugby: function () { return rOnly(); }, rugbyOn: function () { return isPicked(RUGBY); }, stepOthers: stepOthers, picked: function () { return state.picked.length > 0; }, own: own,
     // For the match page (concepts-third-half.js): the match by its key, whether a team is picked, picking a team

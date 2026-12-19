@@ -132,10 +132,10 @@ test.describe('Version 2', () => {
     await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /\?demo&team=Japan$/);
   });
 
-  test('Home runs hero, welcome, reads, Pick a team, map, Play, regions, At a glance, questions, social, then share and updates above the footer (15 Dec 2026); At a glance is rows on Purple, each with a Ticker, and no fan zones row while Phase 1 has no fan zone data', async ({ page }) => {
+  test('Home runs hero, welcome, Pick a team, map, reads, Go beyond, social, Play, At a glance, questions, then share and updates above the footer (19 Dec 2026); At a glance is rows on Purple, each with a Ticker, and no fan zones row while Phase 1 has no fan zone data', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(v2url('hifi'));
-    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-welcome', '#tp-home-reads', '#v2-p1-team', '#v2-wm', '#tp-home-kick', '#v2-p1-beyond', '#tp-home-glance', '#tp-home-faq', '#v2-soc', '#tp-home-share', '#tp-home-news', '.tp-home-foot']
+    const tops = await page.evaluate(() => ['.tp-home-hero', '#tp-home-welcome', '#v2-p1-team', '#v2-wm', '#tp-home-reads', '#v2-p1-beyond', '#v2-soc', '#tp-home-kick', '#tp-home-glance', '#tp-home-faq', '#tp-home-share', '#tp-home-news', '.tp-home-foot']
       .map((s) => Math.round(document.querySelector('#tp-home ' + s).getBoundingClientRect().top)));
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
     expect(new Set(tops).size).toBe(tops.length);

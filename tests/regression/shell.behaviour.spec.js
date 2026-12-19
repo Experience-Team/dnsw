@@ -42,6 +42,8 @@ test.describe('Prototype viewer', () => {
     expect(await page.locator('#sh-f2').getAttribute('src')).toBeNull();
     await desk(page, 3).locator('#v1-p-pick button').first().press('Enter'); // the next card in the fan covers most of it
     await expect(desk(page, 3).locator('#v1-p-pick button').first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(desk(page, 3).locator('.deal-choice').first()).toHaveAttribute('aria-pressed', 'false');
+    await expect(desk(page, 3).locator('.deal-review')).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('exp:')))).toBe(true);
     const keys = await page.evaluate(() => Object.keys(localStorage));
     expect(keys.some((k) => k.startsWith('exp:'))).toBe(true);

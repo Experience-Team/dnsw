@@ -2,7 +2,7 @@
 // every test keeps its name. Self-contained: it does not use helpers.js's page set-up, which targets Version 1.
 import { test, expect } from '@playwright/test';
 import { settled } from './helpers.js';
-import { URL, PHONE, toPlan, toPlanWith, setDays } from './experimental-helpers.js';
+import { URL, PHONE, toPlan, toPlanWith, setDays, attendNSW } from './experimental-helpers.js';
 
 // The List view is compact (13 Dec 2026): a day opens from its row, and a thing in it from its name
 async function openRow(page, d) {
@@ -1091,7 +1091,8 @@ test.describe('Phase 2: one current stay and one set of days', () => {
     await page.getByRole('button', { name: /Next: your dates/ }).click();
     await setDays(page, 'Wed 13 Oct', 'Wed 20 Oct');
     await page.getByRole('button', { name: /^Next/ }).last().click();
-    await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026), as they start
+    await attendNSW(page);
+    await page.getByRole('button', { name: /Next: your stay/ }).click();
     await page.getByRole('button', { name: /Find a place in NSW/ }).click();
     await page.locator('input[type=search]:visible').last().fill('Surry');
     await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
@@ -1157,7 +1158,8 @@ test.describe('Phase 2: free halves that look free can be filled', () => {
     await page.getByRole('button', { name: /Next: your dates/ }).click();
     await setDays(page, 'Wed 13 Oct', 'Wed 20 Oct');
     await page.getByRole('button', { name: /^Next/ }).last().click();
-    await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026), as they start
+    await attendNSW(page);
+    await page.getByRole('button', { name: /Next: your stay/ }).click();
     await page.getByRole('button', { name: /Find a place in NSW/ }).click();
     await page.locator('input[type=search]:visible').last().fill('Surry');
     await page.locator('button.tp-place-opt:visible', { hasText: 'Surry Hills' }).click();
@@ -1495,7 +1497,8 @@ test.describe('Phase 2: no toasts in the questions', () => {
     await setDays(page, 'Wed 13 Oct', 'Wed 20 Oct');
     await expect(toast).toBeHidden();
     await page.getByRole('button', { name: /^Next/ }).last().click();
-    await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026), as they start
+    await attendNSW(page);
+    await page.getByRole('button', { name: /Next: your stay/ }).click();
     await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
     await expect(toast).toBeHidden();
     await page.getByRole('button', { name: /See your plan/ }).click();
@@ -1543,7 +1546,7 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     await expect(cell(15).locator('.pc-ko')).toHaveCount(0);                         // a pool match keeps its flags
   });
 
-  test('with a team: date order, NSW picked and interstate not; a tap or a key toggles the whole card; Clear all from two', async ({ page }) => {
+  test('with a team: date order, NSW and interstate both start unpicked; a tap or a key toggles the whole card; Clear all from two', async ({ page }) => {
     await toMatches(page, ['Wales'], 'Fri 1 Oct', 'Sun 17 Oct');
     await expect(page.locator('#tp-fc-h')).toHaveText('Which of Wales’ matches are you going to?');
     await expect(page.locator('#tp-fc-count')).toContainText('Step 3 of 4');
@@ -1552,8 +1555,10 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     expect(await cards.evaluateAll((bs) => bs.map((b) => b.tagName + ' ' + b.getAttribute('aria-pressed') + ' ' + b.getAttribute('aria-label')))).toEqual([
       'BUTTON false Sat 2 Oct, Wales v Zimbabwe, 12:15pm Adelaide time (12:45pm Sydney time). Played in Adelaide.',
       'BUTTON false Fri 8 Oct, Wales v Tonga, 6:15pm Melbourne and Sydney time. Played in Melbourne.',
-      'BUTTON true Sat 16 Oct, England v Wales, 7:45pm Sydney time. Stadium Australia, Sydney Olympic Park.']);
-    await expect(page.locator('.tp-ms-clear')).toHaveCount(0);   // one picked: unpicking it already starts again
+      'BUTTON false Sat 16 Oct, England v Wales, 7:45pm Sydney time. Stadium Australia, Sydney Olympic Park.']);
+    await cards.nth(2).click();
+    await expect(cards.nth(2)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.tp-ms-clear')).toHaveCount(0);
     await cards.nth(0).click();
     await expect(cards.nth(0)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.tp-ms-clear')).toBeVisible();
@@ -1599,7 +1604,7 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
     await toMatches(page, ['Wales', 'Australia'], 'Fri 1 Oct', 'Sun 17 Oct');
     await expect(page.locator('#tp-fc-h')).toHaveText('Which of Wales and Australia’s matches are you going to?');
     await page.locator('.tp-ms-c', { hasText: 'Zimbabwe' }).click();
-    await page.locator('.tp-ms-c', { hasText: 'England' }).click();
+    await expect(page.locator('.tp-ms-c', { hasText: 'England' })).toHaveAttribute('aria-pressed', 'false');
     await finish(page);
     await expect(page.locator('#v1-nar-s1').first()).toContainText('You’re off to Adelaide to see Wales v Zimbabwe around Sat 2 Oct.');
     expect(await page.evaluate(() => window.tpPicker.dayBlocks(1).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())).toContain('In Adelaide for Wales v Zimbabwe');
@@ -1607,6 +1612,7 @@ test.describe('Phase 2: Your matches, the question after the days', () => {
 
   test('later rounds inside the days are listed for anyone, unpicked; a pick puts it on the plan as a match day', async ({ page }) => {
     await toMatches(page, ['Wales'], 'Fri 15 Oct', 'Sun 31 Oct');
+    await attendNSW(page);
     const ko = page.locator('.tp-ms-c.is-ko');
     await expect(page.locator('#tp-ms-kh')).toHaveText('Later rounds');
     await expect(ko).toHaveCount(4);
@@ -1890,14 +1896,14 @@ test.describe('Phase 2: the steps after round 2', () => {
     await page.getByRole('button', { name: /Next: your dates/ }).click();
     await settled(page);
     const sum = page.locator('#tp-ask .v1-cal-sum');
-    await expect(sum).toHaveText('2 to 4 Oct · 3 days, 1 of your NSW matches');
+    await expect(sum).toHaveText('2 to 4 Oct · 3 days');   // no match counts as yours until it is picked in step 3 (19 Dec 2026)
     await expect(page.locator('.tp-days-pre')).toHaveText('Filled in around your team’s matches');
-    await expect(page.locator('.tp-cal-key')).toHaveText('Dot: one of your matches in NSW');
+    await expect(page.locator('.tp-cal-key')).toHaveCount(0);   // and so no dots yet
     await expect(page.locator('.tp-cal-ko')).toHaveCount(0);
     await expect(page.locator('.v1-dm-card', { hasText: 'France v Japan' })).toHaveClass(/is-out/);
     // a tap after the days stretches the nearer end; a tap inside shortens it from the nearer end
     await page.locator('button.tp-cal-d[aria-label^="Sun 24 Oct"]:visible').click();
-    await expect(sum).toHaveText('2 to 24 Oct · 23 days, 1 of your NSW matches, 2 knockout matches in NSW');
+    await expect(sum).toHaveText('2 to 24 Oct · 23 days, 2 knockout matches in NSW');
     await expect(page.locator('.tp-days-pre')).toHaveCount(0);
     await page.locator('button.tp-cal-d[aria-label^="Sun 10 Oct"]:visible').click();
     await expect(sum).toHaveText('10 to 24 Oct · 15 days, 2 knockout matches in NSW');

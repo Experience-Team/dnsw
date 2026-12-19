@@ -33,11 +33,11 @@ for (const V of VERSIONS) {
   const bars = (page) => page.locator(`${sel('bars')} li`);
 
   test.describe(`${V.name}: Sydney on social`, () => {
-    test('sits just above the FAQs with a ring and a Visit button for each account, and a row of posts', async ({ page }) => {
+    test('sits just after Go beyond the match with a ring and a Visit button for each account, and a row of posts', async ({ page }) => {
       await go(page);
       await expect(page.locator(sec)).toBeVisible();
-      // Both versions (Phase 1 and 2, 29 Nov 2026): after the FAQs (At a glance moved above them, 15 Dec 2026)
-      expect(await page.locator(sec).evaluate((e) => e.previousElementSibling.id)).toBe('tp-home-faq');
+      // Both versions: straight after Go beyond the match, above Play (home reorder, 19 Dec 2026; after the FAQs until then)
+      expect(await page.locator(sec).evaluate((e) => e.previousElementSibling.id)).toMatch(/^(v2-p1|v1-p)-beyond$/);
       await expect(page.locator(`${sec} :is(h2, h3)`)).toHaveText(V.title); // Version 2's section headings are h2 under its hero h1 (26 Nov 2026), Version 1's h3
       await expect(page.locator(`${sec} ${sel('ring')}`)).toHaveCount(V.nsw ? 4 : 2);
       await expect(page.locator(`${sec} ${sel('post')}`)).toHaveCount(V.n);

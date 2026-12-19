@@ -1,0 +1,118 @@
+/* Provisional interaction only. Keep shell dimensions and corner radii on .tf-card. */
+#tp-phone .deal-review, #tp-phone .deal-summary {
+  font: inherit; font-size: var(--fs-sm); text-align: center; margin: 0 0 var(--space-2);
+}
+#tp-phone .deal-heading { text-align: center; margin-block: var(--space-3) var(--space-4); }
+#tp-phone .deal-group h4 { text-align:center; scroll-margin-top:96px; margin: 0 0 var(--space-3); font-size: 1.5rem; font-weight: var(--fw-bold); line-height: 1.1; }
+#tp-phone .deal-heading p { margin: var(--space-1) 0 0; line-height: 1.3; }
+#tp-phone .deal-hand {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:start;
+  list-style:none; margin:0; padding:0; gap:var(--space-4) var(--space-3);
+}
+#tp-phone .deal-choice {
+  display:grid; justify-items:center; color:var(--c-ink); background:none; border:0; padding:0; cursor:pointer;
+  font:inherit; text-align:left; gap:var(--space-1);
+}
+#tp-phone .deal-turn { position:relative; display:block; transform-style:preserve-3d; }
+#tp-phone .deal-choice .tf-card {
+  transform:none; transform-origin:center; transition:none; backface-visibility:hidden;
+  box-sizing:border-box; color:var(--c-ink); pointer-events:none;
+}
+#tp-phone .deal-choice .deal-front { position:absolute; inset:0; transform:rotateY(180deg); }
+#tp-phone .deal-choice .deal-face {
+  display:flex; flex-direction:column; align-items:flex-start; background:var(--c-accent);
+  border:2px solid var(--c-ink); padding:var(--space-2); justify-content:center;
+  font-size:.875rem; line-height:1.12; height:auto; min-height:154px;
+}
+/* Provisional identification cues. Keep each flag with its own code. */
+#tp-phone .deal-codes {display:flex; align-items:flex-end; gap:var(--space-1); line-height:1.2;}
+#tp-phone .deal-side {display:inline-flex; flex-direction:column; align-items:center; gap:2px;}
+#tp-phone .deal-side .tp-fl {display:block; height:12px;}
+#tp-phone .deal-country {
+  position:absolute; top:100%; left:0; width:max-content; max-width:94px;
+  box-sizing:border-box; padding:2px 4px; background:var(--rwc-black); color:var(--rwc-white);
+  font-size:.875rem; line-height:1.12; text-align:left; text-wrap:balance;
+}
+#tp-phone .deal-codes .deal-side .tf-code {position:static; font-size:inherit; line-height:inherit;}
+#tp-phone .deal-other {font-family:var(--font-label); font-weight:var(--fw-bold);}
+#tp-phone .deal-title, #tp-phone .deal-date {font-weight:var(--fw-bold);}
+#tp-phone .deal-date, #tp-phone .deal-venue {margin-top:var(--space-2);}
+#tp-phone .deal-days {margin-top:auto; font-family:var(--font-label); font-size:.75rem;}
+#tp-phone .deal-action {display:flex; align-items:center; min-height:32px; font-size:.9375rem; font-weight:var(--fw-bold); text-decoration:underline;}
+#tp-phone .deal-choice[aria-pressed=true] .deal-action {text-decoration:none;}
+#tp-phone .deal-choice[aria-pressed=true] .deal-face {box-shadow:0 0 0 3px var(--c-ink);}
+#tp-phone .deal-choice[aria-disabled=true] {cursor:default;}
+#tp-phone .deal-choice[aria-disabled=true] .deal-action {text-decoration:none;}
+#tp-phone .deal-choice:focus-visible, #tp-phone .deal-choice:not([aria-disabled]):hover {outline:3px solid var(--c-ink);outline-offset:4px;}
+#tp-phone .deal-summary {display:flex;align-items:center;gap:var(--space-4);justify-content:center;margin:var(--space-3) 0 0; flex-wrap:wrap;}
+#tp-phone .deal-summary .v1-p-count {margin:0;}
+#tp-phone .deal-summary button {min-height:44px;}
+#tp-phone .v1-p-done-b:only-child {width:100%;}
+#tp-phone .v1-p-follow {position:relative;z-index:2;pointer-events:none;}
+#tp-phone .v1-p-follow > * {pointer-events:auto;}
+@media (min-width:1024px) {
+  /* The centre of the arc is empty. Tuck results inside it, away from the outermost cards. */
+  #tp-phone .v1-p-pick:not(.is-folded) .v1-p-follow {margin-top:-204px;}
+  #tp-phone .deal-hand {max-width:640px;justify-self:center;gap:var(--space-5);}
+  #tp-phone .deal-heading {max-width:560px;justify-self:center;}
+
+  #tp-phone .deal-choice .deal-face {min-height:238px; padding:var(--space-3);font-size:1rem;line-height:1.15;}
+  #tp-phone .deal-title {font-size:1.2rem;line-height:1.08;}
+  .pv-device #tp-phone .deal-country {max-width:146px; font-size:1.0625rem;}
+  .pv-device #tp-phone .deal-side .tp-fl {height:16px;}
+  .pv-device #tp-phone .tf-fan .tf-li:has(.tf-card:is(:hover,:focus-visible)) {z-index:31;}
+  #tp-phone .deal-codes {gap:var(--space-2);font-size:1.125rem;}
+  #tp-phone .deal-hand:has(li:nth-child(4)) {margin-top:var(--space-5);}
+
+}
+@media (min-width:1024px) and (max-width:1279px) {
+  #tp-phone .deal-hand {zoom:.8;}
+  #tp-phone .v1-p-pick:not(.is-folded) .v1-p-follow {margin-top:-160px;}
+}
+@media (max-width:1023px) {
+  #tp-phone .deal-title {font-size:.875rem;}
+  #tp-phone .deal-heading p {font-size:var(--fs-sm);}
+  #tp-phone .deal-hand {gap:var(--space-3) var(--space-2);}
+  #tp-phone .deal-choice .deal-face {padding:5px;}
+  #tp-phone .deal-codes, #tp-phone .deal-days {font-size:.75rem;}
+  #tp-phone .deal-date {margin-top:3px;}
+  #tp-phone .deal-review {text-align:left;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #tp-phone .v1-p-team *, #tp-phone .v1-p-team *::before {transition:none!important;animation:none!important;}
+}
+/* Reserve the same two lines for the fixture name to align the dates. */
+#tp-phone .deal-title {min-height:2.2em; text-wrap:balance; margin-top:var(--space-1);}
+#tp-phone .deal-choice .deal-face {justify-content:flex-start;}
+#tp-phone .deal-venue {text-wrap:balance;}
+#tp-phone .deal-hand {gap:var(--space-4);}
+#tp-phone .deal-action {min-height:36px;}
+#tp-phone .tf-fan {scroll-margin-top:88px;}
+@media (max-width:1023px) {
+  #tp-phone .deal-days, #tp-phone .deal-city {display:none;}
+  #tp-phone .deal-choice .deal-face {line-height:1.08;}
+  #tp-phone .deal-title {min-height:2.16em; margin-top:3px;}
+  #tp-phone .deal-venue {margin-top:auto; font-size:.8125rem;}
+  #tp-phone .deal-hand {gap:var(--space-4) var(--space-3);}
+}
+
+/* Provisional monochrome wireframe for review. Inherit the fan's radius on both faces. */
+#tp-phone .deal-away .deal-choice .deal-face {background:white; color:black; border-color:black;}
+#tp-phone .deal-away .deal-codes .tf-code {background:black; color:white;}
+#tp-phone .deal-groups {display:flex;flex-direction:column;align-items:center;gap:var(--space-6);min-width:0;}
+#tp-phone .deal-group {max-width:100%;min-width:0;}
+#tp-phone .deal-hand > li {display:grid;justify-items:center;}
+#tp-phone .deal-host {font-weight:var(--fw-bold);margin-top:var(--space-2);}
+#tp-phone .deal-away .deal-venue {margin-top:0;}
+#tp-phone .deal-watch {display:block;min-height:44px;font-size:.9375rem;padding:0;}
+#tp-phone .deal-heading {margin-bottom:var(--space-2);}
+#tp-phone .deal-jump {margin-left:var(--space-2);min-height:32px;}
+#tp-phone .deal-watch:focus-visible, #tp-phone .deal-jump:focus-visible {outline:3px solid currentColor;outline-offset:2px;}
+@media (min-width:1024px) {
+  #tp-phone .deal-pair {flex-direction:row;align-items:flex-start;justify-content:center;gap:var(--space-6);}
+  #tp-phone .deal-pair .deal-group {flex:0 0 auto;}
+}
+@media (max-width:1023px) {
+  #tp-phone .deal-away .deal-venue {display:none;}
+  #tp-phone .deal-host {margin-top:auto;}
+}

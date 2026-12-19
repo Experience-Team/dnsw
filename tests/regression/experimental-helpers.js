@@ -14,6 +14,14 @@ export async function setDays(page, from, to) {
   await page.locator(`button.tp-cal-d[aria-label^="${to}"]:visible`).click();
 }
 
+// These plan scenarios assume attendance. Choose the team's NSW pool matches
+// explicitly in step 3, leaving other teams, later rounds and away days alone.
+export async function attendNSW(page) {
+  await page.locator('#tp-fc-ms').waitFor();
+  const choices = page.locator('#tp-fc-ms [aria-label="Your matches"] .tp-ms-c:not(.is-away)');
+  for (const card of await choices.all()) await card.click();
+}
+
 // Questions to the plan page: Wales, 13 to 20 Oct, Sydney CBD
 export async function toPlan(page) {
   await page.goto(URL);
@@ -22,7 +30,8 @@ export async function toPlan(page) {
   await page.getByRole('button', { name: /Next: your dates/ }).click();
   await setDays(page, 'Wed 13 Oct', 'Wed 20 Oct');
   await page.getByRole('button', { name: /^Next/ }).last().click();
-  await page.getByRole('button', { name: /Next: your stay/ }).click();   // Your matches (9 Dec 2026): as they start
+  await attendNSW(page);
+  await page.getByRole('button', { name: /Next: your stay/ }).click();
   await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
   await page.getByRole('button', { name: /See your plan/ }).click();
   await expect(page.locator('#v1-board')).toBeAttached();
@@ -36,7 +45,8 @@ export async function toPlanWith(page, teams, from, to, place = 'Sydney CBD', on
   await page.getByRole('button', { name: /Next: your dates/ }).click();
   await setDays(page, from, to);
   await page.getByRole('button', { name: /^Next/ }).last().click();
-  if (onMatches) await onMatches();   // Your matches (9 Dec 2026): picks to make; left as they start otherwise
+  if (teams.length) await attendNSW(page);
+  if (onMatches) await onMatches();
   await page.getByRole('button', { name: /Next: your stay/ }).click();
   await page.getByRole('button', { name: place }).first().click();
   await page.getByRole('button', { name: /See your plan/ }).click();
