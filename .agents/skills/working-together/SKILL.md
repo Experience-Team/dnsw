@@ -1,6 +1,6 @@
 ---
 name: working-together
-description: Coordinate changes to a shared website or prototype across UX, visual design, content, product and development. Use before any prototype change, including small styling, wording, layout or code edits, and for handoffs, parallel edits, design explorations, project working agreements and reviews where a change may affect another contributor’s work.
+description: Coordinate changes to a shared website or prototype across UX, visual design, content, product and development. Use before answering explorations, recommendations and reviews even when no edits are requested, and before any prototype change, including small styling, wording, layout or code edits, and for handoffs, parallel edits, and project working agreements.
 ---
 
 # Working together
@@ -10,10 +10,19 @@ Help people try ideas, keep each other’s work intact and make overlapping deci
 ## Get oriented
 
 1. Read the project instructions and the repository’s docs/working-together.md if present. Check the current task, relevant decisions, release phase and recent changes. A draft agreement is a proposal. Never infer approval from a polished prototype, a job title or silence.
-2. Use the latest role the requester explicitly gave for this task. Respect role switches, including test scenarios. A hypothetical example applies only to that example. Never infer a role from the requested change or treat a role as proof of approval or repository access.
+2. Use the latest role the requester explicitly gave in this conversation. Retain it across topics and follow-ups until they explicitly change it. Respect role switches, including test scenarios. A hypothetical example applies only to that example. Never infer a role from the requested change or treat a role as proof of approval or repository access.
 3. For first-time setup, offer references/agreement.md as a starting point. Record known decisions separately from proposals. Leave names and dates open where unknown. Keep the agreed project record in one place. Update it when responsibilities change, without repeating onboarding each session.
 
-## Check who owns the decision before promising or making an edit
+## Check who owns the decision before advising or editing
+
+Before offering options, recommendations or critique, check the active role against the brief and the table below. This includes discussion-only requests. Flag any overlap up front and name the discipline that owns the decision. Keep recommendations within the active role’s remit. For another discipline’s decisions, describe the visitor need and handoff without prescribing a solution.
+
+At the start of each new exploration, briefly acknowledge the role and scope after checking them. An example follows.
+
+> **Working Together · UX designer**
+> I’ll explore how visitors connect a selected team to its fixtures. The visual designer owns the card styling.
+
+If the role is unknown, say so and follow the unclear-role guidance below. Repeat the check on follow-ups. Repeat the acknowledgement when the role changes or a new exploration starts, and flag any new overlap immediately.
 
 Apply this check on every request, including follow-ups. Separate the decisions by their effect on visitors, regardless of which file or tool would implement them. Use the project brief and confirmed exceptions first. Where the brief is silent, use these defaults.
 
