@@ -30,6 +30,14 @@
 #tp-phone .v1-p-done { position: sticky; bottom: var(--v1-done-b, 0px); transition: bottom .3s var(--ease-out, ease-out); z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: var(--space-4) calc(var(--space-5) * -1) 0; padding: var(--space-3) var(--space-5); background: var(--c-surface, var(--c-paper)); border-top: 1px solid var(--c-line-soft); font-size: var(--fs-sm, .875rem); }
 #tp-phone .v1-p-done > .tp-link { white-space: nowrap; }
 #tp-phone .v1-p-done-b { width: auto; margin: 0 0 0 auto; }
+@media (min-width: 1024px) {
+  .pv-device #tp-phone .v1-p-done-b,
+  .pv-device #tp-phone .v1-p-done:not(:has([data-v1-clear])) { display: none; }
+  .pv-device #tp-phone .v1-p-done { position: static; }
+  /* Leave space above the arc for the raised centre card even at 80% zoom. */
+  .pv-device #tp-phone #v1-p-pick .tf-fan:has(.is-on) { margin-top: 100px; }
+}
+
 
 /* Following: under the grid and Clear teams, the teams, then their matches plainly */
 #tp-phone .v1-p-follow { margin-top: var(--space-5); }

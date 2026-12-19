@@ -63,6 +63,7 @@
 
   /* ---------- 3. Pick a team ---------- */
   var pick = $('v2-p1-pick'), teamTitle = $('v2-p1-team-title'), teamIntro = $('v2-p1-team-intro');
+  var teamPrompt = teamIntro.textContent;
   window.TeamFan.wire(pick);
   var shown = undefined;   // shown: the team the sections were last drawn for (null: none)
   function plainRow(f) {
@@ -111,8 +112,7 @@
      no team. A tap on another team switches straight away, so there is no Change */
   function renderTeam(animate) {
     var cur = current();
-    teamTitle.textContent = cur ? 'You’re following ' + cur : 'Plan your third half';
-    teamIntro.hidden = !!cur;
+    teamIntro.textContent = cur ? 'You’re following ' + cur : teamPrompt;
     // The team fan (masters/team-fan, 16 Dec 2026, Figma 651:2432); one team at a time here, so no Done
     pick.innerHTML = window.TeamFan.html({ teams: NAMES, picked: cur ? [cur] : [], attr: 'data-v2-team' }) + (cur ? '<p class="v2-p1-changing"><button type="button" class="tp-link" data-v2-clear="1">Follow no team</button></p>' + followHTML(cur) : '');
     window.TeamFan.after(pick);
@@ -122,21 +122,13 @@
     if (moment) { var f = pick.querySelector('.v2-p1-follow'); if (f) fade(f, { y: 6, ms: 220 }); }
     else fade(pick, { y: 12, ms: 420 });
   }
-  /* ---------- The pick moment (30 Nov 2026; 1 Dec 2026; 3 Dec 2026) ----------
-     A tap on a team on the page: the grid stays, the team is marked, their card comes in under it, and the page glides down to
-     that card, with the team's next match and their matches under it, and the map and match list (now showing that team) just
-     below. Focus stays on the tapped team. Until 3 Dec it glided on to the map, past the card and, for a team with no NSW match,
-     past the one line written for them (critique, 3 Dec). The change is then in view, so there is no toast (CLAUDE.md check 11).
-     Reduced motion: the page jumps there. A pick made anywhere else (a shared link, a saved pick) has none of this: the page just
-     arrives personalised. Asked for by the user on 1 Dec 2026. */
+  // Keep the heading and selected team above the match card, with focus on the tapped team.
   var moment = null;                   // set while a pick made here is being drawn
   var body = document.querySelector('#tp-phone .cn-body');   // the page's scroller (the For France marks watch it)
-  // The same scroll as the picker's goTo (under the section nav, 24px clear), without moving focus: the card has no heading
-  function toCard() {
-    var card = $('v2-p1-card'); if (!card || !body) return;
-    var clear = pick.querySelector('[data-v2-clear]'); if (clear && clear.getBoundingClientRect().top < card.getBoundingClientRect().top) card = clear;   // Follow no team, just above the card, stays in view (under the section links since 3 Dec 2026)
+  function showTeamSection() {
+    if (!teamTitle || !body) return;
     var nav = document.querySelector('#tp-phone .tp-cap-wrap'), top = nav ? nav.offsetHeight + 24 : 16;
-    body.scrollTo({ top: body.scrollTop + card.getBoundingClientRect().top - body.getBoundingClientRect().top - top, behavior: reduce.matches ? 'auto' : 'smooth' });
+    body.scrollTo({ top: body.scrollTop + teamTitle.getBoundingClientRect().top - body.getBoundingClientRect().top - top, behavior: reduce.matches ? 'auto' : 'smooth' });
   }
   // Follow no team: the page stays put and the change lands below, so one toast says so, with a link there (check 11)
   function clearToast() { if (tp.toast) tp.toast('The page now shows every team.', { label: 'See the matches', fn: function () { if (tp.goTo) tp.goTo($('v2-wm')); } }); }
@@ -152,11 +144,23 @@
       }
       // Their team again unselects it, as Follow no team does (3 Dec 2026, asked for after testing: a tester tapped Scotland
       // again to unselect it and nothing happened); focus goes back to that team's tile
-      if (n === was) { tp.followTeam(null); var again = pick.querySelector('[data-v2-team="' + n + '"]'); if (again) again.focus({ preventScroll: true }); clearToast(); return; }
-      moment = true;
-      tp.followTeam(n);
+      var desktop = pick.closest('.pv-device') && window.matchMedia('(min-width: 1024px)').matches;
+      var at = desktop && pick.querySelector('.tf-fan').getBoundingClientRect().top;
+      moment = desktop || n !== was;
+      tp.followTeam(n === was ? null : n);
       moment = null;
-      if (current() === n) { if (tp.toastHide) tp.toastHide(true); var tile = pick.querySelector('[data-v2-team="' + n + '"]'); if (tile) tile.focus({ preventScroll: true }); toCard(); }   // the grid was redrawn: focus goes to the new tile   // an earlier toast (Follow no team's) no longer says what is true
+      var tile = pick.querySelector('[data-v2-team="' + n + '"]');
+      if (tile) tile.focus({ preventScroll: true });
+      if (desktop) {
+        // Frame the first pick. Keep the fan still when switching or deselecting.
+        var fan = pick.querySelector('.tf-fan');
+        var scroller = body && getComputedStyle(body).overflowY !== 'visible' ? body : window;
+        var target = was ? at : (scroller === window ? 0 : body.getBoundingClientRect().top);
+        var edge = was ? fan.getBoundingClientRect().top : Math.min(...Array.from(fan.querySelectorAll('.tf-card'), function (card) { return card.getBoundingClientRect().top; }));
+        scroller.scrollBy({ top: edge - target, behavior: was || reduce.matches ? 'instant' : 'smooth' });
+      } else if (current() === n) showTeamSection();
+      if (n === was) clearToast();
+      else if (current() === n && tp.toastHide) tp.toastHide(true);
       return;
     }
     if (e.target.closest('[data-v2-clear]')) {

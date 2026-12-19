@@ -72,3 +72,8 @@
   html[data-flow="v2"].pv-device #tp-phone .v2-p1-sc-act { justify-items: start; }
 }
 
+
+@media (min-width: 1024px) {
+  /* Match Phase 2's clearance for the raised centre card. */
+  .pv-device #tp-phone #v2-p1-pick .tf-fan:has(.is-on) { margin-top: 100px; }
+}

@@ -1,6 +1,6 @@
 // Version 2, Phase 1 (29 Nov 2026): one scrolling page that rewrites itself around the team picked. Order, personalising in place,
 // Pick a team, a team with no NSW match, the map and match list, Drop goal's result link, and Share (v2/v2-phase1.js).
-import { test, expect } from './helpers.js';
+import { test, expect, settled, fanClick } from './helpers.js';
 
 const V2 = '/wireframes/prototype-pick-your-team-v2-frame.html';
 const url = (extra = '') => `${V2}?${['phone', 'theme=hifi', extra].filter(Boolean).join('&')}`;
@@ -82,19 +82,18 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(await tix.getAttribute('rel')).toContain('noopener');
   });
 
-  // 1 Dec 2026: the grid stays once a team is picked (their card under it); since 3 Dec the page glides to that card, not the map,
-  // and focus stays on the tapped team
-  test('one tap picks a team: the grid stays with the team marked, their card follows, and the page goes to the card', async ({ page }) => {
+  test('one tap picks a team: the grid stays with the team marked, their card follows, and the section heading stays in view', async ({ page }) => {
     await home(page);
     await pick(page, 'France').scrollIntoViewIfNeeded();
     await pick(page, 'France').click();
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following France');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You’re following France');
     await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);
     await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#v2-p1-change')).toHaveCount(0);                    // no Change: a tap on another team switches
     expect(await page.evaluate(() => document.getElementById('v2-p1-card').getBoundingClientRect().top > document.querySelector('#v2-p1-pick .tf-fan').getBoundingClientRect().bottom)).toBe(true);
     await expect(pick(page, 'France')).toBeFocused();
-    await expect.poll(() => page.evaluate(() => Math.round(document.getElementById('v2-p1-card').getBoundingClientRect().top - document.querySelector('.tp-body').getBoundingClientRect().top))).toBeLessThan(140);
+    await expect.poll(() => page.evaluate(() => Math.round(document.getElementById('v2-p1-team-title').getBoundingClientRect().top - document.querySelector('.tp-body').getBoundingClientRect().top))).toBeLessThan(140);
     await expect(page.locator('#v2-p1-pick .v2-p1-pms').first()).toContainText('France v Samoa');
     await expect(page.locator('#v2-p1-quiet')).toBeHidden();                       // "No team?" goes once a team is picked
     // Their card counts down to their next NSW match; the change is in view at the map, so there is no toast (check 11)
@@ -119,7 +118,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   test('a tap on the team picked unselects it, and Follow no team is still there', async ({ page }) => {
     await home(page);
     await pick(page, 'Scotland').click();
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Scotland');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You’re following Scotland');
     await expect(page.locator('[data-v2-clear]')).toHaveText('Follow no team');
     await pick(page, 'Scotland').scrollIntoViewIfNeeded();
     await pick(page, 'Scotland').click();
@@ -129,14 +129,16 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual([]);
     await expect(rows(page)).toHaveCount(17);
     await pick(page, 'Scotland').click();   // and again picks it
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Scotland');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You’re following Scotland');
   });
 
   test('one tap on another team switches, and Follow no team drops it without moving the page', async ({ page }) => {
     await home(page);
     await pick(page, 'France').click();
     await pick(page, 'Japan').click();
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You’re following Japan');
     expect(await page.evaluate(() => window.v2Picker.state.picked)).toEqual(['Japan']);   // one team, the old pick replaced
     await expect(rows(page)).toHaveCount(await page.evaluate(() => window.v2Picker.teams['Japan'].nsw) + 8);   // and the later rounds
     await page.locator('[data-v2-clear]').scrollIntoViewIfNeeded();
@@ -168,18 +170,21 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
   test('a shared link with a team in it, and a returning visitor, land already personalised', async ({ page }) => {
     await home(page);                          // a first visit, then the link as it arrives (a link carries no reset)
     await page.goto(url('team=France'));
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following France');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You’re following France');
     await expect(page.locator('#v2-p1-pick [data-v2-team]')).toHaveCount(24);   // the grid stays, the team marked (1 Dec 2026)
     await expect(pick(page, 'France')).toHaveAttribute('aria-pressed', 'true');
     expect(await bodyTop(page)).toBeLessThan(5);                                  // a link lands at the top: only a tap here goes to the card
     await expect(rows(page)).toHaveCount(9);
     // The pick is kept: a reload without the link is still France
     await page.goto(url());
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following France');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You’re following France');
     // Names are matched without regard to case, and a name that is not a team is ignored
     await home(page);
     await page.goto(url('team=japan'));
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You’re following Japan');
     await home(page);
     await page.goto(url('team=Atlantis'));
     await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
@@ -190,11 +195,13 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await pick(page, 'Italy').scrollIntoViewIfNeeded();
     await pick(page, 'Italy').click();
     expect(await page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Italy');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You’re following Italy');
     await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.tp-ticker, .tp-tk'))).length), { timeout: 5000 }).toBe(0);   // the first change has settled (the hero's ticker and At a glance's bands run on, 15 Dec 2026)
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => window.v2P1.setTeam('Japan'));
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following Japan');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You’re following Japan');
     expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.target && /v2-p1|v2-wm/.test(a.effect.target.className + a.effect.target.id)).length)).toBe(0);
   });
 
@@ -271,7 +278,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     const other = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const q = await other.newPage();
     await q.goto(link);
-    await expect(q.locator('#v2-p1-team-title')).toHaveText('You’re following France');
+    await expect(q.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(q.locator('#v2-p1-team-intro')).toHaveText('You’re following France');
     await expect(q.locator('#v2-p1-sharecard')).toContainText('1 thing saved');
     expect(await q.evaluate(() => location.search)).not.toContain('plan=');   // the code comes off the address
     await other.close();
@@ -370,7 +378,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-pick .tf-li:visible')).toHaveCount(1);
     await expect(page.locator('#v2-p1-pick .tf-bg-t')).toHaveText('New Zealand');
     await page.locator('#v2-p1-pick .tf-find-in').press('Enter');
-    await expect(page.locator('#v2-p1-team-title')).toHaveText('You’re following New Zealand');
+    await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+    await expect(page.locator('#v2-p1-team-intro')).toHaveText('You’re following New Zealand');
     await expect(page.locator('#v2-p1-pick .tf-find-in')).toHaveValue('');
     expect(await page.evaluate(() => { const b = document.querySelector('#tp-phone .cn-body'); return b.scrollWidth - b.clientWidth; })).toBeLessThanOrEqual(0);
   });
@@ -411,7 +420,8 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
       expect(total).toBeGreaterThan(0);
       await expect(page.locator('#tp-reads .tp-read-a:visible')).toHaveCount(total);
       await page.goto(url('team=France'));
-      await expect(page.locator('#v2-p1-team-title')).toHaveText('You\u2019re following France');
+      await expect(page.locator('#v2-p1-team-title')).toHaveText('Plan your third half');
+      await expect(page.locator('#v2-p1-team-intro')).toHaveText('You\u2019re following France');
       expect(await page.evaluate(SHOWN)).toEqual(ORDER);
     });
   }
@@ -464,4 +474,23 @@ test('tapping a search result switches teams in one update and restores the full
   expect(await page.evaluate(() => window.teamUpdates)).toEqual([['New Zealand']]);
   await pick(page, 'New Zealand').press('Enter');
   expect(await page.evaluate(() => window.teamUpdates)).toEqual([['New Zealand'], []]);
+});
+
+test('desktop frames the first team and holds the fan on switch and deselection', async ({ page }) => {
+  await home(page, 'reset', { width: 1440, height: 900 });
+  const fan = page.locator('#v2-p1-pick .tf-fan');
+  await fanClick(page, pick(page, 'France'));
+  await settled(page, '#v2-p1-pick');
+  await expect(page.locator('#v2-p1-pick .tf-find')).not.toBeInViewport();
+  const highest = await fan.locator('.tf-card').evaluateAll(cards => Math.min(...cards.map(card => card.getBoundingClientRect().top)));
+  expect(Math.abs(highest)).toBeLessThan(2);
+  await fan.evaluate(el => el.closest('.cn-body').scrollBy({ top: -210, behavior: 'instant' }));
+  const before = (await fan.boundingBox()).y;
+  expect(before).toBeGreaterThan(150);
+  for (const selected of [true, false]) {
+    await pick(page, 'Australia').press('Enter');
+    await expect(pick(page, 'Australia')).toHaveAttribute('aria-pressed', String(selected));
+    await settled(page, '#v2-p1-pick');
+    expect(Math.abs((await fan.boundingBox()).y - before)).toBeLessThan(2);
+  }
 });
