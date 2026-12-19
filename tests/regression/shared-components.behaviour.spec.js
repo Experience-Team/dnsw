@@ -4,6 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { settled } from './helpers.js';
+import { attendNSW } from './experimental-helpers.js';
 
 const CFG = JSON.parse(readFileSync(new URL('../../public/wireframes/masters/prototypes.json', import.meta.url), 'utf8'));
 const PHONE = { width: 390, height: 844 };
@@ -530,7 +531,10 @@ async function openShare(page, key, size) {
     await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
     await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
     await page.getByRole('button', { name: /^Next/ }).last().click();
-    if (await page.locator('#tp-fc-ms:not([hidden])').count()) await page.getByRole('button', { name: /Next: your stay/ }).click();   // Phase 2's Your matches (9 Dec 2026)
+    if (await page.locator('#tp-fc-ms:not([hidden])').count()) {   // Phase 2's Your matches (9 Dec 2026): nothing starts picked (19 Dec 2026), so pick the NSW ones
+      await attendNSW(page);
+      await page.getByRole('button', { name: /Next: your stay/ }).click();
+    }
     await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
     await page.getByRole('button', { name: /See your plan/ }).click();
     await page.setViewportSize(size);
@@ -616,7 +620,10 @@ async function planOfPlaces(page, key) {
     await page.locator('button.tp-cal-d[aria-label^="Wed 13 Oct"]:visible').click();
     await page.locator('button.tp-cal-d[aria-label^="Wed 20 Oct"]:visible').click();
     await page.getByRole('button', { name: /^Next/ }).last().click();
-    if (await page.locator('#tp-fc-ms:not([hidden])').count()) await page.getByRole('button', { name: /Next: your stay/ }).click();   // Phase 2's Your matches (9 Dec 2026)
+    if (await page.locator('#tp-fc-ms:not([hidden])').count()) {   // Phase 2's Your matches (9 Dec 2026): nothing starts picked (19 Dec 2026), so pick the NSW ones
+      await attendNSW(page);
+      await page.getByRole('button', { name: /Next: your stay/ }).click();
+    }
     await page.getByRole('button', { name: 'Sydney CBD' }).first().click();
     await page.getByRole('button', { name: /See your plan/ }).click();
     await settled(page);
