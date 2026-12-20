@@ -190,7 +190,7 @@
   function rest() { return location.search.slice(1).split('&').filter(function (x) { return x && !/^(phase|version|flow)=/.test(x); }); }
   // Out of sight until the panel is restyled; a frame that never reports still shows after a short wait
   var holdT = {};
-  function hold(n) { frames[n].classList.add('sh-wait'); clearTimeout(holdT[n]); holdT[n] = setTimeout(function () { release(n); }, 3000); }
+  function hold(n) { frames[n].classList.add('sh-wait'); clearTimeout(holdT[n]); holdT[n] = setTimeout(function () { prep(n); syncRoom(); release(n); }, 3000); }   // still loading after 3s (pictures on a slow line): restyle what has arrived, so it shows as the viewer's
   function release(n) { clearTimeout(holdT[n]); requestAnimationFrame(function () { requestAnimationFrame(function () { frames[n].classList.remove('sh-wait'); }); }); }
   // Desktop or phone in the frame: &review=phone asks for the phone; desktop otherwise, where the frame is drawn (a wide
   // window, not a phone view). The version is told with review=desktop, and opens its desktop layout beside the panel
@@ -311,7 +311,7 @@
     var tg = d.getElementById('cn-notes-toggle');
     if (tg) {
       var read = function () { notesOn[n] = tg.getAttribute('aria-checked') === 'true'; d.documentElement.classList.toggle('sh-notes-open', notesOn[n]); if (n === current) applyNotes(); };
-      if (window.MutationObserver) new MutationObserver(read).observe(tg, { attributes: true, attributeFilter: ['aria-checked'] });
+      if (window.MutationObserver && !tg.__shRead) { tg.__shRead = true; new MutationObserver(read).observe(tg, { attributes: true, attributeFilter: ['aria-checked'] }); }   // prep can run twice on a slow load
       read();
     }
   }
@@ -386,7 +386,9 @@
   function setCollapsed(v) {
     collapsed = v;
     try { localStorage.setItem('sh:panel', v ? 'collapsed' : 'open'); } catch (e) {}
-    NS.forEach(function (n) { try { var r = frames[n].contentDocument.documentElement; r.classList.add('sh-anim'); r.classList.toggle('sh-collapsed', v); } catch (e) {} });
+    // A frame still loading its pictures has not been restyled yet (prep runs on load), so fold it now or the panel would not move
+    // until the pictures arrived (19 Dec 2026: seen on a slow test machine)
+    NS.forEach(function (n) { prep(n); try { var r = frames[n].contentDocument.documentElement; r.classList.add('sh-anim'); r.classList.toggle('sh-collapsed', v); } catch (e) {} });
     clearTimeout(animT); animT = setTimeout(function () { NS.forEach(function (n) { try { frames[n].contentDocument.documentElement.classList.remove('sh-anim'); } catch (e) {} }); }, 400);
     railSync();
   }

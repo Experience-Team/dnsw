@@ -1,4 +1,4 @@
-/* COPY of masters/glance/glance.js for Phase 2 (ex-), made 2026-12-19 by npm run component:copy. Don't edit: change the master and copy again. master:61d78bb65b8f copy:9a040c269a79 */
+/* COPY of masters/glance/glance.js for Phase 2 (ex-), made 2026-12-20 by npm run component:copy. Don't edit: change the master and copy again. master:dd3d3d58b10d copy:48739c514eb3 */
 /* Rugby World Cup 2027 at a glance (15 Dec 2026, Mopo asked; Figma Home desktop 332:4325): three feature rows on Purple,
    each a Takeover card (The Third Half logo, the fact in big Bold type, its link) beside a big picture, and under each row a
    Ticker band (masters/ticker). Cards alternate: Yellow on the left, Orange on the right, Yellow on the left. No visible
@@ -35,7 +35,7 @@
       p: 'Festivals, concerts, markets and shows on in Sydney, Newcastle and across NSW while you are here.',
       link: { label: 'Events on visitnsw.com<span class="visually-hidden"> (opens in a new tab)</span>', href: 'https://www.visitnsw.com/events', attrs: 'target="_blank" rel="noopener"' } },
     { tone: 'orange', side: 'right', img: 'glance-beach', tk: 'Adventure|starts here', fans: true,
-      h: 'Fan zones and fan villages.',
+      h: 'Fan zones and fan villages',
       p: 'Watch the matches with a crowd, whichever team you follow. See every fan zone and fan village in Sydney and Newcastle, how to get there and when they are open.',
       link: { label: 'See the fan zones', href: '?a=fan-zones', attrs: 'data-read="fan-zones"' } },
     { tone: 'yellow', side: 'left', img: 'sydneycom_new-sydney-and-nsw-hotels_1', tk: 'Take off|into the sun',

@@ -424,7 +424,11 @@
     var days = [], aw = day.away, n = z - a + 1;
     for (var q = a; q <= z; q++) days.push(q);
     var kinds = day.kinds.filter(function (q2) { return q2 !== 'Away'; });
-    h += '<p class="pd-k">' + esc(kinds.concat([aw ? 'Away' : n === 1 ? 'A free day' : numWord(n) + ' free days']).join(' · ')) + '</p>';
+    // A run that starts on the arrival day counts that day once: "Arrival day and two free days", not "Arrival day · Three free
+    // days", which read as four days (19 Dec 2026, Mopo)
+    var kl = aw ? kinds.concat(['Away']).join(' · ') : kinds.length && n > 1 ? kinds.join(' · ') + ' and ' + (n === 2 ? 'a free day' : numWord(n - 1).toLowerCase() + ' free days') :
+      kinds.concat([n === 1 ? 'A free day' : numWord(n) + ' free days']).join(' · ');
+    h += '<p class="pd-k">' + esc(kl) + '</p>';
     // Away is the exception, so it is a quiet link, not a switch (11 Dec 2026, asked for)
     h += '<p class="pd-set"><button type="button" class="rb-act pd-away" data-pd-away aria-pressed="' + !!aw + '">' + (aw ? 'Not away after all?' : 'I’m away ' + (n === 1 ? 'this day' : 'these days')) + '</button></p>';
     if (aw) return h + '<p class="pd-note">Nothing is suggested for ' + (n === 1 ? 'a day' : 'days') + ' you’re away.</p></div>';

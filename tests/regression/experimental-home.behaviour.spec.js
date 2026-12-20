@@ -159,7 +159,7 @@ test.describe('Phase 2: At a glance', () => {
   test('Visit NSW listings flank the fan zones article', async ({ page }) => {
     await home(page);
     await expect(page.locator('#v1-p-venues')).toHaveCount(0);
-    await expect(cards(page).locator('.tp-fr-h')).toHaveText(['Events', 'Fan zones and fan villages.', 'Accommodation']);
+    await expect(cards(page).locator('.tp-fr-h')).toHaveText(['Events', 'Fan zones and fan villages', 'Accommodation']);
     for (const [i, path] of [[0, 'events'], [2, 'accommodation']]) {
       const link = cards(page).nth(i).locator('a');
       await expect(link).toHaveAttribute('href', 'https://www.visitnsw.com/' + path);
