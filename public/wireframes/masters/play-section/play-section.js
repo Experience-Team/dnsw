@@ -1,55 +1,43 @@
-/* Home's Play section (2 Dec 2026; the master from Phase 1's): Drop goal's section on Home, headed Play Drop Goal on phones
-   and desktop (3 Dec 2026, asked for; it was Play on phones and Drop Goal on desktop, set by each page's words). The game playing itself in a small
-   frame (how to play) and the line that says the same in words. The picture is the way in: a tap or click on it opens the
-   game (3 Dec 2026: Play now and Or see all the places were removed, as "click to drop" is call to action enough). Draws
-   into the page's <section class="tp-home-sec" id="tp-home-kick"> and runs straight after it, so the page's own script (the
-   game layer: __PLAY__) finds the picture's button, #__P__demo-hit, when it binds it.
-   Tokens: __P__ the class and id prefix (v2-, sb-), __G__ the global prefix (__G__DemoSync, which the game layer calls when it
-   opens and closes), __H__ the heading level, __PLAY__ the page's game layer, __PICKER__ the team picker, __GAME__ the game's
-   page, relative to the prototype's page.
-   How to play: it plays once each time the section comes into view (24 Nov: on a loop it was repetitive), then rests. If it is
-   scrolled away or the game is opened before it finishes, it goes back to rest. With a mouse, moving onto it plays it again,
-   and on a wide screen the line says click (at phone size it says tap, 3 Dec 2026). There is no Replay button: after a game it read as "replay the game". With reduced motion it never
-   plays (game.js). The kicker wears the team picked, or Australia, the host, before anyone has picked. */
+/* Homepage only. The existing data-view handler opens the full game. */
 (function () {
   var sec = document.getElementById('tp-home-kick');
   if (!sec) return;
+  // Static sample, matching the initial nation table in masters/drop-goal/game.js.
+  var sample = [['Ireland', 63], ['France', 54], ['Fiji', 48], ['Japan', 45], ['Samoa', 39]];
   sec.setAttribute('aria-labelledby', 'tp-home-kick-title');
   sec.innerHTML =
-    '<__H__ class="tp-sec-title" id="tp-home-kick-title">Play Drop Goal</__H__>' +
-    '<p class="tp-home-intro">Line up your kick and go for goal. Wherever the ball lands is your next idea for somewhere to go in Sydney or NSW. Keep kicking to find more.</p>' +
-    '<div class="tp-home-kick-img __P__demo" id="__P__demo" tabindex="-1">' +
-      '<iframe class="__P__demo-frame" id="__P__demo-frame" title="Drop goal playing itself, to show how" aria-hidden="true" tabindex="-1"></iframe>' +
-      '<button type="button" class="__P__demo-hit" id="__P__demo-hit" data-view="kick" aria-label="Play Drop goal"></button>' +
-    '</div>' +
-    '<p class="__P__demo-how" id="__P__demo-how"><strong>How to play:</strong> tap to drop the ball, then tap again as it bounces.</p>';
+    '<button type="button" class="__P__demo-hit" id="__P__demo-hit" data-view="kick" aria-label="Tap to kick – play Drop Goal">' +
+      '<img class="kick-field" src="assets/images/drop-goal-pitch.jpg" alt="">' +
+      '<img class="kick-player" src="assets/images/drop-goal-kicker.png" alt="">' +
+      '<span class="kick-meter" aria-hidden="true"><img src="assets/images/drop-goal-ball.png" alt=""></span>' +
+      '<span class="kick-prompt"><span>Tap</span> To Kick</span>' +
+    '</button>' +
+    '<div class="kick-info">' +
+      '<div class="kick-intro">' +
+        '<__H__ id="tp-home-kick-title">Drop Goal</__H__>' +
+        '<p>Line up your kick and go for goal. Wherever the ball lands is your next idea for somewhere to go in Sydney or NSW. Keep kicking to find more.</p>' +
+      '</div>' +
+      '<div class="kick-ranking">' +
+        // Provisional explanation for content review in place of Figma lorem ipsum.
+        '<p>Sample leaderboard. The top five teams are ranked by points. Kicks in the game don’t change these scores.</p>' +
+        '<table aria-label="Sample Drop Goal leaderboard"><thead><tr>' +
+          '<th scope="col"><span class="visually-hidden">Rank</span></th>' +
+          '<th scope="col"><span class="visually-hidden">Team</span></th>' +
+          '<th scope="col"><span class="visually-hidden">Points</span></th>' +
+        '</tr></thead><tbody>' +
+        sample.map(function (row, i) {
+          return '<tr><td>' + (i + 1) + '</td><th scope="row">' + row[0] + '</th><td>' + row[1] + '</td></tr>';
+        }).join('') + '</tbody></table>' +
+      '</div>' +
+    '</div>';
 
-  // The demo starts once the page's picker and game layer have run (they load after this)
-  function start() {
-    var box = document.getElementById('__P__demo'), fr = document.getElementById('__P__demo-frame');
-    var body = document.querySelector('#tp-phone .cn-body');
-    if (!box || !fr) return;
-    var seen = false, done = false;
-    var how = document.getElementById('__P__demo-how');
-    if (how && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)').matches) how.innerHTML = '<strong>How to play:</strong> click to drop the ball, then click again as it bounces.';
-    function open() { try { return !!(window.__PLAY__ && window.__PLAY__.isOpen()); } catch (e) { return false; } }
-    function team() {
-      var tp = window.__PICKER__, p = tp && tp.state && Array.isArray(tp.state.picked) ? tp.state.picked.filter(function (n) { return n !== 'Every NSW match'; }) : [];
-      return p[0] || 'Australia';
-    }
-    function api() { try { return fr.contentWindow && fr.contentWindow.__dgDemo; } catch (e) { return null; } }
-    function sync() {
-      var a = api(); if (!a) return;
-      a.onDone = function () { done = true; };
-      if (done) return;
-      if (seen && !open()) { if (!a.playing()) a.play(); } else if (a.playing()) a.stop();
-    }
-    box.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && done) { done = false; sync(); } });
-    fr.addEventListener('load', sync);
-    fr.src = '__GAME__?demo&team=' + encodeURIComponent(team());
-    if (window.IntersectionObserver) new IntersectionObserver(function (es) { var was = seen; seen = es[es.length - 1].isIntersecting; if (seen && !was) done = false; sync(); }, { root: body, threshold: 0.6 }).observe(box);
-    else seen = true;
-    window.__G__DemoSync = sync;
+  // Start on entry, stop after two passes, and leave reduced-motion users a still target.
+  if (window.IntersectionObserver) {
+    var observer = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      sec.querySelector('.kick-meter').classList.add('is-active');
+      observer.disconnect();
+    });
+    observer.observe(sec.querySelector('.kick-meter'));
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

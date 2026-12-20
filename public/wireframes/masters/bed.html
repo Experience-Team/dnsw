@@ -349,7 +349,6 @@
       var c = cfg.components[name], s = (c.settings || {})[BK] || {}, p = Object.assign({}, base, s);
       p.tokens = Object.assign({}, s.tokens || {});
       // The Play section's demo plays Drop goal from this test bed; the game reads ?demo and ?team= anywhere in the address
-      if (name === 'play-section') Object.assign(p.tokens, { PLAY: 'mbPlay', GAME: 'masters/bed.html?c=drop-goal&g=' });
       if (name === 'drop-goal') Object.assign(p.tokens, { PLAY: 'mbPlay', SAVED: 'mbSaved', STORE: 'mb:', NAME: 'Test bed', TABLE: on('table') ? 'true' : 'false' });
       return p;
     }

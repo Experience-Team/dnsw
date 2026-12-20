@@ -20,7 +20,7 @@ own files) and a fix made once reaches every copy when it is copied. Phase 2 was
 | `team-fan/` | Team fan: Pick a team as a fan of the 24 team cards, the name big and faint behind, a quiet search (`#v1-p-pick`, `#v2-p1-pick`, Figma 651:2432, 16 Dec 2026) | yes | yes |
 | `ticker/` | Ticker: very big Mono capitals running sideways, last words in a colour (any `[data-tk]`, Figma Ticker, 15 Dec 2026) | yes | yes |
 | `glance/` | Rugby World Cup 2027 at a glance: three feature rows (Takeover card + picture) each with a Ticker, on Purple, above the FAQs (`#tp-home-glance`, Figma 332:4325, 15 Dec 2026) | yes | yes |
-| `play-section/` | Home's Play section: how to play (the game playing itself), which opens the game when tapped (`#tp-home-kick`) | yes | yes (`sb-`) |
+| `play-section/` | Homepage Drop Goal pitch, introduction and static sample rankings. Tap the pitch to open the game (`#tp-home-kick`) | yes | yes (`sb-`) |
 | `sheet-frame/` | The sheet frame every planner sheet opens in (`#tp-pm`): the panel, scrim, bar, grabber, Save bar, drilling down and back, the stacked form over the plan, closing. Each page draws what a sheet holds and hands it to the frame (`window.__G__SheetFrame`) | no (no planner sheets) | yes |
 | `idea-sheet/` | An idea's details sheet: its top bar and what it holds (picture, Add, name, Practical details, description, links out). From Phase 2's (2 Dec 2026) | from an idea pin on the map, no kind or fit line | yes, from the plan |
 | `articles/` | The article grid, Some Post-Match Highlights: the articles (`concepts-articles.js`, name kept) and their tile, with the sell under the title | yes, with Add | yes |
