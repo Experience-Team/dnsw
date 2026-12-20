@@ -109,6 +109,7 @@
 :root[data-theme="hifi"] .cn-phone .tp-read { margin: 0; padding: var(--card-pad); border-top: var(--card-rule); }
 /* A tile with no picture keeps the same rule and padding (the copied articles styles give it a 1px rule by id) */
 :root[data-theme="hifi"] #tp-phone .tp-read--text { padding-top: var(--card-pad); border-top: var(--card-rule); }
+:root[data-theme="hifi"] #tp-home-reads .tp-read--text { background-color: var(--rwc-yellow); }
 :root[data-theme="hifi"] .cn-phone .tp-read-a { gap: 6px; }
 :root[data-theme="hifi"] .cn-phone .tp-read-img { aspect-ratio: var(--card-img-ratio) !important; margin-bottom: 8px; border-radius: 0; }
 
