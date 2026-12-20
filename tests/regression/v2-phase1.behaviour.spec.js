@@ -32,15 +32,13 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     await expect(page.locator('#v2-p1-nsw')).toHaveCount(0);   // the hero's match count line, removed 2 Dec 2026
   });
 
-  // The page loads once (2 Dec 2026): the Drop goal demo read its empty src as this page's address and began loading a second
-  // copy of the whole page, cut off a moment later. Its own page is the only other one that loads.
-  test('the page loads once: no second copy of it starts in the Drop goal demo', async ({ page }) => {
+  test('the page loads once and the teaser needs no game iframe', async ({ page }) => {
     const pages = [], failed = [];
     page.on('request', (r) => { if (r.resourceType() === 'document') pages.push(new URL(r.url()).pathname); });
     page.on('requestfailed', (r) => failed.push(r.url()));
     await home(page);
-    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /\?demo&team=Australia$/);
-    await expect.poll(() => pages.filter((x) => /v2\/drop-goal\/index\.html$/.test(x)).length).toBe(1);
+    await expect(page.locator('#tp-home-kick iframe')).toHaveCount(0);
+    expect(pages.filter((x) => /v2\/drop-goal\/index\.html$/.test(x))).toHaveLength(0);
     expect(pages.filter((x) => /prototype-pick-your-team-v2-frame\.html$/.test(x))).toHaveLength(1);
     expect(failed).toEqual([]);
   });
@@ -210,12 +208,13 @@ test.describe('Version 2, Phase 1: one page that rewrites itself around the team
     // No team: every part of the page is present and working; only the game asks for one
     await expect(page.locator('#v2-wm')).toBeVisible();
     await expect(page.locator('#tp-home-faq')).toBeAttached();
-    // Picking a team dresses Drop goal's how-to-play picture in their kit, and dropping the team goes back to the host's
-    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=Australia/);
+    // The homepage ranking stays independent of team selection.
+    const board = page.locator('#tp-home-kick tbody');
+    const sample = await board.innerText();
     await pick(page, 'France').click();
-    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=France/);
+    await expect(board).toHaveText(sample, { useInnerText: true });
     await page.locator('[data-v2-clear]').click();
-    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /team=Australia/);
+    await expect(board).toHaveText(sample, { useInnerText: true });
     await page.locator('#tp-home-kick [data-view="kick"]').first().scrollIntoViewIfNeeded();
     await page.locator('#tp-home-kick [data-view="kick"]').first().click();
     await expect(page.locator('#v2-ob')).toBeVisible();   // the team screen, the agreed exception

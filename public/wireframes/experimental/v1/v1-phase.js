@@ -297,34 +297,12 @@
   window.v1P = { shareUrl: shareUrl, shareText: shareText, team: current, teams: teams, addTeam: addTeam };
   window.addEventListener('storage', function (e) { if (!e.key || /dg-last/.test(e.key)) renderShare(); });
 
-  /* Drop goal's how-to-play picture is its own small page; a new kit means loading it again. That waits while the game is open over the page
-     (the game opens, and closes, without anything else moving) and happens as it closes */
-  var demoWant = null;
-  function demoFor(team) {
-    demoWant = team;
-    var layer = $('sb-play');
-    if (layer && !layer.hidden) return;
-    var demo = $('sb-demo-frame'); if (!demo || !demoWant) return;
-    /* No src yet: the play section sets it, with the picked team, once the page has loaded. Reading an empty src as a URL gave this
-       page's own address, so the demo started loading a second copy of the whole page, cut off a moment later (2 Dec 2026) */
-    var s = demo.getAttribute('src');
-    if (s) { var m = /[?&]team=([^&#]*)/.exec(s); if (!m || decodeURIComponent(m[1]) !== demoWant) demo.src = s.replace(/([?&]team=)[^&#]*/, '$1' + encodeURIComponent(demoWant)); }
-    demoWant = null;
-  }
-  (function () {
-    var layer = $('sb-play'); if (!layer || !window.MutationObserver) return;
-    new MutationObserver(function () { if (layer.hidden && demoWant) demoFor(demoWant); }).observe(layer, { attributes: true, attributeFilter: ['hidden'] });
-  })();
-
   /* ---------- One pass: every section for the team now picked ---------- */
-  var demoTeam;   // the first team picked, which Drop goal's kicker wears
   function renderAll(animate) {
-    var cur = current(), was = shown, changed = was !== key(), firstWas = demoTeam;
-    shown = key(); demoTeam = cur;
+    var changed = shown !== key();
+    shown = key();
     renderTeam(animate && changed);
     renderShare();
-    // Drop goal's how-to-play picture wears the team now picked (Australia, the host, before anyone has)
-    if (cur !== firstWas) demoFor(cur || 'Australia');
     if (animate && changed) { fade($('v1-p-quiet'), { y: 4, ms: 300 }); }
     if (window.v1Notes) window.v1Notes();
   }
