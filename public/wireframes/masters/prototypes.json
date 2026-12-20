@@ -411,25 +411,14 @@
         "experimental": []
       },
       "settings": {
-        "phase1": {
-          "tokens": {
-            "PLAY": "v2Play",
-            "GAME": "v2/drop-goal/index.html"
-          }
-        },
         "experimental": {
           "prefix": "sb-",
-          "global": "sb",
-          "tokens": {
-            "PLAY": "sbPlay",
-            "GAME": "v1/drop-goal-v2/index.html"
-          }
+          "global": "sb"
         }
       },
       "why": {
-        "all": "Home's Play section: how to play (the game playing itself), which opens the game when tapped (Play now and Or see all the places removed 3 Dec 2026). From Phase 1's (2 Dec 2026, asked for): Phase 2 takes its intro line and its desktop layout (the words in 4 columns, the picture in 8).",
-        "experimental": "Phase 2 keeps its sb- ids and classes and sbDemoSync (from the old Phase 2), which its game layer (sb-play.js) and tests use.",
-        "tokens": "PLAY is the page's game layer (its isOpen); GAME is the game's page, relative to the prototype's page."
+        "all": "The homepage pitch opens the existing game. The static sample leaderboard has no live scores. Figma 673:2254 and 673:2744.",
+        "experimental": "Phase 2 keeps the sb-demo-hit button ID used by the game layer for focus return."
       }
     },
     "sheet-frame": {

@@ -1,7 +1,7 @@
 // Version 2 (Phase 1), Home: its sections, the header, the Play section's picture (the way into the game), How to play and Pick a team.
 // Split from v2.behaviour.spec.js on 2 Dec 2026; every test keeps its name. Every test also fails on a console error (helpers.js).
 import { test, expect, SIZES, settled } from './helpers.js';
-import { V2, v2url, frameOf, openGame, kickAt, inGame, seePlaces, score, demoOf, playNow, game, state, pitchClick, WIDE, PHONE, openGameAt, showCard, planBtn, sheet, homeWithPlan } from './v2-helpers.js';
+import { V2, v2url, frameOf, openGame, kickAt, inGame, seePlaces, score, playNow, game, state, pitchClick, WIDE, PHONE, openGameAt, showCard, planBtn, sheet, homeWithPlan } from './v2-helpers.js';
 
 test.describe('Version 2', () => {
   // Home, the menu and the full-screen game (24 Nov)
@@ -82,55 +82,31 @@ test.describe('Version 2', () => {
     expect(f).toBeTruthy();
   });
 
-  test('How to play: the snippet plays once each time it comes into view, and on a mouse moving onto it, and it changes nothing', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: SIZES[390] });
-    await page.goto(v2url('hifi'));
-    await expect(page.locator('.v2-demo-how')).toHaveText('How to play: tap to drop the ball, then tap again as it bounces.');   // at phone size, even with a mouse (3 Dec 2026)
-    const d = demoOf(page);
-    await expect(page.locator('#v2-demo-replay')).toHaveCount(0);   // no Replay button: after a game it read as replay the game
-    // out of view: nothing has played
-    await page.waitForTimeout(1500);
-    expect(await d.evaluate(() => [window.__dg2.phase(), window.__dgDemo.playing()])).toEqual(['hold', false]);
-    await page.locator('#v2-demo').scrollIntoViewIfNeeded();
-    // nothing in it can be pressed or read out: the line under it says it in words
-    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('aria-hidden', 'true');
-    for (const ph of ['drop', 'goal', 'hold']) await d.waitForFunction((x) => window.__dg2.phase() === x, ph, { timeout: 8000 });
-    // once: it rests on Tap to drop and does not start again
-    await page.waitForTimeout(3000);
-    expect(await d.evaluate(() => [window.__dg2.phase(), document.getElementById('dg-head').textContent])).toEqual(['hold', 'Tap to drop']);   // at phone size, even with a mouse
-    // scrolling away and back plays it once more
-    await page.locator('#tp-home-reads').scrollIntoViewIfNeeded(); await page.locator('#v2-demo').scrollIntoViewIfNeeded();
-    for (const ph of ['goal', 'hold']) await d.waitForFunction((x) => window.__dg2.phase() === x, ph, { timeout: 8000 });
-    // and so does moving the mouse onto it
-    await page.mouse.move(5, 5); await page.locator('#v2-demo').hover();
-    await d.waitForFunction(() => window.__dg2.phase() === 'goal', null, { timeout: 8000 });
-    // no save, no place used up, nothing said
-    expect(await d.evaluate(() => [window.__dg2.goals(), document.getElementById('dg-say').textContent, sessionStorage.getItem('v2:dg-rotation')])).toEqual([0, '', null]);
-    // a press on the picture opens the game, and the snippet goes back to rest
-    await page.locator('#v2-demo-hit').click();
-    await expect(page.locator('#v2-play')).toBeVisible();
-    await expect.poll(() => d.evaluate(() => window.__dg2.phase())).toBe('hold');
-    await page.locator('#v2-play-close').click();
-    await expect(page.locator('#v2-demo-hit')).toBeFocused();
-  });
-
-  test('How to play: with reduced motion the snippet stays still', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setViewportSize({ width: 390, height: SIZES[390] });
-    await page.goto(v2url('hifi'));
-    await page.locator('#v2-demo').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(2500);
-    expect(await demoOf(page).evaluate(() => window.__dg2.phase())).toBe('hold');
-  });
-
-  test('Home\'s how-to-play animation wears a team: the picked one, or Australia before anyone has picked', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: SIZES[390] });
-    await page.goto(v2url('hifi'));
-    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /\?demo&team=Australia$/);
-    await page.evaluate(() => localStorage.setItem('tp-pick-v1', JSON.stringify({ picked: ['Japan', 'Wales'] })));
-    await page.reload();
-    await expect(page.locator('#v2-demo-frame')).toHaveAttribute('src', /\?demo&team=Japan$/);
-  });
+  for (const [phase, route] of [[1, 'prototype-pick-your-team-v2-frame.html'], [2, 'experimental/frame.html']]) {
+    for (const width of [390, 1440]) {
+      test(`Drop Goal teaser in Phase ${phase} at ${width}px shows the sample standings and opens the game`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto(`/wireframes/${route}?${width < 1024 ? 'phone' : 'desktop'}&theme=hifi`);
+        const section = page.locator('#tp-home-kick');
+        const pitch = section.getByRole('button', { name: /Tap to kick/i });
+        const board = section.getByRole('table', { name: /sample/i });
+        await expect(board.locator('tbody tr')).toHaveCount(5);
+        await expect(board.locator('tbody tr').first().locator('td,th')).toHaveText(['1', 'Ireland', '63']);
+        await pitch.scrollIntoViewIfNeeded();
+        await expect(pitch.locator('.kick-meter img')).toHaveCSS('animation-name', 'none');
+        const field = await pitch.boundingBox(), table = await board.boundingBox();
+        if (width < 1024) expect(table.y).toBeGreaterThan(field.y + field.height);
+        else expect(table.x).toBeGreaterThan(field.x + field.width);
+        await pitch.press('Enter');
+        const gameLayer = page.locator(phase === 1 ? '#v2-play' : '#sb-play');
+        await expect(gameLayer).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(gameLayer).toBeHidden();
+        await expect(pitch).toBeFocused();
+      });
+    }
+  }
 
   test('Home runs hero, welcome, Pick a team, map, reads, Go beyond, social, Play, At a glance, questions, then share and updates above the footer (19 Dec 2026); At a glance is rows on Purple, each with a Ticker, and no fan zones row while Phase 1 has no fan zone data', async ({ page }) => {
     await page.setViewportSize(PHONE);
@@ -173,7 +149,7 @@ test.describe('Version 2', () => {
     await expect(sec.locator('.tp-home-cta')).toHaveCount(0);
     await expect(sec.getByText('Or see all the places')).toHaveCount(0);
     const hit = page.locator('#v2-demo-hit');
-    await expect(hit).toHaveAttribute('aria-label', 'Play Drop goal');
+    await expect(hit).toHaveAttribute('aria-label', 'Tap to kick – play Drop Goal');
     await hit.click();
     await expect(page.locator('#v2-ob .v2-ob-h')).toHaveText('Who are you kicking for?');
     await page.keyboard.press('Escape');

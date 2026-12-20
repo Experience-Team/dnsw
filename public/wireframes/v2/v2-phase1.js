@@ -226,25 +226,6 @@
   window.v2P1 = { shareUrl: shareUrl, shareText: shareText, team: current, setTeam: tp.followTeam };
   window.addEventListener('storage', function (e) { if (!e.key || /dg-last|tp-pick-v1/.test(e.key)) setTimeout(renderShare, 20); });   // a save made in the game counts here too
 
-  /* Drop goal's how-to-play picture is its own small page; a new kit means loading it again. That waits while the game is open over the page
-     (the game opens, and closes, without anything else moving) and happens as it closes */
-  var demoWant = null;
-  function demoFor(team) {
-    demoWant = team;
-    var layer = $('v2-play');
-    if (layer && !layer.hidden) return;
-    var demo = $('v2-demo-frame'); if (!demo || !demoWant) return;
-    /* No src yet: the play section sets it, with the picked team, once the page has loaded. Reading an empty src as a URL gave this
-       page's own address, so the demo started loading a second copy of the whole page, cut off a moment later (2 Dec 2026) */
-    var s = demo.getAttribute('src');
-    if (s) { var m = /[?&]team=([^&#]*)/.exec(s); if (!m || decodeURIComponent(m[1]) !== demoWant) demo.src = s.replace(/([?&]team=)[^&#]*/, '$1' + encodeURIComponent(demoWant)); }
-    demoWant = null;
-  }
-  (function () {
-    var layer = $('v2-play'); if (!layer || !window.MutationObserver) return;
-    new MutationObserver(function () { if (layer.hidden && demoWant) demoFor(demoWant); }).observe(layer, { attributes: true, attributeFilter: ['hidden'] });
-  })();
-
   /* ---------- "For France": the sections that change with the team say so in their heading (30 Nov 2026) ----------
      A small tag in the colourway with the flag, at the end of the heading (never above it). Only sections that really change:
      the map and match list when the team plays in NSW, Drop goal (its kit and where a kick lands) and Share.
@@ -284,8 +265,6 @@
     shown = cur;
     renderTeam(animate && changed);
     renderShare();
-    // Drop goal's how-to-play picture wears the team now picked (Australia, the host, before anyone has)
-    if (changed) demoFor(cur || 'Australia');
     renderMarks(cur, animate && changed);
     if (window.v2Notes) window.v2Notes();
   }
