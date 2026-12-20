@@ -133,3 +133,8 @@
 @container fixtures (max-width: 355px) {
   #tp-phone .deal-choice .deal-face {padding-inline:4px;}
 }
+
+/* Under the dealt cards, everything shares their centre: the count line, Full draw on the official site, the fan festivals
+   FAQ link and Plan around your matches (20 Dec 2026, Mopo: the link and the button sat hard left on desktop) */
+#tp-phone .v1-p-follow > :is(.v1-p-off, .v1-p-faqlink, .v1-p-plan) { text-align: center; }
+#tp-phone .v1-p-follow > .v1-p-plan > .tp-home-cta { margin-inline: auto; }
