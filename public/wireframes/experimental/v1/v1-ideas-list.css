@@ -203,3 +203,12 @@ button.v1-ir-t { text-decoration: underline; text-decoration-thickness: 1px; tex
 .v1-stp-v { min-width: 4.5em; text-align: center; font-size: var(--fs-sm); font-weight: var(--fw-semi); font-variant-numeric: tabular-nums; }
 .tp-place-r { color: var(--c-ink-2); }
 
+
+/* Optional stay dates in the existing trip sheet. */
+.v1-moves section { padding: var(--space-3) 0; border-top: 1px solid var(--c-fill-strong); }
+.v1-move-line, .v1-moves .tp-days-acts { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.v1-moves section p { margin: var(--space-1) 0 0; }
+.v1-moves label { display: block; margin-bottom: var(--space-4); }
+.v1-moves select { display: block; margin-top: var(--space-2); width: 100%; min-height: 48px; font: inherit; color: inherit; background: var(--c-surface); padding: 0 var(--space-3); border: 1px solid currentColor; border-radius: 8px; }
+.v1-moves .tp-link { min-height: 44px; }
+.v1-stay-warning { display: block; margin-top: var(--space-2); font-size: 1rem; line-height: 1.5; }

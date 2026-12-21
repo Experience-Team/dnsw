@@ -38,11 +38,17 @@
     var gone = K && K.hasTicket ? tp.userMatches().filter(function (m) { return m.f.a && K.hasTicket(m); }) : [];
     if (gone.length) s1 += ' You\u2019re off to ' + list(gone.map(function (m) { return esc(m.f.a) + ' to see ' + esc(m.f.t) + ' around ' + esc(day3(m.f.d)); })) + '.';
     if (t.base === 'outside') s2 = 'You\u2019re ' + ctl('data-go-stay id="' + p + 'p1"', 'staying outside NSW');
-    else if (t.base) s2 = 'You\u2019re staying in ' + list(tp.staysOf(t).map(function (n, i) { return ctl('data-go-stay id="' + p + 'p' + (i + 1) + '"', esc(n)); }));
+    else if (t.base) s2 = 'You\u2019re staying in ' + list(tp.staysOf(t).map(function (n, i) { return ctl('data-go-stay id="' + p + 'p' + (i + 1) + '"', esc(n) + (t.moves ? ' (' + esc(tp.isoRange(t.moves[i - 1] || t.from, t.moves[i] || t.to)) + ')' : '')); }));
     else s2 = '<button type="button" class="v1-nar-b" data-go-stay id="' + p + 'p1">Add where you\u2019re staying</button>';
     // The later rounds on in their days close the sentence, as one control that opens Your matches, where they are listed to pick
     if ((tp.stepLater ? tp.stepLater() : K.koOnDays()).length) s2 += (t.base ? ', and you\u2019re' : '. You\u2019re') + ' here at the same time as the ' + ctl('data-open="matches" aria-haspopup="dialog" id="' + p + 'k1"', 'knockout rounds');
-    return { s1: s1, s2: s2 + '.' };
+    s2 += '.';
+    if (tp.canDateStays(t)) s2 += ' ' + ctl('data-go-stay data-plan-moves aria-haspopup="dialog" id="' + p + 'moves"', t.moves ? 'Edit stay dates' : 'Add dates to your stays');
+    if (t.moves) {
+      var warnings = tp.stayWarnings();
+      if (warnings.length) s2 += '<span class="v1-stay-warning">Check travel times. ' + esc(warnings.join(' ')) + '</span>';
+    }
+    return { s1: s1, s2: s2 };
   }
   function paint(h) {
     var m = markup(h.p), a = h.a, b = h.b, focus = document.activeElement && (a.contains(document.activeElement) || b.contains(document.activeElement)) ? document.activeElement.id : '';

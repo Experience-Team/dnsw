@@ -652,9 +652,9 @@
   var mode = null, FAR_LL = { Brisbane: [-27.468, 153.028], Adelaide: [-34.928, 138.601], Melbourne: [-37.814, 144.963], Perth: [-31.951, 115.861], Townsville: [-19.259, 146.818] };
   var PARTS = [['am', 'Morning'], ['pm', 'Daytime'], ['ev', 'Night']];
   function onMap(ll) { return !!ll && ll[1] > B.lon0 && ll[1] < B.lon1 && ll[0] > B.lat0 && ll[0] < B.lat1; }
-  function baseLL() { var n = K.placesOf()[0]; return (n && G.places[n]) || G.places['Sydney CBD']; }
-  function farTime(ll) {
-    var h = K.kmBetween(baseLL(), ll) * 1.2 / 90;
+  function baseLL(d) { var n = tp.dayStays(d == null && mode && !mode.all ? mode.d : d)[0]; return (n && G.places[n]) || G.places['Sydney CBD']; }
+  function farTime(ll, d) {
+    var h = K.kmBetween(baseLL(d), ll) * 1.2 / 90;
     return h > 16 ? 'a flight away' : h < 1 ? 'about ' + Math.max(10, Math.round(h * 6) * 10) + ' min by car' : 'about ' + Math.round(h) + ' hr by car';
   }
   // A day's stops, in the order of the day, and where it runs off the map: { stops: [{ key, label, ll, open, part, venue }], far: [{ label, ll }] }
@@ -684,7 +684,7 @@
   function dayPoints(d) {
     var P = [], seen = {}, DS = dayStops(d);
     function add(p) { if (!p.ll || seen[p.key]) return; seen[p.key] = 1; p.w = px(p.ll); P.push(p); }
-    K.placesOf().forEach(function (n) { if (G.places[n]) add({ kind: 'stay', key: 'stay|' + n, lit: n, label: n, ll: G.places[n], own: 1 }); });
+    tp.dayStays(d).forEach(function (n) { if (G.places[n]) add({ kind: 'stay', key: 'stay|' + n, lit: n, label: n, ll: G.places[n], own: 1 }); });
     DS.stops.forEach(function (o) {
       if (!onMap(o.ll)) return;
       add(o.venue ? { kind: 'stadium', key: o.venue, lit: o.venue, label: o.label, ll: o.ll, own: 1, num: o.n } : { kind: 'step', key: o.key, lit: o.key, label: o.label, ll: o.ll, own: 1, num: o.n, open: o.open });
@@ -787,7 +787,7 @@
     var o = on();
     if (o !== lastOn) { lastOn = o; phone.classList.toggle('v1-nar-on', o); window.dispatchEvent(new Event('resize')); if (o) { sig = ''; tp.render(true); } }
     if (!o) return;
-    var t = tp.state.trip || {}, s = [t.from, t.to, t.base, t.base2, tp.state.picked.join(','), tp.state.added.map(function (x) { return x.id; }).join(','), tp.state.notGoing.join(',')].join('|');
+    var t = tp.state.trip || {}, s = [t.from, t.to, t.base, t.base2, t.moves, tp.state.picked.join(','), tp.state.added.map(function (x) { return x.id; }).join(','), tp.state.notGoing.join(',')].join('|');
     if (s !== sig) { sig = s; sentences(); }
     draw();
   }
