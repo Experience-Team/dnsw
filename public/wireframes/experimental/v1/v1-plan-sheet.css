@@ -265,3 +265,15 @@
 @media (hover: hover) { #tp-phone .tp-pm.is-take-root .tp-pm-back:hover { background: var(--c-ink); color: var(--c-on-dark); } }
 /* On desktop the plan is almost the window's width: the deck keeps a reading width inside it */
 .pv-device #tp-phone .tp-pm.is-take .tp-pm-sort > :not(.v1-so-foot), .pv-device #tp-phone .tp-pm.is-take .v1-so-foot > * { width: 100%; max-width: 36rem; }
+
+/* Reset plan. Each explanation is part of the choice's tap target. */
+#tp-cc .tp-reset-choice {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  background: var(--c-surface); color: var(--c-ink); font: inherit;
+  border: 1px solid var(--c-fill-strong); border-radius: 12px;
+  padding: var(--space-4); margin-top: var(--space-3);
+}
+#tp-cc .tp-reset-choice[hidden] { display: none; }
+#tp-cc .tp-reset-choice:is(:hover, :focus-visible) { border-color: currentColor; }
+#tp-cc .tp-reset-choice strong { display: block; font-size: var(--fs-lg); margin-bottom: var(--space-1); }
+#tp-cc .tp-reset-choice > span { display: block; font-size: var(--fs-md); line-height: 1.4; color: var(--c-ink-2); }

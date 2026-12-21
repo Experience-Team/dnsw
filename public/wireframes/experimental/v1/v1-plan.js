@@ -41,8 +41,7 @@
      this device with the plan. */
   try { if (/[?&]reset\b/.test(location.search)) localStorage.removeItem('tp-away-v1'); } catch (e) {} // ?reset clears them with the plan
   var away = (function () { try { var a = JSON.parse(localStorage.getItem('tp-away-v1') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'number'; }) : []; } catch (e) { return []; } })();
-  var resetPlan = document.getElementById('tp-reset');
-  if (resetPlan) resetPlan.addEventListener('click', function () {
+  document.addEventListener('tp:resetplan', function () {
     away = [];
     try { localStorage.removeItem('tp-away-v1'); } catch (e) {}
   }, true);
