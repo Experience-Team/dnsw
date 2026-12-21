@@ -2062,3 +2062,51 @@ test.describe('Phase 2, the shortlist on the trip map', () => {
     await expect(page.locator('#v1-sl')).toBeHidden();
   });
 });
+
+test.describe('P06: opening a shared itinerary over an existing plan', () => {
+  for (const width of [390, 1440]) {
+    test('preview, keep and confirm replacement at ' + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const path = '/wireframes/experimental/frame.html?phone';
+      await page.goto(path);
+      const trip = { from: '2027-10-13', to: '2027-10-20', base: 'Sydney CBD', mode: 'visiting' };
+      const shared = { p: { picked: ['Wales'], trip, added: [
+        { id: 'm:Sat 16 Oct|England v Wales', key: 'Sat 16 Oct|England v Wales', title: 'England v Wales', kind: 'match', day: 'Sat 16 Oct' }
+      ] }, f: { step: 'done', filled: true, v: 4, introSeen: true, pre: null } };
+      await page.evaluate(record => {
+        localStorage.setItem('tp-links-v1', JSON.stringify([{ c: 'abc123', r: record }]));
+        localStorage.setItem('tp-pick-v1', JSON.stringify({ ...record.p, picked: ['France'], added: [
+          { id: 'kick:kiama', title: 'Kiama', kind: 'kick', day: '' }
+        ] }));
+        localStorage.setItem('tp-fc-v1', JSON.stringify(record.f));
+        localStorage.setItem('tp-liked-v1', JSON.stringify(['syd-byron-bay']));
+      }, shared);
+      const state = () => page.evaluate(() => ['tp-pick-v1', 'tp-fc-v1', 'tp-liked-v1'].map(k => JSON.parse(localStorage.getItem(k))));
+      const link = path + (width === 390 ? '&p=abc123' : '&plan=' + Buffer.from(JSON.stringify(shared)).toString('base64url'));
+      const modal = page.locator('#shared-plan');
+      await page.goto(link);
+      await expect(modal).toContainText('England v Wales');
+      const original = await state();
+      expect(original[0].added[0].title).toBe('Kiama');
+      await modal.getByText('Keep my plan').click();
+      await expect(page.locator('#v1-nar-s1').first()).toContainText('France');
+      expect(await state()).toEqual(original);
+      await page.goto(link);
+      await modal.getByText('Use this plan').click();
+      await expect(modal.getByText('Keep my plan')).toBeFocused();
+      expect(await state()).toEqual(original);
+      await page.keyboard.press('Escape');
+      await expect(modal).toHaveCount(0);
+      expect(await state()).toEqual(original);
+      await page.goto(link);
+      await modal.getByText('Use this plan').click();
+      await modal.getByText('Replace my plan').click();
+      await page.waitForURL(/view=plan/);
+      await expect(page.locator('#v1-nar-s1').first()).toContainText('Wales');
+      const [plan, , shortlist] = await state();
+      expect(plan.added.map(item => item.title)).toEqual(['England v Wales']);
+      expect(shortlist || []).toEqual([]);
+      await expect(modal).toHaveCount(0);
+    });
+  }
+});

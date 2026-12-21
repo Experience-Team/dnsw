@@ -245,3 +245,25 @@
   :root[data-theme="hifi"].pv-device #tp-phone #tp-home .tp-sec-title { font-size: var(--rwc-text-40); line-height: 44px; }
   :root[data-theme="hifi"].pv-device #tp-phone #tp-home .tp-home-intro { font-size: var(--rwc-text-20); line-height: 28px; }
 }
+
+/* Read-only shared itinerary. Keep both choices accessible on short screens. */
+#shared-plan {
+  margin: auto;
+  line-height: 1.5;
+  box-sizing: border-box;
+  width: min(32rem, 94vw);
+  max-height: 90dvh;
+  padding: var(--space-5);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  border: var(--bw-1) solid var(--c-line);
+  font-family: var(--font-body);
+  overflow-wrap: anywhere;
+}
+#shared-plan[open] { display: flex; flex-direction: column; }
+#shared-plan::backdrop { background: var(--c-scrim, rgb(0 0 0 / 50%)); }
+#shared-note { margin-top: var(--space-2); }
+#shared-details { overflow-y: auto; margin-top: var(--space-4); border-top: var(--bw-1) solid var(--c-line); }
+#shared-details h3 { margin-top: var(--space-3); font-size: var(--fs-md); }
+#shared-plan .tp-cc-acts { flex-wrap: wrap; }
+#shared-plan button { flex: 1 0 auto; min-height: 44px; }
