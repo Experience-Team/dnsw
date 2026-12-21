@@ -1835,24 +1835,47 @@
   tp.ideasForDay = ideasForDay;
   function itemNeed(it) { return ilNeed({ dur: it.dur || it.kindLabel }); }
   function ilItem(i, c) { return { id: i.itemId || 'i:' + i.id, kind: 'place', ll: i.itemId ? i.ll : undefined, idea: i.kind, title: i.title, kindLabel: durL(i.dur) || (i.kind === 'half' ? 'Half-day idea' : 'Day trip'), place: howLine(i), day: dayLabel(c.d), slots: c.slots, area: i.area, when: c.when, need: ilNeed(i), dur: i.dur }; }
-  /* When the days change (3 Dec 2026, asked for: a tester moved their arrival day and an idea stayed on the old one, "outside
-     your days"): every added idea whose morning or afternoon is no longer free inside the new days is placed again by the same
-     engine, on the first free day that fits (one in the same area first), or goes to Saved, not placed yet when none does. An
-     option (on a busy day, no blocks) moves with its day only when that day is now outside. Ideas still free where they are stay
-     put. Matches, screenings and things tied to a match keep their date: it is the match's. Runs inside tp.setTrip, before it saves. */
-  function reflowDays() {
-    var g0 = stayGrid(); if (!g0) return;
-    state.added.slice().forEach(function (it) {
-      if (String(it.id).indexOf('i:') !== 0 || it.unplaced) return;
-      var g = stayGrid(it.id), rowOf = {}; g.rows.forEach(function (r) { rowOf[r.d] = r; });
-      var d0 = tp.dayOf(it.day), inside = d0 >= g.a && d0 <= g.z;
-      var ok = it.slots ? it.slots.every(function (x) { var r = rowOf[x.d]; return r && r[x.b] && r[x.b].s === 'free'; }) : inside;
-      if (ok) return;
-      var iid = it.id.slice(2), idea = ideaOf(iid);
-      var c = idea ? ilFit(idea, g, slotDays(it).length) : null;
-      if (c && !c.reason) { it.day = dayLabel(c.d); it.slots = c.slots; it.when = c.when; delete it.opt; it.kindLabel = durL(idea.dur) || it.kindLabel.replace(/ · option$/, ''); }
-      else { it.day = ''; it.unplaced = true; delete it.slots; delete it.when; delete it.opt; }
+  // Keep selections locally. Only displaced activities compete for the remaining free time.
+  var dateUpdate;
+  function reflowDays(was) {
+    dateUpdate = null;
+    var st = stay(); if (!st) return;
+    var changes = [], moved = 0, returned = 0, events = 0;
+    if (was && was.from && was.to) {
+      var lost = tp.userMatchesAll().filter(function (m) {
+        return (tp.goingTo(m) || added('m:' + m.key)) && m.day >= tp.isoDay(was.from) && m.day <= tp.isoDay(was.to) && (m.day < st.a || m.day > st.z);
+      }).length;
+      if (lost) changes.push(lost + (lost === 1 ? ' match falls' : ' matches fall') + ' outside your new dates.');
+    }
+    var displaced = state.added.filter(function (it) {
+      if (it.unplaced || !/^(i|ap|fs|po|e):/.test(it.id)) return false;
+      if (!tp.inTrip(it)) return true;
+      if (!it.slots || evOf(it)) return false;
+      var g = stayGrid(it.id);
+      return g && it.slots.some(function (x) {
+        var r = g.rows[x.d - g.a];
+        return !r || !r[x.b] || r[x.b].s !== 'free' || r[x.b].tv;
+      });
     });
+    state.added = state.added.filter(function (it) { return displaced.indexOf(it) < 0; });
+    displaced.forEach(function (it) {
+      var id = it.id.replace(/^i:/, ''), idea = ideaOf(id), n = slotDays(it).length, g = stayGrid();
+      if (!idea) { state.added.push(it); return; }
+      var c = !idea.ev && g && ilFit(asLen(idea, n), g, n);
+      if (c && !c.reason) {
+        it.day = dayLabel(c.d); it.slots = c.slots; it.when = c.when; delete it.opt;
+        it.kindLabel = (it.kindLabel || '').replace(/ · option$/, '');
+        state.added.push(it); moved++;
+      } else {
+        if (ilLiked.indexOf(id) < 0) ilLiked.push(id);
+        if (idea.ev) events++; else returned++;
+      }
+    });
+    if (returned || events) ilSave();
+    if (moved) changes.push(moved + (moved === 1 ? ' idea moved' : ' ideas moved') + ' to fit your dates.');
+    if (returned) changes.push(returned + (returned === 1 ? ' idea returned' : ' ideas returned') + ' to your shortlist.');
+    if (events) changes.push(events + (events === 1 ? ' event' : ' events') + ' outside your dates returned to your shortlist.');
+    if (changes.length) dateUpdate = { trip: trip(), text: 'Your plan has been updated. ' + changes.join(' '), pile: returned || events };
   }
   tp.onDays(reflowDays);
   function ilLoad() { try { var a = JSON.parse(localStorage.getItem('tp-liked-v1') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
@@ -4310,6 +4333,12 @@
   // Compact (18 Nov): it repeats as the days are adjusted, so it is the title only, with a link to the first section
   // that changed, and a new one updates the one showing in place rather than popping up again
   function daysToast(had, from, to) {
+    var update = dateUpdate; dateUpdate = null;
+    if (update && update.trip === trip() && !fc() && !fcLevel()) {
+      tp.say(update.text);
+      tp.toast(update.text, update.pile ? { label: 'View shortlist', fn: boOpenPile } : null, 'date-update');
+      return;
+    }
     if (fc() || fcLevel()) return;
     var ch = lastChanged.filter(function (c) { return c[1]; });
     tp.toast('Your days are now ' + tp.isoRange(from, to) + '.', ch.length ? { label: 'See ' + ch[0][0], fn: function () { tp.goTo(ch[0][1]); } } : null, 'days');
@@ -4807,7 +4836,7 @@
         lines.push('- ' + f.d + ', ' + (f.k || TBC_L) + ': ' + matchName(f) + ', ' + VN(f.v) + ', ' + f.p + (f.a ? ' (interstate)' : '') + (hasTicket(m) ? ' (going)' : ''));
       });
     }
-    var things = state.added.filter(function (it) { return it.kind !== 'match' && !it.unplaced; }), waiting = tp.waiting(), kicks = tp.kicks();
+    var things = state.added.filter(tp.inTrip).filter(function (it) { return it.kind !== 'match' && !it.unplaced; }), waiting = tp.waiting(), kicks = tp.kicks();
     if (things.length) {
       lines.push('', 'Added:');
       things.forEach(function (it) {
@@ -4829,7 +4858,7 @@
   }
   function renderPlan() {
     if (!planBody) return;
-    var t = trip(), ms = tp.own() ? tp.userMatches() : [], n = state.added.filter(function (it) { return it.kind !== 'match'; }).length;
+    var t = trip(), ms = tp.own() ? tp.userMatches() : [], n = state.added.filter(tp.inTrip).filter(function (it) { return it.kind !== 'match'; }).length;
     // Save & share in the plan only shows once there is a plan to keep
     if (ssBtn) ssBtn.hidden = !ms.length && !n;
     if (!ms.length && !n) {
@@ -4851,7 +4880,7 @@
     }
     if (when) facts.push('<li>' + esc(when) + '</li>');
     // A trip that clashes is said here too, with the way to fix it, not only in the open plan
-    var cls = tp.clashes(), clash = state.added.filter(function (it) { return cls[it.id]; }).map(function (it) {
+    var cls = tp.clashes(), clash = state.added.filter(tp.inTrip).filter(function (it) { return cls[it.id]; }).map(function (it) {
       return '<p class="tp-plan-clash">' + esc(it.title) + ' (' + esc(it.when || it.day) + '): ' + 'clashes with ' + esc(tp.list(cls[it.id].map(function (c) { return c.name + ', ' + c.day; }))) + '</p>';
     }).join('');
     // Saved from the map before their days were set: a group of its own until a free day takes them
@@ -4897,7 +4926,7 @@
         ll: f.a ? null : tp.venueLL(f.v), label: VN(f.v), area: VN(f.v),
         note: [hasTicket(m) ? 'Going' : '', f.a ? 'Interstate' : ''].filter(Boolean).join(', ') });
     });
-    state.added.forEach(function (it) {
+    state.added.filter(tp.inTrip).forEach(function (it) {
       if (it.kind === 'match') return;
       if (it.kind === 'kick') { var kl = tp.kickLine(it); rows.push({ at: 999, date: 'Not placed yet', time: '', what: it.title, kind: KIND.kick, where: kl, place: it.title, ll: stopLLOf(it), label: it.title, note: 'Saved from ' + PLAY }); return; }
       if (it.unplaced) { rows.push({ at: 999, date: 'Not placed yet', time: '', what: it.title, kind: KIND[it.kind] || 'Place', where: itemPlace(it) || '', place: itemPlace(it) || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: 'Saved from the map' }); return; }
@@ -4924,6 +4953,13 @@
   function planLink() {
     var rec = {};
     try { rec.p = JSON.parse(localStorage.getItem('tp-pick-v1') || 'null'); rec.f = JSON.parse(localStorage.getItem('tp-fc-v1') || 'null'); } catch (e) {}
+    // Filter the shared copy only, so extending the original stay restores saved matches.
+    if (rec.p) {
+      if (rec.p.added) rec.p.added = rec.p.added.filter(tp.inTrip);
+      ['tickets', 'notGoing'].forEach(function (k) {
+        if (rec.p[k]) rec.p[k] = rec.p[k].filter(function (key) { return tp.inTrip({ day: key.split('|')[0] }); });
+      });
+    }
     var json = JSON.stringify(rec), h = 5381;
     for (var i = 0; i < json.length; i++) h = ((h * 33) ^ json.charCodeAt(i)) >>> 0;
     var code = ('000000' + h.toString(36)).slice(-6);
@@ -4979,7 +5015,7 @@
       out.push({ d: m.day, what: matchName(f), when: f.d + ', ' + (f.k ? f.k + ' Sydney time' : TBC_L), where: VN(f.v) + ', ' + f.p, at: at, mins: 120, days: 1,
         note: 'Rugby World Cup 2027 match' + (f.s && f.t ? ', ' + f.s : '') + '. Kick-off is Sydney time.' + (hasTicket(m) ? ' You\u2019re going to this match.' : '') });
     });
-    state.added.forEach(function (it) {
+    state.added.filter(tp.inTrip).forEach(function (it) {
       if (it.kind === 'match' || it.kind === 'kick' || it.unplaced) return;
       var d = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return null; } })();
       if (d == null || isNaN(d) || d < 0 || d > 60) return;
@@ -5018,7 +5054,7 @@
       lines.push('', 'The matches (Sydney time)');
       ms.forEach(function (m) { var f = m.f; lines.push('\uD83C\uDFDF\uFE0F ' + f.d + ', ' + (f.k || TBC_L) + ' \u00B7 ' + matchName(f) + ' \u00B7 ' + VN(f.v)); });
     }
-    state.added.forEach(function (it) {
+    state.added.filter(tp.inTrip).forEach(function (it) {
       if (it.kind === 'match' || it.kind === 'kick' || it.unplaced) return;
       var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
       var when = it.kind === 'trip' && it.nights ? spanLabel(it.start, it.start + it.nights) : itemWhen(it);

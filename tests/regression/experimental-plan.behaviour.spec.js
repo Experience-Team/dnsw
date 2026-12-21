@@ -1087,6 +1087,45 @@ test.describe('Phase 2: one current stay and one set of days', () => {
     }, OLD.source);
   }
 
+  test('P39: shorter dates reconcile activities and exports, longer dates restore the match', async ({ page }) => {
+    await page.addInitScript(() => { window.__shares = []; let v; Object.defineProperty(window, 'tpShare', { configurable: true, get: () => v, set(x) { v = x; const c = x.create; x.create = (s) => { window.__shares.push(s); return c(s); }; } }); });
+    await toPlan(page);
+    await page.evaluate(() => {
+      const add = (id, day, slots) => window.tpPicker.addItem({ id, kind: 'place', title: id, day, slots }, true);
+      add('e:ev-harbour-jazz', 'Fri 15 Oct');
+      add('i:syd-rocks-barangaroo', 'Wed 13 Oct', [{ d: 12, b: 'pm' }]);
+      add('i:syd-kiama-south-coast', 'Thu 14 Oct', [13, 14].flatMap(d => ['am', 'pm'].map(b => ({ d, b }))));
+    });
+    await page.locator('[data-nar-days]:visible').first().click();
+    for (const day of ['Sat 16 Oct', 'Sun 17 Oct', 'Mon 18 Oct']) {
+      await page.locator(`[role=dialog]:visible button[aria-label^="${day}"]`).first().click();
+    }
+    await page.getByRole('button', { name: /Use these dates/ }).click();
+    await expect(page.locator('.tp-toast:visible')).toContainText('1 match falls outside');
+    await expect(page.getByRole('button', { name: 'View shortlist' })).toBeVisible();
+    await page.getByRole('button', { name: 'View shortlist' }).click();
+    await expect(page.locator('#v1-bd .v1-pile-go')).toBeVisible();
+    const result = await page.evaluate(() => {
+      const tp = window.tpPicker, sh = window.__shares.at(-1);
+      const code = new window.URL(sh.link()).searchParams.get('p');
+      const snapshot = JSON.parse(localStorage.getItem('tp-links-v1')).find(x => x.c === code);
+      return {
+        pile: JSON.parse(localStorage.getItem('tp-liked-v1')),
+        day: tp.state.added.find(x => x.id === 'i:syd-rocks-barangaroo').day,
+        exports: JSON.stringify([sh.formats.map(f => f.text()), sh.table(), sh.cal(), sh.share(), snapshot]),
+        trip: tp.state.trip, teams: tp.state.picked
+      };
+    });
+    expect(result.pile).toEqual(expect.arrayContaining(['e:ev-harbour-jazz', 'syd-kiama-south-coast']));
+    expect(result.day).toBe('Mon 18 Oct');
+    expect(result.exports).not.toContain('England v Wales');
+    expect(result.trip).toMatchObject({ from: '2027-10-18', base: 'Sydney CBD' });
+    expect(result.teams).toContain('Wales');
+    await page.goto('/wireframes/experimental/frame.html?phone&view=plan');
+    await page.evaluate(() => window.tpPicker.setTrip({ ...window.tpPicker.state.trip, from: '2027-10-13' }));
+    expect(await page.evaluate(() => window.tpPicker.userMatches().map(m => m.key))).toContain('Sat 16 Oct|England v Wales');
+  });
+
   test('changing where you stay and your first day leaves no trace of the old ones', async ({ page }) => {
     await page.addInitScript(() => { window.__shares = []; let v; Object.defineProperty(window, 'tpShare', { configurable: true, get: () => v, set(x) { v = x; const c = x.create; x.create = (s) => { window.__shares.push(s); return c(s); }; } }); });
     // Wales, 13 to 20 Oct, staying in Surry Hills (found through Find a place in NSW)

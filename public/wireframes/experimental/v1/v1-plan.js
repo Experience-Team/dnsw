@@ -53,7 +53,7 @@
     var trip = state.trip, range = trip && trip.from && trip.to ? { a: tp.isoDay(trip.from), z: tp.isoDay(trip.to) } : null;
     var own = tp.own(), ms = own ? tp.userMatches() : [];
     var extra = own ? tp.allMatches().filter(function (m) { return m.vis && !m.on; }) : [];
-    var items = state.added.filter(function (it) { return it.kind !== 'match' && !it.unplaced && itemDay(it) !== null; });
+    var items = state.added.filter(function (it) { return tp.inTrip(it) && it.kind !== 'match' && !it.unplaced && itemDay(it) !== null; });
     var set = {};
     if (range) for (var d = range.a; d <= range.z; d++) set[d] = true;
     else ms.forEach(function (m) { set[m.day] = true; });

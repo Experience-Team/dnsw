@@ -1435,13 +1435,16 @@
   // A single match added from All matches is the person's too, with or without a team of theirs in it
   function isAddedMatch(f) { var k = f.d + '|' + (f.t || f.s); return state.added.some(function (it) { return it.kind === 'match' && it.key === k; }); }
   /* Once days are set, matches outside them are not shown anywhere below the team cards: the plan's axis, Where to watch,
-     the map, the day cards (26 Nov 2026). A match they added themselves stays. The team cards, the dates step and the
+     the map, the day cards (26 Nov 2026). Added matches remain saved for later date changes. The team cards, the dates step and the
      days guess read tlShownAll, the whole of what the picks give. */
   function inDates(f) {
     var t = state.trip; if (!t || !t.from || !t.to) return true;
     var d = dayOf(f.d); return d >= isoDay(t.from) && d <= isoDay(t.to);
   }
-  function tlShown(f) { return tlShownAll(f) && (isAddedMatch(f) || inDates(f)); }
+  function inTrip(it) {
+    return !it.day || !isFinite(dayOf(it.day)) || inDates({ d: it.day });
+  }
+  function tlShown(f) { return tlShownAll(f) && inDates(f); }
   /* A match inferred from a team and the days can be taken off the plan, with a quiet Remove (26 Nov 2026): its key goes in
      notGoing and the team's picks leave it out. Adding it again from Also on in NSW puts it back (an added match shows
      whoever is playing). */
@@ -1618,7 +1621,7 @@
       for (var d = d0; d <= d0 + (it.nights || 0); d++) (tripDays[d] = tripDays[d] || []).push(it);
     });
     state.added.forEach(function (it) {
-      if (it.kind === 'match') return; // a match added on its own is a match marker, drawn above
+      if (it.kind === 'match' || !inTrip(it)) return; // a match added on its own is a match marker, drawn above
       var day = dayOf(it.day);
       if (!(day >= 0 && day < DAYS)) return;
       keep[it.id] = true;
@@ -1710,7 +1713,7 @@
     tlLabel.classList.toggle('is-hook', false);
     var fsAll = shown.map(function (m) { return m.f; }), inNsw = fsAll.filter(function (f) { return !f.a; }).length;
     // Nothing of their own yet: the empty state, even though the open plan previews every match
-    var savedN = state.added.filter(function (it) { return it.kind !== 'match'; }).length;
+    var savedN = state.added.filter(inTrip).filter(function (it) { return it.kind !== 'match'; }).length;
     setValue(own() && fsAll.length ? teamsPre() + countPhrase(fsAll, { short: true }) + ' \u00b7 ' + (nswFig(fsAll) || (inNsw ? inNsw + ' in NSW' : 'all interstate')) : !own() && savedN ? savedN + ' saved' : own() && window.tpPicker && window.tpPicker.koOnDays && window.tpPicker.koOnDays().length ? 'No matches added yet' : 'No matches yet'); // later rounds are on in their days but none is added (28 Nov 2026)
     // No team (18 Nov): Add team sits on the bar, beside the value, and opens the team sheet
     var addTeam = document.getElementById('tp-tl-addteam');
@@ -2401,7 +2404,7 @@
     var was = state.trip;
     state.trip = normTrip(t);
     var a = was || {}, b = state.trip || {};
-    if (daysHook && (a.from !== b.from || a.to !== b.to)) daysHook();
+    if (daysHook && (a.from !== b.from || a.to !== b.to)) daysHook(was);
     save(); changed();
   }
   // The added item travels from the button that added it to the plan bar, then the badge pops
@@ -2522,7 +2525,7 @@
   });
 
   window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackSide: function () { sideNext = true; }, stackTake: function () { takeNext = true; }, stackSetOpener: function (el) { if (stackEl && el) stackOpener = el; }, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, stepLater: stepLater, goingTo: goingTo, setGoing: setGoing, matchTaken: matchTaken,
-    flyToBar: flyToBar, tlLand: tlLand, tlSettle: tlSettle, say: say, allMatches: allMatches, inferTrip: inferTrip, closeTimeline: function () { if (tlOpen) tlSetOpen(false); }, openTimeline: function (focusSel) { tlSetOpen(true); var el = focusSel && tlPanel.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }, side: side, esc: esc, list: list, countPhrase: countPhrase, nswFig: nswFig, isoRange: isoRange, isoDay: isoDay, dayOf: dayOf, reduce: reduce, body: body,
+    flyToBar: flyToBar, tlLand: tlLand, tlSettle: tlSettle, say: say, allMatches: allMatches, inferTrip: inferTrip, closeTimeline: function () { if (tlOpen) tlSetOpen(false); }, openTimeline: function (focusSel) { tlSetOpen(true); var el = focusSel && tlPanel.querySelector(focusSel); if (el) el.focus({ preventScroll: true }); }, side: side, esc: esc, list: list, countPhrase: countPhrase, nswFig: nswFig, isoRange: isoRange, inTrip: inTrip, isoDay: isoDay, dayOf: dayOf, reduce: reduce, body: body,
     rugby: function () { return rOnly(); }, rugbyOn: function () { return isPicked(RUGBY); }, stepOthers: stepOthers, picked: function () { return state.picked.length > 0; }, own: own,
     // For the match page (concepts-third-half.js): the match by its key, whether a team is picked, picking a team
     // exactly as the fan does (from: null, as the page covers the fan and the bar), and a ticket mark
@@ -2588,7 +2591,7 @@
   function toastOver() {
     var pr = phoneEl.getBoundingClientRect();
     return [].filter.call(phoneEl.querySelectorAll('[role="dialog"], [role="alertdialog"], .tp-tl.is-open'), function (el) {
-      if (el.hidden || el.inert || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return false;
+      if (el.classList.contains("is-closing") || el.hidden || el.inert || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return false;
       var r = el.getBoundingClientRect();
       return r.height > 1 && r.top < pr.bottom - 1 && r.bottom > pr.top + 1;
     });
@@ -2606,7 +2609,7 @@
       toastPlace();
     }, 100);
   }
-  function toastArm() { clearTimeout(toastT); if (!toastHeld) toastT = setTimeout(function () { toastHide(); }, 4000); }
+  function toastArm() { clearTimeout(toastT); if (!toastHeld) toastT = setTimeout(function () { toastHide(); }, toastKey === 'date-update' ? 10000 : 4000); }
   /* key: a toast that repeats as someone adjusts something (setting days) passes one; while a toast with the same key
      is showing, the new one updates it in place, without the flash, and its six seconds start again */
   var toastKey = '';
