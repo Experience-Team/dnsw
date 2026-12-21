@@ -479,6 +479,53 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   // 17 Dec 2026 (Mopo, pile with a best fit): the pile is one row at the top of Your plan; Sort now opens Sort your ideas over the
   // plan, one card at a time with the day it fits best and why. A day in the calendar of their days picks another (again, its next free part), Put adds
   // it and the next card comes in, Later sends it to the back, Remove takes it out of the pile, and the last leaves All sorted
+  test('P41: cancel, clear an itinerary, undo and start over', async ({ page }) => {
+    await toPlan(page);
+    await page.locator('[data-bo-mood="All"]').click();
+    await page.locator('[data-bo-plus="syd-byron-bay"]').first().click();
+    await page.locator('#tp-tl-toggle').click();
+    const read = () => page.evaluate(() => {
+      const { picked, trip, added } = window.tpPicker.state;
+      return [picked, trip, added.map(x => x.title), window.v1Deck.piled()];
+    });
+    const original = await read();
+    expect(original).toEqual([['Wales'], expect.objectContaining({ base: 'Sydney CBD' }), ['England v Wales'], 1]);
+    const reset = page.getByRole('button', { name: 'Reset plan', exact: true });
+    const dialog = page.locator('#tp-cc');
+    const cancel = dialog.getByRole('button', { name: 'Cancel' });
+    await reset.click();
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(reset).toBeFocused();
+    await reset.click();
+    await cancel.click();
+    expect(await read()).toEqual(original);
+    await reset.click();
+    await dialog.getByRole('button', { name: 'Clear my itinerary' }).click();
+    expect(await read()).toEqual([original[0], original[1], [], 1]);
+    await page.locator('#tp-tl-undo').click();
+    expect(await read()).toEqual(original);
+    await reset.click();
+    await dialog.getByRole('button', { name: 'Start over' }).click();
+    await expect(page.locator('#tp-fc-h')).toBeFocused();
+    expect(await read()).toEqual([[], null, [], 0]);
+    await page.goto('/wireframes/experimental/frame.html?phone&view=plan');
+    await expect(page.locator('#tp-fc-h')).toBeVisible();
+    expect(await read()).toEqual([[], null, [], 0]);
+  });
+
+  test('P41: a plan with no additions can still be restarted', async ({ page }) => {
+    await toPlan(page);
+    await page.evaluate(() => window.tpPicker.state.added.slice().forEach(x => window.tpPicker.removeItem(x.id)));
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#tp-tl-clear').click();
+    await expect(page.locator('#tp-cc-go')).toBeHidden();
+    await expect(page.locator('#tp-cc-all')).toBeVisible();
+    await page.locator('#tp-cc .cn-close').click();
+    await expect(page.locator('#tp-tl-clear')).toBeFocused();
+    expect(await page.evaluate(() => window.tpPicker.state.picked)).toEqual(['Wales']);
+  });
+
   test('P85: reload keeps a mid-sort plan and viewer Reset clears Phase 2 alone', async ({ page }) => {
     await toPlan(page);
     await page.locator('[data-bo-mood="All"]').click();

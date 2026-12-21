@@ -530,11 +530,10 @@ if (window.phase2Deal) {
                hidden when it closes; drawn by concepts-third-half.js (renderTlIdeas) -->
           <section class="tp-tl-ideas" id="tp-tl-ideas" aria-labelledby="tp-tl-ideas-h" hidden></section>
           <div class="tp-tl-detail" id="tp-tl-detail" aria-live="polite"></div>
-          <!-- Clear plan: takes off what was added (screenings, places, trips, single matches); teams, tickets on
-               their matches and the trip answer stay. Undo for six seconds, as Clear all. -->
+          <!-- Reset plan offers an itinerary clear or a fresh start. -->
           <p class="tp-tl-device" id="tp-tl-device">Your plan is currently saved to this device only. Your teams are only used to show their matches.</p>
           <div class="tp-tl-clear">
-            <button type="button" class="tp-link" id="tp-tl-clear" hidden>Clear plan</button>
+            <button type="button" class="tp-link" id="tp-tl-clear" hidden>Reset plan</button>
             <p class="tp-tl-cleared" id="tp-tl-cleared" hidden><span id="tp-tl-cleared-text"></span> <button type="button" class="tp-link" id="tp-tl-undo">Undo</button></p>
           </div>
           <!-- Save & share: a prominent button pinned to the foot of the plan sheet (sticky as the sheet scrolls); opens the
@@ -642,19 +641,20 @@ if (window.phase2Deal) {
       <div class="cn-sheet tp-stack tp-stack--fit tp-cc" id="tp-cc" role="alertdialog" aria-modal="true" aria-labelledby="tp-cc-title" aria-describedby="tp-cc-what" tabindex="-1" inert>
         <span class="cn-grabber" aria-hidden="true"></span>
         <div class="cn-sheet-head">
-          <h3 class="cn-sheet-title" id="tp-cc-title">Clear your plan?</h3>
+          <h3 class="cn-sheet-title" id="tp-cc-title">What would you like to reset?</h3>
           <button type="button" class="cn-close" data-stack-close aria-label="Keep my plan"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         </div>
-        <div id="tp-cc-what">
-          <h4 class="tp-cc-h">Taken off</h4>
-          <ul class="tp-cc-list" id="tp-cc-off"></ul>
-          <h4 class="tp-cc-h">Stays</h4>
-          <ul class="tp-cc-list tp-cc-list--keep" id="tp-cc-keep"></ul>
-          <p class="tp-cc-note">You can undo this straight after.</p>
-        </div>
+        <p id="tp-cc-what" hidden>Starting over clears your whole plan. You can’t undo this.</p>
+        <button type="button" class="tp-reset-choice" id="tp-cc-go" aria-describedby="tp-cc-some" aria-labelledby="tp-cc-itinerary">
+          <strong id="tp-cc-itinerary">Clear my itinerary</strong>
+          <span id="tp-cc-some">Remove the matches and activities you added. Keep your teams, dates, stays and shortlist.<span id="tp-cc-tickets" hidden> Your interstate ticket selections stay saved.</span></span>
+        </button>
+        <button type="button" class="tp-reset-choice" id="tp-cc-all" aria-describedby="tp-cc-everything" aria-labelledby="tp-cc-restart">
+          <strong id="tp-cc-restart">Start over</strong>
+          <span id="tp-cc-everything">Clear your itinerary, teams, dates, stays and shortlist. You can’t undo this.</span>
+        </button>
         <div class="tp-cc-acts">
           <button type="button" class="tp-plan-btn" data-stack-close>Cancel</button>
-          <button type="button" class="tp-pill" id="tp-cc-go">Clear plan</button>
         </div>
       </div>
       <!-- Drop goal over the whole screen (27 Nov 2026, from Version 2): opened by the picture and the Play tab. The
@@ -1523,13 +1523,10 @@ if (window.phase2Deal) {
       "Empty state: the box does not show.",
       "Copy plan and Save & share list these the same way."
     ] },
-    { sel: "#tp-tl-clear", title: "Clear plan", points: [
-      "A quiet link at the foot of the plan, shown only once something is added.",
-      "It asks first, in a small sheet stacked over the plan: Clear your plan?, listing what is taken off (counted by kind) and what stays, and You can undo this straight after. Cancel has focus.",
-      "Taken off: everything you added, and single matches added from a match sheet.",
-      "Kept: your teams, your trip answer and days. Teams are cleared with Clear all on the page.",
-      "Cancel, the cross, Escape, a tap outside or dragging down keeps everything.",
-      "Undo: Plan cleared: N things taken off, with Undo for six seconds and focus on it. Undo puts everything back exactly."
+    { sel: "#tp-tl-clear", title: "Reset plan", points: [
+      "Clear my itinerary removes added matches and activities. Teams, dates, stays, days marked Away and the shortlist stay saved. Undo is available for six seconds.",
+      "Start over also clears the trip details and shortlist and returns to team selection. This action cannot be undone.",
+      "With no additions only Start over is offered. Cancel has focus. Closing the sheet keeps everything."
     ] },
     { sel: ".tp-tl-device", title: "Saved on this device", points: [
       "Picks, what you added, your trip answer and the chosen tab are kept in this browser, so a reload puts you back where you were.",

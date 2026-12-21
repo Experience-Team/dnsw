@@ -536,7 +536,6 @@
   // The plan closing (its close, Save, a tap outside) closes the level with it, so the plan opens on itself next time
   phone.addEventListener('tp:tlclose', function () { closeLevel(false, true); });
   phone.addEventListener('tp:state', function () { draw(); followChange(); if (msSheet.isConnected) msDraw(msSheet, msSheetSt, true); });
-  var reset = document.getElementById('tp-reset');
-  if (reset) reset.addEventListener('click', function () { fc = { step: 'teams', filled: false, v: 4 }; msSt.inter = false; edit = ''; closeLevel(false, true); keep(); show(0, false); });
+  document.addEventListener('tp:resetplan', function () { fc = { step: 'teams', filled: false, v: 4 }; msSt.inter = false; edit = ''; closeLevel(false, true); keep(); show(0, false); });
   show(0, false);
 })();

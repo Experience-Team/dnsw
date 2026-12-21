@@ -1889,12 +1889,9 @@
     tlPick(to, true);
   });
   // Hold and drag to move was removed on 16 Nov: Move on each day card (concepts-plan.js) replaces it
-  /* Clear plan: takes off everything they added (screenings, places, products, trips, single matches added from All
-     matches, and ticket marks on those matches, which would be left with no match). Teams and their tickets, the trip
-     answer, the filter and the tab stay: teams are cleared at the fan (Clear all), and matches are the plan's fixed
-     spine. Undo for six seconds, with focus on it, as Clear all. */
+  // Keep Reset plan available even after clearing the last addition.
   var tlClearBtn = document.getElementById('tp-tl-clear'), tlCleared = document.getElementById('tp-tl-cleared'), tlUndo = document.getElementById('tp-tl-undo'), tlClearT = 0;
-  function tlClearSync() { tlClearBtn.hidden = !state.added.length || !tlCleared.hidden; }
+  function tlClearSync() { tlClearBtn.hidden = !tlCleared.hidden || !(state.added.length || state.trip || state.picked.length || (window.v1Deck && window.v1Deck.piled())); }
   function tlClearEnd(focusTitle) {
     clearTimeout(tlClearT);
     var had = document.activeElement === tlUndo;
@@ -1909,10 +1906,7 @@
     state.added = keep;
     return gone;
   }
-  /* Asked first, in a short sheet stacked over the plan: what comes off (counted by kind) and what stays. Cancel,
-     the cross, Escape, the strip above or dragging it down keeps everything; focus goes back to Clear plan. */
   var tlCC = document.getElementById('tp-cc');
-  function tlCount(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   document.getElementById('tp-tl-wait').addEventListener('click', function (e) {
     var wt = e.target.closest('[data-wait-team]'); if (wt) { atOpen(wt); return; }
     var wd = e.target.closest('[data-wait-days]'); if (wd) { if (window.tpPicker.openDays) window.tpPicker.openDays(wd); return; }
@@ -1924,29 +1918,22 @@
     if (next) next.focus({ preventScroll: true }); else { if (!tlCanvas.hasAttribute('tabindex')) tlCanvas.tabIndex = -1; tlCanvas.focus({ preventScroll: true }); }
   });
   tlClearBtn.addEventListener('click', function () {
-    var by = {}; state.added.forEach(function (x) { var k = x.kind === 'product' || x.kind === 'kick' || x.kind === 'poi' ? 'place' : x.kind; /* every kind of place is a place to go; map saves were left out */ by[k] = (by[k] || 0) + 1; });
-    var gone = tlClearGone(), off = [], keep = [];
-    if (by.match) off.push(tlCount(by.match, 'match you added from All matches', 'matches you added from All matches'));
-    if (by.screening) off.push(tlCount(by.screening, 'place to watch', 'places to watch'));
-    if (by.place) off.push(tlCount(by.place, 'place to go', 'places to go'));
-    if (by.trip) off.push(tlCount(by.trip, 'trip', 'trips'));
-    if (gone.length) off.push(tlCount(gone.length, 'ticket mark on an added match', 'ticket marks on added matches'));
-    var teams = state.picked.filter(function (x) { return x !== RUGBY.name; });
-    if (isPicked(RUGBY)) keep.push('Every NSW match');
-    else if (teams.length) keep.push((teams.length === 1 ? teams[0] : tlCount(teams.length, 'team', 'teams')) + ' and ' + (teams.length === 1 ? 'its' : 'their') + ' matches');
-    var tk = state.tickets.length - gone.length;
-    if (tk > 0) keep.push(tlCount(tk, 'ticket you’ve marked', 'tickets you’ve marked'));
-    if (state.trip && state.trip.from) keep.push('Your days in NSW, ' + isoRange(state.trip.from, state.trip.to));
-    if (!keep.length) keep.push('Your answers to the trip question');
-    var li = function (s) { return '<li>' + esc(s) + '</li>'; };
-    document.getElementById('tp-cc-off').innerHTML = off.map(li).join('');
-    document.getElementById('tp-cc-keep').innerHTML = keep.map(li).join('');
+    document.getElementById('tp-cc-go').hidden = !state.added.length;
+    document.getElementById('tp-cc-tickets').hidden = state.tickets.length <= tlClearGone().length;
+    document.getElementById('tp-cc-title').textContent = state.added.length ? 'What would you like to reset?' : 'Start over?';
     stackOpen(tlCC, tlClearBtn);
     tlCC.querySelector('.tp-plan-btn').focus({ preventScroll: true }); // the safe choice has focus
   });
   document.getElementById('tp-cc-go').addEventListener('click', function () {
     stackClose(false);
     tlClearDo();
+  });
+  document.getElementById('tp-cc-all').addEventListener('click', function () {
+    stackClose(false);
+    document.dispatchEvent(new CustomEvent('tp:resetplan'));
+    window.tpView.go('plan');
+    window.tpFlowC.focusStep();
+    say('Your plan has been reset. Choose your teams to start again.');
   });
   function tlClearDo() {
     var prevAdded = state.added.slice(), prevTickets = state.tickets.slice();
@@ -1956,7 +1943,7 @@
     tlSel = -1; tlSelItem = null;
     save(); changed(); renderMatches();
     var n = prevAdded.length;
-    document.getElementById('tp-tl-cleared-text').textContent = 'Plan cleared: ' + n + (n === 1 ? ' thing' : ' things') + ' taken off.';
+    document.getElementById('tp-tl-cleared-text').textContent = 'Itinerary cleared.';
     tlCleared.hidden = false; tlClearSync();
     tlUndo.onclick = function () {
       state.added = prevAdded; state.tickets = prevTickets;
@@ -1966,7 +1953,7 @@
       say('Undone. ' + n + (n === 1 ? ' thing is' : ' things are') + ' back on your plan.');
     };
     tlUndo.focus({ preventScroll: true });
-    say('Plan cleared: ' + n + (n === 1 ? ' thing' : ' things') + ' taken off' + (gone.length ? ', with ' + gone.length + (gone.length === 1 ? ' ticket mark' : ' ticket marks') : '') + '. Your teams and your days stay. Undo is available for a few seconds.');
+    say('Itinerary cleared. Your teams, dates, stays and shortlist are saved. Undo is available for six seconds.');
     clearTimeout(tlClearT);
     tlClearT = setTimeout(function () { tlClearEnd(true); }, 6000);
   }
@@ -2512,7 +2499,14 @@
      Back to a first visit: nothing picked, no tickets, nothing saved, the picker view, the hand stacked to deal open
      again, and the phone scrolled to the top. */
   var resetBtn = document.getElementById('tp-reset');
+  // Both resets clear the planner. Only the viewer button also resets the game.
   if (resetBtn) resetBtn.addEventListener('click', function () {
+    document.dispatchEvent(new CustomEvent('tp:resetplan'));
+    say('Prototype reset. No teams picked.');
+  });
+  document.addEventListener('tp:resetplan', function () {
+    tlClearEnd(false); tlUndo.onclick = null;
+    state.interstate = false;
     if (stackEl) stackClose(false);
     deck.getAnimations && deck.querySelectorAll('*').forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); });
     if (cards2) cards2.forEach(function (b) { if (b._pull) b._pull.cancel(); });
@@ -2529,7 +2523,6 @@
     sync2(false);
     body.scrollTop = 0;
     tlSetOpen(false, false); tlSel = -1; tlSelItem = null; state.added = []; state.trip = null; save(); changed();
-    say('Prototype reset. No teams picked.');
   });
 
   window.tpPicker = { onDays: function (fn) { daysHook = fn; }, relayout: function () { if (fan2 && fan2Wrap && fan2Wrap.classList.contains('is-grid') !== grid()) { showVariant(false); viewLabel(); } }, tlUpdate: function () { if (tlReady) tlUpdate(); }, userMatchesAll: userMatchesAll, kickLine: kickLine, KICK_NOTE: KICK_NOTE, save: function () { save(); }, stackRegister: stackRegister, tlClash: function (id) { return tlClash[id] || null; }, matchClash: matchClash, clashWith: clashWith, tlSelect: function (k, focus, id) { tlSelect(k, focus, id); }, stackOpen: stackOpen, stackSide: function () { sideNext = true; }, stackTake: function () { takeNext = true; }, stackSetOpener: function (el) { if (stackEl && el) stackOpener = el; }, stackOpenSolo: function (sh, op) { if (tlOpen) stackOpen(sh, op); else stackOpenSolo(sh, op); }, stackClose: stackClose, stackOn: function () { return stackEl; }, teams: TEAMS, state: state, userMatches: userMatches, addItem: addItem, removeItem: removeItem, setTrip: setTrip, dropMatch: dropMatch, stepMatches: stepMatches, stepLater: stepLater, goingTo: goingTo, setGoing: setGoing, matchTaken: matchTaken,
