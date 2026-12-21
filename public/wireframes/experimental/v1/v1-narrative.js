@@ -144,7 +144,7 @@
       });
       // Anything they have added that has a place
       tp.state.added.forEach(function (x) {
-        if (x.kind === 'match') return;
+        if (x.kind === 'match' || !tp.inTrip(x)) return;
         var ll = addedLL(x); if (!ll) return;
         if (names[x.title]) { var q = P.filter(function (p) { return p.label === x.title && p.items; })[0]; if (q) q.items.push(x); return; }
         add({ kind: 'added', key: 'it|' + x.title, lit: x.title, label: x.title, ll: ll, own: 1, items: [x] });
