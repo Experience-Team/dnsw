@@ -633,6 +633,25 @@ test.describe('Phase 2: Your plan sheet', () => {
 test.describe('Phase 2: Copy plan for a group chat (3 Dec 2026)', () => {
   test.use({ viewport: PHONE });
 
+  test('P30/P81: an optional overnight idea keeps both dates and its status after reload in both copy formats', async ({ page }) => {
+    await toPlanWith(page, ['Wales'], 'Sat 16 Oct', 'Sun 17 Oct');
+    await page.locator('[data-bo-mood="All"]').click();
+    await page.locator('[data-bo="syd-byron-bay"] [data-bo-plus]').first().click();
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#v1-bd [data-open="sort"]').click();
+    await expect(page.locator('.v1-so-fh')).toContainText('Sat 16 and Sun 17 Oct as an option');
+    await page.locator('[data-so-put]').click();
+    await page.goto('/wireframes/experimental/frame.html?phone&view=plan');
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#tp-tl-share').click();
+    await page.locator('#tp-ss-copy').click();
+    const pre = page.locator('#tp-ss-peek-text');
+    await expect(pre).toContainText('Sat 16–Sun 17 Oct: Byron Bay and Cape Byron (optional)');
+    await page.locator('#tp-ss-fmt .tp-chip', { hasText: 'For group chat' }).click();
+    await expect(pre).toContainText('Sat 16–Sun 17 Oct · Byron Bay and Cape Byron (optional)');
+    await expect(pre).toContainText('England v Wales · Stadium Australia');
+  });
+
   test('For group chat sits next to Detailed: the days, the matches, what is added and a link to the plan', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
     const title = await addIdea(page);
@@ -646,6 +665,7 @@ test.describe('Phase 2: Copy plan for a group chat (3 Dec 2026)', () => {
     await expect(pre).toContainText('In NSW 13 to 20 Oct');
     await expect(pre).toContainText('Sat 16 Oct, 7:45pm · England v Wales · Stadium Australia');
     await expect(pre).toContainText(title);
+    await expect(pre).not.toContainText(title + ' (optional)');
     await expect(pre).toContainText(/Who’s in\? The whole plan: http\S+[?&]p=[a-z0-9]{6}/);   // a short sample link (10 Dec 2026)
   });
 

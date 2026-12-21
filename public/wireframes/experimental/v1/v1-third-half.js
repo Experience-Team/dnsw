@@ -4823,6 +4823,12 @@
   var planBody = document.getElementById('tp-plan-body'), copied = false;
   // When an added thing is on, for the copied text: an idea of two days or more names every day it takes ("Sun 17 and Mon 18
   // Oct"), not only its first (round 2 testing, 14 Dec 2026)
+  // Options reserve no slots. Their saved date label includes the full span, even in older plans.
+  function sharedWhen(it) {
+    if (!it.opt || !it.when) return itemWhen(it);
+    return it.when.replace(/ as an option$/, '').replace(/ (and|to) /, '–');
+  }
+  function sharedTitle(it) { return it.title + (it.opt ? ' (optional)' : ''); }
   function itemWhen(it) { var ds = it.slots ? slotDays(it) : []; return ds.length > 1 ? whenSpan(ds[0], ds.length) : it.day; }
   function planText() {
     var t = trip(), lines = ['My Rugby World Cup 2027 plan (Plan your 3rd half)'];
@@ -4842,7 +4848,7 @@
       things.forEach(function (it) {
         // A longer trip is a span: "Tue 12 to Thu 14 Oct: Hunter Valley (2 nights)"
         if (it.kind === 'trip') { var c = tp.clashes()[it.id]; lines.push('- ' + (it.nights ? spanLabel(it.start, it.start + it.nights) : it.day) + ': ' + it.title + (it.nights ? ' (' + it.nights + (it.nights === 1 ? ' night' : ' nights') + ')' : ' (day trip)') + (c ? ' [clashes with ' + c.map(function (x) { return x.name + ', ' + x.day; }).join('; ') + ']' : '')); return; }
-        lines.push('- ' + itemWhen(it) + ': ' + it.title + (itemPlace(it) ? ', ' + itemPlace(it) : '') + (it.matchName ? ' (for ' + it.matchName + ')' : ''));
+        lines.push('- ' + sharedWhen(it) + ': ' + sharedTitle(it) + (itemPlace(it) ? ', ' + itemPlace(it) : '') + (it.matchName ? ' (for ' + it.matchName + ')' : ''));
       });
     }
     if (waiting.length) {
@@ -5057,8 +5063,8 @@
     state.added.filter(tp.inTrip).forEach(function (it) {
       if (it.kind === 'match' || it.kind === 'kick' || it.unplaced) return;
       var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
-      var when = it.kind === 'trip' && it.nights ? spanLabel(it.start, it.start + it.nights) : itemWhen(it);
-      rows.push({ at: at, line: (it.kind === 'trip' ? '\uD83E\uDDF3 ' : '\uD83D\uDCA1 ') + when + ' \u00B7 ' + it.title });
+      var when = it.kind === 'trip' && it.nights ? spanLabel(it.start, it.start + it.nights) : sharedWhen(it);
+      rows.push({ at: at, line: (it.kind === 'trip' ? '\uD83E\uDDF3 ' : '\uD83D\uDCA1 ') + when + ' \u00B7 ' + sharedTitle(it) });
     });
     rows.sort(function (a, b) { return a.at - b.at; });
     var later = tp.waiting().concat(tp.kicks());
