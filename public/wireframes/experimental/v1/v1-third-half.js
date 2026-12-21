@@ -3852,8 +3852,8 @@
   function anchorOf(op) { var c = op && op.closest('[data-blk], [id]'); return !c ? null : c.dataset.blk ? '[data-blk="' + CSS.escape(c.dataset.blk) + '"]' : '#' + CSS.escape(c.id); }
   function dRange() { var t = trip() || {}; return t.from && t.to ? { a: tp.isoDay(t.from), z: tp.isoDay(t.to) } : null; }
   // NSW pool fixtures for the chosen teams, or all NSW fixtures in Every NSW match mode.
-  function dMatches() {
-    var o = {}, src = tp.rugby() ? tp.allMatches() : tp.own() ? tp.dateFixtures() : [];
+  function dMatches(confirmedOnly) {
+    var o = {}, src = tp.rugby() ? tp.allMatches() : tp.own() ? (confirmedOnly ? tp.userMatchesAll() : tp.dateFixtures()) : [];
     src.forEach(function (m) { if (!m.f.a && !isKo(m.f)) (o[m.day] = o[m.day] || []).push(m); });
     return o;
   }
@@ -3910,7 +3910,7 @@
   function askSum(sel) {
     if (!sel) return 'Tap your first day, then your last.';
     if (sel.z === null) return 'First day: ' + dayLabel(sel.a) + '. Now tap your last day.';
-    var n = sel.z - sel.a + 1, ms = dMatches(), kd = koDays(), inN = 0, inK = 0;
+    var n = sel.z - sel.a + 1, ms = dMatches(true), kd = koDays(), inN = 0, inK = 0;
     Object.keys(ms).forEach(function (d) { if (+d >= sel.a && +d <= sel.z) inN += ms[d].length; });
     Object.keys(kd).forEach(function (d) { if (+d >= sel.a && +d <= sel.z) inK += kd[d].length; });
     var parts = [];
@@ -4043,7 +4043,7 @@
     });
     return '<span class="tp-cal-marks" aria-hidden="true">' + marks.join('') + '</span>';
   }
-  function calKey() { return '<p class="tp-cal-key">' + (tp.rugby() ? 'Flags show all NSW pool matches.' : 'Flags show your NSW pool matches.') + '</p>'; }
+  function calKey() { return '<p class="tp-cal-key">' + (tp.rugby() ? 'Flags show all NSW pool matches.' : 'Flags show NSW pool matches involving your teams.') + '</p>'; }
   function calMonth(y, mo, ms, sel, attr) {
     sel = sel === undefined ? dsel : sel; attr = attr || 'dday';
     var kd = koDays();

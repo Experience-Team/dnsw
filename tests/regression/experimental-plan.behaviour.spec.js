@@ -2119,7 +2119,7 @@ test.describe('Phase 2: the steps after round 2', () => {
     const sum = page.locator('#tp-ask .v1-cal-sum');
     await expect(sum).toHaveText('2 to 4 Oct · 3 days');   // no match counts as yours until it is picked in step 3 (19 Dec 2026)
     await expect(page.locator('.tp-days-pre')).toHaveText('Filled in around your team’s matches');
-    await expect(page.locator('.tp-cal-key')).toHaveCount(0);   // and so no dots yet
+    await expect(page.locator('.tp-cal-key')).toContainText('Flags');   // fixtures are visible before attendance is chosen
     await expect(page.locator('.tp-cal-ko')).toHaveCount(0);
     await expect(page.locator('.v1-dm-card', { hasText: 'France v Japan' })).toHaveClass(/is-out/);
     // a tap after the days stretches the nearer end; a tap inside shortens it from the nearer end
