@@ -89,6 +89,35 @@ shows recovery even for a valid code. Passing that recovery check leaves cross-d
 See the [user path test matrix](../../../docs/testing/user-path-test-matrix.xlsx) and
 [planner regression tests](../../../tests/regression/experimental-plan.behaviour.spec.js).
 
+## P51 weak signal at the stadium
+
+**Open for developer investigation · Medium priority.** A returning visitor needs to check their saved
+itinerary at the ground. Even with the trip saved on the device, the page stayed blank for about five
+seconds on a compressed first load, then showed Home before the requested plan appeared.
+
+### Reproduce and verify
+
+Save a Wales trip for 13–20 October with England v Wales on 16 October. In the same browser, retain
+site data, throttle to 500 kbps and 400 ms latency, and open `/wireframes/experimental/frame.html?phone&view=plan`.
+Measure time to first visible feedback and to opening **Your plan**. Check the match and shortlist survive.
+Repeat with an empty browser cache, a warm cache and then no connection.
+
+| Local Chromium simulation at `a41703b4` | Time to open the plan |
+| --- | --- |
+| Regression server, uncompressed, no caching | 56.7 seconds |
+| Compressed, cold cache | 17.8–18.9 seconds |
+| Compressed, warm cache with one-hour freshness in the test | 6.3 seconds |
+| Offline after a visit with the configured `no-cache` policy simulated locally | Page failed to open |
+
+### Questions for launch
+
+- What timings do we see on a real phone with deployed compression and cache settings? The local results are indicative only.
+- Can we show loading feedback immediately and open the saved itinerary directly without showing Home first?
+- Can the itinerary and match details become usable before imagery and other non-essential features load?
+
+Consider offline access separately as a future enhancement. For now, visitors can export matches to their
+calendar before travelling.
+
 ## What it holds (30 Nov 2026)
 
 - **Tokens** (14 Dec 2026, `v1/tokens.css`, loaded just before `v1/hifi.css`): colour, type, space and shape in one file, with a first layer named after the hi-fi Figma file's variables (`--rwc-*`) and set to today's values. Switching to hi-fi changes those values. See `docs/phase-2/tokens.md`.
