@@ -4,12 +4,19 @@
   'use strict';
   const url = new URL(location.href);
   const code = url.searchParams.get('p'), legacy = url.searchParams.get('plan');
-  if (!code && !legacy) return;
+  if (code === null && legacy === null) return;
   for (const key of ['p', 'plan', 'reset']) url.searchParams.delete(key);
   history.replaceState(history.state, '', url);
 
   function read(key) { return JSON.parse(localStorage.getItem(key) || 'null'); }
   let snapshot, current, shortlist;
+  try {
+    current = read('tp-pick-v1') || {};
+    shortlist = read('tp-liked-v1') || [];
+  } catch {
+    // Never import over an unreadable local plan.
+    current = null;
+  }
   try {
     if (code) {
       const hit = (read('tp-links-v1') || []).find(entry => entry && entry.c === code);
@@ -18,19 +25,17 @@
       const bytes = atob(legacy.replace(/-/g, '+').replace(/_/g, '/'));
       snapshot = JSON.parse(new TextDecoder().decode(Uint8Array.from(bytes, c => c.charCodeAt(0))));
     }
-    current = read('tp-pick-v1') || {};
-    shortlist = read('tp-liked-v1') || [];
-  } catch { return; }
+  } catch { snapshot = null; }
   const plan = snapshot && snapshot.p;
-  if (!plan || !Array.isArray(plan.picked) || !Array.isArray(plan.added || [])) return;
+  const unavailable = !current || !plan || !Array.isArray(plan.picked) || !Array.isArray(plan.added || []);
 
   function apply() {
     localStorage.setItem('tp-pick-v1', JSON.stringify(plan));
     if (snapshot.f) localStorage.setItem('tp-fc-v1', JSON.stringify(snapshot.f));
     else localStorage.removeItem('tp-fc-v1');
   }
-  const existing = current.trip || [current.picked, current.added, current.tickets, shortlist].some(a => a && a.length);
-  if (!existing) {
+  const existing = !current || current.trip || [current.picked, current.added, current.tickets, shortlist].some(a => a && a.length);
+  if (!unavailable && !existing) {
     apply();
     return;
   }
@@ -52,6 +57,27 @@
     const title = dialog.querySelector('h2'), note = dialog.querySelector('p');
     const details = dialog.querySelector('#shared-details');
     const keep = dialog.querySelector('#shared-keep'), use = dialog.querySelector('#shared-use');
+    if (unavailable) {
+      title.textContent = 'We couldn’t open this plan';
+      note.textContent = current && existing
+        ? 'Ask the person who shared it to send you a copy of their itinerary. Your own plan is still saved.'
+        : 'Ask the person who shared it to send you a copy of their itinerary, or start planning your own trip.';
+      details.remove();
+      keep.textContent = 'Go to Home';
+      use.textContent = existing ? 'Open my plan' : 'Start my own plan';
+      function go(view) {
+        dialog.close();
+        dialog.remove();
+        window.tpView.go(view);
+      }
+      keep.onclick = () => go('event');
+      use.onclick = () => go('plan');
+      dialog.onclose = () => dialog.remove();
+      dialog.showModal();
+      use.focus();
+      return;
+    }
+
     function line(text, tag = 'p') {
       const el = document.createElement(tag);
       el.textContent = text;
