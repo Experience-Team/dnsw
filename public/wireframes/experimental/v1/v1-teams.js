@@ -127,7 +127,7 @@
     // The trip: your days (from, to), where you are staying (base) and who is coming (party), each optional. Saved before
     // as a Visiting / local / not sure answer: a local becomes base local; not sure is dropped; days are kept
     // I'm a local is no longer offered (24 Nov): a saved local answer is dropped, as normTrip does with base 'local'
-    if (rec && rec.trip && typeof rec.trip === 'object') state.trip = normTrip({ from: rec.trip.from, to: rec.trip.to, base: rec.trip.base || (rec.trip.mode === 'local' ? 'local' : undefined), base2: rec.trip.base2, party: rec.trip.party });
+    if (rec && rec.trip && typeof rec.trip === 'object') state.trip = normTrip({ from: rec.trip.from, to: rec.trip.to, base: rec.trip.base || (rec.trip.mode === 'local' ? 'local' : undefined), base2: rec.trip.base2, moves: rec.trip.moves, party: rec.trip.party });
   } catch (e) { /* storage blocked: the picker still works, it just is not kept */ }
   // mode follows from the answers: local if staying is I'm a local, visiting once days are set; nothing else is assumed
   function normTrip(t) {
@@ -141,6 +141,12 @@
       if (more.length) o.base2 = more.join('|'); else delete o.base2;
     }
     if (!o.from || !o.to) { delete o.from; delete o.to; }
+    // One strictly interior changeover per pair of consecutive stays. Each stay needs a night.
+    if (o.from && o.base2 && Array.isArray(t.moves) && t.moves.length === o.base2.split('|').length &&
+        t.moves.every(function (date, i) {
+          return typeof date === 'string' && /^2027-(10-(0[1-9]|[12][0-9]|3[01])|11-(0[1-9]|1[0-3]))$/.test(date) &&
+            isoDay(date) > isoDay(i ? t.moves[i - 1] : o.from) && isoDay(date) < isoDay(o.to);
+        })) o.moves = t.moves.slice();
     o.mode = o.base === 'local' ? 'local' : o.from ? 'visiting' : undefined;
     return Object.keys(o).some(function (k) { return o[k]; }) ? o : null;
   }
@@ -2402,6 +2408,8 @@
     // The second place stays while the first is the same one, whoever sets the days or the party (27 Nov 2026)
     if (t && !('base2' in t) && state.trip && state.trip.base2 && t.base === state.trip.base) t = Object.assign({}, t, { base2: state.trip.base2 });
     var was = state.trip;
+    if (was && was.moves && t && !('moves' in t) && t.base === was.base && t.base2 === was.base2)
+      t = Object.assign({}, t, { moves: was.moves });
     state.trip = normTrip(t);
     var a = was || {}, b = state.trip || {};
     if (daysHook && (a.from !== b.from || a.to !== b.to)) daysHook(was);

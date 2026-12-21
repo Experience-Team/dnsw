@@ -1176,6 +1176,73 @@ test.describe('Phase 2: one current stay and one set of days', () => {
     expect(await page.evaluate(() => window.tpPicker.userMatches().map(m => m.key))).toContain('Sat 16 Oct|England v Wales');
   });
 
+  test('P15: optional stay dates guide sorting and never move existing activities', async ({ page }) => {
+    await toPlan(page);
+    const summary = page.locator('#v1-nar-s2').first();
+    const edit = summary.locator('[data-plan-moves]');
+    await expect(edit).toHaveCount(0);
+    await summary.locator('[data-go-stay]').first().click();
+    await page.locator('#tp-splace-sel').selectOption('Newcastle');
+    await page.locator('[data-dclose]').click();
+    await expect(edit).toHaveText('Add dates to your stays');
+    await page.locator('[data-bo-mood="All"]').click();
+    const idea = page.locator('[data-bo="syd-rocks-barangaroo"]').first();
+    await idea.locator('.v1-bo-main').click();
+    await expect(page.locator('#tp-pm')).toContainText('From Sydney CBD');
+    await expect(page.locator('#tp-pm')).toContainText('From Newcastle');
+    await page.keyboard.press('Escape');
+    await edit.click();
+    await expect(page.locator('[data-moves-save]')).toBeDisabled();
+    await page.locator('[data-swap-stay]').click();
+    await page.locator('[data-move-date]').selectOption('2027-10-17');
+    await page.locator('[data-moves-save]').click();
+    await expect(summary).toContainText('Newcastle (13 to 17 Oct)');
+    await page.goto('/wireframes/experimental/frame.html?phone&view=plan');
+    await expect(summary).toContainText('Sydney CBD (17 to 20 Oct)');
+    expect(await page.evaluate(() => {
+      const tp = window.tpPicker;
+      return tp.narKit.goRoute(tp.userMatches().find(m => m.key.includes('England v Wales')).f).from;
+    })).toBe('Newcastle');
+    await page.locator('[data-bo-mood="All"]').click();
+    await idea.locator('[data-bo-plus]').click();
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#v1-bd [data-open="sort"]').click();
+    await expect(page.locator('.v1-so-fh')).toContainText('Mon 18 Oct');
+    await expect(page.locator('.v1-so-why')).toContainText('from Sydney CBD');
+    await page.locator('[data-so-put]').click();
+    await page.goto('/wireframes/experimental/frame.html?phone&view=plan');
+    await edit.click();
+    await page.locator('[data-move-date]').selectOption('2027-10-18');
+    await page.locator('[data-moves-save]').click();
+    await expect(summary).toContainText('overlaps a day you move');
+    expect(await page.evaluate(() => window.tpPicker.state.added.find(x => x.id === 'i:syd-rocks-barangaroo').day)).toBe('Mon 18 Oct');
+    await edit.click();
+    await page.locator('[data-moves-remove]').click();
+    await expect(edit).toHaveText('Add dates to your stays');
+    await expect(summary).not.toContainText('overlaps');
+  });
+
+  test('P15: three stays, cancellation and shorter trips', async ({ page }) => {
+    await toPlan(page);
+    await page.evaluate(() => window.tpPicker.setTrip({ ...window.tpPicker.state.trip, base2: 'Newcastle|Parramatta' }));
+    const edit = page.locator('#v1-nar-s2 [data-plan-moves]').first();
+    await edit.click();
+    await page.locator('[data-swap-stay="2"]').click();
+    await page.locator('[data-dclose]').click();
+    await edit.click();
+    await expect(page.locator('[data-move-date="0"]').locator('..')).toContainText('Newcastle');
+    await page.locator('[data-move-date="0"]').selectOption('2027-10-15');
+    await expect(page.locator('[data-move-date="1"] option[value="2027-10-15"]')).toHaveCount(0);
+    await page.locator('[data-move-date="1"]').selectOption('2027-10-18');
+    await page.locator('[data-moves-save]').click();
+    expect(await page.evaluate(() => [13, 14, 15, 17, 18].map(window.tpPicker.dayStays))).toEqual([
+      ['Sydney CBD'], ['Sydney CBD', 'Newcastle'], ['Newcastle'], ['Newcastle', 'Parramatta'], ['Parramatta']
+    ]);
+    await page.evaluate(() => window.tpPicker.setTrip({ ...window.tpPicker.state.trip, to: '2027-10-14' }));
+    await expect(edit).toHaveCount(0);
+    expect(await page.evaluate(() => window.tpPicker.state.trip.moves)).toBeUndefined();
+  });
+
   test('changing where you stay and your first day leaves no trace of the old ones', async ({ page }) => {
     await page.addInitScript(() => { window.__shares = []; let v; Object.defineProperty(window, 'tpShare', { configurable: true, get: () => v, set(x) { v = x; const c = x.create; x.create = (s) => { window.__shares.push(s); return c(s); }; } }); });
     // Wales, 13 to 20 Oct, staying in Surry Hills (found through Find a place in NSW)

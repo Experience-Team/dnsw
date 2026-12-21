@@ -121,9 +121,9 @@
      times). Anything the day's morning, afternoon or All day blocks already hold is left out of the list above them. */
   function notInBlocks(ids) { return function (x) { return !(x.it && (x.it.slots || ids.indexOf(x.it.id) > -1)); }; }
   /* How far from where they stay: a straight line from the place nearer to it (the prototype's coordinates), marked in pink */
-  function distData(ll) {
+  function distData(ll, d) {
     if (!ll || !G || !K.placesOf().length) return null;
-    var s = K.ttStay(ll); if (!s || !s.label) return null;
+    var s = K.ttStay(ll, d); if (!s || !s.label) return null;
     return { gap: s.label, from: s.stay };
   }
   function itemTime(it, day) {
@@ -148,7 +148,7 @@
       }
       return { k: 'item', id: it.id, name: it.title, img: tp.imgSlug(it.title), open: sheet ? ['data-open', 'item:' + it.id] : ['data-dc-open', it.id],
         sub: (it.kindLabel || 'Added') + (tp.itemPlace(it) ? ' · ' + tp.itemPlace(it) : ''), time: itemTime(it, day),
-        dist: it.slots || it.idea ? null : distData(tp.itemLL ? tp.itemLL(it) : null),   // an idea's place line already gives its travel time
+        dist: it.slots || it.idea ? null : distData(tp.itemLL ? tp.itemLL(it) : null, day.d),   // an idea's place line already gives its travel time
         clash: clash, flash: flashIds.indexOf(it.id) > -1,
         move: { can: it.kind !== 'screening' && !(tp.evFixed && tp.evFixed(it)) }, card: !!sheet };   // Change day opens the move:<id> calendar (v1-third-half.js, 11 Dec 2026), not for an event on one day only (18 Dec 2026); in the sheet, a card with the ideas' menu
     }
@@ -157,11 +157,11 @@
     // place, Your matches, and the row offers where to watch it (9 Dec 2026, from testing)
     var km = /^(\d+):(\d+)(am|pm)$/.exec(f.k || ''), kmin = km ? ((+km[1] % 12) + (km[3] === 'pm' ? 12 : 0)) * 60 + +km[2] : null;
     var part = kmin === null ? '' : kmin >= 1080 ? 'Night' : kmin >= 720 ? 'Daytime' : 'Morning';   // the part of the day it kicks off in
-    if (x.k === 'tbd') return { k: 'tbd', name: x.name, ko: koSub(f), when: when, where: VN(f.v) + ', ' + f.p, dist: distData(tp.venueLL(f.v)), part: part };
+    if (x.k === 'tbd') return { k: 'tbd', name: x.name, ko: koSub(f), when: when, where: VN(f.v) + ', ' + f.p, dist: distData(tp.venueLL(f.v), day.d), part: part };
     var mt = (day.ms.concat(day.extra)).filter(function (q) { return q.f === f; })[0], key = mt ? mt.key : x.key || '', op = sheet ? ['data-open', 'match:' + key] : ['data-dc-match', key];
     if (x.go === 'no') return { k: 'not', name: x.name, open: op, when: when, place: f.a || f.p, far: !!x.far, part: part, flags: flags(f) };   // part: it sits in its own time (11 Dec 2026)
     return { k: 'match', name: x.name, open: op, ko: koSub(f), when: when, watch: x.k === 'watch', part: part, away: !!f.a, go: x.go === 'yes' ? 'yes' : '', flags: flags(f),
-      where: f.a ? 'Played in ' + f.a : VN(f.v) + ', ' + f.p, dist: f.a ? null : distData(tp.venueLL(f.v)), instead: f.a && x.k === 'gone' && key ? key : '' };
+      where: f.a ? 'Played in ' + f.a : VN(f.v) + ', ' + f.p, dist: f.a ? null : distData(tp.venueLL(f.v), day.d), instead: f.a && x.k === 'gone' && key ? key : '' };
   }
 
   /* ---------- The calendar ----------
@@ -785,7 +785,7 @@
         return '<li><span class="rb-map-n" aria-hidden="true">' + o.n + '</span><span class="rb-map-b"><button type="button" class="rb-map-t" data-open="' + esc(o.open) + '" aria-haspopup="dialog">' + esc(o.label) + '</button>' +
           (o.sub || o.parts.length ? '<span class="rb-map-k">' + esc([o.sub || '', o.parts.join(' and ').replace(/ and (.)/g, function (m, c) { return ' and ' + c.toLowerCase(); })].filter(Boolean).join(' \u00b7 ')) + '</span>' : '') + '</span></li>';
       }).join('') + '</ol>';
-      DS.far.filter(function (f) { return f.city; }).forEach(function (f) { h += '<p class="rb-map-far">' + esc(f.label) + ': <span class="provenance-gap">' + esc(tp.tripMapDay.farTime(f.ll)) + '</span> from ' + esc(K.placesOf()[0] || 'where you\u2019re staying') + '.</p>'; });
+      DS.far.filter(function (f) { return f.city; }).forEach(function (f) { h += '<p class="rb-map-far">' + esc(f.label) + ': <span class="provenance-gap">' + esc(tp.tripMapDay.farTime(f.ll, u.a)) + '</span> from ' + esc(tp.dayStays(u.a)[0] || 'where you\u2019re staying') + '.</p>'; });
       h += '</div>';
     }
     return h + '</li>';
