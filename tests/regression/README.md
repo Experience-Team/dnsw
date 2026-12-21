@@ -1,5 +1,7 @@
 # Prototype regression checks
 
+In CI, Playwright retries each failed behaviour test once in a fresh worker. Check **Passed on retry** in the job summary and inspect both attempts in the report. A second failure blocks the check. Local runs and screenshot checks have no automatic retries. Use `--retries=0` to measure first-attempt reliability in CI.
+
 Checks that a change to Version 1 (`public/wireframes/prototype-pick-your-team.html`, was Option C; Options A and B are archived, see `docs/archive-options-a-b.md`) has not broken another theme or state. Two suites: the behaviour tests run on every PR (`.github/workflows/regression.yml`), the screenshots once at the end of a session (`.github/workflows/screenshots.yml`, see below):
 
 - **Visual** (`visual.spec.js`): the screenshots compared pixel for pixel with the baselines in `__screenshots__/`.

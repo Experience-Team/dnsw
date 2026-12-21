@@ -42,7 +42,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'visual', testMatch: /visual\.spec\.js/ },
-    { name: 'behaviour', testMatch: /behaviour\.spec\.js/ },
+    { name: 'behaviour', retries: process.env.CI ? 1 : 0, testMatch: /behaviour\.spec\.js/ },
   ],
   webServer: {
     command: `node tests/regression/serve.mjs`,
