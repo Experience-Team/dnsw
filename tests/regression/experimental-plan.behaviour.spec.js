@@ -651,7 +651,7 @@ test.describe('Phase 2: Copy plan for a group chat (3 Dec 2026)', () => {
 
   // 10 Dec 2026, asked for: the link in the copied text is short, as the real site's would be. With no server, the plan is
   // kept in this browser under the code, so the link opens it here only; a code the browser does not know changes nothing
-  test('the plan link is a short code that opens the plan in the browser that made it, and an unknown code is ignored', async ({ page }) => {
+  test('the plan link is a short code that opens the plan in the browser that made it, and an unknown code offers recovery without changing the plan', async ({ page }) => {
     await toPlanWith(page, ['Wales'], 'Wed 13 Oct', 'Wed 20 Oct');
     await page.locator('#tp-tl-toggle').click();
     await page.locator('#tp-tl-share').click();
@@ -667,6 +667,9 @@ test.describe('Phase 2: Copy plan for a group chat (3 Dec 2026)', () => {
     expect(page.url()).not.toMatch(/[?&]p=/);                            // the code comes off the address
     const before = await page.evaluate(() => localStorage.getItem('tp-pick-v1'));
     await page.goto(link.replace(/p=[a-z0-9]{6}/, 'p=zzzzzz'));
+    await expect(page.getByRole('dialog', { name: 'We couldn’t open this plan' })).toBeVisible();
+    await page.getByRole('button', { name: 'Open my plan', exact: true }).click();
+    await expect(page.locator('#v1-nar-s1').first()).toContainText('Wed 13 Oct');
     expect(await page.evaluate(() => localStorage.getItem('tp-pick-v1'))).toBe(before);
     expect(page.url()).not.toMatch(/[?&]p=/);
   });
@@ -2109,4 +2112,26 @@ test.describe('P06: opening a shared itinerary over an existing plan', () => {
       await expect(modal).toHaveCount(0);
     });
   }
+});
+
+
+test('P82: a fresh browser can start planning from an unavailable short link', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/wireframes/experimental/frame.html?phone&p=abc123');
+  const dialog = page.getByRole('dialog', { name: 'We couldn’t open this plan' });
+  await expect(dialog).toContainText('share the plan as text');
+  await expect(page).not.toHaveURL(/[?&]p=/);
+  await dialog.getByRole('button', { name: 'Start my own plan' }).click();
+  await expect(page.locator('#tp-fc-h')).toHaveText('Which teams are you following?');
+  await page.reload();
+  await expect(dialog).toHaveCount(0);
+});
+
+test('P46: an unreadable older link offers a way home', async ({ page }) => {
+  await page.goto('/wireframes/experimental/frame.html?desktop&plan=bad');
+  const dialog = page.getByRole('dialog', { name: 'We couldn’t open this plan' });
+  await expect(dialog).toContainText('incomplete');
+  await dialog.getByRole('button', { name: 'Go to Home' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('#tp-home')).toBeVisible();
 });
