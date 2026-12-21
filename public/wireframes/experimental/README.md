@@ -118,6 +118,35 @@ Repeat with an empty browser cache, a warm cache and then no connection.
 Consider offline access separately as a future enhancement. For now, visitors can export matches to their
 calendar before travelling.
 
+## P21 future product tagging
+
+**Deferred pending investment.** Families need a way to find ideas that suit everyone travelling with them. DNSW does not currently have consistent product tags at this level. Keep the current release and setup questions unchanged. Revisit this if funding covers both collecting the information and keeping it current.
+
+### What visitors could do
+
+- **Find ideas with kids.** Offer an optional “With kids” filter while browsing. Show why an idea might suit the group. A workshop recommended for ages 8–12 might also require an adult to attend. Show both facts before someone adds it.
+- **Keep a rainy-day backup.** Let someone save an indoor alternative alongside an outdoor idea. For a wet afternoon before a match, suggest a nearby activity that fits the same gap, including travel to the stadium. Show any price difference and booking requirements. Keep the original in the plan until the visitor chooses to swap. A swap would leave external bookings untouched.
+- **Compare options without more setup.** Let visitors narrow ideas by cost, time or physical demands as needed. Show the details behind a match so people can judge suitability for themselves.
+
+### Product information worth exploring
+
+| Visitor question | Information to collect and maintain |
+| --- | --- |
+| Can the children join in? | Recommended ages, minimum age or height, adult supervision, pram access, changing facilities and family tickets. |
+| What if it rains or gets hot? | Indoor, covered or exposed areas, outdoor sections of the route, shade, weather closures and cancellation terms. |
+| What will it cost us? | Free entry or an indicative AUD range, per person or group, child and concession rates, compulsory extras, inclusions and date checked. |
+| How much effort is involved? | Fitness or skill level, distance, elevation gain, terrain, steps, time on foot, rest stops and equipment needed. |
+| Can everyone take part? | Step-free routes, accessible toilets, seating, sensory conditions, quiet sessions, captions and languages offered. |
+| Can we fit it in before kick-off? | Typical duration, opening days, last entry, fixed sessions, seasonal closures, location, public transport and walking time from the nearest stop. |
+| Do we need to plan ahead? | Booking lead time, group size limits, walk-in options, meeting point and operator contact. |
+| What else suits our group? | Interests, guided or self-guided options, food nearby, dietary options and space for groups. |
+
+### If funding becomes available
+
+Start with a sample of Sydney and Newcastle products. Check how many family searches return useful choices and how often an outdoor idea has a credible wet-weather alternative within the same time and travel limits. Include free and paid options. Use the gaps to estimate the cost of wider coverage.
+
+Agree definitions, a source, an owner and a review date for each field. Keep age restrictions separate from recommendations. Treat missing details as unknown. Never infer accessibility, child suitability or free entry from a missing value. Link to the operator for confirmation. Live availability, current prices and automatic weather alerts would need separate data sources.
+
 ## What it holds (30 Nov 2026)
 
 - **Tokens** (14 Dec 2026, `v1/tokens.css`, loaded just before `v1/hifi.css`): colour, type, space and shape in one file, with a first layer named after the hi-fi Figma file's variables (`--rwc-*`) and set to today's values. Switching to hi-fi changes those values. See `docs/phase-2/tokens.md`.

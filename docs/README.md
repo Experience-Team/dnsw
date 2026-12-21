@@ -25,6 +25,7 @@ The homepage must include social content. UX can change its placement and presen
 | `phase-1/content-model.md` | Phase 1's editorial content (articles, FAQs, At a glance) and every integration point (newsletter, share link, calendar, CMS and feeds). Fan zones and pubs are in the data contract, §22. |
 | `phase-1/tokens.md` | Phase 1's design tokens: the two layers (brand variables and roles), each group and what it is for, and what changes when the final visual design lands. Values live in `public/wireframes/v2/tokens.css`. Step 6 of the handoff plan. |
 | [Phase 2 shared itineraries](../public/wireframes/experimental/README.md#phase-2-shared-itineraries) | Developer handover for cross-device sharing, saved-plan protection and recovery (P05, P06, P82). |
+| [Phase 2 future product tagging](../public/wireframes/experimental/README.md#p21-future-product-tagging) | Deferred ideas for families, rainy-day backups, price guides and activity suitability (P21). |
 | [Phase 2 weak signal at the stadium](../public/wireframes/experimental/README.md#p51-weak-signal-at-the-stadium) | Open developer investigation into saved plan loading on slow mobile data (P51). |
 | `handovers/handover-phase-1-tightening-3-dec.md` | Phase 1 tightening and pill buttons, 3 Dec 2026 |
 | `product-data-contract.md` | The source of truth for every product page field: what exists in live data, what is a `gap` (fixtures only) and what is `unverified` (CLAUDE.md). |
