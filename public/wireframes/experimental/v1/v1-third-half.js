@@ -1880,7 +1880,12 @@
   tp.onDays(reflowDays);
   function ilLoad() { try { var a = JSON.parse(localStorage.getItem('tp-liked-v1') || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
   function ilSave() { try { localStorage.setItem('tp-liked-v1', JSON.stringify(ilLiked)); } catch (e) {} }
+  function resetShortlist() {
+    ilLiked = [];
+    try { localStorage.removeItem('tp-liked-v1'); } catch (e) {}
+  }
   var ilLiked = ilLoad(), ilMoving = false;
+  if (/[?&]reset\b/.test(location.search)) resetShortlist();
   // An idea that has gone on a day leaves the shortlist (the board and the plan's shortlist row both read it)
   function ilPrune() {
     var keep = ilLiked.filter(function (id) { var i = ideaOf(id); return !!i && !added(i.itemId || 'i:' + id); });
@@ -5200,6 +5205,7 @@
   tp.askRender = function () { render(true); }; // Option C: a step that borrows Your days or Where you're staying
   // Reset prototype (a reviewer tool): this section's own choices go back to a first visit too
   var resetBtn = document.getElementById('tp-reset');
+  if (resetBtn) resetBtn.addEventListener('click', resetShortlist, true);
   if (resetBtn) resetBtn.addEventListener('click', function () { closePm(); refineOpen = false; placeQ = ''; openSet = null; blkSig = ''; moreBlk = {}; moveOpen = null; openCard = null; askEditing = false; askDraft = null; askManual = false; askError = ''; seen = {}; whys = {}; render(true); });
   render(true);
 })();

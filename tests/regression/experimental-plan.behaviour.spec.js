@@ -479,6 +479,36 @@ test.describe('Phase 2: ideas, Choose a day and the waiting list', () => {
   // 17 Dec 2026 (Mopo, pile with a best fit): the pile is one row at the top of Your plan; Sort now opens Sort your ideas over the
   // plan, one card at a time with the day it fits best and why. A day in the calendar of their days picks another (again, its next free part), Put adds
   // it and the next card comes in, Later sends it to the back, Remove takes it out of the pile, and the last leaves All sorted
+  test('P85: reload keeps a mid-sort plan and viewer Reset clears Phase 2 alone', async ({ page }) => {
+    await toPlan(page);
+    await page.locator('[data-bo-mood="All"]').click();
+    await page.locator('[data-bo-plus="syd-byron-bay"]').first().click();
+    await page.locator('#tp-tl-toggle').click();
+    await page.locator('#v1-bd [data-open="sort"]').click();
+    await expect(page.locator('.v1-so-n')).toContainText('Byron');
+    await page.evaluate(() => localStorage.setItem('tp-away-v1', '[13]'));
+    // The reviewer rail is available in a wide viewer with the phone preview selected.
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/wireframes/prototype-pick-your-team.html?phase=2&review=phone');
+    await page.evaluate(() => localStorage.setItem('v2:tp-pick-v1', JSON.stringify({ picked: ['Japan'] })));
+    const read = () => page.evaluate(() => {
+      const get = key => JSON.parse(localStorage.getItem('exp:flow-c:' + key) || 'null');
+      const plan = get('tp-pick-v1');
+      return [plan.picked, plan.added.map(x => x.title), get('tp-liked-v1') || [], get('tp-away-v1') || [],
+        JSON.parse(localStorage.getItem('v2:tp-pick-v1')).picked];
+    });
+    await page.reload();
+    const phone = page.frameLocator('#sh-f3');
+    await expect(phone.locator('#v1-p-team')).toBeAttached();
+    expect(await read()).toEqual([['Wales'], ['England v Wales'], ['syd-byron-bay'], [13], ['Japan']]);
+    await page.locator('#sh-rail-reset').click();
+    const cleared = [[], [], [], [], ['Japan']];
+    await expect.poll(read).toEqual(cleared);
+    await page.reload();
+    await expect(phone.locator('#v1-p-team')).toBeAttached();
+    expect(await read()).toEqual(cleared);
+  });
+
   test('the pile is a row at the top of Your plan, and Sort your ideas puts each on a day', async ({ page }) => {
     await toPlan(page);
     await page.evaluate(() => ['tp-liked-v1', 'exp:tp-liked-v1', 'exp:flow-c:tp-liked-v1'].forEach((k) => localStorage.setItem(k, JSON.stringify(['syd-opera-house', 'syd-bondi-coogee', 'syd-night-rocks-pubs']))));
