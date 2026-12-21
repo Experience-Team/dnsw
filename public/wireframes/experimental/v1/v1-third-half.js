@@ -3851,17 +3851,15 @@
   // What the opener sits in (a day's block), so focus and the page can be held even when the opener itself is rebuilt
   function anchorOf(op) { var c = op && op.closest('[data-blk], [id]'); return !c ? null : c.dataset.blk ? '[data-blk="' + CSS.escape(c.dataset.blk) + '"]' : '#' + CSS.escape(c.id); }
   function dRange() { var t = trip() || {}; return t.from && t.to ? { a: tp.isoDay(t.from), z: tp.isoDay(t.to) } : null; }
-  /* The calendar marks two things only (26 Nov 2026): the person's own team's matches in NSW (an orange ring and dot), and the
-     later rounds in NSW (a diamond). Other teams' matches are not marked. With no team (Show every NSW match) every NSW pool
-     match is marked, as nothing is theirs yet. The later rounds always take the diamond. */
+  // NSW pool fixtures for the chosen teams, or all NSW fixtures in Every NSW match mode.
   function dMatches() {
-    var o = {}, src = tp.rugby() ? tp.allMatches() : tp.own() ? tp.userMatchesAll() : [];
+    var o = {}, src = tp.rugby() ? tp.allMatches() : tp.own() ? tp.dateFixtures() : [];
     src.forEach(function (m) { if (!m.f.a && !isKo(m.f)) (o[m.day] = o[m.day] || []).push(m); });
     return o;
   }
   /* ---------- Dates (26 Nov 2026): one range calendar, open by default: the first tap sets the first day, the second the last.
      The read-only strip above it was taken out the same day (it was noise beside the calendar, which marks the same matches). */
-  // The later rounds in NSW, by day: the diamond
+  // The later rounds in NSW, by day
   function koDays() {
     var o = {};
     tp.allMatches().forEach(function (m) { if (!m.f.a && isKo(m.f)) (o[m.day] = o[m.day] || []).push(m); });
@@ -4034,9 +4032,18 @@
     var days = calDays(cal), nb = cal.querySelector('.tp-cal-d[data-' + attr + '="' + to + '"]') || (to < d ? days[0] : days[days.length - 1]);
     if (nb && nb !== b) { setStop(cal, nb); nb.focus({ preventScroll: false }); }
   });
-  /* The later rounds (14 Dec 2026, round 2 testing): the grey line under each month went; the line above the calendar counts the
-     knockout matches in NSW inside the days, and one key under the calendar names the dot (placeholder copy) */
-  function calKey() { return '<p class="tp-cal-key"><span class="tp-cal-dot" aria-hidden="true"></span>' + (tp.rugby() ? 'Dot: a match in NSW that day' : 'Dot: one of your matches in NSW') + '</p>'; }
+  // P74. Use the fixture stage so the calendar and the full match details share one schedule.
+  function calMarks(pool, later) {
+    if (!pool.length && !later.length) return '';
+    var marks = pool.map(function (m) { return aoFlags(m.f); });
+    later.forEach(function (m) {
+      var stage = m.f.s.replace(/ (?:\(\d+\)|\d+)$/, '');
+      var short = { 'Round of 16': 'R16', 'Quarter-final': 'QF', 'Semi-final': 'SF', 'Bronze Final': 'Bronze' };
+      marks.push('<span>' + esc(short[stage] || stage) + '</span>');
+    });
+    return '<span class="tp-cal-marks" aria-hidden="true">' + marks.join('') + '</span>';
+  }
+  function calKey() { return '<p class="tp-cal-key">' + (tp.rugby() ? 'Flags show all NSW pool matches.' : 'Flags show your NSW pool matches.') + '</p>'; }
   function calMonth(y, mo, ms, sel, attr) {
     sel = sel === undefined ? dsel : sel; attr = attr || 'dday';
     var kd = koDays();
@@ -4055,7 +4062,7 @@
       var lbl = dayLabel(d) + (mm.length ? ', ' + mm.map(function (m) { return matchName(m.f); }).join(' and ') : '') +
         (oo.length ? ', later round in NSW: ' + oo.map(function (m) { return matchName(m.f); }).join(' and ') : '') +
         (sel && d === a ? ', first day' : '') + (z !== null && sel && d === z ? ', last day' : '');
-      h += can ? '<button type="button" class="tp-cal-d' + (oo.length ? ' is-ko' : mm.length ? ' is-match' : '') + (inMonth ? '' : ' is-other') + st + '" data-' + attr + '="' + d + '" aria-pressed="' + !!st + '" aria-label="' + esc(lbl) + '">' + dt.getUTCDate() + '</button>'
+      h += can ? '<button type="button" class="tp-cal-d' + (oo.length ? ' is-ko' : mm.length ? ' is-match' : '') + (inMonth ? '' : ' is-other') + st + '" data-' + attr + '="' + d + '" aria-pressed="' + !!st + '" aria-label="' + esc(lbl) + '">' + dt.getUTCDate() + calMarks(mm, oo) + '</button>'
         : '<span class="tp-cal-d is-off" aria-hidden="true">' + dt.getUTCDate() + '</span>';
     }
     return h + '</div></div>';

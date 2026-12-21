@@ -2339,3 +2339,24 @@ test('P46: an unreadable older link offers a way home', async ({ page }) => {
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('#tp-home')).toBeVisible();
 });
+
+test('P74: dates show NSW fixtures before attendance and keep the rounds after Reset', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto(URL);
+  await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+  for (const team of ['Fiji', 'Ireland']) await page.locator('.tp-card2:visible', { hasText: team }).first().click();
+  await page.getByRole('button', { name: /Next: your dates/ }).click();
+  const calendar = page.locator('#tp-ask .tp-cal');
+  const double = calendar.locator('[aria-label^="Mon 4 Oct"]');
+  await expect(double.locator('img')).toHaveCount(4);
+  await expect(calendar.locator('img')).toHaveCount(4);
+  await double.hover();
+  await expect(calendar.getByRole('tooltip')).toContainText('Ireland v Portugal');
+  await setDays(page, 'Sat 23 Oct', 'Sat 13 Nov');
+  await expect(calendar.locator('.is-ko[aria-pressed="true"]')).toHaveText([
+    '23R16', '24R16', '30QF', '31QF', '5SF', '6SF', '12Bronze', '13Final'
+  ]);
+  await page.locator('#tp-ask [data-act="clear"]').click();
+  await expect(calendar.locator('.is-ko .tp-cal-marks')).toHaveCount(8);
+  await expect(calendar.locator('[aria-pressed="true"]')).toHaveCount(0);
+});

@@ -1,17 +1,18 @@
 /* Version 1's dates (26 Nov 2026): the one range calendar (the read-only strip above it was removed the same day). Version 1 only; nothing here is in a shared file. Built by v1/v1-third-half.js (calMonth). */
 
-/* One mark and one band (11 Dec 2026, gestalt review: seven encodings needed a legend). Their match is the orange dot under the
-   day, bold, with no ring or tint; the days they are here are one soft band with rounded ends, the first and last days bold,
-   with no black discs; the later rounds are a quiet line under the month (.tp-cal-ko), not a diamond on each day. */
+/* Keep dates aligned across each week. A second fixture expands the whole row. */
+.tp-cal-g { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.tp-cal-d { height: auto; min-height: 44px; align-content: start; padding: 4px 0; line-height: 18px; }
+.tp-cal-d.is-match::after { content: none; }
+.tp-cal-marks { display: grid; justify-items: center; gap: 2px; font-size: 12px; font-weight: var(--fw-bold); line-height: 15px; pointer-events: none; }
+.tp-cal-marks .v1-ao-fl .tp-fl { width: 15px; height: 10px; object-fit: contain; }
 .tp-cal-d.is-match:not(.is-start):not(.is-end) { background-image: none; }
 .tp-cal-d.is-start, .tp-cal-d.is-end { color: var(--c-ink); background: var(--c-fill-soft); }
 .tp-cal-d.is-start::before, .tp-cal-d.is-end::before { content: none; }
 .tp-cal-d.is-start { border-radius: 18px 0 0 18px; }
 .tp-cal-d.is-end { border-radius: 0 18px 18px 0; }
 .tp-cal-d.is-start.is-end, .tp-cal-d.is-start:not(:has(~ .is-in, ~ .is-end)) { border-radius: 18px; }
-.tp-cal-d.is-start.is-match::after, .tp-cal-d.is-end.is-match::after { background: var(--c-accent); }
-.tp-cal-key { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: var(--fs-base); }   /* the dot's key, under the calendar (14 Dec 2026) */
-.tp-cal-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-accent); }
+.tp-cal-key { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: var(--fs-base); }
 .tp-days-pre { margin: calc(var(--space-2) * -1) 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }   /* Filled in around your team's matches */
 .v1-dm-card.is-out { opacity: .45; }   /* Your matches outside the days */
 .tp-out-row { margin: var(--space-3) 0 0; }   /* step 4: Staying outside of NSW under the search */
