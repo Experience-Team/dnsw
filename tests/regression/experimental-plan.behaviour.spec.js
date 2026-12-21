@@ -2360,3 +2360,54 @@ test('P74: dates show NSW fixtures before attendance and keep the rounds after R
   await expect(calendar.locator('.is-ko .tp-cal-marks')).toHaveCount(8);
   await expect(calendar.locator('[aria-pressed="true"]')).toHaveCount(0);
 });
+
+test('One shortlist keeps Drop Goal saves across reload and places each once', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await toPlan(page);
+  await page.evaluate(() => {
+    const item = { id: 'kick:the-rocks', kind: 'kick', title: 'The Rocks', day: '', unplaced: true, kick: { place: 'the-rocks' } };
+    window.sbPlay.save(item, true, item.id);
+    window.sbPlay.save(item, true, item.id);
+    window.tpPicker.shortlistToggle('syd-opera-house');
+    window.tpPicker.shortlistToggle('syd-bondi-coogee');
+  });
+  await page.goto('/wireframes/experimental/frame.html?phone&view=plan');
+  await page.locator('#tp-tl-toggle').click();
+  await expect(page.locator('#tp-tl-wait')).toBeHidden();
+  await expect(page.locator('#v1-pile-h')).toHaveText('3 ideas on your shortlist to sort');
+  await page.locator('.v1-pile-go').click();
+  await expect(page.locator('.v1-so-n')).toHaveText('The Rocks');
+  await page.locator('[data-so-put]').click();
+  await expect(page.locator('#v1-so-count')).toHaveText('2 left to sort');
+  const placed = () => page.evaluate(() => window.tpPicker.state.added.filter(it => it.id === 'kick:the-rocks').map(it => it.day));
+  expect(await placed()).toEqual([expect.stringContaining('Oct')]);
+  await page.reload();
+  await expect.poll(placed).toEqual([expect.stringContaining('Oct')]);
+  expect(await page.evaluate(() => window.tpPicker.shortlist().length)).toBe(2);
+  // Shrinking the stay to a full match day returns the place to the same queue.
+  const back = await page.evaluate(() => {
+    const tp = window.tpPicker;
+    tp.setTrip({ ...tp.state.trip, from: '2027-10-16', to: '2027-10-16' });
+    tp.addItem({ id: 'busy', title: 'Morning tour', kind: 'place', day: 'Sat 16 Oct',
+      slots: [{ d: 15, b: 'am' }, { d: 15, b: 'pm' }] }, true);
+    return tp.shortlist().filter(x => x.title === 'The Rocks').map(x => x.best);
+  });
+  expect(back).toEqual([null]);
+});
+
+test('One shortlist keeps an out-of-range watch party until removed', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await toPlan(page);
+  await page.evaluate(() => {
+    const item = { id: 'kick:wp-argentina-darling-harbour', kind: 'kick', title: 'Darling Harbour live site', day: '', unplaced: true };
+    window.sbPlay.save(item, true, item.id);
+    window.tpPicker.setTrip({ ...window.tpPicker.state.trip });
+  });
+  await page.locator('#tp-tl-toggle').click();
+  await page.locator('.v1-pile-go').click();
+  await expect(page.locator('.v1-so-fit')).toContainText('Only on Mon 4 Oct');
+  await expect(page.locator('[data-so-put]')).toHaveCount(0);
+  await page.locator('[data-so-rm]').click();
+  await expect(page.locator('#tp-pm-title')).toHaveText('All sorted');
+  expect(await page.evaluate(() => window.tpPicker.state.added.some(it => it.kind === 'kick'))).toBe(false);
+});

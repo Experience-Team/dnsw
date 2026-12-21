@@ -33,6 +33,11 @@ placeholder for approval. The annotations (`frame.html`) say how each part behav
   `v1/v1-third-half.js`): saved from anywhere except a day's own lists (the day's sheet and List rows still put an idea on
   that day). Home's map pins and towns, stadium sheets' match day places and article places reach it through
   `exMapAdd.pileList` (the where-the-matches layers master). One row at the top of the open plan, `#v1-bd`, with Sort now.
+- **Drop Goal and earlier undated saves** share that row. The game reads its saved buttons from `state.added`,
+  so an unscheduled record stays there with `unplaced` and one `saved:<id>` reference in the shortlist.
+  Placing it updates the original record. Removing it clears the game save too. The prototype allows half a day
+  for a place without a duration. Watch parties use the fixture date and kick-off period. If no suitable slot
+  exists, the idea stays on the shortlist. Clearing the itinerary keeps unscheduled saves.
 - **Sort your ideas** (`openPm('sort')`, `sortWhy`, `DAYTRIP_MAX` in `v1/v1-third-half.js`): one card at a time with its
   best-fit day and why, Put on, a calendar of the stay for another day, Day trip / 1 night / 2 nights for ideas of two
   days or more (Day trip only within 3 hours of the stay), Sort later (swipe left; swipe right brings the last card back),

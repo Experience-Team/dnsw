@@ -1733,7 +1733,7 @@
     }
     // Saved, not placed yet: what was added from the map before their days were set, waiting for a free day
     var tlWait = document.getElementById('tp-tl-wait');
-    if (tlWait) {
+    if (tlWait && !window.phase2Deal) {
       var wl = state.added.filter(function (it) { return it.unplaced; });
       // Kick destinations (Drop goal) wait here too but never go onto a day, so the prompt and its actions are only for
       // the others, and the kick saves get a line of their own (concepts-third-half.js, tp.waiting)
@@ -1918,9 +1918,10 @@
     if (next) next.focus({ preventScroll: true }); else { if (!tlCanvas.hasAttribute('tabindex')) tlCanvas.tabIndex = -1; tlCanvas.focus({ preventScroll: true }); }
   });
   tlClearBtn.addEventListener('click', function () {
-    document.getElementById('tp-cc-go').hidden = !state.added.length;
+    var hasItems = state.added.some(function (it) { return !it.unplaced; });
+    document.getElementById('tp-cc-go').hidden = !hasItems;
     document.getElementById('tp-cc-tickets').hidden = state.tickets.length <= tlClearGone().length;
-    document.getElementById('tp-cc-title').textContent = state.added.length ? 'What would you like to reset?' : 'Start over?';
+    document.getElementById('tp-cc-title').textContent = hasItems ? 'What would you like to reset?' : 'Start over?';
     stackOpen(tlCC, tlClearBtn);
     tlCC.querySelector('.tp-plan-btn').focus({ preventScroll: true }); // the safe choice has focus
   });
@@ -1938,11 +1939,11 @@
   function tlClearDo() {
     var prevAdded = state.added.slice(), prevTickets = state.tickets.slice();
     var gone = tlClearGone();
-    state.added = [];
+    state.added = state.added.filter(function (it) { return it.unplaced; });
     state.tickets = state.tickets.filter(function (x) { return gone.indexOf(x) < 0; });
     tlSel = -1; tlSelItem = null;
     save(); changed(); renderMatches();
-    var n = prevAdded.length;
+    var n = prevAdded.length - state.added.length;
     document.getElementById('tp-tl-cleared-text').textContent = 'Itinerary cleared.';
     tlCleared.hidden = false; tlClearSync();
     tlUndo.onclick = function () {
@@ -2372,14 +2373,20 @@
      (concepts-third-half.js) through window.tpPicker. Saved on this device with the picks. ---------- */
   function addItem(it, quiet) {
     it = bare(it);
-    if (state.added.some(function (x) { return x.id === it.id; })) return false;
+    var existing = state.added.find(function (x) { return x.id === it.id; });
+    if (existing) {
+      if (!window.phase2Deal || !existing.unplaced || !it.day) return false;
+      state.added[state.added.indexOf(existing)] = it;
+      save(); changed(); syncBar();
+      return true;
+    }
     // Saved with no team and no days (18 Nov): a thing tied to a date (a screening, a match day idea) waits with the
     // other saves until days are set; setting days puts it on its own date (concepts-third-half.js, slotSaved)
     if (!own() && !(state.trip && state.trip.from && state.trip.to) && it.kind !== 'match' && it.day && !it.unplaced) { it.fixed = it.day; it.day = ''; it.unplaced = true; }
     var firstSave = it.kind !== 'match' && !state.added.some(function (x) { return x.kind !== 'match'; }), barWas = tlOn;
     state.added.push(it); save(); changed(); syncBar();
     // The first save made while the plan bar is out of sight is confirmed where they are (check 11)
-    if (firstSave && !barWas && !tlOpen && !quiet) toast(it.title + (it.unplaced ? ' saved. It waits in your plan until you set your days.' : ' saved to your plan, ' + it.day + '.'), { label: 'Undo', fn: function () { if (state.added.indexOf(it) < 0) return; removeItem(it.id); say(it.title + ' removed from your plan.'); } });
+    if (firstSave && !barWas && !tlOpen && !quiet) toast(it.title + (it.unplaced ? ' saved to your shortlist.' : ' saved to your plan, ' + it.day + '.'), { label: 'Undo', fn: function () { if (state.added.indexOf(it) < 0) return; removeItem(it.id); say(it.title + ' removed from your plan.'); } });
     return true;
   }
   function removeItem(id) {
