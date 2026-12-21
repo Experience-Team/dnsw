@@ -67,6 +67,28 @@ placeholder for approval. The annotations (`frame.html`) say how each part behav
   trip map), `experimental-badge.behaviour.spec.js` (badge and What's new), `where-the-matches.behaviour.spec.js` (stadium
   sheet, Home map bookmark), `shared-components.behaviour.spec.js` (articles).
 
+## Phase 2 shared itineraries
+
+**Production expectation (P05).** A valid short link opens the itinerary as it was when shared, including on another
+device or in a browser that has never visited the site. The recipient gets an independent copy. Their edits leave the
+sender’s plan unchanged. Check this by sending a link from a laptop to a phone with no saved plan and comparing the
+dates, teams, stay, matches and activities.
+
+**Protect an existing plan (P06).** Show a read-only preview before making changes. **Keep my plan**, Escape or
+dismissing the preview preserves the recipient’s trip and shortlist. **Use this plan** opens a confirmation explaining
+what will be replaced and that the shortlist will be cleared. Only **Replace my plan** commits the change.
+
+**Recovery is exceptional (P82).** Show **We couldn’t open this plan** only when the itinerary cannot be retrieved,
+for example if the link is incomplete or the service is unavailable. Preserve any saved plan. Suggest asking the sender
+for a copy of the itinerary and offer **Go to Home** plus **Open my plan** or **Start my own plan**, as appropriate.
+A different device or an empty browser should never trigger recovery on its own in production.
+
+**Prototype limitation.** The [link generator](v1/v1-third-half.js) keeps the last 20 snapshots in the originating
+browser. The [link handler](v1/v1-shared-plan.js) looks up the six-character `?p=` code there. A fresh browser therefore
+shows recovery even for a valid code. Passing that recovery check leaves cross-device delivery (P05) unverified.
+See the [user path test matrix](../../../docs/testing/user-path-test-matrix.xlsx) and
+[planner regression tests](../../../tests/regression/experimental-plan.behaviour.spec.js).
+
 ## What it holds (30 Nov 2026)
 
 - **Tokens** (14 Dec 2026, `v1/tokens.css`, loaded just before `v1/hifi.css`): colour, type, space and shape in one file, with a first layer named after the hi-fi Figma file's variables (`--rwc-*`) and set to today's values. Switching to hi-fi changes those values. See `docs/phase-2/tokens.md`.
