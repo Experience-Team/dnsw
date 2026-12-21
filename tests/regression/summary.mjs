@@ -13,14 +13,15 @@ try { data = JSON.parse(readFileSync('test-results/results.json', 'utf8')); } ca
 }
 
 const rows = { visual: [], behaviour: [] };
-let passed = 0, failed = 0, flaky = 0, skipped = 0;
+const recovered = [];
+let passed = 0, failed = 0, skipped = 0;
 function walk(suite, path) {
   const here = suite.title && !suite.title.endsWith('.js') ? [...path, suite.title] : path;
   for (const s of suite.suites || []) walk(s, here);
   for (const spec of suite.specs || []) {
     for (const t of spec.tests || []) {
       if (t.status === 'skipped') { skipped++; continue; }
-      if (t.status === 'flaky') { flaky++; continue; }
+      if (t.status === 'flaky') { recovered.push([...here, spec.title].join(' · ')); continue; }
       if (t.status === 'expected') { passed++; continue; }
       failed++;
       const r = (t.results || []).at(-1) || {};
@@ -36,12 +37,13 @@ function walk(suite, path) {
 }
 for (const s of data.suites || []) walk(s, []);
 
+const flaky = recovered.length;
 const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const out = [MARK, screenshots ? '### Screenshot check' : '### Prototype regression checks', ''];
 if (!failed) {
   out.push(screenshots
     ? `All ${passed} screenshots match their baselines. Nothing to approve.`
-    : `All ${passed} smoke tests pass. Screenshots are checked once at the end of a session (Screenshot check workflow), not on each PR.`);
+    : `${passed} smoke test${passed === 1 ? '' : 's'} passed on the first attempt. Screenshots are checked once at the end of a session (Screenshot check workflow), not on each PR.`);
 } else {
   out.push(screenshots
     ? `**${failed} of ${passed + failed + flaky} screenshots changed** since the baselines were last approved.`
@@ -56,8 +58,13 @@ if (!failed) {
     rows.behaviour.forEach(([s, w]) => out.push(`| ${esc(s)} | ${esc(w)} |`));
     out.push('');
   }
-  out.push(
+  if (screenshots) out.push(
     artifact ? `Expected, actual and diff images for each one are in the [report](${artifact}) (download, unzip, open \`index.html\`).` : 'Expected, actual and diff images are in the run\'s report artifact.',
   );
 }
+if (flaky) {
+  out.push('', `#### Passed on retry (${flaky})`, '');
+  for (const title of recovered) out.push(`- ${esc(title)}`);
+}
+if (!screenshots && (failed || flaky) && artifact) out.push('', `[Download the report with all attempts](${artifact})`);
 console.log(out.filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n'));
