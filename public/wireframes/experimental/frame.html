@@ -62,30 +62,7 @@
     Storage.prototype[fn] = function (k) { var a = [].slice.call(arguments); if (own(String(k))) a[0] = P + k; return o.apply(this, a); };
   });
 })();</script>
-<script>(function () {
-  /* Copy link (Share and export options, 27 Nov 2026; a short sample link since 10 Dec 2026). A link ending ?p= and a short
-     code opens the plan this browser kept under that code when the link was copied (v1/v1-third-half.js, planLink: the
-     real site would keep it on a server, so the link would open anywhere). An older link ending ?plan=... still carries
-     its plan in the address. Either puts that plan in this browser, in place of any plan here, before anything reads it;
-     the code then comes off the address, so a refresh keeps later changes. A code this browser does not know, or a link
-     that can't be read, is ignored. */
-  try {
-    var pm = /[?&]plan=([A-Za-z0-9_-]+)/.exec(location.search), sm = /[?&]p=([a-z0-9]{6})(?=&|$)/.exec(location.search);
-    if (pm || sm) {
-      try {
-        var rec = null;
-        if (sm) { var all = JSON.parse(localStorage.getItem('tp-links-v1') || '[]'), hit = Array.isArray(all) ? all.filter(function (x) { return x && x.c === sm[1]; })[0] : null; rec = hit ? hit.r : null; }
-        else rec = JSON.parse(decodeURIComponent(escape(atob(pm[1].replace(/-/g, '+').replace(/_/g, '/')))));
-        if (rec && rec.p && typeof rec.p === 'object') {
-          localStorage.setItem('tp-pick-v1', JSON.stringify(rec.p));
-          if (rec.f && typeof rec.f === 'object') localStorage.setItem('tp-fc-v1', JSON.stringify(rec.f)); else localStorage.removeItem('tp-fc-v1');
-        }
-      } catch (e) {}
-      var u = new URL(location.href); u.searchParams.delete('plan'); u.searchParams.delete('p'); u.searchParams.delete('reset');
-      history.replaceState(history.state, '', u.pathname + u.search.replace(/=(?=&|$)/g, '') + u.hash);
-    }
-  } catch (e) {}
-})();</script>
+<script src="v1/v1-shared-plan.js"></script>
 <!-- One address, with every side control (the High fidelity switch and the test switches included). The low fidelity
      address without them was removed on 23 Nov; ?tools is still accepted, so old links work, but changes nothing.
      Theme: always high fidelity (low fidelity and its switch were removed on 29 Nov 2026; ?theme= is ignored, so old
