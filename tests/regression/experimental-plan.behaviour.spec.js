@@ -668,6 +668,7 @@ test.describe('Phase 2: Copy plan for a group chat (3 Dec 2026)', () => {
     const before = await page.evaluate(() => localStorage.getItem('tp-pick-v1'));
     await page.goto(link.replace(/p=[a-z0-9]{6}/, 'p=zzzzzz'));
     await expect(page.getByRole('dialog', { name: 'We couldn’t open this plan' })).toBeVisible();
+    await expect(page.locator('#shared-note')).toHaveText('Ask the person who shared it to send you a copy of their itinerary. Your own plan is still saved.');
     await page.getByRole('button', { name: 'Open my plan', exact: true }).click();
     await expect(page.locator('#v1-nar-s1').first()).toContainText('Wed 13 Oct');
     expect(await page.evaluate(() => localStorage.getItem('tp-pick-v1'))).toBe(before);
@@ -2119,7 +2120,7 @@ test('P82: a fresh browser can start planning from an unavailable short link', a
   await page.setViewportSize(PHONE);
   await page.goto('/wireframes/experimental/frame.html?phone&p=abc123');
   const dialog = page.getByRole('dialog', { name: 'We couldn’t open this plan' });
-  await expect(dialog).toContainText('share the plan as text');
+  await expect(dialog.locator('#shared-note')).toHaveText('Ask the person who shared it to send you a copy of their itinerary, or start planning your own trip.');
   await expect(page).not.toHaveURL(/[?&]p=/);
   await dialog.getByRole('button', { name: 'Start my own plan' }).click();
   await expect(page.locator('#tp-fc-h')).toHaveText('Which teams are you following?');
@@ -2130,7 +2131,7 @@ test('P82: a fresh browser can start planning from an unavailable short link', a
 test('P46: an unreadable older link offers a way home', async ({ page }) => {
   await page.goto('/wireframes/experimental/frame.html?desktop&plan=bad');
   const dialog = page.getByRole('dialog', { name: 'We couldn’t open this plan' });
-  await expect(dialog).toContainText('incomplete');
+  await expect(dialog.locator('#shared-note')).toHaveText('Ask the person who shared it to send you a copy of their itinerary, or start planning your own trip.');
   await dialog.getByRole('button', { name: 'Go to Home' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('#tp-home')).toBeVisible();

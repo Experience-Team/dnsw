@@ -59,9 +59,9 @@
     const keep = dialog.querySelector('#shared-keep'), use = dialog.querySelector('#shared-use');
     if (unavailable) {
       title.textContent = 'We couldn’t open this plan';
-      note.textContent = code
-        ? 'Short links only work in the browser that created them. Ask the sender to share the plan as text instead.'
-        : 'This link is incomplete or no longer works. Ask the sender to share the plan as text instead.';
+      note.textContent = current && existing
+        ? 'Ask the person who shared it to send you a copy of their itinerary. Your own plan is still saved.'
+        : 'Ask the person who shared it to send you a copy of their itinerary, or start planning your own trip.';
       details.remove();
       keep.textContent = 'Go to Home';
       use.textContent = existing ? 'Open my plan' : 'Start my own plan';
