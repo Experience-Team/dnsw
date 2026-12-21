@@ -93,7 +93,7 @@
     const items = (plan.added || []).filter(item => item && typeof item.title === 'string' && (!item.day || typeof item.day === 'string'));
     let heading;
     for (const item of items.sort((a, b) => day(a) - day(b))) {
-      const when = item.when || item.day || 'Saved, not placed yet';
+      const when = item.when || item.day || 'Shortlist';
       if (heading !== when) line(heading = when, 'h3');
       line([item.title, item.place].filter(Boolean).join(' · '));
     }

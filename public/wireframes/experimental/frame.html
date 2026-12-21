@@ -862,6 +862,7 @@ if (window.phase2Deal) {
 <script src="v1/v1-share-options.js"></script><!-- Share and export options: a copy of masters/share-options (3 Dec 2026) -->
 <script src="v1/ex-plan-day.js"></script><!-- one day of the plan: a copy of masters/plan-day (10 Dec 2026) -->
 <script src="v1/ex-match-sheet.js"></script><!-- a match's sheet: a copy of masters/match-sheet (14 Dec 2026) -->
+<script src="v1/drop-goal-v2/watch-parties.js"></script>
 <script src="v1/v1-third-half.js"></script>
 <script src="v1/v1-map.js"></script>
 <script src="v1/v1-trip-lines.js"></script><!-- the two opening sentences, one component for the plan page and the Your plan sheet (28 Nov 2026) -->
@@ -1100,6 +1101,7 @@ if (window.phase2Deal) {
     ] },
     { sel: "#v1-bd", title: "Your shortlist and Sort your ideas (17 to 18 Dec 2026)", points: [
       "The shortlist is where ideas wait without a day (Mopo, 17 Dec 2026: a pile with a best-fit day, not ideas placed for them). Saved from anywhere but a day\u2019s own lists: the board\u2019s bookmark, an idea\u2019s sheet (Add to your shortlist, then On your shortlist), Home\u2019s map pins and towns, the trip map, a stadium\u2019s Make more of match day, an article\u2019s Mentioned places, fan zones and pubs. A day\u2019s sheet and a List row still put an idea on that day, as the day was chosen there. Matches and one-day events are dated, so they go straight on the plan.",
+      "Drop Goal places join the same shortlist. A watch party stays tied to its fixture. If there is no room, the save stays on the shortlist.",
       "In the open plan the shortlist is one row at the top, above Calendar, List and Map: 3 ideas on your shortlist to sort, with Sort now. It shows only while something is on it.",
       "Sort your ideas shows one card at a time: the idea, its best-fit day and why (the room the day has left, anything near it that day and how far it is from where they stay), and Put on [day]. Or pick a different day is a calendar of the stay\u2019s days, each with its glass; days it can\u2019t go on are greyed. Remove from shortlist takes it out.",
       "Trip length (17 Dec 2026, Mopo: the days stepper confused): an idea of two days or more offers Day trip, 1 night or 2 nights, 1 night to start. Day trip is offered only within 3 hours of the stay and says it\u2019s a long day and a night is easier; 2 nights only where three whole days in a row are free. The same control is in Choose a day.",
@@ -1434,7 +1436,7 @@ if (window.phase2Deal) {
       "Minimal: image, title, type and one line on why it fits, plus a walking or transport time to the stadium.",
       "The reason line follows your answers: visiting with dates names the exact day.",
       "Tapping the card opens its details in a sheet: type, why it fits, getting there, hours that day and across the week, price, and Add to your shortlist with the bookmark (18 Dec 2026), which turns to On your shortlist.",
-      "Every mention of a place opens the same details, wherever it is tapped: cards, names in your plan, the map’s Nearby lists and Saved, not placed yet.",
+      "Every mention of a place opens the same details, wherever it is tapped: cards, names in your plan, the map’s Nearby lists and the shortlist.",
       "Opened from a day\u2019s own lists (the day\u2019s sheet, a List row) it says Add and puts the idea on that day, as the day was chosen there.",
       "Data: availability, pricing and distance_to_venue are gap fields (pink with Annotations on). The time to the stadium is fixture only and not in the contract.",
       "Not built yet: View full page, and an idea’s opening hours and price, only show with Annotations on."
@@ -1444,7 +1446,7 @@ if (window.phase2Deal) {
       "Open your plan opens the plan sheet.",
       "Copy plan copies it as plain text (matches with Sydney kick-offs, venues, what you added, your days), for notes or a message, as people keep plans outside the site. If copying is blocked, the text shows selected to copy by hand.",
       "Empty state: Pick your teams, which opens the team list in a sheet over the page. Picks are made there and the page behind updates without moving.",
-      "Places saved before days are set show in Saved, not placed yet, as in the plan.",
+      "Places saved before days are set appear on the shortlist.",
       "A clash is named here too, with Open your plan to move or remove it."
     ] },
 
@@ -1513,15 +1515,6 @@ if (window.phase2Deal) {
       "On, every interstate match shows on its day card marked To watch in NSW, not in your plan.",
       "They are not part of the plan: not counted, never a clash, and left out of Save & share. Adding one on its own makes it part of the plan.",
       "Remembered with the picks; Reset prototype clears it."
-    ] },
-    { sel: "#tp-tl-wait", title: "Saved, not placed yet", points: [
-      "Saving needs no team. With no team or no days, everything saved waits here in a dashed box, with its date where it has one.",
-      "With no team it asks: Add a team so these can be planned around their matches, with Add team and Set your days.",
-      "Setting days places them, team or not; picking a team alone moves nothing. When placed from the plan, each one glides up to its day. Undo puts them back.",
-      "One that cannot fit stays here with No free day fits this yet. Each has Remove.",
-      "Places added from Play wait here too, with their distance and route, but never go onto a day (a stop can be 1,150 km away and has no opening hours). One line says Places from Play stay here; plan a day there yourself.",
-      "Empty state: the box does not show.",
-      "Copy plan and Save & share list these the same way."
     ] },
     { sel: "#tp-tl-clear", title: "Reset plan", points: [
       "Clear my itinerary removes added matches and activities. Teams, dates, stays, days marked Away and the shortlist stay saved. Undo is available for six seconds.",
@@ -1595,7 +1588,7 @@ if (window.phase2Deal) {
       "A ring on the pitch under the ball closes as it falls and fills yellow while a kick would score. The copy names one cue: as it bounces.",
       "The call to act follows the taps: Tap to drop, Tap to kick, Kick now (yellow), then Kicked.",
       "A goal holds for two seconds, or until a tap, while the pitch moves in on the posts and the caption names the place.",
-      "Add on the result card is the filled button; once added it steps back to an outline. It goes into the plan as Saved, not placed yet. [n] added · Your plan closes the game and shows the Plan tab.",
+      "Add on the result card is the filled button; once added it steps back to an outline. The place joins the shortlist for sorting. [n] added · Your plan closes the game and shows the Plan tab.",
       "From the second goal the line at rest counts the places found and added."
     ] }
   ];

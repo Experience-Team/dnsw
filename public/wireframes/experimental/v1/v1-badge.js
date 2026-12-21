@@ -24,7 +24,7 @@
   tab.appendChild(badge);
   var num = badge.querySelector('.v1-nb-n'), sr = badge.querySelector('.visually-hidden');
 
-  function ids() { return tp.state.added.map(function (x) { return x.id; }); }
+  function ids() { return tp.state.added.filter(function (x) { return !x.unplaced; }).map(function (x) { return x.id; }); }
   // A team already counts once, even when several of its matches are saved.
   function teamFixture(id) {
     if (!window.phase2Deal || !id.startsWith('m:')) return false;

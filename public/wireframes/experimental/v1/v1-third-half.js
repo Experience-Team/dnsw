@@ -927,6 +927,7 @@
   // A real destination (§19) says how far it is in the page's own words, or that it is still to be confirmed
   var GET_TBC = (window.TP_WORDS || {}).gettingTbc || 'Getting there to be confirmed';
   function howLine(i) {
+    if (i.place) return i.area || '';
     if (i.sample) return ideaTT(i) || i.area;
     if (i.dest) return i.dest.travel || GET_TBC;
     if (i.car) return 'Car only, ' + mins(i.how.mins) + ' from ' + i.how.from + ' (no public transport)';
@@ -1639,7 +1640,16 @@
   }
   function sameChoice(a, b) { return !!a && !!b && a.d === b.d && !!a.opt === !!b.opt && (a.opt || a.ev || (a.slots && b.slots && a.slots[0].b === b.slots[0].b)); }
   function ilOptItem(i, c) { return { id: i.itemId || 'i:' + i.id, kind: 'place', ll: i.itemId ? i.ll : undefined, idea: i.kind, title: i.title, kindLabel: (i.dur || 'Idea') + ' · option', place: howLine(i), day: dayLabel(c.d), area: i.area, when: c.when + ' as an option', need: ilNeed(i), dur: i.dur, opt: true }; }
-  function ilItemFor(i, c) { return c.opt ? ilOptItem(i, c) : ilItem(i, c); }
+  function ilItemFor(i, c) {
+    var item = c.opt ? ilOptItem(i, c) : ilItem(i, c);
+    if (!i.saved) return item;
+    var placed = Object.assign({}, i.saved, item, { kind: i.saved.kind, place: i.saved.place || i.area });
+    delete placed.unplaced;
+    delete placed.nofit;
+    placed.fromShortlist = true;
+    if (i.fixed) placed.fixed = i.fixed;
+    return placed;
+  }
   /* Choose a day, as a calendar (30 Nov 2026): the stay's days in weeks, each with its morning and afternoon block, so what is free,
      busy or taken by a match reads at a glance. Tap a day to select it (a half day on a day with both blocks free then asks which),
      and Add on this day adds it there; a busy day is added as an option. */
@@ -1689,7 +1699,7 @@
      it, the sheet goes back to where Move was pressed, and a toast says where it landed (check 11). Placeholder copy. */
   var moveSel = null;
   function moveChoices(it) {
-    if (!it || it.kind === 'screening') return [];
+    if (!it || it.fixed || it.kind === 'screening') return [];
     if (it.slots) {
       var g = stayGrid(it.id); if (!g) return [];
       var need = itemNeed(it), cur = it.slots.map(function (x) { return x.d + x.b; }).join(), out = [];
@@ -1759,7 +1769,24 @@
      Katoomba), which can go in the shortlist since 17 Dec 2026 (Mopo: ideas from anywhere, maps included). A map place reads as an
      idea of its length: half a day, or a full day */
   var DEST_IDEAS = {};
+  // Drop Goal reads state.added to paint its saved buttons. Keep that record as the
+  // source of truth, and only store its position in the same queue as board ideas.
+  function savedIdea(id) {
+    var it = addedItem(id.slice(6));
+    if (!it || !it.unplaced) return null;
+    var party = (window.DG2Parties || []).find(function (p) { return 'kick:' + p.id === it.id; });
+    var fixed = party ? party.match.d : it.fixed;
+    var fixture = party && tp.allMatches().find(function (m) { return m.f.d === fixed && m.f.t === party.match.t; });
+    var time = fixture && kickMins(fixture.f.k);
+    var full = it.idea === 'day' || it.dur === 'Full day';
+    return { id: id, itemId: it.id, saved: it, fixed: fixed,
+      part: time == null ? '' : time >= 1080 ? 'ev' : time >= 720 ? 'pm' : 'am', title: it.title, place: true,
+      area: party ? party.match.t : it.area || it.place || '', ll: stopLLOf(it),
+      kind: full ? 'day' : 'half', dur: full ? 'Full day' : 'Half day',
+      kindName: party ? 'Watch party' : it.kindLabel || 'Place', img: it.title };
+  }
   function ideaOf(id) {
+    if (id.startsWith('saved:')) return savedIdea(id);
     var i = IDEAS.filter(function (x) { return x.id === id; })[0]; if (i) return i;
     if (DEST_IDEAS[id]) return DEST_IDEAS[id];
     /* An event on more than one of their days (18 Dec 2026, Mopo: a once-only event goes on the plan, one on several dates goes on
@@ -1909,7 +1936,7 @@
       if (lost) changes.push(lost + (lost === 1 ? ' match falls' : ' matches fall') + ' outside your new dates.');
     }
     var displaced = state.added.filter(function (it) {
-      if (it.unplaced || !/^(i|ap|fs|po|e):/.test(it.id)) return false;
+      if (it.unplaced || (!it.fromShortlist && !/^(i|ap|fs|po|e):/.test(it.id))) return false;
       if (!tp.inTrip(it)) return true;
       if (!it.slots || evOf(it)) return false;
       var g = stayGrid(it.id);
@@ -1920,6 +1947,15 @@
     });
     state.added = state.added.filter(function (it) { return displaced.indexOf(it) < 0; });
     displaced.forEach(function (it) {
+      if (it.fromShortlist) {
+        it.unplaced = true;
+        it.day = '';
+        delete it.slots;
+        delete it.when;
+        state.added.push(it);
+        returned++;
+        return;
+      }
       var id = it.id.replace(/^i:/, ''), idea = ideaOf(id), n = slotDays(it).length, g = stayGrid();
       if (!idea) { state.added.push(it); return; }
       var c = !idea.ev && g && ilFit(asLen(idea, n), g, n);
@@ -1949,8 +1985,15 @@
   if (/[?&]reset\b/.test(location.search)) resetShortlist();
   // An idea that has gone on a day leaves the shortlist (the board and the plan's shortlist row both read it)
   function ilPrune() {
-    var keep = ilLiked.filter(function (id) { var i = ideaOf(id); return !!i && !added(i.itemId || 'i:' + id); });
-    if (keep.length !== ilLiked.length) { ilLiked = keep; ilSave(); }
+    var keep = ilLiked.filter(function (id) {
+      var i = ideaOf(id);
+      return i && (i.saved || !added(i.itemId || 'i:' + id));
+    });
+    if (window.phase2Deal) state.added.forEach(function (it) {
+      var key = 'saved:' + it.id;
+      if (it.unplaced && !keep.includes(key)) keep.push(key);
+    });
+    if (keep.length !== ilLiked.length || keep.some(function (id, n) { return id !== ilLiked[n]; })) { ilLiked = keep; ilSave(); }
   }
   /* ---------- The board (17 Dec 2026) ----------
      The 3rd half tab, once the questions are answered: a board of ideas with no dates (Mopo, 17 Dec 2026). Moods along the top
@@ -1983,7 +2026,7 @@
   }
   function evOf(it) { var m = /^e:(.+)$/.exec(it && it.id || ''); return m ? BO.events.filter(function (e) { return e.id === m[1]; })[0] || null : null; }
   // An event on one day of their stay stays on it: no Change day (18 Dec 2026, Mopo). One on more can move, to its other dates only
-  tp.evFixed = function (it) { var e = evOf(it); return !!e && evDays(e).length < 2; };
+  tp.evFixed = function (it) { if (it.fixed) return true; var e = evOf(it); return !!e && evDays(e).length < 2; };
   var WDS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
   function evWhen(e) {
     var all = evAll(e), md = function (d) { var x = new Date(isoOf(d) + 'T00:00:00Z'); return x.getUTCDate() + ' ' + (x.getUTCMonth() === 9 ? 'Oct' : 'Nov'); };
@@ -2224,6 +2267,7 @@
      on that date and the rest moving with it (Day 1 of 2 dropped on Thu: Thu and Fri). Keys: '14ev' a part, '15d13' day 13
      to day 15. Its own place is left out of the grid, so a two-day idea can shift by one day */
   function bdTargets(it, day, span) {
+    if (it.fixed) return [];
     var g = it && it.slots ? stayGrid(it.id) : null; if (!g) return [];
     var need = it.need || itemNeed(it), rows = g.rows.filter(function (x) { return x.d >= span[0] && x.d <= span[1]; }), out = [];
     var cur = it.slots.map(function (x) { return x.d + x.b; }).join();
@@ -2389,7 +2433,7 @@
   tp.bdMoveTo = function (id, d, b) {
     var it = addedItem(id), g = stayGrid(id), row = g && g.rows.filter(function (x) { return x.d === d; })[0];
     tp.planLift = null;
-    if (!it || !it.slots || !row || !row[b] || row[b].s !== 'free') return false;
+    if (!it || it.fixed || !it.slots || !row || !row[b] || row[b].s !== 'free') return false;
     var c = { d: d, slots: [{ d: d, b: b }], when: whenAt(d, row[b]) };
     ilMoving = true; tp.removeItem(id); tp.addItem(Object.assign({}, it, { day: dayLabel(d), slots: c.slots, when: c.when })); ilMoving = false;
     render(true); renderBlk('[data-bd-it="' + CSS.escape(id + '@' + d) + '"]');
@@ -2410,6 +2454,7 @@
      still put an idea on that day, as the person chose the day there. Returns true when it went in */
   function pileToggle(id) {
     var i = ideaOf(id); if (!i) return null;
+    if (i.saved) { tp.removeItem(i.itemId); ilPrune(); return false; }
     var on = ilLiked.indexOf(id) < 0;
     ilLiked = on ? ilLiked.concat(id) : ilLiked.filter(function (x) { return x !== id; }); ilSave();
     boRedraw(null, ''); renderBlk(); notesRefresh();   // the maps' pins and the badge follow
@@ -2456,6 +2501,18 @@
   function sortDays(i, g) {
     // An event sorts onto its own dates in their days, whatever else is on them (it is only on then)
     if (i.ev) { var eds = evDays(i.ev); return g.rows.map(function (r) { return { d: r.d, cs: eds.indexOf(r.d) > -1 ? [{ d: r.d, when: dayLabel(r.d), ev: true }] : [] }; }); }
+    if (i.saved) {
+      var choices = ilAllCands(i, g);
+      return g.rows.map(function (r) {
+        var fits = (!i.fixed || i.fixed === dayLabel(r.d)) && openOn(i.saved, r.d);
+        if (i.part) {
+          var slot = r[i.part];
+          return { d: r.d, cs: fits && slot.s === 'free' && !slot.pre ?
+            [{ d: r.d, slots: [{ d: r.d, b: i.part }], when: dayLabel(r.d) }] : [] };
+        }
+        return { d: r.d, cs: fits ? choices.filter(function (c) { return c.d === r.d; }) : [] };
+      });
+    }
     var n = sortN(i, g), ii = asLen(i, n), free = n > 1 ? ilCands('two', g, n) : ilAllCands(ii, g), opts = free.length ? [] : ilChoices(ii, g, n).opts;
     return g.rows.map(function (r) {
       var on = free.filter(function (x) { return x.d === r.d; });
@@ -2466,6 +2523,7 @@
   function sortWhy(i, c, g) {
     var row = g.rows.filter(function (r) { return r.d === c.d; })[0], need = ilNeed(i), why, tt = ideaTT(i, c.d);
     if (moving(c.d)) tt = 'You move from ' + dayStays(c.d).join(' to ') + ' that day. ' + tt;
+    if (i.part) return 'This is when ' + i.area + ' is on.';
     if (i.ev) {
       var n = evDays(i.ev).length, pt = evPart(i.ev.times), p = row && pt ? row[pt] : null;
       return (!row ? 'A busy day' : !p || p.s === 'free' ? roomLine(row) : busyNote(row)) + '. It\u2019s on ' + numWord(n) + ' of your days, ' + i.ev.times + '.' + (trip().moves && tt ? ' ' + capFirst(tt) + '.' : '');
@@ -2488,6 +2546,10 @@
       return preferredDay(i, dates) || dates[0] || null; }
     var preferred = preferredDay(i, days.filter(function (x) { return x.cs.length; }).map(function (x) { return x.cs[0]; }));
     if (preferred) return preferred;
+    if (i.saved) {
+      var available = days.find(function (day) { return day.cs.length; });
+      return available ? available.cs[0] : null;
+    }
     var n = sortN(i, g), fit = ilNeed(i) === 'two' && n !== 2 ? null : ilFitFor(i, g);
     if (fit && (fit.slots || fit.opt)) return fit;
     var d = days.filter(function (x) { return x.cs.length; })[0];
@@ -2513,8 +2575,8 @@
     h += '<div class="v1-so-deck">' + (newTotal() > 1 ? '<span class="v1-so-under" aria-hidden="true"></span>' : '') + '<div class="v1-so-card v1-nw-card" data-nw="' + esc(it.id) + '">';
     h += '<div class="v1-nw-main"><span class="v1-nw-d" aria-hidden="true">' + (q ? '<small>' + esc(q.wd) + '</small><b>' + esc(q.n) + '</b><small>' + esc(q.mon) + '</small>' : '<b>\u2013</b>') + '</span>' +
       '<span class="v1-nw-t"><span class="v1-so-m">' + esc([it.kindLabel, it.place].filter(Boolean).join(' \u00b7 ')) + '</span><span class="v1-so-n">' + esc(it.title) + '</span></span></div>';
-    var fh = it.unplaced ? 'Saved, not on a day yet' : 'Already on ' + itemWhen(it);
-    var why = it.unplaced ? (it.fixed ? 'It goes on ' + it.fixed + ' once you set your days.' : 'It goes into a free day once you set your days.')
+    var fh = it.unplaced ? 'On your shortlist' : 'Already on ' + itemWhen(it);
+    var why = it.unplaced ? 'Choose a day with Sort now.'
       : dated ? (it.kind === 'match' ? 'Matches' : 'Events') + ' have a date, so they go straight onto their day. Nothing to sort.'
       : 'It went on a day with room for it. You can move it in Your plan.';
     h += '<div class="v1-so-fit"><p class="v1-so-fh">' + esc(fh) + '</p><p class="v1-so-why">' + esc(why) + '</p></div></div></div>';
@@ -2564,6 +2626,7 @@
       '<span class="v1-so-n">' + esc(i.title) + '</span><span class="v1-so-m">' + esc([i.place ? i.kindName : durL(i.dur), i.area && i.area !== 'City' ? i.area : ''].filter(Boolean).join(' \u00b7 ')) + '</span>' + (i.place ? '</div>' : '</button>');
     h += lenHtml(i, g, n, 'so');
     if (c) h += '<div class="v1-so-fit"><p class="v1-so-fh">' + (isBest ? 'Best fit: ' : '') + esc(c.when) + (c.opt ? ' as an option' : '') + '</p><p class="v1-so-why">' + esc(sortWhy(i, c, g)) + '</p></div>';
+    else if (i.saved) h += '<div class="v1-so-fit"><p class="v1-so-fh">' + (i.fixed ? 'Only on ' + esc(i.fixed) : 'No free time fits yet') + '</p><p class="v1-so-why">Keep it on your shortlist until you have room in your plan.</p></div>';
     else if (i.ev) h += '<div class="v1-so-fit"><p class="v1-so-fh">Not on during your days</p><p class="v1-so-why">It isn\u2019t on any of the days you\u2019re here now. Remove it, or change your days.</p></div>';
     else h += '<div class="v1-so-fit"><p class="v1-so-fh">Nothing fits yet</p><p class="v1-so-why">' + esc(ilReason(ilNeed(i), g, nightOnly(i))) + '. Make room in Your plan, or leave it for later.</p></div>';
     // Or choose another day: a calendar of only the days they're here (17 Dec 2026, Mopo: the chips read as a date picker), drawn as
@@ -2608,7 +2671,7 @@
   function renderBlk(focusSel) {
     if (!bdEl) return;
     var g = IDEAS.length ? stayGrid() : null;
-    if (!g) { bdEl.hidden = true; bdEl.innerHTML = ''; return; }
+    if (!g && !window.phase2Deal) { bdEl.hidden = true; bdEl.innerHTML = ''; return; }
     var lk = pileHtml();
     bdEl.hidden = !lk; bdEl.innerHTML = lk;
     // The day rows (v1-plan.js) hold the blocks: draw them again, then put focus back on the copy in the list
@@ -3212,7 +3275,7 @@
     h += '<p class="cn-pp-venue provenance-gap">' + esc(p.area) + ' \u00b7 near ' + esc(near) + '</p>';
     h += '<h3 class="cn-pp-h">Practical details</h3><dl class="pl-option-facts cn-pp-facts">' +
       '<div><dt>Open</dt><dd><span class="provenance-gap">' + esc(poiDays(p)) + '</span></dd></div>' +
-      '<div><dt>On your plan</dt><dd>' + (!it ? 'Not yet' : it.unplaced ? 'Saved, not placed yet' + (stay() ? ': no free day fits it yet' : ': it goes into a free day once you set your days') : esc(it.day)) + '</dd></div></dl>';
+      '<div><dt>On your plan</dt><dd>' + (!it ? 'Not yet' : it.unplaced ? 'On your shortlist' : esc(it.day)) + '</dd></div></dl>';
     h += '<div class="tp-pm-acts"><button type="button" class="tp-pill tp-pm-add" data-pm-poi="' + esc(p.id) + '" aria-pressed="' + on + '"><span class="tp-pm-add-l">' + addLabel(on, on ? 'Added' : 'Add') + '</span><span class="visually-hidden">, ' + esc(p.title) + '</span></button>' +
       '<span class="tp-pm-full" role="link" aria-disabled="true">View full page</span><span class="tp-pm-soon">Not linked yet</span></div>' + outLinks({ title: p.title, where: p.area, outside: p.near === 'Newcastle Stadium', ll: p.ll }) + '</div>';
     return h;
@@ -3265,7 +3328,7 @@
     // else, opened by open, the page's own sheet)
     pileList: function () {
       return tp.shortlist ? tp.shortlist().map(function (x) {
-        var fs = /^fs:/.test(x.id), dest = !fs && !/^(ap|po|e):/.test(x.id) && !IDEAS.some(function (i) { return i.id === x.id; });
+        var fs = /^fs:/.test(x.id), dest = !fs && !/^(ap|po|e|saved):/.test(x.id) && !IDEAS.some(function (i) { return i.id === x.id; });
         return { id: x.id, k: fs ? 'spot' : dest ? 'idea' : '', ref: fs ? x.id.slice(3) : x.id, label: x.title, ll: x.ll, open: x.open };
       }) : [];
     },
@@ -3284,12 +3347,12 @@
     var on = mapOn(k, ref), inner = mapBtnInner(k, ref);
     [].forEach.call(document.querySelectorAll('[data-map-add="' + CSS.escape(v) + '"]'), function (x) { x.setAttribute('aria-pressed', on); x.innerHTML = inner; });
   });
-  /* Kick destinations (Drop goal, Stage 2, 21 Nov): places added from the game's card. They wait in Saved, not placed yet
+  /* Classic planner only (21 Nov): places added from the game's card. They wait in Saved, not placed yet
      like the map's saves but are never slotted onto a day: a stop can be 1,150 km away, has no opening hours, and is a
      trip rather than a stop on a day, so the person plans that day themselves. Only §18 fields (data contract): name
      (the title), distance_km and route. tp.waiting() is the saves that do go onto free days once days are set. */
   tp.waiting = function () { return state.added.filter(function (it) { return it.unplaced && it.kind !== 'kick'; }); };
-  tp.kicks = function () { return state.added.filter(function (it) { return it.kind === 'kick'; }); };
+  tp.kicks = function () { return state.added.filter(function (it) { return it.kind === 'kick' && it.unplaced; }); };
   // tp.kickLine and tp.KICK_NOTE come from concepts-teams.js (the plan bar lists these before this file loads)
   function slotDay(it, s) {
     var p = poiOf(it), open = function (d) { return openOn(it, d); };
@@ -3305,6 +3368,8 @@
     return null;
   }
   tp.slotSaved = function () {
+    // In the current planner only an explicit choice in Sort now places a save.
+    if (window.phase2Deal) { ilPrune(); return []; }
     var s = stay(), out = [];
     state.added.forEach(function (it) {
       if (!it.unplaced || it.kind === 'kick') return; // kick destinations are never slotted (see tp.waiting)
@@ -3324,6 +3389,7 @@
   };
   // An idea placed in blocks moves only to days with room for its length (its own blocks count as free), never over a match
   function slotMoves(it) {
+    if (it.fixed) return [];
     var g = stayGrid(it.id); if (!g) return [];
     var cur = it.slots.map(function (x) { return x.d + x.b; }).join();
     return ilCands(itemNeed(it), g, slotDays(it).length, nightOnly(it)).filter(function (c) { return c.slots.map(function (x) { return x.d + x.b; }).join() !== cur; });
@@ -3744,6 +3810,7 @@
     }
     if (later) { sortLater(i, 1); return; }
     if (rm) {
+      if (i.saved) tp.removeItem(i.itemId);
       sortSel = null; ilLiked = ilLiked.filter(function (x) { return x !== i.id; }); ilSave(); renderBlk(); boRedraw(null, '');
       said(i.title + ' taken off your shortlist.'); tp.say(i.title + ' taken off your shortlist.'); sortDraw(null, true);
     }
@@ -4336,7 +4403,7 @@
         tp.addItem(tp.poiItem(pp));
         var nu = addedItem('poi:' + pp.id);
         if (nu) planToast(nu.id, pp.title, true);
-        tp.say(!nu ? '' : nu.unplaced ? pp.title + ' saved, not placed yet. ' + (stay() ? 'No free day fits it yet.' : 'It goes into a free day once you set your days.') : pp.title + ' added to your plan on ' + nu.day + '.');
+        tp.say(!nu ? '' : nu.unplaced ? pp.title + ' saved to your shortlist.' : pp.title + ' added to your plan on ' + nu.day + '.');
       }
       pmBody.innerHTML = pmPoi(pp);
       var pf = pm.querySelector('[data-pm-poi]'); if (pf) pf.focus({ preventScroll: true });
@@ -4422,7 +4489,7 @@
       tp.flyToBar(b, fday);
       tp.addItem(Object.assign({}, it));
       var nuIt = addedItem(it.id);
-      tp.say(it.title + (nuIt && nuIt.unplaced ? ' saved to your plan. It goes on ' + it.day + ' once you set your days. ' : ' added to your plan on ' + it.day + '. ') + state.added.length + ' saved.');
+      tp.say(it.title + (nuIt && nuIt.unplaced ? ' saved to your shortlist. ' : ' added to your plan on ' + it.day + '. ') + state.added.length + ' saved.');
       planToast(it.id, it.title, true);
     }
   });
@@ -4486,14 +4553,14 @@
     // In a sheet the Save bar says it, where they acted (check 11): no toast as well
     if (F.open && !/^days/.test(F.root)) {
       var si0 = addedItem(id);
-      said(!on ? title + ' removed from your plan.' : si0 && si0.unplaced ? title + ' saved to your plan' + (si0.fixed ? '. It goes on ' + si0.fixed + ' once you set your days.' : ', not placed yet.') : title + ' added to your plan' + (si0 && si0.day ? ' on ' + si0.day : '') + '.');
+      said(!on ? title + ' removed from your plan.' : si0 && si0.unplaced ? title + ' saved to your shortlist.' : title + ' added to your plan' + (si0 && si0.day ? ' on ' + si0.day : '') + '.');
       return;
     }
     // An add is undone from its own toast (28 Nov 2026), where it used to point at the plan
     var it = addedItem(id), act = F.open ? null : { label: 'Undo', fn: function () { if (!addedItem(id)) return; tp.removeItem(id); tp.say(title + ' removed from your plan.'); } };
     if (!on) { tp.toast(title + ' removed from your plan.'); return; }
     if (!it) return;
-    if (it.unplaced) tp.toast(title + ' saved. It goes ' + (it.fixed ? 'on ' + it.fixed + ' once you set your days.' : 'into a free day once ' + (stay() ? 'one fits it.' : 'you set your days.')), act);
+    if (it.unplaced) tp.toast(title + ' saved to your shortlist.', act);
     else tp.toast(title + ' added to your plan, ' + it.day + '.', act);
   }
   /* Go to the day (11 Dec 2026, asked for), the toast after an idea is added, on its own: it takes them to the day an idea landed on. Drilled
@@ -4990,12 +5057,11 @@
         lines.push('- ' + sharedWhen(it) + ': ' + sharedTitle(it) + (itemPlace(it) ? ', ' + itemPlace(it) : '') + (it.matchName ? ' (for ' + it.matchName + ')' : ''));
       });
     }
+    if (waiting.length || kicks.length) lines.push('', 'Shortlist');
     if (waiting.length) {
-      lines.push('', 'Saved, not placed yet' + (stay() ? ' (no free day fits these yet):' : ' (they go into free days once you set your days):'));
       waiting.forEach(function (it) { lines.push('- ' + it.title + (itemPlace(it) ? ', ' + itemPlace(it) : '')); });
     }
     if (kicks.length) {
-      lines.push('', 'Saved, not placed yet, from ' + PLAY + ' (plan a day there yourself):');
       kicks.forEach(function (it) { var l = tp.kickLine(it); lines.push('- ' + it.title + (l ? ', ' + l : '')); });
     }
     if (things.length || waiting.length || kicks.length) lines.push('', 'Hours, prices and screenings are indicative in this prototype, not confirmed.');
@@ -5033,6 +5099,7 @@
       kw.map(function (it) { var l = tp.kickLine(it); return '<li>' + esc(it.title) + (l ? '<span>, ' + esc(l) + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
       (wait.length ? '<p class="tp-plan-wait-n">' + (stay() ? 'No free day fits ' + (wait.length === 1 ? 'this' : 'these') + ' yet: your free days are full, or ' + (wait.length === 1 ? 'it is' : 'they are') + ' closed on them. Change your days, or remove ' + (wait.length === 1 ? 'it' : 'them') + ' in your plan.' : 'Each goes into a free day once you set your days.') + '</p>' : '') +
       (kw.length ? '<p class="tp-plan-wait-n">' + esc(tp.KICK_NOTE) + '</p>' : '') + '</div>' : '';
+    if (window.phase2Deal) waitH = '';
     planBody.innerHTML = '<ul class="tp-plan-facts">' + facts.join('') + '</ul>' + waitH + (clash ? clash + '<p class="tp-plan-clash-how">Open your plan to move or remove it.</p>' : '') +
       '<div class="tp-plan-acts"><button type="button" class="tp-plan-btn tp-plan-btn--primary" data-plan="open">Open your plan</button>' +
       '<button type="button" class="tp-plan-btn" data-plan="copy">' + (copied ? 'Copied' : 'Copy plan') + '</button></div>' +
@@ -5073,8 +5140,8 @@
     });
     state.added.filter(tp.inTrip).forEach(function (it) {
       if (it.kind === 'match') return;
-      if (it.kind === 'kick') { var kl = tp.kickLine(it); rows.push({ at: 999, date: 'Not placed yet', time: '', what: it.title, kind: KIND.kick, where: kl, place: it.title, ll: stopLLOf(it), label: it.title, note: 'Saved from ' + PLAY }); return; }
-      if (it.unplaced) { rows.push({ at: 999, date: 'Not placed yet', time: '', what: it.title, kind: KIND[it.kind] || 'Place', where: itemPlace(it) || '', place: itemPlace(it) || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: 'Saved from the map' }); return; }
+      if (it.kind === 'kick' && it.unplaced) { var kl = tp.kickLine(it); rows.push({ at: 999, date: 'Shortlist', time: '', what: it.title, kind: KIND.kick, where: kl, place: it.title, ll: stopLLOf(it), label: it.title, note: 'Saved from ' + PLAY }); return; }
+      if (it.unplaced) { rows.push({ at: 999, date: 'Shortlist', time: '', what: it.title, kind: KIND[it.kind] || 'Place', where: itemPlace(it) || '', place: itemPlace(it) || '', ll: stopLLOf(it), label: labelOf(it), area: areaOf(it), note: 'Saved from the map' }); return; }
       var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
       var trip = it.kind === 'trip', c = trip && tp.clashes()[it.id];
       rows.push({ at: at, date: trip && it.nights ? spanLabel(it.start, it.start + it.nights) : it.day, time: '', what: it.title,
@@ -5161,7 +5228,7 @@
         note: 'Rugby World Cup 2027 match' + (f.s && f.t ? ', ' + f.s : '') + '. Kick-off is Sydney time.' + (hasTicket(m) ? ' You\u2019re going to this match.' : '') });
     });
     state.added.filter(tp.inTrip).forEach(function (it) {
-      if (it.kind === 'match' || it.kind === 'kick' || it.unplaced) return;
+      if (it.kind === 'match' || it.unplaced) return;
       var d = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return null; } })();
       if (d == null || isNaN(d) || d < 0 || d > 60) return;
       var trip = it.kind === 'trip', n = trip && it.nights ? it.nights : 0;
@@ -5200,7 +5267,7 @@
       ms.forEach(function (m) { var f = m.f; lines.push('\uD83C\uDFDF\uFE0F ' + f.d + ', ' + (f.k || TBC_L) + ' \u00B7 ' + matchName(f) + ' \u00B7 ' + VN(f.v)); });
     }
     state.added.filter(tp.inTrip).forEach(function (it) {
-      if (it.kind === 'match' || it.kind === 'kick' || it.unplaced) return;
+      if (it.kind === 'match' || it.unplaced) return;
       var at = it.start != null ? it.start : (function () { try { return tp.dayOf(it.day); } catch (e) { return 99; } })();
       var when = it.kind === 'trip' && it.nights ? spanLabel(it.start, it.start + it.nights) : sharedWhen(it);
       rows.push({ at: at, line: (it.kind === 'trip' ? '\uD83E\uDDF3 ' : '\uD83D\uDCA1 ') + when + ' \u00B7 ' + sharedTitle(it) });
@@ -5230,7 +5297,7 @@
       if (!r.ll || !MAPS) return;
       var k = r.at + '|' + MAPS.pt(r.ll); if (seen[k]) return; seen[k] = 1;
       var l = MAPS.place(r.ll, r.label);
-      out.push({ when: r.at >= 999 ? 'Not placed yet' : r.date, what: r.what, area: r.area, google: l.google, apple: l.apple });
+      out.push({ when: r.date, what: r.what, area: r.area, google: l.google, apple: l.apple });
     });
     return out;
   }
@@ -5255,7 +5322,7 @@
   /* ---------- Render: only when something it depends on changed ---------- */
   var sig = '', seen = {}, whys = {};
   function signature() {
-    return JSON.stringify([state.picked, state.notGoing, state.trip, state.added.map(function (x) { return x.id; }), state.tab, openSet, moreBlk, moveOpen, askEditing, askManual, askError, openCard, copied]);
+    return JSON.stringify([state.picked, state.notGoing, state.trip, state.added.map(function (x) { return [x.id, x.day]; }), state.tab, openSet, moreBlk, moveOpen, askEditing, askManual, askError, openCard, copied]);
   }
 
   function pickedHas(f) { if (tp.rugby()) { var k = f.d + '|' + (f.t || f.s); return state.added.some(function (it) { return it.kind === 'match' && it.key === k; }); } return !!f.t && f.t.split(' v ').some(function (n) { return state.picked.indexOf(n) > -1; }); } // no team: only the matches they picked on the Your matches question (9 Dec 2026)
