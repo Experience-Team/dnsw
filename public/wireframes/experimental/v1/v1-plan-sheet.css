@@ -142,9 +142,16 @@
 .pc-nm { display: none; }
 @media (min-width: 1024px) {
   .pv-device #tp-phone .tp-tl { width: calc(100% - var(--sbw, 0px) - 64px); }
+  /* Keep the collapsed bar wide, but size the open plan and its takeovers to the task. */
+  .pv-device #tp-phone .tp-tl.is-open { max-width: 56rem; }
   .pv-device #tp-phone .tp-tl-scrim { display: block; }
   /* The open plan's content keeps a reading width where it is text; the calendar takes the room */
-  .pv-device #tp-phone .tp-tl .tp-tl-device, .pv-device #tp-phone .tp-tl .rb-list { max-width: 48rem; }
+  .pv-device #tp-phone .tp-tl .tp-tl-device { max-width: 48rem; }
+  .pv-device #tp-phone .tp-tl-panel:has(.rb-list:not([hidden])) :is(.rb-list, .tp-tl-device, .tp-tl-clear) {
+    width: 100%;
+    max-width: 48rem;
+    margin-inline: auto;
+  }
   .pv-device #tp-phone .tp-tl-panel { padding-inline: var(--space-5); transition: padding-right .26s cubic-bezier(.2, .8, .2, 1); }
   .pv-device #tp-phone .tp-tl.has-side .tp-tl-panel { padding-right: calc(var(--side-w) + var(--space-5)); }
   /* Its foot's rule runs to the plan's edges, as the panel's padding is wider here (19 Dec 2026, polish review) */
@@ -263,8 +270,48 @@
 #tp-phone .tp-pm.is-take-root .tp-pm-back > svg { display: none; }
 #tp-phone .tp-pm.is-take-root .tp-pm-back::before { content: ""; position: static; inset: auto; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M12 7H2.5M6.5 3l-4 4 4 4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M12 7H2.5M6.5 3l-4 4 4 4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 @media (hover: hover) { #tp-phone .tp-pm.is-take-root .tp-pm-back:hover { background: var(--c-ink); color: var(--c-on-dark); } }
-/* On desktop the plan is almost the window's width: the deck keeps a reading width inside it */
-.pv-device #tp-phone .tp-pm.is-take .tp-pm-sort > :not(.v1-so-foot), .pv-device #tp-phone .tp-pm.is-take .v1-so-foot > * { width: 100%; max-width: 36rem; }
+/* The plan is full-screen on phones. Its opening measurement can outlive a resize. */
+@media (max-width: 1023px) {
+  .pv-device #tp-phone .cn-pp.tp-pm.tp-stack.is-take {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* Keep the plan's footprint and Back action while sorting. Give the idea and
+   its dates one shared reading width, including the pinned action row. */
+@media (min-width: 1024px) {
+  /* Match the plan’s fixed bottom inset even if its previous height is cached. */
+  .pv-device #tp-phone .cn-pp.tp-pm.tp-stack.is-take:has(.tp-pm-sort) {
+    bottom: 24px;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .tp-pm.is-take:has(.tp-pm-sort) .cn-bar,
+  .tp-pm.is-take .tp-pm-sort {
+    width: 100%;
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+  .tp-pm.is-take .v1-so-card:has(.v1-so-cal) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+  .tp-pm.is-take .v1-so-card:has(.v1-so-cal) > .v1-so-main {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+  .tp-pm.is-take .v1-so-card:has(.v1-so-cal) > :not(.v1-so-main) {
+    grid-column: 2;
+  }
+  .tp-pm.is-take .v1-so-card:has(.v1-so-cal) > .v1-so-main + * { margin-top: 0; }
+  .tp-pm.is-take .v1-so-foot-b { max-width: 36rem; margin-left: auto; }
+  .tp-pm.is-take .v1-so-foot-b:has(> :only-child) { margin-left: 0; }
+}
 
 /* Reset plan. Each explanation is part of the choice's tap target. */
 #tp-cc .tp-reset-choice {
