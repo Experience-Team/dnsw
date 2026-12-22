@@ -13,16 +13,15 @@
 
   // ADD: the page's Add button for a region, {id} its id (Phase 1's plan reads data-v2-add); empty where the plan keeps no regions
   var ADD = '__ADD__';
-  var REGIONS = [
-    { n: 'Blue Mountains', img: 'art-blue-mountains-three-sisters', url: 'https://www.visitnsw.com/destinations/blue-mountains', host: 'visitnsw.com', dest: 'syd-katoomba' },
-    { n: 'Hunter Valley', img: '172783_Audrey_Wilkinson_Pokolbin_DNSW_DT_0', url: 'https://www.visitnsw.com/destinations/hunter/hunter-valley', host: 'visitnsw.com', trip: 'trip-hunter', far: 'About 2 hours’ drive from Sydney, or 1 hour from Newcastle' },
-    { n: 'Central Coast', img: 'sydneycom_secret-beaches-in-sydney_1', url: 'https://www.visitnsw.com/destinations/central-coast', host: 'visitnsw.com', dest: 'syd-terrigal' },
-    { n: 'Port Stephens', img: 'coast-aerial', url: 'https://www.visitnsw.com/destinations/north-coast/port-stephens-area/nelson-bay', host: 'visitnsw.com', dest: 'ncl-nelson-bay', far: 'About 2 hours 45 minutes’ drive from Sydney, or 1 hour from Newcastle' },
-    { n: 'South Coast', img: 'Kiama', url: 'https://www.visitnsw.com/destinations/south-coast/kiama-area/kiama', host: 'visitnsw.com', dest: 'syd-kiama' },
-    { n: 'Lake Macquarie', img: 'sydneycom_water-activities-in-sydney_3', url: 'https://www.visitnsw.com/destinations/north-coast/lake-macquarie-area/warners-bay', host: 'visitnsw.com', dest: 'ncl-warners-bay', far: 'Just under 2 hours’ drive from Sydney, or 30 minutes from Newcastle' },
-    // From the FAQ answer on getting to matches (supplied copy): not a gap field
-    { n: 'Road trips in NSW', img: 'coast-headland', url: 'https://www.visitnsw.com/things-to-do/drives-and-road-trips', host: 'visitnsw.com', real: true, line: 'Turn the journey between Sydney and Newcastle into a road trip, with the Central Coast, Hunter Valley and more to discover along the way.' }
-  ];
+  var REGIONS = /* catalogue:region */[
+  {"n":"Blue Mountains","img":"art-blue-mountains-three-sisters","url":"https://www.visitnsw.com/destinations/blue-mountains","host":"visitnsw.com","dest":"syd-katoomba"},
+  {"n":"Hunter Valley","img":"172783_Audrey_Wilkinson_Pokolbin_DNSW_DT_0","url":"https://www.visitnsw.com/destinations/hunter/hunter-valley","host":"visitnsw.com","trip":"trip-hunter","far":"About 2 hours’ drive from Sydney, or 1 hour from Newcastle"},
+  {"n":"Central Coast","img":"sydneycom_secret-beaches-in-sydney_1","url":"https://www.visitnsw.com/destinations/central-coast","host":"visitnsw.com","dest":"syd-terrigal"},
+  {"n":"Port Stephens","img":"coast-aerial","url":"https://www.visitnsw.com/destinations/north-coast/port-stephens-area/nelson-bay","host":"visitnsw.com","dest":"ncl-nelson-bay","far":"About 2 hours 45 minutes’ drive from Sydney, or 1 hour from Newcastle"},
+  {"n":"South Coast","img":"Kiama","url":"https://www.visitnsw.com/destinations/south-coast/kiama-area/kiama","host":"visitnsw.com","dest":"syd-kiama"},
+  {"n":"Lake Macquarie","img":"sydneycom_water-activities-in-sydney_3","url":"https://www.visitnsw.com/destinations/north-coast/lake-macquarie-area/warners-bay","host":"visitnsw.com","dest":"ncl-warners-bay","far":"Just under 2 hours’ drive from Sydney, or 30 minutes from Newcastle"},
+  {"n":"Road trips in NSW","img":"coast-headland","url":"https://www.visitnsw.com/things-to-do/drives-and-road-trips","host":"visitnsw.com","real":true,"line":"Turn the journey between Sydney and Newcastle into a road trip, with the Central Coast, Hunter Valley and more to discover along the way."}
+]/* end catalogue */;
   /* far: how far it is where the destination page has no travel time, taken from its own summary (19 Dec 2026, Mopo: no "to be
      confirmed" on the page). Each region's line is the first sentence of its destination page's answer (concepts-destinations.js, read 22 Nov: contract section 19, gap
      fields, so marked in pink with Annotations on); the Hunter Valley has no page of its own in that data, so its line is the prototype's own */

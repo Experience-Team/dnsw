@@ -649,7 +649,7 @@
      place beyond the drawn map, run off the map's edge towards it with how far it is. It is the same map, lent to the sheet
      while the view shows and given back when it closes, so it pans, zooms and opens pins the same way. Drive times are rough
      (straight line, plus a fifth, at 90 km/h), sample. */
-  var mode = null, FAR_LL = { Brisbane: [-27.468, 153.028], Adelaide: [-34.928, 138.601], Melbourne: [-37.814, 144.963], Perth: [-31.951, 115.861], Townsville: [-19.259, 146.818] };
+  var mode = null, FAR_LL = /* catalogue:FAR_LL */{"Brisbane":[-27.468,153.028],"Adelaide":[-34.928,138.601],"Melbourne":[-37.814,144.963],"Perth":[-31.951,115.861],"Townsville":[-19.259,146.818]}/* end catalogue */;
   var PARTS = [['am', 'Morning'], ['pm', 'Daytime'], ['ev', 'Night']];
   function onMap(ll) { return !!ll && ll[1] > B.lon0 && ll[1] < B.lon1 && ll[0] > B.lat0 && ll[0] < B.lat1; }
   function baseLL(d) { var n = tp.dayStays(d == null && mode && !mode.all ? mode.d : d)[0]; return (n && G.places[n]) || G.places['Sydney CBD']; }

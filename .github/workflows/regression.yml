@@ -40,6 +40,8 @@ jobs:
           path: ~/.npm
           key: npm-${{ hashFiles('package-lock.json') }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check catalogue and prototype copies
+        run: npm run catalogue:check
       - name: Run the smoke tests
         id: run
         env:

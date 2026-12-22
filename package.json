@@ -14,6 +14,8 @@
     "test:report": "playwright show-report",
     "archive:restore": "node scripts/restore-archive.mjs",
     "archive:snapshot": "node scripts/archive-snapshot.mjs",
+    "catalogue:build": "node scripts/catalogue.mjs --write",
+    "catalogue:check": "node scripts/catalogue.mjs",
     "component:copy": "node scripts/component.mjs copy",
     "component:check": "node scripts/component.mjs check"
   },

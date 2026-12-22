@@ -1,4 +1,4 @@
-/* COPY of masters/fixtures/concepts-fixtures.js for Phase 2 (ex-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:c97cda1014f2 copy:c97cda1014f2 */
+/* COPY of masters/fixtures/concepts-fixtures.js for Phase 2 (ex-), made 2026-12-22 by npm run component:copy. Don't edit: change the master and copy again. master:c8c5e6e3b70c copy:c8c5e6e3b70c */
 /* Placeholder fixtures for the Concepts timeline: the 44 matches in the RWC page's fixture list
    (pages/rugby-world-cup.html, #rwc-fixtures), trimmed. d date, t teams (null for knockout matches not yet drawn),
    s stage, v venue, p precinct, k kick-off (Sydney time), a city when the match is outside NSW.
@@ -86,8 +86,7 @@ window.cnVenue = function (v) { return (window.cnVenueName && window.cnVenueName
    party: who it suits best, from the sheet's Best for (for ordering). No idea is car only (car: false), so the
    invented guided tour line no longer shows. */
 (function () {
-  var ALLP = ['solo', 'couple', 'friends', 'family'];
-  var out = [], opera = { id: 'syd-opera-house', title: 'Sydney Opera House', kind: 'half', city: 'sydney', how: { mode: 'Walk', from: 'Circular Quay', mins: null }, party: ALLP };
+  var out = [], opera = /* catalogue:opera */{"id":"syd-opera-house","title":"Sydney Opera House","kind":"half","city":"sydney","how":{"mode":"Walk","from":"Circular Quay","mins":null},"party":["solo","couple","friends","family"]}/* end catalogue */;
   (window.cnDestinations || []).forEach(function (d, k) {
     if (k === 2) out.push(opera);   // the user's four keep their order: Manly ferry, Bondi to Coogee walk, Sydney Opera House, The Rocks
     out.push({ id: d.id, title: d.title, kind: d.kind, city: d.city, dest: d, how: { mode: '', from: d.city === 'sydney' ? 'Sydney' : 'Newcastle', mins: null }, party: d.party });
@@ -102,19 +101,19 @@ window.cnVenue = function (v) { return (window.cnVenueName && window.cnVenueName
    simple rule so the prototype has a realistic mix (fan zones show every match; pubs about two in three; clubs about
    one in two), not real programming. The rule is in cnWatchVenues below. */
 (function () {
-  var V = [
-    ['Harbour Square Fan Zone', 'fan_zone', 'Sydney CBD', 'sydney'],
-    ['Foreshore Park Fan Zone', 'fan_zone', 'Newcastle', 'newcastle'],
-    ["The Tanner's Arms", 'pub', 'Inner West, Sydney', 'sydney'],
-    ['The Breakwater Hotel', 'pub', 'Eastern Suburbs, Sydney', 'sydney'],
-    ['The River Oak Hotel', 'pub', 'Parramatta', 'sydney'],
-    ['The Wattle Tree Inn', 'pub', 'North Shore, Sydney', 'sydney'],
-    ['The Coal Wharf Hotel', 'pub', 'Newcastle', 'newcastle'],
-    ['Westvale Rugby Club', 'club', 'Western Sydney', 'sydney'],
-    ['Headland Surf Life Saving Club', 'club', 'Northern Beaches, Sydney', 'sydney'],
-    ['Lakeside Leagues Club', 'club', 'Lake Macquarie', 'newcastle'],
-    ['Escarpment Bowls Club', 'club', 'Wollongong', 'sydney']
-  ];
+  var V = /* catalogue:watch */[
+  ["Harbour Square Fan Zone","fan_zone","Sydney CBD","sydney"],
+  ["Foreshore Park Fan Zone","fan_zone","Newcastle","newcastle"],
+  ["The Tanner's Arms","pub","Inner West, Sydney","sydney"],
+  ["The Breakwater Hotel","pub","Eastern Suburbs, Sydney","sydney"],
+  ["The River Oak Hotel","pub","Parramatta","sydney"],
+  ["The Wattle Tree Inn","pub","North Shore, Sydney","sydney"],
+  ["The Coal Wharf Hotel","pub","Newcastle","newcastle"],
+  ["Westvale Rugby Club","club","Western Sydney","sydney"],
+  ["Headland Surf Life Saving Club","club","Northern Beaches, Sydney","sydney"],
+  ["Lakeside Leagues Club","club","Lake Macquarie","newcastle"],
+  ["Escarpment Bowls Club","club","Wollongong","sydney"]
+]/* end catalogue */;
   var F = window.cnFixtures || [];
   window.cnWatchVenues = V.map(function (v, j) {
     var shows = [];
@@ -143,27 +142,17 @@ window.cnWatchSpots = [
    transit_minutes: NOT IN THE CONTRACT (it has km only, and notes that a walking or transit time can replace it later),
    fixture-only, preferred over km on the cards as agreed on 13 November 2026. Real listings, opening hours on the
    dates, distances and travel times are still needed. */
-(function () {
-  function week(opens, closes, days) { return (days || ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']).map(function (d) { return { day: d, opens: opens, closes: closes }; }); }
-  function rec(id, type, title, suburb, hours, pricing, venue, km, transit) {
-    return { id: id, type: type, title: title, address: { suburb: suburb, state: 'NSW' }, links: { website: '#', booking: null },
-      availability: { kind: 'opening_hours', opening_hours: hours }, pricing: pricing,
-      // Walking at about 5 km/h; transit only where it is too far to walk (approximate, indicative figures)
-      distance_to_venue: { venue_ref: venue, km: km, label: 'the stadium', walking_minutes: Math.max(1, Math.round(km * 12)), transit_minutes: transit || null } };
-  }
-  var free = { is_free: true, band: '' }, b1 = { is_free: false, band: '$' }, b2 = { is_free: false, band: '$$' };
-  window.cnThirdHalf = [
-    rec('ph-sa-cafe', 'food_and_drink', 'Armory Wharf Cafe', 'Sydney Olympic Park', week('07:00', '15:00'), b1, 'Stadium Australia', 2.2, 8),
-    rec('ph-sa-park', 'attraction', 'Brickpit Ring Walk', 'Sydney Olympic Park', week('06:00', '20:00'), free, 'Stadium Australia', 0.9),
-    rec('ph-sa-bar', 'food_and_drink', 'Waterview in Bicentennial Park', 'Sydney Olympic Park', week('16:00', '23:59', ['thu', 'fri', 'sat', 'sun']), b2, 'Stadium Australia', 1.6),
-    rec('ph-sfs-cafe', 'food_and_drink', 'Bourke Street Bakery', 'Surry Hills', week('06:30', '14:00'), b1, 'Sydney Football Stadium', 1.5),
-    rec('ph-sfs-gallery', 'attraction', 'White Rabbit Gallery', 'Chippendale', week('10:00', '17:00', ['tue', 'wed', 'thu', 'fri', 'sat', 'sun']), free, 'Sydney Football Stadium', 3.2, 15),
-    rec('ph-sfs-dining', 'food_and_drink', 'Entertainment Quarter', 'Moore Park', week('11:30', '23:00'), b2, 'Sydney Football Stadium', 0.8),
-    rec('ph-ncl-cafe', 'food_and_drink', 'Darby Street cafés', 'Cooks Hill', week('07:00', '14:30'), b1, 'Newcastle Stadium', 4.1, 15),
-    rec('ph-ncl-beach', 'attraction', 'Bathers Way', 'Newcastle', week('06:00', '19:00'), free, 'Newcastle Stadium', 6.0, 20),
-    rec('ph-ncl-bar', 'food_and_drink', 'Beaumont Street bars', 'Hamilton', week('15:00', '23:59', ['wed', 'thu', 'fri', 'sat', 'sun']), b2, 'Newcastle Stadium', 1.9)
-  ];
-})();
+window.cnThirdHalf = /* catalogue:product */[
+  {"id":"ph-sa-cafe","type":"food_and_drink","title":"Armory Wharf Cafe","address":{"suburb":"Sydney Olympic Park","state":"NSW"},"links":{"website":"#","booking":null},"availability":{"kind":"opening_hours","opening_hours":[{"day":"mon","opens":"07:00","closes":"15:00"},{"day":"tue","opens":"07:00","closes":"15:00"},{"day":"wed","opens":"07:00","closes":"15:00"},{"day":"thu","opens":"07:00","closes":"15:00"},{"day":"fri","opens":"07:00","closes":"15:00"},{"day":"sat","opens":"07:00","closes":"15:00"},{"day":"sun","opens":"07:00","closes":"15:00"}]},"pricing":{"is_free":false,"band":"$"},"distance_to_venue":{"venue_ref":"Stadium Australia","km":2.2,"label":"the stadium","walking_minutes":26,"transit_minutes":8}},
+  {"id":"ph-sa-park","type":"attraction","title":"Brickpit Ring Walk","address":{"suburb":"Sydney Olympic Park","state":"NSW"},"links":{"website":"#","booking":null},"availability":{"kind":"opening_hours","opening_hours":[{"day":"mon","opens":"06:00","closes":"20:00"},{"day":"tue","opens":"06:00","closes":"20:00"},{"day":"wed","opens":"06:00","closes":"20:00"},{"day":"thu","opens":"06:00","closes":"20:00"},{"day":"fri","opens":"06:00","closes":"20:00"},{"day":"sat","opens":"06:00","closes":"20:00"},{"day":"sun","opens":"06:00","closes":"20:00"}]},"pricing":{"is_free":true,"band":""},"distance_to_venue":{"venue_ref":"Stadium Australia","km":0.9,"label":"the stadium","walking_minutes":11,"transit_minutes":null}},
+  {"id":"ph-sa-bar","type":"food_and_drink","title":"Waterview in Bicentennial Park","address":{"suburb":"Sydney Olympic Park","state":"NSW"},"links":{"website":"#","booking":null},"availability":{"kind":"opening_hours","opening_hours":[{"day":"thu","opens":"16:00","closes":"23:59"},{"day":"fri","opens":"16:00","closes":"23:59"},{"day":"sat","opens":"16:00","closes":"23:59"},{"day":"sun","opens":"16:00","closes":"23:59"}]},"pricing":{"is_free":false,"band":"$$"},"distance_to_venue":{"venue_ref":"Stadium Australia","km":1.6,"label":"the stadium","walking_minutes":19,"transit_minutes":null}},
+  {"id":"ph-sfs-cafe","type":"food_and_drink","title":"Bourke Street Bakery","address":{"suburb":"Surry Hills","state":"NSW"},"links":{"website":"#","booking":null},"availability":{"kind":"opening_hours","opening_hours":[{"day":"mon","opens":"06:30","closes":"14:00"},{"day":"tue","opens":"06:30","closes":"14:00"},{"day":"wed","opens":"06:30","closes":"14:00"},{"day":"thu","opens":"06:30","closes":"14:00"},{"day":"fri","opens":"06:30","closes":"14:00"},{"day":"sat","opens":"06:30","closes":"14:00"},{"day":"sun","opens":"06:30","closes":"14:00"}]},"pricing":{"is_free":false,"band":"$"},"distance_to_venue":{"venue_ref":"Sydney Football Stadium","km":1.5,"label":"the stadium","walking_minutes":18,"transit_minutes":null}},
+  {"id":"ph-sfs-gallery","type":"attraction","title":"White Rabbit Gallery","address":{"suburb":"Chippendale","state":"NSW"},"links":{"website":"#","booking":null},"availability":{"kind":"opening_hours","opening_hours":[{"day":"tue","opens":"10:00","closes":"17:00"},{"day":"wed","opens":"10:00","closes":"17:00"},{"day":"thu","opens":"10:00","closes":"17:00"},{"day":"fri","opens":"10:00","closes":"17:00"},{"day":"sat","opens":"10:00","closes":"17:00"},{"day":"sun","opens":"10:00","closes":"17:00"}]},"pricing":{"is_free":true,"band":""},"distance_to_venue":{"venue_ref":"Sydney Football Stadium","km":3.2,"label":"the stadium","walking_minutes":38,"transit_minutes":15}},
+  {"id":"ph-sfs-dining","type":"food_and_drink","title":"Entertainment Quarter","address":{"suburb":"Moore Park","state":"NSW"},"links":{"website":"#","booking":null},"availability":{"kind":"opening_hours","opening_hours":[{"day":"mon","opens":"11:30","closes":"23:00"},{"day":"tue","opens":"11:30","closes":"23:00"},{"day":"wed","opens":"11:30","closes":"23:00"},{"day":"thu","opens":"11:30","closes":"23:00"},{"day":"fri","opens":"11:30","closes":"23:00"},{"day":"sat","opens":"11:30","closes":"23:00"},{"day":"sun","opens":"11:30","closes":"23:00"}]},"pricing":{"is_free":false,"band":"$$"},"distance_to_venue":{"venue_ref":"Sydney Football Stadium","km":0.8,"label":"the stadium","walking_minutes":10,"transit_minutes":null}},
+  {"id":"ph-ncl-cafe","type":"food_and_drink","title":"Darby Street cafés","address":{"suburb":"Cooks Hill","state":"NSW"},"links":{"website":"#","booking":null},"availability":{"kind":"opening_hours","opening_hours":[{"day":"mon","opens":"07:00","closes":"14:30"},{"day":"tue","opens":"07:00","closes":"14:30"},{"day":"wed","opens":"07:00","closes":"14:30"},{"day":"thu","opens":"07:00","closes":"14:30"},{"day":"fri","opens":"07:00","closes":"14:30"},{"day":"sat","opens":"07:00","closes":"14:30"},{"day":"sun","opens":"07:00","closes":"14:30"}]},"pricing":{"is_free":false,"band":"$"},"distance_to_venue":{"venue_ref":"Newcastle Stadium","km":4.1,"label":"the stadium","walking_minutes":49,"transit_minutes":15}},
+  {"id":"ph-ncl-beach","type":"attraction","title":"Bathers Way","address":{"suburb":"Newcastle","state":"NSW"},"links":{"website":"#","booking":null},"availability":{"kind":"opening_hours","opening_hours":[{"day":"mon","opens":"06:00","closes":"19:00"},{"day":"tue","opens":"06:00","closes":"19:00"},{"day":"wed","opens":"06:00","closes":"19:00"},{"day":"thu","opens":"06:00","closes":"19:00"},{"day":"fri","opens":"06:00","closes":"19:00"},{"day":"sat","opens":"06:00","closes":"19:00"},{"day":"sun","opens":"06:00","closes":"19:00"}]},"pricing":{"is_free":true,"band":""},"distance_to_venue":{"venue_ref":"Newcastle Stadium","km":6,"label":"the stadium","walking_minutes":72,"transit_minutes":20}},
+  {"id":"ph-ncl-bar","type":"food_and_drink","title":"Beaumont Street bars","address":{"suburb":"Hamilton","state":"NSW"},"links":{"website":"#","booking":null},"availability":{"kind":"opening_hours","opening_hours":[{"day":"wed","opens":"15:00","closes":"23:59"},{"day":"thu","opens":"15:00","closes":"23:59"},{"day":"fri","opens":"15:00","closes":"23:59"},{"day":"sat","opens":"15:00","closes":"23:59"},{"day":"sun","opens":"15:00","closes":"23:59"}]},"pricing":{"is_free":false,"band":"$$"},"distance_to_venue":{"venue_ref":"Newcastle Stadium","km":1.9,"label":"the stadium","walking_minutes":23,"transit_minutes":null}}
+]/* end catalogue */;
 
 /* GAP DATA, FIXTURE-ONLY: curated trips for "Around your matches" (free days between matches). A curated trip is NOT
    in the product data contract: it is a proposed record (docs/proposal-curated-trips.md), curated by the DNSW team
@@ -176,131 +165,40 @@ window.cnWatchSpots = [
    either an ATDW product reference (source 'atdw') or a custom DNSW product (source 'custom'), with the fields a
    card needs: title, type, suburb, open days and a price band. The trip's open days and price band are worked out
    from its stops (concepts-third-half.js), not written by hand. */
-(function () {
-  var ALL = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-  function stop(source, title, type, suburb, days, band, minutes) {
-    return { source: source, ref: source === 'atdw' ? 'atdw:placeholder-' + title.toLowerCase().replace(/[^a-z]+/g, '-') : null,
-      title: title, type: type, suburb: suburb, days: days || ALL, band: band || '', minutes_from_start: minutes || 0 };
-  }
-  // Stops shared by a place's overnight from Newcastle and its two nights from Sydney (3 Dec 2026)
-  var SEAL = [stop('atdw', 'Sugarloaf Point Lighthouse', 'attraction', 'Seal Rocks', ALL, '', 0),
-    stop('atdw', 'Lighthouse Beach', 'attraction', 'Seal Rocks', ALL, '', 5),
-    stop('atdw', 'Kembali Cafe', 'food_and_drink', 'Blueys Beach', ALL, '$', 35)];
-  var PORT = [stop('atdw', 'Tomaree Head Summit Walk', 'attraction', 'Shoal Bay', ALL, '', 0),
-    stop('atdw', 'Imagine Cruises (dolphin watch)', 'tour', 'Nelson Bay', ALL, '$$', 10),
-    stop('atdw', 'Little Beach Boathouse', 'food_and_drink', 'Nelson Bay', ['tue', 'wed', 'thu', 'fri', 'sat', 'sun'], '$$$', 15)];
-  var ENTRANCE = [stop('atdw', 'Norah Head Lighthouse', 'tour', 'Norah Head', ALL, '$', 0),
-    stop('atdw', 'The Grant McBride Baths', 'attraction', 'The Entrance', ALL, '', 20),
-    stop('atdw', 'The Savoy', 'food_and_drink', 'Long Jetty', ALL, '$$', 25)];
-  window.cnTrips = [
-    { id: 'trip-blue-mountains', kind: 'day', title: 'Blue Mountains day out', region: 'Blue Mountains',
-      summary: 'Lookouts, a bushwalk and lunch in a mountain village, back by evening.', bases: ['sydney'],
-      travel: { sydney: { mode: 'train', minutes: 120 } },
-      stops: [stop('atdw', 'Echo Point lookout', 'attraction', 'Katoomba', ALL, '', 0),
-        stop('custom', 'Prince Henry Cliff Walk', 'attraction', 'Leura', ALL, '', 20),
-        stop('atdw', 'Leura Mall cafés', 'food_and_drink', 'Leura', ['wed', 'thu', 'fri', 'sat', 'sun', 'mon'], '$$', 25)] },
-    { id: 'trip-royal-np', kind: 'day', title: 'Royal National Park coast walk', region: 'Royal National Park',
-      summary: 'A coastal track, a swim spot and fish and chips by the water.', bases: ['sydney'],
-      travel: { sydney: { mode: 'train', minutes: 60 } },
-      stops: [stop('custom', 'The Coast Track', 'attraction', 'Royal National Park', ALL, '', 0),
-        stop('atdw', 'Bundeena village cafés', 'food_and_drink', 'Bundeena', ALL, '$', 30)] },
-    { id: 'trip-port-stephens', kind: 'day', title: 'Port Stephens bay day', region: 'Port Stephens',
-      summary: 'A dolphin cruise, the dunes and a beach lunch.', bases: ['newcastle'],
-      travel: { newcastle: { mode: 'car', minutes: 50 } },
-      stops: [stop('atdw', 'Nelson Bay dolphin cruise', 'tour', 'Nelson Bay', ['thu', 'fri', 'sat', 'sun', 'mon'], '$$', 0),
-        stop('atdw', 'Stockton Bight sand dunes tour', 'tour', 'Anna Bay', ALL, '$$', 25),
-        stop('custom', 'Shoal Bay beach', 'attraction', 'Shoal Bay', ALL, '', 15)] },
-    { id: 'trip-lake-macquarie', kind: 'day', title: 'Lake Macquarie by bike', region: 'Lake Macquarie',
-      summary: 'A flat lakeside ride with a café at each end.', bases: ['newcastle'],
-      travel: { newcastle: { mode: 'car', minutes: 30 } },
-      stops: [stop('atdw', 'Warners Bay bike hire', 'hire', 'Warners Bay', ['fri', 'sat', 'sun', 'mon', 'tue'], '$', 0),
-        stop('custom', 'Speers Point Park', 'attraction', 'Speers Point', ALL, '', 10)] },
-    /* From RWC_trip_planner_places.xlsx (3 Dec 2026): Longer trips and Stops, from the visitnsw.com and sydney.com pages,
-       with drive times checked in Google Maps on 3 Dec 2026. Seal Rocks leads, as asked: overnight from Newcastle, and two
-       nights from Sydney. Days marked Check in the sheet (not confirmed, or sources disagree) are left as every day:
-       Kembali Cafe, The Savoy, Bilpin Cider Co, the Byron Bay and Bellingen stops and Centennial Vineyards. */
-    { id: 'trip-seal-rocks-1n', kind: 'long', nights: 1, title: 'Seal Rocks overnight', region: 'Seal Rocks',
-      summary: 'Wild beaches and a lighthouse walk.', bases: ['newcastle'],
-      travel: { newcastle: { mode: 'car', minutes: 105 } },
-      stops: SEAL },
-    { id: 'trip-seal-rocks-2n', kind: 'long', nights: 2, title: 'Seal Rocks, 2 nights', region: 'Seal Rocks',
-      summary: 'Wild beaches and a lighthouse walk. No train or coach goes there, so drive.', bases: ['sydney'],
-      travel: { sydney: { mode: 'car', minutes: 190 } },
-      stops: SEAL },
-    { id: 'trip-hunter', kind: 'long', nights: 2, title: 'Hunter Valley, 2 nights', region: 'Hunter Valley',
-      summary: 'Cellar doors, a long lunch and a hot-air balloon at dawn.', bases: ['newcastle', 'sydney'], on_the_way: true,
-      travel: { newcastle: { mode: 'car', minutes: 50 }, sydney: { mode: 'car', minutes: 120 } },
-      stops: [stop('atdw', 'Pokolbin cellar doors', 'food_and_drink', 'Pokolbin', ['thu', 'fri', 'sat', 'sun', 'mon'], '$$', 0),
-        stop('atdw', 'Hunter Valley balloon flight', 'tour', 'Pokolbin', ALL, '$$$', 5),
-        stop('custom', 'Hunter Valley Gardens', 'attraction', 'Pokolbin', ALL, '', 15)] },
-    { id: 'trip-south-coast', kind: 'long', nights: 3, title: 'South Coast, 3 nights', region: 'South Coast',
-      summary: 'Blowholes, beaches and a whale-watching cruise, by train then car.', bases: ['sydney'],
-      travel: { sydney: { mode: 'train', minutes: 120 } },
-      stops: [stop('atdw', 'Kiama Blowhole', 'attraction', 'Kiama', ALL, '', 0),
-        stop('custom', 'Kiama Coast Walk', 'attraction', 'Kiama', ALL, '', 20),
-        stop('atdw', 'Jervis Bay whale-watching cruise', 'tour', 'Huskisson', ['fri', 'sat', 'sun', 'mon', 'tue', 'wed'], '$$', 70)] },
-    { id: 'trip-barrington', kind: 'long', nights: 1, title: 'Barrington Tops overnight', region: 'Barrington Tops',
-      summary: 'Rainforest walks and a night in the hills, an hour and a half from Newcastle.', bases: ['newcastle'],
-      travel: { newcastle: { mode: 'car', minutes: 95 } },
-      stops: [stop('custom', 'Barrington Tops rainforest walk', 'attraction', 'Barrington Tops', ALL, '', 0),
-        stop('atdw', 'Gloucester country pub', 'food_and_drink', 'Gloucester', ALL, '$', 30)] },
-    { id: 'trip-port-stephens-1n', kind: 'long', nights: 1, title: 'Port Stephens overnight', region: 'Port Stephens',
-      summary: 'Dolphins, dunes and a summit walk.', bases: ['newcastle'],
-      travel: { newcastle: { mode: 'car', minutes: 60 } },
-      stops: PORT },
-    { id: 'trip-port-stephens-2n', kind: 'long', nights: 2, title: 'Port Stephens, 2 nights', region: 'Port Stephens',
-      summary: 'Dolphins, dunes and a summit walk.', bases: ['sydney'],
-      travel: { sydney: { mode: 'car', minutes: 150 } },
-      stops: PORT },
-    { id: 'trip-the-entrance-1n', kind: 'long', nights: 1, title: 'The Entrance overnight', region: 'The Entrance',
-      summary: 'Ocean baths and a lakeside night out.', bases: ['newcastle'], on_the_way: true,
-      travel: { newcastle: { mode: 'car', minutes: 75 } },
-      stops: ENTRANCE },
-    { id: 'trip-the-entrance-2n', kind: 'long', nights: 2, title: 'The Entrance, 2 nights', region: 'The Entrance',
-      summary: 'Ocean baths and a lakeside night out.', bases: ['sydney'], on_the_way: true,
-      travel: { sydney: { mode: 'car', minutes: 90 } },
-      stops: ENTRANCE },
-    { id: 'trip-hawkesbury-2n', kind: 'long', nights: 2, title: 'Hawkesbury, 2 nights', region: 'Hawkesbury',
-      summary: 'Heritage towns, river views and cider.', bases: ['sydney'],
-      travel: { sydney: { mode: 'car', minutes: 60 } },
-      stops: [stop('atdw', 'Windsor Heritage Highlights walk', 'attraction', 'Windsor', ALL, '', 0),
-        stop('atdw', 'Vale of Avoca lookout', 'attraction', 'Grose Vale', ALL, '', 30),
-        stop('atdw', 'Bilpin Cider Co', 'food_and_drink', 'Bilpin', ALL, '$', 65)] },
-    { id: 'trip-byron-bay-2n', kind: 'long', nights: 2, title: 'Byron Bay, 2 nights', region: 'Byron Bay',
-      summary: 'Kayak with dolphins, then walk the cape. Best with a flight to Ballina Byron, 30 minutes from town.', bases: ['sydney'],
-      travel: { sydney: { mode: 'car', minutes: 470 } },
-      stops: [stop('atdw', 'Go Sea Kayak Byron Bay', 'tour', 'Byron Bay', ALL, '$$', 0),
-        stop('atdw', 'Walgun Cape Byron walking track', 'attraction', 'Byron Bay', ALL, '', 10),
-        stop('atdw', 'Three Blue Ducks at The Farm', 'food_and_drink', 'Ewingsdale', ALL, '$$', 25)] },
-    { id: 'trip-bellingen-2n', kind: 'long', nights: 2, title: 'Bellingen, 2 nights', region: 'Bellingen',
-      summary: 'Rainforest walks and a night in the hills. Best with a flight to Coffs Harbour, then a 30-minute drive.', bases: ['sydney'],
-      travel: { sydney: { mode: 'car', minutes: 320 } },
-      stops: [stop('atdw', 'Bellingen Canoe Adventures', 'tour', 'Fernmount', ALL, '$$', 0),
-        stop('atdw', 'Old Butter Factory Cafe', 'food_and_drink', 'Bellingen', ALL, '$', 10),
-        stop('atdw', 'Skywalk lookout (Dorrigo Rainforest Centre)', 'attraction', 'Dorrigo Mountain', ALL, '', 55)] },
-    { id: 'trip-bowral-2n', kind: 'long', nights: 2, title: 'Bowral, 2 nights', region: 'Bowral',
-      summary: 'Cricket, cool-climate wine and waterfalls.', bases: ['sydney'],
-      travel: { sydney: { mode: 'car', minutes: 90 } },
-      stops: [stop('atdw', 'Bradman Museum', 'attraction', 'Bowral', ALL, '$$', 0),
-        stop('atdw', 'Centennial Vineyards', 'food_and_drink', 'Bowral', ALL, '$$', 10),
-        stop('atdw', 'Fitzroy Falls', 'attraction', 'Fitzroy Falls', ALL, '$', 40)] }
-  ];
-})();
+window.cnTrips = /* catalogue:trips */[
+  {"id":"trip-blue-mountains","kind":"day","title":"Blue Mountains day out","region":"Blue Mountains","summary":"Lookouts, a bushwalk and lunch in a mountain village, back by evening.","bases":["sydney"],"travel":{"sydney":{"mode":"train","minutes":120}},"stops":[{"source":"atdw","ref":"atdw:placeholder-echo-point-lookout","title":"Echo Point lookout","type":"attraction","suburb":"Katoomba","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":0},{"source":"custom","ref":null,"title":"Prince Henry Cliff Walk","type":"attraction","suburb":"Leura","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":20},{"source":"atdw","ref":"atdw:placeholder-leura-mall-caf-s","title":"Leura Mall cafés","type":"food_and_drink","suburb":"Leura","days":["wed","thu","fri","sat","sun","mon"],"band":"$$","minutes_from_start":25}]},
+  {"id":"trip-royal-np","kind":"day","title":"Royal National Park coast walk","region":"Royal National Park","summary":"A coastal track, a swim spot and fish and chips by the water.","bases":["sydney"],"travel":{"sydney":{"mode":"train","minutes":60}},"stops":[{"source":"custom","ref":null,"title":"The Coast Track","type":"attraction","suburb":"Royal National Park","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-bundeena-village-caf-s","title":"Bundeena village cafés","type":"food_and_drink","suburb":"Bundeena","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$","minutes_from_start":30}]},
+  {"id":"trip-port-stephens","kind":"day","title":"Port Stephens bay day","region":"Port Stephens","summary":"A dolphin cruise, the dunes and a beach lunch.","bases":["newcastle"],"travel":{"newcastle":{"mode":"car","minutes":50}},"stops":[{"source":"atdw","ref":"atdw:placeholder-nelson-bay-dolphin-cruise","title":"Nelson Bay dolphin cruise","type":"tour","suburb":"Nelson Bay","days":["thu","fri","sat","sun","mon"],"band":"$$","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-stockton-bight-sand-dunes-tour","title":"Stockton Bight sand dunes tour","type":"tour","suburb":"Anna Bay","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$","minutes_from_start":25},{"source":"custom","ref":null,"title":"Shoal Bay beach","type":"attraction","suburb":"Shoal Bay","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":15}]},
+  {"id":"trip-lake-macquarie","kind":"day","title":"Lake Macquarie by bike","region":"Lake Macquarie","summary":"A flat lakeside ride with a café at each end.","bases":["newcastle"],"travel":{"newcastle":{"mode":"car","minutes":30}},"stops":[{"source":"atdw","ref":"atdw:placeholder-warners-bay-bike-hire","title":"Warners Bay bike hire","type":"hire","suburb":"Warners Bay","days":["fri","sat","sun","mon","tue"],"band":"$","minutes_from_start":0},{"source":"custom","ref":null,"title":"Speers Point Park","type":"attraction","suburb":"Speers Point","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":10}]},
+  {"id":"trip-seal-rocks-1n","kind":"long","nights":1,"title":"Seal Rocks overnight","region":"Seal Rocks","summary":"Wild beaches and a lighthouse walk.","bases":["newcastle"],"travel":{"newcastle":{"mode":"car","minutes":105}},"stops":[{"source":"atdw","ref":"atdw:placeholder-sugarloaf-point-lighthouse","title":"Sugarloaf Point Lighthouse","type":"attraction","suburb":"Seal Rocks","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-lighthouse-beach","title":"Lighthouse Beach","type":"attraction","suburb":"Seal Rocks","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":5},{"source":"atdw","ref":"atdw:placeholder-kembali-cafe","title":"Kembali Cafe","type":"food_and_drink","suburb":"Blueys Beach","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$","minutes_from_start":35}]},
+  {"id":"trip-seal-rocks-2n","kind":"long","nights":2,"title":"Seal Rocks, 2 nights","region":"Seal Rocks","summary":"Wild beaches and a lighthouse walk. No train or coach goes there, so drive.","bases":["sydney"],"travel":{"sydney":{"mode":"car","minutes":190}},"stops":[{"source":"atdw","ref":"atdw:placeholder-sugarloaf-point-lighthouse","title":"Sugarloaf Point Lighthouse","type":"attraction","suburb":"Seal Rocks","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-lighthouse-beach","title":"Lighthouse Beach","type":"attraction","suburb":"Seal Rocks","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":5},{"source":"atdw","ref":"atdw:placeholder-kembali-cafe","title":"Kembali Cafe","type":"food_and_drink","suburb":"Blueys Beach","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$","minutes_from_start":35}]},
+  {"id":"trip-hunter","kind":"long","nights":2,"title":"Hunter Valley, 2 nights","region":"Hunter Valley","summary":"Cellar doors, a long lunch and a hot-air balloon at dawn.","bases":["newcastle","sydney"],"on_the_way":true,"travel":{"newcastle":{"mode":"car","minutes":50},"sydney":{"mode":"car","minutes":120}},"stops":[{"source":"atdw","ref":"atdw:placeholder-pokolbin-cellar-doors","title":"Pokolbin cellar doors","type":"food_and_drink","suburb":"Pokolbin","days":["thu","fri","sat","sun","mon"],"band":"$$","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-hunter-valley-balloon-flight","title":"Hunter Valley balloon flight","type":"tour","suburb":"Pokolbin","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$$","minutes_from_start":5},{"source":"custom","ref":null,"title":"Hunter Valley Gardens","type":"attraction","suburb":"Pokolbin","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":15}]},
+  {"id":"trip-south-coast","kind":"long","nights":3,"title":"South Coast, 3 nights","region":"South Coast","summary":"Blowholes, beaches and a whale-watching cruise, by train then car.","bases":["sydney"],"travel":{"sydney":{"mode":"train","minutes":120}},"stops":[{"source":"atdw","ref":"atdw:placeholder-kiama-blowhole","title":"Kiama Blowhole","type":"attraction","suburb":"Kiama","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":0},{"source":"custom","ref":null,"title":"Kiama Coast Walk","type":"attraction","suburb":"Kiama","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":20},{"source":"atdw","ref":"atdw:placeholder-jervis-bay-whale-watching-cruise","title":"Jervis Bay whale-watching cruise","type":"tour","suburb":"Huskisson","days":["fri","sat","sun","mon","tue","wed"],"band":"$$","minutes_from_start":70}]},
+  {"id":"trip-barrington","kind":"long","nights":1,"title":"Barrington Tops overnight","region":"Barrington Tops","summary":"Rainforest walks and a night in the hills, an hour and a half from Newcastle.","bases":["newcastle"],"travel":{"newcastle":{"mode":"car","minutes":95}},"stops":[{"source":"custom","ref":null,"title":"Barrington Tops rainforest walk","type":"attraction","suburb":"Barrington Tops","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-gloucester-country-pub","title":"Gloucester country pub","type":"food_and_drink","suburb":"Gloucester","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$","minutes_from_start":30}]},
+  {"id":"trip-port-stephens-1n","kind":"long","nights":1,"title":"Port Stephens overnight","region":"Port Stephens","summary":"Dolphins, dunes and a summit walk.","bases":["newcastle"],"travel":{"newcastle":{"mode":"car","minutes":60}},"stops":[{"source":"atdw","ref":"atdw:placeholder-tomaree-head-summit-walk","title":"Tomaree Head Summit Walk","type":"attraction","suburb":"Shoal Bay","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-imagine-cruises-dolphin-watch-","title":"Imagine Cruises (dolphin watch)","type":"tour","suburb":"Nelson Bay","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$","minutes_from_start":10},{"source":"atdw","ref":"atdw:placeholder-little-beach-boathouse","title":"Little Beach Boathouse","type":"food_and_drink","suburb":"Nelson Bay","days":["tue","wed","thu","fri","sat","sun"],"band":"$$$","minutes_from_start":15}]},
+  {"id":"trip-port-stephens-2n","kind":"long","nights":2,"title":"Port Stephens, 2 nights","region":"Port Stephens","summary":"Dolphins, dunes and a summit walk.","bases":["sydney"],"travel":{"sydney":{"mode":"car","minutes":150}},"stops":[{"source":"atdw","ref":"atdw:placeholder-tomaree-head-summit-walk","title":"Tomaree Head Summit Walk","type":"attraction","suburb":"Shoal Bay","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-imagine-cruises-dolphin-watch-","title":"Imagine Cruises (dolphin watch)","type":"tour","suburb":"Nelson Bay","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$","minutes_from_start":10},{"source":"atdw","ref":"atdw:placeholder-little-beach-boathouse","title":"Little Beach Boathouse","type":"food_and_drink","suburb":"Nelson Bay","days":["tue","wed","thu","fri","sat","sun"],"band":"$$$","minutes_from_start":15}]},
+  {"id":"trip-the-entrance-1n","kind":"long","nights":1,"title":"The Entrance overnight","region":"The Entrance","summary":"Ocean baths and a lakeside night out.","bases":["newcastle"],"on_the_way":true,"travel":{"newcastle":{"mode":"car","minutes":75}},"stops":[{"source":"atdw","ref":"atdw:placeholder-norah-head-lighthouse","title":"Norah Head Lighthouse","type":"tour","suburb":"Norah Head","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-the-grant-mcbride-baths","title":"The Grant McBride Baths","type":"attraction","suburb":"The Entrance","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":20},{"source":"atdw","ref":"atdw:placeholder-the-savoy","title":"The Savoy","type":"food_and_drink","suburb":"Long Jetty","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$","minutes_from_start":25}]},
+  {"id":"trip-the-entrance-2n","kind":"long","nights":2,"title":"The Entrance, 2 nights","region":"The Entrance","summary":"Ocean baths and a lakeside night out.","bases":["sydney"],"on_the_way":true,"travel":{"sydney":{"mode":"car","minutes":90}},"stops":[{"source":"atdw","ref":"atdw:placeholder-norah-head-lighthouse","title":"Norah Head Lighthouse","type":"tour","suburb":"Norah Head","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-the-grant-mcbride-baths","title":"The Grant McBride Baths","type":"attraction","suburb":"The Entrance","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":20},{"source":"atdw","ref":"atdw:placeholder-the-savoy","title":"The Savoy","type":"food_and_drink","suburb":"Long Jetty","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$","minutes_from_start":25}]},
+  {"id":"trip-hawkesbury-2n","kind":"long","nights":2,"title":"Hawkesbury, 2 nights","region":"Hawkesbury","summary":"Heritage towns, river views and cider.","bases":["sydney"],"travel":{"sydney":{"mode":"car","minutes":60}},"stops":[{"source":"atdw","ref":"atdw:placeholder-windsor-heritage-highlights-walk","title":"Windsor Heritage Highlights walk","type":"attraction","suburb":"Windsor","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-vale-of-avoca-lookout","title":"Vale of Avoca lookout","type":"attraction","suburb":"Grose Vale","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":30},{"source":"atdw","ref":"atdw:placeholder-bilpin-cider-co","title":"Bilpin Cider Co","type":"food_and_drink","suburb":"Bilpin","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$","minutes_from_start":65}]},
+  {"id":"trip-byron-bay-2n","kind":"long","nights":2,"title":"Byron Bay, 2 nights","region":"Byron Bay","summary":"Kayak with dolphins, then walk the cape. Best with a flight to Ballina Byron, 30 minutes from town.","bases":["sydney"],"travel":{"sydney":{"mode":"car","minutes":470}},"stops":[{"source":"atdw","ref":"atdw:placeholder-go-sea-kayak-byron-bay","title":"Go Sea Kayak Byron Bay","type":"tour","suburb":"Byron Bay","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-walgun-cape-byron-walking-track","title":"Walgun Cape Byron walking track","type":"attraction","suburb":"Byron Bay","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":10},{"source":"atdw","ref":"atdw:placeholder-three-blue-ducks-at-the-farm","title":"Three Blue Ducks at The Farm","type":"food_and_drink","suburb":"Ewingsdale","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$","minutes_from_start":25}]},
+  {"id":"trip-bellingen-2n","kind":"long","nights":2,"title":"Bellingen, 2 nights","region":"Bellingen","summary":"Rainforest walks and a night in the hills. Best with a flight to Coffs Harbour, then a 30-minute drive.","bases":["sydney"],"travel":{"sydney":{"mode":"car","minutes":320}},"stops":[{"source":"atdw","ref":"atdw:placeholder-bellingen-canoe-adventures","title":"Bellingen Canoe Adventures","type":"tour","suburb":"Fernmount","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-old-butter-factory-cafe","title":"Old Butter Factory Cafe","type":"food_and_drink","suburb":"Bellingen","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$","minutes_from_start":10},{"source":"atdw","ref":"atdw:placeholder-skywalk-lookout-dorrigo-rainforest-centre-","title":"Skywalk lookout (Dorrigo Rainforest Centre)","type":"attraction","suburb":"Dorrigo Mountain","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"","minutes_from_start":55}]},
+  {"id":"trip-bowral-2n","kind":"long","nights":2,"title":"Bowral, 2 nights","region":"Bowral","summary":"Cricket, cool-climate wine and waterfalls.","bases":["sydney"],"travel":{"sydney":{"mode":"car","minutes":90}},"stops":[{"source":"atdw","ref":"atdw:placeholder-bradman-museum","title":"Bradman Museum","type":"attraction","suburb":"Bowral","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$","minutes_from_start":0},{"source":"atdw","ref":"atdw:placeholder-centennial-vineyards","title":"Centennial Vineyards","type":"food_and_drink","suburb":"Bowral","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$$","minutes_from_start":10},{"source":"atdw","ref":"atdw:placeholder-fitzroy-falls","title":"Fitzroy Falls","type":"attraction","suburb":"Fitzroy Falls","days":["mon","tue","wed","thu","fri","sat","sun"],"band":"$","minutes_from_start":40}]}
+]/* end catalogue */;
 
 /* RWC 2027 host venues: 7 cities, 8 stadiums, 1 Oct to 13 Nov 2027.
    Source: summary supplied 13 Nov 2027; verify against the official RWC 2027 matches page.
    city: plain English name used in chips and copy; cityTraditional: dual name as published.
    nsw: true for the NSW venues (drives In NSW and the city control). */
-window.cnVenues = [
-  { id: 'adelaide-oval',            stadium: 'Adelaide Oval',            city: 'Adelaide',   cityTraditional: 'Adelaide | Tarntanya',          state: 'South Australia',   stateCode: 'SA',  nsw: false, matches: { pool: 6, r16: 0, qf: 0, sf: 0, bronze: 0, final: 0 } },
-  { id: 'brisbane-stadium',         stadium: 'Brisbane Stadium',         city: 'Brisbane',   cityTraditional: 'Brisbane | Meeanjin',           state: 'Queensland',        stateCode: 'QLD', nsw: false, matches: { pool: 6, r16: 2, qf: 2, sf: 0, bronze: 0, final: 0 } },
-  { id: 'docklands-stadium',        stadium: 'Docklands Stadium',        city: 'Melbourne',  cityTraditional: 'Melbourne | Narrm',             state: 'Victoria',          stateCode: 'VIC', nsw: false, matches: { pool: 6, r16: 2, qf: 0, sf: 0, bronze: 0, final: 0 } },
-  { id: 'newcastle-stadium',        stadium: 'Newcastle Stadium',        city: 'Newcastle',  cityTraditional: 'Newcastle | Awabakal-Worimi',    state: 'New South Wales',   stateCode: 'NSW', nsw: true,  matches: { pool: 4, r16: 0, qf: 0, sf: 0, bronze: 0, final: 0 } },
-  { id: 'perth-stadium',            stadium: 'Perth Stadium',            city: 'Perth',      cityTraditional: 'Perth | Boorloo',               state: 'Western Australia', stateCode: 'WA',  nsw: false, matches: { pool: 5, r16: 2, qf: 0, sf: 0, bronze: 0, final: 0 }, note: 'Opening match' },
-  { id: 'stadium-australia',        stadium: 'Stadium Australia',        city: 'Sydney',     cityTraditional: 'Sydney | Gadigal/Wangal',       state: 'New South Wales',   stateCode: 'NSW', nsw: true,  matches: { pool: 2, r16: 0, qf: 2, sf: 2, bronze: 1, final: 1 }, note: 'Final, Sat 13 Nov 2027' },
-  { id: 'sydney-football-stadium',  stadium: 'Sydney Football Stadium',  city: 'Sydney',     cityTraditional: 'Sydney | Gadigal',              state: 'New South Wales',   stateCode: 'NSW', nsw: true,  matches: { pool: 3, r16: 2, qf: 0, sf: 0, bronze: 0, final: 0 } },
-  { id: 'north-queensland-stadium', stadium: 'North Queensland Stadium', city: 'Townsville', cityTraditional: 'Townsville | Gurambilbarra',    state: 'Queensland',        stateCode: 'QLD', nsw: false, matches: { pool: 4, r16: 0, qf: 0, sf: 0, bronze: 0, final: 0 } }
-];
+window.cnVenues = /* catalogue:stadium */[
+  {"id":"adelaide-oval","stadium":"Adelaide Oval","city":"Adelaide","cityTraditional":"Adelaide | Tarntanya","state":"South Australia","stateCode":"SA","nsw":false,"matches":{"pool":6,"r16":0,"qf":0,"sf":0,"bronze":0,"final":0}},
+  {"id":"brisbane-stadium","stadium":"Brisbane Stadium","city":"Brisbane","cityTraditional":"Brisbane | Meeanjin","state":"Queensland","stateCode":"QLD","nsw":false,"matches":{"pool":6,"r16":2,"qf":2,"sf":0,"bronze":0,"final":0}},
+  {"id":"docklands-stadium","stadium":"Docklands Stadium","city":"Melbourne","cityTraditional":"Melbourne | Narrm","state":"Victoria","stateCode":"VIC","nsw":false,"matches":{"pool":6,"r16":2,"qf":0,"sf":0,"bronze":0,"final":0}},
+  {"id":"newcastle-stadium","stadium":"Newcastle Stadium","city":"Newcastle","cityTraditional":"Newcastle | Awabakal-Worimi","state":"New South Wales","stateCode":"NSW","nsw":true,"matches":{"pool":4,"r16":0,"qf":0,"sf":0,"bronze":0,"final":0}},
+  {"id":"perth-stadium","stadium":"Perth Stadium","city":"Perth","cityTraditional":"Perth | Boorloo","state":"Western Australia","stateCode":"WA","nsw":false,"matches":{"pool":5,"r16":2,"qf":0,"sf":0,"bronze":0,"final":0},"note":"Opening match"},
+  {"id":"stadium-australia","stadium":"Stadium Australia","city":"Sydney","cityTraditional":"Sydney | Gadigal/Wangal","state":"New South Wales","stateCode":"NSW","nsw":true,"matches":{"pool":2,"r16":0,"qf":2,"sf":2,"bronze":1,"final":1},"note":"Final, Sat 13 Nov 2027"},
+  {"id":"sydney-football-stadium","stadium":"Sydney Football Stadium","city":"Sydney","cityTraditional":"Sydney | Gadigal","state":"New South Wales","stateCode":"NSW","nsw":true,"matches":{"pool":3,"r16":2,"qf":0,"sf":0,"bronze":0,"final":0}},
+  {"id":"north-queensland-stadium","stadium":"North Queensland Stadium","city":"Townsville","cityTraditional":"Townsville | Gurambilbarra","state":"Queensland","stateCode":"QLD","nsw":false,"matches":{"pool":4,"r16":0,"qf":0,"sf":0,"bronze":0,"final":0}}
+]/* end catalogue */;
 
 /* Getting there and back on a match day: PLACEHOLDER transport details, clearly marked, until real ones are supplied.
    Proposed contract field getting_there.event_day (gap, docs/product-data-contract.md §11), on the venue's record.
@@ -358,21 +256,4 @@ window.cnMatchTravel = (function () {
 /* Highlights of the area around each NSW stadium, for Home's host city sheets (19 Nov 2026). Copy supplied by the user
    and summarised; proposed contract field highlights (gap, docs/product-data-contract.md §16). Prototype data only.
    venue: true marks the stadium itself: Phase 1 and Experimental title it with cnVenue (its one name). */
-window.cnHostHighlights = {
-  'Stadium Australia': [
-    { title: 'Accor Stadium', venue: true, text: 'Built for the 2000 Olympics, with room for 82,500. Major sport and concerts, and where Cathy Freeman won gold.' },
-    { title: 'Sydney Olympic Park Aquatic Centre', text: 'Swim in the pool where Ian Thorpe won gold. Four heated indoor pools, a rapid river ride, a giant slide and the Dive into History exhibition.' },
-    { title: 'URBNSURF Sydney', text: 'Sydney\u2019s first urban surf park: up to 200 waves an hour, from gentle whitewater to steep barrels. From $5.' },
-    { title: 'Bicentennial Park', text: '35 km of cycling paths, wetlands and free barbecues.' }
-  ],
-  'Sydney Football Stadium': [
-    { title: 'Sydney Cricket Ground', text: 'Cricket in summer, football in winter and music all year. The 90-minute tour takes in the dressing rooms and the museum, home to Don Bradman\u2019s baggy green.' },
-    { title: 'The Entertainment Quarter', text: 'Restaurants and bars around Fox Studios, with rooftop go-karting, bowling and a ski simulator. Markets on Wednesdays and Saturdays.' },
-    { title: 'Centennial Parklands', text: 'Right next door: ponds, gardens, wildlife and picnic spots. Hire a bike from $10, go horse riding, or take the kids to the Wild Play Garden.' }
-  ],
-  'Newcastle Stadium': [
-    { title: 'The Bathers Way and the ocean baths', text: 'A 6 km coastal walk from Nobbys Beach to Merewether Ocean Baths, past the Art Deco Newcastle Ocean Baths. Whale cruises run May to November.' },
-    { title: 'Convict and military history', text: 'Swim in the Bogey Hole, a rock pool convicts carved in 1819, then tour the tunnels of Fort Scratchley, which fired on Japanese submarines in 1942.' },
-    { title: 'Food, drink and markets', text: 'Waterside dining along Honeysuckle, pubs full of character in Carrington, and the Olive Tree Market on the first Saturday of the month.' }
-  ]
-};
+window.cnHostHighlights = /* catalogue:highlights */{"Stadium Australia":[{"title":"Accor Stadium","venue":true,"text":"Built for the 2000 Olympics, with room for 82,500. Major sport and concerts, and where Cathy Freeman won gold."},{"title":"Sydney Olympic Park Aquatic Centre","text":"Swim in the pool where Ian Thorpe won gold. Four heated indoor pools, a rapid river ride, a giant slide and the Dive into History exhibition."},{"title":"URBNSURF Sydney","text":"Sydney’s first urban surf park: up to 200 waves an hour, from gentle whitewater to steep barrels. From $5."},{"title":"Bicentennial Park","text":"35 km of cycling paths, wetlands and free barbecues."}],"Sydney Football Stadium":[{"title":"Sydney Cricket Ground","text":"Cricket in summer, football in winter and music all year. The 90-minute tour takes in the dressing rooms and the museum, home to Don Bradman’s baggy green."},{"title":"The Entertainment Quarter","text":"Restaurants and bars around Fox Studios, with rooftop go-karting, bowling and a ski simulator. Markets on Wednesdays and Saturdays."},{"title":"Centennial Parklands","text":"Right next door: ponds, gardens, wildlife and picnic spots. Hire a bike from $10, go horse riding, or take the kids to the Wild Play Garden."}],"Newcastle Stadium":[{"title":"The Bathers Way and the ocean baths","text":"A 6 km coastal walk from Nobbys Beach to Merewether Ocean Baths, past the Art Deco Newcastle Ocean Baths. Whale cruises run May to November."},{"title":"Convict and military history","text":"Swim in the Bogey Hole, a rock pool convicts carved in 1819, then tour the tunnels of Fort Scratchley, which fired on Japanese submarines in 1942."},{"title":"Food, drink and markets","text":"Waterside dining along Honeysuckle, pubs full of character in Carrington, and the Olive Tree Market on the first Saturday of the month."}]}/* end catalogue */;

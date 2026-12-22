@@ -88,16 +88,58 @@
   function stay() { var t = trip(); return t && t.from && t.to ? { a: tp.isoDay(t.from), z: tp.isoDay(t.to) } : null; }
   /* Where you are staying (optional, under Refine your plan). Quick answers, then NSW places to search; each place goes
      with the host city it is nearest (null: far enough from both that neither is assumed). Outside NSW is one answer. */
-  var PLACES = [['Sydney CBD', 'sydney'], ['Bondi', 'sydney'], ['Newcastle', 'newcastle'], ['Moore Park', 'sydney'], ['Blacktown', 'sydney'], ['Bondi Junction', 'sydney'], ['Campbelltown', 'sydney'], ['Chatswood', 'sydney'], ['Coogee', 'sydney'], ['Cronulla', 'sydney'],
-    ['Darling Harbour', 'sydney'], ['Hornsby', 'sydney'], ['Liverpool', 'sydney'], ['Manly', 'sydney'], ['Newtown', 'sydney'], ['North Sydney', 'sydney'], ['Parramatta', 'sydney'], ['Penrith', 'sydney'], ['Randwick', 'sydney'],
-    ['Surry Hills', 'sydney'], ['Sydney Olympic Park', 'sydney'], ['The Rocks', 'sydney'], ['Katoomba', 'sydney'], ['Leura', 'sydney'], ['Gosford', 'sydney'], ['Terrigal', 'sydney'], ['Wollongong', 'sydney'], ['Kiama', 'sydney'],
-    ['Merewether', 'newcastle'], ['Maitland', 'newcastle'], ['Cessnock', 'newcastle'], ['Pokolbin', 'newcastle'], ['Lake Macquarie', 'newcastle'], ['Nelson Bay', 'newcastle'], ['Port Stephens', 'newcastle'],
-    ['Albury', null], ['Bathurst', null], ['Byron Bay', null], ['Coffs Harbour', null], ['Dubbo', null], ['Jervis Bay', null], ['Orange', null], ['Port Macquarie', null], ['Tamworth', null], ['Wagga Wagga', null]]
+  var PLACES = /* catalogue:places */[
+  ["Sydney CBD","sydney"],
+  ["Bondi","sydney"],
+  ["Newcastle","newcastle"],
+  ["Moore Park","sydney"],
+  ["Blacktown","sydney"],
+  ["Bondi Junction","sydney"],
+  ["Campbelltown","sydney"],
+  ["Chatswood","sydney"],
+  ["Coogee","sydney"],
+  ["Cronulla","sydney"],
+  ["Darling Harbour","sydney"],
+  ["Hornsby","sydney"],
+  ["Liverpool","sydney"],
+  ["Manly","sydney"],
+  ["Newtown","sydney"],
+  ["North Sydney","sydney"],
+  ["Parramatta","sydney"],
+  ["Penrith","sydney"],
+  ["Randwick","sydney"],
+  ["Surry Hills","sydney"],
+  ["Sydney Olympic Park","sydney"],
+  ["The Rocks","sydney"],
+  ["Katoomba","sydney"],
+  ["Leura","sydney"],
+  ["Gosford","sydney"],
+  ["Terrigal","sydney"],
+  ["Wollongong","sydney"],
+  ["Kiama","sydney"],
+  ["Merewether","newcastle"],
+  ["Maitland","newcastle"],
+  ["Cessnock","newcastle"],
+  ["Pokolbin","newcastle"],
+  ["Lake Macquarie","newcastle"],
+  ["Nelson Bay","newcastle"],
+  ["Port Stephens","newcastle"],
+  ["Albury",null],
+  ["Bathurst",null],
+  ["Byron Bay",null],
+  ["Coffs Harbour",null],
+  ["Dubbo",null],
+  ["Jervis Bay",null],
+  ["Orange",null],
+  ["Port Macquarie",null],
+  ["Tamworth",null],
+  ["Wagga Wagga",null]
+]/* end catalogue */
     .map(function (x) { return { n: x[0], c: x[1] }; });
   /* Regions can be searched too (9 Dec 2026, from testing: "Hunter Valley" found nothing, though it is in NSW). A region is not
      a place to stay from, so it finds the places in it, each shown with the region's name. Sample grouping until the picker
      has a data source (annotated): it lists places in NSW only. */
-  var REGIONS = { 'Hunter Valley': ['Pokolbin', 'Cessnock', 'Maitland'], 'Blue Mountains': ['Katoomba', 'Leura'], 'Central Coast': ['Gosford', 'Terrigal'], 'South Coast': ['Wollongong', 'Kiama', 'Jervis Bay'], 'North Coast': ['Byron Bay', 'Coffs Harbour', 'Port Macquarie'] };
+  var REGIONS = /* catalogue:REGIONS */{"Hunter Valley":["Pokolbin","Cessnock","Maitland"],"Blue Mountains":["Katoomba","Leura"],"Central Coast":["Gosford","Terrigal"],"South Coast":["Wollongong","Kiama","Jervis Bay"],"North Coast":["Byron Bay","Coffs Harbour","Port Macquarie"]}/* end catalogue */;
   function nameStarts(name, ql) { var n = name.toLowerCase(); return n.indexOf(ql) === 0 || n.split(/\s+/).some(function (w) { return w.indexOf(ql) === 0; }); }
   // The places a search finds: by their own name first, then through a region's name. Each hit: { n, r } (r: the region it was found by)
   function placeHits(ql, not) {
@@ -1362,7 +1404,7 @@
      behind every Add button are the same ones. Pins are numbered clockwise from north, never by rank, and a day's
      products come in a rotating order, so no business is favoured. */
   var LASTM = null, LASTBS = [], GEO = window.cnGeo || null;
-  var AWAY_LL = { Brisbane: [-27.47, 153.02], Melbourne: [-37.81, 144.96], Adelaide: [-34.93, 138.6], Perth: [-31.95, 115.86], Townsville: [-19.26, 146.82] };
+  var AWAY_LL = /* catalogue:AWAY_LL */{"Brisbane":[-27.47,153.02],"Melbourne":[-37.81,144.96],"Adelaide":[-34.93,138.6],"Perth":[-31.95,115.86],"Townsville":[-19.26,146.82]}/* end catalogue */;
   function hash(str) { var n = 7; for (var i = 0; i < str.length; i++) n = (n * 31 + str.charCodeAt(i)) % 100003; return n; }
   function homeLL() { var n = basePlace(); return n && GEO && GEO.places[n] ? { ll: GEO.places[n], name: n, home: true } : null; }
   function stadiumLL(v) { return GEO && GEO.venues[v] ? { ll: GEO.venues[v], name: VN(v) } : null; }
@@ -2932,11 +2974,7 @@
      concepts-destinations.js, and the listings in REAL_PAGE, found by search on 27 Nov 2026); otherwise a sample address (the
      site's front page), marked in pink. Directions use Google Maps' public directions link (an assumption: no trip planner deep link
      is confirmed), starting from their stay when they have one, or wherever the map app has them. */
-  var REAL_PAGE = {
-    'Bourke Street Bakery': 'https://www.sydney.com/destinations/sydney/inner-sydney/surry-hills/food-and-drink/bourke-street-bakery-surry-hills',
-    'White Rabbit Gallery': 'https://www.sydney.com/destinations/sydney/inner-sydney/chippendale/attractions/white-rabbit-gallery',
-    'Entertainment Quarter': 'https://www.sydney.com/destinations/sydney/sydney-east/moore-park/attractions/the-entertainment-quarter'
-  };
+  var REAL_PAGE = /* catalogue:REAL_PAGE */{"Bourke Street Bakery":"https://www.sydney.com/destinations/sydney/inner-sydney/surry-hills/food-and-drink/bourke-street-bakery-surry-hills","White Rabbit Gallery":"https://www.sydney.com/destinations/sydney/inner-sydney/chippendale/attractions/white-rabbit-gallery","Entertainment Quarter":"https://www.sydney.com/destinations/sydney/sydney-east/moore-park/attractions/the-entertainment-quarter"}/* end catalogue */;
   var NEWTAB = '<span class="visually-hidden"> (opens in a new tab)</span>';
   function outLinks(o) {
     if (!o || !o.title) return '';
@@ -3466,11 +3504,7 @@
      From a city card or a map pin on Home: one NSW stadium, highlights of its area (19 Nov), its matches (each drills down to the match), places near it
      to eat or see (each drills down to the place), places to stay (no data yet: its empty state says so) and the
      curated day trips from that city (listed; they are fitted around your matches in Plan your 3rd half). */
-  var HOSTS = {
-    'Sydney Football Stadium': { title: 'Sydney \u2013 Moore Park', base: 'sydney', img: 'sydney-football-stadium' },
-    'Stadium Australia': { title: 'Sydney \u2013 Olympic Park', base: 'sydney', img: 'stadium-australia' },
-    'Newcastle Stadium': { title: 'Newcastle', base: 'newcastle', img: 'Newcastle baths' }
-  };
+  var HOSTS = /* catalogue:HOSTS */{"Sydney Football Stadium":{"title":"Sydney – Moore Park","base":"sydney","img":"sydney-football-stadium"},"Stadium Australia":{"title":"Sydney – Olympic Park","base":"sydney","img":"stadium-australia"},"Newcastle Stadium":{"title":"Newcastle","base":"newcastle","img":"Newcastle baths"}}/* end catalogue */;
   tp.hosts = HOSTS;
   tp.hostMatches = function (v) { return (window.cnFixtures || []).filter(function (f) { return f.v === v; }).map(function (f) { return tp.match(f.d + '|' + (f.t || f.s)); }).filter(Boolean); };
   function pmCity(v) {
