@@ -339,3 +339,12 @@
 
 /* The open plan has a separate 66px header with a 36px control. */
 #tp-tl.is-open > .tp-tl-close { top: 14px; }
+
+/* Calendar markup remains available in List view. Map and setup have their own guidance. */
+.tp-match-context { display: none; }
+.tp-match-context:has(+ .tp-dc .pc-th--m:not(.is-go)):has(+ .tp-dc .rb-view:not([hidden]) ~ .rb-map[hidden]) {
+  display: block;
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
