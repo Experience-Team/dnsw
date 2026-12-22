@@ -170,7 +170,7 @@
     // under where the code and flag end; the tallest in each row gives that row its height
     var n0 = fan2.querySelector('.tp-card2-name'), ncs = getComputedStyle(n0), pr = handGeo.probe;
     var top0 = n0.offsetTop, rows = [], rowsN = Math.ceil(n / pick.N);
-    pr.style.whiteSpace = 'normal'; pr.style.width = (w - PAD * 2 - 4).toFixed(1) + 'px'; pr.style.fontSize = pick.fs + 'px';
+    pr.style.whiteSpace = 'normal'; pr.style.width = (w - PAD * 2 - 4 - parseFloat(ncs.marginInlineEnd)).toFixed(1) + 'px'; pr.style.fontSize = pick.fs + 'px';
     pr.style.lineHeight = '1.2'; pr.style.textWrap = 'balance'; pr.style.display = 'block';
     for (var r = 0; r < rowsN; r++) rows.push(0);
     seq.forEach(function (i, k) { if (k >= n) return; pr.textContent = CARDS[i].name; rows[Math.floor(k / pick.N)] = Math.max(rows[Math.floor(k / pick.N)], top0 + pr.offsetHeight); });

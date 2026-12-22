@@ -1,4 +1,4 @@
-/* COPY of masters/drop-goal/game.css for Phase 1 (v2-), made 2026-12-22 by npm run component:copy. Don't edit: change the master and copy again. master:ba37f86e3a48 copy:ba37f86e3a48 */
+/* COPY of masters/drop-goal/game.css for Phase 1 (v2-), made 2026-12-22 by npm run component:copy. Don't edit: change the master and copy again. master:70d1e2699725 copy:70d1e2699725 */
 /* Drop goal: the kick screen. High fidelity follows docs/drop-goal-style.png (right) and the reference
    picture of 25 Nov 2026 (the pitch, posts, bar and call to kick); the wireframe keeps the same layout in greys.
    Every colour is a token here, set per theme. The pitch is a shade deeper than the reference's #67a356, so the
@@ -453,3 +453,9 @@ html.logo-foot.is-result .dg-top { visibility: hidden; }
 /* A watch party has no page of its own, so its card hides the link; display above overrode hidden, and the last place's
    link showed on the watch party's card (found 3 Dec 2026). */
 .logo-foot .dg-r-out[hidden] { display: none; }
+
+/* Keep the invitation between Back and Help on small phones. */
+@media (max-width: 379px) {
+  .logo-foot.in-page .dg-share { font-size: 13px; gap: 4px; padding-inline: 6px; }
+  .logo-foot.in-page :is(.dg-share-a, .dg-share-b) { display: block; }
+}
