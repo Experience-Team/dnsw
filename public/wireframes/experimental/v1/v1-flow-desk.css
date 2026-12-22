@@ -33,3 +33,23 @@
   font-weight: var(--fw-heavy);
   line-height: 1.1;
 }
+
+/* Single-column desktops use the same answer width as wider screens. */
+@media (1024px <= width < 1280px) {
+  .pv-device #tp-phone[data-fc]:not(.is-home):not(.is-kick) #tp-pick {
+    max-width: 520px;
+    margin-inline: auto;
+  }
+}
+
+/* Balance short answers against the pinned navigation. Long lists grow normally. */
+@media (min-width: 1024px) {
+  .pv-device #tp-phone:is([data-fc="matches"], [data-fc="stay"]):not(.is-home):not(.is-kick) #tp-pick {
+    /* Allow for the desktop navigation, picker margin and .cn-body bottom padding. */
+    min-height: calc(100dvh - 72px - var(--space-8) - 160px);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+  }
+  /* The picker already reserves space for the footer. */
+  .pv-device #tp-phone[data-fc="matches"] #tp-pick .tp-ms { padding-bottom: 0; }
+}
