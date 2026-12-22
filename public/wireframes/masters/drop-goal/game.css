@@ -2,10 +2,6 @@
    picture of 25 Nov 2026 (the pitch, posts, bar and call to kick); the wireframe keeps the same layout in greys.
    Every colour is a token here, set per theme. The pitch is a shade deeper than the reference's #67a356, so the
    white call to kick keeps 3:1 against it. */
-@font-face { font-family: 'IBM Plex Mono'; font-weight: 700; font-display: swap; src: url('../../assets/fonts/ibm-plex-mono-latin-700-normal.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 400; font-display: swap; src: url('../../assets/fonts/ibm-plex-sans-condensed-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 700; font-display: swap; src: url('../../assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 600; font-display: swap; src: url('../../assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2') format('woff2'); }
 
 :root {
   --pitch: #5f9c50; --line: #78ad69; --chip: rgba(0, 32, 16, .78); --track: transparent; --post: #e6e2cb; --post-edge: #d3d0b8; --pad: #31624b; --pad-top: #3f7359; --zone: #efb52c;
@@ -13,7 +9,7 @@
   --focus: #f6f8ee; --sample: rgba(255, 0, 128, .22); --track-bg: rgba(0, 32, 16, .62); --track-edge: transparent; --on-yellow: #13250f; --needle: #13250f;
   --violet: #ac54ff; --orange: #ff4802; --green: #009953; --volt: #ecfe54; --tag: #d6e83c; --ink: #111111; --ink-2: #4d4d3a;
   --card-line: rgba(17, 17, 17, .14); --chalk: #faf7f0; --frame-ph: #2f5f45; --frame-icon: #9cc79a;
-  --mono: 'IBM Plex Mono', ui-monospace, monospace; --ui: 'IBM Plex Sans Condensed', system-ui, sans-serif;
+  --mono: var(--prototype-font); --ui: var(--prototype-font);
   --foot: 184px; --pad-x: 16px;
   /* Motion and shape, one value per job: a press, a small change, a layer; pills and chips */
   --t-press: .12s; --t-ui: .24s; --ease-out: cubic-bezier(.2, .7, .2, 1); --ease-pop: cubic-bezier(.34, 1.4, .64, 1);
@@ -456,3 +452,9 @@ html.logo-foot.is-result .dg-top { visibility: hidden; }
 /* A watch party has no page of its own, so its card hides the link; display above overrode hidden, and the last place's
    link showed on the watch party's card (found 3 Dec 2026). */
 .logo-foot .dg-r-out[hidden] { display: none; }
+
+/* Keep the invitation between Back and Help on small phones. */
+@media (max-width: 379px) {
+  .logo-foot.in-page .dg-share { font-size: 13px; gap: 4px; padding-inline: 6px; }
+  .logo-foot.in-page :is(.dg-share-a, .dg-share-b) { display: block; }
+}

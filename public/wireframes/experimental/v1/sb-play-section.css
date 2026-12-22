@@ -1,11 +1,5 @@
-/* COPY of masters/play-section/play-section.css for Phase 2 (sb-), made 2026-12-19 by npm run component:copy. Don't edit: change the master and copy again. master:8a1b66d2aae5 copy:b9c664b5cebe */
+/* COPY of masters/play-section/play-section.css for Phase 2 (sb-), made 2026-12-22 by npm run component:copy. Don't edit: change the master and copy again. master:81eea6e03637 copy:99b999d3b766 */
 /* Homepage teaser, Figma 673:2744 and 673:2254. */
-@font-face {
-  font-family: 'IBM Plex Sans';
-  font-weight: 400;
-  font-display: swap;
-  src: url('../assets/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
-}
 #tp-phone #tp-home-kick {
   display: block;
   margin-inline: 0;
