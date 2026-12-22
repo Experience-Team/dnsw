@@ -1,4 +1,11 @@
-# Fonts for the high fidelity prototypes
+# Active prototype typography
+
+Both phases, the viewer, the component pages and embedded Drop Goal use IBM Plex Sans.
+The shared stylesheet is `plex.css`. Normal and italic Latin and Latin Extended variable files
+come from `@fontsource-variable/ibm-plex-sans` 5.3.1 under the SIL Open Font License
+(see `plex-license.txt`). The supported weight range is 100–700.
+
+## Earlier prototype fonts
 
 **Stand-ins.** The Third Half brand faces are Social Mono and Social Condensed (Landor). They aren't licensed yet, so,
 as in the Figma guidelines (Rugby World Cup file, Styling page, node 261:13292), IBM Plex stands in:

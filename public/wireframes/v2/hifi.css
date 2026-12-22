@@ -13,11 +13,7 @@
    (--font-display: var(--font-body)) is worked out there, so every one is set here, not only the first.
    Section 4 holds the few component rules tokens cannot express (the Team Card, Tag, the Brand button, the hero). */
 
-/* ── 1. Fonts: IBM Plex stands in for Social Condensed and Social Mono (see assets/fonts/README.md) ─────────────── */
-@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/ibm-plex-sans-condensed-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 600; font-display: swap; src: url('../assets/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Sans Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/ibm-plex-sans-condensed-latin-700-normal.woff2') format('woff2'); }
-@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/ibm-plex-mono-latin-700-normal.woff2') format('woff2'); }
+/* 1. Typography is shared through assets/fonts/plex.css. */
 
 /* ── 2. Tokens: moved to tokens.css (9 Dec 2026, handoff step 6), the one place Phase 1's colours, type, space, shape,
    motion and layers are named. Loaded straight after this file. ─────────────────────────────────────────────────── */

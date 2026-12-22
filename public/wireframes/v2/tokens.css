@@ -31,9 +31,9 @@
   --rwc-taupe: #a3726d;          /* Figma Taupe #A3726D (same) */
   --rwc-blue: #0088ff;           /* Figma Blue #0088FF (Find out more links, Plan your Third Half bar). 3.3:1 on Off White, below AA for text, so
                                     text links read --c-link, a darker step of it (2b) */
-  /* Type: ABC Social Condensed and Social Mono in Figma; IBM Plex stands in until the fonts are licensed (hifi.css section 1) */
-  --rwc-font-condensed: 'Social Condensed', 'IBM Plex Sans Condensed', system-ui, sans-serif;   /* Figma ABC Social Condensed */
-  --rwc-font-mono: 'Social Mono', 'IBM Plex Mono', ui-monospace, monospace;                     /* Figma ABC Social Mono */
+  /* Preserve both type roles for the shared IBM Plex Sans family. */
+  --rwc-font-condensed: var(--prototype-font);   /* Figma ABC Social Condensed */
+  --rwc-font-mono: var(--prototype-font);                     /* Figma ABC Social Mono */
   --rwc-weight-regular: 400;     /* Figma Regular 400 (same); nothing reads it yet */
   --rwc-weight-bold: 700;        /* Figma Bold 700 (switched 14 Dec 2026; was 600) */
   --rwc-weight-black: 900;       /* Figma Black 900 (Mono headings); nothing reads it yet */
