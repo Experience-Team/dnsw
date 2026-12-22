@@ -1,4 +1,4 @@
-/* COPY of masters/maps-links/maps-links.js for Phase 1 (v2-), made 2026-12-04 by npm run component:copy. Don't edit: change the master and copy again. master:77027f242f3a copy:699a5b7c7ecc */
+/* COPY of masters/maps-links/maps-links.js for Phase 1 (v2-), made 2026-12-22 by npm run component:copy. Don't edit: change the master and copy again. master:92edd8dd1cc0 copy:1d9b565ba7c7 */
 /* Maps links (3 Dec 2026, asked for after testing): every Google Maps and Apple Maps link Phase 1 and Experimental build.
    One master, in masters/maps-links/, which no page loads. Each prototype that has it keeps its own copy, made with
      npm run component:copy -- maps-links <prototype>
@@ -33,30 +33,7 @@
      place lands on its area and not on a business inside it. */
 (function () {
   'use strict';
-  var CENTRES = {
-    // Drop goal's places (drop-goal/places.js) that have no point in cnGeo
-    'Cabramatta': [-33.8945, 150.9372],
-    'Blue Mountains lookout': [-33.7320, 150.3120],   // Echo Point, Katoomba
-    'Newcastle Ocean Baths': [-32.9293, 151.7866],
-    // Drop goal's watch party sites (drop-goal/watch-parties.js), by name (a save keeps only the name and id)
-    'Darling Harbour live site': [-33.8754, 151.2003],         // Tumbalong Park
-    'Foreshore Park rugby village': [-32.9254, 151.7862],
-    'The Rocks fan site': [-33.8606, 151.2095],                // First Fleet Park
-    'Wheeler Place live site': [-32.9273, 151.7738],
-    'Parramatta Square live site': [-33.8164, 151.0036],
-    'Honeysuckle fan site': [-32.9228, 151.7608],              // Honeysuckle foreshore
-    // Regions: Go beyond the match and the curated trips (concepts-fixtures.js cnTrips), each at its main town
-    'Blue Mountains': [-33.712, 150.311],             // Katoomba, as cnGeo.places
-    'Hunter Valley': [-32.778, 151.29],               // Pokolbin, as cnGeo.places
-    'Central Coast': [-33.425, 151.342],              // Gosford, as cnGeo.places
-    'South Coast': [-34.671, 150.854],                // Kiama, as cnGeo.places
-    'Royal National Park': [-34.0758, 151.0566],      // Audley, the park's visitor centre
-    'Seal Rocks': [-32.4366, 152.5303],
-    'The Entrance': [-33.3405, 151.4989],
-    'Hawkesbury': [-33.6060, 150.8210],               // Windsor
-    'Bellingen': [-30.4522, 152.8988],
-    'Bowral': [-34.4781, 150.4181]
-  };
+  var CENTRES = /* catalogue:CENTRES */{"Cabramatta":[-33.8945,150.9372],"Blue Mountains lookout":[-33.732,150.312],"Newcastle Ocean Baths":[-32.9293,151.7866],"Darling Harbour live site":[-33.8754,151.2003],"Foreshore Park rugby village":[-32.9254,151.7862],"The Rocks fan site":[-33.8606,151.2095],"Wheeler Place live site":[-32.9273,151.7738],"Parramatta Square live site":[-33.8164,151.0036],"Honeysuckle fan site":[-32.9228,151.7608],"Blue Mountains":[-33.712,150.311],"Hunter Valley":[-32.778,151.29],"Central Coast":[-33.425,151.342],"South Coast":[-34.671,150.854],"Royal National Park":[-34.0758,151.0566],"Seal Rocks":[-32.4366,152.5303],"The Entrance":[-33.3405,151.4989],"Hawkesbury":[-33.606,150.821],"Bellingen":[-30.4522,152.8988],"Bowral":[-34.4781,150.4181]}/* end catalogue */;
   var MAX = 11;
   function ok(ll) { return !!(ll && ll.length === 2 && isFinite(ll[0]) && isFinite(ll[1])); }
   function pt(ll) { return ok(ll) ? (+ll[0]).toFixed(5).replace(/0+$/, '').replace(/\.$/, '') + ',' + (+ll[1]).toFixed(5).replace(/0+$/, '').replace(/\.$/, '') : ''; }

@@ -1,4 +1,5 @@
 # Masters: shared components, copied into each prototype
+For product and place data inside `/* catalogue:... */` markers, edit the [shared catalogue](../../../catalogue/README.md) and run `npm run catalogue:build`.
 
 A component that more than one prototype has is kept here once, as a master. No prototype loads a master (the test bed, below, is the one page that does). Each prototype has its
 own copy in its own folder, made by a script, so the prototypes stay separate (CLAUDE.md: each prototype version keeps to its
