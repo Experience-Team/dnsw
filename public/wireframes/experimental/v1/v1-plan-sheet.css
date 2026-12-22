@@ -324,3 +324,18 @@
 #tp-cc .tp-reset-choice:is(:hover, :focus-visible) { border-color: currentColor; }
 #tp-cc .tp-reset-choice strong { display: block; font-size: var(--fs-lg); margin-bottom: var(--space-1); }
 #tp-cc .tp-reset-choice > span { display: block; font-size: var(--fs-md); line-height: 1.4; color: var(--c-ink-2); }
+
+/* Phase 2 sheet headers need room for the full button, including wrapped titles. */
+#tp-phone :is(.cn-pp, .tp-mapfs) .cn-bar {
+  height: auto;
+  padding-bottom: var(--space-4);
+}
+#tp-phone .tp-mapfs .cn-bar { padding-top: var(--space-4); }
+#tp-phone .cn-sheet .cn-sheet-head {
+  height: auto;
+  min-height: 36px;
+  margin-bottom: var(--space-4);
+}
+
+/* The open plan has a separate 66px header with a 36px control. */
+#tp-tl.is-open > .tp-tl-close { top: 14px; }
