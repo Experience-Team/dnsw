@@ -453,3 +453,9 @@ html.logo-foot.is-result .dg-top { visibility: hidden; }
 /* A watch party has no page of its own, so its card hides the link; display above overrode hidden, and the last place's
    link showed on the watch party's card (found 3 Dec 2026). */
 .logo-foot .dg-r-out[hidden] { display: none; }
+
+/* Keep the invitation between Back and Help on small phones. */
+@media (max-width: 379px) {
+  .logo-foot.in-page .dg-share { font-size: 13px; gap: 4px; padding-inline: 6px; }
+  .logo-foot.in-page :is(.dg-share-a, .dg-share-b) { display: block; }
+}

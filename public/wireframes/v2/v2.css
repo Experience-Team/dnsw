@@ -223,3 +223,15 @@
   html[data-flow="v2"] #tp-phone #tp-home-reads .tp-read > .v2-add { margin-top: auto; align-self: flex-start; }
   html[data-flow="v2"] #tp-phone #tp-home-reads .tp-read-a { margin-bottom: var(--space-3); }
 }
+
+/* Reserve room for the logo and settings beside the three phone tabs. */
+@media (min-width: 390px) and (max-width: 409px) {
+  #v2-bar .tp-cap-i { padding-inline: 10px; }
+}
+@media (max-width: 389px) {
+  #v2-bar .tp-cap-i { font-size: 1.125rem; padding-inline: 7px; }
+  #v2-bar .tp-top { padding-inline: 6px; }
+}
+
+/* Keep the label clear of the next overlapping card in the hand. */
+#v2-ob .tp-card2-name { margin-inline-end: 6px; }

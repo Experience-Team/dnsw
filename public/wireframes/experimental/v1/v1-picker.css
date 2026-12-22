@@ -16,3 +16,10 @@
 /* Step 1's grid in two groups (11 Dec 2026, gestalt review): a quiet heading over each, and no NSW tag on the cards */
 .tp-grp-h { position: absolute; left: 16px; right: 16px; margin: 0; font-size: 13px; font-weight: var(--fw-semi); line-height: 24px; color: var(--c-ink-2); }
 .tp-fan2-wrap.is-grouped .tp-nsw-mark, .tp-fan2-wrap.is-grouped .tp-card2-code { display: none; }   /* Step 1: no team codes (14 Dec 2026) */
+
+/* Keep Hong Kong China on two lines in the 390px grid. Narrower phones
+   already reserve a third line, including for long single words. */
+@media (max-width: 419px) {
+  .tp-fan2-wrap.is-grouped .tp-card2 { padding-inline: 4px; }
+  .tp-fan2-wrap.is-grouped .tp-card2-name { overflow-wrap: anywhere; }
+}
