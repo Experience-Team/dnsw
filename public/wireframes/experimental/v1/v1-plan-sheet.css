@@ -110,6 +110,7 @@
 .pd .pd-k + .pd-set { margin-top: calc(var(--space-4) * -1); }
 .pd-h { margin: var(--space-5) 0 var(--space-3); font-size: var(--fs-md); font-weight: var(--fw-bold); }
 /* The ideas that no longer fit the day: quieter, and their action is a text link, not Add */
+.pd .pd-ideas + .pd-h { margin-top: var(--space-6); }
 .pd-h--o { color: var(--c-ink-3); }
 .pd-other .v1-ir-t, .pd-other .v1-ir-k { color: var(--c-ink-3); }
 .pd-other .v1-ir-img { opacity: .6; }
@@ -145,12 +146,13 @@
   /* Keep the collapsed bar wide, but size the open plan and its takeovers to the task. */
   .pv-device #tp-phone .tp-tl.is-open { max-width: 56rem; }
   .pv-device #tp-phone .tp-tl-scrim { display: block; }
-  /* The open plan's content keeps a reading width where it is text; the calendar takes the room */
+  /* Align day rows with the tabs and shortlist. Keep explanatory text readable. */
   .pv-device #tp-phone .tp-tl .tp-tl-device { max-width: 48rem; }
-  .pv-device #tp-phone .tp-tl-panel:has(.rb-list:not([hidden])) :is(.rb-list, .tp-tl-device, .tp-tl-clear) {
-    width: 100%;
-    max-width: 48rem;
-    margin-inline: auto;
+  .pv-device #tp-phone .tp-tl-foot .tp-tl-share {
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    padding-inline: var(--space-5);
   }
   .pv-device #tp-phone .tp-tl-panel { padding-inline: var(--space-5); transition: padding-right .26s cubic-bezier(.2, .8, .2, 1); }
   .pv-device #tp-phone .tp-tl.has-side .tp-tl-panel { padding-right: calc(var(--side-w) + var(--space-5)); }
@@ -348,3 +350,20 @@
   font-size: var(--fs-sm);
   line-height: 1.4;
 }
+
+
+/* Group device information and reset with plan management on short itineraries.
+   Long plans keep the same scrolling order and sticky export action. */
+.tp-tl.is-open:not(.is-building) .tp-tl-panel > .tp-tl-device {
+  margin-top: auto;
+  padding-top: var(--space-5);
+}
+.tp-tl.is-open:not(.is-building) .tp-tl-panel > .tp-tl-clear {
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+.tp-tl.is-open .tp-tl-panel:has(.tp-tl-share:not([hidden])) > .tp-tl-clear {
+  margin-top: var(--space-2);
+  padding-top: 0;
+}
+.tp-tl.is-open:not(.is-building) .tp-tl-panel > .tp-tl-foot { margin-top: var(--space-3); }
