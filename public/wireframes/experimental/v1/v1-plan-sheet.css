@@ -361,3 +361,11 @@
   padding-top: 0;
 }
 .tp-tl.is-open:not(.is-building) .tp-tl-panel > .tp-tl-foot { margin-top: var(--space-3); }
+
+/* Explain the nested chat format before the share options, including on small phones. */
+#tp-ss-chat-hint {
+  text-wrap: balance;
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
