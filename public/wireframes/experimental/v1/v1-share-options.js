@@ -1,4 +1,4 @@
-/* COPY of masters/share-options/share-options.js for Phase 2 (tp-), made 2026-12-15 by npm run component:copy. Don't edit: change the master and copy again. master:e4efc9da38e0 copy:2cdde1d71200 */
+/* COPY of masters/share-options/share-options.js for Phase 2 (tp-), made 2026-12-23 by npm run component:copy. Don't edit: change the master and copy again. master:7857ad14903a copy:be6baa39838c */
 /* Share and export options (3 Dec 2026, from Phase 2's Save & share sheet: the #tp-ss markup in its page and the Save & share
    block of v1/v1-third-half.js). One master, in masters/share-options/, which no page loads. Each prototype has its own copy,
    made with
@@ -27,6 +27,7 @@
      formats: [{ id, chip, label, text(), msg, links }]  Copy plan's formats, the first the default; links: true on the
                                                   full plan, whose lines get the links below
      share(): { title, text, url }                what the phone's share options get
+     groupShortcut: expose the group format as a one-tap copy action when available
      link(): string                               Copy link: an address that opens this plan as it is now
      table(): [[...header], [...row], ...]        Download table and Copy for a spreadsheet
      fileName(ext): string                        the table's file name
@@ -55,6 +56,7 @@
     link: '<path d="M6.8 9.2a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.9.9M9.2 6.8a3 3 0 0 0-4.2 0L2.7 9.1a3 3 0 0 0 4.2 4.2l.9-.9"/>',
     mail: '<rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M2 4l6 5 6-5"/>',
     copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M10.5 5.5v-3h-8v8h3"/>',
+    chat: '<path d="M2 2.5h12v9H7l-4 3v-3H2zM5 6h6M5 8.5h4"/>',
     csv: '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M6 2.5v11M10.5 8.5v3.5M9 10.5l1.5 1.5 1.5-1.5"/>',
     sheet: '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M1.5 6.5h13M1.5 10h13M6 2.5v11"/>'
   };
@@ -70,6 +72,7 @@
 
   function create(src) {
     var formats = src.formats || [], fmt = formats.length ? formats[0].id : '';
+    var group = src.groupShortcut && formats.find(function (f) { return f.id === 'group'; });
     var el = document.createElement('div');
     el.className = P + 'opts';
     el.innerHTML =
@@ -79,6 +82,7 @@
       '<ul class="' + P + 'list" id="' + P + 'share-list">' +
         '<li class="' + P + 'li--phone">' + row('share', 'share', 'Share', 'Opens your phone&rsquo;s own share options.') + '</li>' +
         '<li>' + row('link', 'link', 'Copy link', 'A link that opens this plan as it is now.') + '</li>' +
+        (group ? '<li>' + row('group', 'chat', 'Copy for group chat', 'A short summary with a link to your plan.') + '</li>' : '') +
         '<li>' + row('mailrow', 'mail', 'Email', 'Your plan comes as a PDF attachment.', true, 'mail') + '</li>' +
         '<li class="' + P + 'mail-li"><div class="' + P + 'mail" id="' + P + 'mail" hidden>' +
           '<label class="visually-hidden" for="' + P + 'email">Email address</label>' +
@@ -249,6 +253,7 @@
           if (navigator.share) navigator.share(d).then(function () { mark(b); }, function () { /* closed without sharing: nothing to say */ });
           else copy(d.text || '', b, 'Sharing is not available here, so your plan is copied.');
           break;
+        case 'group': if (group) copy(fmtText(group), b, group.msg); break;
         case 'link': copy(src.link ? src.link() : location.href, b, 'Link copied. It opens this plan as it is now.'); break;
         case 'csv': download(); break;
         case 'sheet': copy(cells('\t').join('\n'), b, 'Copied for your spreadsheet. Paste into cells.'); break;

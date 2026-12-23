@@ -5338,6 +5338,7 @@
 
   var shareOpts = tpShare.create({
     formats: FORMATS,
+    groupShortcut: true,
     share: function () { return { title: 'My Rugby World Cup 2027 plan', text: planText() }; },
     link: planLink,
     table: function () { return [COLS].concat(planRows().map(rowCells)); },
