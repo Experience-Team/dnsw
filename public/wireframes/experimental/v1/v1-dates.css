@@ -7,14 +7,14 @@
 .tp-cal-marks { display: grid; justify-items: center; gap: 2px; font-size: 12px; font-weight: var(--fw-bold); line-height: 15px; pointer-events: none; }
 .tp-cal-marks .v1-ao-fl .tp-fl { width: 15px; height: 10px; object-fit: contain; }
 .tp-cal-d.is-match:not(.is-start):not(.is-end) { background-image: none; }
-.tp-cal-d.is-start, .tp-cal-d.is-end { color: var(--c-ink); background: var(--c-fill-soft); }
+.tp-cal-d.is-start, .tp-cal-d.is-end { color: var(--c-on-dark); background: var(--c-btn); }
 .tp-cal-d.is-start::before, .tp-cal-d.is-end::before { content: none; }
 .tp-cal-d.is-start { border-radius: 18px 0 0 18px; }
 .tp-cal-d.is-end { border-radius: 0 18px 18px 0; }
 .tp-cal-d.is-start.is-end, .tp-cal-d.is-start:not(:has(~ .is-in, ~ .is-end)) { border-radius: 18px; }
 .tp-cal-key { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: var(--fs-base); }
 .tp-days-pre { margin: calc(var(--space-2) * -1) 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }   /* Filled in around your team's matches */
-.v1-dm-card.is-out { opacity: .45; }   /* Your matches outside the days */
+.v1-dm-card.is-out { opacity: .76; }   /* Your matches outside the days */
 .tp-out-row { margin: var(--space-3) 0 0; }   /* step 4: Staying outside of NSW under the search */
 .v1-cal { margin-top: var(--space-3); }
 /* The key to the calendar's marks, under it (26 Nov 2026): the swatches are drawn like the marks themselves */
@@ -79,7 +79,7 @@
 .v1-dm-c { display: flex; gap: var(--space-3); list-style: none; margin: 0 calc(var(--space-4) * -1); padding: 2px var(--space-4) var(--space-2); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-4); scrollbar-width: none; }
 .v1-dm-c::-webkit-scrollbar { display: none; }
 .v1-dm-c:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
-.v1-dm-card { flex: none; width: 236px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface); font-size: var(--fs-sm); line-height: 1.35; }
+.v1-dm-card { position: relative; flex: none; width: 236px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); border: var(--bw-1) solid var(--c-line); border-radius: var(--radius-md); background: var(--c-surface); font-size: var(--fs-sm); line-height: 1.35; }
 .v1-dm-card .v1-dm-n { font-weight: var(--fw-semi); }
 .v1-dm-card.is-nsw .v1-dm-n { font-weight: var(--fw-bold); }
 /* On the desktop website the carousel starts on its column's left edge and runs on to the window's right edge (3 Dec 2026,
@@ -118,3 +118,17 @@
 .tp-fc-body .tp-ms { margin-top: var(--space-2); }
 
 .tp-ms-kn { margin: calc(var(--space-2) * -1) 0 var(--space-3); font-size: var(--fs-sm); color: var(--c-ink-2); }
+
+/* Step 2: explain the flags beside the range before visitors scan the months.
+   Keep the calendar, error, Undo and Reset in their original tab order. */
+#tp-phone[data-fc="days"] #tp-ask:not([hidden]):has(> .tp-cal-key) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+#tp-phone[data-fc="days"] #tp-ask > .tp-cal-key {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+#tp-phone[data-fc="days"] #tp-ask:has(> .tp-cal-key) > :is(.v1-cal, .tp-cal-key ~ *) {
+  order: 1;
+}
