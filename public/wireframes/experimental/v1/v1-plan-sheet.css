@@ -148,12 +148,6 @@
   .pv-device #tp-phone .tp-tl-scrim { display: block; }
   /* Align day rows with the tabs and shortlist. Keep explanatory text readable. */
   .pv-device #tp-phone .tp-tl .tp-tl-device { max-width: 48rem; }
-  .pv-device #tp-phone .tp-tl-foot .tp-tl-share {
-    width: fit-content;
-    max-width: 100%;
-    margin-left: auto;
-    padding-inline: var(--space-5);
-  }
   .pv-device #tp-phone .tp-tl-panel { padding-inline: var(--space-5); transition: padding-right .26s cubic-bezier(.2, .8, .2, 1); }
   .pv-device #tp-phone .tp-tl.has-side .tp-tl-panel { padding-right: calc(var(--side-w) + var(--space-5)); }
   /* Its foot's rule runs to the plan's edges, as the panel's padding is wider here (19 Dec 2026, polish review) */
