@@ -83,7 +83,7 @@
       // The same toggle as Add to my plan: pressed reads Added, with a tick; pressing it again takes the team off
       h += '<h3 class="cn-pp-h">Your teams</h3><div class="tp-pm-teams">' + m.picks.map(function (t) {
         return '<button type="button" class="tp-pm-team" data-pm-team="' + esc(t.name) + '" aria-pressed="' + !!t.on + '">' + label(t.on, t.on ? esc(t.name) + ' added to my teams' : 'Add ' + esc(t.name) + ' to my teams') + '</button>';
-      }).join('') + '</div><p class="tp-pm-note">Adding a team adds all its matches to your plan.</p>';
+      }).join('') + '</div><p class="tp-pm-note">Adding a team shows its matches. You choose the ones you’re going to.</p>';
     }
     h += '<p class="tp-pm-said" aria-hidden="true">' + esc(m.said) + '</p></div>';
     return h;

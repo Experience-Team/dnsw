@@ -3655,6 +3655,15 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
   .pv-device #tp-phone .tp-cap-i[data-view="plan"] { flex: 0 0 auto; min-width: 304px; }
   .pv-device #tp-phone .tp-cap-i[data-view="kick"] { flex: 0 0 auto; min-width: 211px; }
 }
+/* Phones narrower than 390 (24 Dec 2026): smaller tabs, so the logo, the settings and the three tabs each keep their own
+   room at 320, with the badge on 3rd half too (v1-badge.css). The same sizes as Phase 1's bar (v2.css) */
+@media (max-width: 389px) {
+  #tp-phone .tp-cap-i { padding-inline: 7px; font-size: 1.125rem; }
+  #tp-phone .tp-cap-i:has(> .v1-nb:not([hidden])) { padding-right: 28px; }
+  #tp-phone .tp-cap-i .v1-nb { right: 2px; }
+  #tp-phone .tp-top { padding-inline: 6px; }
+  #tp-phone .tp-top .tp-dev-set { right: 0; }
+}
 /* The Play tab's label (21 Nov): Play on phones, Play Drop Goal on the desktop website, where the bar has room */
 .tp-cap-desk { display: none; }
 @media (min-width: 1024px) { .pv-device #tp-phone .tp-cap-desk { display: inline; } .pv-device #tp-phone .tp-cap-phone { display: none; } }

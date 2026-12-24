@@ -3080,7 +3080,8 @@
     // No team: every NSW group match in their days is on the plan too (30 Nov 2026), and can be removed like a team's
     var t0 = trip() || {}, inDays = t0.from && t0.to && m.day >= tp.isoDay(t0.from) && m.day <= tp.isoDay(t0.to);
     var going = (by.length || (rugby && !!f.t && inDays)) && !tp.matchTaken(key);
-    d.onPlan = going ? (by.length ? 'On your plan: ' + tp.list(by) + (by.length === 1 ? ' is one of your teams' : ' are your teams') : 'On your plan, with every NSW match inside your days') : '';
+    // Following a team puts none of its interstate matches on the plan (24 Dec 2026): until they say they're going, only the team is said
+    d.onPlan = going ? (f.a && !hasTicket(m) ? 'You’re following ' + tp.list(by) : by.length ? 'On your plan: ' + tp.list(by) + (by.length === 1 ? ' is one of your teams' : ' are your teams') : 'On your plan, with every NSW match inside your days') : '';
     d.add = going ? null : { key: key, on: on };
     // 27 Nov 2026 (sandbox): Show on map and Remove for a match they are going to; a quiet link to official tickets for one they are not
     d.onMap = !f.a && tp.narOn && tp.narOn() && (going || on) ? f.v : '';
