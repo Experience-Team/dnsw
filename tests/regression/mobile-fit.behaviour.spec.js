@@ -15,6 +15,20 @@ for (const width of [320, 390]) {
       expect(await cards.evaluateAll(items => items.filter(card =>
         card.scrollHeight > card.clientHeight || card.scrollWidth > card.clientWidth
       ).map(card => card.getAttribute('aria-label')))).toEqual([]);
+      // No word splits across two lines (24 Dec 2026): Australia read "Australi / a" at 320px. Picked cards too, as their border is thicker
+      const split = () => cards.locator('.tp-card2-name').evaluateAll(names => names.flatMap(n => {
+        const t = n.firstChild;
+        return [...t.data.matchAll(/\S+/g)].filter(m => {
+          const r = document.createRange();
+          r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);
+          return new Set([...r.getClientRects()].map(b => Math.round(b.top))).size > 1;
+        }).map(m => m[0]);
+      }));
+      expect(await split()).toEqual([]);
+      for (const team of ['Argentina', 'Zimbabwe']) await cards.filter({ hasText: team }).click();
+      await expect(page.locator('.is-grouped .tp-card2[aria-pressed="true"]')).toHaveCount(2);
+      await settle(page);
+      expect(await split()).toEqual([]);
     });
 
     test('Phase 2 header fits, with the badge on 3rd half too', async ({ page }) => {
