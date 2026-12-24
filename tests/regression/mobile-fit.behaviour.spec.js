@@ -17,6 +17,33 @@ for (const width of [320, 390]) {
       ).map(card => card.getAttribute('aria-label')))).toEqual([]);
     });
 
+    test('Phase 2 header fits, with the badge on 3rd half too', async ({ page }) => {
+      await page.goto(URL);
+      await settle(page);
+      const box = sel => page.locator(sel).boundingBox();
+      const fits = async () => {
+        const logo = await box('#ex-top .tp-logo'), nav = await box('#tp-cap'), cog = await box('#tp-dev-set svg');
+        expect(logo.x).toBeGreaterThanOrEqual(0);
+        expect(logo.x + logo.width).toBeLessThanOrEqual(nav.x);
+        expect(cog.x + cog.width).toBeLessThanOrEqual(nav.x);
+        expect(nav.x + nav.width).toBeLessThanOrEqual(width);
+        return { logo, cog };
+      };
+      let at = await fits();
+      expect(at.logo.x + at.logo.width).toBeLessThanOrEqual(at.cog.x);
+      await page.evaluate(() => window.tpPicker.pickTeam('Australia'));
+      await expect(page.locator('#tp-cap .v1-nb')).toBeVisible();
+      at = await fits();
+      if (width < 390) expect(at.logo.x + at.logo.width).toBeLessThanOrEqual(at.cog.x);
+      // The badge clears the tab's last letter
+      const gap = await page.evaluate(() => {
+        const tab = document.querySelector('.tp-cap-i[data-view="plan"]'), r = document.createRange();
+        r.selectNode([...tab.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).pop());
+        return tab.querySelector('.v1-nb').getBoundingClientRect().left - r.getBoundingClientRect().right;
+      });
+      expect(gap).toBeGreaterThanOrEqual(0);
+    });
+
     test('Version 2 header and invitation fit', async ({ page }) => {
       await page.goto(v2url('hifi'));
       await settle(page);
