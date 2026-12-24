@@ -1092,9 +1092,10 @@ if (window.phase2Deal) {
       "On a phone each question is full screen: the logo header, the Home / Plan / Play bar and the Grid / Fan row are hidden, and Back sits at the top left on every step.",
       "Back on step 1 goes to Home; on steps 2 and 3 it goes to the step before and keeps the answer. The wide desktop layout keeps the foot's Back and everything else.",
       "The teams step always shows the grid. Home keeps whichever of the fan or grid the person last chose.",
-      "Pinned (30 Nov 2026): Back, Step N of 3 and the progress bar stay at the top while the step scrolls, with a soft rule under them once the page moves. They hold still while the steps push sideways.",
-      "No Skip on any step, and no plan bar until all three questions are answered. With no team picked the foot says We’ll add every NSW match in your plan.",
-      "Desktop: no plan rail during the questions. The lead and the answer columns centre on the screen, on one line with the section tabs and the Back and Next foot; the rail comes back once the plan opens."
+      "Pinned (30 Nov 2026): Back, Step N of 4 and the progress bar stay at the top while the step scrolls, with a soft rule under them once the page moves. They hold still while the steps push sideways.",
+      "No Skip on any step, and no plan bar until all four questions are answered. With no team picked the foot says No team picked? You can pick from every NSW match after your dates.",
+      "Desktop: no plan rail during the questions. The lead and the answer columns centre on the screen, on one line with the section tabs and the Back and Next foot; the rail comes back once the plan opens.",
+      "First visit (19 Dec 2026, PR 943): the first time the planner opens, step 1 starts with Answer four questions to get a day-by-day plan for your trip., and the question is the heading under it. It shows once: later visits, and going back to step 1, start with the question. Placeholder copy for the content writer."
     ] },
     { sel: "#v1-board", title: "The board: ideas for your 3rd half (17 Dec 2026)", points: [
       "Mopo, 17 Dec 2026: the 3rd half tab is a board of ideas with no dates. It replaces the day-by-day match blocks and the Ideas for your free time list; the days are organised in Your plan only.",
@@ -1116,7 +1117,7 @@ if (window.phase2Deal) {
     { sel: "#v1-sl .v1-sl-hd", at: "tl", title: "The shortlist beside the trip map (desktop, 18 Dec 2026)", points: [
       "Mopo, 18 Dec 2026 (mock-up claude.ai/artifact/AWGRCHBVDNKsCJG8RXTwwk): on desktop the shortlist sits as cards left of the 3rd half\u2019s trip map, as the zoom buttons and the plan rail are on the right. Its head counts them, with Sort all, which opens Sort your ideas. Each card has its picture, its best day (the sorter\u2019s own pick), Put on [day] and Remove. Hovering or focusing a card lifts its pin.",
       "An empty shortlist folds the cards away and the map takes the full width. No cards on a phone, where the shortlist row under the plan\u2019s bar does this job; no cards on Home\u2019s map.",
-      "Your plan\u2019s Map view is unchanged on purpose: it shows one day\u2019s stops in order, and a shortlisted idea has no day yet."
+      "Your plan\u2019s Map view shows only what is on the plan: a shortlisted idea has no day yet, so it has no pin there."
     ] },
     { sel: ".v1-fo", title: "Watch days and no team (30 Nov 2026)", points: [
       "A day whose only match of theirs is interstate is a Watch day: Played in Adelaide. Watch it in NSW. It is a free day in NSW, with the room it has left and ideas to fill it.",
@@ -1210,13 +1211,13 @@ if (window.phase2Deal) {
     ] },
 
     { sel: "#rb-map", title: "Your plan on a map (13 Dec 2026, asked for)", points: [
-      "Since 15 Dec 2026 (round 2 of testing) Map opens on All days: the whole trip on one map, with only the plan’s own pins and an arrow off the edge to each interstate city, and Your whole trip listed under it, a row a day. The day chips, styled like the calendar’s dates, filter it to one day. Opened from a day, it opens on that day.",
+      "Since 15 Dec 2026 (round 2 of testing) Map opens on All days: the whole trip on one map, with only the plan’s own pins and an arrow off the edge to each interstate city. Opened from a day, it opens on that day.",
       "Who it serves: a fan here for the matches, often from interstate or overseas, staying in one place such as Sydney or Newcastle. Their goal is to see the best of NSW around the matches without losing days to travel or missing a kick-off. Map answers the question the other views can’t: does my plan work on the ground?",
       "How it differs. The trip map on the page is for finding things: what is out there, ideas, fan zones and pubs. Calendar shows when things happen and which days are free, and List what each day holds. Map shows where a day takes them: is it sensible, or does it zigzag, and how far is everything from where they stay and from the ground?",
-      "One day at a time, from the day chips along the top: a chip for each day with something planned, in date order. Each run of days with nothing planned folds into one slim dashed chip where those days fall, labelled 2 free (or 1 free), unfilled like the hollow marks in List (13 Dec 2026, asked for: the planned days read in sequence without empty days breaking them up, and the empty days still show, with no other tab or toggle). It opens on the first planned day and remembers the chip it was on. On the map: where they stay and the grounds they are going to, every day, as fixed markers; that day’s planned things numbered in the order of the day (Morning, Daytime, Night), joined from where they stay, with the way back fainter. Nothing to browse: no ideas, no switches, no expand.",
+      "Days and map as one (19 Dec 2026, asked for): the trip’s days are one list, beside the map on desktop and under a map that stays in view on a phone. A row for each planned day, in date order, and one row for each run of days with nothing planned, labelled 2 free (or 1 free). A row shows that day on the map and opens in place; a second tap goes back to All days. A caption on the map names what it shows. On the map: where they stay and the grounds they are going to, every day, as fixed markers; that day’s planned things numbered in the order of the day, joined from where they stay, with the way back fainter. Nothing to browse: no switches, no expand.",
       "An away day, a travel day either side of it, and a planned place beyond the drawn map run off the map’s edge towards it, with how far it is by car (or a flight away). The map pulls back on those days so the way there shows. Drive times are rough (the straight line plus a fifth, at 90 km/h) and are sample, in pink.",
-      "Under the map, the day’s stops in the same order, each opening what its pin opens, over the plan, as everywhere else. Above them, the previous and next planned days by name (Sun 3 Oct, Sat 16 Oct), going straight from one planned day to the next and skipping the free days; each is gone at its end. A swipe across the stops does the same on a phone (the map itself pans, so it isn’t swiped). The stops slide in from the side they come from and screen readers hear the day and its place, such as Sat 9 Oct, 1 stop, planned day 5 of 6.",
-      "A free chip shows only where they stay on the map, and a small card listing those days, each with Find ideas for this day, which opens that day’s sheet with its ideas.",
+      "An opened day lists its stops in the same order, each opening what its pin opens, over the plan, as everywhere else.",
+      "A free run opens into a small calendar of only its dates. A picked date shows the planner’s ideas for it as idea pins (no route) and lists them; tapped again, it goes back to the whole run. The day after an interstate match reads Back from [city], and its arrow points home. Cues are provisional for visual design.",
       "It is the page’s trip map, lent to the sheet while Map shows and given back when the view changes or the plan closes, so it pans and zooms the same way. While lent, the page keeps the map’s space, so nothing behind the sheet moves.",
       "Later: ideas for a free day shown on this map, and the day’s travel times between stops, once there is data for them.",
       "Copy is placeholder for approval."
@@ -1479,7 +1480,8 @@ if (window.phase2Deal) {
     { sel: "#tp-tl.is-open", at: "tl", title: "The open plan", points: [
       "On a phone it fills the whole screen with Back top left (see Plan bar). On desktop it runs almost the full width of the window over the darkened page, with its cross.",
       "The content scrolls inside the sheet. The bar, handle and title row stay put, and a faint line appears under the title row once content scrolls under it.",
-      "Keyboard focus stays inside while it is open."
+      "Keyboard focus stays inside while it is open.",
+      "When the plan shows a fixture they aren’t going to (for reference), a line above Calendar, List and Map says The count only includes matches you’ve chosen to attend. Other fixtures are shown for reference. It shows with Calendar and List; Map has its own caption (22 Dec 2026, PR 976). Draft copy for content review."
     ] },
     { sel: ".tp-tl-prompt", title: "Pick your teams (in the plan, no team)", points: [
       "Shows in the open plan while no team is picked.",
@@ -1500,7 +1502,9 @@ if (window.phase2Deal) {
     ] },
     { sel: "#tp-tl-daysline", title: "Your days in the plan", points: [
       "One line, no slider. Days set: Your days: [range], with where you are staying and who is coming, and Change. None set: Your days in NSW: not set., with Set your days.",
-      "Both open the days sheet, stacked over the plan."
+      "Both open the days sheet, stacked over the plan.",
+      "Stay dates (21 Dec 2026, P15): with two or more places to stay, Add dates to your stays (Edit stay dates once set) sets the day they move: one changeover between each pair, each stay keeping at least a night. Swap order (or Move up) changes their order, and nothing changes until Save. On a moving day, travel times are given from both places. Offered only once the questions are done.",
+      "Changing the days (21 Dec 2026, P39) updates the plan and its exports to match. An activity that falls outside the new days moves into free time that is left, or back to the shortlist if none fits, and a line says what changed (Your plan has been updated. …). A shared copy leaves out the matches outside the days, so making the days longer again brings them back."
     ] },
     { sel: "#tp-tl-ideas", title: "A free day’s ideas (stacked sheet)", points: [
       "Opened from Add ideas on a day card. Stacks over the plan, which steps back.",
@@ -1522,7 +1526,8 @@ if (window.phase2Deal) {
     { sel: "#tp-tl-clear", title: "Reset plan", points: [
       "Clear my itinerary removes added matches and activities. Teams, dates, stays, days marked Away and the shortlist stay saved. Undo is available for six seconds.",
       "Start over also clears the trip details and shortlist and returns to team selection. This action cannot be undone.",
-      "With no additions only Start over is offered. Cancel has focus. Closing the sheet keeps everything."
+      "With no additions only Start over is offered. Cancel has focus. Closing the sheet keeps everything.",
+      "The viewer’s Reset (prototype only, 21 Dec 2026, P85) clears everything: teams, the plan, the shortlist, days marked Away and the Drop goal game."
     ] },
     { sel: ".tp-tl-device", title: "Saved on this device", points: [
       "Picks, what you added, your trip answer and the chosen tab are kept in this browser, so a reload puts you back where you were.",
@@ -1543,11 +1548,12 @@ if (window.phase2Deal) {
     { sel: "#tp-ss .tp-ss-list", title: "Share and export options", points: [
       "One list since 15 Dec 2026 (round 2 of testing): the Share, Keep a copy and Open in your apps headings are gone, as the rows say what they do. A two-day idea is listed on both its days in the copied text (Mon 18 and Tue 19 Oct: Port Stephens). This is the share-options master, so Phase 1 changed too.",
       "Share (26 Nov 2026) opens the phone’s own share sheet with the plan as text. Where the browser has none, the plan is copied instead. The export choices below are unchanged.",
-      "Copy link (27 Nov 2026): a link that opens this plan as it is now, in any browser. The plan travels in the link itself; nothing is stored on a server, so later changes need a new link. Opening one replaces any plan already in that browser.",
+      "Copy link (27 Nov 2026): a short link that opens this plan as it was when shared, as a copy of its own. Opening one over a saved plan shows it read-only first: Keep my plan (or Escape) keeps theirs, and Use this plan asks to confirm, as it replaces the plan and clears the shortlist; only Replace my plan does it (21 Dec 2026, P06). A link that can\u2019t be opened says We couldn\u2019t open this plan, keeps any saved plan and offers Go to Home and Open my plan or Start my own plan (P82). In the prototype the codes are kept only in the browser that made them, so another browser always shows that message (see the README).",
       "Everything in the plan, in date order: matches (interstate marked), days in NSW and what was added.",
       "A list, the same order on every device. One option opens at a time under its row, and the same row closes it.",
       "Email: the plan as a PDF attachment. Opens an email field, Send my plan, the legal line and the opt-in. What was typed is kept if it closes. Nothing is sent in the prototype.",
       "Copy plan: three formats. Detailed (the full plan), For group chat (short, one line each with an emoji to scan by, and a link to the plan; 3 Dec 2026, asked for) and For AI assistant (the plan with a short request). Compact was removed on 11 Dec 2026, asked for.",
+      "Copy for group chat (23 Dec 2026): a row of its own, A short summary with a link to your plan, copies the group chat format in one tap. It replaced a hint. Ideas kept as options, with no slot of their own, keep their dates and status in the copied text (21 Dec 2026, P30 and P81).",
       "Calendar and map links (9 Dec 2026, asked for) sit under the lines of the Detailed plan, not in two options of their own: Calendar (Google, Outlook) for each match or dated thing, at kick-off, Sydney time, for two hours, with no .ics file; Map (Google, Apple) for each place, with the whole route in Google Maps under the text. Interstate venues have no map link.",
       "Copy takes the text with one Google Maps link per place and no calendar links, which run to some 300 characters each and would bury the plan. Placeholder copy: Your plan as text, with calendar and map links.",
       "Download table (.csv with Date, Time, What, Type, Where, Notes) and Copy for a spreadsheet. Download table shows on desktop only (10 Dec 2026, asked for): a .csv file is for a desktop\u2019s spreadsheet app.",

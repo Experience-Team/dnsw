@@ -70,7 +70,7 @@
    match, a day, the map. Text buttons that act in place (Remove, Move, Change, Clear, Undo, More ideas, Add team) stay ink.
    Both keep their underline, so colour is never the only cue */
 :root[data-theme="hifi"] .cn-phone :is(
-  a.tp-link, .tp-out, .tp-ss-route a, .tp-ss-ln a, .tp-soc-visit .tp-soc-btn, .cn-legal-link,
+  a.tp-link, .tp-out, .tp-ss-route a, .tp-ss-ln a, .cn-legal-link,
   .tp-link[data-open]:not([data-open^="move:"]), .tp-link:is([data-nar-onmap], [data-pm-onmap], [data-at-plan], [data-mgo]),
   .tp-rugby-link, .tp-map-arrow, .tp-map-aslist, .tp-map-jump-list,
   .rb-ci-more, .rb-nm--b, .rb-map-t, button.v1-ir-t) { color: var(--c-link); }

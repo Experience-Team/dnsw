@@ -2339,6 +2339,39 @@ test('P46: an unreadable older link offers a way home', async ({ page }) => {
   await expect(page.locator('#tp-home')).toBeVisible();
 });
 
+// Catch-up, 24 Dec 2026, for PRs 980 and 983 (24 Dec 2026): step 2's Your matches carousel lists the teams' fixtures
+// before any attendance is chosen, those outside the days dimmed
+test('step 2 lists the teams\' fixtures before attendance is chosen, those outside the days dimmed', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto(URL);
+  await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+  for (const team of ['Fiji', 'Ireland']) await page.locator('.tp-card2:visible', { hasText: team }).first().click();
+  await page.getByRole('button', { name: /Next: your dates/ }).click();
+  const cards = page.locator('.v1-dm-card');
+  await expect(cards).toHaveCount(6);
+  await expect(cards.locator('.v1-dm-n')).toHaveText(['Fiji v Spain', 'Ireland v Portugal', 'Fiji v Canada', 'Ireland v Scotland', 'Argentina v Fiji', 'Ireland v Uruguay']);
+  await expect(page.locator('.v1-dm-card.is-nsw')).toHaveCount(2);
+  await expect(page.locator('.v1-dm-card.is-out')).toHaveCount(4);
+});
+
+// Catch-up, 24 Dec 2026, for PR 976 (22 Dec 2026): when the plan shows a fixture they aren't going to, a line says the count
+// is only the matches they chose; the Map view has its own guidance, so it goes there
+test('a fixture shown for reference brings a line saying the count is only chosen matches, in Calendar and List', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await toPlanWith(page, ['Japan'], 'Fri 1 Oct', 'Tue 12 Oct', 'Sydney CBD', async () => {
+    await page.locator('#tp-fc-ms [aria-label="Your matches"] .tp-ms-c:not(.is-away)').first().click();   // not going after all
+  });
+  await page.locator('#tp-tl-toggle').click();
+  await settled(page);
+  const note = page.locator('.tp-match-context');
+  await expect(note).toHaveText('The count only includes matches you’ve chosen to attend. Other fixtures are shown for reference.');
+  await expect(note).toBeVisible();
+  await page.locator('[data-rb-view="list"]').click();
+  await expect(note).toBeVisible();
+  await page.locator('[data-rb-view="map"]').click();
+  await expect(note).toBeHidden();
+});
+
 test('P74: dates show NSW fixtures before attendance and keep the rounds after Reset', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto(URL);

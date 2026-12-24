@@ -72,6 +72,37 @@ placeholder for approval. The annotations (`frame.html`) say how each part behav
   trip map), `experimental-badge.behaviour.spec.js` (badge and What's new), `where-the-matches.behaviour.spec.js` (stadium
   sheet, Home map bookmark), `shared-components.behaviour.spec.js` (articles).
 
+## Since the board: 19 to 24 Dec 2026
+
+What changed after the board was built, recorded at the catch-up on 24 Dec 2026. The annotations (`frame.html`) say how
+each part behaves; this is where the code is.
+
+- **The planner's introduction** (PR 943, `introSeen` and `enterPlanner` in `v1/v1-flow-c.js`): the first visit to the
+  planner starts step 1 with Answer four questions…, as `h1#tp-fc-intro`, and the question becomes an `h2`. Shown once; saved
+  in the flow's own record.
+- **Step 2's Your matches** (PRs 980 and 983, `stepMatchesHtml` in `v1/v1-third-half.js`): lists `tp.dateFixtures()` (the
+  teams' fixtures, before any attendance is chosen), those outside the days dimmed. The fixture labels stay inside the
+  carousel (`v1/v1-dates.css`).
+- **Team and match cards** (PRs 944 to 947, `v1/v1-deal.js`, `v1/v1-deal.css`): the fan names each team under its code
+  (`.deal-country`), and a match card pairs each team's flag with its code (`.deal-side`).
+- **The attendance line** (PR 976, `.tp-match-context` in `frame.html`, shown by a `:has()` rule in `v1/v1-plan-sheet.css`):
+  shows only when the open plan has a fixture they aren't going to, in Calendar and List.
+- **Map view as one list** (PR 951, `v1/v1-plan.js`, `v1/v1-narrative.js`): the day chips, previous and next and the swipe
+  are gone; days and free runs are rows beside or under the map, a free run opens into a calendar of its dates
+  (`mapPick`), and the day after an interstate match reads Back from [city].
+- **Stay dates and changing the days** (P15 and P39, `canDateStays`, `dateUpdate` in `v1/v1-third-half.js`): changeover
+  days between places to stay, and the plan reconciled when the days change.
+- **Reset plan** (P41 and P85, `v1/v1-teams.js`): Clear my itinerary (with Undo) or Start over; the viewer's Reset also
+  clears the shortlist, days marked Away and the game.
+- **Share and export options** (PR 979, `groupShortcut` in the share-options master, copied to `v1/v1-share-options.js`):
+  Copy for group chat is a row of its own. Options keep their dates and status in the copied text (P30 and P81).
+- **Layout** (PRs 974, 975, 977, 978): the open plan on desktop is narrower (`max-width: 56rem`, its device and reset notes `48rem`), sheet and modal
+  headers leave 16px under their controls, the desktop questions keep one column, and Share stays full width in every view.
+  Both prototypes now use self-hosted IBM Plex Sans (PR 971).
+- Tests: `experimental.behaviour.spec.js` (the introduction, the annotations), `experimental-plan.behaviour.spec.js` (step 2's
+  matches, the attendance line, Map view, P-numbered paths), `experimental-deal.behaviour.spec.js` (names and flags). Every
+  Phase 2 test fails on a script error in the page (`test` in `experimental-helpers.js`, PR 985).
+
 ## Phase 2 shared itineraries
 
 **Production expectation (P05).** A valid short link opens the itinerary as it was when shared, including on another
