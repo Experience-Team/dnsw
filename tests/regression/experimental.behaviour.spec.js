@@ -1,8 +1,7 @@
 // Experimental (public/wireframes/experimental/frame.html), the question steps, on a phone and on desktop. Split from experimental.behaviour.spec.js on 2 Dec 2026;
 // every test keeps its name. Self-contained: it does not use helpers.js's page set-up, which targets Version 1.
-import { test, expect } from '@playwright/test';
 import { settled } from './helpers.js';
-import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
+import { test, expect, URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 
 test.describe('Phase 2: question steps on a phone', () => {
   test.use({ viewport: PHONE });
@@ -104,4 +103,30 @@ test.describe('Phase 2: the questions on desktop (30 Nov 2026)', () => {
     await page.getByRole('button', { name: /See your plan/ }).click();
     await expect(page.locator('#tp-tl')).toHaveClass(/is-on/);
   });
+});
+
+// 24 Dec 2026, asked for: broken annotations went unnoticed, as no test turned them on. Every Phase 2 test now fails on a
+// script error (see test in experimental-helpers.js); this one shows the annotations on each tab, on the phone and on desktop
+test.describe('Phase 2: the annotations', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  // The reviewer view: the panel with the Annotations switch beside the phone, or beside the desktop page (?review=desktop).
+  // Each tab from a fresh load, as on a phone 3rd half opens its questions full screen and Play its game, over the tabs;
+  // the switch stays on across loads
+  for (const view of ['phone', 'desktop']) {
+    test(`switched on, they list notes on every tab and badges on the ${view} page, with no script errors`, async ({ page }) => {
+      const shown = view === 'desktop' ? page.frameLocator('#pv-desk') : page;   // on desktop the page on show is framed in the viewer
+      for (const tab of ['event', 'plan', 'kick']) {
+        await page.goto(`/wireframes/experimental/frame.html?reset${view === 'desktop' ? '&review=desktop' : ''}`);
+        const toggle = page.locator('#cn-notes-toggle');
+        if (await toggle.getAttribute('aria-checked') !== 'true') await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-checked', 'true');
+        await shown.locator(`.tp-cap-i[data-view="${tab}"]:visible`).first().click();
+        await settled(page);
+        await expect(page.locator('#cn-notes')).toBeVisible();
+        expect(await page.locator('#cn-notes-list > li').count(), `notes on ${tab}`).toBeGreaterThan(0);
+        expect(await shown.locator('#tp-phone .cn-badge').count(), `badges on ${tab}`).toBeGreaterThan(0);
+      }
+    });
+  }
 });

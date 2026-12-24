@@ -1,8 +1,7 @@
 // Experimental (public/wireframes/experimental/frame.html), the plan: ideas, Choose a day, the waiting list, the Your plan sheet, its calendar and a second match on a day. Split from experimental.behaviour.spec.js on 2 Dec 2026;
 // every test keeps its name. Self-contained: it does not use helpers.js's page set-up, which targets Version 1.
-import { test, expect } from '@playwright/test';
 import { settled } from './helpers.js';
-import { URL, PHONE, toPlan, toPlanWith, setDays, attendNSW } from './experimental-helpers.js';
+import { test, expect, URL, PHONE, toPlan, toPlanWith, setDays, attendNSW } from './experimental-helpers.js';
 
 // The List view is compact (13 Dec 2026): a day opens from its row, and a thing in it from its name
 async function openRow(page, d) {
