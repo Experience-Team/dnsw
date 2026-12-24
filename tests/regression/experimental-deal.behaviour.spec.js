@@ -1,4 +1,5 @@
-import { test, expect, PHONE } from './experimental-helpers.js';
+import { test, expect, PHONE, URL, toPlanWith } from './experimental-helpers.js';
+import { settled } from './helpers.js';
 
 const url = '/wireframes/experimental/frame.html?desktop&tp-now=2027-09-01';
 const shared = 'Mon 11 Oct|Italy v Romania';
@@ -101,4 +102,56 @@ test('the fan names each team under its code, and a match card pairs each team\'
   await expect(card.locator('.deal-side')).toHaveCount(2);
   await expect(card.locator('.deal-side img.tp-fl')).toHaveCount(2);
   await expect(card.locator('.deal-side .tf-code')).toHaveText('ITA');
+});
+
+// 24 Dec 2026: the team selection review
+test.describe('picking several teams on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const EIGHT = ['New Zealand', 'Hong Kong China', 'Australia', 'Portugal', 'South Africa', 'Argentina', 'Zimbabwe', 'Wales'];
+
+  test('step 1 has Clear all from two teams, with Undo in its place', async ({ page }) => {
+    await page.goto(URL);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    const clear = page.locator('[data-fc-clear="all"]');
+    await page.locator('.tp-card2:visible', { hasText: 'Wales' }).click();
+    await expect(clear).toHaveCount(0);
+    await page.locator('.tp-card2:visible', { hasText: 'Japan' }).click();
+    await clear.click();
+    await expect(page.locator('.tp-card2.is-picked')).toHaveCount(0);
+    await page.locator('[data-fc-clear="undo"]').click();
+    await expect(page.locator('.tp-card2.is-picked')).toHaveCount(2);
+  });
+
+  test('eight teams leave room for the list and Save, and Add team lays its hand out across the sheet', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await toPlanWith(page, EIGHT, 'Wed 13 Oct', 'Wed 20 Oct', 'Sydney CBD',
+      async () => { while (await page.locator('.tp-ms-c[aria-pressed="true"]').count()) await page.locator('.tp-ms-c[aria-pressed="true"]').first().click(); });   // no match kept, so clearing the teams brings Add team back
+    const teams = page.locator('[data-nar-teams]:visible').first();
+    await teams.click();
+    const sheet = page.locator('#tp-ts');
+    await settled(page, '#tp-ts');
+    const box = await sheet.locator('.tp-ts-acts button').boundingBox();
+    expect(box.y + box.height).toBeLessThanOrEqual(568);
+    expect((await sheet.locator('.tp-ts-body').boundingBox()).height).toBeGreaterThan(120);
+    await expect(page.locator('#tp-ts-count-text')).toContainText('in your days');
+    await page.locator('#tp-ts-clear').click();
+    await page.keyboard.press('Escape');
+    await page.locator('#tp-tl-addteam').click();
+    await settled(page, '#tp-at');
+    const lefts = await page.locator('#tp-at .tp-card2').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+    expect(Math.max(...lefts) - Math.min(...lefts)).toBeGreaterThan(300);
+  });
+
+  test('Clear teams on Home leaves the team fan in view', async ({ page }) => {
+    await page.goto(URL);
+    for (const n of ['Wales', 'Australia']) {
+      const card = page.locator(`#v1-p-pick [data-v1-team="${n}"]`);
+      await card.focus(); await card.press('Space');
+    }
+    await settled(page);
+    await page.locator('[data-v1-clear]').click();
+    await settled(page);
+    await expect(page.locator('#v1-p-team-title')).toBeInViewport();
+    await expect(page.locator('#v1-p-pick .tf-fan')).toBeInViewport({ ratio: 0.2 });
+  });
 });

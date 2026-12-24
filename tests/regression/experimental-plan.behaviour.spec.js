@@ -780,7 +780,7 @@ test.describe('Phase 2: the plan (30 Nov 2026)', () => {
     const s1 = page.locator('#v1-nar-s1').first(), s2 = page.locator('#v1-nar-s2').first();
     await expect(s1).toHaveText('You’re here between Sat 16 Oct and Sun 24 Oct to cheer on Wales.');
     await expect(s2).toHaveText('You’re staying in Sydney CBD, and you’re here at the same time as the knockout rounds.');
-    expect(await s1.locator('button').allInnerTexts()).toEqual(['Sat 16 Oct and Sun 24 Oct', 'Wales']);
+    expect(await s1.locator('button').allInnerTexts()).toEqual(['Sat 16 Oct and Sun 24 Oct', 'Wales.']);   // the full stop is in the button, so it never starts a line of its own
     expect(await s2.locator('button').allInnerTexts()).toEqual(['Sydney CBD', 'knockout rounds']);
     await expect(page.locator('.rb-later-line')).toHaveCount(0);   // the quiet line it replaces is gone
     // The teams open Your teams; closing it returns focus to the sentence

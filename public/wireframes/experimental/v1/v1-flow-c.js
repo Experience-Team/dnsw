@@ -56,6 +56,8 @@
       showIntro = !fc.introSeen && step() === 'teams';
       if (!fc.introSeen) { fc.introSeen = true; keep(); }
       draw();
+      // On a phone the question takes the tab bar away, and focus with it: it goes to the question (24 Dec 2026)
+      if (step()) requestAnimationFrame(function () { var a = document.activeElement; if (!a || a === document.body || !a.getClientRects().length) focusHead(); });
     },
     step: step,
     ticketsAnswered: function () { return ticketsAnswered(); }, // answered or skipped: nothing prompts for tickets again
@@ -135,10 +137,11 @@
   var TICKI = '<svg width="14" height="12" viewBox="0 0 12 10" aria-hidden="true" focusable="false"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function teamNames() { return state.picked.filter(function (n) { return tp.teams[n]; }); }
   function poss(n) { return /s$/.test(n) ? n + '’' : n + '’s'; }
+  function possList(t) { return tp.list(t.slice(0, -1).concat(poss(t[t.length - 1]))); }
   function msTitle() {
     var t = teamNames();
     if (tp.rugby() || !t.length) return 'Which matches are you going to?';
-    return 'Which of ' + (t.length > 1 ? tp.list(t.slice(0, -1)) + ' and ' + poss(t[t.length - 1]) : poss(t[0])) + ' matches are you going to?';
+    return 'Which of ' + possList(t) + ' matches are you going to?';
   }
   function msNote() {
     if (!tp.stepMatches().length && !(tp.stepOthers && tp.stepOthers().length) && !(tp.stepLater && tp.stepLater().length)) return '';
@@ -191,7 +194,7 @@
     var laterH = later.length ? '<h4 class="tp-ms-h" id="' + kh + '">Later rounds</h4><p class="tp-ms-kn">Tickets are on sale, though the teams are still to be decided.</p><ul class="tp-ms-l" aria-labelledby="' + kh + '">' + later.map(msCard).join('') + '</ul>' : '';
     if (!all.length) {
       var t = teamNames();
-      h = '<p class="tp-ms-none">' + (rugby || !t.length ? 'No ' + GM + ' are played inside your days.' : 'None of ' + esc(t.length > 1 ? tp.list(t.slice(0, -1)) + ' and ' + poss(t[t.length - 1]) : poss(t[0])) + ' ' + GM + ' fall inside your days.') +
+      h = '<p class="tp-ms-none">' + (rugby || !t.length ? 'No ' + GM + ' are played inside your days.' : 'None of ' + esc(possList(t)) + ' ' + GM + ' fall inside your days.') +
         // With later rounds listed under it, the line no longer says there is nothing here (9 Dec 2026, from testing)
         (others.length ? '' : later.length ? ' These later rounds do.' : inSheet ? ' Change your days to see more.' : ' You can go back and change your days, or carry on.') + '</p>' + othersH + laterH;
       if (n >= 2) h += '<button type="button" class="tp-link tp-ms-clear" data-ms-act="clear">Clear all</button>';
@@ -335,6 +338,24 @@
       '<' + questionTag + ' class="tp-fc-h" id="tp-fc-h" tabindex="-1"' + (edit ? '' : ' aria-describedby="tp-fc-count' + (intro ? ' tp-fc-intro' : '') + '"') + '>' + stepTitle(s) + '</' + questionTag + '>' +
       (stepNote(s) ? '<p class="tp-fc-note">' + esc(stepNote(s)) + '</p>' : '');
   }
+  /* Clear all on a phone's step 1 (24 Dec 2026): the hand's caption, which carries it on desktop, isn't shown there, so from two
+     teams it sits above Next. Then Undo takes its place for the caption's six seconds, or until another team is picked */
+  var undoT = 0;
+  function clearLine() {
+    if (isWide()) return '';
+    var n = teamNames().length;
+    if (state.picked.length) { clearTimeout(undoT); undoT = 0; }
+    return n > 1 ? '<p class="tp-fc-why">' + n + ' teams picked. <button type="button" class="tp-link" data-fc-clear="all">Clear all</button></p>' :
+      undoT ? '<p class="tp-fc-why">All teams cleared. <button type="button" class="tp-link" data-fc-clear="undo">Undo</button></p>' : '';
+  }
+  foot.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fc-clear]'); if (!b) return;
+    var undo = b.dataset.fcClear === 'undo', real = document.getElementById(undo ? 'tp-undo' : 'tp-clear');
+    if (!undo) undoT = setTimeout(function () { undoT = 0; draw(); }, 6000);
+    if (real) real.click();
+    draw();
+    var next = foot.querySelector('[data-fc-clear]'); if (next) next.focus({ preventScroll: true });
+  });
   function footHtml(s) {
     if (!s) return '';
     if (edit) return '<div class="tp-fc-nav"><button type="button" class="tp-home-cta" data-fc-done>Done</button></div>';
@@ -358,7 +379,7 @@
       return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : '') +
         '<div class="tp-fc-nav tp-fc-nav--one"><button type="button" class="tp-home-cta tp-fc-next" data-fc-go="1"' + (need ? ' aria-disabled="true" aria-describedby="tp-fc-why"' : '') + '>' + NEXT[s] + ARR + '</button></div>';
     }
-    return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? You can pick from every NSW match after your dates.</p>' : '') +
+    return (need ? '<p class="tp-fc-why" id="tp-fc-why">' + why + '</p>' : s === 'teams' && clearLine() ? clearLine() : noTeam ? '<p class="tp-fc-why" id="tp-fc-why">No team picked? You can pick from every NSW match after your dates.</p>' : '') +
       '<div class="tp-fc-nav tp-fc-nav--one">' + left +
       '<button type="button" class="tp-home-cta tp-fc-next" data-fc-go="1"' + (need ? ' aria-disabled="true" aria-describedby="tp-fc-why"' : '') + '>' + NEXT[s] + ARR + '</button></div>';
   }
@@ -369,6 +390,7 @@
     if (!el || !el.dataset) return null;
     var ks = ['fcDone', 'fcSkip', 'fcAll'];
     for (var i = 0; i < ks.length; i++) if (el.dataset[ks[i]] !== undefined) return '[data-' + ks[i].replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + ']';
+    if (el.dataset.fcClear) return '[data-fc-clear]';
     if (el.dataset.fcGo) return '[data-fc-go="' + el.dataset.fcGo + '"]';
     if (el.dataset.fcCard) return '[data-fc-card="' + el.dataset.fcCard + '"]';
     return null;
