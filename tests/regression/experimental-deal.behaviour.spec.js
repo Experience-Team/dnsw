@@ -87,3 +87,18 @@ test('A shared team link suggests fixtures and the badge still opens saved ideas
   await page.locator(badge).click();
   await expect(page.locator('#tp-pm-title')).toHaveText('1 idea on your shortlist');
 });
+
+// Catch-up, 24 Dec 2026, for PR 947 (19 Dec 2026): Phase 2's fan names each team under its code, and a match card pairs each
+// flag with its team's code
+test('the fan names each team under its code, and a match card pairs each team\'s flag with its code', async ({ page }) => {
+  await page.goto(url);
+  const fan = page.locator('.tf-fan');
+  await expect(fan.locator('[data-v1-team="Italy"] .deal-country')).toHaveText('Italy');
+  await expect(fan.locator('[data-v1-team="USA"] .deal-country')).toHaveText('United States');
+  await expect(fan.locator('[data-v1-team="USA"]')).toHaveAttribute('aria-label', 'USA, United States');
+  await choose(page, 'Italy');
+  const card = page.locator(local).first();
+  await expect(card.locator('.deal-side')).toHaveCount(2);
+  await expect(card.locator('.deal-side img.tp-fl')).toHaveCount(2);
+  await expect(card.locator('.deal-side .tf-code')).toHaveText('ITA');
+});

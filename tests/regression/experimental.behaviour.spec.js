@@ -79,6 +79,32 @@ test.describe('Phase 2: the question steps (30 Nov 2026)', () => {
   });
 });
 
+// Catch-up, 24 Dec 2026, for PR 943 (19 Dec 2026): the first visit to the planner explains it above step 1; later visits and
+// the steps after it go straight to the question
+test.describe('Phase 2: the planner\'s introduction', () => {
+  test.use({ viewport: PHONE });
+
+  test('the first visit says what the four questions give, once; the question is then the heading below it', async ({ page }) => {
+    await page.goto(URL);
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    const intro = page.locator('#tp-fc-intro');
+    await expect(intro).toHaveText('Answer four questions to geta day-by-day plan for your trip.');
+    await expect(page.locator('h2#tp-fc-h:visible')).toHaveText(/Which teams are you following\?/);
+    await page.locator('button:visible', { hasText: /Wales/ }).first().click();
+    await page.getByRole('button', { name: /Next: your dates/ }).click();
+    await expect(intro).toHaveCount(0);
+    await page.locator('.tp-fc-top .tp-fc-backbtn[data-fc-go="-1"]').click();
+    await settled(page);   // the steps push sideways, both showing until they settle
+    await expect(page.locator('h3#tp-fc-h:visible')).toHaveText(/Which teams are you following\?/);
+    await expect(intro).toHaveCount(0);
+    // Seen once is kept: loaded again (without reset, which starts afresh) it goes straight to the question
+    await page.goto(URL.replace('&reset', ''));
+    await page.locator('.tp-cap-i[data-view="plan"]:visible').click();
+    await expect(page.locator('#tp-fc-h:visible')).toHaveCount(1);
+    await expect(intro).toHaveCount(0);
+  });
+});
+
 test.describe('Phase 2: the questions on desktop (30 Nov 2026)', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
