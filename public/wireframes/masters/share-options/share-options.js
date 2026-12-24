@@ -118,14 +118,20 @@
       clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; }, 2600);
     }
     function mark(tile) {
-      el.querySelectorAll('.is-copied').forEach(function (t) { t.classList.remove('is-copied'); });
+      unmark();
       tile.classList.add('is-copied');
       clearTimeout(tile._t); tile._t = setTimeout(function () { tile.classList.remove('is-copied'); }, 2400);
     }
-    function copy(text, tile, msg) {
+    // Says it copied only once the browser has (24 Dec 2026); done is anything else to show then. Of two copies in quick
+    // succession only the latest is reported, and a blocked one takes away what an earlier copy still says
+    var copyN = 0;
+    function unmark() { el.querySelectorAll('.is-copied').forEach(function (t) { t.classList.remove('is-copied'); }); }
+    function copy(text, tile, msg, done) {
+      var n = ++copyN;
       fb.hidden = true;
-      function fallback() { fb.hidden = false; fbText.value = text; fbText.focus(); fbText.select(); }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { mark(tile); say(msg); }, fallback); else fallback();
+      function ok() { if (n !== copyN) return; mark(tile); say(msg); if (done) done(); }
+      function fallback() { if (n !== copyN) return; unmark(); toast.hidden = true; fb.hidden = false; fbText.value = text; fbText.focus(); fbText.select(); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
     }
     function cells(sep) {
       return (src.table ? src.table() : []).map(function (r) {
@@ -236,8 +242,11 @@
     peekCopy.addEventListener('click', function () {
       if (!peekOn || peekOn.id !== P + 'copy') return;
       var f = format();
-      copy(fmtText(f), peekOn, f.msg);
-      if (navigator.clipboard && navigator.clipboard.writeText) { peekCopyL.textContent = 'Copied'; clearTimeout(peekCopy._t); peekCopy._t = setTimeout(function () { peekCopyL.textContent = 'Copy'; }, 2400); }
+      clearTimeout(peekCopy._t); peekCopyL.textContent = 'Copy';
+      copy(fmtText(f), peekOn, f.msg, function () {
+        if (format() !== f) return;   // another format is showing by now: its button has copied nothing
+        peekCopyL.textContent = 'Copied'; peekCopy._t = setTimeout(function () { peekCopyL.textContent = 'Copy'; }, 2400);
+      });
     });
     el.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || !el.contains(b)) return;
@@ -266,7 +275,7 @@
 
     return {
       el: el,
-      reset: function () { fb.hidden = true; toast.hidden = true; peekClose(); mailSet(false); fmt = formats.length ? formats[0].id : ''; },
+      reset: function () { copyN++; fb.hidden = true; toast.hidden = true; peekClose(); mailSet(false); fmt = formats.length ? formats[0].id : ''; },
       refresh: function () { if (peekOn) peekFill(); }
     };
   }

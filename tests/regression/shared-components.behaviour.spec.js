@@ -594,6 +594,46 @@ for (const key of Object.keys(CFG.components['share-options'].in)) {
       await expect(note).toBeVisible();
       await expect(note).toHaveText('Sent to sam@example.com as a PDF. Check your inbox. It is still saved on this device too.');
     });
+    // The clipboard is held here, so the moment before the browser answers can be looked at (24 Dec 2026)
+    test('Copy plan says Copied only once the browser has copied; when copying is blocked it never does, and the text shows selected', async ({ page }) => {
+      await openShare(page, key, PHONE);
+      await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => new Promise((ok, no) => { window.__clip = { t, ok, no: () => no(new Error('blocked')) }; }) } }); });
+      const row = page.locator(`#${P}copy`), btn = page.locator(`#${P}peek-copy`), toast = page.locator(`#${P}toast`), fb = page.locator(`#${P}fallback`), fbText = page.locator(`#${P}fallback-text`);
+      await row.click();
+      // copied: nothing is claimed while it waits
+      await btn.click();
+      await expect(btn).toHaveText('Copy');
+      await expect(row).not.toHaveClass(/is-copied/);
+      await expect(toast).toBeHidden();
+      await page.evaluate(() => window.__clip.ok());
+      await expect(btn).toHaveText('Copied');
+      await expect(row).toHaveClass(/is-copied/);
+      await expect(toast).toBeVisible();
+      // blocked straight after: the earlier success goes, and the same text is ready to copy by hand
+      await btn.click();
+      await page.evaluate(() => window.__clip.no());
+      await expect(fb).toBeVisible();
+      await expect(btn).toHaveText('Copy');
+      await expect(row).not.toHaveClass(/is-copied/);
+      await expect(toast).toBeHidden();
+      await expect(fbText).toBeFocused();
+      expect(await fbText.evaluate((x) => x.value === window.__clip.t && x.selectionStart === 0 && x.selectionEnd === x.value.length)).toBe(true);
+      // the format changed before the browser answered: the new format's button claims nothing
+      await btn.click();
+      await page.locator(`#${P}fmt [data-fmt="ai"]`).click();
+      await page.evaluate(() => window.__clip.ok());
+      await expect(toast).toBeVisible();
+      await expect(btn).toHaveText('Copy');
+      // Copy for group chat, one tap on its own row, says the same when blocked
+      if (key === 'experimental') {
+        const group = page.locator(`#${P}group`);
+        await group.click();
+        await page.evaluate(() => window.__clip.no());
+        await expect(fb).toBeVisible();
+        await expect(group).not.toHaveClass(/is-copied/);
+        await expect(toast).toBeHidden();
+      }
+    });
   });
 }
 
