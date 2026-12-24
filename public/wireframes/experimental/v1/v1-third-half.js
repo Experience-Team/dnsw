@@ -3971,7 +3971,7 @@
   function stepMatchesHtml() {
     if (!tp.own()) return '';
     if (tp.rugby()) return ''; // no team: nothing is inferred, and the matches inside the days are listed to add (Also on in NSW)
-    var ms = tp.userMatchesAll(); if (!ms.length) return '';
+    var ms = tp.dateFixtures(); if (!ms.length) return '';
     // A carousel (30 Nov 2026): one card a match, side by side, the next one peeking, so the list no longer pushes the calendar down a phone
     // A match outside the days is dimmed, and says so to screen readers (14 Dec 2026, round 2 testing)
     var t = trip() || {}, a = t.from && t.to ? tp.isoDay(t.from) : null, z = a !== null ? tp.isoDay(t.to) : null;
