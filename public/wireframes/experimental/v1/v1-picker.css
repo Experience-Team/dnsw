@@ -23,3 +23,16 @@
   .tp-fan2-wrap.is-grouped .tp-card2 { padding-inline: 4px; }
   .tp-fan2-wrap.is-grouped .tp-card2-name { overflow-wrap: anywhere; }
 }
+/* Narrower than 390px, no name splits (24 Dec 2026). A picked card's border is 1px thicker, so its padding gives the 1px back;
+   narrower than 375px the names get smaller, so the longest (Zimbabwe, Argentina) stay on one line */
+@media (max-width: 389px) {
+  .tp-fan2-wrap.is-grouped .tp-card2[aria-pressed="true"] { padding-inline: 3px; }
+}
+@media (max-width: 374px) {
+  .tp-fan2-wrap.is-grouped .tp-card2-name { font-size: 13px; }
+}
+@media (max-width: 359px) {
+  .tp-fan2-wrap.is-grouped .tp-card2 { padding-inline: 3px; }
+  .tp-fan2-wrap.is-grouped .tp-card2[aria-pressed="true"] { padding-inline: 2px; }
+  .tp-fan2-wrap.is-grouped .tp-card2-name { font-size: 12px; letter-spacing: -.02em; }
+}
