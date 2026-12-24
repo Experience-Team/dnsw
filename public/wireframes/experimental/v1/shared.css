@@ -4310,10 +4310,15 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-ts-empty, .tp-ts-count, .tp-ts-note { margin: 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 .tp-ts-empty[hidden], .tp-ts-count[hidden], .tp-ts-chips[hidden], .tp-ts-none[hidden] { display: none; }
 .tp-ts-count { display: flex; align-items: center; gap: var(--space-2); min-height: 24px; color: var(--c-ink); font-weight: var(--fw-semi); }
-.tp-ts-count .tp-link { min-height: 24px; margin-left: auto; font-weight: var(--fw-semi); }
+.tp-ts-count .tp-link { flex: none; white-space: nowrap; min-height: 24px; margin-left: auto; font-weight: var(--fw-semi); }
 .tp-ts-note { min-height: 1.4em; color: var(--c-ink); }
 .tp-ts-note .tp-link { min-height: 24px; }
-.tp-ts-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+/* On a phone the picks are one row that runs to the screen's edges, however many there are, so Find, the list and Save always
+   have their room (24 Dec 2026: with five teams or more they pushed the list and Save off a small phone). Desktop wraps them */
+.tp-ts-chips { display: flex; gap: var(--space-2); list-style: none; margin: -4px calc(var(--space-4) * -1); padding: 4px var(--space-4); overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: var(--space-4); scrollbar-width: none; }
+.tp-ts-chips::-webkit-scrollbar { display: none; }
+.tp-ts-chips > li { flex: none; }
+@media (min-width: 1024px) { .pv-device .tp-ts-chips { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; } }
 .tp-ts-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px 0 12px; border: var(--bw-2) solid var(--c-line-ink); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-bold); cursor: pointer; }
 .tp-ts-chip .tp-fl { height: 11px; }
 .tp-ts-chip-x { flex: none; color: var(--c-ink-2); }

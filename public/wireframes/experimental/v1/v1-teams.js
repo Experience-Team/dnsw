@@ -440,10 +440,12 @@
   /* The grid's places come from the wrap's width. If it was laid out while hidden (width 0: on a phone the cards could all sit
      piled at the left edge when the questions first opened, 30 Nov 2026), lay it out again once it has a width, and whenever
      that width changes; never for a height change, and not while hidden (Build notes). The hand too (24 Dec 2026): it was measured
-     again on every window resize, hidden or not, which froze the page for a second or more as the viewer's panel folded */
+     again on every window resize, hidden or not, which froze the page for a second or more as the viewer's panel folded.
+     Hidden, it forgets its width, so it is always measured once more when it next shows: the Add team sheet can show the hand at
+     the same width it had as step 1's grid, and its cards sat piled at the left edge */
   if (window.ResizeObserver && fan2Wrap) (function () {
     var gw = 0;
-    new ResizeObserver(function () { var w = fan2Wrap.clientWidth; if (!w || w === gw) return; gw = w; if (!cards2) return; if (!grid()) fitHand(); sync2(false); }).observe(fan2Wrap);
+    new ResizeObserver(function () { var w = fan2Wrap.clientWidth; if (w === gw) return; gw = w; if (!w || !cards2) return; if (!grid()) fitHand(); sync2(false); }).observe(fan2Wrap);
   })();
   function gridHeight(n) { return G.y0 * 2 + Math.ceil(n / G.cols) * (gridH() + G.gap) - G.gap; }
   function sync2(animate) {
@@ -788,15 +790,19 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.lastElementChild.textContent = on ? 'Picked' : 'Pick';
     });
-    var picks = state.picked.slice();
+    var picks = state.picked.slice(), grew = picks.length > tsChips.children.length;
     tsChips.innerHTML = picks.map(function (n) {
       var label = n;
       return '<li><button type="button" class="tp-ts-chip" data-team="' + esc(n) + '" aria-label="Remove ' + esc(label) + '">' +
         (FLAG[n] ? '<span aria-hidden="true">' + FLAG[n] + '</span>' : '') + '<span>' + esc(label) + '</span><svg class="tp-ts-chip-x" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></li>';
     }).join('');
     tsChips.hidden = !picks.length; tsEmpty.hidden = !!picks.length;
-    var fs = tsMatches(), nsw = fs.filter(function (f) { return !f.a; }).length;
-    tsCount.textContent = picks.length ? teamsPre() + countPhrase(fs, { short: true }) + ' · ' + (nswFig(fs) || nsw + ' in NSW') : '';
+    if (grew) tsChips.scrollLeft = tsChips.scrollWidth; // on a phone the picks are one row: the newest comes into view
+    // With days set these are only the matches inside them, so the line says so (24 Dec 2026: an interstate match in their
+    // days read "1 group match · none in your days")
+    var fs = tsMatches(), nsw = fs.filter(function (f) { return !f.a; }).length, t = state.trip, days = !!(t && t.from && t.to);
+    var where = nsw === fs.length ? 'all in NSW' : nsw ? nsw + '\u00a0in\u00a0NSW' : 'all interstate';
+    tsCount.textContent = !picks.length ? '' : teamsPre() + (!days ? countPhrase(fs, { short: true }) + ' · ' + nsw + ' in NSW' : fs.length ? fs.length + (fs.length === 1 ? ' match' : ' matches') + ' in your days\u00a0· ' + where : 'No matches in your days');
     tsCount.parentNode.hidden = !picks.length;
     tsClear.hidden = teamsPicked().length < 2;
   }
@@ -849,7 +855,9 @@
       var all = Array.prototype.slice.call(tsChips.querySelectorAll('.tp-ts-chip')), k = all.indexOf(c), n = c.dataset.team;
       if (n === RUGBY.name) tsRugby(c); else tsTeam(n, c);
       var next = tsChips.querySelectorAll('.tp-ts-chip');
-      (next[Math.min(k, next.length - 1)] || tsFind).focus({ preventScroll: true });
+      next = next[Math.min(k, next.length - 1)];
+      (next || tsFind).focus({ preventScroll: true });
+      if (next) next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
     tsClear.addEventListener('click', function () {
       clearBtn.click(); // the page's own Clear all: teams and their ticket marks, with Undo
@@ -876,7 +884,7 @@
   function tsOpen(opener) {
     // The title matches the way in: Pick your team with nothing picked, Change your teams after. Set on open, never mid-edit
     document.getElementById('tp-ts-title').textContent = state.picked.length ? 'Change your teams' : 'Pick your teams';
-    tsFind.value = ''; tsBuild(); tsSync(); tsFilter();
+    tsFind.value = ''; tsBuild(); tsSync(); tsFilter(); tsChips.scrollLeft = 0;
     clearTimeout(tsNoteT); tsNoteEl.textContent = '';
     document.getElementById('tp-ts-body').scrollTop = 0;
     // From the plan it stacks over it; from the page (Your plan so far) it opens on its own, over the page

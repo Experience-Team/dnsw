@@ -17,17 +17,19 @@
 .tp-grp-h { position: absolute; left: 16px; right: 16px; margin: 0; font-size: 13px; font-weight: var(--fw-semi); line-height: 24px; color: var(--c-ink-2); }
 .tp-fan2-wrap.is-grouped .tp-nsw-mark, .tp-fan2-wrap.is-grouped .tp-card2-code { display: none; }   /* Step 1: no team codes (14 Dec 2026) */
 
+/* A two-line name (New Zealand) keeps the same room under it as the flag has above (24 Dec 2026: 3px under, 8px above). A picked
+   card's border is 1px thicker, so its padding gives the 1px back and nothing in the card moves */
+.tp-fan2-wrap.is-grouped .tp-card2 { padding-top: 6px; gap: 4px; }
+.tp-fan2-wrap.is-grouped .tp-card2[aria-pressed="true"] { padding-top: 5px; }
+
 /* Keep Hong Kong China on two lines in the 390px grid. Narrower phones
    already reserve a third line, including for long single words. */
 @media (max-width: 419px) {
   .tp-fan2-wrap.is-grouped .tp-card2 { padding-inline: 4px; }
+  .tp-fan2-wrap.is-grouped .tp-card2[aria-pressed="true"] { padding-inline: 3px; }
   .tp-fan2-wrap.is-grouped .tp-card2-name { overflow-wrap: anywhere; }
 }
-/* Narrower than 390px, no name splits (24 Dec 2026). A picked card's border is 1px thicker, so its padding gives the 1px back;
-   narrower than 375px the names get smaller, so the longest (Zimbabwe, Argentina) stay on one line */
-@media (max-width: 389px) {
-  .tp-fan2-wrap.is-grouped .tp-card2[aria-pressed="true"] { padding-inline: 3px; }
-}
+/* Narrower than 375px the names get smaller, so the longest (Zimbabwe, Argentina) stay on one line (24 Dec 2026) */
 @media (max-width: 374px) {
   .tp-fan2-wrap.is-grouped .tp-card2-name { font-size: 13px; }
 }

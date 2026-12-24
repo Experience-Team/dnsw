@@ -228,11 +228,21 @@
     }
     if (e.target.closest('[data-v1-done]')) { done(); return; }
     if (e.target.closest('[data-v1-change]')) { change(); return; }
-    if (e.target.closest('[data-v1-clear]')) { clearTeams(); focusTitle(); clearToast(); return; }
+    if (e.target.closest('[data-v1-clear]')) { clearFromFoot(e.target.closest('[data-v1-clear]')); return; }
     if (e.target.closest('[data-v1-plan]')) return;   // concepts-home.js takes it to the planner
     var fq = e.target.closest('[data-v1-p-faq]');
     if (fq) { e.preventDefault(); openFaq('fan'); }
   });
+  /* Clear teams sits under the matches, which go with it. The line under the fan takes the button's place, so the page holds and the
+     fan is in view to start again (24 Dec 2026: it left them a screen or more down the page), never higher than leaves it whole */
+  function clearFromFoot(b) {
+    var at = b.getBoundingClientRect().bottom;
+    clearTeams(); focusTitle();
+    var end = pick.getBoundingClientRect().bottom, nav = phone.querySelector('.tp-cap-wrap');
+    var least = viewTop() + (nav ? nav.offsetHeight : 0) + 24 + end - teamTitle.getBoundingClientRect().top;
+    scrollByY(end - Math.max(at, least), false);
+    clearToast();
+  }
   function focusTitle() { teamTitle.focus({ preventScroll: true }); }
   // Clearing the teams: the page stays put and the change lands below, so one toast says so, with a link there (check 11)
   function clearToast() { if (tp.toast) tp.toast('The page now shows every team.', { label: 'See the matches', fn: function () { if (tp.goTo) tp.goTo($('ex-wm') || $('v1-wm')); } }); }

@@ -11,7 +11,9 @@
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function isoLabel(iso) { return K.dayLabel(tp.isoDay(iso)); }
   function nswMatches() { return tp.userMatches().filter(function (m) { return !m.f.a; }); }
-  function ctl(attrs, text) { return '<button type="button" class="v1-nar-b" ' + attrs + '>' + text + '</button>'; }
+  // stop: the full stop after a control at the end of a sentence. It sits in the button, outside the underline, so it never
+  // starts a line of its own when the text fills the line (24 Dec 2026)
+  function ctl(attrs, text, stop) { return '<button type="button" class="v1-nar-b" ' + attrs + '>' + (stop ? '<span class="v1-nar-u">' + text + '</span>' + stop : text) + '</button>'; }
   function day3(d) { return d.split(' ').slice(0, 3).join(' '); }
   /* Where they are going: their NSW matches, and the later rounds inside their days (not assumed) */
   function going() {
@@ -33,7 +35,7 @@
     var teams = tp.state.picked.filter(function (n) { return tp.teams[n]; });
     s1 = 'You\u2019re here between ' + ctl('data-nar-days aria-haspopup="dialog" id="' + p + 'd1"', esc(isoLabel(t.from)) + ' and ' + esc(isoLabel(t.to))) +
       // A team with no NSW match inside the days is followed, not cheered on here (14 Dec 2026, round 2 testing)
-      (teams.length ? (teams.every(function (n) { return !tp.userMatches().some(function (m) { return !m.f.a && !!m.f.t && m.f.t.split(' v ').indexOf(n) > -1; }); }) ? ' to follow ' : ' to cheer on ') : ' for ') + ctl('data-nar-teams aria-haspopup="dialog" id="' + p + 't1"', teams.length ? esc(tp.list(teams)) : 'the rugby') + '.';
+      (teams.length ? (teams.every(function (n) { return !tp.userMatches().some(function (m) { return !m.f.a && !!m.f.t && m.f.t.split(' v ').indexOf(n) > -1; }); }) ? ' to follow ' : ' to cheer on ') : ' for ') + ctl('data-nar-teams aria-haspopup="dialog" id="' + p + 't1"', teams.length ? esc(tp.list(teams)) : 'the rugby', '.');
     // Their matches interstate that they're going to (the Your matches question): said after, as a trip out of NSW, in plain text
     var gone = K && K.hasTicket ? tp.userMatches().filter(function (m) { return m.f.a && K.hasTicket(m); }) : [];
     if (gone.length) s1 += ' You\u2019re off to ' + list(gone.map(function (m) { return esc(m.f.a) + ' to see ' + esc(m.f.t) + ' around ' + esc(day3(m.f.d)); })) + '.';
