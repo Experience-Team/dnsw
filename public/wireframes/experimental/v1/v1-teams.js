@@ -439,10 +439,11 @@
   }
   /* The grid's places come from the wrap's width. If it was laid out while hidden (width 0: on a phone the cards could all sit
      piled at the left edge when the questions first opened, 30 Nov 2026), lay it out again once it has a width, and whenever
-     that width changes; never for a height change, and not while hidden (Build notes) */
+     that width changes; never for a height change, and not while hidden (Build notes). The hand too (24 Dec 2026): it was measured
+     again on every window resize, hidden or not, which froze the page for a second or more as the viewer's panel folded */
   if (window.ResizeObserver && fan2Wrap) (function () {
     var gw = 0;
-    new ResizeObserver(function () { var w = fan2Wrap.clientWidth; if (!w || w === gw) return; gw = w; if (cards2 && grid()) sync2(false); }).observe(fan2Wrap);
+    new ResizeObserver(function () { var w = fan2Wrap.clientWidth; if (!w || w === gw) return; gw = w; if (!cards2) return; if (!grid()) fitHand(); sync2(false); }).observe(fan2Wrap);
   })();
   function gridHeight(n) { return G.y0 * 2 + Math.ceil(n / G.cols) * (gridH() + G.gap) - G.gap; }
   function sync2(animate) {
@@ -495,7 +496,6 @@
     fan2.style.width = wide ? HG.W + 'px' : ''; fan2.style.right = wide ? 'auto' : '';
     fan2.style.left = wide ? ((fan2Wrap.clientWidth - HG.W) / 2).toFixed(1) + 'px' : '';
   }
-  window.addEventListener('resize', function () { fitHand(); if (!grid()) sync2(false); });
   // The hand is measured in its own font: once the web font has loaded (high fidelity), measure again
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!fan2) return; HG_KEY = ''; if (!grid()) { fitHand(); sync2(false); } });
   /* Hold and move the hand (26 Nov 2026): press anywhere on the fan and move sideways, and every card slides along its

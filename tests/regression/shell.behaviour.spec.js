@@ -250,6 +250,27 @@ test.describe('Prototype viewer', () => {
     });
   }
 
+  // 24 Dec 2026: the fold resizes the desktop page on every frame, and Phase 2 measured its hidden team fan each time, which froze
+  // the viewer for a second or more (and made the test above time out). Hidden, the fan is left alone; shown, it takes its new width
+  test('Phase 2: folding the panel leaves the hidden team fan alone, and it fits once shown', async ({ page }) => {
+    await page.goto(`${VIEWER}?phase=2`);
+    const d = desk(page, 3), wrap = d.locator('#tp-fan2-wrap');
+    await expect(d.locator('#tp-phone')).toBeVisible();
+    await expect(wrap).toBeHidden();
+    await page.waitForLoadState('load');
+    await wrap.evaluate(async (w) => { await document.fonts.ready; window.__fan = 0; window.__sizes = 0; window.addEventListener('resize', () => { window.__sizes++; }); new MutationObserver((l) => { window.__fan += l.length; }).observe(w, { subtree: true, childList: true, attributes: true, characterData: true }); });
+    await page.locator('#sh-collapse').click();
+    await expect.poll(async () => Math.round((await page.locator('.sh-rail').boundingBox()).x)).toBe(0);
+    await expect.poll(() => wrap.evaluate(() => window.__sizes)).toBeGreaterThan(0);
+    expect(await wrap.evaluate(() => window.__fan)).toBe(0);
+    await d.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await expect(wrap).toBeVisible();
+    await expect.poll(() => wrap.evaluate((w) => {
+      const box = w.getBoundingClientRect();
+      return [...w.querySelectorAll('.tp-card2')].filter((c) => { const r = c.getBoundingClientRect(); return !r.width || r.left < box.left - 12 || r.right > box.right + 12; }).length;
+    })).toBe(0);
+  });
+
   // 19 Dec 2026: while collapsed, the column carries P1 and P2 below a rule; the one showing is marked
   test('the collapsed column switches between Phase 1 and Phase 2', async ({ page }) => {
     await page.goto(`${VIEWER}?phase=1`);
