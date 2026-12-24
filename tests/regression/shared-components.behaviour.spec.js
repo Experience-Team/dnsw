@@ -554,7 +554,14 @@ for (const key of Object.keys(CFG.components['share-options'].in)) {
         const opts = page.locator(`.${P}opts`);
         await expect(opts.locator('.cn-sub')).toHaveCount(0);   // one list, no group headings (14 Dec 2026, round 2 testing)
         const names = await opts.locator(`.${P}row:visible .${P}row-name`).allTextContents();
-        expect(names).toEqual([...(phone ? ['Share'] : []), 'Copy link', 'Email', 'Copy plan', ...(phone ? [] : ['Download table']), 'Copy for a spreadsheet']);   // a .csv is for a desktop (10 Dec 2026)
+        expect(names).toEqual([
+          ...(phone ? ['Share'] : []),
+          'Copy link',
+          ...(key === 'experimental' ? ['Copy for group chat'] : []),
+          'Email', 'Copy plan',
+          ...(phone ? [] : ['Download table']),
+          'Copy for a spreadsheet',
+        ]);
       }
     });
     test('Copy link ticks its row and says so in the toast; a row opens under itself, one at a time, and closes when tapped again; Email sends and says so', async ({ page, context }) => {
