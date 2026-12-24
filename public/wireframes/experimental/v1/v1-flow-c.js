@@ -301,7 +301,7 @@
       var t = state.trip;
       if (tp.rugby()) return 'Tap a first day and a last day. Next, you pick the matches inside them you’re going to.'; // 9 Dec 2026: no team, nothing is assumed
       if (t && t.from && fc.filled) return '';   // the line that said we had started with a day either side was taken out (30 Nov 2026): it pushed the calendar below the fold on a phone
-      return tp.own() ? 'Tap a first day and a last day. The matches inside them are your plan.' : 'Tap a first day and a last day to see ideas for your time in NSW.';
+      return tp.own() ? 'Tap a first day and a last day. Next, you pick the matches inside them you’re going to.' : 'Tap a first day and a last day to see ideas for your time in NSW.';
     }
     if (s === 'matches') return msNote();
     return 'Pick each place you’re staying, or search for one.';

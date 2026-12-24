@@ -1,4 +1,4 @@
-/* COPY of masters/match-sheet/match-sheet.js for Phase 2 (ex-), made 2026-12-19 by npm run component:copy. Don't edit: change the master and copy again. master:cecab90a32eb copy:d22108524f60 */
+/* COPY of masters/match-sheet/match-sheet.js for Phase 2 (ex-), made 2026-12-24 by npm run component:copy. Don't edit: change the master and copy again. master:b0134789f4f4 copy:f06fed7e8302 */
 /* MATCH SHEET (master, 14 Dec 2026, asked for after round 2 of testing): what a match's sheet holds, wherever the match is
    tapped: its round, the two teams with their flags, where it is played, where to watch it in NSW when it is interstate or
    one they are not going to, the facts (date, kick-off, venue, city), a clash, Add to my plan (or the line saying it is on the
@@ -84,7 +84,7 @@
       // The same toggle as Add to my plan: pressed reads Added, with a tick; pressing it again takes the team off
       h += '<h3 class="cn-pp-h">Your teams</h3><div class="tp-pm-teams">' + m.picks.map(function (t) {
         return '<button type="button" class="tp-pm-team" data-pm-team="' + esc(t.name) + '" aria-pressed="' + !!t.on + '">' + label(t.on, t.on ? esc(t.name) + ' added to my teams' : 'Add ' + esc(t.name) + ' to my teams') + '</button>';
-      }).join('') + '</div><p class="tp-pm-note">Adding a team adds all its matches to your plan.</p>';
+      }).join('') + '</div><p class="tp-pm-note">Adding a team shows its matches. You choose the ones you’re going to.</p>';
     }
     h += '<p class="tp-pm-said" aria-hidden="true">' + esc(m.said) + '</p></div>';
     return h;
