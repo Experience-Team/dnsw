@@ -1,5 +1,4 @@
-import { test, expect } from '@playwright/test';
-import { PHONE } from './experimental-helpers.js';
+import { test, expect, PHONE } from './experimental-helpers.js';
 
 const url = '/wireframes/experimental/frame.html?desktop&tp-now=2027-09-01';
 const shared = 'Mon 11 Oct|Italy v Romania';

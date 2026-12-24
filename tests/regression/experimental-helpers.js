@@ -1,6 +1,22 @@
 // Experimental (public/wireframes/experimental/frame.html): what its spec files share (2 Dec 2026, when
 // experimental.behaviour.spec.js was split by area). The page's address, and the walks through the questions to the plan.
-import { expect } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
+
+// Every Phase 2 test fails on a script error in the page or the desktop page framed inside it (15 Dec 2026, asked for:
+// broken annotations threw on load and no test noticed). Only uncaught errors count, not console messages or missing
+// pictures. The specs import test from here, not from Playwright.
+export const test = base.extend({
+  page: async ({ page }, use, testInfo) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(`${e.message}${e.stack ? '\n' + e.stack.split('\n').slice(1, 3).join('\n') : ''}`));
+    await use(page);
+    if (errors.length) {
+      testInfo.annotations.push({ type: 'page errors', description: errors.join('\n') });
+      expect(errors, 'The page threw a script error').toEqual([]);
+    }
+  },
+});
+export { expect };
 
 export const URL = '/wireframes/experimental/frame.html?phone&reset';
 export const PHONE = { width: 390, height: 844 };

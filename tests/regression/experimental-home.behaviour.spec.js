@@ -1,8 +1,7 @@
 // Experimental (public/wireframes/experimental/frame.html), Home: the agreed sections in order, and finding a place in a sheet. Split from experimental.behaviour.spec.js on 2 Dec 2026;
 // every test keeps its name. Self-contained: it does not use helpers.js's page set-up, which targets Version 1.
-import { test, expect } from '@playwright/test';
 import { settled, fanClick } from './helpers.js';
-import { URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
+import { test, expect, URL, PHONE, toPlan, toPlanWith } from './experimental-helpers.js';
 
 // 1 Dec 2026: the sections that render on Home, in order, on a phone and on desktop. The retired sections (the first planner
 // sections, All matches and the old Play section) are removed; on desktop two of them had shown while they were only hidden

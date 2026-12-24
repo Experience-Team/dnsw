@@ -1,8 +1,7 @@
 // Experimental (Phase 2): Home has no plan bar (17 Dec 2026, Mopo). What is added on Home flies into a badge on the 3rd half
 // tab, which counts what is new; the badge opens What's new: Home's adds first, already on their day, then the pile to sort.
-import { test, expect } from '@playwright/test';
 import { settled } from './helpers.js';
-import { URL, PHONE, toPlan } from './experimental-helpers.js';
+import { test, expect, URL, PHONE, toPlan } from './experimental-helpers.js';
 
 test.use({ viewport: PHONE });
 
