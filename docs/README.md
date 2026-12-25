@@ -47,8 +47,8 @@ the prototype's README, which keeps to how things are now.
 
 ## Handovers (`handovers/`)
 
-One per session that ended with a handover (CLAUDE.md, "Catch-up, before a handoff"), newest first. A new handover goes in
-this folder as `handover-<what>-<date>.md` and gets a line here.
+`handovers/current.md` is the live handover: read it first, and update it before a session ends (`AGENTS.md`, "Handing
+over"). The dated files below are older handovers, kept as a record, newest first.
 
 | Handover | Covers |
 | --- | --- |
