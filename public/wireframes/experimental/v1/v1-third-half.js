@@ -567,9 +567,10 @@
   var fallback = false, thirdNoteText = thirdNote ? thirdNote.textContent : '';
   function nswDays() {
     var out = [], seen = {};
-    var own = tp.userMatches().filter(function (m) { return !m.f.a; });
+    // Every NSW match of a followed team, ticked or not (check 14): somewhere to watch it is the point
+    var mine = tp.followedMatches ? tp.followedMatches() : tp.userMatches(), own = mine.filter(function (m) { return !m.f.a; });
     fallback = tp.picked() && !own.length;
-    (fallback ? tp.allMatches() : tp.userMatches()).forEach(function (m) {
+    (fallback ? tp.allMatches() : mine).forEach(function (m) {
       if (m.f.a || !inStay(m.day)) return;
       var k = m.f.d + '|' + m.f.v;
       if (seen[k]) { if (hasTicket(m)) seen[k].ticket = true; return; }

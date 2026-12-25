@@ -55,7 +55,7 @@
   /* ---------- The days and what is on them ---------- */
   function model() {
     var trip = state.trip, range = trip && trip.from && trip.to ? { a: tp.isoDay(trip.from), z: tp.isoDay(trip.to) } : null;
-    var own = tp.own(), ms = own ? tp.userMatches() : [];
+    var own = tp.own(), ms = own ? tp.followedMatches() : []; // a followed team's matches stay, ticked or not (check 14)
     var extra = own ? tp.allMatches().filter(function (m) { return m.vis && !m.on; }) : [];
     var items = state.added.filter(function (it) { return tp.inTrip(it) && it.kind !== 'match' && !it.unplaced && itemDay(it) !== null; });
     var set = {};
@@ -74,7 +74,7 @@
       var also = items.filter(function (it) { return it.kind !== 'trip' && itemDay(it) !== d && (it.slots || []).some(function (q) { return q.d === d; }); });
       var kinds = [];
       if (range && range.a !== range.z && d === range.a) kinds.push('Arrival day');
-      if (dm.length) kinds.push(!dm.every(function (m) { return m.f.a; }) ? 'Match day' : dm.some(function (m) { return K.hasTicket && K.hasTicket(m); }) ? 'Away day' : 'Watch day'); // interstate only: a free day in NSW, the match to watch (30 Nov 2026)
+      if (dm.length) kinds.push(dm.some(function (m) { return !m.f.a && tp.goingTo(m); }) ? 'Match day' : dm.some(function (m) { return K.hasTicket && K.hasTicket(m); }) ? 'Away day' : 'Watch day'); // interstate only: a free day in NSW, the match to watch (30 Nov 2026)
       if (range && range.a !== range.z && d === range.z) kinds.push('Last day');
       if (kos.length && !dm.length) kinds.push('Later round');
       // A day with nothing on it has no kind: its blocks say Nothing planned yet (9 Dec 2026, from testing: FREE DAY read as
@@ -84,7 +84,7 @@
       return { d: d, ms: dm, kos: kos, extra: dx, its: its, nights: nights, also: also, kinds: kinds, has: has, away: !has && isAway(d), inTrip: !range || (d >= range.a && d <= range.z) };
     });
     var nsw = 0, planned = 0, spare = 0;
-    out.forEach(function (x) { if (!x.inTrip) return; nsw += x.ms.filter(function (m) { return !m.f.a; }).length; planned += x.its.length; if (!x.has) spare++; });
+    out.forEach(function (x) { if (!x.inTrip) return; nsw += x.ms.filter(function (m) { return !m.f.a && tp.goingTo(m); }).length; planned += x.its.length; if (!x.has) spare++; });
     return { range: range, own: own, days: out, n: days.length, byD: out.reduce(function (o, x) { o[x.d] = x; return o; }, {}), count: { matches: nsw, planned: planned, free: spare } };
   }
 
@@ -96,7 +96,7 @@
        under Not going. A day with only one kind needs no labels. */
     var go = day.ms.filter(function (m) { return tp.goingTo(m); }), mix = go.length > 0 && go.length < day.ms.length;
     go.concat(day.ms.filter(function (m) { return go.indexOf(m) < 0; })).forEach(function (m) {
-      out.push({ k: m.f.a ? (K.hasTicket && K.hasTicket(m) ? 'gone' : 'away') : 'nsw', f: m.f, name: mName(m.f), time: m.f.k || '', go: mix ? (go.indexOf(m) > -1 ? 'yes' : 'no') : '', g: go.indexOf(m) > -1 });
+      out.push({ k: m.f.a ? (K.hasTicket && K.hasTicket(m) ? 'gone' : 'away') : go.indexOf(m) > -1 ? 'nsw' : 'watch', f: m.f, name: mName(m.f), time: m.f.k || '', go: mix ? (go.indexOf(m) > -1 ? 'yes' : 'no') : '', g: go.indexOf(m) > -1 });
     });
     (day.kos || []).forEach(function (m) { out.push({ k: 'tbd', f: m.f, name: K.koName(m.f), time: m.f.k || '' }); });
     day.extra.forEach(function (m) { out.push({ k: 'watch', f: m.f, name: mName(m.f), time: m.f.k || '', go: go.length && tp.matchTaken && tp.matchTaken(m.key) ? 'no' : '' }); });

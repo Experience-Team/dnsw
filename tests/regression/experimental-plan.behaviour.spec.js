@@ -2372,6 +2372,27 @@ test('a fixture shown for reference brings a line saying the count is only chose
   await expect(note).toBeHidden();
 });
 
+test('check 14: an unticked match of a followed team stays in the plan for reference, not counted', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await toPlanWith(page, ['Japan'], 'Fri 1 Oct', 'Tue 12 Oct', 'Sydney CBD', async () => {
+    await page.locator('#tp-fc-ms [aria-label="Your matches"] .tp-ms-c:not(.is-away)', { hasText: 'Samoa' }).first().click();   // not going after all
+  });
+  await page.locator('#tp-tl-toggle').click();
+  await settled(page);
+  // Calendar: the NSW match they aren't going to and the interstate one, both without the ticket outline
+  await expect(page.locator('#tp-dc .pc-th--m')).toHaveCount(2);
+  await expect(page.locator('#tp-dc .pc-th--m.is-go')).toHaveCount(0);
+  await expect(page.locator('#tp-tl')).toContainText('No matches · Your plan is 0% full');
+  await expect(page.locator('.tp-match-context')).toBeVisible();
+  // List: both on their days
+  await page.locator('[data-rb-view="list"]').click();
+  await settled(page);
+  await expect(page.locator('#tp-dc')).toContainText('Japan v Samoa · 12:15pm');
+  await expect(page.locator('#tp-dc')).toContainText('France v Japan');
+  // Where to watch: somewhere to watch it
+  await expect(page.locator('#tp-watch')).toContainText('Japan v  Samoa');
+});
+
 test('P74: dates show NSW fixtures before attendance and keep the rounds after Reset', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await page.goto(URL);

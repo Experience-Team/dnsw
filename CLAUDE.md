@@ -314,6 +314,12 @@ list as set out in "Adding standing flags" above, and add it once the user has a
     text, the icon's centre sits on the first line's centre, and a link or button inside a sentence takes the
     sentence's line height, never a standalone button's minimum height. For example, the ticket lines in Where to
     watch sat 8px below their icons because the match name, a link inside the sentence, kept a button's 36px height.
+14. **Following a team shows its matches; a ticket says they're going.** Every match of a followed team stays visible
+    wherever matches are listed (Calendar, List, Where to watch), with or without tickets and whether it's in NSW or
+    interstate, because people plan where to watch as much as what to attend. Ticking, a ticket or an explicit add marks
+    attendance: only that changes counts, clashes, the route on the map and what is shared. Unticking a match never hides
+    it; it goes back to being shown for reference. For example, unticking Japan v Samoa took it off the calendar entirely
+    while Japan's interstate match stayed, so a fan couldn't plan a watch party for it (agreed 24 Dec 2026).
 
 # Build notes
 
