@@ -1,9 +1,10 @@
 # Working together on DNSW
 
-At the start of work in this repository, read and apply both files relative to the repository root.
+At the start of work in this repository, read and apply these files relative to the repository root.
 
 - [Working Together skill](.agents/skills/working-together/SKILL.md)
 - [DNSW working agreement](docs/working-together.md)
+- [Project rules](CLAUDE.md): the standing rules, prototype interaction checks and experience principles. They apply to every tool, not only Claude, and a decision agreed in them holds until the user changes it there.
 
 If `$working-together` is absent from the skill list, open the files directly. The skill lives in the hidden `.agents` directory. Check the paths in this checkout before reporting a missing skill or asking someone to supply it.
 
