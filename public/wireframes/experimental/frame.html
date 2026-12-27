@@ -443,7 +443,7 @@ if (window.phase2Deal) {
             <div class="tp-deck" id="tp-deck" role="group" aria-label="Your matches"></div>
             <p class="tp-deck-hint" id="tp-deck-hint" hidden>Swipe for your other cards.</p>
           </div>
-          <!-- Option B only (?flow=a, 23 Nov): under the match cards, Add more teams opens the Add team sheet where you are,
+          <!-- Option B only (?flow=a, 23 Nov): under the match cards, Add more teams opens the Your teams sheet where you are,
                and Your days in NSW (#tp-ask) moves under it. concepts-teams.js fills the icon and shows it once a team is
                picked; on the All matches tab both follow the All matches list. -->
           <div class="tp-more" id="tp-more" hidden><button type="button" class="tp-pill tp-more-btn" id="tp-more-teams" aria-haspopup="dialog">Add more teams</button></div>
@@ -587,21 +587,8 @@ if (window.phase2Deal) {
         </div>
         <p class="cn-toast" id="tp-ss-toast" role="status" hidden></p>
       </div>
-      <!-- Add team (18 Nov): opened by Add team on the plan bar and in the saves' box. It lends the page's own picker
-           (Find, Grid / Fan, Plays in NSW, the hand and its caption) and gives it back on close, so there is one team
-           picker, not two (concepts-teams.js, atOpen). Over the open plan it stacks; from the page it opens on its own. -->
-      <div class="cn-sheet tp-stack tp-ts tp-at" id="tp-at" role="dialog" aria-modal="true" aria-labelledby="tp-at-title" tabindex="-1" inert>
-        <span class="cn-grabber" aria-hidden="true"></span>
-        <div class="cn-sheet-head">
-          <h3 class="cn-sheet-title" id="tp-at-title">Add team</h3>
-          <button type="button" class="cn-close" data-stack-close aria-label="Close"><svg class="cn-x" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-        </div>
-        <p class="tp-at-note">Pick the teams you follow. What you saved is planned around their matches.</p>
-        <div class="tp-at-body" id="tp-at-body"></div>
-        <div class="tp-ts-acts"><button type="button" class="tp-pill" data-stack-close>Done</button></div>
-      </div>
       <!-- Your teams: a list editor stacked over the plan (no fan here; the fan is on the page). Pinned at the top: your
-           picks as removable chips, the count of their matches, the last change (with Undo where offered) and a search
+           picks as removable chips, the count of their matches and a search
            field; only the list scrolls; Done is pinned at the foot. Every pick goes through the same state as the fan. -->
       <!-- Where you're staying, on a phone (30 Nov 2026): the place search in a sheet over the page. The search field is pinned at the
            top with the matches straight under it, so the keyboard never covers them; with nothing typed, every NSW place is
@@ -630,7 +617,6 @@ if (window.phase2Deal) {
           <p class="tp-ts-empty" id="tp-ts-empty">Pick the teams you follow. Then choose which of their matches you’re going to.</p>
           <ul class="tp-ts-chips" id="tp-ts-chips" aria-label="Your picks"></ul>
           <p class="tp-ts-count" id="tp-ts-count"><span id="tp-ts-count-text"></span> <button type="button" class="tp-link" id="tp-ts-clear" hidden>Clear all</button></p>
-          <p class="tp-ts-note" id="tp-ts-note"></p>
           <label class="visually-hidden" for="tp-ts-find">Find a team</label>
           <input class="cn-field tp-ts-find" id="tp-ts-find" enterkeyhint="search" type="search" placeholder="Find a team" autocomplete="off" aria-controls="tp-ts-list" aria-describedby="tp-ts-find-help" />
           <span class="visually-hidden" id="tp-ts-find-help">Type a team’s name or code; the list below narrows as you type. Escape clears it.</span>
@@ -1466,7 +1452,7 @@ if (window.phase2Deal) {
       "Pinned to the foot of the screen: before the days are set, 96px tall on a phone, so the end dates on its bottom row clear a phone’s rounded corners, and 88px in the desktop layout (3 Dec 2026). In the planner it rises into view shortly after the page loads, even when empty (Your plan, No matches yet), so the plan is seen before anything is in it. Home has no plan bar since 17 Dec 2026 (see The bar); on Play it steps aside.",
       "Top row: your teams (flags and codes for two or more, up to four then +N; full names for screen readers), or No team picked (it said Every NSW match, though nothing is assumed with no team; 9 Dec 2026). Under it one line of two counts a person can check: every match they’re going to, interstate ones too, and everything else on the plan (2 matches · 3 things planned, or nothing planned yet). It replaced 0 of 7½ free days planned · 1 match, which did not add up in testing. On the right, a pill reading Your plan, or Your plan (3) with the count of things added.",
       "Second row: the total by the page’s one counting rule (3 group matches · 1 in NSW). With days set, the NSW figure counts only matches inside them, or says none in your days. Change your teams counts the matches inside the days, and says so (2 teams · 5 matches in your days · 2 in NSW).",
-      "No team: No matches yet, or the number saved (2 saved), with Add team beside it. Add team opens the page’s own team picker in a sheet.",
+      "No team: No matches yet, or the number saved (2 saved), with Add team beside it. Add team opens the Teams sheet, the same list as the teams in the opening sentence (27 Dec 2026).",
       "The strip runs from 1 Oct to 13 Nov with a dot per match. Your days, once set, are a band behind it. A day with two matches at the same time has a red ring.",
       "Every pick is seen working: the team’s matches fly as dots from the card into the strip and land on their dates, then the count changes. Unpicking lifts them out. Every NSW match is one sweep.",
       "Tap the bar or press Enter to open; tap again or Escape to close. Drag up past a third (or flick) to open, down past a third to close; a shorter drag springs back.",
@@ -1493,11 +1479,11 @@ if (window.phase2Deal) {
     ] },
     { sel: "#tp-ts", title: "Teams sheet", points: [
       "A list for picking teams over the plan, titled Pick your teams or Change your teams to match what opened it. No fan here; the fan is on the page.",
-      "Pinned at the top: your picks as removable chips, the count of their matches, Clear all with two or more teams, the last change with Undo, and Find a team.",
+      "Pinned at the top: your picks as removable chips, the count of their matches, Clear all with two or more teams, and Find a team.",
       "Find a team narrows the list as you type (name or code, start of a word). Enter picks the first; Escape clears it.",
       "Order: Every NSW match first, then your picks, teams with NSW matches, then interstate-only teams, each A to Z. The order is set on opening, never on a tap, so rows do not jump.",
       "Each row is a toggle. Every NSW match sits alongside the teams (14 Dec 2026, round 2 testing): with teams it keeps them and lists the other NSW matches on their days in Your matches to pick; with none it is the no-team list. Neither ever takes the other off.",
-      "Picks are the same as on the page, so the plan behind updates. Done sits at the foot; after a change it becomes Save, with a line naming the change (Ireland added to your teams.).",
+      "Picks are the same as on the page, so the plan behind updates. Done sits at the foot; after a change it becomes Save, with a line naming the change (Ireland added to your teams.). That is the one place a change is confirmed; after Clear all, Undo sits beside it for six seconds.",
       "Focus goes to Find a team on opening (on phones the keyboard only comes up on a tap) and back to what opened it on close."
     ] },
     { sel: "#tp-tl-daysline", title: "Your days in the plan", points: [
@@ -1826,7 +1812,7 @@ if (window.phase2Deal) {
   var home = document.getElementById('tp-home');
   /* Home is built and opens first; ?view=plan opens the planner. Play opens the game over the page (v1/sb-play.js), so it
      is not a tab. The planner's hand of cards (#tp-picker) stays in the planner (1 Dec 2026: Home's own Pick a team
-     replaced the hand on Home). Drop goal's team screen, the Add team sheet and the questions borrow it by its id and
+     replaced the hand on Home). Drop goal's team screen and the questions borrow it by its id and
      put it back themselves, so lend() has nothing to do; it is kept because they call it. */
   function lend() {}
   /* Scroll per section: the planner always comes back where it was left. Home opens at its top the first time, and keeps

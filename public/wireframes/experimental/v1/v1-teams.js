@@ -203,7 +203,7 @@
     save();
     renderChosen();
     // Option B: a pick from the planner's own hand (or Find above it) takes the page down to the new card. Not a pick
-    // on Home, in the Add team sheet or the Your teams sheet, or from a match page (keepTab); never an unpick
+    // on Home, in the Your teams sheet, or from a match page (keepTab); never an unpick
     var flowGo = FLOW_A && on && !keepTab && picker.closest('#tp-pick') && picker.getClientRects().length &&
       (!from || picker.contains(from)) && !(tlOpen && !wide());
     if (flowGo) { flowStop(); if (tabsOn && state.tab !== 'yours') setTab('yours'); }
@@ -441,8 +441,8 @@
      piled at the left edge when the questions first opened, 30 Nov 2026), lay it out again once it has a width, and whenever
      that width changes; never for a height change, and not while hidden (Build notes). The hand too (24 Dec 2026): it was measured
      again on every window resize, hidden or not, which froze the page for a second or more as the viewer's panel folded.
-     Hidden, it forgets its width, so it is always measured once more when it next shows: the Add team sheet can show the hand at
-     the same width it had as step 1's grid, and its cards sat piled at the left edge */
+     Hidden, it forgets its width, so it is always measured once more when it next shows: shown at the same width it had as
+     step 1's grid, its cards sat piled at the left edge */
   if (window.ResizeObserver && fan2Wrap) (function () {
     var gw = 0;
     new ResizeObserver(function () { var w = fan2Wrap.clientWidth; if (w === gw) return; gw = w; if (!w || !cards2) return; if (!grid()) fitHand(); sync2(false); }).observe(fan2Wrap);
@@ -623,7 +623,7 @@
     /* The NSW tag (26 Nov 2026): cards of the teams with a match in NSW carry a small NSW tag, always (the Plays in NSW
        switch is gone). Nothing is hidden or dimmed, so a team that plays interstate can still be picked (its fans can
        find the fan zones in NSW). show-nsw is what shows the tag (shared.css). */
-    // The picker by its id, not by its place: Home and the Add team sheet lend it out of the planner (19 Nov: Reset on
+    // The picker by its id, not by its place: Home and Drop goal lend it out of the planner (19 Nov: Reset on
     // Home stopped here, as the picker was not under root)
     function pickerEl() { return document.getElementById('tp-picker') || root.querySelector('.tp-picker'); }
     syncNswMark = function () {
@@ -760,7 +760,7 @@
      fan's own toggle (the same state, swap rule, saving and plan); tsSync() runs on every change. */
   var tsSheet = document.getElementById('tp-ts'), tsList = document.getElementById('tp-ts-list'), tsFind = document.getElementById('tp-ts-find');
   var tsChips = document.getElementById('tp-ts-chips'), tsCount = document.getElementById('tp-ts-count-text'), tsEmpty = document.getElementById('tp-ts-empty');
-  var tsClear = document.getElementById('tp-ts-clear'), tsNoteEl = document.getElementById('tp-ts-note'), tsNone = document.getElementById('tp-ts-none'), tsNoteT = 0;
+  var tsClear = document.getElementById('tp-ts-clear'), tsNone = document.getElementById('tp-ts-none'), tsUndoT = 0;
   var tsLink = document.getElementById('tp-tl-teams'), tsLinkBtn = document.getElementById('tp-tl-teams-btn');
   // Name or code, matching the start of a word: "zea" finds New Zealand, "rsa" finds South Africa (as the page search)
   function teamMatch(n, q) { return n.toLowerCase().split(/\s+/).some(function (w) { return w.indexOf(q) === 0; }) || n.toLowerCase().indexOf(q) === 0 || TEAMS[n].code.toLowerCase() === q; }
@@ -806,16 +806,13 @@
     tsCount.parentNode.hidden = !picks.length;
     tsClear.hidden = teamsPicked().length < 2;
   }
-  // The last change, said where the eye is; Undo, when offered, stays for six seconds
-  function tsNote(text, undo) {
-    clearTimeout(tsNoteT);
-    tsNoteEl.textContent = text;
-    if (undo) {
-      var u = document.createElement('button'); u.type = 'button'; u.className = 'tp-link'; u.textContent = 'Undo';
-      u.addEventListener('click', function () { clearTimeout(tsNoteT); undo(); });
-      tsNoteEl.appendChild(document.createTextNode(' ')); tsNoteEl.appendChild(u);
-      tsNoteT = setTimeout(function () { var had = document.activeElement === u; u.remove(); if (had) tsFind.focus({ preventScroll: true }); }, 6000);
-    }
+  // After Clear all, Undo sits beside the foot's line for six seconds, or until the next change
+  function tsUndoOff(refocus) { clearTimeout(tsUndoT); var u = document.getElementById('tp-ts-undo'); if (!u) return; var had = document.activeElement === u; u.remove(); if (had && refocus) tsFind.focus({ preventScroll: true }); }
+  function tsUndoOn() {
+    var u = document.createElement('button'); u.type = 'button'; u.className = 'tp-link'; u.id = 'tp-ts-undo'; u.textContent = 'Undo';
+    u.addEventListener('click', function () { var real = document.getElementById('tp-undo'); if (real) real.click(); teamSaid('Your teams are back.'); tsFind.focus({ preventScroll: true }); });
+    tsSheet.querySelector('.tp-ts-said').after(u);
+    tsUndoT = setTimeout(function () { tsUndoOff(true); }, 6000);
   }
   function tsFilter() {
     var q = tsFind.value.trim().toLowerCase(), shown = 0;
@@ -835,14 +832,12 @@
     var lead = on ? 'Every NSW match is on' : 'Every NSW match is off';
     var rest = on ? (withTeams ? ': your teams stay, and the other NSW matches on your days are listed in Your matches to pick' : ': ' + countPhrase(nswPool.concat(nswKo), { short: true })) : '';
     showCaption(lead, rest);
-    tsNote(lead + rest + '.', null);
     say(lead + rest + '.');
   }
   function tsTeam(n, from) {
     var i = CARDS.indexOf(TEAMS[n]);
     if (pos(i) < 0) setNsw(false);
-    var msg = toggle(i, from);
-    tsNote(msg + '.');
+    toggle(i, from);
   }
   if (tsList) {
     tsList.addEventListener('click', function (e) {
@@ -861,7 +856,7 @@
     });
     tsClear.addEventListener('click', function () {
       clearBtn.click(); // the page's own Clear all: teams and their ticket marks, with Undo
-      tsNote('All teams cleared.', function () { var u = document.getElementById('tp-undo'); if (u) u.click(); tsNote('Your teams are back.'); tsFind.focus({ preventScroll: true }); });
+      teamSaid('All teams cleared.'); tsUndoOn();
       tsFind.focus({ preventScroll: true });
     });
     tsFind.addEventListener('input', function () {
@@ -885,7 +880,7 @@
     // The title matches the way in: Pick your team with nothing picked, Change your teams after. Set on open, never mid-edit
     document.getElementById('tp-ts-title').textContent = state.picked.length ? 'Change your teams' : 'Pick your teams';
     tsFind.value = ''; tsBuild(); tsSync(); tsFilter(); tsChips.scrollLeft = 0;
-    clearTimeout(tsNoteT); tsNoteEl.textContent = '';
+    tsUndoOff();
     document.getElementById('tp-ts-body').scrollTop = 0;
     // From the plan it stacks over it; from the page (Your plan so far) it opens on its own, over the page
     if (tlOpen) stackOpen(tsSheet, opener); else stackOpenSolo(tsSheet, opener);
@@ -895,50 +890,10 @@
   if (tsSheet) tsSheet.addEventListener('tp:stackclose', function (e) {
     var a = document.activeElement;
     // Opened from the page: back to what opened it, or, rebuilt by the picks, to Your plan so far's first control
-    if (e.detail && e.detail.solo) { if (!a || a === document.body || !a.offsetParent || tsSheet.contains(a) || !body.contains(a)) { var o = e.detail.opener, f = (o && o.isConnected && o.offsetParent ? o : null) || document.querySelector('#tp-plan-body button') || document.getElementById('tp-plan-title'); if (f) { if (!f.matches('button')) f.tabIndex = -1; f.focus({ preventScroll: true }); } } return; }
+    if (e.detail && e.detail.solo) { if (!a || a === document.body || !a.offsetParent || tsSheet.contains(a) || !body.contains(a)) { var o = e.detail.opener, f = (o && o.isConnected && o.offsetParent ? o : null) || [].slice.call(document.querySelectorAll('#tp-plan-body button, #tp-plan-title, #tp-tl-toggle')).filter(function (x) { return x.getClientRects().length; })[0]; if (f) { if (!f.matches('button')) f.tabIndex = -1; f.focus({ preventScroll: true }); } } return; }
     if (!a || a === document.body || !tl.contains(a) || !a.offsetParent) (tsLink.hidden ? document.getElementById('tp-tl-pick') : tsLinkBtn).focus({ preventScroll: true });
   });
 
-  /* Add team (18 Nov): the page's picker (Find row and hand) is lent to the sheet and given back on close. A placeholder
-     holds its height on the page meanwhile, so nothing behind the sheet moves */
-  var atSheet = document.getElementById('tp-at'), atBody = document.getElementById('tp-at-body'), atHold = null;
-  function atOpen(opener) {
-    if (!atSheet || atHold) return;
-    var util = document.getElementById('tp-util'), picker = document.getElementById('tp-picker');
-    atHold = document.createElement('div'); atHold.className = 'tp-at-hold';
-    // On Home (19 Nov) the hand is lent there without the Find row: each keeps its own placeholder, so neither page moves
-    atHold2 = null;
-    if (picker.parentNode !== util.parentNode) {
-      atHold2 = document.createElement('div'); atHold2.className = 'tp-at-hold';
-      atHold2.style.height = picker.offsetHeight + 'px'; picker.parentNode.insertBefore(atHold2, picker);
-      atHold.style.height = util.offsetHeight + 'px';
-    } else atHold.style.height = (picker.getBoundingClientRect().bottom - util.getBoundingClientRect().top) + 'px';
-    util.parentNode.insertBefore(atHold, util);
-    atBody.appendChild(util); atBody.appendChild(picker);
-    atBody.scrollTop = 0;
-    var saves = state.added.some(function (it) { return it.kind !== 'match'; });
-    atSheet.querySelector('.tp-at-note').textContent = 'Pick the teams you follow. ' + (saves ? 'What you saved is planned around their matches.' : 'Then choose which of their matches you’re going to.');
-    atOpener = opener || null;
-    if (tlOpen) stackOpen(atSheet, opener); else stackOpenSolo(atSheet, opener);
-    window.dispatchEvent(new Event('resize')); // the hand lays itself out for its new width
-  }
-  var atOpener = null, atHold2 = null;
-  if (atSheet) atSheet.addEventListener('tp:stackclose', function () {
-    if (!atHold) return;
-    var util = document.getElementById('tp-util'), picker = document.getElementById('tp-picker');
-    atHold.parentNode.insertBefore(util, atHold);
-    if (atHold2) { atHold2.parentNode.insertBefore(picker, atHold2); atHold2.remove(); atHold2 = null; }
-    else atHold.parentNode.insertBefore(picker, atHold);
-    atHold.remove(); atHold = null;
-    if (window.tpView) window.tpView.lend(); // the tab may have changed while the sheet was open
-    window.dispatchEvent(new Event('resize'));
-    // Back to Add team; once a team is picked it has gone, so to the plan's title (open) or the bar (closed)
-    var back = atOpener;
-    requestAnimationFrame(function () {
-      if (back && document.contains(back) && back.getClientRects().length && !back.closest('[hidden]')) back.focus({ preventScroll: true });
-      else (tlOpen ? document.getElementById('tp-tl-title') : document.getElementById('tp-tl-toggle')).focus({ preventScroll: true });
-    });
-  });
   function chosenText() {
     var n = state.picked.length;
     if (!n) return 'No teams picked yet.';
@@ -1265,7 +1220,7 @@
   }
   /* ---------- Option B (?flow=a, 23 Nov) ----------
      Its own prototype tab in the viewer. Everything is as on Pick your team except: under the match cards, Add more
-     teams (opens the Add team sheet where you are) with Your days in NSW under it, and a pick from the planner's hand
+     teams (opens the Your teams sheet where you are) with Your days in NSW under it, and a pick from the planner's hand
      scrolls down to its match card (flowScroll, called from toggle). #tp-more holds both. No tabs: Your matches is a
      heading. */
   var FLOW_A = document.documentElement.getAttribute('data-flow') === 'a';
@@ -1281,7 +1236,7 @@
     if (askEl) moreEl.appendChild(askEl);
     var moreBtn = document.getElementById('tp-more-teams');
     moreBtn.insertAdjacentHTML('afterbegin', window.tpIcons.fan);
-    moreBtn.addEventListener('click', function () { atOpen(moreBtn); });
+    moreBtn.addEventListener('click', function () { tsOpen(moreBtn); });
   } else if (moreEl) moreEl.remove();
   function morePlace() {
     if (!FLOW_A || !moreEl) return;
@@ -1916,7 +1871,7 @@
   }
   var tlCC = document.getElementById('tp-cc');
   document.getElementById('tp-tl-wait').addEventListener('click', function (e) {
-    var wt = e.target.closest('[data-wait-team]'); if (wt) { atOpen(wt); return; }
+    var wt = e.target.closest('[data-wait-team]'); if (wt) { tsOpen(wt); return; }
     var wd = e.target.closest('[data-wait-days]'); if (wd) { if (window.tpPicker.openDays) window.tpPicker.openDays(wd); return; }
     var b = e.target.closest('[data-wait-rm]'); if (!b) return;
     var it = state.added.filter(function (x) { return x.id === b.dataset.waitRm; })[0];
@@ -2229,8 +2184,10 @@
     sh.style.setProperty('--side-right', (pr.right - r.right) + 'px');
   }
   window.addEventListener('resize', sidePlace);
-  /* Your teams and Add team (20 Nov; check 10, Changes say they're kept): their pinned Done turns into Save, with a
-     line naming the latest change, once a team is added or taken off; both close the sheet. Reset each time it opens */
+  /* Your teams (20 Nov; check 10, Changes say they're kept): its pinned Done turns into Save, with a line naming the latest
+     change, once a team is added or taken off; both close the sheet. The one place a change is confirmed (27 Dec 2026: it
+     was also said under the count). Reset each time it opens */
+  function teamSaid(line) { tsSheet.querySelector('.tp-ts-said').textContent = line; }
   var teamSnap = null, teamPrev = null;
   function teamBarReset(sheet) {
     var acts = sheet && sheet.querySelector('.tp-ts-acts'); if (!acts) return;
@@ -2244,8 +2201,8 @@
     var now = state.picked, add = now.filter(function (n) { return teamPrev.indexOf(n) < 0; }), rm = teamPrev.filter(function (n) { return now.indexOf(n) < 0; });
     teamPrev = now.slice();
     if (!add.length && !rm.length) return;
-    var name = function (n) { return n === RUGBY.name ? 'Every NSW match' : n; };
-    var line = add.length ? list(add.map(name)) + ' added to your teams.' : list(rm.map(name)) + ' taken off your teams.';
+    var one = (add.length ? add : rm)[0], line = one === RUGBY.name ? 'Every NSW match is ' + (add.length ? 'on.' : 'off.') : add.length ? list(add) + ' added to your teams.' : list(rm) + ' taken off your teams.';
+    tsUndoOff();
     var acts = stackEl.querySelector('.tp-ts-acts');
     acts.querySelector('.tp-ts-said').textContent = line; acts.classList.add('is-save');
     acts.querySelector('[data-stack-close]').textContent = 'Save';
@@ -2374,7 +2331,7 @@
   phoneEl.querySelectorAll('.tp-stack').forEach(stackRegister);
   // Pick your team (none picked) and Change your teams (some picked) open the Your teams sheet over the plan
   document.getElementById('tp-tl-pick').addEventListener('click', function (e) { tsOpen(e.currentTarget); });
-  document.getElementById('tp-tl-addteam').addEventListener('click', function (e) { atOpen(e.currentTarget); });
+  document.getElementById('tp-tl-addteam').addEventListener('click', function (e) { tsOpen(e.currentTarget); });
   tsLinkBtn.addEventListener('click', function (e) { tsOpen(e.currentTarget); });
   document.getElementById('tp-tl-editteams').addEventListener('click', function (e) { tsOpen(e.currentTarget); });
   /* ---------- Added items and the trip answer: used by the Where to watch, Suits your 3rd half and question sections

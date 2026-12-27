@@ -4307,12 +4307,10 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-ts { padding-bottom: var(--space-4); }
 .tp-ts .cn-sheet-head { flex: none; margin-bottom: var(--space-2); }
 .tp-ts-top { flex: none; display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-3); border-bottom: var(--bw-1) solid var(--c-line-soft); }
-.tp-ts-empty, .tp-ts-count, .tp-ts-note { margin: 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
+.tp-ts-empty, .tp-ts-count { margin: 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
 .tp-ts-empty[hidden], .tp-ts-count[hidden], .tp-ts-chips[hidden], .tp-ts-none[hidden] { display: none; }
 .tp-ts-count { display: flex; align-items: center; gap: var(--space-2); min-height: 24px; color: var(--c-ink); font-weight: var(--fw-semi); }
 .tp-ts-count .tp-link { flex: none; white-space: nowrap; min-height: 24px; margin-left: auto; font-weight: var(--fw-semi); }
-.tp-ts-note { min-height: 1.4em; color: var(--c-ink); }
-.tp-ts-note .tp-link { min-height: 24px; }
 /* On a phone the picks are one row that runs to the screen's edges, however many there are, so Find, the list and Save always
    have their room (24 Dec 2026: with five teams or more they pushed the list and Save off a small phone). Desktop wraps them */
 .tp-ts-chips { display: flex; gap: var(--space-2); list-style: none; margin: -4px calc(var(--space-4) * -1); padding: 4px var(--space-4); overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: var(--space-4); scrollbar-width: none; }
@@ -4330,7 +4328,10 @@ body.cp-page .cn-pp .provenance-gap::after { background: rgba(255, 0, 0, 0.08); 
 .tp-ts-acts { flex: none; display: flex; justify-content: flex-end; padding-top: var(--space-3); border-top: var(--bw-1) solid var(--c-line-soft); }
 /* Once a team changes, Done turns into Save with the change beside it (20 Nov) */
 .tp-ts-acts { align-items: center; gap: var(--space-3); }
-.tp-ts-said { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
+.tp-ts-acts .tp-ts-said { margin-right: auto; }
+.tp-ts-acts > .tp-link { flex: none; min-height: 24px; margin-right: auto; }
+.tp-ts-said:has(+ .tp-link) { margin-right: 0; }
+.tp-ts-said { min-width: 0; margin: 0; font-size: var(--fs-sm); line-height: 1.4; }
 .tp-ts-said:empty { display: none; }
 .tp-team-list { list-style: none; margin: 0; padding: 0; }
 .tp-team-list li { border-bottom: var(--bw-1) solid #ededed; }
@@ -5221,9 +5222,6 @@ span.tp-map-arrow { display: block; }
 .tp-tl-wait-a .tp-link { min-height: 24px; }
 
 /* Add team sheet (18 Nov): the page's picker, lent. It scrolls inside the sheet; Done stays at the foot */
-.tp-at-note { margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.4; color: var(--c-ink-2); }
-.tp-at-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(var(--space-4) * -1); padding: 0 var(--space-4) var(--space-4); }
-.tp-at-body .tp-picker { margin-top: var(--space-3); }
 
 /* Where to watch: a match they have a ticket to is one line above the carousel (19 Nov), not a card: the ticket icon,
    where they will be, and two links (See your match day, Not going after all?) */

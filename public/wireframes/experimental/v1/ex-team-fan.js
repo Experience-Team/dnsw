@@ -1,4 +1,4 @@
-/* COPY of masters/team-fan/team-fan.js for Phase 2 (ex-), made 2026-12-16 by npm run component:copy. Don't edit: change the master and copy again. master:e9acafdcf5d6 copy:e9acafdcf5d6 */
+/* COPY of masters/team-fan/team-fan.js for Phase 2 (ex-), made 2026-12-27 by npm run component:copy. Don't edit: change the master and copy again. master:e9acafdcf5d6 copy:e9acafdcf5d6 */
 /* Team fan (16 Dec 2026, Mopo asked; Figma LwBKfIftpu8erI6WGOi4W1 651:2432): Pick a team as a fan of the 24 team cards (each
    team's pattern with its code on a Purple badge), the team's name very big and faint behind them, and a quiet search.
    - Desktop: the cards fan out in an arc. Pointing at a card lifts it and writes its name behind the fan. A picked card stands

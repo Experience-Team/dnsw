@@ -1,4 +1,4 @@
-/* COPY of masters/team-fan/team-fan.css for Phase 1 (v2-), made 2026-12-16 by npm run component:copy. Don't edit: change the master and copy again. master:04214c9eabb5 copy:04214c9eabb5 */
+/* COPY of masters/team-fan/team-fan.css for Phase 1 (v2-), made 2026-12-27 by npm run component:copy. Don't edit: change the master and copy again. master:b3e70887f863 copy:b3e70887f863 */
 /* Team fan (masters/team-fan, 16 Dec 2026; Figma 651:2432): see team-fan.js. Reads the page's Figma tokens (--rwc-*).
    Phone: the cards in a row that scrolls sideways to the screen's edge, 96 by 154. Desktop: Figma's arc of 24 cards, 148 by 238,
    from -54 to 54 degrees round a point 420px below them (a stronger arc than Figma's, Mopo 16 Dec 2026); a card pointed at lifts 24px along its own line, a picked one 40px with a
@@ -19,7 +19,7 @@
 #tp-phone .tf-li { flex: none; scroll-snap-align: start; }
 #tp-phone .tf-card { position: relative; display: block; width: 96px; height: 154px; padding: 0; border: 0; border-radius: 15px; background: var(--rwc-black); cursor: pointer; transition: transform .22s cubic-bezier(.2, .7, .2, 1), opacity .2s ease; -webkit-tap-highlight-color: transparent; }
 #tp-phone .tf-art { position: absolute; inset: 0; border-radius: inherit; background-size: cover; background-position: center; }
-#tp-phone .tf-code { position: absolute; left: 0; top: 13%; padding: 0 3px; background: var(--rwc-purple); color: #fff; font-family: var(--rwc-font-condensed); font-size: 15px; font-weight: var(--rwc-weight-bold); line-height: 20px; }
+#tp-phone .tf-code { position: absolute; left: 0; top: 13%; padding: 0 3px; background: var(--rwc-purple); color: #000; font-family: var(--rwc-font-condensed); font-size: 15px; font-weight: var(--rwc-weight-bold); line-height: 20px; }
 #tp-phone .tf-tick { position: absolute; right: 6px; bottom: 6px; display: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--rwc-black); }
 #tp-phone .tf-tick svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.2; }
 #tp-phone .tf-card.is-on { transform: translateY(-12px); box-shadow: 0 0 0 3px var(--rwc-black); }
