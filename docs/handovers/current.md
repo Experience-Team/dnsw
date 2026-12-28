@@ -4,7 +4,7 @@ The live state of the work, for whoever picks it up next: a person, Claude Code,
 of a session; update it before ending one and whenever a pull request opens or merges (`AGENTS.md`, "Handing over"). Keep it
 to the current state: git history keeps earlier versions.
 
-Last updated: 27 Dec 2026, with the team selection answers open as a draft PR.
+Last updated: 28 Dec 2026, after PR 995.
 
 ## Focus
 
@@ -12,8 +12,12 @@ Last updated: 27 Dec 2026, with the team selection answers open as a draft PR.
 - Phase 1 (`public/wireframes/v2/`) is a fallback: only keep its shared components in step with Phase 2.
 - Reduced motion is on hold.
 
-## Merged recently (24 to 25 Dec 2026)
+## Merged recently (24 to 28 Dec 2026)
 
+- **995** Screenshot baselines covering 990, 991 and 994, and this handover brought up to date.
+- **994** Team selection, the three answers agreed 27 Dec 2026: Add team opens the same team list as Change your teams (the
+  fan sheet is removed); small text on orange and team codes on purple are true black; each team change is said once, beside
+  Save.
 - **993** One rules file for every tool: the rules moved to `AGENTS.md`, `CLAUDE.md` imports it; this live handover; a PR
   template.
 - **992** `AGENTS.md` pointed Codex at the project rules.
@@ -26,9 +30,7 @@ Last updated: 27 Dec 2026, with the team selection answers open as a draft PR.
 
 ## Open
 
-- **994 (draft, waiting on Mopo to look and merge)** Team selection, the three answers agreed 27 Dec 2026: Add team opens the
-  same team list as Change your teams (the fan sheet is removed); small text on orange and team codes on purple are true
-  black; each team change is said once, beside Save. Check GitHub for others' open pull requests before starting.
+- Nothing open from these sessions. Check GitHub for others' open pull requests before starting.
 
 ## Owed and waiting
 
@@ -36,7 +38,6 @@ Last updated: 27 Dec 2026, with the team selection answers open as a draft PR.
   merged by any person or tool.
 - **Who can agree a rule:** the team to decide who approves changes to `AGENTS.md`; `docs/working-together.md` has a
   placeholder for agreeing roles at kickoff.
-- **Screenshot check** on main: owed for 990, 991 and 994 once merged.
 - **To look at, not changed:** white text on purple (article category chips, purple button hover) is 3.8:1, under AA's 4.5:1 at
   small sizes.
 - **To look at, not changed:** in Your plan's Map view with nothing planned, a Harbour Square Fan Zone pin shows.
