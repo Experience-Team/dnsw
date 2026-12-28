@@ -4,7 +4,7 @@ The live state of the work, for whoever picks it up next: a person, Claude Code,
 of a session; update it before ending one and whenever a pull request opens or merges (`AGENTS.md`, "Handing over"). Keep it
 to the current state: git history keeps earlier versions.
 
-Last updated: 25 Dec 2026, after PR 993.
+Last updated: 27 Dec 2026, with the team selection answers open as a draft PR.
 
 ## Focus
 
@@ -26,7 +26,9 @@ Last updated: 25 Dec 2026, after PR 993.
 
 ## Open
 
-- Nothing open from these sessions. Check GitHub for others' open pull requests before starting.
+- **994 (draft, waiting on Mopo to look and merge)** Team selection, the three answers agreed 27 Dec 2026: Add team opens the
+  same team list as Change your teams (the fan sheet is removed); small text on orange and team codes on purple are true
+  black; each team change is said once, beside Save. Check GitHub for others' open pull requests before starting.
 
 ## Owed and waiting
 
@@ -34,5 +36,8 @@ Last updated: 25 Dec 2026, after PR 993.
   merged by any person or tool.
 - **Who can agree a rule:** the team to decide who approves changes to `AGENTS.md`; `docs/working-together.md` has a
   placeholder for agreeing roles at kickoff.
+- **Screenshot check** on main: owed for 990, 991 and 994 once merged.
+- **To look at, not changed:** white text on purple (article category chips, purple button hover) is 3.8:1, under AA's 4.5:1 at
+  small sizes.
 - **To look at, not changed:** in Your plan's Map view with nothing planned, a Harbour Square Fan Zone pin shows.
 - **Phase 1 swipe smoke test:** failed once; only look into it if it fails again.

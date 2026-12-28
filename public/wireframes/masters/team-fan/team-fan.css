@@ -18,7 +18,7 @@
 #tp-phone .tf-li { flex: none; scroll-snap-align: start; }
 #tp-phone .tf-card { position: relative; display: block; width: 96px; height: 154px; padding: 0; border: 0; border-radius: 15px; background: var(--rwc-black); cursor: pointer; transition: transform .22s cubic-bezier(.2, .7, .2, 1), opacity .2s ease; -webkit-tap-highlight-color: transparent; }
 #tp-phone .tf-art { position: absolute; inset: 0; border-radius: inherit; background-size: cover; background-position: center; }
-#tp-phone .tf-code { position: absolute; left: 0; top: 13%; padding: 0 3px; background: var(--rwc-purple); color: #fff; font-family: var(--rwc-font-condensed); font-size: 15px; font-weight: var(--rwc-weight-bold); line-height: 20px; }
+#tp-phone .tf-code { position: absolute; left: 0; top: 13%; padding: 0 3px; background: var(--rwc-purple); color: #000; font-family: var(--rwc-font-condensed); font-size: 15px; font-weight: var(--rwc-weight-bold); line-height: 20px; }
 #tp-phone .tf-tick { position: absolute; right: 6px; bottom: 6px; display: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--rwc-black); }
 #tp-phone .tf-tick svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.2; }
 #tp-phone .tf-card.is-on { transform: translateY(-12px); box-shadow: 0 0 0 3px var(--rwc-black); }

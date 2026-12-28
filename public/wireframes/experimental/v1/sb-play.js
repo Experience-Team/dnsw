@@ -37,7 +37,7 @@
   if (window.ResizeObserver && homeEl) new ResizeObserver(function () { if (anchor && picker.parentNode !== teamsBox) hold(); }).observe(homeEl);
   var cameFrom = null;
   function lendIn() {
-    if (!picker || picker.parentNode === teamsBox || picker.closest('#tp-at')) return;
+    if (!picker || picker.parentNode === teamsBox) return;
     clearTimeout(settle);
     if (!anchor) {
       var secs = [].slice.call(document.querySelectorAll('#tp-home .tp-home-sec')), el = secs.filter(function (x) { return x.offsetParent && topOf(x) + x.offsetHeight > 0; })[0];

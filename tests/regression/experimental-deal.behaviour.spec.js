@@ -122,7 +122,7 @@ test.describe('picking several teams on a phone', () => {
     await expect(page.locator('.tp-card2.is-picked')).toHaveCount(2);
   });
 
-  test('eight teams leave room for the list and Save, and Add team lays its hand out across the sheet', async ({ page }) => {
+  test('eight teams leave room for the list and Save, and Add team opens the same list', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await toPlanWith(page, EIGHT, 'Wed 13 Oct', 'Wed 20 Oct', 'Sydney CBD',
       async () => { while (await page.locator('.tp-ms-c[aria-pressed="true"]').count()) await page.locator('.tp-ms-c[aria-pressed="true"]').first().click(); });   // no match kept, so clearing the teams brings Add team back
@@ -134,12 +134,38 @@ test.describe('picking several teams on a phone', () => {
     expect(box.y + box.height).toBeLessThanOrEqual(568);
     expect((await sheet.locator('.tp-ts-body').boundingBox()).height).toBeGreaterThan(120);
     await expect(page.locator('#tp-ts-count-text')).toContainText('in your days');
+    // Clear all is confirmed once, beside Save, with Undo there
+    await page.locator('#tp-ts-clear').click();
+    await expect(sheet.locator('.tp-ts-said')).toHaveText('All teams cleared.');
+    await page.locator('#tp-ts-undo').click();
+    await expect(sheet.locator('.tp-ts-said')).toHaveText('Your teams are back.');
+    await expect(sheet.locator('.tp-ts-chip')).toHaveCount(8);
     await page.locator('#tp-ts-clear').click();
     await page.keyboard.press('Escape');
+    // Add team opens the same list; once a team is picked it is gone, and focus stays on the page
     await page.locator('#tp-tl-addteam').click();
-    await settled(page, '#tp-at');
-    const lefts = await page.locator('#tp-at .tp-card2').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
-    expect(Math.max(...lefts) - Math.min(...lefts)).toBeGreaterThan(300);
+    await expect(page.locator('#tp-ts-title')).toHaveText('Pick your teams');
+    await sheet.locator('.tp-list-opt', { hasText: 'Ireland' }).click();
+    await expect(sheet.locator('.tp-ts-said')).toHaveText('Ireland added to your teams.');
+    await sheet.getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('[data-nar-teams]:visible').first()).toHaveText('Ireland.');
+    await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(false);
+  });
+
+  test('on desktop Add team sits beside Organise and share your plan, never over it', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await toPlanWith(page, ['Wales'], 'Fri 15 Oct', 'Sun 17 Oct', 'Sydney CBD',
+      async () => { while (await page.locator('.tp-ms-c[aria-pressed="true"]').count()) await page.locator('.tp-ms-c[aria-pressed="true"]').first().click(); });
+    await page.locator('[data-nar-teams]:visible').first().click();
+    await page.locator('#tp-ts .tp-list-opt', { hasText: 'Wales' }).click();
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(URL.replace('phone&reset', 'desktop'));
+    await page.getByText('Plan your 3rd half', { exact: true }).first().click();
+    await expect(page.locator('#tp-tl-addteam')).toBeVisible();
+    await settled(page);
+    const add = await page.locator('#tp-tl-addteam').boundingBox(), cta = await page.locator('.v1-prog-cta').boundingBox();
+    expect(add.x + add.width).toBeLessThanOrEqual(cta.x - 16);
   });
 
   test('Clear teams on Home leaves the team fan in view', async ({ page }) => {

@@ -1,4 +1,4 @@
-/* COPY of masters/glance/glance.js for Phase 1 (v2-), made 2026-12-20 by npm run component:copy. Don't edit: change the master and copy again. master:dd3d3d58b10d copy:bf4132ead864 */
+/* COPY of masters/glance/glance.js for Phase 1 (v2-), made 2026-12-27 by npm run component:copy. Don't edit: change the master and copy again. master:dd3d3d58b10d copy:bf4132ead864 */
 /* Rugby World Cup 2027 at a glance (15 Dec 2026, Mopo asked; Figma Home desktop 332:4325): three feature rows on Purple,
    each a Takeover card (The Third Half logo, the fact in big Bold type, its link) beside a big picture, and under each row a
    Ticker band (masters/ticker). Cards alternate: Yellow on the left, Orange on the right, Yellow on the left. No visible

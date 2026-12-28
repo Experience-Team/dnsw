@@ -17,6 +17,7 @@
 .tp-tl.v1-prog:not(.is-open) .tp-tl-strip { left: 16px; right: auto; width: var(--bo-row); top: 20px; height: 16px; }
 .tp-tl.v1-prog:not(.is-open) .tp-tl-end { display: none; }
 .tp-tl.v1-prog:not(.is-open) .v1-prog-n { display: block; position: absolute; top: 44px; left: 16px; right: 16px; font-size: var(--fs-xs); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-tl.v1-prog.has-addteam:not(.is-open) .v1-prog-n { right: 104px; } /* Add team ends this row */
 .tp-tl.v1-prog:not(.is-open) .v1-prog-cta { display: flex; align-items: center; justify-content: center; position: absolute; left: 16px; right: 16px; top: 64px; height: var(--btn-h, 40px);
   border: var(--btn-line-w, 2px) solid var(--btn-line, var(--c-ink)); background: var(--btn-bg, var(--c-btn)); color: var(--btn-ink, var(--c-on-dark)); font-size: var(--fs-base); font-weight: var(--fw-bold); white-space: nowrap; }
 @media (hover: hover) { .tp-tl.v1-prog:not(.is-open) .tp-tl-bar:hover .v1-prog-cta { background: var(--btn-hover-bg, var(--c-ink)); color: var(--btn-hover-ink, var(--c-on-dark)); } }
@@ -29,6 +30,8 @@
   .pv-device .tp-tl.v1-prog:not(.is-open) .tp-tl-strip { top: 20px; height: 20px; }
   .pv-device .tp-tl.v1-prog:not(.is-open) .v1-prog-n { top: 50px; right: 360px; }
   .pv-device .tp-tl.v1-prog:not(.is-open) .v1-prog-cta { left: auto; right: 16px; top: 50%; width: 320px; transform: translateY(-50%); }
+  .pv-device .tp-tl.v1-prog.has-addteam:not(.is-open) .v1-prog-n { right: 448px; }
+  .pv-device .tp-tl.v1-prog .tp-tl-addteam { top: 50%; right: 360px; transform: translateY(-50%); } /* beside the button, never over it */
 }
 @media (prefers-reduced-motion: reduce) { .v1-tl-b { transition: none; } }
 
